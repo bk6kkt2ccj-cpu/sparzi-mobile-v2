@@ -49,18 +49,17 @@
     .rm *, .rm *::before, .rm *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     html, body {
-      margin: 0; padding: 0; min-height: 100%; font-family: var(--font); color: var(--txt);
-      background:
-        radial-gradient(ellipse at 16% 0%, rgba(45, 107, 255, 0.34), transparent 44%),
-        radial-gradient(ellipse at 86% 14%, rgba(24, 216, 87, 0.24), transparent 40%),
-        radial-gradient(ellipse at 50% 100%, rgba(0, 156, 255, 0.22), transparent 48%),
-        #020612;
+      margin: 0; padding: 0; width: 100%; height: 100%; font-family: var(--font); color: var(--txt);
+      background: #04091A;
+      overflow: hidden;
+      overscroll-behavior: none;
+      -webkit-text-size-adjust: 100%;
       -webkit-font-smoothing: antialiased;
     }
-    .stage { width: 100%; min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start; padding: 0; gap: 0; }
+    .stage { position: fixed; inset: 0; width: 100%; height: 100%; display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start; padding: 0; gap: 0; }
     .toolbar { display: none; }
     .frame {
-      width: 100%; max-width: 100%; height: 100vh; height: 100dvh; min-height: 100vh; min-height: 100dvh;
+      width: 100%; max-width: 100%; height: 100%;
       background: var(--base); border-radius: 0; border: none; box-shadow: none;
       display: flex; flex-direction: column; overflow: hidden; position: relative;
     }
@@ -615,7 +614,7 @@
 
       function rReg(vp) {
         let age = 'adult_18_plus', pledge = true;
-        vp.innerHTML = `<div class="pad"><button id="rb" class="btn btn-g" style="align-self:flex-start;padding-left:0;" type="button">← Back</button>
+        vp.innerHTML = `<div class="pad" style="padding-top:calc(14px + env(safe-area-inset-top));padding-bottom:calc(24px + env(safe-area-inset-bottom));"><button id="rb" class="btn btn-g" style="align-self:flex-start;padding-left:0;" type="button">← Back</button>
           <div style="text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px;">${logo(54)}<h1 class="t-h">Create Account</h1><span class="pill p-w">NO REAL DATA COLLECTED</span></div>
           <div class="card">
             <div><label class="lbl" for="rn">Fictional Display Name</label><input id="rn" class="inp" value="Jordan Sky" maxlength="40"/></div>
@@ -648,7 +647,7 @@
       }
 
       function rLogin(vp) {
-        vp.innerHTML = `<div class="pad"><button id="lb" class="btn btn-g" style="align-self:flex-start;padding-left:0;" type="button">← Back</button>
+        vp.innerHTML = `<div class="pad" style="padding-top:calc(14px + env(safe-area-inset-top));padding-bottom:calc(24px + env(safe-area-inset-bottom));"><button id="lb" class="btn btn-g" style="align-self:flex-start;padding-left:0;" type="button">← Back</button>
           <div style="text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px;">${logo(56)}<h1 class="t-h">Log In (Simulated)</h1><span class="pill p-i">3 FICTIONAL PERSONAS</span></div>
           ${PERSONAS.map(p=>`<button class="card" data-p="${p.id}" type="button" style="text-align:left;cursor:pointer;"><div class="row">
             <div class="av" style="background:${p.avatarColor};width:48px;height:48px;">${esc(p.initials)}</div>
