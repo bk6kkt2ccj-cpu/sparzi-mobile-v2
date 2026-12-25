@@ -271,64 +271,31 @@ export function HomeFeedScreen() {
         onScroll={handleFeedScroll}
         scrollEventThrottle={150}
       >
-        {/* Youth Safety Mode banner */}
+        {/* Youth Safety compact status pill (protections stay 100% active without blocking feed) */}
         {state.settings.youthSafetyMode ? (
-          <View
-            accessibilityRole="summary"
+          <Pressable
+            onPress={() => navigate('settings')}
+            accessibilityRole="button"
+            accessibilityLabel="Youth Safety Mode active. Tap to review settings."
             style={[
-              styles.safetyBanner,
+              styles.safetyStrip,
               { backgroundColor: palette.emeraldSoft, borderColor: palette.emeraldBorder },
             ]}
           >
-            <View style={styles.safetyBannerTextWrap}>
-              <Text style={[styles.safetyBannerTitle, { color: palette.emeraldBright }]}>
-                Youth Safety Mode Active
-              </Text>
-              <Text style={[styles.safetyBannerBody, { color: palette.textSecondary }]}>
-                Private profile, strict filtering, and DM shields are protecting this session.
-              </Text>
-            </View>
-            <ActionButton
-              label="Review"
-              variant="secondary"
-              compact
-              onPress={() => navigate('settings')}
-              accessibilityLabel="Review Youth Safety Mode settings"
-            />
-          </View>
+            <Text style={[styles.safetyStripText, { color: palette.emeraldBright }]}>
+              ● Youth Safety Shield Active
+            </Text>
+            <Text style={[styles.safetyStripLink, { color: palette.textSecondary }]}>
+              Review →
+            </Text>
+          </Pressable>
         ) : null}
 
-        {/* Quick-composer bar matching reference Home Feed */}
-        <Pressable
-          onPress={() => navigate('create')}
-          accessibilityRole="button"
-          accessibilityLabel="Create a new spark"
-          style={({ pressed }) => [
-            styles.quickComposer,
-            {
-              backgroundColor: palette.cardSurface,
-              borderColor: palette.borderSubtle,
-              opacity: pressed ? 0.88 : 1,
-            },
-          ]}
-        >
-          <Avatar
-            initials={state.currentUser?.initials ?? 'SP'}
-            color={state.currentUser?.avatarColor ?? palette.emerald}
-            size={36}
-            ring
-          />
-          <Text style={[styles.quickComposerText, { color: palette.textMuted }]}>
-            What&apos;s sparking today?
-          </Text>
-          <Text style={[styles.quickComposerIcon, { color: palette.emeraldBright }]}>+</Text>
-        </Pressable>
-
-        {/* Orbital Sparks Stories Rail */}
+        {/* Story-first Orbital Sparks Rail */}
         <View style={styles.sectionBlock}>
           <View style={styles.sectionHeaderRow}>
             <Text style={[styles.sectionTitle, { color: palette.textPrimary }]}>
-              Orbital Sparks
+              Sparks
             </Text>
             <Pill
               label={`${visibleStories.filter((s) => !s.seen).length} new`}
@@ -380,6 +347,49 @@ export function HomeFeedScreen() {
             ))}
           </ScrollView>
         </View>
+
+        {/* Sleek quick-composer pill with one-tap Photo & Video jump */}
+        <Pressable
+          onPress={() => navigate('create')}
+          accessibilityRole="button"
+          accessibilityLabel="Create a new spark, photo, or video"
+          style={({ pressed }) => [
+            styles.quickComposer,
+            {
+              backgroundColor: palette.cardSurface,
+              borderColor: palette.borderSubtle,
+              opacity: pressed ? 0.88 : 1,
+            },
+          ]}
+        >
+          <Avatar
+            initials={state.currentUser?.initials ?? 'SP'}
+            color={state.currentUser?.avatarColor ?? palette.emerald}
+            size={36}
+            ring
+          />
+          <Text style={[styles.quickComposerText, { color: palette.textMuted }]}>
+            Drop a spark…
+          </Text>
+          <View style={styles.quickMediaRow}>
+            <View
+              style={[
+                styles.quickMediaChip,
+                { backgroundColor: palette.emeraldSoft, borderColor: palette.emeraldBorder },
+              ]}
+            >
+              <Text style={styles.quickMediaEmoji}>📷</Text>
+            </View>
+            <View
+              style={[
+                styles.quickMediaChip,
+                { backgroundColor: palette.infoSoft, borderColor: palette.borderSubtle },
+              ]}
+            >
+              <Text style={styles.quickMediaEmoji}>🎥</Text>
+            </View>
+          </View>
+        </Pressable>
 
         {/* Search bar & filter chips */}
         <View style={styles.controlsBlock}>
@@ -1673,8 +1683,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: spacing.sm,
     minHeight: 54,
-    paddingHorizontal: spacing.md,
-    borderRadius: radii.xl,
+    paddingLeft: spacing.sm,
+    paddingRight: spacing.sm,
+    borderRadius: radii.pill,
     borderWidth: 1,
   },
   quickComposerText: {
@@ -1685,6 +1696,39 @@ const styles = StyleSheet.create({
     fontSize: 22,
     fontWeight: '800',
     paddingHorizontal: 6,
+  },
+  safetyStrip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    minHeight: 36,
+    paddingHorizontal: spacing.md,
+    borderRadius: radii.pill,
+    borderWidth: 1,
+  },
+  safetyStripText: {
+    ...typeScale.micro,
+    fontWeight: '800',
+  },
+  safetyStripLink: {
+    ...typeScale.micro,
+    fontWeight: '700',
+  },
+  quickMediaRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  quickMediaChip: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  quickMediaEmoji: {
+    fontSize: 16,
   },
   infiniteFooter: {
     gap: spacing.sm,

@@ -189,8 +189,9 @@ export function ActionButton({
           backgroundColor: variantColors.bg,
           borderColor: variantColors.border,
           borderWidth: 1,
-          opacity: disabled ? 0.45 : pressed ? 0.84 : 1,
-          transform: [{ scale: pressed && !disabled ? 0.985 : 1 }],
+          borderRadius: radii.pill,
+          opacity: disabled ? 0.45 : pressed ? 0.88 : 1,
+          transform: [{ scale: pressed && !disabled ? 0.96 : 1 }],
         },
       ]}
     >
@@ -198,7 +199,7 @@ export function ActionButton({
         numberOfLines={1}
         style={[
           compact ? styles.buttonTextCompact : styles.buttonText,
-          { color: variantColors.text },
+          { color: variantColors.text, fontWeight: '800' },
         ]}
       >
         {label}

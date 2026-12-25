@@ -322,91 +322,88 @@ export function BottomTabBar() {
   const { state, palette, navigate } = useSparziStore();
 
   return (
-    <View
-      accessibilityRole="tablist"
-      style={[
-        styles.tabBar,
-        {
-          backgroundColor: palette.baseBg,
-          borderTopColor: palette.borderSubtle,
-        },
-      ]}
-    >
-      {TAB_ITEMS.map((tab) => {
-        const isCreate = tab.id === 'create';
-        const isActive = state.activeTab === tab.id && state.activeScreen === tab.id;
+    <View style={[styles.tabDockOuter, { backgroundColor: palette.baseBg }]}>
+      <View
+        accessibilityRole="tablist"
+        style={[
+          styles.tabBar,
+          {
+            backgroundColor: palette.cardSurface,
+            borderColor: palette.borderSubtle,
+          },
+        ]}
+      >
+        {TAB_ITEMS.map((tab) => {
+          const isCreate = tab.id === 'create';
+          const isActive = state.activeTab === tab.id && state.activeScreen === tab.id;
 
-        if (isCreate) {
+          if (isCreate) {
+            return (
+              <Pressable
+                key={tab.id}
+                onPress={() => navigate(tab.id)}
+                accessibilityRole="tab"
+                accessibilityLabel="Create new spark"
+                accessibilityState={{ selected: isActive }}
+                style={({ pressed }) => [
+                  styles.tabItem,
+                  { opacity: pressed ? 0.85 : 1, transform: [{ scale: pressed ? 0.94 : 1 }] },
+                ]}
+              >
+                <View
+                  style={[
+                    styles.createPill,
+                    {
+                      backgroundColor: palette.emerald,
+                      borderColor: palette.emeraldBright,
+                      borderWidth: 2,
+                    },
+                  ]}
+                >
+                  <TabIcon id="create" color={palette.textOnAccent} isActive={isActive} />
+                </View>
+              </Pressable>
+            );
+          }
+
+          const iconColor = isActive ? palette.emeraldBright : palette.textMuted;
+
           return (
             <Pressable
               key={tab.id}
               onPress={() => navigate(tab.id)}
               accessibilityRole="tab"
-              accessibilityLabel="Create new spark"
+              accessibilityLabel={tab.label}
               accessibilityState={{ selected: isActive }}
               style={({ pressed }) => [
                 styles.tabItem,
-                { opacity: pressed ? 0.86 : 1 },
+                { opacity: pressed ? 0.78 : 1 },
               ]}
             >
               <View
                 style={[
-                  styles.createPill,
+                  styles.tabIconWrap,
+                  isActive ? { backgroundColor: palette.emeraldSoft } : null,
+                ]}
+              >
+                <TabIcon id={tab.id} color={iconColor} isActive={isActive} />
+              </View>
+              <Text
+                numberOfLines={1}
+                style={[
+                  styles.tabLabel,
                   {
-                    width: 48,
-                    height: 48,
-                    borderRadius: 24,
-                    backgroundColor: isActive ? palette.emerald : palette.deepSurface,
-                    borderColor: isActive ? palette.emeraldBright : palette.textPrimary,
-                    borderWidth: 2.5,
+                    color: isActive ? palette.textPrimary : palette.textMuted,
+                    fontWeight: isActive ? '800' : '600',
                   },
                 ]}
               >
-                <TabIcon
-                  id="create"
-                  color={isActive ? palette.textOnAccent : palette.textPrimary}
-                  isActive={isActive}
-                />
-              </View>
+                {tab.label}
+              </Text>
             </Pressable>
           );
-        }
-
-        const iconColor = isActive ? palette.emeraldBright : palette.textMuted;
-
-        return (
-          <Pressable
-            key={tab.id}
-            onPress={() => navigate(tab.id)}
-            accessibilityRole="tab"
-            accessibilityLabel={tab.label}
-            accessibilityState={{ selected: isActive }}
-            style={({ pressed }) => [
-              styles.tabItem,
-              { opacity: pressed ? 0.8 : 1 },
-            ]}
-          >
-            {isActive ? (
-              <View
-                style={[styles.activeIndicator, { backgroundColor: palette.emeraldBright }]}
-              />
-            ) : null}
-            <TabIcon id={tab.id} color={iconColor} isActive={isActive} />
-            <Text
-              numberOfLines={1}
-              style={[
-                styles.tabLabel,
-                {
-                  color: iconColor,
-                  fontWeight: isActive ? '700' : '600',
-                },
-              ]}
-            >
-              {tab.label}
-            </Text>
-          </Pressable>
-        );
-      })}
+        })}
+      </View>
     </View>
   );
 }
@@ -417,7 +414,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.sm + 2,
+    paddingVertical: spacing.sm,
     borderBottomWidth: 1,
     gap: spacing.sm,
   },
@@ -431,9 +428,9 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
   },
   wordmark: {
-    fontSize: 21,
+    fontSize: 22,
     fontWeight: '900',
-    letterSpacing: -0.4,
+    letterSpacing: -0.5,
   },
   titleRow: {
     flexDirection: 'row',
@@ -451,7 +448,7 @@ const styles = StyleSheet.create({
   iconButton: {
     width: touchTargetMin,
     height: touchTargetMin,
-    borderRadius: radii.md,
+    borderRadius: radii.pill,
     borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
@@ -459,8 +456,8 @@ const styles = StyleSheet.create({
   },
   badge: {
     position: 'absolute',
-    top: 4,
-    right: 4,
+    top: 3,
+    right: 3,
     minWidth: 18,
     height: 18,
     borderRadius: 9,
@@ -471,60 +468,66 @@ const styles = StyleSheet.create({
   },
   badgeText: {
     fontSize: 10,
-    fontWeight: '800',
+    fontWeight: '900',
     lineHeight: 12,
   },
   noticeBar: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: spacing.sm,
-    paddingHorizontal: spacing.lg,
-    paddingVertical: 6,
+    gap: 6,
+    paddingHorizontal: spacing.md,
+    paddingVertical: 4,
     borderBottomWidth: 1,
   },
   noticeDot: {
-    width: 7,
-    height: 7,
-    borderRadius: 3.5,
+    width: 6,
+    height: 6,
+    borderRadius: 3,
   },
   noticeText: {
-    ...typeScale.micro,
-    letterSpacing: 0.15,
+    fontSize: 10.5,
+    fontWeight: '700',
+    letterSpacing: 0.2,
+  },
+  tabDockOuter: {
+    paddingHorizontal: spacing.md,
+    paddingTop: 6,
+    paddingBottom: spacing.sm,
   },
   tabBar: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-around',
-    paddingHorizontal: spacing.xs,
-    paddingTop: spacing.xs + 2,
-    paddingBottom: spacing.sm,
-    borderTopWidth: 1,
+    paddingHorizontal: 6,
+    paddingVertical: 6,
+    borderRadius: radii.xl + 4,
+    borderWidth: 1,
   },
   tabItem: {
     flex: 1,
-    minHeight: touchTargetMin + 6,
+    minHeight: touchTargetMin + 4,
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 3,
+    gap: 2,
     position: 'relative',
   },
-  activeIndicator: {
-    position: 'absolute',
-    top: -6,
-    width: 24,
-    height: 3,
-    borderRadius: radii.pill,
-  },
-  createPill: {
-    width: 40,
+  tabIconWrap: {
+    width: 42,
     height: 30,
     borderRadius: radii.pill,
     alignItems: 'center',
     justifyContent: 'center',
   },
+  createPill: {
+    width: 48,
+    height: 44,
+    borderRadius: radii.pill,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   tabLabel: {
-    fontSize: 11,
-    lineHeight: 14,
+    fontSize: 10.5,
+    lineHeight: 13,
   },
 });
