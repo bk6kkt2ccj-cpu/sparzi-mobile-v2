@@ -134,6 +134,42 @@ export function TopBar({ title, onBack }: TopBarProps) {
 
       <View style={styles.topBarRight}>
         <Pressable
+          onPress={() => navigate('people')}
+          accessibilityRole="button"
+          accessibilityLabel="Search people and find friends"
+          accessibilityState={{ selected: state.activeScreen === 'people' }}
+          style={({ pressed }) => [
+            styles.iconButton,
+            {
+              backgroundColor:
+                state.activeScreen === 'people'
+                  ? palette.emeraldSoft
+                  : pressed
+                    ? palette.elevatedSurface
+                    : palette.deepSurface,
+              borderColor:
+                state.activeScreen === 'people' ? palette.emeraldBorder : palette.borderSubtle,
+            },
+          ]}
+        >
+          <Svg width={20} height={20} viewBox="0 0 24 24" fill="none">
+            <Circle
+              cx="11"
+              cy="11"
+              r="6.5"
+              stroke={state.activeScreen === 'people' ? palette.emeraldBright : palette.textPrimary}
+              strokeWidth={2.2}
+            />
+            <Path
+              d="M16 16L20.5 20.5"
+              stroke={state.activeScreen === 'people' ? palette.emeraldBright : palette.textPrimary}
+              strokeWidth={2.2}
+              strokeLinecap="round"
+            />
+          </Svg>
+        </Pressable>
+
+        <Pressable
           onPress={() => navigate('messages')}
           accessibilityRole="button"
           accessibilityLabel={
@@ -354,13 +390,17 @@ export function BottomTabBar() {
                   style={[
                     styles.createPill,
                     {
-                      backgroundColor: palette.emerald,
-                      borderColor: palette.emeraldBright,
-                      borderWidth: 2,
+                      backgroundColor: isActive ? palette.emerald : '#061126',
+                      borderColor: isActive ? palette.emeraldBright : '#FFFFFF',
+                      borderWidth: 2.5,
                     },
                   ]}
                 >
-                  <TabIcon id="create" color={palette.textOnAccent} isActive={isActive} />
+                  <TabIcon
+                    id="create"
+                    color={isActive ? palette.textOnAccent : '#FFFFFF'}
+                    isActive={isActive}
+                  />
                 </View>
               </Pressable>
             );

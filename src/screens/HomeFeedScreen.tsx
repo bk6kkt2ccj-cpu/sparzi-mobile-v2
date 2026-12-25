@@ -271,7 +271,7 @@ export function HomeFeedScreen() {
         onScroll={handleFeedScroll}
         scrollEventThrottle={150}
       >
-        {/* Youth Safety compact status pill (protections stay 100% active without blocking feed) */}
+        {/* Youth Safety compact status pill */}
         {state.settings.youthSafetyMode ? (
           <Pressable
             onPress={() => navigate('settings')}
@@ -291,64 +291,7 @@ export function HomeFeedScreen() {
           </Pressable>
         ) : null}
 
-        {/* Story-first Orbital Sparks Rail */}
-        <View style={styles.sectionBlock}>
-          <View style={styles.sectionHeaderRow}>
-            <Text style={[styles.sectionTitle, { color: palette.textPrimary }]}>
-              Sparks
-            </Text>
-            <Pill
-              label={`${visibleStories.filter((s) => !s.seen).length} new`}
-              tone="emerald"
-            />
-          </View>
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            contentContainerStyle={styles.storiesRow}
-          >
-            {visibleStories.map((story, idx) => (
-              <Pressable
-                key={story.id}
-                onPress={() => openStory(idx)}
-                accessibilityRole="button"
-                accessibilityLabel={`Open story from ${story.authorName}: ${story.title}${story.seen ? ' (seen)' : ' (new)'}`}
-                style={({ pressed }) => [
-                  styles.storyCard,
-                  { opacity: pressed ? 0.8 : 1 },
-                ]}
-              >
-                <View style={styles.storyAvatarWrap}>
-                  <Avatar
-                    initials={story.initials}
-                    color={story.color}
-                    size={54}
-                    ring={!story.seen}
-                  />
-                  {!story.seen ? (
-                    <View
-                      style={[
-                        styles.storyNewDot,
-                        { backgroundColor: palette.emeraldBright, borderColor: palette.baseBg },
-                      ]}
-                    />
-                  ) : null}
-                </View>
-                <Text
-                  numberOfLines={1}
-                  style={[
-                    styles.storyName,
-                    { color: story.seen ? palette.textMuted : palette.textPrimary },
-                  ]}
-                >
-                  {story.authorName}
-                </Text>
-              </Pressable>
-            ))}
-          </ScrollView>
-        </View>
-
-        {/* Sleek quick-composer pill with one-tap Photo & Video jump */}
+        {/* Reference-matched top quick-composer bar: [green-ring avatar] What's sparking today? [photo icon] */}
         <Pressable
           onPress={() => navigate('create')}
           accessibilityRole="button"
@@ -368,31 +311,84 @@ export function HomeFeedScreen() {
             size={36}
             ring
           />
-          <Text style={[styles.quickComposerText, { color: palette.textMuted }]}>
-            Drop a spark…
+          <Text style={[styles.quickComposerText, { color: palette.textSecondary }]}>
+            What&apos;s sparking today?
           </Text>
           <View style={styles.quickMediaRow}>
             <View
               style={[
                 styles.quickMediaChip,
-                { backgroundColor: palette.emeraldSoft, borderColor: palette.emeraldBorder },
+                { backgroundColor: palette.deepSurface, borderColor: palette.borderSubtle },
               ]}
             >
-              <Text style={styles.quickMediaEmoji}>📷</Text>
-            </View>
-            <View
-              style={[
-                styles.quickMediaChip,
-                { backgroundColor: palette.infoSoft, borderColor: palette.borderSubtle },
-              ]}
-            >
-              <Text style={styles.quickMediaEmoji}>🎥</Text>
+              <Text style={styles.quickMediaEmoji}>🖼</Text>
             </View>
           </View>
         </Pressable>
 
-        {/* Search bar & filter chips */}
+        {/* Reference-matched solid green pill segment bar right below composer */}
         <View style={styles.controlsBlock}>
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.filterRow}
+          >
+            {FEED_FILTERS.map((item) => {
+              const selected = filter === item.id;
+              return (
+                <Pressable
+                  key={item.id}
+                  onPress={() => setFilter(item.id)}
+                  accessibilityRole="button"
+                  accessibilityState={{ selected }}
+                  accessibilityLabel={`Filter feed by ${item.label}`}
+                  style={({ pressed }) => [
+                    styles.filterChip,
+                    {
+                      backgroundColor: selected ? palette.emerald : palette.deepSurface,
+                      borderColor: selected ? palette.emeraldBright : palette.borderSubtle,
+                      opacity: pressed ? 0.85 : 1,
+                    },
+                  ]}
+                >
+                  <Text
+                    style={[
+                      styles.filterChipText,
+                      {
+                        color: selected ? palette.textOnAccent : palette.textPrimary,
+                        fontWeight: selected ? '800' : '600',
+                      },
+                    ]}
+                  >
+                    {item.label}
+                  </Text>
+                </Pressable>
+              );
+            })}
+            <Pressable
+              onPress={() => navigate('people')}
+              accessibilityRole="button"
+              accessibilityLabel="Find friends and search user profiles"
+              style={({ pressed }) => [
+                styles.filterChip,
+                {
+                  backgroundColor: palette.deepSurface,
+                  borderColor:
+                    state.incomingFriendIds.length > 0
+                      ? palette.emeraldBorder
+                      : palette.borderSubtle,
+                  opacity: pressed ? 0.85 : 1,
+                },
+              ]}
+            >
+              <Text style={[styles.filterChipText, { color: palette.emeraldBright }]}>
+                {state.incomingFriendIds.length > 0
+                  ? `Friends (${state.incomingFriendIds.length})`
+                  : 'Friends'}
+              </Text>
+            </Pressable>
+          </ScrollView>
+
           <View
             style={[
               styles.searchWrap,
@@ -423,63 +419,50 @@ export function HomeFeedScreen() {
             ) : null}
           </View>
 
+          {/* Compact horizontal Sparks stories strip */}
           <ScrollView
             horizontal
             showsHorizontalScrollIndicator={false}
-            contentContainerStyle={styles.filterRow}
+            contentContainerStyle={styles.storiesRow}
           >
-            {FEED_FILTERS.map((item) => {
-              const selected = filter === item.id;
-              return (
-                <Pressable
-                  key={item.id}
-                  onPress={() => setFilter(item.id)}
-                  accessibilityRole="button"
-                  accessibilityState={{ selected }}
-                  accessibilityLabel={`Filter feed by ${item.label}`}
-                  style={({ pressed }) => [
-                    styles.filterChip,
-                    {
-                      backgroundColor: selected ? palette.emeraldSoft : palette.deepSurface,
-                      borderColor: selected ? palette.emeraldBorder : palette.borderSubtle,
-                      opacity: pressed ? 0.85 : 1,
-                    },
+            {visibleStories.map((story, idx) => (
+              <Pressable
+                key={story.id}
+                onPress={() => openStory(idx)}
+                accessibilityRole="button"
+                accessibilityLabel={`Open story from ${story.authorName}: ${story.title}${story.seen ? ' (seen)' : ' (new)'}`}
+                style={({ pressed }) => [
+                  styles.storyCard,
+                  { opacity: pressed ? 0.8 : 1 },
+                ]}
+              >
+                <View style={styles.storyAvatarWrap}>
+                  <Avatar
+                    initials={story.initials}
+                    color={story.color}
+                    size={48}
+                    ring={!story.seen}
+                  />
+                  {!story.seen ? (
+                    <View
+                      style={[
+                        styles.storyNewDot,
+                        { backgroundColor: palette.emeraldBright, borderColor: palette.baseBg },
+                      ]}
+                    />
+                  ) : null}
+                </View>
+                <Text
+                  numberOfLines={1}
+                  style={[
+                    styles.storyName,
+                    { color: story.seen ? palette.textMuted : palette.textPrimary },
                   ]}
                 >
-                  <Text
-                    style={[
-                      styles.filterChipText,
-                      { color: selected ? palette.emeraldBright : palette.textSecondary },
-                    ]}
-                  >
-                    {item.label}
-                  </Text>
-                </Pressable>
-              );
-            })}
-            <Pressable
-              onPress={() => navigate('people')}
-              accessibilityRole="button"
-              accessibilityLabel="Find friends and search user profiles"
-              style={({ pressed }) => [
-                styles.filterChip,
-                {
-                  backgroundColor:
-                    state.incomingFriendIds.length > 0 ? palette.emeraldSoft : palette.deepSurface,
-                  borderColor:
-                    state.incomingFriendIds.length > 0
-                      ? palette.emeraldBorder
-                      : palette.borderSubtle,
-                  opacity: pressed ? 0.85 : 1,
-                },
-              ]}
-            >
-              <Text style={[styles.filterChipText, { color: palette.emeraldBright }]}>
-                {state.incomingFriendIds.length > 0
-                  ? `Find Friends (${state.incomingFriendIds.length})`
-                  : 'Find Friends'}
-              </Text>
-            </Pressable>
+                  {story.authorName}
+                </Text>
+              </Pressable>
+            ))}
           </ScrollView>
 
           {matchedPeople.length > 0 ? (

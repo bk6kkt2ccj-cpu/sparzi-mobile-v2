@@ -373,10 +373,48 @@ export function CirclesScreen() {
         keyboardShouldPersistTaps="handled"
       >
         <View style={styles.headerBlock}>
-          <Text style={[typeScale.title, { color: palette.textPrimary }]}>Circles</Text>
-          <Text style={[typeScale.caption, { color: palette.textSecondary }]}>
-            {joinedCount} of {state.circles.length} joined · Calm, moderated topic communities
+          <Text style={[typeScale.title, { color: palette.textPrimary }]}>
+            Find your community
           </Text>
+          <Text style={[typeScale.caption, { color: palette.textSecondary }]}>
+            {joinedCount} joined · Safe, moderated Sparzi Circles
+          </Text>
+        </View>
+
+        <View style={styles.chipRow}>
+          {(['all', 'joined'] as const).map((key) => {
+            const active = filter === key;
+            const label = key === 'all' ? 'Discover' : `My Circles (${joinedCount})`;
+            return (
+              <Pressable
+                key={key}
+                onPress={() => setFilter(key)}
+                accessibilityRole="button"
+                accessibilityState={{ selected: active }}
+                accessibilityLabel={`Filter ${label}`}
+                style={({ pressed }) => [
+                  styles.chip,
+                  {
+                    backgroundColor: active ? palette.emerald : palette.deepSurface,
+                    borderColor: active ? palette.emeraldBright : palette.borderSubtle,
+                    opacity: pressed ? 0.85 : 1,
+                  },
+                ]}
+              >
+                <Text
+                  style={[
+                    typeScale.caption,
+                    {
+                      color: active ? palette.textOnAccent : palette.textPrimary,
+                      fontWeight: active ? '800' : '600',
+                    },
+                  ]}
+                >
+                  {label}
+                </Text>
+              </Pressable>
+            );
+          })}
         </View>
 
         <TextInput
@@ -395,39 +433,6 @@ export function CirclesScreen() {
           ]}
         />
 
-        <View style={styles.chipRow}>
-          {(['all', 'joined'] as const).map((key) => {
-            const active = filter === key;
-            const label = key === 'all' ? `All (${state.circles.length})` : `Joined (${joinedCount})`;
-            return (
-              <Pressable
-                key={key}
-                onPress={() => setFilter(key)}
-                accessibilityRole="button"
-                accessibilityState={{ selected: active }}
-                accessibilityLabel={`Filter ${label}`}
-                style={({ pressed }) => [
-                  styles.chip,
-                  {
-                    backgroundColor: active ? palette.emeraldSoft : palette.deepSurface,
-                    borderColor: active ? palette.emeraldBorder : palette.borderSubtle,
-                    opacity: pressed ? 0.85 : 1,
-                  },
-                ]}
-              >
-                <Text
-                  style={[
-                    typeScale.caption,
-                    { color: active ? palette.emeraldBright : palette.textSecondary, fontWeight: '700' },
-                  ]}
-                >
-                  {label}
-                </Text>
-              </Pressable>
-            );
-          })}
-        </View>
-
         {filteredCircles.length === 0 ? (
           <View
             style={[
@@ -439,7 +444,7 @@ export function CirclesScreen() {
               No matching Circles
             </Text>
             <Text style={[typeScale.caption, { color: palette.textSecondary, textAlign: 'center' }]}>
-              Try clearing your search or switching back to All Circles.
+              Try clearing your search or switching back to Discover.
             </Text>
             <ActionButton
               label="Reset Filters"
@@ -452,52 +457,59 @@ export function CirclesScreen() {
             />
           </View>
         ) : (
-          filteredCircles.map((circle) => (
-            <View
-              key={circle.id}
-              style={[
-                styles.card,
-                { backgroundColor: palette.cardSurface, borderColor: palette.borderSubtle },
-              ]}
-            >
-              <Pressable
-                onPress={() => handleOpenCircle(circle)}
-                accessibilityRole="button"
-                accessibilityLabel={`Open ${circle.name} Circle details`}
-              >
-                <OrbitalArt tone={circle.accentTone} height={112} label={circle.category} />
-                <View style={styles.cardBody}>
-                  <View style={styles.rowBetween}>
-                    <View style={styles.flexOne}>
-                      <Text style={[typeScale.subtitle, { color: palette.textPrimary }]}>
-                        {circle.name}
-                      </Text>
-                      <Text style={[typeScale.caption, { color: palette.textMuted }]}>
-                        {formatMemberCount(circle.memberCount)} members · {circle.channels.length}{' '}
-                        {circle.channels.length === 1 ? 'channel' : 'channels'}
-                      </Text>
-                    </View>
-                    <Pill
-                      label={circle.isYouthSafeModerated ? 'Youth-Safe' : circle.category}
-                      tone={circle.isYouthSafeModerated ? 'emerald' : 'neutral'}
-                    />
-                  </View>
-                  <Text style={[typeScale.body, { color: palette.textSecondary }]}>
-                    {circle.description}
-                  </Text>
-                  <View style={styles.rowWrap}>
-                    {circle.channels.map((ch) => (
-                      <Pill key={ch.id} label={ch.name} tone="info" />
-                    ))}
-                  </View>
-                </View>
-              </Pressable>
+          filteredCircles.map((circle) => {
+            const tileMeta = (() => {
+              const cat = circle.category.toLowerCase();
+              if (cat.includes('tech') || cat.includes('design')) return { bg: palette.catTech, glyph: '💻' };
+              if (cat.includes('space') || cat.includes('science')) return { bg: palette.catGaming, glyph: '🪐' };
+              if (cat.includes('music') || cat.includes('audio')) return { bg: palette.catMusic, glyph: '🎵' };
+              if (cat.includes('nature') || cat.includes('climate')) return { bg: palette.catNature, glyph: '🌿' };
+              return { bg: palette.catCreators, glyph: '✨' };
+            })();
+
+            return (
               <View
+                key={circle.id}
                 style={[
-                  styles.cardFooter,
-                  { borderTopColor: palette.borderSubtle },
+                  styles.card,
+                  {
+                    backgroundColor: palette.cardSurface,
+                    borderColor: palette.borderSubtle,
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                    padding: spacing.md,
+                    gap: spacing.md,
+                  },
                 ]}
               >
+                <Pressable
+                  onPress={() => handleOpenCircle(circle)}
+                  accessibilityRole="button"
+                  accessibilityLabel={`Open ${circle.name} Circle details`}
+                  style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md, flex: 1, minWidth: 0 }}
+                >
+                  <View
+                    style={{
+                      width: 48,
+                      height: 48,
+                      borderRadius: 13,
+                      backgroundColor: tileMeta.bg,
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      flexShrink: 0,
+                    }}
+                  >
+                    <Text style={{ fontSize: 22 }}>{tileMeta.glyph}</Text>
+                  </View>
+                  <View style={styles.flexOne}>
+                    <Text numberOfLines={1} style={[typeScale.subtitle, { color: palette.textPrimary }]}>
+                      {circle.name}
+                    </Text>
+                    <Text numberOfLines={1} style={[typeScale.caption, { color: palette.textMuted }]}>
+                      {formatMemberCount(circle.memberCount)} members · {circle.category}
+                    </Text>
+                  </View>
+                </Pressable>
                 <ActionButton
                   label={circle.isJoined ? 'Joined' : 'Join'}
                   variant={circle.isJoined ? 'secondary' : 'primary'}
@@ -507,26 +519,9 @@ export function CirclesScreen() {
                     circle.isJoined ? `Leave ${circle.name}` : `Join ${circle.name}`
                   }
                 />
-                <ActionButton
-                  label="Open"
-                  variant="ghost"
-                  compact
-                  onPress={() => handleOpenCircle(circle)}
-                  accessibilityLabel={`View rules and channels for ${circle.name}`}
-                />
-                <ActionButton
-                  label="Report"
-                  variant="ghost"
-                  compact
-                  onPress={() => {
-                    setSelectedReason(REPORT_REASONS[0]);
-                    setReportTarget(circle);
-                  }}
-                  accessibilityLabel={`Report ${circle.name}`}
-                />
               </View>
-            </View>
-          ))
+            );
+          })
         )}
       </ScrollView>
 

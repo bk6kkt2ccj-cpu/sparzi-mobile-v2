@@ -230,12 +230,19 @@ export function MySpaceScreen() {
         <View
           style={[
             styles.tabBar,
-            { backgroundColor: palette.deepSurface, borderColor: palette.borderSubtle },
+            {
+              backgroundColor: 'transparent',
+              borderColor: 'transparent',
+              borderBottomWidth: 1,
+              borderBottomColor: palette.borderSubtle,
+              borderRadius: 0,
+              padding: 0,
+            },
           ]}
         >
           {(
             [
-              { id: 'sparks', label: `My Sparks (${mySparks.length})` },
+              { id: 'sparks', label: `Posts (${mySparks.length})` },
               { id: 'saved', label: `Saved (${savedPosts.length + savedWatch.length})` },
               { id: 'circles', label: `Circles (${joinedCircles.length})` },
             ] as const
@@ -250,8 +257,11 @@ export function MySpaceScreen() {
                 style={[
                   styles.tabButton,
                   {
-                    backgroundColor: active ? palette.emeraldSoft : 'transparent',
-                    borderColor: active ? palette.emeraldBorder : 'transparent',
+                    backgroundColor: 'transparent',
+                    borderColor: 'transparent',
+                    borderBottomWidth: active ? 2.5 : 0,
+                    borderBottomColor: active ? palette.emeraldBright : 'transparent',
+                    borderRadius: 0,
                   },
                 ]}
               >
@@ -261,7 +271,7 @@ export function MySpaceScreen() {
                     typeScale.caption,
                     {
                       color: active ? palette.emeraldBright : palette.textSecondary,
-                      fontWeight: '700',
+                      fontWeight: active ? '800' : '600',
                     },
                   ]}
                 >

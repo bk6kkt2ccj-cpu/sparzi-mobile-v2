@@ -168,13 +168,14 @@ export function CreatePostScreen() {
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
       >
+        {/* Reference-matched author header */}
         <View style={styles.headerRow}>
           <View style={styles.headerTextWrap}>
             <Text style={[styles.screenTitle, { color: palette.textPrimary }]}>
-              Create Spark
+              {state.currentUser?.displayName ?? 'Create Post'}
             </Text>
             <Text style={[styles.screenSubtitle, { color: palette.textSecondary }]}>
-              Posts stay strictly inside your local Demo Mode feed.
+              @{state.currentUser?.handle ?? 'sparzi.demo'} · Audience: {audience} · Local Demo
             </Text>
           </View>
           <Pill label="Local Only" tone="emerald" />
@@ -192,7 +193,7 @@ export function CreatePostScreen() {
           </View>
         ) : null}
 
-        {/* Body Composer */}
+        {/* Open Body Composer matching photo-1.jpg */}
         <View
           style={[
             styles.card,
@@ -200,7 +201,7 @@ export function CreatePostScreen() {
           ]}
         >
           <View style={styles.labelRow}>
-            <Text style={[styles.fieldLabel, { color: palette.textPrimary }]}>Your Spark</Text>
+            <Text style={[styles.fieldLabel, { color: palette.textPrimary }]}>What&apos;s sparking today?</Text>
             <Text
               style={[
                 styles.charCounter,
@@ -223,7 +224,7 @@ export function CreatePostScreen() {
               setBody(text);
               if (formError) setFormError(null);
             }}
-            placeholder="Share a calm update, creative idea, or question for your Circles..."
+            placeholder="Share a photo, video, question, or idea with your Circles…"
             placeholderTextColor={palette.textMuted}
             multiline
             maxLength={MAX_POST_LENGTH}
@@ -238,6 +239,85 @@ export function CreatePostScreen() {
               },
             ]}
           />
+        </View>
+
+        {/* Quick 4-tile media bar matching photo-1.jpg */}
+        <View
+          style={[
+            styles.quickBar,
+            { backgroundColor: palette.cardSurface, borderColor: palette.borderSubtle },
+          ]}
+        >
+          <Pressable
+            onPress={() => {
+              if (Platform.OS === 'web') imageInputRef.current?.click();
+              else setFormError('Photo upload is enabled in the browser / Safari demo.');
+            }}
+            accessibilityRole="button"
+            accessibilityLabel="Add photo"
+            style={({ pressed }) => [styles.quickTile, { opacity: pressed ? 0.72 : 1 }]}
+          >
+            <View style={[styles.quickIconBox, { backgroundColor: 'rgba(56, 189, 248, 0.16)' }]}>
+              <Text style={styles.quickIconGlyph}>🖼</Text>
+            </View>
+            <Text style={[styles.quickLabel, { color: palette.textSecondary }]}>Photo</Text>
+          </Pressable>
+          <Pressable
+            onPress={() => {
+              if (Platform.OS === 'web') videoInputRef.current?.click();
+              else setFormError('Video upload is enabled in the browser / Safari demo.');
+            }}
+            accessibilityRole="button"
+            accessibilityLabel="Add video"
+            style={({ pressed }) => [styles.quickTile, { opacity: pressed ? 0.72 : 1 }]}
+          >
+            <View style={[styles.quickIconBox, { backgroundColor: 'rgba(244, 63, 94, 0.18)' }]}>
+              <Text style={styles.quickIconGlyph}>▶</Text>
+            </View>
+            <Text style={[styles.quickLabel, { color: palette.textSecondary }]}>Video</Text>
+          </Pressable>
+          <Pressable
+            onPress={() => {
+              setPollEnabled((prev) => !prev);
+              if (formError) setFormError(null);
+            }}
+            accessibilityRole="button"
+            accessibilityState={{ selected: pollEnabled }}
+            accessibilityLabel={pollEnabled ? 'Remove poll' : 'Add poll'}
+            style={({ pressed }) => [
+              styles.quickTile,
+              pollEnabled ? { backgroundColor: palette.emeraldSoft, borderRadius: radii.md } : null,
+              { opacity: pressed ? 0.72 : 1 },
+            ]}
+          >
+            <View style={[styles.quickIconBox, { backgroundColor: 'rgba(250, 204, 21, 0.18)' }]}>
+              <Text style={styles.quickIconGlyph}>📊</Text>
+            </View>
+            <Text
+              style={[
+                styles.quickLabel,
+                { color: pollEnabled ? palette.emeraldBright : palette.textSecondary },
+              ]}
+            >
+              Poll
+            </Text>
+          </Pressable>
+          <Pressable
+            onPress={() =>
+              dispatch({
+                type: 'TOAST',
+                text: 'Live Rooms coming soon with Supabase Realtime.',
+              })
+            }
+            accessibilityRole="button"
+            accessibilityLabel="Live Rooms coming soon"
+            style={({ pressed }) => [styles.quickTile, { opacity: pressed ? 0.72 : 1 }]}
+          >
+            <View style={[styles.quickIconBox, { backgroundColor: 'rgba(239, 68, 68, 0.18)' }]}>
+              <Text style={styles.quickIconGlyph}>📡</Text>
+            </View>
+            <Text style={[styles.quickLabel, { color: palette.textSecondary }]}>Live</Text>
+          </Pressable>
         </View>
 
         {/* Audience selector */}
@@ -826,5 +906,38 @@ const styles = StyleSheet.create({
     borderRadius: radii.md,
     paddingHorizontal: spacing.md,
     ...typeScale.caption,
+  },
+  quickBar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    borderWidth: 1,
+    borderRadius: radii.xl,
+    paddingVertical: spacing.sm,
+    paddingHorizontal: spacing.xs,
+    gap: spacing.xs,
+  },
+  quickTile: {
+    flex: 1,
+    minHeight: touchTargetMin + 14,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 5,
+    paddingVertical: 4,
+  },
+  quickIconBox: {
+    width: 38,
+    height: 38,
+    borderRadius: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  quickIconGlyph: {
+    fontSize: 18,
+    color: '#FFFFFF',
+  },
+  quickLabel: {
+    ...typeScale.micro,
+    fontWeight: '700',
   },
 });

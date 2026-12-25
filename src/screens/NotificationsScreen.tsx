@@ -33,7 +33,6 @@ export function NotificationsScreen() {
     palette,
     unreadNotificationsCount,
     dispatch,
-    goBackFromOverlay,
     navigate,
   } = useSparziStore();
   const [filter, setFilter] = useState<FilterCategory>('all');
@@ -60,6 +59,16 @@ export function NotificationsScreen() {
         <Text style={[typeScale.subtitle, { color: palette.textPrimary }]}>{title}</Text>
         {items.map((item) => {
           const meta = CATEGORY_META[item.category];
+          const glyphColor =
+            item.category === 'like'
+              ? palette.heartPink
+              : item.category === 'circle'
+                ? palette.emeraldBright
+                : item.category === 'message'
+                  ? palette.info
+                  : item.category === 'safety'
+                    ? palette.warning
+                    : palette.textPrimary;
           return (
             <Pressable
               key={item.id}
@@ -76,7 +85,7 @@ export function NotificationsScreen() {
               ]}
             >
               <View style={[styles.iconBadge, { backgroundColor: palette.deepSurface }]}>
-                <Text style={styles.iconGlyph}>{meta.icon}</Text>
+                <Text style={[styles.iconGlyph, { color: glyphColor }]}>{meta.icon}</Text>
               </View>
               <View style={styles.flexOne}>
                 <View style={styles.metaRow}>
@@ -117,17 +126,6 @@ export function NotificationsScreen() {
         showsVerticalScrollIndicator={false}
       >
         <View style={styles.headerRow}>
-          <Pressable
-            onPress={goBackFromOverlay}
-            accessibilityRole="button"
-            accessibilityLabel="Close Notifications"
-            style={[
-              styles.backBtn,
-              { backgroundColor: palette.cardSurface, borderColor: palette.borderSubtle },
-            ]}
-          >
-            <Text style={[typeScale.bodyStrong, { color: palette.textPrimary }]}>←</Text>
-          </Pressable>
           <View style={styles.flexOne}>
             <Text style={[typeScale.title, { color: palette.textPrimary }]}>Notifications</Text>
             <Text style={[typeScale.micro, { color: palette.textMuted }]}>
@@ -161,8 +159,8 @@ export function NotificationsScreen() {
                 style={({ pressed }) => [
                   styles.chip,
                   {
-                    backgroundColor: active ? palette.emeraldSoft : palette.deepSurface,
-                    borderColor: active ? palette.emeraldBorder : palette.borderSubtle,
+                    backgroundColor: active ? palette.emerald : palette.deepSurface,
+                    borderColor: active ? palette.emeraldBright : palette.borderSubtle,
                     opacity: pressed ? 0.85 : 1,
                   },
                 ]}
@@ -171,8 +169,8 @@ export function NotificationsScreen() {
                   style={[
                     typeScale.caption,
                     {
-                      color: active ? palette.emeraldBright : palette.textSecondary,
-                      fontWeight: '700',
+                      color: active ? palette.textOnAccent : palette.textPrimary,
+                      fontWeight: active ? '800' : '600',
                     },
                   ]}
                 >
