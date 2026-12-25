@@ -38,10 +38,13 @@ export function setStoredToken(token: string | null): void {
   }
 }
 
-function resolveApiBase(): string {
+function resolveApiBase(): string | null {
   const configured = process.env.EXPO_PUBLIC_API_URL;
   if (configured) return configured.replace(/\/+$/, '');
   if (typeof globalThis !== 'undefined' && 'location' in globalThis && globalThis.location?.origin?.startsWith('http')) {
+    if (globalThis.location.hostname.endsWith('.github.io')) {
+      return null;
+    }
     return globalThis.location.origin;
   }
   return 'http://127.0.0.1:3001';
@@ -55,6 +58,10 @@ export interface ApiResult<T> {
 }
 
 async function request<T>(path: string, init: RequestInit = {}): Promise<ApiResult<T>> {
+  const base = resolveApiBase();
+  if (!base) {
+    return { ok: false, status: 0, error: 'Static hosting mode (local demo active).' };
+  }
   const token = getStoredToken();
   const headers: Record<string, string> = {
     'Content-Type': 'application/json',
@@ -63,14 +70,21 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<ApiResu
   if (token) headers.Authorization = `Bearer ${token}`;
 
   try {
-    const res = await fetch(`${resolveApiBase()}${path}`, {
+    const res = await fetch(`${base}${path}`, {
       ...init,
       headers,
     });
+    const contentType = res.headers.get('content-type') || '';
     const text = await res.text();
-    const json = text ? (JSON.parse(text) as T & { error?: string }) : ({} as T & { error?: string });
+    const isJson = contentType.includes('application/json');
+    const json = text && isJson
+      ? (JSON.parse(text) as T & { error?: string })
+      : ({} as T & { error?: string });
     if (!res.ok) {
       return { ok: false, status: res.status, error: json.error || `Request failed (${res.status})` };
+    }
+    if (!isJson) {
+      return { ok: false, status: res.status, error: 'Unexpected non-JSON API response.' };
     }
     return { ok: true, status: res.status, data: json };
   } catch (err) {
