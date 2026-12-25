@@ -85,22 +85,39 @@ export function MySpaceScreen() {
             { backgroundColor: palette.cardSurface, borderColor: palette.borderSubtle },
           ]}
         >
-          <OrbitalArt tone="aurora" height={128} />
+          <OrbitalArt tone="aurora" height={106} />
           <View style={styles.profileBody}>
             <View style={styles.avatarRow}>
               <View style={styles.avatarOverlap}>
                 <Avatar initials={user.initials} color={user.avatarColor} size={74} ring />
               </View>
               <View style={styles.badgeRow}>
-                {user.isVerifiedDemo && <Pill label="Verified Demo" tone="emerald" />}
+                <Pill label={state.settings.privateProfile ? 'Private' : 'Public'} tone="neutral" />
                 {state.settings.youthSafetyMode && <Pill label="Youth Safety" tone="info" />}
               </View>
             </View>
 
             <View style={styles.identityBlock}>
-              <Text style={[typeScale.title, { color: palette.textPrimary }]}>
-                {user.displayName}
-              </Text>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                <Text style={[typeScale.title, { color: palette.textPrimary }]}>
+                  {user.displayName}
+                </Text>
+                {user.isVerifiedDemo && (
+                  <View
+                    accessibilityLabel="Verified demo account"
+                    style={{
+                      width: 20,
+                      height: 20,
+                      borderRadius: 10,
+                      backgroundColor: palette.verifiedBlue,
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                    }}
+                  >
+                    <Text style={{ color: '#031524', fontSize: 12, fontWeight: '900' }}>✓</Text>
+                  </View>
+                )}
+              </View>
               <Text style={[typeScale.caption, { color: palette.textMuted }]}>@{user.handle}</Text>
               <Text style={[typeScale.body, { color: palette.textSecondary, marginTop: spacing.xs }]}>
                 {user.bio}

@@ -78,7 +78,7 @@ export function UserProfileScreen() {
             { backgroundColor: palette.cardSurface, borderColor: palette.borderSubtle },
           ]}
         >
-          <OrbitalArt tone={profile.bannerTone} height={124} label={profile.locationLabel} />
+          <OrbitalArt tone={profile.bannerTone} height={116} />
           <View style={styles.profileBody}>
             <View style={styles.avatarRow}>
               <View style={styles.avatarOverlap}>
@@ -90,7 +90,6 @@ export function UserProfileScreen() {
                 />
               </View>
               <View style={styles.badgeRow}>
-                {profile.isVerifiedDemo ? <Pill label="Verified Demo" tone="emerald" /> : null}
                 {isFriend ? <Pill label="Friend ✓" tone="emerald" /> : null}
                 {isIncoming ? <Pill label="Requested You" tone="info" /> : null}
                 {isMuted ? <Pill label="Muted" tone="neutral" /> : null}
@@ -98,9 +97,26 @@ export function UserProfileScreen() {
             </View>
 
             <View style={styles.identityBlock}>
-              <Text style={[typeScale.title, { color: palette.textPrimary }]}>
-                {profile.displayName}
-              </Text>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                <Text style={[typeScale.title, { color: palette.textPrimary }]}>
+                  {profile.displayName}
+                </Text>
+                {profile.isVerifiedDemo ? (
+                  <View
+                    accessibilityLabel="Verified demo account"
+                    style={{
+                      width: 20,
+                      height: 20,
+                      borderRadius: 10,
+                      backgroundColor: palette.verifiedBlue,
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                    }}
+                  >
+                    <Text style={{ color: '#031524', fontSize: 12, fontWeight: '900' }}>✓</Text>
+                  </View>
+                ) : null}
+              </View>
               <Text style={[typeScale.caption, { color: palette.textMuted }]}>
                 @{profile.handle} · {profile.joinedLabel}
               </Text>
@@ -213,9 +229,18 @@ export function UserProfileScreen() {
 
         {!isBlocked ? (
           <>
-            <View style={styles.tabRow}>
+            <View
+              style={[
+                styles.tabRow,
+                {
+                  borderBottomWidth: 1,
+                  borderBottomColor: palette.borderSubtle,
+                  gap: 0,
+                },
+              ]}
+            >
               {[
-                { id: 'sparks' as const, label: `Sparks (${userPosts.length})` },
+                { id: 'sparks' as const, label: `Posts (${userPosts.length})` },
                 { id: 'about' as const, label: 'About & Circles' },
               ].map((item) => {
                 const selected = tab === item.id;
@@ -223,20 +248,27 @@ export function UserProfileScreen() {
                   <Pressable
                     key={item.id}
                     onPress={() => setTab(item.id)}
-                    accessibilityRole="button"
+                    accessibilityRole="tab"
                     accessibilityState={{ selected }}
                     style={[
                       styles.tabChip,
                       {
-                        backgroundColor: selected ? palette.emeraldSoft : palette.deepSurface,
-                        borderColor: selected ? palette.emeraldBorder : palette.borderSubtle,
+                        flex: 1,
+                        backgroundColor: 'transparent',
+                        borderWidth: 0,
+                        borderBottomWidth: selected ? 2.5 : 0,
+                        borderBottomColor: selected ? palette.emeraldBright : 'transparent',
+                        borderRadius: 0,
                       },
                     ]}
                   >
                     <Text
                       style={[
                         styles.tabText,
-                        { color: selected ? palette.emeraldBright : palette.textSecondary },
+                        {
+                          color: selected ? palette.emeraldBright : palette.textSecondary,
+                          fontWeight: selected ? '800' : '600',
+                        },
                       ]}
                     >
                       {item.label}

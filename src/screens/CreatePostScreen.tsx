@@ -176,10 +176,16 @@ export function CreatePostScreen() {
               {state.currentUser?.displayName ?? 'Create Post'}
             </Text>
             <Text style={[styles.screenSubtitle, { color: palette.textSecondary }]}>
-              @{state.currentUser?.handle ?? 'sparzi.demo'} · {audience} · Demo
+              @{state.currentUser?.handle ?? 'sparzi.demo'} · {audience}
             </Text>
           </View>
-          <Pill label="Local Only" tone="emerald" />
+          <ActionButton
+            label="Share"
+            variant="primary"
+            compact
+            onPress={handlePublish}
+            accessibilityLabel="Share spark to feed"
+          />
         </View>
 
         {formError ? (
@@ -338,7 +344,7 @@ export function CreatePostScreen() {
               <Pill label="Safety Default" tone="emerald" />
             ) : null}
           </View>
-          <View style={styles.audienceRow}>
+          <View style={{ flexDirection: 'row', gap: spacing.sm }}>
             {AUDIENCE_OPTIONS.map((opt) => {
               const selected = audience === opt.id;
               return (
@@ -351,8 +357,12 @@ export function CreatePostScreen() {
                   style={({ pressed }) => [
                     styles.audienceCard,
                     {
-                      backgroundColor: selected ? palette.emeraldSoft : palette.deepSurface,
-                      borderColor: selected ? palette.emeraldBorder : palette.borderSubtle,
+                      flex: 1,
+                      minHeight: touchTargetMin,
+                      borderRadius: radii.pill,
+                      alignItems: 'center',
+                      backgroundColor: selected ? palette.emerald : palette.deepSurface,
+                      borderColor: selected ? palette.emeraldBright : palette.borderSubtle,
                       opacity: pressed ? 0.85 : 1,
                     },
                   ]}
@@ -360,13 +370,14 @@ export function CreatePostScreen() {
                   <Text
                     style={[
                       styles.audienceLabel,
-                      { color: selected ? palette.emeraldBright : palette.textPrimary },
+                      {
+                        fontSize: 13.5,
+                        color: selected ? palette.textOnAccent : palette.textPrimary,
+                        fontWeight: selected ? '800' : '600',
+                      },
                     ]}
                   >
                     {opt.label}
-                  </Text>
-                  <Text style={[styles.audienceHint, { color: palette.textMuted }]}>
-                    {opt.hint}
                   </Text>
                 </Pressable>
               );
@@ -799,10 +810,10 @@ export function CreatePostScreen() {
             accessibilityLabel="Clear post draft"
           />
           <ActionButton
-            label="Publish Spark"
+            label="Share"
             variant="primary"
             onPress={handlePublish}
-            accessibilityLabel="Publish spark to local demo feed"
+            accessibilityLabel="Share spark to local demo feed"
           />
         </View>
       </ScrollView>

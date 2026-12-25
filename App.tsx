@@ -178,9 +178,11 @@ const styles = StyleSheet.create({
     width: '100%',
   },
   toast: {
+    alignSelf: 'center',
+    maxWidth: 420,
     marginHorizontal: spacing.lg,
     marginBottom: spacing.sm,
-    paddingHorizontal: spacing.lg,
+    paddingHorizontal: spacing.xl,
     paddingVertical: spacing.sm + 1,
     borderRadius: radii.pill,
     borderWidth: 1,

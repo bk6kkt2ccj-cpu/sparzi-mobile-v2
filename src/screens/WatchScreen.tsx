@@ -127,10 +127,10 @@ export function WatchScreen() {
             <View style={styles.headerTextWrap}>
               <Text style={[styles.screenTitle, { color: palette.textPrimary }]}>Watch</Text>
               <Text style={[styles.screenSubtitle, { color: palette.textSecondary }]}>
-                Calm, simulated orbital clips with captions and muted-by-default audio.
+                Calm orbital clips with captions and muted-by-default audio.
               </Text>
             </View>
-            <Pill label="Simulated" tone="info" />
+            <Pill label="Preview" tone="info" />
           </View>
 
           {/* CC & Audio toggles */}
