@@ -414,6 +414,7 @@
         if (next !== 'messages') state.selConv = null;
         if (next !== 'circles') state.selCircle = null;
         if (next !== 'watch') { clearInterval(playTimer); state.playingId = null; }
+        if (next !== 'home') document.getElementById('vp').onscroll = null;
         state.screen = next;
         save(); render();
         document.getElementById('vp').scrollTop = 0;
@@ -617,19 +618,54 @@
         return l.includes('yesterday') ? 24 : 40;
       }
       let openSparks = {};
-
-      function rHome(vp) {
-        const joined = new Set(state.circles.filter(c=>c.joined).map(c=>c.id));
-        const hide = new Set([...state.blocked, ...state.muted]);
-        const q = state.feedQuery.trim().toLowerCase();
-        const userInterests = (state.user?.interests || []).map(i => i.toLowerCase());
-        const ranked = state.posts.filter(p => {
-          if (state.feedFilter==='circles' && !(p.cid && joined.has(p.cid))) return false;
-          if (state.feedFilter==='saved' && !p.saved) return false;
-          if (state.feedFilter==='polls' && !p.poll) return false;
-          if (q && !(p.body+' '+p.name+' '+p.tags.join(' ')).toLowerCase().includes(q)) return false;
-          return true;
-        }).map(p => {
+      let infLoading = false;
+      let infBreakDismissedAt = 0;
+      const INF_TEMPLATES = [
+        { authorId:'u-elena', name:'Elena Ortiz', handle:'elena.demo', initials:'EO', color:'#0EA5E9', cid:'c-cos', cname:'Orbital & Night Sky', body:'Caught the ISS passing overhead right after dusk — a steady bright dot crossing west to east in just under four minutes.', tags:['space','nightsky','astronomy'], tone:'orbital', mediaLbl:'Orbital Flyover · Demo Art', likes:132, resparks:18 },
+        { authorId:'u-tariq', name:'Tariq Hassan', handle:'tariq.demo', initials:'TH', color:'#10B981', cid:'c-bld', cname:'Indie Builders', body:'Tested Sparzi with VoiceOver on iOS today. Clear focus order and 44pt buttons turn every screen into a breeze.', tags:['accessibility','design','mobile'], tone:'studio', mediaLbl:'VoiceOver Checklist · Demo', likes:94, resparks:14 },
+        { authorId:'p-priya', name:'Priya Nair', handle:'priya.demo', initials:'PN', color:'#0D9488', cid:'c-grn', cname:'Green Horizon', body:'Rain barrels filled overnight and the balcony rosemary finally bloomed. Small habitat corners really bring pollinators back.', tags:['garden','nature','climate'], tone:'forest', mediaLbl:'Balcony Bloom · Simulated', likes:176, resparks:23 },
+        { authorId:'u-kai', name:'Kai Novak', handle:'kai.demo', initials:'KN', color:'#3B82F6', cid:'c-snd', cname:'Spark Sound Lab', body:'Recorded rain tapping against a tin skylight and layered a warm pad underneath. Instant focus soundtrack for homework or coding.', tags:['music','ambient','coding'], tone:'cobalt', mediaLbl:'Skylight Rain Loop · 0:45', likes:88, resparks:12 },
+        { authorId:'p-devon', name:'Devon Brooks', handle:'devonb.demo', initials:'DB', color:'#2563EB', cid:'c-bld', cname:'Indie Builders', body:'Our school robotics team switched to modular quick-release mounts so repairs take 30 seconds between practice rounds.', tags:['robotics','coding','stem'], likes:112, resparks:16, poll:{ q:'Favorite weekend STEM build?', opts:[{id:'s1',l:'Mini weather station',v:31},{id:'s2',l:'Line-following rover',v:44},{id:'s3',l:'Pocket synth kit',v:27}] } },
+        { authorId:'u-hana', name:'Hana Sato', handle:'hana.demo', initials:'HS', color:'#14B8A6', cid:'c-cal', cname:'Calm Creators', body:'Started a weekly 20-minute offline sketchbook habit. Zero perfection pressure — just pencils, color swatches, and quiet tea.', tags:['wellbeing','design','calm'], tone:'aurora', mediaLbl:'Calm Sketchbook · Demo', likes:149, resparks:21 },
+        { authorId:'p-maya', name:'Maya Lin', handle:'mayalin.demo', initials:'ML', color:'#16A34A', cid:'c-cos', cname:'Orbital & Night Sky', body:'Fun design note: deep navy backgrounds with soft emerald spark rings reduce eye fatigue compared to harsh pure-black neon.', tags:['design','space','accessibility'], likes:161, resparks:25 },
+        { authorId:'u-elena', name:'Elena Ortiz', handle:'elena.demo', initials:'EO', color:'#0EA5E9', cid:'c-cal', cname:'Calm Creators', body:'Reminder to step away from your screen for two minutes and look at something 20 feet away. Your eyes will thank you later.', tags:['wellbeing','safety','calm'], likes:193, resparks:34 },
+        { authorId:'u-tariq', name:'Tariq Hassan', handle:'tariq.demo', initials:'TH', color:'#10B981', cid:'c-bld', cname:'Indie Builders', body:'Should Spark Engine show a quick "Why am I seeing this?" button on every post? Transparency builds real community trust.', tags:['sparzi','design','safety'], likes:127, resparks:20, poll:{ q:'What ranking control matters most?', opts:[{id:'r1',l:'Show 6-signal breakdown',v:63},{id:'r2',l:'Chronological toggle',v:49},{id:'r3',l:'Boost joined Circles',v:58}] } },
+        { authorId:'u-hana', name:'Hana Sato', handle:'hana.demo', initials:'HS', color:'#14B8A6', cid:'c-grn', cname:'Green Horizon', body:'Swapped single-use plastic plant labels for smooth river pebbles painted with chalk markers. Weatherproof and way nicer to look at.', tags:['garden','diy','nature'], tone:'forest', mediaLbl:'Garden Pebble Labels · Demo', likes:105, resparks:15 },
+        { authorId:'u-kai', name:'Kai Novak', handle:'kai.demo', initials:'KN', color:'#3B82F6', cid:'c-snd', cname:'Spark Sound Lab', body:'Pro tip for student filmmakers: always capture 15 seconds of room tone at each location so edits never sound choppy.', tags:['audio','music','tips'], likes:96, resparks:17 },
+        { authorId:'p-maya', name:'Maya Lin', handle:'mayalin.demo', initials:'ML', color:'#16A34A', cid:'c-cal', cname:'Calm Creators', body:'Gentle reminder for everyone building online: a smaller circle that feels safe beats a massive feed that feels noisy.', tags:['sparzi','community','wellbeing'], likes:205, resparks:41 }
+      ];
+      function infAgeLabel(idx) {
+        const hrs = 4 + Math.floor(idx * 1.4);
+        if (hrs < 24) return `${hrs}h ago`;
+        const d = Math.floor(hrs / 24);
+        if (d === 1) return 'Yesterday';
+        return d < 7 ? `${d}d ago` : `${Math.floor(d/7)}w ago`;
+      }
+      function appendDemoInfBatch(batchSize = 4) {
+        const ids = new Set(state.posts.map(p => p.id));
+        let cursor = Math.max(0, state.posts.length - 5);
+        let added = 0;
+        while (added < batchSize) {
+          const tIdx = cursor % INF_TEMPLATES.length;
+          const cyc = Math.floor(cursor / INF_TEMPLATES.length);
+          const id = `demo-inf-${cyc}-${tIdx}`;
+          cursor++;
+          if (ids.has(id)) continue;
+          const t = INF_TEMPLATES[tIdx];
+          const v = (cyc * 7 + tIdx * 3) % 29;
+          state.posts.push({
+            id, authorId: t.authorId, name: t.name, handle: t.handle, initials: t.initials, color: t.color,
+            cid: t.cid, cname: t.cname,
+            body: t.body + (cyc > 0 ? ` (Demo Archive #${cyc + 1})` : ''),
+            tags: [...t.tags], tone: t.tone, mediaLbl: t.mediaLbl,
+            poll: t.poll ? { q: t.poll.q, voted: null, opts: t.poll.opts.map(o => ({ id: `${id}-${o.id}`, l: o.l, v: o.v + cyc * 4 })) } : undefined,
+            time: infAgeLabel(cursor - 1), likes: t.likes + v, liked: false, resparks: t.resparks + ((cyc*2+tIdx)%9), resparked: false, saved: false, comments: []
+          });
+          added++;
+        }
+      }
+      function rankList(list, joined, hide, userInterests) {
+        return list.map(p => {
           const hay = `${p.body} ${p.cname || ''} ${(p.tags || []).join(' ')}`.toLowerCase();
           const iMatches = userInterests.filter(t => hay.includes(t)).length;
           const tBonus = (p.tags || []).some(t => userInterests.some(i => i.includes(t) || t.includes(i))) ? 20 : 0;
@@ -653,6 +689,35 @@
           const score = calculateSparkScore(signals, eligibility);
           return score === null ? null : { p, score, signals };
         }).filter(Boolean).sort((a, b) => b.score - a.score);
+      }
+
+      function rHome(vp) {
+        const prevScroll = vp.scrollTop;
+        const joined = new Set(state.circles.filter(c=>c.joined).map(c=>c.id));
+        const hide = new Set([...state.blocked, ...state.muted]);
+        const q = state.feedQuery.trim().toLowerCase();
+        const userInterests = (state.user?.interests || []).map(i => i.toLowerCase());
+        const filtered = state.posts.filter(p => {
+          if (state.feedFilter==='circles' && !(p.cid && joined.has(p.cid))) return false;
+          if (state.feedFilter==='saved' && !p.saved) return false;
+          if (state.feedFilter==='polls' && !p.poll) return false;
+          if (q && !(p.body+' '+p.name+' '+p.tags.join(' ')).toLowerCase().includes(q)) return false;
+          return true;
+        });
+        let ranked;
+        if (state.feedFilter === 'saved' || q.length > 0) {
+          ranked = rankList(filtered, joined, hide, userInterests);
+        } else {
+          const primary = rankList(filtered.filter(p => !p.id.startsWith('demo-inf-')), joined, hide, userInterests);
+          const infRaw = filtered.filter(p => p.id.startsWith('demo-inf-'));
+          const infBatches = [];
+          for (let i = 0; i < infRaw.length; i += 4) {
+            infBatches.push(...rankList(infRaw.slice(i, i + 4), joined, hide, userInterests));
+          }
+          ranked = [...primary, ...infBatches];
+        }
+        const canInf = state.feedFilter !== 'saved' && q.length === 0;
+        const showBreak = canInf && ranked.length >= 21 && (ranked.length - infBreakDismissedAt) >= 16;
 
         vp.innerHTML = `<div class="pad">
           <div class="rail" aria-label="Spark stories">
@@ -708,7 +773,42 @@
               </div>`:''}
             </article>`;
           }).join('')}
+          ${canInf ? `
+            ${showBreak ? `<div class="card" style="background:var(--em-soft);border-color:var(--em-brd);gap:6px;">
+              <strong style="color:var(--em-hi);font-size:13px;">Mindful Spark Break</strong>
+              <p class="t-2">You've explored ${ranked.length} demo sparks. Take a quick stretch anytime — or keep scrolling.</p>
+              <button class="btn btn-s btn-sm" id="infBreakOk" type="button" style="align-self:flex-start;">Got it</button>
+            </div>` : ''}
+            <div class="card" style="align-items:center;text-align:center;gap:8px;padding:14px;">
+              <p class="t-m" id="infStatus">${infLoading ? 'Loading more demo sparks…' : `Showing ${ranked.length} demo sparks · Scroll for more`}</p>
+              <button class="btn btn-s btn-sm" id="infMore" type="button" ${infLoading ? 'disabled' : ''}>${infLoading ? 'Loading…' : 'Load more sparks'}</button>
+            </div>
+          ` : ''}
         </div>`;
+
+        vp.scrollTop = prevScroll;
+        function triggerInf() {
+          if (!canInf || infLoading) return;
+          infLoading = true;
+          const stEl = vp.querySelector('#infStatus');
+          if (stEl) stEl.textContent = 'Loading more demo sparks…';
+          const btnEl = vp.querySelector('#infMore');
+          if (btnEl) { btnEl.disabled = true; btnEl.textContent = 'Loading…'; }
+          setTimeout(() => {
+            appendDemoInfBatch(4);
+            infLoading = false;
+            if (state.screen === 'home') rHome(vp);
+          }, state.settings.reducedMotion ? 60 : 220);
+        }
+        vp.onscroll = canInf ? () => {
+          if (state.screen !== 'home' || infLoading) return;
+          if (vp.scrollHeight <= vp.clientHeight + 40) return;
+          if (vp.scrollHeight - (vp.scrollTop + vp.clientHeight) <= 240) triggerInf();
+        } : null;
+        const infMoreBtn = vp.querySelector('#infMore');
+        if (infMoreBtn) infMoreBtn.onclick = triggerInf;
+        const infBreakBtn = vp.querySelector('#infBreakOk');
+        if (infBreakBtn) infBreakBtn.onclick = () => { infBreakDismissedAt = ranked.length; rHome(vp); };
 
         vp.querySelectorAll('[data-sp]').forEach(b=>b.onclick=()=>{const id=b.getAttribute('data-sp');openSparks[id]=!openSparks[id];render();});
         vp.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{const st=state.stories.find(x=>x.id===b.getAttribute('data-st'));if(st)openStory(st);});
