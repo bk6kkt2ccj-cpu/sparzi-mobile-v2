@@ -1,3 +1,4 @@
+import { Component, type ErrorInfo, type ReactNode } from 'react';
 import { StatusBar } from 'expo-status-bar';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
@@ -15,6 +16,47 @@ import { SettingsPrivacyScreen } from './src/screens/SettingsPrivacyScreen.tsx';
 import { WatchScreen } from './src/screens/WatchScreen.tsx';
 import { WelcomeScreen } from './src/screens/WelcomeScreen.tsx';
 import { SparziStoreProvider, useSparziStore } from './src/state/SparziStore.tsx';
+
+interface ErrorBoundaryState {
+  hasError: boolean;
+  message: string;
+}
+
+class SparziErrorBoundary extends Component<{ children: ReactNode }, ErrorBoundaryState> {
+  state: ErrorBoundaryState = { hasError: false, message: '' };
+
+  static getDerivedStateFromError(error: Error): ErrorBoundaryState {
+    return { hasError: true, message: error?.message || 'Unexpected display error.' };
+  }
+
+  componentDidCatch(_error: Error, _info: ErrorInfo) {
+    // Error is displayed directly to the user in the fallback UI below.
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return (
+        <View style={styles.errorScreen}>
+          <Text style={styles.errorTitle}>sparzi.</Text>
+          <Text style={styles.errorHeading}>Something interrupted the view</Text>
+          <Text style={styles.errorBody}>{this.state.message}</Text>
+          <Pressable
+            onPress={() => {
+              this.setState({ hasError: false, message: '' });
+              if (typeof globalThis !== 'undefined' && 'location' in globalThis) {
+                globalThis.location?.reload?.();
+              }
+            }}
+            style={styles.retryBtn}
+          >
+            <Text style={styles.retryText}>Reload Sparzi</Text>
+          </Pressable>
+        </View>
+      );
+    }
+    return this.props.children;
+  }
+}
 
 function SparziShell() {
   const { state, palette, goBackFromOverlay, navigate, showToast } = useSparziStore();
@@ -103,11 +145,13 @@ function SparziShell() {
 
 export default function App() {
   return (
-    <SafeAreaProvider>
-      <SparziStoreProvider>
-        <SparziShell />
-      </SparziStoreProvider>
-    </SafeAreaProvider>
+    <SparziErrorBoundary>
+      <SafeAreaProvider>
+        <SparziStoreProvider>
+          <SparziShell />
+        </SparziStoreProvider>
+      </SafeAreaProvider>
+    </SparziErrorBoundary>
   );
 }
 
@@ -130,5 +174,47 @@ const styles = StyleSheet.create({
     fontSize: 13,
     fontWeight: '700',
     textAlign: 'center',
+  },
+  errorScreen: {
+    flex: 1,
+    backgroundColor: '#040C1E',
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: 24,
+    gap: 12,
+  },
+  errorTitle: {
+    color: '#FFFFFF',
+    fontSize: 38,
+    fontWeight: '900',
+    fontStyle: 'italic',
+  },
+  errorHeading: {
+    color: '#3EE659',
+    fontSize: 18,
+    fontWeight: '800',
+    textAlign: 'center',
+  },
+  errorBody: {
+    color: '#D4E0F5',
+    fontSize: 14,
+    textAlign: 'center',
+    maxWidth: 320,
+  },
+  retryBtn: {
+    marginTop: 8,
+    minHeight: 48,
+    paddingHorizontal: 28,
+    borderRadius: 999,
+    backgroundColor: '#16A338',
+    borderWidth: 1.5,
+    borderColor: '#3EE659',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  retryText: {
+    color: '#031509',
+    fontSize: 15,
+    fontWeight: '800',
   },
 });
