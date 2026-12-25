@@ -71,7 +71,7 @@ jobs:
             );
             html = html.replace(
               "html,\n      body {\n        height: 100%;\n      }",
-              "html,\n      body {\n        width: 100%;\n        height: 100%;\n        margin: 0;\n        padding: 0;\n        overflow: hidden;\n        background: #04091A;\n        color: #FFFFFF;\n        -webkit-text-size-adjust: 100%;\n        overscroll-behavior: none;\n        font-family: -apple-system, BlinkMacSystemFont, sans-serif;\n      }\n      #root {\n        position: fixed;\n        inset: 0;\n        width: 100%;\n        height: 100%;\n        display: flex;\n        background: #04091A;\n      }"
+              "html,\n      body {\n        width: 100%;\n        height: 100%;\n        height: -webkit-fill-available;\n        margin: 0;\n        padding: 0;\n        overflow: hidden;\n        background: #04091A;\n        color: #FFFFFF;\n        -webkit-text-size-adjust: 100%;\n        overscroll-behavior: none;\n        font-family: -apple-system, BlinkMacSystemFont, sans-serif;\n      }\n      #root {\n        position: fixed;\n        top: 0;\n        right: 0;\n        bottom: 0;\n        left: 0;\n        width: 100%;\n        height: 100%;\n        display: flex;\n        background: #04091A;\n      }"
             );
             const iosHeadTags = [
               "<meta name=\"theme-color\" content=\"#04091A\">",
