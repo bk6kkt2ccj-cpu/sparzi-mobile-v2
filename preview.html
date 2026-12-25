@@ -614,7 +614,7 @@
       function rReg(vp) {
         let age = 'adult_18_plus', pledge = true;
         vp.innerHTML = `<div class="pad"><button id="rb" class="btn btn-g" style="align-self:flex-start;padding-left:0;" type="button">← Back</button>
-          <div style="text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px;">${logo(54)}<h1 class="t-h">Create Demo Profile</h1><span class="pill p-w">NO REAL DATA COLLECTED</span></div>
+          <div style="text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px;">${logo(54)}<h1 class="t-h">Create Account</h1><span class="pill p-w">NO REAL DATA COLLECTED</span></div>
           <div class="card">
             <div><label class="lbl" for="rn">Fictional Display Name</label><input id="rn" class="inp" value="Jordan Sky" maxlength="40"/></div>
             <div><label class="lbl" for="rh">Demo Handle</label><input id="rh" class="inp" value="jordansky.demo" maxlength="24"/></div>
@@ -1001,7 +1001,7 @@
                 ${art(w.tone, 200)}
                 <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:rgba(3,8,22,.32);padding:14px;">
                   <span class="pill p-em">${esc(w.cat)} · ${fmtDur(pl?Math.round((pr/100)*w.dur):w.dur)}</span>
-                  <div style="width:58px;height:58px;border-radius:999px;background:var(--em);color:var(--on-em);display:flex;align-items:center;justify-content:center;font-size:21px;font-weight:900;">${pl?'❚❚':'▶'}</div>
+                  <div style="width:62px;height:62px;border-radius:999px;background:rgba(6,18,42,0.72);border:2px solid ${pl?'var(--em-hi)':'rgba(255,255,255,0.88)'};color:${pl?'var(--em-hi)':'#FFFFFF'};display:flex;align-items:center;justify-content:center;font-size:21px;font-weight:900;box-shadow:0 8px 24px rgba(0,0,0,0.45);${pl?'':'padding-left:3px;'}">${pl?'❚❚':'▶'}</div>
                   ${pl?`<div style="width:70%;height:5px;border-radius:99px;background:rgba(255,255,255,.22);overflow:hidden;"><div id="wp-${w.id}" style="height:100%;background:var(--em-hi);width:${pr}%;"></div></div>`:''}
                 </div>
                 ${state.settings.captionsAlwaysOn?`<div style="position:absolute;left:10px;right:10px;bottom:10px;padding:7px 10px;border-radius:10px;background:rgba(3,8,22,.88);font-size:12.5px;text-align:center;">${esc(w.cap)}</div>`:''}
@@ -1321,6 +1321,11 @@
             <p class="t-2">Blocked: <strong>${state.blocked.length}</strong> · Muted: <strong>${state.muted.length}</strong> · Reports: <strong>${state.reports.length}</strong></p>
             ${state.blocked.map(id=>`<div class="rb"><span class="t-m">${esc(id)} (blocked)</span><button class="chip" data-ub="${esc(id)}" type="button">Unblock</button></div>`).join('')}
             ${state.muted.map(id=>`<div class="rb"><span class="t-m">${esc(id)} (muted)</span><button class="chip" data-um="${esc(id)}" type="button">Unmute</button></div>`).join('')}
+          </section>
+          <section class="card" style="align-items:center;text-align:center;gap:6px;border-color:rgba(78,255,133,0.22);">
+            <span class="brand-word" style="font-size:26px;">sparzi<span class="brand-dot">.</span></span>
+            <p class="t-2" style="font-style:italic;font-weight:700;color:#F1F5FF;">Your World. Your People. Your Spark.</p>
+            <span class="t-m">Sparzi Mobile 2.0 Alpha · Spark Engine v1.0 · Fictional Local Demo</span>
           </section>
           <div class="col" style="gap:9px;">
             <button id="exp" class="btn btn-s btn-w" type="button">Export Demo JSON Snapshot</button>
