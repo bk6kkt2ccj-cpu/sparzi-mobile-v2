@@ -10,6 +10,7 @@ import {
 } from 'react-native';
 import { ActionButton, Avatar, OrbitalArt, Pill } from '../components/Primitives.tsx';
 import { radii, spacing, touchTargetMin, typeScale } from '../design/tokens.ts';
+import { rankFeedPosts, type RankedPost } from '../engine/sparkEngine.ts';
 import { useSparziStore } from '../state/SparziStore.tsx';
 import type { Audience, FeedPost, SparkStory } from '../types/domain.ts';
 import { sanitizeText, validateMessageBody } from '../utils/safety.ts';
@@ -53,6 +54,7 @@ export function HomeFeedScreen() {
   const [safetyPost, setSafetyPost] = useState<FeedPost | null>(null);
   const [reportReason, setReportReason] = useState<string>(REPORT_REASONS[0]);
   const [reportNote, setReportNote] = useState('');
+  const [expandedSparkPostId, setExpandedSparkPostId] = useState<string | null>(null);
 
   const blockedSet = useMemo(() => new Set(state.blockedUserIds), [state.blockedUserIds]);
   const mutedSet = useMemo(() => new Set(state.mutedUserIds), [state.mutedUserIds]);
@@ -72,13 +74,11 @@ export function HomeFeedScreen() {
       ? visibleStories[activeStoryIndex]
       : null;
 
-  const filteredPosts = useMemo(() => {
+  const rankedPosts: RankedPost[] = useMemo(() => {
     const rawQuery = searchQuery.trim().toLowerCase();
     const normalizedTagQuery = rawQuery.replace(/^#+/, '');
 
-    return state.posts.filter((post) => {
-      if (blockedSet.has(post.authorId) || mutedSet.has(post.authorId)) return false;
-
+    const baseFiltered = state.posts.filter((post) => {
       if (filter === 'circles') {
         if (!post.circleId || !joinedCircleIds.has(post.circleId)) return false;
       } else if (filter === 'saved') {
@@ -100,7 +100,24 @@ export function HomeFeedScreen() {
 
       return matchesBody || matchesAuthor || matchesCircle || matchesTag || matchesPoll;
     });
-  }, [state.posts, blockedSet, mutedSet, filter, joinedCircleIds, searchQuery]);
+
+    return rankFeedPosts(baseFiltered, {
+      currentUser: state.currentUser,
+      joinedCircleIds,
+      blockedUserIds: blockedSet,
+      mutedUserIds: mutedSet,
+      settings: state.settings,
+    });
+  }, [
+    state.posts,
+    state.currentUser,
+    state.settings,
+    blockedSet,
+    mutedSet,
+    filter,
+    joinedCircleIds,
+    searchQuery,
+  ]);
 
   const hiddenCount = state.blockedUserIds.length + state.mutedUserIds.length;
   const animationType = state.settings.reducedMotion ? 'none' : 'fade';
@@ -355,8 +372,8 @@ export function HomeFeedScreen() {
           ) : null}
         </View>
 
-        {/* Feed posts */}
-        {filteredPosts.length === 0 ? (
+        {/* Feed posts ranked by Spark Engine v1.0 */}
+        {rankedPosts.length === 0 ? (
           <View
             style={[
               styles.emptyCard,
@@ -380,10 +397,11 @@ export function HomeFeedScreen() {
             />
           </View>
         ) : (
-          filteredPosts.map((post) => {
+          rankedPosts.map(({ post, score, signals }) => {
             const isPinned = state.currentUser?.pinnedPostId === post.id;
             const audience = audienceMeta(post.audience);
             const isCommentsOpen = openCommentsPostId === post.id;
+            const isSparkOpen = expandedSparkPostId === post.id;
             const totalPollVotes = post.poll
               ? post.poll.options.reduce((sum, opt) => sum + opt.votes, 0)
               : 0;
@@ -399,26 +417,57 @@ export function HomeFeedScreen() {
                   },
                 ]}
               >
-                {/* Pinned / Circle indicator badges */}
-                {isPinned || post.circleName ? (
-                  <View style={styles.metaTopRow}>
-                    {isPinned ? <Pill label="Pinned to My Space" tone="emerald" /> : null}
-                    {post.circleName && post.circleId ? (
-                      <Pressable
-                        onPress={() => {
-                          dispatch({ type: 'OPEN_CIRCLE', id: post.circleId ?? null });
-                          navigate('circles');
-                        }}
-                        accessibilityRole="button"
-                        accessibilityLabel={`Open circle ${post.circleName}`}
-                        style={({ pressed }) => [
-                          styles.circleBadgeBtn,
-                          { opacity: pressed ? 0.8 : 1 },
-                        ]}
-                      >
-                        <Pill label={post.circleName} tone="info" />
-                      </Pressable>
-                    ) : null}
+                {/* Pinned / Circle / Spark Engine v1.0 score badges */}
+                <View style={styles.metaTopRow}>
+                  {isPinned ? <Pill label="Pinned to My Space" tone="emerald" /> : null}
+                  {post.circleName && post.circleId ? (
+                    <Pressable
+                      onPress={() => {
+                        dispatch({ type: 'OPEN_CIRCLE', id: post.circleId ?? null });
+                        navigate('circles');
+                      }}
+                      accessibilityRole="button"
+                      accessibilityLabel={`Open circle ${post.circleName}`}
+                      style={({ pressed }) => [
+                        styles.circleBadgeBtn,
+                        { opacity: pressed ? 0.8 : 1 },
+                      ]}
+                    >
+                      <Pill label={post.circleName} tone="info" />
+                    </Pressable>
+                  ) : null}
+                  <Pressable
+                    onPress={() => setExpandedSparkPostId(isSparkOpen ? null : post.id)}
+                    accessibilityRole="button"
+                    accessibilityLabel={`Spark Engine score ${score}. Tap to ${isSparkOpen ? 'hide' : 'view'} ranking breakdown`}
+                    style={({ pressed }) => [
+                      styles.sparkBadgeBtn,
+                      { opacity: pressed ? 0.8 : 1 },
+                    ]}
+                  >
+                    <Pill label={`Spark ${score.toFixed(1)}`} tone="emerald" />
+                  </Pressable>
+                </View>
+
+                {isSparkOpen ? (
+                  <View
+                    style={[
+                      styles.sparkBreakdown,
+                      {
+                        backgroundColor: palette.deepSurface,
+                        borderColor: palette.emeraldBorder,
+                      },
+                    ]}
+                  >
+                    <Text style={[styles.sparkHeading, { color: palette.emeraldBright }]}>
+                      Spark Engine v1.0 · Shield Verified ({score.toFixed(2)} / 100)
+                    </Text>
+                    <Text style={[styles.sparkFormula, { color: palette.textSecondary }]}>
+                      Interest (30%): {signals.interest} · Connection (25%): {signals.connection} · Quality (15%): {signals.quality}
+                    </Text>
+                    <Text style={[styles.sparkFormula, { color: palette.textSecondary }]}>
+                      Engagement (10%): {signals.engagement} · Freshness (10%): {signals.freshness} · Discovery (10%): {signals.discovery}
+                    </Text>
                   </View>
                 ) : null}
 
@@ -1350,5 +1399,24 @@ const styles = StyleSheet.create({
     borderRadius: radii.md,
     paddingHorizontal: spacing.md,
     ...typeScale.caption,
+  },
+  sparkBadgeBtn: {
+    marginLeft: 'auto',
+    minHeight: 30,
+    justifyContent: 'center',
+  },
+  sparkBreakdown: {
+    borderWidth: 1,
+    borderRadius: radii.md,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
+    gap: 3,
+  },
+  sparkHeading: {
+    ...typeScale.micro,
+    fontWeight: '800',
+  },
+  sparkFormula: {
+    ...typeScale.micro,
   },
 });
