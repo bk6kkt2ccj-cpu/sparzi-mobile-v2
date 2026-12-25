@@ -85,7 +85,7 @@ export function MySpaceScreen() {
             { backgroundColor: palette.cardSurface, borderColor: palette.borderSubtle },
           ]}
         >
-          <OrbitalArt tone="aurora" height={128} label={user.locationLabel} />
+          <OrbitalArt tone="aurora" height={128} />
           <View style={styles.profileBody}>
             <View style={styles.avatarRow}>
               <View style={styles.avatarOverlap}>
@@ -171,7 +171,7 @@ export function MySpaceScreen() {
               </View>
               <View style={styles.flexOne}>
                 <ActionButton
-                  label="Settings & Privacy"
+                  label="Settings"
                   variant="secondary"
                   onPress={() => navigate('settings')}
                   accessibilityLabel="Open Settings and Privacy"

@@ -9,6 +9,7 @@ import {
   View,
 } from 'react-native';
 import { PostMediaView } from '../components/PostMediaView.tsx';
+import Svg, { Circle, Path, Rect } from 'react-native-svg';
 import { ActionButton, OrbitalArt, Pill } from '../components/Primitives.tsx';
 import { radii, spacing, touchTargetMin, typeScale } from '../design/tokens.ts';
 import { useSparziStore } from '../state/SparziStore.tsx';
@@ -175,7 +176,7 @@ export function CreatePostScreen() {
               {state.currentUser?.displayName ?? 'Create Post'}
             </Text>
             <Text style={[styles.screenSubtitle, { color: palette.textSecondary }]}>
-              @{state.currentUser?.handle ?? 'sparzi.demo'} · Audience: {audience} · Local Demo
+              @{state.currentUser?.handle ?? 'sparzi.demo'} · {audience} · Demo
             </Text>
           </View>
           <Pill label="Local Only" tone="emerald" />
@@ -258,7 +259,11 @@ export function CreatePostScreen() {
             style={({ pressed }) => [styles.quickTile, { opacity: pressed ? 0.72 : 1 }]}
           >
             <View style={[styles.quickIconBox, { backgroundColor: 'rgba(56, 189, 248, 0.16)' }]}>
-              <Text style={styles.quickIconGlyph}>🖼</Text>
+              <Svg width={20} height={20} viewBox="0 0 24 24" fill="none">
+                <Rect x={3} y={4} width={18} height={16} rx={3} stroke="#7DD3FC" strokeWidth={2} />
+                <Circle cx={9} cy={9.5} r={1.6} fill="#7DD3FC" />
+                <Path d="M21 15L16 10L5 20" stroke="#7DD3FC" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
+              </Svg>
             </View>
             <Text style={[styles.quickLabel, { color: palette.textSecondary }]}>Photo</Text>
           </Pressable>

@@ -12,6 +12,7 @@ import {
   type NativeSyntheticEvent,
 } from 'react-native';
 import { PostMediaView } from '../components/PostMediaView.tsx';
+import Svg, { Circle, Path, Rect } from 'react-native-svg';
 import { ActionButton, Avatar, OrbitalArt, Pill } from '../components/Primitives.tsx';
 import { searchDemoUsers } from '../data/demoUsers.ts';
 import { radii, spacing, touchTargetMin, typeScale } from '../design/tokens.ts';
@@ -321,7 +322,11 @@ export function HomeFeedScreen() {
                 { backgroundColor: palette.deepSurface, borderColor: palette.borderSubtle },
               ]}
             >
-              <Text style={styles.quickMediaEmoji}>🖼</Text>
+              <Svg width={18} height={18} viewBox="0 0 24 24" fill="none">
+                <Rect x={3} y={4} width={18} height={16} rx={3} stroke="#7DD3FC" strokeWidth={2} />
+                <Circle cx={9} cy={9.5} r={1.6} fill="#7DD3FC" />
+                <Path d="M21 15L16 10L5 20" stroke="#7DD3FC" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
+              </Svg>
             </View>
           </View>
         </Pressable>
