@@ -119,8 +119,12 @@ export const localDemoRepository: SparziRepository = {
     if (!state.currentUser) {
       return { state, error: 'Sign in to a demo persona first.' };
     }
-    const bodyCheck = validatePostBody(payload.body);
-    if (!bodyCheck.valid) return { state, error: bodyCheck.error };
+    const hasMedia = Boolean(payload.media?.uri);
+    const trimmedBody = payload.body.trim();
+    if (!hasMedia || trimmedBody.length > 0) {
+      const bodyCheck = validatePostBody(payload.body);
+      if (!bodyCheck.valid) return { state, error: bodyCheck.error };
+    }
 
     const pollCheck = validatePoll(payload.pollQuestion, payload.pollOptions);
     if (!pollCheck.valid) return { state, error: pollCheck.error };
@@ -133,6 +137,15 @@ export const localDemoRepository: SparziRepository = {
       .map((o) => sanitizeText(o, 48))
       .filter(Boolean);
 
+    const media = payload.media?.uri
+      ? {
+          ...payload.media,
+          altText: payload.media.altText
+            ? sanitizeText(payload.media.altText, 140)
+            : undefined,
+        }
+      : undefined;
+
     const post: FeedPost = {
       id: `post-${Date.now()}-${Math.floor(Math.random() * 999)}`,
       authorId: state.currentUser.id,
@@ -142,10 +155,19 @@ export const localDemoRepository: SparziRepository = {
       authorColor: state.currentUser.avatarColor,
       circleId: circle?.id,
       circleName: circle?.name,
-      body: sanitizeText(payload.body, MAX_POST_LENGTH),
+      body: trimmedBody
+        ? sanitizeText(payload.body, MAX_POST_LENGTH)
+        : media?.type === 'video'
+          ? 'Shared a demo video.'
+          : 'Shared a demo photo.',
       tags: payload.tags ?? [],
-      mediaTone: payload.mediaTone,
-      mediaLabel: payload.mediaTone ? (payload.mediaLabel ?? 'Simulated Artwork') : undefined,
+      mediaTone: media ? undefined : payload.mediaTone,
+      mediaLabel: media
+        ? undefined
+        : payload.mediaTone
+          ? (payload.mediaLabel ?? 'Simulated Artwork')
+          : undefined,
+      media,
       poll:
         payload.pollQuestion && cleanOptions.length >= 2
           ? {

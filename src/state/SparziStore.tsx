@@ -6,6 +6,7 @@ import { localDemoRepository } from '../services/api.ts';
 import { getStoredToken, setStoredToken, sparziApi } from '../services/httpClient.ts';
 import { isSupabaseConfigured } from '../services/supabaseClient.ts';
 import { supabaseRepository } from '../services/supabaseRepository.ts';
+import { sanitizeMediaForStorage } from '../utils/mediaPicker.ts';
 import type {
   AppScreen,
   AppState,
@@ -376,12 +377,26 @@ function savePersistedState(state: AppState): void {
       keptInf += 1;
       return keptInf <= 40;
     });
+    const sanitizedPosts = compactPosts.map((p) => {
+      if (!p.media) return p;
+      const safeMedia = sanitizeMediaForStorage(p.media);
+      return safeMedia ? { ...p, media: safeMedia } : { ...p, media: undefined };
+    });
     const toStore: AppState = {
       ...state,
-      posts: compactPosts,
+      posts: sanitizedPosts,
       toastText: null,
     };
-    globalThis.localStorage.setItem(STATE_STORAGE_KEY, JSON.stringify(toStore));
+    try {
+      globalThis.localStorage.setItem(STATE_STORAGE_KEY, JSON.stringify(toStore));
+    } catch {
+      // Fallback: strip embedded media data URLs so posts/friends/settings still persist cleanly
+      const textOnlyPosts = sanitizedPosts.map((p) => (p.media ? { ...p, media: undefined } : p));
+      globalThis.localStorage.setItem(
+        STATE_STORAGE_KEY,
+        JSON.stringify({ ...toStore, posts: textOnlyPosts }),
+      );
+    }
   } catch {}
 }
 

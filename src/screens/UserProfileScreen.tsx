@@ -7,6 +7,7 @@ import {
   Text,
   View,
 } from 'react-native';
+import { PostMediaView } from '../components/PostMediaView.tsx';
 import { ActionButton, Avatar, OrbitalArt, Pill } from '../components/Primitives.tsx';
 import { findDemoDirectoryProfile } from '../data/demoUsers.ts';
 import { radii, spacing, typeScale } from '../design/tokens.ts';
@@ -278,7 +279,9 @@ export function UserProfileScreen() {
                     <Text style={[typeScale.body, { color: palette.textPrimary }]}>
                       {post.body}
                     </Text>
-                    {post.mediaTone ? (
+                    {post.media ? (
+                      <PostMediaView media={post.media} maxHeight={220} />
+                    ) : post.mediaTone ? (
                       <OrbitalArt
                         tone={post.mediaTone}
                         height={120}

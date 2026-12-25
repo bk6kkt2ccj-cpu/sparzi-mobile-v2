@@ -1,5 +1,6 @@
-import { useMemo, useState } from 'react';
+import { createElement, useMemo, useRef, useState } from 'react';
 import {
+  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -7,10 +8,12 @@ import {
   TextInput,
   View,
 } from 'react-native';
+import { PostMediaView } from '../components/PostMediaView.tsx';
 import { ActionButton, OrbitalArt, Pill } from '../components/Primitives.tsx';
 import { radii, spacing, touchTargetMin, typeScale } from '../design/tokens.ts';
 import { useSparziStore } from '../state/SparziStore.tsx';
-import type { ArtworkTone, Audience } from '../types/domain.ts';
+import type { ArtworkTone, Audience, PostMedia } from '../types/domain.ts';
+import { processWebMediaFile } from '../utils/mediaPicker.ts';
 import {
   MAX_POST_LENGTH,
   MAX_TAGS,
@@ -44,17 +47,41 @@ export function CreatePostScreen() {
   const [selectedCircleId, setSelectedCircleId] = useState<string | undefined>(undefined);
   const [mediaTone, setMediaTone] = useState<ArtworkTone | undefined>('aurora');
   const [mediaLabel, setMediaLabel] = useState('');
+  const [attachedMedia, setAttachedMedia] = useState<PostMedia | null>(null);
+  const [mediaAltText, setMediaAltText] = useState('');
+  const [mediaBusy, setMediaBusy] = useState(false);
   const [tagsRaw, setTagsRaw] = useState('');
   const [pollEnabled, setPollEnabled] = useState(false);
   const [pollQuestion, setPollQuestion] = useState('');
   const [pollOptions, setPollOptions] = useState<string[]>(['', '']);
   const [formError, setFormError] = useState<string | null>(null);
 
+  const imageInputRef = useRef<HTMLInputElement | null>(null);
+  const videoInputRef = useRef<HTMLInputElement | null>(null);
+
   const parsedTags = useMemo(() => parseTags(tagsRaw), [tagsRaw]);
 
   const charCount = body.length;
   const nearLimit = charCount >= Math.floor(MAX_POST_LENGTH * 0.9);
   const atLimit = charCount >= MAX_POST_LENGTH;
+
+  async function handleFileChange(event: { target: HTMLInputElement | null }) {
+    const file = event.target?.files?.[0];
+    if (!file) return;
+    setFormError(null);
+    setMediaBusy(true);
+    const result = await processWebMediaFile(file);
+    setMediaBusy(false);
+    if (event.target) event.target.value = '';
+    if (result.error) {
+      setFormError(result.error);
+      return;
+    }
+    if (result.media) {
+      setAttachedMedia(result.media);
+      setMediaTone(undefined);
+    }
+  }
 
   function updatePollOption(index: number, value: string) {
     setPollOptions((prev) => prev.map((opt, idx) => (idx === index ? value : opt)));
@@ -76,6 +103,8 @@ export function CreatePostScreen() {
     setSelectedCircleId(undefined);
     setMediaTone('aurora');
     setMediaLabel('');
+    setAttachedMedia(null);
+    setMediaAltText('');
     setTagsRaw('');
     setPollEnabled(false);
     setPollQuestion('');
@@ -84,10 +113,13 @@ export function CreatePostScreen() {
   }
 
   function handlePublish() {
-    const bodyCheck = validatePostBody(body);
-    if (!bodyCheck.valid) {
-      setFormError(bodyCheck.error ?? 'Write a spark before publishing.');
-      return;
+    const trimmed = body.trim();
+    if (!attachedMedia || trimmed.length > 0) {
+      const bodyCheck = validatePostBody(body);
+      if (!bodyCheck.valid) {
+        setFormError(bodyCheck.error ?? 'Write a spark or attach a photo/video before publishing.');
+        return;
+      }
     }
 
     if (pollEnabled) {
@@ -104,14 +136,22 @@ export function CreatePostScreen() {
         ? `${ARTWORK_OPTIONS.find((a) => a.id === mediaTone)?.label ?? 'Orbital'} Artwork · Demo`
         : undefined;
 
+    const finalMedia: PostMedia | undefined = attachedMedia
+      ? {
+          ...attachedMedia,
+          altText: mediaAltText.trim() ? sanitizeText(mediaAltText, 140) : undefined,
+        }
+      : undefined;
+
     dispatch({
       type: 'PUBLISH_POST',
       payload: {
         body,
         audience,
         circleId: selectedCircleId,
-        mediaTone,
-        mediaLabel: mediaTone ? cleanMediaLabel : undefined,
+        mediaTone: finalMedia ? undefined : mediaTone,
+        mediaLabel: !finalMedia && mediaTone ? cleanMediaLabel : undefined,
+        media: finalMedia,
         tags: parsedTags,
         pollQuestion: pollEnabled ? pollQuestion : undefined,
         pollOptions: pollEnabled ? pollOptions : undefined,
@@ -322,6 +362,113 @@ export function CreatePostScreen() {
               );
             })}
           </View>
+        </View>
+
+        {/* Real Photo & Video Upload Card (Local Demo Only) */}
+        <View
+          style={[
+            styles.card,
+            { backgroundColor: palette.cardSurface, borderColor: palette.emeraldBorder },
+          ]}
+        >
+          <View style={styles.labelRow}>
+            <Text style={[styles.fieldLabel, { color: palette.textPrimary }]}>
+              Photo or Video
+            </Text>
+            <Pill label="Stays on Device" tone="emerald" />
+          </View>
+          <Text style={[styles.audienceHint, { color: palette.textSecondary }]}>
+            Pick a picture or video from your library or camera. Nothing leaves this device in Demo Mode.
+          </Text>
+
+          {Platform.OS === 'web'
+            ? [
+                createElement('input', {
+                  key: 'img-input',
+                  ref: imageInputRef,
+                  type: 'file',
+                  accept: 'image/*',
+                  'data-testid': 'photo-input',
+                  style: { display: 'none' },
+                  onChange: handleFileChange,
+                }),
+                createElement('input', {
+                  key: 'vid-input',
+                  ref: videoInputRef,
+                  type: 'file',
+                  accept: 'video/*',
+                  'data-testid': 'video-input',
+                  style: { display: 'none' },
+                  onChange: handleFileChange,
+                }),
+              ]
+            : null}
+
+          <View style={styles.mediaActionsRow}>
+            <View style={styles.flexOne}>
+              <ActionButton
+                label={mediaBusy ? 'Loading…' : '📷 Add Photo'}
+                variant="primary"
+                compact
+                disabled={mediaBusy}
+                onPress={() => {
+                  if (Platform.OS === 'web') imageInputRef.current?.click();
+                  else setFormError('Photo upload is enabled in the browser / Safari demo.');
+                }}
+                accessibilityLabel="Add a photo from your library or camera"
+              />
+            </View>
+            <View style={styles.flexOne}>
+              <ActionButton
+                label={mediaBusy ? 'Loading…' : '🎥 Add Video'}
+                variant="secondary"
+                compact
+                disabled={mediaBusy}
+                onPress={() => {
+                  if (Platform.OS === 'web') videoInputRef.current?.click();
+                  else setFormError('Video upload is enabled in the browser / Safari demo.');
+                }}
+                accessibilityLabel="Add a video from your library or camera"
+              />
+            </View>
+          </View>
+
+          {attachedMedia ? (
+            <View style={styles.artPreviewWrap}>
+              <PostMediaView media={{ ...attachedMedia, altText: mediaAltText || attachedMedia.altText }} />
+              {attachedMedia.ephemeral ? (
+                <Text style={[styles.audienceHint, { color: palette.warning }]}>
+                  Large video plays smoothly right now during this session (not cached after reload).
+                </Text>
+              ) : null}
+              <TextInput
+                value={mediaAltText}
+                onChangeText={setMediaAltText}
+                maxLength={140}
+                placeholder="Optional alt text / caption for accessibility..."
+                placeholderTextColor={palette.textMuted}
+                accessibilityLabel="Photo or video alt text description"
+                style={[
+                  styles.altInput,
+                  {
+                    backgroundColor: palette.inputSurface,
+                    borderColor: palette.borderSubtle,
+                    color: palette.textPrimary,
+                  },
+                ]}
+              />
+              <ActionButton
+                label="Remove Media"
+                variant="secondary"
+                compact
+                onPress={() => {
+                  setAttachedMedia(null);
+                  setMediaAltText('');
+                }}
+                accessibilityLabel="Remove attached photo or video"
+              />
+            </View>
+          ) : null}
         </View>
 
         {/* Optional Artwork Theme Picker + Preview */}
@@ -667,5 +814,17 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: spacing.md,
+  },
+  mediaActionsRow: {
+    flexDirection: 'row',
+    gap: spacing.sm,
+  },
+  flexOne: { flex: 1 },
+  altInput: {
+    minHeight: touchTargetMin,
+    borderWidth: 1,
+    borderRadius: radii.md,
+    paddingHorizontal: spacing.md,
+    ...typeScale.caption,
   },
 });

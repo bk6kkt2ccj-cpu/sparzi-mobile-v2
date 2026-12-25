@@ -109,7 +109,7 @@ export function deriveSparkSignals(post: FeedPost, ctx: RankContext): SparkSigna
   const quality = Math.min(
     100,
     50 +
-      (post.mediaTone ? 16 : 0) +
+      (post.mediaTone || post.media ? 16 : 0) +
       (post.poll ? 14 : 0) +
       (post.tags.length > 0 ? 10 : 0) +
       (post.body.length >= 60 ? 10 : 0),

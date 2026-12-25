@@ -11,6 +11,7 @@ import {
   type NativeScrollEvent,
   type NativeSyntheticEvent,
 } from 'react-native';
+import { PostMediaView } from '../components/PostMediaView.tsx';
 import { ActionButton, Avatar, OrbitalArt, Pill } from '../components/Primitives.tsx';
 import { searchDemoUsers } from '../data/demoUsers.ts';
 import { radii, spacing, touchTargetMin, typeScale } from '../design/tokens.ts';
@@ -739,8 +740,12 @@ export function HomeFeedScreen() {
                   </View>
                 ) : null}
 
-                {/* Orbital Artwork */}
-                {post.mediaTone ? (
+                {/* Uploaded Photo or Video (Local Demo) */}
+                {post.media ? (
+                  <View style={styles.mediaWrap}>
+                    <PostMediaView media={post.media} />
+                  </View>
+                ) : post.mediaTone ? (
                   <View style={styles.mediaWrap}>
                     <OrbitalArt
                       tone={post.mediaTone}

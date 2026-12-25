@@ -8,6 +8,7 @@ import {
   TextInput,
   View,
 } from 'react-native';
+import { PostMediaView } from '../components/PostMediaView.tsx';
 import { ActionButton, Avatar, OrbitalArt, Pill } from '../components/Primitives.tsx';
 import { radii, spacing, touchTargetMin, typeScale } from '../design/tokens.ts';
 import { useSparziStore } from '../state/SparziStore.tsx';
@@ -205,13 +206,15 @@ export function MySpaceScreen() {
               </Text>
             </View>
             <Text style={[typeScale.body, { color: palette.textPrimary }]}>{pinnedPost.body}</Text>
-            {pinnedPost.mediaTone && (
+            {pinnedPost.media ? (
+              <PostMediaView media={pinnedPost.media} maxHeight={220} />
+            ) : pinnedPost.mediaTone ? (
               <OrbitalArt
                 tone={pinnedPost.mediaTone}
                 height={108}
                 label={pinnedPost.mediaLabel ?? 'Pinned artwork'}
               />
-            )}
+            ) : null}
             <View style={styles.rowWrap}>
               {pinnedPost.tags.map((tag) => (
                 <Pill key={tag} label={`#${tag}`} tone="info" />
@@ -309,6 +312,9 @@ export function MySpaceScreen() {
                       <Pill label={isPinned ? 'Pinned' : post.audience} tone={isPinned ? 'emerald' : 'neutral'} />
                     </View>
                     <Text style={[typeScale.body, { color: palette.textPrimary }]}>{post.body}</Text>
+                    {post.media ? (
+                      <PostMediaView media={post.media} maxHeight={220} />
+                    ) : null}
                     <View style={styles.postActionRow}>
                       <ActionButton
                         label={`${post.likedByMe ? '♥' : '♡'} ${post.likesCount}`}

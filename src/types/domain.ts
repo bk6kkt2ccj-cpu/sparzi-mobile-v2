@@ -61,6 +61,15 @@ export interface PostComment {
   createdAtLabel: string;
 }
 
+export interface PostMedia {
+  type: 'image' | 'video';
+  uri: string;
+  mimeType: string;
+  fileName?: string;
+  altText?: string;
+  ephemeral?: boolean;
+}
+
 export interface FeedPost {
   id: string;
   authorId: string;
@@ -74,6 +83,7 @@ export interface FeedPost {
   tags: string[];
   mediaLabel?: string;
   mediaTone?: ArtworkTone;
+  media?: PostMedia;
   poll?: PostPoll;
   audience: Audience;
   createdAtLabel: string;
@@ -228,6 +238,7 @@ export interface CreatePostPayload {
   circleId?: string;
   mediaTone?: ArtworkTone;
   mediaLabel?: string;
+  media?: PostMedia;
   tags?: string[];
   pollQuestion?: string;
   pollOptions?: string[];
