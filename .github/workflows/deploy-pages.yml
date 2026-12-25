@@ -1,0 +1,92 @@
+name: Deploy Sparzi to GitHub Pages
+
+on:
+  push:
+    branches: ["main"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with:
+          path: app
+
+      - name: Checkout existing gh-pages (preserve prior bundle hashes)
+        uses: actions/checkout@v4
+        with:
+          ref: gh-pages
+          path: pages
+
+      - name: Setup Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+
+      - name: Install dependencies
+        working-directory: app
+        run: npm ci --no-audit --no-fund
+
+      - name: Type-check and run unit tests
+        working-directory: app
+        run: npx tsc --noEmit && npm test
+
+      - name: Build Expo Web bundle with Supabase env
+        working-directory: app
+        env:
+          EXPO_PUBLIC_SUPABASE_URL: https://xmgtvxfbkjvwvbkvlhch.supabase.co
+          EXPO_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.EXPO_PUBLIC_SUPABASE_ANON_KEY }}
+        run: |
+          node -e 'console.log("Supabase URL set:", Boolean(process.env.EXPO_PUBLIC_SUPABASE_URL)); console.log("Supabase anon key secret set:", Boolean(process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY));'
+          npx expo export --platform web
+          if [ -n "$EXPO_PUBLIC_SUPABASE_ANON_KEY" ]; then
+            grep -q "xmgtvxfbkjvwvbkvlhch.supabase.co" dist/_expo/static/js/web/AppEntry-*.js && echo "Verified Supabase URL embedded in bundle."
+          fi
+
+      - name: Stage non-destructive GitHub Pages output
+        run: |
+          mkdir -p pages/_expo
+          cp -r app/dist/_expo/* pages/_expo/
+          cp app/dist/metadata.json pages/metadata.json
+          touch pages/.nojekyll
+          node -e '
+            const fs = require("fs");
+            let html = fs.readFileSync("app/dist/index.html", "utf8");
+            html = html.replace(/src="\/_expo\//g, "src=\"./_expo/");
+            html = html.replace(
+              "name=\"viewport\" content=\"width=device-width, initial-scale=1, shrink-to-fit=no\"",
+              "name=\"viewport\" content=\"width=device-width, initial-scale=1, viewport-fit=cover\""
+            );
+            html = html.replace(
+              "html,\n      body {\n        height: 100%;\n      }",
+              "html,\n      body {\n        height: 100%;\n        margin: 0;\n        background: #020714;\n        color: #FFFFFF;\n        font-family: -apple-system, BlinkMacSystemFont, sans-serif;\n      }"
+            );
+            html = html.replace(
+              "<meta name=\"theme-color\" content=\"#050B1D\">",
+              "<meta name=\"theme-color\" content=\"#020714\">\n<meta name=\"apple-mobile-web-app-capable\" content=\"yes\">\n<meta name=\"apple-mobile-web-app-status-bar-style\" content=\"black-translucent\">"
+            );
+            const fallback = `<script>window.addEventListener("error",function(){var r=document.getElementById("root");if(r&&!r.children.length){r.innerHTML="<div style=\\"padding:32px;text-align:center;color:#fff;margin:auto;\\"><h1 style=\\"font-style:italic;font-size:36px;margin:0 0 10px;\\">sparzi<span style=\\"color:#3EE659\\">.</span></h1><p style=\\"color:#D4E0F5;margin:0 0 16px;\\">Please reload to grab the latest version.</p><button onclick=\\"location.reload()\\" style=\\"background:#16A338;color:#031509;border:none;border-radius:999px;padding:12px 24px;font-weight:800;font-size:15px;\\">Reload Sparzi</button><p style=\\"margin-top:14px;font-size:12px;color:#94A8C7;\\"><a href=\\"./preview.html\\" style=\\"color:#3EE659;\\">Open lightweight preview instead</a></p></div>";}},true);</script>`;
+            html = html.replace("</body>", fallback + "\n</body>");
+            fs.writeFileSync("pages/index.html", html);
+            fs.writeFileSync("pages/404.html", html);
+          '
+
+      - name: Publish to gh-pages
+        working-directory: pages
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "No changes to deploy."
+          else
+            git commit -m "Automated deploy from main (${{ github.sha }})"
+            git push origin gh-pages
+          fi
