@@ -50,7 +50,7 @@
         #020612;
       -webkit-font-smoothing: antialiased;
     }
-    .stage { min-height: 100dvh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 14px; gap: 10px; }
+    .stage { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 14px; gap: 10px; }
     .toolbar {
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
       width: 100%; max-width: 430px; padding: 7px 14px; border-radius: 999px;
@@ -62,7 +62,7 @@
     .t-btn { border: 1px solid transparent; background: transparent; color: var(--txt2); font-size: 12px; font-weight: 700; padding: 5px 11px; border-radius: 999px; cursor: pointer; }
     .t-btn.on { background: linear-gradient(180deg, #3BE652, #129E2A); border-color: #6CFF7D; color: #031509; }
     .frame {
-      width: 100%; max-width: 430px; height: min(860px, calc(100dvh - 76px)); min-height: 620px;
+      width: 100%; max-width: 430px; height: 860px; height: min(860px, calc(100vh - 76px)); height: min(860px, calc(100dvh - 76px)); min-height: 600px;
       background: var(--base); border-radius: 38px;
       border: 2.5px solid transparent;
       background-image: linear-gradient(var(--base), var(--base)), linear-gradient(155deg, #00A2FF 0%, #0066FF 42%, #2EE65B 100%);
@@ -75,7 +75,7 @@
     @media (max-width: 640px) {
       .stage { padding: 0; gap: 0; }
       .toolbar { display: none; }
-      .frame, .frame.ipad, .frame.wide { max-width: 100%; height: 100dvh; min-height: 100dvh; border-radius: 0; border: none; box-shadow: none; background-image: none; background: var(--base); }
+      .frame, .frame.ipad, .frame.wide { max-width: 100%; height: 100vh; height: 100dvh; min-height: 100vh; min-height: 100dvh; border-radius: 0; border: none; box-shadow: none; background-image: none; background: var(--base); }
     }
     .topbar {
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
@@ -137,11 +137,12 @@
       padding: 14px; display: flex; flex-direction: column; gap: 10px;
     }
     .hero {
+      display: flex; flex-direction: column;
       background:
         radial-gradient(ellipse at 50% 24%, rgba(0, 140, 255, 0.34), transparent 52%),
         radial-gradient(ellipse at 65% 80%, rgba(28, 232, 74, 0.28), transparent 48%),
         linear-gradient(180deg, #020817 0%, #05163B 65%, #03132E 100%);
-      border: 1px solid rgba(56, 189, 248, 0.35); border-radius: 28px; padding: 30px 18px;
+      border: 1px solid rgba(56, 189, 248, 0.35); border-radius: 28px; padding: 28px 18px;
       text-align: center; align-items: center; gap: 10px; position: relative; overflow: hidden;
     }
     .btn {
@@ -515,16 +516,16 @@
             ${logo(142)}
             <h1 style="font-size:54px;font-weight:900;font-style:italic;letter-spacing:-.05em;line-height:1;margin:0;">sparzi<span class="brand-dot">.</span></h1>
             <p style="color:#F1F5FF;font-weight:700;font-style:italic;font-size:17px;max-width:260px;line-height:1.35;">Your World. Your People.<br/>Your Spark.</p>
-            <svg viewBox="0 0 360 90" style="width:100%;margin-top:10px;opacity:.92;" aria-hidden="true">
+            <svg viewBox="0 0 360 72" style="width:100%;margin-top:4px;opacity:.92;" aria-hidden="true">
               <defs><linearGradient id="hz" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#0088FF"/><stop offset="50%" stop-color="#2EE65B"/><stop offset="100%" stop-color="#00C2FF"/></linearGradient></defs>
-              <ellipse cx="180" cy="118" rx="220" ry="88" fill="#04183C" stroke="url(#hz)" stroke-width="2.6"/>
+              <ellipse cx="180" cy="108" rx="220" ry="82" fill="#04183C" stroke="url(#hz)" stroke-width="2.6"/>
             </svg>
-            <div class="col" style="gap:10px;width:100%;margin-top:-18px;">
+            <div class="col" style="gap:10px;width:100%;margin-top:4px;">
               <button id="wR" class="btn btn-p btn-w" type="button" style="min-height:52px;font-size:16px;">Create Account</button>
               <button id="wL" class="btn btn-s btn-w" type="button" style="min-height:50px;font-size:15.5px;">Log In</button>
               <button id="wE" class="btn btn-g btn-w" type="button" style="font-size:14px;">Explore Demo →</button>
             </div>
-            <div class="row" style="gap:7px;margin-top:4px;" aria-hidden="true">
+            <div class="row" style="gap:7px;margin-top:4px;justify-content:center;" aria-hidden="true">
               <span style="width:18px;height:6px;border-radius:99px;background:#FFF;"></span>
               <span style="width:6px;height:6px;border-radius:99px;background:rgba(255,255,255,.32);"></span>
               <span style="width:6px;height:6px;border-radius:99px;background:rgba(255,255,255,.32);"></span>
