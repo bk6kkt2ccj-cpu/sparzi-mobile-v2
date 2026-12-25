@@ -109,22 +109,40 @@ export function MySpaceScreen() {
             <View style={styles.statsRow}>
               {[
                 { label: 'Sparks', value: user.sparksCount },
+                { label: 'Friends', value: state.friendIds.length, onPress: () => navigate('people') },
                 { label: 'Followers', value: user.followersCount },
-                { label: 'Following', value: user.followingCount },
-              ].map((stat) => (
-                <View
-                  key={stat.label}
-                  style={[
-                    styles.statBox,
-                    { backgroundColor: palette.deepSurface, borderColor: palette.borderSubtle },
-                  ]}
-                >
-                  <Text style={[typeScale.subtitle, { color: palette.textPrimary }]}>
-                    {stat.value.toLocaleString()}
-                  </Text>
-                  <Text style={[typeScale.micro, { color: palette.textMuted }]}>{stat.label}</Text>
-                </View>
-              ))}
+              ].map((stat) =>
+                stat.onPress ? (
+                  <Pressable
+                    key={stat.label}
+                    onPress={stat.onPress}
+                    accessibilityRole="button"
+                    accessibilityLabel={`Open friends list, ${stat.value} friends`}
+                    style={[
+                      styles.statBox,
+                      { backgroundColor: palette.deepSurface, borderColor: palette.emeraldBorder },
+                    ]}
+                  >
+                    <Text style={[typeScale.subtitle, { color: palette.emeraldBright }]}>
+                      {stat.value.toLocaleString()}
+                    </Text>
+                    <Text style={[typeScale.micro, { color: palette.textMuted }]}>{stat.label}</Text>
+                  </Pressable>
+                ) : (
+                  <View
+                    key={stat.label}
+                    style={[
+                      styles.statBox,
+                      { backgroundColor: palette.deepSurface, borderColor: palette.borderSubtle },
+                    ]}
+                  >
+                    <Text style={[typeScale.subtitle, { color: palette.textPrimary }]}>
+                      {stat.value.toLocaleString()}
+                    </Text>
+                    <Text style={[typeScale.micro, { color: palette.textMuted }]}>{stat.label}</Text>
+                  </View>
+                ),
+              )}
             </View>
 
             <View style={styles.interestsRow}>
@@ -159,6 +177,17 @@ export function MySpaceScreen() {
                 />
               </View>
             </View>
+            <ActionButton
+              label={
+                state.incomingFriendIds.length > 0
+                  ? `Find Friends (${state.incomingFriendIds.length} request)`
+                  : 'Find Friends & Profiles'
+              }
+              variant="secondary"
+              compact
+              onPress={() => navigate('people')}
+              accessibilityLabel="Search and find demo friends"
+            />
           </View>
         </View>
 

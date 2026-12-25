@@ -11,8 +11,10 @@ import { LoginScreen } from './src/screens/LoginScreen.tsx';
 import { MessagesScreen } from './src/screens/MessagesScreen.tsx';
 import { MySpaceScreen } from './src/screens/MySpaceScreen.tsx';
 import { NotificationsScreen } from './src/screens/NotificationsScreen.tsx';
+import { PeopleScreen } from './src/screens/PeopleScreen.tsx';
 import { RegistrationScreen } from './src/screens/RegistrationScreen.tsx';
 import { SettingsPrivacyScreen } from './src/screens/SettingsPrivacyScreen.tsx';
+import { UserProfileScreen } from './src/screens/UserProfileScreen.tsx';
 import { WatchScreen } from './src/screens/WatchScreen.tsx';
 import { WelcomeScreen } from './src/screens/WelcomeScreen.tsx';
 import { SparziStoreProvider, useSparziStore } from './src/state/SparziStore.tsx';
@@ -87,6 +89,10 @@ function SparziShell() {
         return <NotificationsScreen />;
       case 'settings':
         return <SettingsPrivacyScreen />;
+      case 'people':
+        return <PeopleScreen />;
+      case 'user_profile':
+        return <UserProfileScreen />;
     }
   };
 
@@ -97,14 +103,20 @@ function SparziShell() {
         ? 'Notifications'
         : screen === 'settings'
           ? 'Settings & Privacy'
-          : undefined;
+          : screen === 'people'
+            ? 'Find Friends'
+            : screen === 'user_profile'
+              ? 'Profile'
+              : undefined;
 
   const handleBack =
     screen === 'settings'
       ? () => navigate('my_space')
-      : screen === 'messages' || screen === 'notifications'
-        ? goBackFromOverlay
-        : undefined;
+      : screen === 'user_profile'
+        ? () => navigate('people')
+        : screen === 'messages' || screen === 'notifications' || screen === 'people'
+          ? goBackFromOverlay
+          : undefined;
 
   return (
     <SafeAreaView

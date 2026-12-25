@@ -12,6 +12,7 @@ import {
   type NativeSyntheticEvent,
 } from 'react-native';
 import { ActionButton, Avatar, OrbitalArt, Pill } from '../components/Primitives.tsx';
+import { searchDemoUsers } from '../data/demoUsers.ts';
 import { radii, spacing, touchTargetMin, typeScale } from '../design/tokens.ts';
 import { rankFeedPosts, type RankedPost } from '../engine/sparkEngine.ts';
 import { useSparziStore } from '../state/SparziStore.tsx';
@@ -149,6 +150,10 @@ export function HomeFeedScreen() {
 
   const hiddenCount = state.blockedUserIds.length + state.mutedUserIds.length;
   const animationType = state.settings.reducedMotion ? 'none' : 'fade';
+  const matchedPeople = useMemo(() => {
+    if (!searchQuery.trim()) return [];
+    return searchDemoUsers(searchQuery, state.currentUser?.id).slice(0, 4);
+  }, [searchQuery, state.currentUser?.id]);
 
   function openStory(index: number) {
     const story = visibleStories[index];
@@ -441,7 +446,85 @@ export function HomeFeedScreen() {
                 </Pressable>
               );
             })}
+            <Pressable
+              onPress={() => navigate('people')}
+              accessibilityRole="button"
+              accessibilityLabel="Find friends and search user profiles"
+              style={({ pressed }) => [
+                styles.filterChip,
+                {
+                  backgroundColor:
+                    state.incomingFriendIds.length > 0 ? palette.emeraldSoft : palette.deepSurface,
+                  borderColor:
+                    state.incomingFriendIds.length > 0
+                      ? palette.emeraldBorder
+                      : palette.borderSubtle,
+                  opacity: pressed ? 0.85 : 1,
+                },
+              ]}
+            >
+              <Text style={[styles.filterChipText, { color: palette.emeraldBright }]}>
+                {state.incomingFriendIds.length > 0
+                  ? `Find Friends (${state.incomingFriendIds.length})`
+                  : 'Find Friends'}
+              </Text>
+            </Pressable>
           </ScrollView>
+
+          {matchedPeople.length > 0 ? (
+            <View
+              style={[
+                styles.peopleSearchCard,
+                { backgroundColor: palette.cardSurface, borderColor: palette.emeraldBorder },
+              ]}
+            >
+              <View style={styles.peopleSearchHeader}>
+                <Text style={[styles.peopleSearchTitle, { color: palette.emeraldBright }]}>
+                  People matching &ldquo;{searchQuery.trim()}&rdquo;
+                </Text>
+                <Pressable onPress={() => navigate('people')} accessibilityRole="button">
+                  <Text style={[styles.peopleSeeAll, { color: palette.textSecondary }]}>
+                    See all
+                  </Text>
+                </Pressable>
+              </View>
+              {matchedPeople.map((person) => {
+                const isFriend = state.friendIds.includes(person.id);
+                return (
+                  <View key={person.id} style={styles.peopleMatchRow}>
+                    <Pressable
+                      onPress={() => dispatch({ type: 'OPEN_PROFILE', userId: person.id })}
+                      accessibilityRole="button"
+                      accessibilityLabel={`Open profile for ${person.displayName}`}
+                      style={styles.peopleMatchInfo}
+                    >
+                      <Avatar initials={person.initials} color={person.avatarColor} size={38} />
+                      <View style={styles.postAuthorMeta}>
+                        <Text
+                          numberOfLines={1}
+                          style={[styles.authorName, { color: palette.textPrimary }]}
+                        >
+                          {person.displayName}
+                        </Text>
+                        <Text
+                          numberOfLines={1}
+                          style={[styles.authorHandle, { color: palette.textMuted }]}
+                        >
+                          @{person.handle}
+                        </Text>
+                      </View>
+                    </Pressable>
+                    <ActionButton
+                      label={isFriend ? 'Friends ✓' : '+ Add'}
+                      variant={isFriend ? 'secondary' : 'primary'}
+                      compact
+                      onPress={() => dispatch({ type: 'TOGGLE_FRIEND', userId: person.id })}
+                    />
+                  </View>
+                );
+              })}
+            </View>
+          ) : null}
 
           {hiddenCount > 0 ? (
             <Pressable
@@ -562,11 +645,20 @@ export function HomeFeedScreen() {
 
                 {/* Post header */}
                 <View style={styles.postHeader}>
-                  <View style={styles.postAuthorRow}>
+                  <Pressable
+                    onPress={() => dispatch({ type: 'OPEN_PROFILE', userId: post.authorId })}
+                    accessibilityRole="button"
+                    accessibilityLabel={`View profile for ${post.authorName}`}
+                    style={({ pressed }) => [
+                      styles.postAuthorRow,
+                      { opacity: pressed ? 0.8 : 1 },
+                    ]}
+                  >
                     <Avatar
                       initials={post.authorInitials}
                       color={post.authorColor}
                       size={44}
+                      ring={state.friendIds.includes(post.authorId)}
                     />
                     <View style={styles.postAuthorMeta}>
                       <Text
@@ -574,6 +666,7 @@ export function HomeFeedScreen() {
                         style={[styles.authorName, { color: palette.textPrimary }]}
                       >
                         {post.authorName}
+                        {state.friendIds.includes(post.authorId) ? ' · Friend' : ''}
                       </Text>
                       <Text
                         numberOfLines={1}
@@ -582,7 +675,7 @@ export function HomeFeedScreen() {
                         @{post.authorHandle} · {post.createdAtLabel}
                       </Text>
                     </View>
-                  </View>
+                  </Pressable>
 
                   <View style={styles.postHeaderRight}>
                     <Pill label={audience.label} tone={audience.tone} />
@@ -900,12 +993,18 @@ export function HomeFeedScreen() {
                             },
                           ]}
                         >
-                          <Text style={[styles.commentAuthor, { color: palette.textPrimary }]}>
-                            {cm.authorName}{' '}
-                            <Text style={{ color: palette.textMuted, fontWeight: '500' }}>
-                              @{cm.authorHandle} · {cm.createdAtLabel}
+                          <Pressable
+                            onPress={() => dispatch({ type: 'OPEN_PROFILE', userId: cm.authorId })}
+                            accessibilityRole="button"
+                            accessibilityLabel={`View profile for ${cm.authorName}`}
+                          >
+                            <Text style={[styles.commentAuthor, { color: palette.textPrimary }]}>
+                              {cm.authorName}{' '}
+                              <Text style={{ color: palette.textMuted, fontWeight: '500' }}>
+                                @{cm.authorHandle} · {cm.createdAtLabel}
+                              </Text>
                             </Text>
-                          </Text>
+                          </Pressable>
                           <Text style={[styles.commentBody, { color: palette.textSecondary }]}>
                             {cm.body}
                           </Text>
@@ -1617,5 +1716,37 @@ const styles = StyleSheet.create({
   loadingText: {
     ...typeScale.caption,
     textAlign: 'center',
+  },
+  peopleSearchCard: {
+    borderWidth: 1,
+    borderRadius: radii.lg,
+    padding: spacing.md,
+    gap: spacing.sm,
+  },
+  peopleSearchHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: spacing.sm,
+  },
+  peopleSearchTitle: {
+    ...typeScale.caption,
+    fontWeight: '800',
+  },
+  peopleSeeAll: {
+    ...typeScale.caption,
+    fontWeight: '700',
+  },
+  peopleMatchRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: spacing.sm,
+  },
+  peopleMatchInfo: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    flex: 1,
   },
 });

@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useReducer, useState, type ReactNode } from 'react';
 import { generateDemoPostBatch } from '../data/demoFeedGenerator.ts';
+import { findDemoDirectoryProfile } from '../data/demoUsers.ts';
 import { getPalette, type SparziPalette } from '../design/tokens.ts';
 import { localDemoRepository } from '../services/api.ts';
 import { getStoredToken, setStoredToken, sparziApi } from '../services/httpClient.ts';
@@ -23,6 +24,10 @@ type Action =
   | { type: 'BACK_FROM_OVERLAY' }
   | { type: 'OPEN_CONVERSATION'; id: string | null }
   | { type: 'OPEN_CIRCLE'; id: string | null }
+  | { type: 'OPEN_PROFILE'; userId: string }
+  | { type: 'TOGGLE_FRIEND'; userId: string }
+  | { type: 'DECLINE_FRIEND'; userId: string }
+  | { type: 'START_DM'; userId: string }
   | { type: 'REGISTER'; payload: RegistrationPayload }
   | { type: 'LOGIN'; personaId: string }
   | { type: 'LOGOUT' }
@@ -95,6 +100,91 @@ function reducer(state: AppState, action: Action): AppState {
       };
     case 'OPEN_CIRCLE':
       return { ...state, selectedCircleId: action.id };
+    case 'OPEN_PROFILE': {
+      if (state.currentUser && action.userId === state.currentUser.id) {
+        return { ...state, activeScreen: 'my_space', activeTab: 'my_space', selectedProfileId: null };
+      }
+      return { ...state, selectedProfileId: action.userId, activeScreen: 'user_profile' };
+    }
+    case 'TOGGLE_FRIEND': {
+      if (state.currentUser && action.userId === state.currentUser.id) return state;
+      const profile = findDemoDirectoryProfile(action.userId);
+      const name = profile?.displayName ?? 'this member';
+      const isAlreadyFriend = state.friendIds.includes(action.userId);
+      const wasIncoming = state.incomingFriendIds.includes(action.userId);
+      if (isAlreadyFriend) {
+        return {
+          ...state,
+          friendIds: state.friendIds.filter((id) => id !== action.userId),
+          conversations: state.conversations.map((cv) =>
+            cv.participantId === action.userId ? { ...cv, relationship: 'Circle Member' } : cv,
+          ),
+          toastText: `Removed ${name} from friends (demo).`,
+        };
+      }
+      return {
+        ...state,
+        friendIds: [...state.friendIds, action.userId],
+        incomingFriendIds: state.incomingFriendIds.filter((id) => id !== action.userId),
+        blockedUserIds: state.blockedUserIds.filter((id) => id !== action.userId),
+        conversations: state.conversations.map((cv) =>
+          cv.participantId === action.userId ? { ...cv, relationship: 'Friend' } : cv,
+        ),
+        toastText: wasIncoming
+          ? `Accepted ${name}'s friend request (demo)!`
+          : `Added ${name} as a friend (demo)!`,
+      };
+    }
+    case 'DECLINE_FRIEND': {
+      const profile = findDemoDirectoryProfile(action.userId);
+      return {
+        ...state,
+        incomingFriendIds: state.incomingFriendIds.filter((id) => id !== action.userId),
+        toastText: `Declined ${profile?.displayName ?? 'friend'}'s request (demo).`,
+      };
+    }
+    case 'START_DM': {
+      if (state.blockedUserIds.includes(action.userId)) {
+        return { ...state, toastText: 'Unblock this account first to send a message.' };
+      }
+      const existing = state.conversations.find((cv) => cv.participantId === action.userId);
+      if (existing) {
+        return {
+          ...state,
+          selectedConversationId: existing.id,
+          activeScreen: 'messages',
+          conversations: state.conversations.map((cv) =>
+            cv.id === existing.id ? { ...cv, unreadCount: 0 } : cv,
+          ),
+        };
+      }
+      const profile = findDemoDirectoryProfile(action.userId);
+      if (!profile) return state;
+      const newConvId = `conv-${profile.id}`;
+      const isFriend = state.friendIds.includes(profile.id);
+      return {
+        ...state,
+        conversations: [
+          {
+            id: newConvId,
+            participantId: profile.id,
+            participantName: profile.displayName,
+            participantHandle: profile.handle,
+            participantInitials: profile.initials,
+            participantColor: profile.avatarColor,
+            relationship: isFriend ? 'Friend' : 'Circle Member',
+            onlineLabel: 'Active in demo',
+            unreadCount: 0,
+            lastMessagePreview: 'Say hello to start a demo conversation!',
+            lastUpdatedLabel: 'Now',
+            messages: [],
+          },
+          ...state.conversations,
+        ],
+        selectedConversationId: newConvId,
+        activeScreen: 'messages',
+      };
+    }
     case 'REGISTER':
       return localDemoRepository.registerDemo(state, action.payload).state;
     case 'LOGIN':
@@ -246,11 +336,21 @@ function loadPersistedState(): AppState {
       ...parsed,
       isAuthenticated: validAuth,
       currentUser: validAuth ? parsed.currentUser! : null,
-      activeScreen: validAuth ? (parsed.activeScreen ?? 'home') : 'welcome',
+      activeScreen:
+        validAuth && parsed.activeScreen !== 'user_profile'
+          ? (parsed.activeScreen ?? 'home')
+          : validAuth
+            ? 'home'
+            : 'welcome',
       settings: { ...base.settings, ...(parsed.settings ?? {}) },
+      friendIds: Array.isArray(parsed.friendIds) ? parsed.friendIds : base.friendIds,
+      incomingFriendIds: Array.isArray(parsed.incomingFriendIds)
+        ? parsed.incomingFriendIds
+        : base.incomingFriendIds,
       toastText: null,
       selectedConversationId: null,
       selectedCircleId: null,
+      selectedProfileId: null,
     };
   } catch {
     return base;

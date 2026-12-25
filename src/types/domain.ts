@@ -6,7 +6,7 @@ export type ArtworkTone = 'orbital' | 'forest' | 'cobalt' | 'studio' | 'aurora';
 
 export type AuthScreen = 'welcome' | 'registration' | 'login';
 export type TabScreen = 'home' | 'watch' | 'create' | 'circles' | 'my_space';
-export type OverlayScreen = 'messages' | 'notifications' | 'settings';
+export type OverlayScreen = 'messages' | 'notifications' | 'settings' | 'people' | 'user_profile';
 export type AppScreen = AuthScreen | TabScreen | OverlayScreen;
 
 export interface UserProfile {
@@ -203,11 +203,14 @@ export interface AppState {
   settings: PrivacySettings;
   blockedUserIds: string[];
   mutedUserIds: string[];
+  friendIds: string[];
+  incomingFriendIds: string[];
   reports: SafetyReport[];
   activeScreen: AppScreen;
   activeTab: TabScreen;
   selectedConversationId: string | null;
   selectedCircleId: string | null;
+  selectedProfileId: string | null;
   toastText: string | null;
   lastResetAtIso: string;
 }
