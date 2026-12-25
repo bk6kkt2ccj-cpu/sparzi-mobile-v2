@@ -180,10 +180,22 @@
     .st-ring.seen { background: var(--b-sub); box-shadow: none; }
     .inp, .ta {
       width: 100%; border-radius: 16px; background: var(--input); border: 1px solid rgba(130, 175, 255, 0.26);
-      color: var(--txt); font-family: var(--font); font-size: 14.5px; padding: 11px 14px; outline: none;
+      color: var(--txt); font-family: var(--font); font-size: 16px; padding: 11px 14px; outline: none;
     }
     .ta { min-height: 102px; resize: vertical; }
     .inp:focus, .ta:focus { border-color: var(--em-hi); box-shadow: 0 0 0 3px rgba(78, 255, 133, 0.2); }
+    .search-wrap { position: relative; display: flex; align-items: center; width: 100%; }
+    .search-wrap .inp { padding-right: 40px; }
+    .search-clr {
+      position: absolute; right: 6px; width: 32px; height: 32px; border-radius: 999px;
+      border: none; background: var(--elev); color: var(--txt2); font-size: 15px; font-weight: 800;
+      display: flex; align-items: center; justify-content: center; cursor: pointer;
+    }
+    .tag-btn {
+      cursor: pointer; background: var(--elev); border: 1px solid var(--b-sub); color: var(--txt2);
+      min-height: 28px; padding: 3px 10px;
+    }
+    .tag-btn:hover, .tag-btn:active { border-color: var(--em-hi); color: var(--em-hi); background: var(--em-soft); }
     .art { border-radius: 18px; overflow: hidden; border: 1px solid rgba(130, 175, 255, 0.20); position: relative; }
     .art svg { display: block; width: 100%; }
     .art-lbl {
@@ -216,8 +228,8 @@
     .bub { max-width: 82%; padding: 10px 13px; border-radius: 17px; font-size: 14px; line-height: 1.4; }
     .b-me { align-self: flex-end; background: var(--em-dark); color: #FFF; border-bottom-right-radius: 4px; }
     .b-th { align-self: flex-start; background: var(--card); border: 1px solid var(--b-sub); border-bottom-left-radius: 4px; }
-    .react-bar { display: flex; gap: 4px; margin-top: 5px; flex-wrap: wrap; }
-    .react-c { border: 1px solid var(--b-sub); background: var(--deep); color: var(--txt); border-radius: 999px; font-size: 11px; padding: 2px 7px; cursor: pointer; }
+    .react-bar { display: flex; gap: 5px; margin-top: 6px; flex-wrap: wrap; }
+    .react-c { border: 1px solid var(--b-sub); background: var(--deep); color: var(--txt); border-radius: 999px; font-size: 12px; min-height: 30px; padding: 3px 10px; cursor: pointer; display: inline-flex; align-items: center; }
     .react-c.on { border-color: var(--em-hi); background: var(--em-soft); }
     .toast {
       position: absolute; left: 50%; transform: translateX(-50%); bottom: 78px;
@@ -274,17 +286,9 @@
 </head>
 <body>
   <div class="stage">
-    <div id="toolbar" class="toolbar">
-      <span><strong>Sparzi 2.0</strong> · Ground-Up Rebuild (Demo)</span>
-      <div class="row" style="gap:4px;">
-        <button class="t-btn on" data-vp="phone" type="button">iPhone</button>
-        <button class="t-btn" data-vp="ipad" type="button">iPad</button>
-        <button class="t-btn" data-vp="wide" type="button">Wide</button>
-      </div>
-    </div>
-    <div id="frame" class="frame" role="application" aria-label="Sparzi Mobile 2.0 prototype">
+    <div id="frame" class="frame" role="application" aria-label="Sparzi Mobile 2.0">
       <header id="topbar" class="topbar" hidden></header>
-      <div id="demobar" class="demo-bar" hidden>Local Demo · Spark Engine v1.0 · Fictional Data</div>
+      <div id="demobar" class="demo-bar" hidden>Demo v2.0.0 · Spark Engine v1.0 · Fictional Data</div>
       <main id="vp" class="vp"></main>
       <nav id="tabbar" class="tabbar" aria-label="Primary tabs" hidden></nav>
       <div id="toast" class="toast" role="alert" hidden></div>
@@ -491,13 +495,15 @@
         </svg>`;
       }
 
+      let artSeq = 0;
       function art(tone, h = 158) {
+        const uid = ++artSeq;
         const map = {
-          aurora: `<defs><linearGradient id="aa" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#051232"/><stop offset="55%" stop-color="#0E3875"/><stop offset="100%" stop-color="#0B6D4B"/></linearGradient></defs><rect width="400" height="180" fill="url(#aa)"/><path d="M0 105 Q90 35 195 92 T400 62 L400 112 Q290 132 195 110 T0 132Z" fill="#4ADE80" opacity=".28"/><path d="M0 140 Q120 110 260 136 T400 120 V180 H0Z" fill="#041029"/>`,
-          forest: `<defs><linearGradient id="ff" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#06342F"/><stop offset="100%" stop-color="#0E6F4E"/></linearGradient></defs><rect width="400" height="180" fill="url(#ff)"/><circle cx="315" cy="48" r="32" fill="#4ADE80" opacity=".24"/><path d="M0 142 Q100 95 210 132 T400 116 V180 H0Z" fill="#052620"/><circle cx="120" cy="118" r="15" fill="#4ADE80" opacity=".6"/><circle cx="280" cy="114" r="17" fill="#22C55E" opacity=".55"/>`,
-          studio: `<defs><linearGradient id="ss" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0B235B"/><stop offset="100%" stop-color="#173D8C"/></linearGradient></defs><rect width="400" height="180" fill="url(#ss)"/><rect x="44" y="28" width="130" height="124" rx="18" fill="#06122E" stroke="#4ADE80" stroke-width="2" stroke-opacity=".65"/><rect x="62" y="48" width="90" height="14" rx="7" fill="#22C55E"/><rect x="62" y="74" width="76" height="10" rx="5" fill="#93C5FD" opacity=".7"/><rect x="62" y="94" width="84" height="10" rx="5" fill="#93C5FD" opacity=".4"/><circle cx="290" cy="88" r="50" fill="none" stroke="#4ADE80" stroke-width="3" stroke-dasharray="10 8" opacity=".7"/>`,
-          cobalt: `<defs><linearGradient id="cc" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#08163A"/><stop offset="100%" stop-color="#1D4ED8"/></linearGradient></defs><rect width="400" height="180" fill="url(#cc)"/>${Array.from({length:22},(_,i)=>{const bh=24+((i*37)%88);return `<rect x="${28+i*15.5}" y="${90-bh/2}" width="9" height="${bh}" rx="4.5" fill="${i%3===0?'#4ADE80':'#93C5FD'}" opacity="${.48+(i%4)*.12}"/>`;}).join('')}`,
-          orbital: `<defs><linearGradient id="oo" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#040D28"/><stop offset="60%" stop-color="#0F2D70"/><stop offset="100%" stop-color="#0E4A45"/></linearGradient></defs><rect width="400" height="180" fill="url(#oo)"/><ellipse cx="200" cy="145" rx="220" ry="60" fill="none" stroke="#4ADE80" stroke-width="3" opacity=".5"/><circle cx="288" cy="64" r="26" fill="#F8FAFC"/><circle cx="298" cy="57" r="24" fill="#0B2259"/><path d="M0 148 L52 118 L90 138 L132 104 L178 140 L224 122 L280 150 L338 116 L400 146 V180 H0Z" fill="#041029"/>`
+          aurora: `<defs><linearGradient id="aa${uid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#051232"/><stop offset="55%" stop-color="#0E3875"/><stop offset="100%" stop-color="#0B6D4B"/></linearGradient></defs><rect width="400" height="180" fill="url(#aa${uid})"/><path d="M0 105 Q90 35 195 92 T400 62 L400 112 Q290 132 195 110 T0 132Z" fill="#4ADE80" opacity=".28"/><path d="M0 140 Q120 110 260 136 T400 120 V180 H0Z" fill="#041029"/>`,
+          forest: `<defs><linearGradient id="ff${uid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#06342F"/><stop offset="100%" stop-color="#0E6F4E"/></linearGradient></defs><rect width="400" height="180" fill="url(#ff${uid})"/><circle cx="315" cy="48" r="32" fill="#4ADE80" opacity=".24"/><path d="M0 142 Q100 95 210 132 T400 116 V180 H0Z" fill="#052620"/><circle cx="120" cy="118" r="15" fill="#4ADE80" opacity=".6"/><circle cx="280" cy="114" r="17" fill="#22C55E" opacity=".55"/>`,
+          studio: `<defs><linearGradient id="ss${uid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0B235B"/><stop offset="100%" stop-color="#173D8C"/></linearGradient></defs><rect width="400" height="180" fill="url(#ss${uid})"/><rect x="44" y="28" width="130" height="124" rx="18" fill="#06122E" stroke="#4ADE80" stroke-width="2" stroke-opacity=".65"/><rect x="62" y="48" width="90" height="14" rx="7" fill="#22C55E"/><rect x="62" y="74" width="76" height="10" rx="5" fill="#93C5FD" opacity=".7"/><rect x="62" y="94" width="84" height="10" rx="5" fill="#93C5FD" opacity=".4"/><circle cx="290" cy="88" r="50" fill="none" stroke="#4ADE80" stroke-width="3" stroke-dasharray="10 8" opacity=".7"/>`,
+          cobalt: `<defs><linearGradient id="cc${uid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#08163A"/><stop offset="100%" stop-color="#1D4ED8"/></linearGradient></defs><rect width="400" height="180" fill="url(#cc${uid})"/>${Array.from({length:22},(_,i)=>{const bh=24+((i*37)%88);return `<rect x="${28+i*15.5}" y="${90-bh/2}" width="9" height="${bh}" rx="4.5" fill="${i%3===0?'#4ADE80':'#93C5FD'}" opacity="${.48+(i%4)*.12}"/>`;}).join('')}`,
+          orbital: `<defs><linearGradient id="oo${uid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#040D28"/><stop offset="60%" stop-color="#0F2D70"/><stop offset="100%" stop-color="#0E4A45"/></linearGradient></defs><rect width="400" height="180" fill="url(#oo${uid})"/><ellipse cx="200" cy="145" rx="220" ry="60" fill="none" stroke="#4ADE80" stroke-width="3" opacity=".5"/><circle cx="288" cy="64" r="26" fill="#F8FAFC"/><circle cx="298" cy="57" r="24" fill="#0B2259"/><path d="M0 148 L52 118 L90 138 L132 104 L178 140 L224 122 L280 150 L338 116 L400 146 V180 H0Z" fill="#041029"/>`
         };
         return `<svg viewBox="0 0 400 180" preserveAspectRatio="xMidYMid slice" style="height:${h}px;width:100%;display:block;" aria-hidden="true">${map[tone] || map.orbital}</svg>`;
       }
@@ -537,6 +543,7 @@
         state.settings.screenTimeReminderMins = minor ? 45 : 60;
       }
 
+      const APP_VERSION = '2.0.0';
       function go(next) {
         if (['home','watch','create','circles','my_space'].includes(next)) state.tab = next;
         if (next !== 'messages') state.selConv = null;
@@ -544,10 +551,36 @@
         if (next !== 'watch') { clearInterval(playTimer); state.playingId = null; }
         if (next !== 'live') { clearInterval(liveTimer); liveTimer = null; state.selLive = null; }
         if (next !== 'home') document.getElementById('vp').onscroll = null;
+        if (next === 'ai' || (next === 'live' && state.selLive) || (next === 'messages' && state.selConv)) {
+          toastEl.hidden = true;
+          clearTimeout(toastTimer);
+        }
         state.screen = next;
         toastEl.classList.toggle('chat', (state.screen === 'messages' && Boolean(state.selConv)) || state.screen === 'ai' || (state.screen === 'live' && Boolean(state.selLive)));
         save(); render();
         document.getElementById('vp').scrollTop = 0;
+      }
+
+      function openChangelog() {
+        const h = document.getElementById('modalHost'); h.hidden = false;
+        const items = [
+          ['No more iOS zoom', 'Inputs & textareas upgraded to 16px so tapping never zooms Safari.'],
+          ['Clickable #hashtags & Clear (×)', 'Tap any #tag on Home to filter, and clear searches in one tap.'],
+          ['Pin / Unpin toggle', 'Tapping a Pinned badge now cleanly unpins it from My Space.'],
+          ['Spark AI polish', 'Removed raw markdown asterisks and cleared stale toasts on open.'],
+          ['Sparzi Live polish', 'Proper singular/plural reaction counts and smoother live stage rendering.'],
+          ['SVG & touch target fixes', 'Unique gradient IDs per card, larger thumb tap targets, and Create Draft Clear button.'],
+          ['Home-Screen Auto-Update', 'Added Check for Updates button & cache v3 refresh for installed PWAs.']
+        ];
+        h.innerHTML = `<div class="modal-bg" id="mbg"><div class="modal" role="dialog" aria-modal="true" aria-label="What is new in Sparzi 2.0">
+          <div class="rb"><h3 class="t-s">What’s New in v${APP_VERSION}</h3><button class="ico-btn" id="mclose" type="button" aria-label="Close">✕</button></div>
+          <span class="pill p-em" style="align-self:flex-start;">Update 2.0.0 · Installed</span>
+          <div class="col" style="gap:9px;">${items.map(([t, d]) => `<div style="background:var(--deep);border:1px solid var(--b-sub);border-radius:14px;padding:10px 12px;"><strong style="font-size:13.5px;color:var(--em-hi);display:block;">${esc(t)}</strong><span class="t-m" style="font-size:12px;">${esc(d)}</span></div>`).join('')}</div>
+          <button id="mclose2" class="btn btn-p btn-w" type="button">Awesome!</button>
+        </div></div>`;
+        h.querySelector('#mclose').onclick = closeModal;
+        h.querySelector('#mclose2').onclick = closeModal;
+        h.querySelector('#mbg').onclick = (e) => { if (e.target.id === 'mbg') closeModal(); };
       }
 
       function closeModal() {
@@ -644,7 +677,7 @@
 
       function rWelcome(vp) {
         vp.innerHTML = `<div style="flex:1;width:100%;min-height:100%;display:flex;flex-direction:column;justify-content:space-between;align-items:center;text-align:center;padding:calc(28px + env(safe-area-inset-top)) 24px calc(24px + env(safe-area-inset-bottom));background:radial-gradient(ellipse at 50% 24%, rgba(45,107,255,0.34), transparent 52%),radial-gradient(ellipse at 65% 78%, rgba(24,216,87,0.26), transparent 48%),linear-gradient(180deg, #020612 0%, #06163B 65%, #04122E 100%);gap:18px;">
-          <span class="pill p-em">LIVE DEMO · SPARK ENGINE v1.0</span>
+          <span class="pill p-em">UPDATE v2.0.0 · LIVE DEMO</span>
           <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;flex:1;">
             ${logo(148)}
             <h1 style="font-size:56px;font-weight:900;font-style:italic;letter-spacing:-.05em;line-height:1;margin:0;">sparzi<span class="brand-dot">.</span></h1>
@@ -918,7 +951,10 @@
             <button id="hAI" class="chip ai-chip" type="button">✦ Spark AI</button>
             <button id="hPpl" class="chip" type="button">${state.incomingFriendIds.length?`Friends (${state.incomingFriendIds.length})`:'Friends'}</button>
           </div>
-          <input id="fq" class="inp" placeholder="Search sparks, people, or #tags…" value="${esc(state.feedQuery)}" style="min-height:40px;border-radius:999px;padding:7px 14px;"/>
+          <div class="search-wrap">
+            <input id="fq" class="inp" placeholder="Search sparks, people, or #tags…" value="${esc(state.feedQuery)}" style="min-height:42px;border-radius:999px;padding:7px 42px 7px 14px;"/>
+            ${state.feedQuery ? `<button id="fqClr" class="search-clr" type="button" aria-label="Clear search">×</button>` : ''}
+          </div>
           <div class="rail" aria-label="Spark stories">
             ${state.stories.map(st=>`<button class="st-btn" data-st="${st.id}" type="button"><div class="st-ring ${st.seen?'seen':''}"><div class="av" style="background:${st.color};width:44px;height:44px;font-size:12.5px;">${esc(st.initials)}</div></div><span>${esc(st.name)}</span></button>`).join('')}
           </div>
@@ -967,7 +1003,7 @@
               </div>`:''}
               <button data-up="${p.authorId}" type="button" style="display:flex;align-items:center;gap:10px;background:none;border:none;color:inherit;text-align:left;cursor:pointer;padding:0;width:100%;" aria-label="View profile for ${esc(p.name)}"><div class="av" style="background:${esc(p.color)};${state.friendIds.includes(p.authorId)?'box-shadow:0 0 0 2px var(--em-hi);':''}">${esc(p.initials)}</div><div class="grow col" style="gap:1px;"><strong>${esc(p.name)}${state.friendIds.includes(p.authorId)?' · Friend':''}</strong><span class="t-m">@${esc(p.handle)} · ${esc(p.time)}${pinned?' · Pinned':''}</span></div></button>
               <p class="t-2" style="color:var(--txt);font-size:14.5px;">${esc(p.body)}</p>
-              ${p.tags?.length?`<div class="row wrap" style="gap:5px;">${p.tags.map(t=>`<span class="pill p-n">#${esc(t)}</span>`).join('')}</div>`:''}
+              ${p.tags?.length?`<div class="row wrap" style="gap:5px;">${p.tags.map(t=>`<button class="pill tag-btn" data-htag="${esc(t)}" type="button" aria-label="Filter by hashtag ${esc(t)}">#${esc(t)}</button>`).join('')}</div>`:''}
               ${p.media ? mediaHtml(p.media) : p.tone ? `<div class="art">${art(p.tone,156)}<span class="art-lbl">${esc(p.mediaLbl||'Demo Artwork')}</span></div>` : ''}
               ${p.poll?`<div style="display:flex;flex-direction:column;gap:6px;background:var(--base);padding:11px;border-radius:14px;border:1px solid var(--b-sub);">
                 <strong style="font-size:13.5px;">${esc(p.poll.q)}</strong>
@@ -981,11 +1017,11 @@
                 <button class="act ${p.saved?'on':''}" data-sv="${p.id}" type="button">${p.saved?'★':'☆'} Save</button>
               </div>
               <div class="rb">
-                <button class="btn-g" style="min-height:28px;font-size:12px;padding:0;border:none;cursor:pointer;" data-pin="${p.id}" type="button">${pinned?'★ Pinned':'Pin to My Space'}</button>
-                <div class="row" style="gap:12px;">
-                  <button class="btn-g" style="min-height:28px;font-size:12px;color:var(--muted);padding:0;border:none;cursor:pointer;" data-mt="${p.authorId}" type="button">Mute</button>
-                  <button class="btn-g" style="min-height:28px;font-size:12px;color:var(--muted);padding:0;border:none;cursor:pointer;" data-bl="${p.authorId}" type="button">Block</button>
-                  <button class="btn-g" style="min-height:28px;font-size:12px;color:var(--warn);padding:0;border:none;cursor:pointer;" data-rp="${p.id}" data-rpl="${esc(p.name)}'s post" type="button">Report</button>
+                <button class="btn-g" style="min-height:36px;font-size:12px;padding:0 4px;border:none;cursor:pointer;" data-pin="${p.id}" type="button">${pinned?'★ Unpin':'Pin to My Space'}</button>
+                <div class="row" style="gap:10px;">
+                  <button class="btn-g" style="min-height:36px;font-size:12px;color:var(--muted);padding:0 4px;border:none;cursor:pointer;" data-mt="${p.authorId}" type="button">Mute</button>
+                  <button class="btn-g" style="min-height:36px;font-size:12px;color:var(--muted);padding:0 4px;border:none;cursor:pointer;" data-bl="${p.authorId}" type="button">Block</button>
+                  <button class="btn-g" style="min-height:36px;font-size:12px;color:var(--warn);padding:0 4px;border:none;cursor:pointer;" data-rp="${p.id}" data-rpl="${esc(p.name)}'s post" type="button">Report</button>
                 </div>
               </div>
               ${cOpen?`<div style="background:var(--base);border-radius:13px;padding:11px;display:flex;flex-direction:column;gap:7px;">
@@ -1034,6 +1070,8 @@
         vp.querySelectorAll('[data-sp]').forEach(b=>b.onclick=()=>{const id=b.getAttribute('data-sp');openSparks[id]=!openSparks[id];render();});
         vp.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{const st=state.stories.find(x=>x.id===b.getAttribute('data-st'));if(st)openStory(st);});
         vp.querySelector('#fq').oninput=(e)=>{state.feedQuery=e.target.value;render();const el=vp.querySelector('#fq');el.focus();el.setSelectionRange(el.value.length,el.value.length);};
+        const fqClr = vp.querySelector('#fqClr'); if (fqClr) fqClr.onclick = () => { state.feedQuery = ''; rHome(vp); };
+        vp.querySelectorAll('[data-htag]').forEach(b=>b.onclick=()=>{ state.feedQuery = b.getAttribute('data-htag'); state.feedFilter = 'all'; rHome(vp); vp.scrollTop = 0; toast(`Filtered by #${b.getAttribute('data-htag')}`); });
         const hQuick = vp.querySelector('#hQuick'); if (hQuick) hQuick.onclick=()=>go('create');
         const hLive = vp.querySelector('#hLive'); if (hLive) hLive.onclick=()=>{ state.liveTab='rooms'; state.selLive=null; go('live'); };
         const hAllLive = vp.querySelector('#hAllLive'); if (hAllLive) hAllLive.onclick=()=>{ state.liveTab='rooms'; state.selLive=null; go('live'); };
@@ -1053,7 +1091,12 @@
         vp.querySelectorAll('[data-lk]').forEach(b=>b.onclick=()=>{const p=state.posts.find(x=>x.id===b.getAttribute('data-lk'));if(p){p.liked=!p.liked;p.likes+=p.liked?1:-1;save();render();}});
         vp.querySelectorAll('[data-rs]').forEach(b=>b.onclick=()=>{const p=state.posts.find(x=>x.id===b.getAttribute('data-rs'));if(p){p.resparked=!p.resparked;p.resparks+=p.resparked?1:-1;save();render();toast(p.resparked?'Re-Sparked (demo)':'Removed Re-Spark');}});
         vp.querySelectorAll('[data-sv]').forEach(b=>b.onclick=()=>{const p=state.posts.find(x=>x.id===b.getAttribute('data-sv'));if(p){p.saved=!p.saved;save();render();toast(p.saved?'Saved to My Space':'Removed bookmark');}});
-        vp.querySelectorAll('[data-pin]').forEach(b=>b.onclick=()=>{state.user.pinnedPostId=b.getAttribute('data-pin');save();render();toast('Pinned to My Space');});
+        vp.querySelectorAll('[data-pin]').forEach(b=>b.onclick=()=>{
+          const pid = b.getAttribute('data-pin');
+          if (state.user.pinnedPostId === pid) { state.user.pinnedPostId = null; toast('Unpinned from My Space'); }
+          else { state.user.pinnedPostId = pid; toast('Pinned to My Space'); }
+          save(); render();
+        });
         vp.querySelectorAll('[data-cm]').forEach(b=>b.onclick=()=>{const id=b.getAttribute('data-cm');state.openCmts[id]=!state.openCmts[id];render();});
         vp.querySelectorAll('[data-cs]').forEach(b=>b.onclick=()=>{
           const id=b.getAttribute('data-cs'); const val=clean(vp.querySelector(`[data-ci="${id}"]`).value,280);
@@ -1123,7 +1166,7 @@
                 <span class="t-m">@${esc(meU.handle||'sparzi.demo')} · ${esc(draft.aud)}</span>
               </div>
             </div>
-            <button id="pubTop" class="btn btn-p btn-sm" type="button">Share</button>
+            <div class="row" style="gap:6px;">${(draft.body || draft.tags || draft.media || draft.pollOn || draft.tone !== 'none') ? `<button id="clearDraft" class="btn btn-s btn-sm" type="button">Clear</button>` : ''}<button id="pubTop" class="btn btn-p btn-sm" type="button">Share</button></div>
           </div>
           <div class="card">
             <div><div class="rb" style="margin-bottom:5px;"><label class="lbl" for="pb" style="margin:0;">What’s sparking today?</label><button id="aiDraft" class="chip ai-chip" type="button" style="min-height:30px;padding:0 11px;font-size:11.5px;">✦ Draft with AI</button></div><textarea id="pb" class="ta" maxlength="500" placeholder="Share a photo, video, question, or idea with your Circles…">${esc(draft.body)}</textarea><div id="pcc" class="t-m" style="text-align:right;margin-top:3px;">${draft.body.length} / 500</div></div>
@@ -1150,6 +1193,8 @@
             <div id="cerr" class="err" hidden></div>
             <button id="pub" class="btn btn-p btn-w" type="button">Share</button>
           </div></div>`;
+        const clearDraft = vp.querySelector('#clearDraft');
+        if (clearDraft) clearDraft.onclick = () => { draft = { body: '', aud: 'circles', cid: 'c-build', tone: 'none', tags: '', pollOn: false, pq: '', po1: '', po2: '', media: null, alt: '' }; rCreate(vp); toast('Draft cleared'); };
         const pb=vp.querySelector('#pb'); pb.oninput=()=>{draft.body=pb.value;vp.querySelector('#pcc').textContent=`${pb.value.length} / 500`;};
         const aiDraft = vp.querySelector('#aiDraft'); if (aiDraft) aiDraft.onclick = () => {
           const ideas = [
@@ -1418,7 +1463,11 @@
           <section class="card" style="align-items:center;text-align:center;gap:6px;border-color:rgba(78,255,133,0.22);">
             <span class="brand-word" style="font-size:26px;">sparzi<span class="brand-dot">.</span></span>
             <p class="t-2" style="font-style:italic;font-weight:700;color:#F1F5FF;">Your World. Your People. Your Spark.</p>
-            <span class="t-m">Sparzi Mobile 2.0 Alpha · Spark Engine v1.0 · Fictional Local Demo</span>
+            <span class="t-m">Sparzi Mobile 2.0 · Update v${APP_VERSION} · Spark Engine v1.0</span>
+            <div class="row wrap" style="justify-content:center;gap:8px;margin-top:4px;">
+              <button id="whatsNew" class="chip ai-chip" type="button" style="min-height:34px;font-size:12px;">What’s New</button>
+              <button id="chkUpd" class="chip" type="button" style="min-height:34px;font-size:12px;">Check for Updates</button>
+            </div>
           </section>
           <div class="col" style="gap:9px;">
             <button id="instSet" class="btn btn-p btn-w" type="button">Save to Phone Home Screen</button>
@@ -1433,6 +1482,23 @@
         vp.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{const v=b.getAttribute('data-st');s.screenTimeReminderMins=v?Number(v):null;save();render();});
         vp.querySelectorAll('[data-ub]').forEach(b=>b.onclick=()=>{state.blocked=state.blocked.filter(x=>x!==b.getAttribute('data-ub'));save();render();});
         vp.querySelectorAll('[data-um]').forEach(b=>b.onclick=()=>{state.muted=state.muted.filter(x=>x!==b.getAttribute('data-um'));save();render();});
+        const whatsNew = vp.querySelector('#whatsNew'); if (whatsNew) whatsNew.onclick = openChangelog;
+        const chkUpd = vp.querySelector('#chkUpd'); if (chkUpd) chkUpd.onclick = async () => {
+          try {
+            if ('serviceWorker' in navigator && location.protocol === 'https:') {
+              const reg = await navigator.serviceWorker.getRegistration('./preview.html');
+              if (reg) {
+                await reg.update();
+                if (reg.waiting || reg.installing) {
+                  toast('New update found — reloading…');
+                  setTimeout(() => location.reload(), 650);
+                  return;
+                }
+              }
+            }
+          } catch {}
+          toast(`You’re on the latest Sparzi v${APP_VERSION}!`);
+        };
         const instSet = vp.querySelector('#instSet'); if (instSet) instSet.onclick = openInstall;
         vp.querySelector('#exp').onclick=openExport;
         vp.querySelector('#rst').onclick=()=>{clearInterval(playTimer);try{localStorage.removeItem(KEY);}catch{}state=freshState();render();toast('Demo data reset');};
@@ -1542,7 +1608,7 @@
         }
         if (/(circle|group|community|recommend)/.test(t)) {
           const pick = state.circles.find(c => !c.joined) || state.circles[0];
-          return { text: `Check out **${pick.name}** (${pick.cat}, ${pick.members.toLocaleString()} members): ${pick.desc}`, action: { type: 'open_circle', label: `Open ${pick.name}`, cid: pick.id } };
+          return { text: `Check out ${pick.name} (${pick.cat}, ${pick.members.toLocaleString()} members): ${pick.desc}`, action: { type: 'open_circle', label: `Open ${pick.name}`, cid: pick.id } };
         }
         if (/(live|stream|broadcast|go live)/.test(t)) {
           return { text: `There are ${state.liveRooms.length} simulated Live Rooms happening right now! You can watch live chat, send floating reactions, or preview hosting your own room.`, action: { type: 'open_live', label: 'Open Sparzi Live' } };
@@ -1696,7 +1762,7 @@
               <div class="row" style="gap:6px;">
                 ${['💚','🔥','✨','👏'].map(em => `<button class="react-c" data-lvrx="${em}" type="button" style="font-size:15px;padding:4px 10px;min-height:34px;">${em}</button>`).join('')}
               </div>
-              <span class="t-m" id="lvRxCnt" style="font-size:11.5px;">${active.rxCount} reactions</span>
+              <span class="t-m" id="lvRxCnt" style="font-size:11.5px;">${active.rxCount} ${active.rxCount === 1 ? 'reaction' : 'reactions'}</span>
             </div>
             <div style="display:flex;gap:7px;padding:8px 12px;background:var(--void);border-top:1px solid var(--b-sub);flex-shrink:0;">
               <input id="lvInp" class="inp" placeholder="Say something in live chat…" style="min-height:44px;border-radius:999px;"/>
@@ -1727,7 +1793,7 @@
           };
           vp.querySelectorAll('[data-lvrx]').forEach(b => b.onclick = () => {
             active.rxCount++;
-            const cEl = vp.querySelector('#lvRxCnt'); if (cEl) cEl.textContent = `${active.rxCount} reactions`;
+            const cEl = vp.querySelector('#lvRxCnt'); if (cEl) cEl.textContent = `${active.rxCount} ${active.rxCount === 1 ? 'reaction' : 'reactions'}`;
             spawnFloat(b.getAttribute('data-lvrx'));
           });
           const sendLv = () => {
@@ -1836,13 +1902,6 @@
         ({ welcome:rWelcome, registration:rReg, login:rLogin, home:rHome, watch:rWatch, create:rCreate, circles:rCircles, my_space:rProfile, messages:rMessages, notifications:rNotifs, settings:rSettings, people:rPeople, user_profile:rUserProfile, ai:rAi, live:rLive }[state.screen] || rWelcome)(vp);
       }
 
-      const frame = document.getElementById('frame'), tb = document.getElementById('toolbar');
-      document.querySelectorAll('[data-vp]').forEach(b=>b.onclick=()=>{
-        const m=b.getAttribute('data-vp');
-        frame.classList.toggle('ipad',m==='ipad'); frame.classList.toggle('wide',m==='wide');
-        tb.classList.toggle('ipad',m==='ipad'); tb.classList.toggle('wide',m==='wide');
-        document.querySelectorAll('[data-vp]').forEach(x=>x.classList.toggle('on',x===b));
-      });
       const syncViewport = () => {
         const vv = window.visualViewport;
         if (!vv) return;
@@ -1901,7 +1960,17 @@
       }
       if ('serviceWorker' in navigator && location.protocol === 'https:' && /\/preview\.html$/.test(location.pathname)) {
         window.addEventListener('load', () => {
-          navigator.serviceWorker.register('./sw-demo.js', { scope: './preview.html' }).catch(() => {});
+          navigator.serviceWorker.register('./sw-demo.js', { scope: './preview.html' }).then((reg) => {
+            reg.addEventListener('updatefound', () => {
+              const nw = reg.installing;
+              if (!nw) return;
+              nw.addEventListener('statechange', () => {
+                if (nw.state === 'installed' && navigator.serviceWorker.controller) {
+                  toast('New Sparzi update ready — reopen to refresh');
+                }
+              });
+            });
+          }).catch(() => {});
         });
       }
       render();
