@@ -1,0 +1,1029 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#030816" />
+  <title>Sparzi 2.0 — Your World. Your People. Your Spark.</title>
+  <style>
+    :root {
+      --void: #020714;
+      --base: #040C1E;
+      --deep: #07142E;
+      --card: #081838;
+      --elev: #0E2554;
+      --input: #051026;
+      --b-sub: rgba(56, 189, 248, 0.24);
+      --b-str: rgba(62, 230, 89, 0.52);
+      --em-dark: #0C7A26;
+      --em: #16B038;
+      --em-hi: #42F063;
+      --em-soft: rgba(34, 211, 78, 0.16);
+      --em-brd: rgba(66, 240, 99, 0.58);
+      --txt: #FFFFFF;
+      --txt2: #D4E0F5;
+      --muted: #94A8C7;
+      --on-em: #031509;
+      --warn: #FBBF24;
+      --warn-s: rgba(251, 191, 36, 0.16);
+      --info: #1EA7FF;
+      --info-s: rgba(30, 167, 255, 0.16);
+      --dng: #FB7185;
+      --dng-s: rgba(251, 113, 133, 0.16);
+      --font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+    }
+    .hc {
+      --void: #01040B; --base: #020714; --deep: #061330; --card: #091C45; --elev: #12306E;
+      --b-sub: rgba(147, 210, 255, 0.55); --b-str: rgba(110, 242, 136, 0.88);
+      --em: #22C55E; --em-hi: #86EFAC; --txt2: #E8F0FF; --muted: #CBD8EE;
+    }
+    .rm *, .rm *::before, .rm *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0; min-height: 100%; font-family: var(--font); color: var(--txt);
+      background:
+        radial-gradient(ellipse at 18% 0%, rgba(0, 136, 255, 0.30), transparent 44%),
+        radial-gradient(ellipse at 85% 18%, rgba(28, 232, 74, 0.22), transparent 40%),
+        radial-gradient(ellipse at 50% 100%, rgba(0, 119, 255, 0.24), transparent 48%),
+        #020612;
+      -webkit-font-smoothing: antialiased;
+    }
+    .stage { min-height: 100dvh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 14px; gap: 10px; }
+    .toolbar {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      width: 100%; max-width: 430px; padding: 7px 14px; border-radius: 999px;
+      background: rgba(6, 20, 49, 0.84); border: 1px solid rgba(56, 189, 248, 0.36); backdrop-filter: blur(12px);
+      font-size: 12px; color: var(--txt2); transition: max-width .2s ease;
+    }
+    .toolbar.ipad { max-width: 780px; }
+    .toolbar.wide { max-width: 1040px; }
+    .t-btn { border: 1px solid transparent; background: transparent; color: var(--txt2); font-size: 12px; font-weight: 700; padding: 5px 11px; border-radius: 999px; cursor: pointer; }
+    .t-btn.on { background: linear-gradient(180deg, #3BE652, #129E2A); border-color: #6CFF7D; color: #031509; }
+    .frame {
+      width: 100%; max-width: 430px; height: min(860px, calc(100dvh - 76px)); min-height: 620px;
+      background: var(--base); border-radius: 38px;
+      border: 2.5px solid transparent;
+      background-image: linear-gradient(var(--base), var(--base)), linear-gradient(155deg, #00A2FF 0%, #0066FF 42%, #2EE65B 100%);
+      background-origin: border-box; background-clip: content-box, border-box;
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.72), 0 0 36px rgba(0, 136, 255, 0.22), 0 0 36px rgba(28, 232, 74, 0.14);
+      display: flex; flex-direction: column; overflow: hidden; position: relative; transition: max-width .22s ease;
+    }
+    .frame.ipad { max-width: 780px; border-radius: 28px; }
+    .frame.wide { max-width: 1040px; border-radius: 22px; }
+    @media (max-width: 640px) {
+      .stage { padding: 0; gap: 0; }
+      .toolbar { display: none; }
+      .frame, .frame.ipad, .frame.wide { max-width: 100%; height: 100dvh; min-height: 100dvh; border-radius: 0; border: none; box-shadow: none; background-image: none; background: var(--base); }
+    }
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: calc(9px + env(safe-area-inset-top)) 14px 9px;
+      background: rgba(2, 8, 22, 0.96); border-bottom: 1px solid rgba(56, 189, 248, 0.2); flex-shrink: 0;
+    }
+    .brand-word { font-size: 26px; font-weight: 900; font-style: italic; letter-spacing: -.045em; }
+    .brand-dot { color: #36EE56; font-style: normal; }
+    .demo-bar {
+      text-align: center; padding: 4px 10px; font-size: 10.5px; font-weight: 700;
+      color: #6CFF7D; background: rgba(22, 176, 56, 0.10); border-bottom: 1px solid rgba(66, 240, 99, 0.2); flex-shrink: 0;
+    }
+    .vp {
+      flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch;
+      background:
+        radial-gradient(ellipse at 90% 0%, rgba(28, 232, 74, 0.11), transparent 36%),
+        radial-gradient(ellipse at 8% 36%, rgba(0, 128, 255, 0.16), transparent 44%),
+        var(--base);
+    }
+    .pad { padding: 14px; display: flex; flex-direction: column; gap: 12px; padding-bottom: 26px; }
+    .tabbar {
+      display: grid; grid-template-columns: repeat(5, 1fr);
+      padding: 6px 4px calc(8px + env(safe-area-inset-bottom));
+      background: rgba(2, 8, 22, 0.98); border-top: 1px solid rgba(56, 189, 248, 0.2); flex-shrink: 0;
+    }
+    .tab {
+      min-height: 52px; border: none; background: transparent; color: var(--muted);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+      font-size: 11px; font-weight: 700; cursor: pointer;
+    }
+    .tab.on { color: #42F063; }
+    .tab-i { width: 38px; height: 28px; border-radius: 999px; display: flex; align-items: center; justify-content: center; }
+    .tab.on .tab-i { background: rgba(66, 240, 99, 0.14); color: #42F063; }
+    .tab-i.plus {
+      width: 48px; height: 48px; border-radius: 999px;
+      background: radial-gradient(circle at 30% 25%, #0F2B5E, #051026);
+      border: 2.5px solid #FFFFFF; color: #FFFFFF;
+      box-shadow: 0 0 18px rgba(0, 150, 255, 0.45);
+    }
+    .tab.on .tab-i.plus {
+      background: linear-gradient(180deg, #3BE652, #129E2A);
+      border-color: #7BFF96; color: #031509;
+    }
+    .ico-btn {
+      position: relative; width: 42px; height: 42px; border-radius: 999px;
+      border: 1px solid rgba(56, 189, 248, 0.28); background: var(--deep); color: var(--txt);
+      display: inline-flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0;
+    }
+    .ico-btn.on { background: var(--em-soft); border-color: var(--em-brd); color: var(--em-hi); }
+    .dot {
+      position: absolute; top: -2px; right: -2px; min-width: 18px; height: 18px; padding: 0 4px;
+      border-radius: 999px; background: #22DC49; color: #031509;
+      font-size: 10.5px; font-weight: 900; display: flex; align-items: center; justify-content: center;
+      border: 2px solid var(--void);
+    }
+    .card {
+      background: linear-gradient(180deg, rgba(10, 28, 66, 0.96), rgba(6, 18, 44, 0.98));
+      border: 1px solid rgba(56, 189, 248, 0.22); border-radius: 20px;
+      padding: 14px; display: flex; flex-direction: column; gap: 10px;
+    }
+    .hero {
+      background:
+        radial-gradient(ellipse at 50% 24%, rgba(0, 140, 255, 0.34), transparent 52%),
+        radial-gradient(ellipse at 65% 80%, rgba(28, 232, 74, 0.28), transparent 48%),
+        linear-gradient(180deg, #020817 0%, #05163B 65%, #03132E 100%);
+      border: 1px solid rgba(56, 189, 248, 0.35); border-radius: 28px; padding: 30px 18px;
+      text-align: center; align-items: center; gap: 10px; position: relative; overflow: hidden;
+    }
+    .btn {
+      min-height: 48px; padding: 0 18px; border-radius: 999px; font-size: 15px; font-weight: 800;
+      border: 1.5px solid transparent; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+    }
+    .btn-p {
+      background: linear-gradient(180deg, #42EA58 0%, #16A62F 55%, #0E8A24 100%);
+      border-color: #77FF88; color: #FFFFFF;
+      text-shadow: 0 1px 2px rgba(0,0,0,0.45);
+      box-shadow: 0 6px 20px rgba(22, 176, 56, 0.34);
+    }
+    .btn-s { background: rgba(6, 19, 46, 0.85); border-color: rgba(219, 234, 254, 0.55); color: var(--txt); }
+    .btn-g { background: transparent; color: var(--em-hi); min-height: 42px; }
+    .btn-d { background: var(--dng-s); border-color: rgba(248, 113, 113, 0.5); color: #FECACA; }
+    .btn-sm { min-height: 40px; padding: 0 13px; font-size: 13px; }
+    .btn-w { width: 100%; }
+    .pill {
+      display: inline-flex; align-items: center; padding: 3px 9px; border-radius: 999px;
+      font-size: 11px; font-weight: 700; border: 1px solid transparent; white-space: nowrap;
+    }
+    .p-em { background: var(--em-soft); border-color: var(--em-brd); color: var(--em-hi); }
+    .p-w { background: var(--warn-s); border-color: rgba(251, 191, 36, 0.4); color: var(--warn); }
+    .p-i { background: var(--info-s); border-color: rgba(56, 189, 248, 0.4); color: var(--info); }
+    .p-n { background: var(--elev); border-color: var(--b-sub); color: var(--txt2); }
+    .av {
+      width: 42px; height: 42px; border-radius: 999px; display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 14px; color: #FFF; border: 2px solid rgba(255,255,255,.26); flex-shrink: 0;
+    }
+    .av-lg { width: 66px; height: 66px; font-size: 22px; border-color: var(--em-hi); }
+    .rail { display: flex; gap: 7px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+    .rail::-webkit-scrollbar { display: none; }
+    .chip {
+      min-height: 38px; padding: 0 13px; border-radius: 999px; background: var(--deep);
+      border: 1px solid var(--b-sub); color: var(--txt2); font-size: 12.5px; font-weight: 700;
+      cursor: pointer; white-space: nowrap; flex-shrink: 0; display: inline-flex; align-items: center; gap: 4px;
+    }
+    .chip.on { background: var(--em-soft); border-color: var(--em-brd); color: var(--em-hi); }
+    .st-btn { display: flex; flex-direction: column; align-items: center; gap: 5px; background: none; border: none; color: var(--txt2); cursor: pointer; font-size: 11px; font-weight: 700; flex-shrink: 0; width: 62px; padding: 0; }
+    .st-ring { padding: 3px; border-radius: 999px; background: linear-gradient(135deg, #4ADE80, #2563EB); }
+    .st-ring.seen { background: var(--b-sub); }
+    .inp, .ta {
+      width: 100%; border-radius: 14px; background: var(--input); border: 1px solid var(--b-str);
+      color: var(--txt); font-family: var(--font); font-size: 14.5px; padding: 11px 13px; outline: none;
+    }
+    .ta { min-height: 102px; resize: vertical; }
+    .inp:focus, .ta:focus { border-color: var(--em-hi); box-shadow: 0 0 0 3px rgba(74,222,128,.2); }
+    .art { border-radius: 16px; overflow: hidden; border: 1px solid var(--b-str); position: relative; }
+    .art svg { display: block; width: 100%; }
+    .art-lbl {
+      position: absolute; bottom: 8px; left: 8px; padding: 3px 9px; border-radius: 999px;
+      background: rgba(3,8,22,.82); font-size: 11px; font-weight: 700; color: #FFF;
+    }
+    .poll-opt {
+      position: relative; width: 100%; min-height: 44px; padding: 9px 12px; border-radius: 12px;
+      border: 1px solid var(--b-sub); background: var(--deep); color: var(--txt);
+      font-size: 13.5px; font-weight: 700; text-align: left; cursor: pointer; overflow: hidden;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .poll-opt.voted { border-color: var(--em-hi); }
+    .poll-fill { position: absolute; left: 0; top: 0; bottom: 0; background: rgba(34,197,94,.22); pointer-events: none; transition: width .22s ease; }
+    .poll-opt > span { position: relative; z-index: 1; }
+    .acts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; border-top: 1px solid var(--b-sub); padding-top: 9px; }
+    .act {
+      min-height: 42px; border-radius: 11px; border: 1px solid transparent; background: var(--deep);
+      color: var(--txt2); font-size: 12.5px; font-weight: 700; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+    }
+    .act.on { background: var(--em-soft); border-color: var(--em-brd); color: var(--em-hi); }
+    .tg-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 46px; }
+    .sw { width: 50px; height: 30px; border-radius: 999px; background: var(--elev); border: 1px solid var(--b-str); position: relative; cursor: pointer; flex-shrink: 0; }
+    .sw::after { content: ""; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 999px; background: #FFF; transition: transform .15s ease; }
+    .sw.on { background: var(--em); border-color: var(--em-hi); }
+    .sw.on::after { transform: translateX(20px); }
+    .chat-wrap { display: flex; flex-direction: column; height: 100%; }
+    .chat-scroll { flex: 1; overflow-y: auto; padding: 13px; display: flex; flex-direction: column; gap: 9px; }
+    .bub { max-width: 82%; padding: 10px 13px; border-radius: 17px; font-size: 14px; line-height: 1.4; }
+    .b-me { align-self: flex-end; background: var(--em-dark); color: #FFF; border-bottom-right-radius: 4px; }
+    .b-th { align-self: flex-start; background: var(--card); border: 1px solid var(--b-sub); border-bottom-left-radius: 4px; }
+    .react-bar { display: flex; gap: 4px; margin-top: 5px; flex-wrap: wrap; }
+    .react-c { border: 1px solid var(--b-sub); background: var(--deep); color: var(--txt); border-radius: 999px; font-size: 11px; padding: 2px 7px; cursor: pointer; }
+    .react-c.on { border-color: var(--em-hi); background: var(--em-soft); }
+    .toast {
+      position: absolute; left: 14px; right: 14px; bottom: 82px; padding: 10px 13px; border-radius: 13px;
+      background: #0D6E36; border: 1px solid var(--em-hi); color: #FFF; font-size: 13px; font-weight: 700;
+      text-align: center; box-shadow: 0 12px 28px rgba(0,0,0,.45); z-index: 40; cursor: pointer;
+    }
+    .toast.auth { bottom: 18px; }
+    .modal-bg { position: absolute; inset: 0; background: rgba(2,6,18,.8); backdrop-filter: blur(6px); display: flex; align-items: flex-end; justify-content: center; padding: 14px; z-index: 50; }
+    .modal { width: 100%; background: var(--card); border: 1px solid var(--b-str); border-radius: 24px; padding: 18px; display: flex; flex-direction: column; gap: 11px; max-height: 82%; overflow-y: auto; }
+    .err { padding: 10px 12px; border-radius: 12px; background: var(--dng-s); border: 1px solid rgba(248,113,113,.5); color: #FEE2E2; font-size: 13px; font-weight: 600; }
+    .row { display: flex; align-items: center; gap: 9px; }
+    .rb { display: flex; align-items: center; justify-content: space-between; gap: 9px; }
+    .col { display: flex; flex-direction: column; gap: 3px; }
+    .grow { flex: 1; min-width: 0; }
+    .wrap { flex-wrap: wrap; }
+    h1, h2, h3, p { margin: 0; }
+    .t-hero { font-size: 36px; font-weight: 900; letter-spacing: -.03em; line-height: 1.05; }
+    .t-h { font-size: 21px; font-weight: 800; letter-spacing: -.02em; }
+    .t-s { font-size: 16px; font-weight: 700; }
+    .t-m { color: var(--muted); font-size: 12.5px; }
+    .t-2 { color: var(--txt2); font-size: 13.5px; line-height: 1.45; }
+    .lbl { font-size: 12.5px; font-weight: 700; display: block; margin-bottom: 5px; }
+    .age-g { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .age-b { padding: 10px; border-radius: 13px; background: var(--input); border: 1px solid var(--b-sub); color: var(--txt); text-align: left; cursor: pointer; display: flex; flex-direction: column; gap: 2px; }
+    .age-b.on { border-color: var(--em-hi); background: var(--em-soft); }
+    pre.export-pre { background: var(--void); border: 1px solid var(--b-sub); border-radius: 12px; padding: 10px; font-size: 11.5px; color: var(--em-hi); overflow-x: auto; margin: 0; }
+  </style>
+</head>
+<body>
+  <div class="stage">
+    <div id="toolbar" class="toolbar">
+      <span><strong>Sparzi 2.0</strong> · Ground-Up Rebuild (Demo)</span>
+      <div class="row" style="gap:4px;">
+        <button class="t-btn on" data-vp="phone" type="button">iPhone</button>
+        <button class="t-btn" data-vp="ipad" type="button">iPad</button>
+        <button class="t-btn" data-vp="wide" type="button">Wide</button>
+      </div>
+    </div>
+    <div id="frame" class="frame" role="application" aria-label="Sparzi Mobile 2.0 prototype">
+      <header id="topbar" class="topbar" hidden></header>
+      <div id="demobar" class="demo-bar" hidden>SIMULATED DEMO MODE · Local fictional data · Supabase pending</div>
+      <main id="vp" class="vp"></main>
+      <nav id="tabbar" class="tabbar" aria-label="Primary tabs" hidden></nav>
+      <div id="toast" class="toast" role="alert" hidden></div>
+      <div id="modalHost" hidden></div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const KEY = 'sparzi_mobile_v2_preview_state';
+      const PERSONAS = [
+        { id: 'persona-maya', displayName: 'Maya Lin', handle: 'mayalin.demo', initials: 'ML', avatarColor: '#16A34A', bio: 'Mobile designer, weekend astrophotographer & tea enthusiast. Building calm social spaces.', interests: ['Design', 'Space', 'Accessibility', 'Photography'], ageBand: 'adult_18_plus', followersCount: 1412, followingCount: 263, sparksCount: 68, pinnedPostId: 'post-201' },
+        { id: 'persona-devon', displayName: 'Devon Brooks', handle: 'devonb.demo', initials: 'DB', avatarColor: '#2563EB', bio: 'Robotics club lead & synth tinkerer. Always exploring with STEM Circles.', interests: ['Robotics', 'Music', 'Science', 'Coding'], ageBand: 'teen_16_17', followersCount: 348, followingCount: 92, sparksCount: 31 },
+        { id: 'persona-priya', displayName: 'Priya Nair', handle: 'priya.demo', initials: 'PN', avatarColor: '#0D9488', bio: 'Community gardener & climate-tech writer sharing hopeful stories.', interests: ['Nature', 'Writing', 'Climate', 'Cooking'], ageBand: 'adult_18_plus', followersCount: 890, followingCount: 184, sparksCount: 47 }
+      ];
+
+      function freshState() {
+        return {
+          screen: 'welcome', tab: 'home', auth: false, user: null,
+          feedFilter: 'all', feedQuery: '', circleFilter: 'all', circleQuery: '',
+          msgQuery: '', notifFilter: 'all', profileTab: 'posts',
+          selConv: null, selCircle: null, openCmts: {},
+          playingId: null, watchProg: {}, typingConv: null,
+          blocked: [], muted: [], reports: [],
+          settings: {
+            privateProfile: true, dmPolicy: 'circles_and_friends', contentFilter: 'standard',
+            restrictUnknownMentions: true, hideOnlineStatus: false, screenTimeReminderMins: 60,
+            reducedMotion: false, highContrastBoost: false, captionsAlwaysOn: true,
+            youthSafetyMode: false, audioMutedByDefault: true
+          },
+          stories: [
+            { id: 'st-1', name: 'Elena', initials: 'EO', color: '#0EA5E9', title: 'Clear Skies Tonight', body: 'Saturn is visible low on the eastern horizon for the next 90 minutes.', tone: 'orbital', time: '8m ago', seen: false },
+            { id: 'st-2', name: 'Tariq', initials: 'TH', color: '#10B981', title: 'Tap Target Audit', body: 'Every icon button is 44pt+ for one-handed iPhone Safari use!', tone: 'studio', time: '22m ago', seen: false },
+            { id: 'st-3', name: 'Hana', initials: 'HS', color: '#14B8A6', title: 'Basil Harvest', body: 'Free herb cuttings for Circle neighbors this Saturday.', tone: 'forest', time: '1h ago', seen: false },
+            { id: 'st-4', name: 'Kai', initials: 'KN', color: '#3B82F6', title: 'Midnight Loop', body: 'Sketching a calm 72 BPM orbital pad for studying.', tone: 'cobalt', time: '2h ago', seen: true },
+            { id: 'st-5', name: 'Priya', initials: 'PN', color: '#0D9488', title: 'Aurora Study', body: 'Testing emerald aurora gradients for dark-mode cards.', tone: 'aurora', time: '3h ago', seen: false }
+          ],
+          circles: [
+            { id: 'c-build', name: 'Indie Builders', cat: 'Tech & Design', desc: 'Accessible mobile craft, honest feedback & calm product design.', members: 5140, joined: true, tone: 'studio', rules: ['Constructive feedback only', 'Credit original makers'], channels: ['#ui-critiques', '#accessibility'] },
+            { id: 'c-sky', name: 'Orbital & Night Sky', cat: 'Science & Space', desc: 'Astrophotography, launches & beginner telescope guides.', members: 9840, joined: true, tone: 'orbital', rules: ['No precise home GPS', 'Welcome newcomers'], channels: ['#moon-watch', '#starter-gear'] },
+            { id: 'c-sound', name: 'Spark Sound Lab', cat: 'Music & Audio', desc: 'Acoustic jams, ambient loops & friendly synth tips.', members: 3420, joined: false, tone: 'cobalt', rules: ['Share audio you own', 'Tag loud clips'], channels: ['#60s-loops'] },
+            { id: 'c-green', name: 'Green Horizon', cat: 'Nature & Climate', desc: 'Urban gardens, trail cleanups & hopeful climate stories.', members: 6890, joined: false, tone: 'forest', rules: ['Actionable local wins', 'Respect wildlife'], channels: ['#balcony-gardens'] },
+            { id: 'c-calm', name: 'Calm Creators', cat: 'Wellbeing', desc: 'Slow-web photography & mindful digital habits.', members: 2765, joined: true, tone: 'aurora', rules: ['Supportive tone always'], channels: ['#weekly-wins'] }
+          ],
+          posts: [
+            { id: 'post-201', authorId: 'persona-maya', name: 'Maya Lin', handle: 'mayalin.demo', initials: 'ML', color: '#16A34A', cid: 'c-build', cname: 'Indie Builders', body: 'Rebuilt Sparzi 2.0 from the ground up with interactive polls, Circle channels, and stricter youth-safety defaults. What should we refine next?', tags: ['sparzi', 'design', 'a11y'], tone: 'aurora', mediaLbl: 'Sparzi 2.0 Orbital System', time: '6m ago', likes: 118, liked: true, resparks: 24, resparked: false, saved: true, poll: { q: 'Which feature excites you most?', voted: null, opts: [{ id: 'o1', l: 'Circle channels & rules', v: 42 }, { id: 'o2', l: 'Watch captions & audio', v: 29 }, { id: 'o3', l: 'Youth Safety & DM shields', v: 54 }] }, comments: [{ name: 'Tariq Hassan', time: '3m ago', body: 'The youth-safety defaults + emerald highlights feel cohesive!' }] },
+            { id: 'post-202', authorId: 'user-elena', name: 'Elena Ortiz', handle: 'elena.demo', initials: 'EO', color: '#0EA5E9', cid: 'c-sky', cname: 'Orbital & Night Sky', body: 'Crescent moon rising right above the treeline tonight. Five quiet minutes outside resets everything.', tags: ['astronomy', 'nightsky'], tone: 'orbital', mediaLbl: 'Crescent Moon · Simulated Art', time: '24m ago', likes: 146, liked: false, resparks: 19, resparked: false, saved: false, comments: [] },
+            { id: 'post-203', authorId: 'user-tariq', name: 'Tariq Hassan', handle: 'tariq.demo', initials: 'TH', color: '#10B981', cid: 'c-build', cname: 'Indie Builders', body: 'Dark interfaces need generous contrast ratios and calm borders to feel restful on OLED phones.', tags: ['accessibility', 'ui'], tone: 'studio', mediaLbl: 'Contrast Audit · Studio Card', time: '1h ago', likes: 93, liked: false, resparks: 11, resparked: false, saved: true, comments: [] },
+            { id: 'post-204', authorId: 'user-hana', name: 'Hana Sato', handle: 'hana.demo', initials: 'HS', color: '#14B8A6', cid: 'c-green', cname: 'Green Horizon', body: 'Rooftop basil and mint hit harvest height! Free seed envelopes at the community hub Saturday.', tags: ['garden', 'climate'], tone: 'forest', mediaLbl: 'Urban Forest Crate', time: '2h ago', likes: 214, liked: false, resparks: 31, resparked: false, saved: false, comments: [] },
+            { id: 'post-205', authorId: 'user-kai', name: 'Kai Novak', handle: 'kai.demo', initials: 'KN', color: '#3B82F6', cid: 'c-sound', cname: 'Spark Sound Lab', body: 'Composed a 60-second ambient chord bed inspired by orbital telemetry pings.', tags: ['ambient', 'audio'], tone: 'cobalt', mediaLbl: 'Orbital Waveform · 1:00', time: '3h ago', likes: 78, liked: false, resparks: 9, resparked: false, saved: false, comments: [] }
+          ],
+          watch: [
+            { id: 'w-1', title: 'Orbital Dusk Time-Lapse', creator: 'Elena Ortiz', handle: 'elena.demo', dur: 58, cat: 'Space', views: '14.2K views', cap: '“Twilight curves cleanly across the horizon when you step back.”', likes: 1640, liked: false, saved: true, follow: true, tone: 'orbital' },
+            { id: 'w-2', title: 'Emerald Aurora Palette Study', creator: 'Priya Nair', handle: 'priya.demo', dur: 44, cat: 'Design', views: '8.4K views', cap: '“Royal navy + emerald keeps energy high without visual fatigue.”', likes: 980, liked: true, saved: false, follow: false, tone: 'aurora' },
+            { id: 'w-3', title: 'Calm Mobile Controls in 60s', creator: 'Tariq Hassan', handle: 'tariq.demo', dur: 60, cat: 'Accessibility', views: '11.0K views', cap: '“Captions, 44pt buttons & honest labels build real trust.”', likes: 1210, liked: false, saved: false, follow: true, tone: 'studio' },
+            { id: 'w-4', title: 'Balcony Herb Garden Tour', creator: 'Hana Sato', handle: 'hana.demo', dur: 48, cat: 'Nature', views: '10.6K views', cap: '“Two sunlit crates keep fresh herbs growing all season.”', likes: 1320, liked: false, saved: false, follow: false, tone: 'forest' }
+          ],
+          convs: [
+            { id: 'cv-1', pid: 'user-elena', name: 'Elena Ortiz', handle: 'elena.demo', initials: 'EO', color: '#0EA5E9', rel: 'Circle Member', unread: 2, prev: 'Are you catching tonight’s crescent moon?', time: '4m ago', msgs: [
+              { id: 'm1', sid: 'user-elena', body: 'Loving the Sparzi 2.0 orbital refresh!', time: '11m ago', rx: [{ e: '✨', c: 1, me: false }] },
+              { id: 'm2', sid: 'user-elena', body: 'Are you catching tonight’s crescent moon?', time: '4m ago', rx: [] }
+            ]},
+            { id: 'cv-2', pid: 'user-tariq', name: 'Tariq Hassan', handle: 'tariq.demo', initials: 'TH', color: '#10B981', rel: 'Friend', unread: 0, prev: 'Contrast audit passed AA everywhere!', time: '46m ago', msgs: [
+              { id: 'm3', sid: 'user-tariq', body: 'Contrast audit passed AA everywhere!', time: '46m ago', rx: [{ e: '💚', c: 1, me: true }] }
+            ]},
+            { id: 'cv-3', pid: 'persona-priya', name: 'Priya Nair', handle: 'priya.demo', initials: 'PN', color: '#0D9488', rel: 'Circle Member', unread: 1, prev: 'Sent over the aurora palette notes.', time: '2h ago', msgs: [
+              { id: 'm4', sid: 'persona-priya', body: 'Sent over the aurora palette notes.', time: '2h ago', rx: [] }
+            ]}
+          ],
+          notifs: [
+            { id: 'n1', cat: 'circle', grp: 'Today', title: 'New poll in Indie Builders', body: '54 votes on Youth Safety & DM shields.', time: '6m ago', read: false, go: 'home' },
+            { id: 'n2', cat: 'message', grp: 'Today', title: 'Elena Ortiz sent a message', body: '“Are you catching tonight’s crescent moon?”', time: '4m ago', read: false, go: 'messages' },
+            { id: 'n3', cat: 'like', grp: 'Today', title: 'Hana Sato & 11 others liked your spark', body: '“Rebuilt Sparzi 2.0 from the ground up…”', time: '18m ago', read: false, go: 'my_space' },
+            { id: 'n4', cat: 'safety', grp: 'Earlier', title: 'Youth Safety & Privacy Defaults Active', body: 'Private profile and DM shield protections enabled.', time: 'Yesterday', read: true, go: 'settings' },
+            { id: 'n5', cat: 'comment', grp: 'Earlier', title: 'Tariq Hassan replied', body: '“Cohesive emerald highlights!”', time: 'Yesterday', read: true, go: 'home' }
+          ]
+        };
+      }
+
+      let state = (() => { try { return Object.assign(freshState(), JSON.parse(localStorage.getItem(KEY) || '{}')); } catch { return freshState(); } })();
+      let draft = { body: '', aud: 'circles', cid: 'c-build', tone: 'none', tags: '', pollOn: false, pq: '', po1: '', po2: '' };
+      let toastTimer = null;
+      let playTimer = null;
+
+      const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch {} };
+      const esc = (s) => String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+      const clean = (s, max) => String(s ?? '').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g,'').replace(/[<>]/g,'').trim().slice(0, max);
+      const fmtDur = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+
+      function logo(sz) {
+        const h = Math.round(sz * 0.86);
+        return `<svg width="${sz}" height="${h}" viewBox="0 0 120 104" role="img" aria-label="Sparzi ribbon S logo with spark star">
+          <defs>
+            <linearGradient id="sbT${sz}" x1="0" y1="0" x2="1" y2="0.6"><stop offset="0%" stop-color="#00C6FF"/><stop offset="55%" stop-color="#0066FF"/><stop offset="100%" stop-color="#1CE84A"/></linearGradient>
+            <linearGradient id="sgB${sz}" x1="0" y1="0.2" x2="1" y2="0.8"><stop offset="0%" stop-color="#0077FF"/><stop offset="50%" stop-color="#0CC43B"/><stop offset="100%" stop-color="#6BFF63"/></linearGradient>
+          </defs>
+          <path d="M92 24C80 12 46 10 27 25C16 33 17 48 31 54C42 58 63 59 73 63C66 49 48 48 42 42C37 37 44 29 59 29C71 29 83 32 90 36C96 31 95 27 92 24Z" fill="url(#sbT${sz})"/>
+          <path d="M25 78C39 92 73 94 92 78C103 68 101 52 85 46C73 41 53 41 44 37C51 52 70 53 77 60C82 65 75 74 59 74C46 74 34 70 26 65C20 71 21 75 25 78Z" fill="url(#sgB${sz})"/>
+          <path d="M96 4 L99.5 16.5 L112 20 L99.5 23.5 L96 36 L92.5 23.5 L80 20 L92.5 16.5 Z" fill="#FFFFFF"/>
+        </svg>`;
+      }
+
+      function art(tone, h = 158) {
+        const map = {
+          aurora: `<defs><linearGradient id="aa" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#051232"/><stop offset="55%" stop-color="#0E3875"/><stop offset="100%" stop-color="#0B6D4B"/></linearGradient></defs><rect width="400" height="180" fill="url(#aa)"/><path d="M0 105 Q90 35 195 92 T400 62 L400 112 Q290 132 195 110 T0 132Z" fill="#4ADE80" opacity=".28"/><path d="M0 140 Q120 110 260 136 T400 120 V180 H0Z" fill="#041029"/>`,
+          forest: `<defs><linearGradient id="ff" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#06342F"/><stop offset="100%" stop-color="#0E6F4E"/></linearGradient></defs><rect width="400" height="180" fill="url(#ff)"/><circle cx="315" cy="48" r="32" fill="#4ADE80" opacity=".24"/><path d="M0 142 Q100 95 210 132 T400 116 V180 H0Z" fill="#052620"/><circle cx="120" cy="118" r="15" fill="#4ADE80" opacity=".6"/><circle cx="280" cy="114" r="17" fill="#22C55E" opacity=".55"/>`,
+          studio: `<defs><linearGradient id="ss" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0B235B"/><stop offset="100%" stop-color="#173D8C"/></linearGradient></defs><rect width="400" height="180" fill="url(#ss)"/><rect x="44" y="28" width="130" height="124" rx="18" fill="#06122E" stroke="#4ADE80" stroke-width="2" stroke-opacity=".65"/><rect x="62" y="48" width="90" height="14" rx="7" fill="#22C55E"/><rect x="62" y="74" width="76" height="10" rx="5" fill="#93C5FD" opacity=".7"/><rect x="62" y="94" width="84" height="10" rx="5" fill="#93C5FD" opacity=".4"/><circle cx="290" cy="88" r="50" fill="none" stroke="#4ADE80" stroke-width="3" stroke-dasharray="10 8" opacity=".7"/>`,
+          cobalt: `<defs><linearGradient id="cc" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#08163A"/><stop offset="100%" stop-color="#1D4ED8"/></linearGradient></defs><rect width="400" height="180" fill="url(#cc)"/>${Array.from({length:22},(_,i)=>{const bh=24+((i*37)%88);return `<rect x="${28+i*15.5}" y="${90-bh/2}" width="9" height="${bh}" rx="4.5" fill="${i%3===0?'#4ADE80':'#93C5FD'}" opacity="${.48+(i%4)*.12}"/>`;}).join('')}`,
+          orbital: `<defs><linearGradient id="oo" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#040D28"/><stop offset="60%" stop-color="#0F2D70"/><stop offset="100%" stop-color="#0E4A45"/></linearGradient></defs><rect width="400" height="180" fill="url(#oo)"/><ellipse cx="200" cy="145" rx="220" ry="60" fill="none" stroke="#4ADE80" stroke-width="3" opacity=".5"/><circle cx="288" cy="64" r="26" fill="#F8FAFC"/><circle cx="298" cy="57" r="24" fill="#0B2259"/><path d="M0 148 L52 118 L90 138 L132 104 L178 140 L224 122 L280 150 L338 116 L400 146 V180 H0Z" fill="#041029"/>`
+        };
+        return `<svg viewBox="0 0 400 180" style="height:${h}px;width:100%" aria-hidden="true">${map[tone] || map.orbital}</svg>`;
+      }
+
+      const ico = {
+        back: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M15 18l-6-6 6-6"/></svg>',
+        msg: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>',
+        bell: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>',
+        home: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg>',
+        watch: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9l5 3-5 3z"/></svg>',
+        plus: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+        circles: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg>',
+        user: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>'
+      };
+
+      const toastEl = document.getElementById('toast');
+      function toast(text) {
+        toastEl.textContent = text;
+        toastEl.hidden = false;
+        toastEl.classList.toggle('auth', ['welcome', 'registration', 'login'].includes(state.screen));
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => { toastEl.hidden = true; }, 3000);
+      }
+      toastEl.onclick = () => { toastEl.hidden = true; };
+
+      function applyAge(age) {
+        const minor = age === 'teen_13_15' || age === 'teen_16_17';
+        state.settings.privateProfile = true;
+        state.settings.youthSafetyMode = minor;
+        state.settings.dmPolicy = minor ? 'friends_only' : 'circles_and_friends';
+        state.settings.contentFilter = minor ? 'strict' : 'standard';
+        state.settings.hideOnlineStatus = minor;
+        state.settings.screenTimeReminderMins = minor ? 45 : 60;
+      }
+
+      function go(next) {
+        if (['home','watch','create','circles','my_space'].includes(next)) state.tab = next;
+        if (next !== 'messages') state.selConv = null;
+        if (next !== 'circles') state.selCircle = null;
+        if (next !== 'watch') { clearInterval(playTimer); state.playingId = null; }
+        state.screen = next;
+        save(); render();
+        document.getElementById('vp').scrollTop = 0;
+      }
+
+      function closeModal() {
+        const h = document.getElementById('modalHost');
+        h.hidden = true; h.innerHTML = '';
+      }
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeModal(); });
+
+      function openReport(type, id, label) {
+        const h = document.getElementById('modalHost'); h.hidden = false;
+        const reasons = ['Harassment or bullying', 'Unsafe for youth', 'Spam or scam', 'Privacy info exposed'];
+        h.innerHTML = `<div class="modal-bg" id="mbg"><div class="modal" role="dialog" aria-modal="true" aria-label="Safety report">
+          <div class="rb"><h3 class="t-s">Safety Report (Simulated)</h3><span class="pill p-w">Demo</span></div>
+          <p class="t-2">Flag <strong>${esc(label)}</strong> for review. Logged locally only.</p>
+          ${reasons.map(r => `<button class="btn btn-s btn-w" data-r="${esc(r)}" type="button">${esc(r)}</button>`).join('')}
+          <button class="btn btn-g btn-w" id="mclose" type="button">Cancel</button>
+        </div></div>`;
+        h.querySelector('#mclose').onclick = closeModal;
+        h.querySelector('#mbg').onclick = (e) => { if (e.target.id === 'mbg') closeModal(); };
+        h.querySelectorAll('[data-r]').forEach(b => b.onclick = () => {
+          state.reports.unshift({ id: `rep-${Date.now()}`, type, targetId: id, label, reason: b.getAttribute('data-r') });
+          state.notifs.unshift({ id: `n-${Date.now()}`, cat: 'safety', grp: 'Today', title: 'Safety report queued (Simulated)', body: `${label} · ${b.getAttribute('data-r')}`, time: 'Just now', read: false, go: 'settings' });
+          closeModal(); save(); render(); toast('Safety report logged locally');
+        });
+      }
+
+      function openStory(st) {
+        st.seen = true; save();
+        const h = document.getElementById('modalHost'); h.hidden = false;
+        h.innerHTML = `<div class="modal-bg" id="mbg"><div class="modal" role="dialog" aria-modal="true" aria-label="Spark story">
+          <div class="rb"><div class="row"><div class="av" style="background:${esc(st.color)};">${esc(st.initials)}</div><div><strong>${esc(st.name)}</strong><div class="t-m">${esc(st.time)}</div></div></div><button class="ico-btn" id="mclose" type="button" aria-label="Close">✕</button></div>
+          <div class="art">${art(st.tone, 190)}<span class="art-lbl">${esc(st.title)}</span></div>
+          <p class="t-2" style="color:var(--txt);font-size:15px;">${esc(st.body)}</p>
+        </div></div>`;
+        h.querySelector('#mclose').onclick = () => { closeModal(); render(); };
+        h.querySelector('#mbg').onclick = (e) => { if (e.target.id === 'mbg') { closeModal(); render(); } };
+      }
+
+      function openProfileEdit() {
+        const h = document.getElementById('modalHost'); h.hidden = false;
+        h.innerHTML = `<div class="modal-bg" id="mbg"><div class="modal" role="dialog" aria-modal="true" aria-label="Edit demo profile">
+          <h3 class="t-s">Edit Demo Profile</h3>
+          <div><label class="lbl" for="en">Display Name</label><input id="en" class="inp" maxlength="40" value="${esc(state.user.displayName)}" /></div>
+          <div><label class="lbl" for="eb">Bio</label><textarea id="eb" class="ta" maxlength="160">${esc(state.user.bio)}</textarea></div>
+          <div class="row"><button id="mclose" class="btn btn-s grow" type="button">Cancel</button><button id="esave" class="btn btn-p grow" type="button">Save</button></div>
+        </div></div>`;
+        h.querySelector('#mclose').onclick = closeModal;
+        h.querySelector('#mbg').onclick = (e) => { if (e.target.id === 'mbg') closeModal(); };
+        h.querySelector('#esave').onclick = () => {
+          const n = clean(h.querySelector('#en').value, 40);
+          if (n.length >= 2) { state.user.displayName = n; state.user.initials = n.split(/\s+/).map(x=>x[0]).join('').slice(0,2).toUpperCase(); }
+          state.user.bio = clean(h.querySelector('#eb').value, 160) || state.user.bio;
+          closeModal(); save(); render(); toast('Demo profile updated');
+        };
+      }
+
+      function openExport() {
+        const json = JSON.stringify({ mode: 'demo_local_only', handle: state.user?.handle, joinedCircles: state.circles.filter(c=>c.joined).map(c=>c.name), settings: state.settings, blocked: state.blocked.length, reports: state.reports.length }, null, 2);
+        const h = document.getElementById('modalHost'); h.hidden = false;
+        h.innerHTML = `<div class="modal-bg" id="mbg"><div class="modal" role="dialog" aria-modal="true" aria-label="Demo JSON export">
+          <div class="rb"><h3 class="t-s">Demo Data Snapshot</h3><span class="pill p-i">Local Only</span></div>
+          <pre class="export-pre">${esc(json)}</pre>
+          <button id="mclose" class="btn btn-p btn-w" type="button">Close</button>
+        </div></div>`;
+        h.querySelector('#mclose').onclick = closeModal;
+        h.querySelector('#mbg').onclick = (e) => { if (e.target.id === 'mbg') closeModal(); };
+      }
+
+      function renderChrome() {
+        const isAuth = ['welcome','registration','login'].includes(state.screen);
+        const tb = document.getElementById('topbar'), db = document.getElementById('demobar'), nav = document.getElementById('tabbar');
+        tb.hidden = isAuth; db.hidden = isAuth; nav.hidden = isAuth;
+        if (isAuth) return;
+        const bl = new Set(state.blocked);
+        const mc = state.convs.reduce((s,c)=>s+(bl.has(c.pid)?0:c.unread),0);
+        const nc = state.notifs.filter(n=>!n.read).length;
+        const ttl = { messages: 'Messages', notifications: 'Notifications', settings: 'Settings & Privacy' }[state.screen];
+        const bk = Boolean(ttl);
+        tb.innerHTML = `<div class="row">${bk ? `<button class="ico-btn" id="bk" type="button" aria-label="Back">${ico.back}</button><span style="font-size:18px;font-weight:800;">${esc(ttl)}</span>` : `<span class="brand-word">sparzi<span class="brand-dot">.</span></span><span class="pill p-em">SPARK v1.0</span>`}</div>
+          <div class="row"><button class="ico-btn ${state.screen==='messages'?'on':''}" id="goM" type="button" aria-label="Messages">${ico.msg}${mc?`<span class="dot">${mc}</span>`:''}</button>
+          <button class="ico-btn ${state.screen==='notifications'?'on':''}" id="goN" type="button" aria-label="Notifications">${ico.bell}${nc?`<span class="dot">${nc}</span>`:''}</button></div>`;
+        if (bk) tb.querySelector('#bk').onclick = () => go(state.screen==='settings'?'my_space':state.tab);
+        tb.querySelector('#goM').onclick = () => go('messages');
+        tb.querySelector('#goN').onclick = () => go('notifications');
+        const tabs = [['home','Home',ico.home],['watch','Watch',ico.watch],['create','',ico.plus],['circles','Circles',ico.circles],['my_space','My Space',ico.user]];
+        nav.innerHTML = tabs.map(([id,lb,ic])=>{
+          const on = state.screen===id || (state.screen==='settings' && id==='my_space');
+          return `<button class="tab ${on?'on':''}" data-t="${id}" type="button" role="tab" aria-selected="${on}" aria-label="${lb||'Create Post'}"><span class="tab-i ${id==='create'?'plus':''}">${ic}</span>${lb?`<span>${lb}</span>`:''}</button>`;
+        }).join('');
+        nav.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>go(b.getAttribute('data-t')));
+      }
+
+      function rWelcome(vp) {
+        vp.innerHTML = `<div class="pad" style="min-height:100%;justify-content:space-between;padding:18px 18px 24px;">
+          <div class="hero" style="flex:1;justify-content:center;gap:14px;">
+            <span class="pill p-em" style="margin-bottom:4px;">LIVE DEMO · SPARK ENGINE v1.0</span>
+            ${logo(142)}
+            <h1 style="font-size:54px;font-weight:900;font-style:italic;letter-spacing:-.05em;line-height:1;margin:0;">sparzi<span class="brand-dot">.</span></h1>
+            <p style="color:#F1F5FF;font-weight:700;font-style:italic;font-size:17px;max-width:260px;line-height:1.35;">Your World. Your People.<br/>Your Spark.</p>
+            <svg viewBox="0 0 360 90" style="width:100%;margin-top:10px;opacity:.92;" aria-hidden="true">
+              <defs><linearGradient id="hz" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#0088FF"/><stop offset="50%" stop-color="#2EE65B"/><stop offset="100%" stop-color="#00C2FF"/></linearGradient></defs>
+              <ellipse cx="180" cy="118" rx="220" ry="88" fill="#04183C" stroke="url(#hz)" stroke-width="2.6"/>
+            </svg>
+            <div class="col" style="gap:10px;width:100%;margin-top:-18px;">
+              <button id="wR" class="btn btn-p btn-w" type="button" style="min-height:52px;font-size:16px;">Create Account</button>
+              <button id="wL" class="btn btn-s btn-w" type="button" style="min-height:50px;font-size:15.5px;">Log In</button>
+              <button id="wE" class="btn btn-g btn-w" type="button" style="font-size:14px;">Explore Demo →</button>
+            </div>
+            <div class="row" style="gap:7px;margin-top:4px;" aria-hidden="true">
+              <span style="width:18px;height:6px;border-radius:99px;background:#FFF;"></span>
+              <span style="width:6px;height:6px;border-radius:99px;background:rgba(255,255,255,.32);"></span>
+              <span style="width:6px;height:6px;border-radius:99px;background:rgba(255,255,255,.32);"></span>
+              <span style="width:6px;height:6px;border-radius:99px;background:rgba(255,255,255,.32);"></span>
+            </div>
+          </div>
+          <p class="t-m" style="text-align:center;font-size:11.5px;">Fictional local demo · Zero real PII collected · Supabase Ready</p>
+        </div>`;
+        vp.querySelector('#wR').onclick = () => go('registration');
+        vp.querySelector('#wL').onclick = () => go('login');
+        vp.querySelector('#wE').onclick = () => { state.user = Object.assign({}, PERSONAS[0]); state.auth = true; applyAge(state.user.ageBand); go('home'); toast('Entered Demo Mode as Maya Lin'); };
+      }
+
+      function rReg(vp) {
+        let age = 'adult_18_plus', pledge = true;
+        vp.innerHTML = `<div class="pad"><button id="rb" class="btn btn-g" style="align-self:flex-start;padding-left:0;" type="button">← Back</button>
+          <div style="text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px;">${logo(54)}<h1 class="t-h">Create Demo Profile</h1><span class="pill p-w">NO REAL DATA COLLECTED</span></div>
+          <div class="card">
+            <div><label class="lbl" for="rn">Fictional Display Name</label><input id="rn" class="inp" value="Jordan Sky" maxlength="40"/></div>
+            <div><label class="lbl" for="rh">Demo Handle</label><input id="rh" class="inp" value="jordansky.demo" maxlength="24"/></div>
+            <div><span class="lbl">Age Band (Youth Safety Gate)</span><div class="age-g">
+              <button class="age-b" data-a="under_13" type="button"><strong>Under 13</strong><span class="t-m">Paused for safety</span></button>
+              <button class="age-b" data-a="teen_13_15" type="button"><strong>13–15</strong><span class="t-m">Strict defaults</span></button>
+              <button class="age-b" data-a="teen_16_17" type="button"><strong>16–17</strong><span class="t-m">Friends-only DMs</span></button>
+              <button class="age-b on" data-a="adult_18_plus" type="button"><strong>18+</strong><span class="t-m">Private default</span></button>
+            </div></div>
+            <div class="tg-row"><span class="t-2" style="font-size:12.5px;">I confirm this uses fictional info only &amp; agree to safety rules.</span><button id="ps" class="sw on" type="button" role="switch" aria-checked="true"></button></div>
+            <div id="rerr" class="err" hidden></div>
+            <button id="rsub" class="btn btn-p btn-w" type="button">Create &amp; Enter Sparzi</button>
+          </div></div>`;
+        vp.querySelector('#rb').onclick = () => go('welcome');
+        vp.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{age=b.getAttribute('data-a');vp.querySelectorAll('[data-a]').forEach(x=>x.classList.toggle('on',x===b));});
+        const ps = vp.querySelector('#ps');
+        ps.onclick = () => { pledge=!pledge; ps.classList.toggle('on',pledge); ps.setAttribute('aria-checked',String(pledge)); };
+        vp.querySelector('#rsub').onclick = () => {
+          const e = vp.querySelector('#rerr');
+          const n = clean(vp.querySelector('#rn').value,40);
+          const h = vp.querySelector('#rh').value.trim().toLowerCase().replace(/^@+/,'').replace(/[^a-z0-9._]/g,'');
+          if(n.length<2){e.hidden=false;e.textContent='Enter a display name (2+ characters).';return;}
+          if(h.length<3){e.hidden=false;e.textContent='Handle needs 3+ valid characters.';return;}
+          if(age==='under_13'){e.hidden=false;e.textContent='Sparzi requires accounts to be 13+. Under-13 registration is blocked for youth safety.';return;}
+          if(!pledge){e.hidden=false;e.textContent='Confirm the safety pledge to continue.';return;}
+          state.user = { id:`demo-${Date.now()}`, displayName:n, handle:h, initials:n.split(/\s+/).map(x=>x[0]).join('').slice(0,2).toUpperCase(), avatarColor:'#16A34A', bio:'Exploring Sparzi 2.0 in Demo Mode.', interests:['Design','Community'], ageBand:age, followersCount:1, followingCount:3, sparksCount:0 };
+          state.auth = true; applyAge(age); go('home'); toast('Simulated account created locally');
+        };
+      }
+
+      function rLogin(vp) {
+        vp.innerHTML = `<div class="pad"><button id="lb" class="btn btn-g" style="align-self:flex-start;padding-left:0;" type="button">← Back</button>
+          <div style="text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px;">${logo(56)}<h1 class="t-h">Log In (Simulated)</h1><span class="pill p-i">3 FICTIONAL PERSONAS</span></div>
+          ${PERSONAS.map(p=>`<button class="card" data-p="${p.id}" type="button" style="text-align:left;cursor:pointer;"><div class="row">
+            <div class="av" style="background:${p.avatarColor};width:48px;height:48px;">${esc(p.initials)}</div>
+            <div class="grow col"><strong>${esc(p.displayName)}</strong><span class="t-m">@${esc(p.handle)}</span><span class="pill ${p.ageBand==='adult_18_plus'?'p-em':'p-i'}" style="align-self:flex-start;margin-top:2px;">${p.ageBand==='adult_18_plus'?'Adult Demo':'Teen Safety Defaults'}</span></div>
+            <span style="color:var(--em-hi);font-weight:900;font-size:20px;">→</span>
+          </div></button>`).join('')}
+        </div>`;
+        vp.querySelector('#lb').onclick = () => go('welcome');
+        vp.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{
+          const p = PERSONAS.find(x=>x.id===b.getAttribute('data-p'));
+          if(p){ state.user=Object.assign({},p); state.auth=true; applyAge(p.ageBand); go('home'); toast(`Signed in as ${p.displayName}`); }
+        });
+      }
+
+      // Sparzi Technologies — Spark Engine v1.0 (Personalized Content Ranking)
+      function sparkNormalize(value) {
+        if (!Number.isFinite(value)) return 0;
+        return Math.max(0, Math.min(100, value));
+      }
+      function calculateSparkScore(signals, eligibility) {
+        // Spark Shield eligibility checks
+        if (!eligibility.safetyApproved || !eligibility.privacyAllowed || !eligibility.ageAppropriate || eligibility.blocked) {
+          return null;
+        }
+        // Spark Engine ranking formula
+        const score =
+          sparkNormalize(signals.interest) * 0.30 +
+          sparkNormalize(signals.connection) * 0.25 +
+          sparkNormalize(signals.quality) * 0.15 +
+          sparkNormalize(signals.engagement) * 0.10 +
+          sparkNormalize(signals.freshness) * 0.10 +
+          sparkNormalize(signals.discovery) * 0.10;
+        return Math.round(score * 100) / 100;
+      }
+      function sparkFreshness(label) {
+        const l = String(label || '').toLowerCase();
+        if (l.includes('just now')) return 100;
+        const m = l.match(/(\d+)\s*m\b/); if (m) return Math.max(20, Math.round(100 - Number(m[1]) * 1.1));
+        const h = l.match(/(\d+)\s*h\b/); if (h) return Math.max(15, Math.round(78 - Number(h[1]) * 14));
+        return l.includes('yesterday') ? 24 : 40;
+      }
+      let openSparks = {};
+
+      function rHome(vp) {
+        const joined = new Set(state.circles.filter(c=>c.joined).map(c=>c.id));
+        const hide = new Set([...state.blocked, ...state.muted]);
+        const q = state.feedQuery.trim().toLowerCase();
+        const userInterests = (state.user?.interests || []).map(i => i.toLowerCase());
+        const ranked = state.posts.filter(p => {
+          if (state.feedFilter==='circles' && !(p.cid && joined.has(p.cid))) return false;
+          if (state.feedFilter==='saved' && !p.saved) return false;
+          if (state.feedFilter==='polls' && !p.poll) return false;
+          if (q && !(p.body+' '+p.name+' '+p.tags.join(' ')).toLowerCase().includes(q)) return false;
+          return true;
+        }).map(p => {
+          const hay = `${p.body} ${p.cname || ''} ${(p.tags || []).join(' ')}`.toLowerCase();
+          const iMatches = userInterests.filter(t => hay.includes(t)).length;
+          const tBonus = (p.tags || []).some(t => userInterests.some(i => i.includes(t) || t.includes(i))) ? 20 : 0;
+          const inCircle = Boolean(p.cid && joined.has(p.cid));
+          const isOwn = Boolean(state.user && p.authorId === state.user.id);
+          const pollVotes = p.poll ? p.poll.opts.reduce((s,o)=>s+o.v,0) : 0;
+          const signals = {
+            interest: sparkNormalize(Math.min(100, 38 + iMatches * 22 + tBonus)),
+            connection: sparkNormalize(isOwn ? 96 : inCircle ? 84 : 44),
+            quality: sparkNormalize(Math.min(100, 50 + (p.tone?16:0) + (p.poll?14:0) + ((p.tags||[]).length?10:0) + (p.body.length>=60?10:0))),
+            engagement: sparkNormalize(Math.min(100, Math.round(p.likes * 0.45 + p.resparks * 1.4 + p.comments.length * 10 + pollVotes * 0.25))),
+            freshness: sparkNormalize(sparkFreshness(p.time)),
+            discovery: sparkNormalize(inCircle ? 42 : 88)
+          };
+          const eligibility = {
+            safetyApproved: true,
+            privacyAllowed: true,
+            ageAppropriate: !state.settings.youthSafetyMode || !(p.tags || []).includes('mature'),
+            blocked: hide.has(p.authorId)
+          };
+          const score = calculateSparkScore(signals, eligibility);
+          return score === null ? null : { p, score, signals };
+        }).filter(Boolean).sort((a, b) => b.score - a.score);
+
+        vp.innerHTML = `<div class="pad">
+          <div class="rail" aria-label="Spark stories">
+            ${state.stories.map(st=>`<button class="st-btn" data-st="${st.id}" type="button"><div class="st-ring ${st.seen?'seen':''}"><div class="av" style="background:${st.color};width:48px;height:48px;">${esc(st.initials)}</div></div><span>${esc(st.name)}</span></button>`).join('')}
+          </div>
+          <input id="fq" class="inp" placeholder="Search sparks, people, or #tags…" value="${esc(state.feedQuery)}" style="min-height:42px;border-radius:999px;padding:8px 15px;"/>
+          <div class="rail">
+            ${[['all','For You'],['circles','My Circles'],['saved','Saved'],['polls','Polls']].map(([k,l])=>`<button class="chip ${state.feedFilter===k?'on':''}" data-ff="${k}" type="button">${l}</button>`).join('')}
+            <button id="hNew" class="chip" style="background:var(--em);color:var(--on-em);border-color:var(--em);" type="button">+ Spark</button>
+          </div>
+          ${state.settings.youthSafetyMode ? `<div class="pill p-i" style="justify-content:center;padding:6px;">Youth Safety Mode Active · Filter: ${esc(state.settings.contentFilter)}</div>` : ''}
+          ${ranked.length===0 ? '<div class="card" style="text-align:center;"><p class="t-m">No sparks match this filter.</p></div>' : ranked.map(({p, score, signals})=>{
+            const tot = p.poll ? p.poll.opts.reduce((s,o)=>s+o.v,0) : 0;
+            const cOpen = Boolean(state.openCmts[p.id]);
+            const spOpen = Boolean(openSparks[p.id]);
+            const pinned = state.user?.pinnedPostId === p.id;
+            return `<article class="card">
+              <div class="rb" style="gap:6px;flex-wrap:wrap;">
+                <div class="row" style="gap:6px;">${pinned?'<span class="pill p-em">Pinned</span>':''}${p.cname?`<span class="pill p-i">${esc(p.cname)}</span>`:''}</div>
+                <button class="pill p-em" data-sp="${p.id}" type="button" style="cursor:pointer;" aria-label="Spark score ${score.toFixed(2)}. Tap for breakdown">Spark ${score.toFixed(1)}</button>
+              </div>
+              ${spOpen?`<div style="background:var(--deep);border:1px solid var(--em-brd);border-radius:12px;padding:9px 11px;font-size:11.5px;color:var(--txt2);line-height:1.45;">
+                <strong style="color:var(--em-hi);display:block;margin-bottom:2px;">Spark Engine v1.0 · Shield Verified (${score.toFixed(2)} / 100)</strong>
+                Interest (30%): ${signals.interest} · Connection (25%): ${signals.connection} · Quality (15%): ${signals.quality}<br/>
+                Engagement (10%): ${signals.engagement} · Freshness (10%): ${signals.freshness} · Discovery (10%): ${signals.discovery}
+              </div>`:''}
+              <div class="row"><div class="av" style="background:${esc(p.color)};">${esc(p.initials)}</div><div class="grow col" style="gap:1px;"><strong>${esc(p.name)}</strong><span class="t-m">@${esc(p.handle)} · ${esc(p.time)}${pinned?' · Pinned':''}</span></div></div>
+              <p class="t-2" style="color:var(--txt);font-size:14.5px;">${esc(p.body)}</p>
+              ${p.tags?.length?`<div class="row wrap" style="gap:5px;">${p.tags.map(t=>`<span class="pill p-n">#${esc(t)}</span>`).join('')}</div>`:''}
+              ${p.tone?`<div class="art">${art(p.tone,156)}<span class="art-lbl">${esc(p.mediaLbl||'Demo Artwork')}</span></div>`:''}
+              ${p.poll?`<div style="display:flex;flex-direction:column;gap:6px;background:var(--base);padding:11px;border-radius:14px;border:1px solid var(--b-sub);">
+                <strong style="font-size:13.5px;">${esc(p.poll.q)}</strong>
+                ${p.poll.opts.map(o=>{const pct=tot?Math.round((o.v/tot)*100):0;return `<button class="poll-opt ${p.poll.voted===o.id?'voted':''}" data-vp-p="${p.id}" data-vp-o="${o.id}" type="button"><span class="poll-fill" style="width:${pct}%;"></span><span>${esc(o.l)}</span><span>${pct}%</span></button>`;}).join('')}
+                <span class="t-m">${tot} simulated votes</span>
+              </div>`:''}
+              <div class="acts">
+                <button class="act ${p.liked?'on':''}" data-lk="${p.id}" type="button">${p.liked?'♥':'♡'} ${p.likes}</button>
+                <button class="act ${p.resparked?'on':''}" data-rs="${p.id}" type="button">↻ ${p.resparks}</button>
+                <button class="act ${cOpen?'on':''}" data-cm="${p.id}" type="button">💬 ${p.comments.length}</button>
+                <button class="act ${p.saved?'on':''}" data-sv="${p.id}" type="button">${p.saved?'★':'☆'} Save</button>
+              </div>
+              <div class="rb">
+                <button class="btn-g" style="min-height:28px;font-size:12px;padding:0;border:none;cursor:pointer;" data-pin="${p.id}" type="button">${pinned?'★ Pinned':'Pin to My Space'}</button>
+                <div class="row" style="gap:12px;">
+                  <button class="btn-g" style="min-height:28px;font-size:12px;color:var(--muted);padding:0;border:none;cursor:pointer;" data-mt="${p.authorId}" type="button">Mute</button>
+                  <button class="btn-g" style="min-height:28px;font-size:12px;color:var(--muted);padding:0;border:none;cursor:pointer;" data-bl="${p.authorId}" type="button">Block</button>
+                  <button class="btn-g" style="min-height:28px;font-size:12px;color:var(--warn);padding:0;border:none;cursor:pointer;" data-rp="${p.id}" data-rpl="${esc(p.name)}'s post" type="button">Report</button>
+                </div>
+              </div>
+              ${cOpen?`<div style="background:var(--base);border-radius:13px;padding:11px;display:flex;flex-direction:column;gap:7px;">
+                ${p.comments.map(c=>`<div><strong style="font-size:13px;">${esc(c.name)}</strong> <span class="t-m">· ${esc(c.time)}</span><p class="t-2">${esc(c.body)}</p></div>`).join('')||'<p class="t-m">No replies yet.</p>'}
+                <div class="row"><input class="inp" data-ci="${p.id}" placeholder="Write a simulated reply…" style="min-height:40px;padding:7px 11px;"/><button class="btn btn-p btn-sm" data-cs="${p.id}" type="button">Reply</button></div>
+              </div>`:''}
+            </article>`;
+          }).join('')}
+        </div>`;
+
+        vp.querySelectorAll('[data-sp]').forEach(b=>b.onclick=()=>{const id=b.getAttribute('data-sp');openSparks[id]=!openSparks[id];render();});
+        vp.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{const st=state.stories.find(x=>x.id===b.getAttribute('data-st'));if(st)openStory(st);});
+        vp.querySelector('#fq').oninput=(e)=>{state.feedQuery=e.target.value;render();const el=vp.querySelector('#fq');el.focus();el.setSelectionRange(el.value.length,el.value.length);};
+        vp.querySelector('#hNew').onclick=()=>go('create');
+        vp.querySelectorAll('[data-ff]').forEach(b=>b.onclick=()=>{state.feedFilter=b.getAttribute('data-ff');render();});
+        vp.querySelectorAll('[data-vp-p]').forEach(b=>b.onclick=()=>{
+          const p=state.posts.find(x=>x.id===b.getAttribute('data-vp-p')); const oid=b.getAttribute('data-vp-o');
+          if(!p?.poll||p.poll.voted===oid)return;
+          p.poll.opts.forEach(o=>{if(o.id===oid)o.v++;if(o.id===p.poll.voted)o.v=Math.max(0,o.v-1);});
+          p.poll.voted=oid; save(); render(); toast('Poll vote recorded (demo)');
+        });
+        vp.querySelectorAll('[data-lk]').forEach(b=>b.onclick=()=>{const p=state.posts.find(x=>x.id===b.getAttribute('data-lk'));if(p){p.liked=!p.liked;p.likes+=p.liked?1:-1;save();render();}});
+        vp.querySelectorAll('[data-rs]').forEach(b=>b.onclick=()=>{const p=state.posts.find(x=>x.id===b.getAttribute('data-rs'));if(p){p.resparked=!p.resparked;p.resparks+=p.resparked?1:-1;save();render();toast(p.resparked?'Re-Sparked (demo)':'Removed Re-Spark');}});
+        vp.querySelectorAll('[data-sv]').forEach(b=>b.onclick=()=>{const p=state.posts.find(x=>x.id===b.getAttribute('data-sv'));if(p){p.saved=!p.saved;save();render();toast(p.saved?'Saved to My Space':'Removed bookmark');}});
+        vp.querySelectorAll('[data-pin]').forEach(b=>b.onclick=()=>{state.user.pinnedPostId=b.getAttribute('data-pin');save();render();toast('Pinned to My Space');});
+        vp.querySelectorAll('[data-cm]').forEach(b=>b.onclick=()=>{const id=b.getAttribute('data-cm');state.openCmts[id]=!state.openCmts[id];render();});
+        vp.querySelectorAll('[data-cs]').forEach(b=>b.onclick=()=>{
+          const id=b.getAttribute('data-cs'); const val=clean(vp.querySelector(`[data-ci="${id}"]`).value,280);
+          if(!val)return; const p=state.posts.find(x=>x.id===id);
+          if(p){p.comments.push({name:state.user.displayName,time:'Just now',body:val});save();render();toast('Reply added');}
+        });
+        vp.querySelectorAll('[data-mt]').forEach(b=>b.onclick=()=>{const id=b.getAttribute('data-mt');if(!state.muted.includes(id))state.muted.push(id);save();render();toast('Account muted (demo)');});
+        vp.querySelectorAll('[data-bl]').forEach(b=>b.onclick=()=>{const id=b.getAttribute('data-bl');if(!state.blocked.includes(id))state.blocked.push(id);save();render();toast('Account blocked (demo)');});
+        vp.querySelectorAll('[data-rp]').forEach(b=>b.onclick=()=>openReport('post',b.getAttribute('data-rp'),b.getAttribute('data-rpl')));
+      }
+
+      function rWatch(vp) {
+        vp.innerHTML = `<div class="pad">
+          <div class="rb"><div><h1 class="t-h">Watch</h1><p class="t-m">Simulated clips · Zero ad trackers</p></div>
+            <div class="row" style="gap:5px;">
+              <button id="ccT" class="chip ${state.settings.captionsAlwaysOn?'on':''}" type="button">CC</button>
+              <button id="auT" class="chip ${!state.settings.audioMutedByDefault?'on':''}" type="button">${state.settings.audioMutedByDefault?'Muted':'Audio'}</button>
+            </div>
+          </div>
+          ${state.watch.map(w=>{
+            const pl = state.playingId===w.id; const pr = state.watchProg[w.id]||0;
+            return `<article class="card" style="padding:0;overflow:hidden;">
+              <div data-pl="${w.id}" style="position:relative;cursor:pointer;" role="button" tabindex="0">
+                ${art(w.tone, 200)}
+                <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:rgba(3,8,22,.32);padding:14px;">
+                  <span class="pill p-em">${esc(w.cat)} · ${fmtDur(pl?Math.round((pr/100)*w.dur):w.dur)}</span>
+                  <div style="width:58px;height:58px;border-radius:999px;background:var(--em);color:var(--on-em);display:flex;align-items:center;justify-content:center;font-size:21px;font-weight:900;">${pl?'❚❚':'▶'}</div>
+                  ${pl?`<div style="width:70%;height:5px;border-radius:99px;background:rgba(255,255,255,.22);overflow:hidden;"><div id="wp-${w.id}" style="height:100%;background:var(--em-hi);width:${pr}%;"></div></div>`:''}
+                </div>
+                ${state.settings.captionsAlwaysOn?`<div style="position:absolute;left:10px;right:10px;bottom:10px;padding:7px 10px;border-radius:10px;background:rgba(3,8,22,.88);font-size:12.5px;text-align:center;">${esc(w.cap)}</div>`:''}
+              </div>
+              <div style="padding:13px;display:flex;flex-direction:column;gap:8px;">
+                <div class="rb"><div class="col" style="gap:1px;"><h2 class="t-s">${esc(w.title)}</h2><span class="t-m">${esc(w.creator)} · ${esc(w.views)}</span></div><button class="chip ${w.follow?'on':''}" data-wf="${w.id}" type="button">${w.follow?'Following':'Follow'}</button></div>
+                <div class="acts" style="grid-template-columns:repeat(3,1fr);">
+                  <button class="act ${w.liked?'on':''}" data-wl="${w.id}" type="button">${w.liked?'♥':'♡'} ${w.likes}</button>
+                  <button class="act ${w.saved?'on':''}" data-ws="${w.id}" type="button">${w.saved?'★ Saved':'☆ Save'}</button>
+                  <button class="act" style="color:var(--warn);" data-wr="${w.id}" data-wrl="${esc(w.title)}" type="button">Report</button>
+                </div>
+              </div>
+            </article>`;
+          }).join('')}
+        </div>`;
+        vp.querySelector('#ccT').onclick=()=>{state.settings.captionsAlwaysOn=!state.settings.captionsAlwaysOn;save();render();};
+        vp.querySelector('#auT').onclick=()=>{state.settings.audioMutedByDefault=!state.settings.audioMutedByDefault;save();render();};
+        vp.querySelectorAll('[data-pl]').forEach(el=>el.onclick=()=>{
+          const id=el.getAttribute('data-pl'); clearInterval(playTimer);
+          if(state.playingId===id){state.playingId=null;render();return;}
+          state.playingId=id; state.watchProg[id]=state.watchProg[id]>=98?0:(state.watchProg[id]||0); render();
+          playTimer=setInterval(()=>{state.watchProg[id]=(state.watchProg[id]||0)+5;const b=document.getElementById(`wp-${id}`);if(b)b.style.width=Math.min(100,state.watchProg[id])+'%';if(state.watchProg[id]>=100){clearInterval(playTimer);state.playingId=null;state.watchProg[id]=0;render();}},220);
+        });
+        vp.querySelectorAll('[data-wf]').forEach(b=>b.onclick=()=>{const w=state.watch.find(x=>x.id===b.getAttribute('data-wf'));if(w){w.follow=!w.follow;save();render();}});
+        vp.querySelectorAll('[data-wl]').forEach(b=>b.onclick=()=>{const w=state.watch.find(x=>x.id===b.getAttribute('data-wl'));if(w){w.liked=!w.liked;w.likes+=w.liked?1:-1;save();render();}});
+        vp.querySelectorAll('[data-ws]').forEach(b=>b.onclick=()=>{const w=state.watch.find(x=>x.id===b.getAttribute('data-ws'));if(w){w.saved=!w.saved;save();render();}});
+        vp.querySelectorAll('[data-wr]').forEach(b=>b.onclick=()=>openReport('video',b.getAttribute('data-wr'),b.getAttribute('data-wrl')));
+      }
+
+      function rCreate(vp) {
+        vp.innerHTML = `<div class="pad"><div class="rb"><h1 class="t-h">Create a Post</h1><span class="pill p-w">Local Demo</span></div>
+          <div class="card">
+            <div><label class="lbl" for="pb">Your Spark</label><textarea id="pb" class="ta" maxlength="500" placeholder="What are you building, noticing, or celebrating?">${esc(draft.body)}</textarea><div id="pcc" class="t-m" style="text-align:right;margin-top:3px;">${draft.body.length} / 500</div></div>
+            <div><span class="lbl">Audience</span><div class="rail">${[['friends','Friends'],['circles','Circle'],['public','Public Demo']].map(([k,l])=>`<button class="chip ${draft.aud===k?'on':''}" data-aud="${k}" type="button">${l}</button>`).join('')}</div></div>
+            <div><span class="lbl">Circle</span><div class="rail">${state.circles.map(c=>`<button class="chip ${draft.cid===c.id?'on':''}" data-cid="${c.id}" type="button">${esc(c.name)}</button>`).join('')}</div></div>
+            <div><span class="lbl">Artwork Card</span><div class="rail">${[['none','None'],['aurora','Aurora'],['orbital','Orbital'],['studio','Studio'],['forest','Garden'],['cobalt','Audio']].map(([k,l])=>`<button class="chip ${draft.tone===k?'on':''}" data-tn="${k}" type="button">${l}</button>`).join('')}</div></div>
+            ${draft.tone!=='none'?`<div class="art">${art(draft.tone,112)}<span class="art-lbl">Preview Attachment</span></div>`:''}
+            <div><label class="lbl" for="ptags">#Tags (space or comma separated)</label><input id="ptags" class="inp" value="${esc(draft.tags)}" placeholder="design space a11y"/></div>
+            <div class="tg-row"><span class="lbl" style="margin:0;">Attach Interactive Poll</span><button id="ptgl" class="sw ${draft.pollOn?'on':''}" type="button" role="switch" aria-checked="${draft.pollOn}"></button></div>
+            ${draft.pollOn?`<div class="col" style="gap:7px;"><input id="pq" class="inp" value="${esc(draft.pq)}" placeholder="Poll question…"/><input id="po1" class="inp" value="${esc(draft.po1)}" placeholder="Option 1"/><input id="po2" class="inp" value="${esc(draft.po2)}" placeholder="Option 2"/></div>`:''}
+            <div id="cerr" class="err" hidden></div>
+            <button id="pub" class="btn btn-p btn-w" type="button">Post Spark to Feed</button>
+          </div></div>`;
+        const pb=vp.querySelector('#pb'); pb.oninput=()=>{draft.body=pb.value;vp.querySelector('#pcc').textContent=`${pb.value.length} / 500`;};
+        vp.querySelector('#ptags').oninput=(e)=>draft.tags=e.target.value;
+        if(draft.pollOn){vp.querySelector('#pq').oninput=(e)=>draft.pq=e.target.value;vp.querySelector('#po1').oninput=(e)=>draft.po1=e.target.value;vp.querySelector('#po2').oninput=(e)=>draft.po2=e.target.value;}
+        vp.querySelector('#ptgl').onclick=()=>{draft.pollOn=!draft.pollOn;render();};
+        vp.querySelectorAll('[data-aud]').forEach(b=>b.onclick=()=>{draft.aud=b.getAttribute('data-aud');render();});
+        vp.querySelectorAll('[data-cid]').forEach(b=>b.onclick=()=>{const id=b.getAttribute('data-cid');draft.cid=draft.cid===id?null:id;render();});
+        vp.querySelectorAll('[data-tn]').forEach(b=>b.onclick=()=>{draft.tone=b.getAttribute('data-tn');render();});
+        vp.querySelector('#pub').onclick=()=>{
+          const e=vp.querySelector('#cerr'), body=clean(draft.body,500);
+          if(body.length<2){e.hidden=false;e.textContent='Write at least a couple of characters.';return;}
+          let poll;
+          if(draft.pollOn){
+            const q=clean(draft.pq,120), o1=clean(draft.po1,48), o2=clean(draft.po2,48);
+            if(q.length<4||!o1||!o2){e.hidden=false;e.textContent='Poll needs a question and both options.';return;}
+            poll={q,voted:null,opts:[{id:'p1',l:o1,v:0},{id:'p2',l:o2,v:0}]};
+          }
+          const c=state.circles.find(x=>x.id===draft.cid);
+          const tags=draft.tags.split(/[\s,]+/).map(t=>t.toLowerCase().replace(/[^a-z0-9_]/g,'')).filter(t=>t.length>=2).slice(0,4);
+          state.posts.unshift({id:`post-${Date.now()}`,authorId:state.user.id,name:state.user.displayName,handle:state.user.handle,initials:state.user.initials,color:state.user.avatarColor,cid:c?.id,cname:c?.name,body,tags,tone:draft.tone==='none'?null:draft.tone,mediaLbl:'Demo Spark Attachment',time:'Just now',likes:0,liked:false,resparks:0,resparked:false,saved:false,poll,comments:[],mine:true});
+          state.user.sparksCount++;
+          draft={body:'',aud:'circles',cid:c?.id||'c-build',tone:'none',tags:'',pollOn:false,pq:'',po1:'',po2:''};
+          state.feedFilter='all'; go('home'); toast('Spark published to demo feed');
+        };
+      }
+
+      function rCircles(vp) {
+        if (state.selCircle) {
+          const c = state.circles.find(x=>x.id===state.selCircle);
+          if (c) {
+            const cPosts = state.posts.filter(p=>p.cid===c.id);
+            vp.innerHTML = `<div class="pad"><button id="cBack" class="btn btn-g" style="align-self:flex-start;padding-left:0;" type="button">← All Circles</button>
+              <div class="card" style="padding:0;overflow:hidden;">${art(c.tone,130)}<div style="padding:14px;display:flex;flex-direction:column;gap:9px;">
+                <div class="rb"><h1 class="t-h">${esc(c.name)}</h1><span class="pill p-em">Youth-Safe</span></div>
+                <p class="t-2">${esc(c.desc)}</p>
+                <span class="t-m">${esc(c.cat)} · ${c.members.toLocaleString()} members</span>
+                <div class="row"><button id="cJoin" class="btn ${c.joined?'btn-s':'btn-p'} btn-sm grow" type="button">${c.joined?'✓ Joined':'+ Join Circle'}</button><button id="cRep" class="btn btn-s btn-sm" style="color:var(--warn);" type="button">Report</button></div>
+              </div></div>
+              <div class="card"><h2 class="t-s" style="color:var(--em-hi);">Channels</h2><div class="row wrap">${c.channels.map(ch=>`<span class="pill p-i">${esc(ch)}</span>`).join('')}</div></div>
+              <div class="card"><h2 class="t-s" style="color:var(--em-hi);">Community Rules</h2>${c.rules.map(r=>`<p class="t-2">• ${esc(r)}</p>`).join('')}</div>
+              ${cPosts.map(p=>`<div class="card"><strong style="font-size:13px;color:var(--em-hi);">${esc(p.name)} · ${esc(p.time)}</strong><p class="t-2" style="color:var(--txt);">${esc(p.body)}</p></div>`).join('')}
+            </div>`;
+            vp.querySelector('#cBack').onclick=()=>{state.selCircle=null;render();};
+            vp.querySelector('#cJoin').onclick=()=>{c.joined=!c.joined;c.members+=c.joined?1:-1;save();render();toast(c.joined?`Joined ${c.name}`:`Left ${c.name}`);};
+            vp.querySelector('#cRep').onclick=()=>openReport('circle',c.id,c.name);
+            return;
+          }
+        }
+        const q=state.circleQuery.trim().toLowerCase();
+        const list=state.circles.filter(c=>(state.circleFilter==='all'||c.joined)&&(!q||(c.name+' '+c.cat).toLowerCase().includes(q)));
+        vp.innerHTML = `<div class="pad"><div><h1 class="t-h">Sparzi Circles</h1><p class="t-m">${state.circles.filter(c=>c.joined).length} joined · Moderated demo groups</p></div>
+          <input id="cq" class="inp" placeholder="Search Circles…" value="${esc(state.circleQuery)}" style="min-height:42px;border-radius:999px;padding:8px 15px;"/>
+          <div class="rail"><button class="chip ${state.circleFilter==='all'?'on':''}" data-cf="all" type="button">Discover All</button><button class="chip ${state.circleFilter==='joined'?'on':''}" data-cf="joined" type="button">Joined</button></div>
+          ${list.map(c=>`<article class="card" style="padding:0;overflow:hidden;">
+            <div data-co="${c.id}" style="cursor:pointer;">${art(c.tone,92)}</div>
+            <div style="padding:13px;display:flex;flex-direction:column;gap:8px;">
+              <div class="rb"><div class="col" style="gap:1px;"><h2 class="t-s">${esc(c.name)}</h2><span class="t-m">${esc(c.cat)} · ${c.members.toLocaleString()} members</span></div><span class="pill p-em">Moderated</span></div>
+              <p class="t-2">${esc(c.desc)}</p>
+              <div class="row"><button class="btn ${c.joined?'btn-s':'btn-p'} btn-sm grow" data-cj="${c.id}" type="button">${c.joined?'✓ Joined':'+ Join'}</button><button class="btn btn-s btn-sm" data-co="${c.id}" type="button">Channels →</button></div>
+            </div>
+          </article>`).join('')}
+        </div>`;
+        vp.querySelector('#cq').oninput=(e)=>{state.circleQuery=e.target.value;render();const el=vp.querySelector('#cq');el.focus();el.setSelectionRange(el.value.length,el.value.length);};
+        vp.querySelectorAll('[data-cf]').forEach(b=>b.onclick=()=>{state.circleFilter=b.getAttribute('data-cf');render();});
+        vp.querySelectorAll('[data-cj]').forEach(b=>b.onclick=()=>{const c=state.circles.find(x=>x.id===b.getAttribute('data-cj'));if(c){c.joined=!c.joined;c.members+=c.joined?1:-1;save();render();toast(c.joined?`Joined ${c.name}`:`Left ${c.name}`);}});
+        vp.querySelectorAll('[data-co]').forEach(b=>b.onclick=()=>{state.selCircle=b.getAttribute('data-co');render();});
+      }
+
+      function rProfile(vp) {
+        const u=state.user;
+        const myP=state.posts.filter(p=>p.authorId===u.id||p.mine);
+        const svP=state.posts.filter(p=>p.saved);
+        const jC=state.circles.filter(c=>c.joined);
+        const pinned=state.posts.find(p=>p.id===u.pinnedPostId);
+        vp.innerHTML = `<div class="pad">
+          <div class="card" style="padding:0;overflow:hidden;">${art('aurora',96)}
+            <div style="padding:14px;display:flex;flex-direction:column;gap:10px;margin-top:-36px;">
+              <div class="row" style="align-items:flex-end;gap:14px;"><div class="av av-lg" style="background:${esc(u.avatarColor)};">${esc(u.initials)}</div>
+                <div class="grow" style="display:grid;grid-template-columns:repeat(3,1fr);text-align:center;">
+                  <div><strong>${u.sparksCount}</strong><div class="t-m">Sparks</div></div>
+                  <div><strong>${u.followersCount}</strong><div class="t-m">Followers</div></div>
+                  <div><strong>${u.followingCount}</strong><div class="t-m">Following</div></div>
+                </div>
+              </div>
+              <div><h1 class="t-h">${esc(u.displayName)}</h1><span class="t-m">@${esc(u.handle)}</span></div>
+              <div class="row wrap" style="gap:5px;"><span class="pill p-em">${state.settings.privateProfile?'Private Profile':'Public Demo'}</span><span class="pill p-w">Fictional</span>${u.interests.map(i=>`<span class="pill p-n">${esc(i)}</span>`).join('')}</div>
+              <p class="t-2">${esc(u.bio)}</p>
+              <div class="row"><button id="ep" class="btn btn-s btn-sm grow" type="button">Edit Profile</button><button id="opSet" class="btn btn-p btn-sm grow" type="button">Settings &amp; Privacy</button></div>
+            </div>
+          </div>
+          ${pinned?`<div class="card" style="border-color:var(--em-brd);"><span class="pill p-em" style="align-self:flex-start;">★ Pinned Spark</span><p class="t-2" style="color:var(--txt);">${esc(pinned.body)}</p></div>`:''}
+          <div class="rail">
+            <button class="chip ${state.profileTab==='posts'?'on':''}" data-pt="posts" type="button">My Sparks (${myP.length})</button>
+            <button class="chip ${state.profileTab==='saved'?'on':''}" data-pt="saved" type="button">Saved (${svP.length})</button>
+            <button class="chip ${state.profileTab==='circles'?'on':''}" data-pt="circles" type="button">Circles (${jC.length})</button>
+          </div>
+          ${state.profileTab==='circles'?jC.map(c=>`<div class="card"><strong>${esc(c.name)}</strong><span class="t-m">${esc(c.cat)} · ${c.members.toLocaleString()} members</span></div>`).join(''):(state.profileTab==='posts'?myP:svP).map(p=>`<div class="card"><strong style="font-size:13px;color:var(--em-hi);">${esc(p.name)} · ${esc(p.time)}</strong><p class="t-2" style="color:var(--txt);">${esc(p.body)}</p></div>`).join('')||'<div class="card"><p class="t-m">Nothing saved here yet.</p></div>'}
+        </div>`;
+        vp.querySelector('#ep').onclick=openProfileEdit;
+        vp.querySelector('#opSet').onclick=()=>go('settings');
+        vp.querySelectorAll('[data-pt]').forEach(b=>b.onclick=()=>{state.profileTab=b.getAttribute('data-pt');render();});
+      }
+
+      function rMessages(vp) {
+        const bl=new Set(state.blocked);
+        const list=state.convs.filter(c=>!bl.has(c.pid)&&(!state.msgQuery||c.name.toLowerCase().includes(state.msgQuery.toLowerCase())));
+        const act=list.find(c=>c.id===state.selConv);
+        if(act){
+          vp.innerHTML = `<div class="chat-wrap">
+            <div style="display:flex;align-items:center;gap:8px;padding:9px 12px;background:var(--deep);border-bottom:1px solid var(--b-sub);">
+              <button id="cbk" class="btn btn-g btn-sm" style="padding:0 8px;" type="button">← Inbox</button>
+              <div class="grow col" style="gap:0;"><strong>${esc(act.name)}</strong><span class="t-m" style="font-size:11px;">${esc(act.rel)} · Safety Shield On</span></div>
+              <button id="crp" class="chip" style="min-height:34px;color:var(--warn);" type="button">Report</button>
+              <button id="cbl" class="chip" style="min-height:34px;" type="button">Block</button>
+            </div>
+            <div id="csc" class="chat-scroll">
+              ${act.msgs.map(m=>{const me=m.sid===state.user.id;return `<div class="bub ${me?'b-me':'b-th'}"><div>${esc(m.body)}</div>
+                <div class="react-bar">${['💚','✨','👍'].map(e=>{const f=m.rx.find(r=>r.e===e);return `<button class="react-c ${f?.me?'on':''}" data-rm="${m.id}" data-re="${e}" type="button">${e}${f?` ${f.c}`:''}</button>`;}).join('')}</div>
+                <div style="font-size:10px;opacity:.75;margin-top:3px;">${esc(m.time)} · demo</div></div>`;}).join('')}
+              ${state.typingConv===act.id?'<div class="bub b-th" style="opacity:.8;"><em>Typing simulated reply…</em></div>':''}
+            </div>
+            <div style="display:flex;gap:7px;padding:9px 12px;background:var(--void);border-top:1px solid var(--b-sub);">
+              <input id="minp" class="inp" placeholder="Write a simulated message…" style="min-height:44px;border-radius:999px;"/>
+              <button id="msend" class="btn btn-p btn-sm" style="min-height:44px;" type="button">Send</button>
+            </div>
+          </div>`;
+          const sc=vp.querySelector('#csc'); sc.scrollTop=sc.scrollHeight;
+          vp.querySelector('#cbk').onclick=()=>{state.selConv=null;render();};
+          vp.querySelector('#crp').onclick=()=>openReport('message',act.id,`${act.name} DM`);
+          vp.querySelector('#cbl').onclick=()=>{if(!state.blocked.includes(act.pid))state.blocked.push(act.pid);state.selConv=null;save();render();toast(`Blocked ${act.name}`);};
+          vp.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{
+            const m=act.msgs.find(x=>x.id===b.getAttribute('data-rm')); const e=b.getAttribute('data-re');
+            if(!m)return; const ex=m.rx.find(r=>r.e===e);
+            if(!ex)m.rx.push({e,c:1,me:true}); else if(ex.me){ex.c--;ex.me=false;m.rx=m.rx.filter(r=>r.c>0);} else {ex.c++;ex.me=true;}
+            save();render();
+          });
+          const send=()=>{
+            const inp=vp.querySelector('#minp'), text=clean(inp.value,400); if(!text)return;
+            act.msgs.push({id:`m-${Date.now()}`,sid:state.user.id,body:text,time:'Just now',rx:[]});
+            act.prev=text; act.time='Just now'; state.typingConv=act.id; save(); render();
+            setTimeout(()=>{if(state.typingConv!==act.id)return;state.typingConv=null;act.msgs.push({id:`mr-${Date.now()}`,sid:act.pid,body:'Got your spark! (Simulated reply — Supabase Realtime pending.)',time:'Just now',rx:[]});act.prev='Got your spark! (Simulated reply)';save();render();},650);
+          };
+          vp.querySelector('#msend').onclick=send;
+          vp.querySelector('#minp').onkeydown=(e)=>{if(e.key==='Enter')send();};
+          return;
+        }
+        vp.innerHTML = `<div class="pad"><div class="rb"><h1 class="t-h">Inbox</h1><span class="pill p-em">DM: ${esc(state.settings.dmPolicy.replace(/_/g,' '))}</span></div>
+          <input id="mq" class="inp" placeholder="Search conversations…" value="${esc(state.msgQuery)}" style="min-height:42px;border-radius:999px;padding:8px 15px;"/>
+          ${list.map(c=>`<button class="card" data-cv="${c.id}" type="button" style="text-align:left;cursor:pointer;"><div class="row">
+            <div class="av" style="background:${esc(c.color)};width:46px;height:46px;">${esc(c.initials)}</div>
+            <div class="grow col" style="gap:2px;"><div class="rb"><strong>${esc(c.name)}</strong><span class="t-m">${esc(c.time)}</span></div><span class="t-2" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(c.prev)}</span></div>
+            ${c.unread?`<span class="pill" style="background:var(--em);color:var(--on-em);">${c.unread}</span>`:''}
+          </div></button>`).join('')||'<div class="card"><p class="t-m">No conversations found.</p></div>'}
+        </div>`;
+        vp.querySelector('#mq').oninput=(e)=>{state.msgQuery=e.target.value;render();const el=vp.querySelector('#mq');el.focus();el.setSelectionRange(el.value.length,el.value.length);};
+        vp.querySelectorAll('[data-cv]').forEach(b=>b.onclick=()=>{const c=state.convs.find(x=>x.id===b.getAttribute('data-cv'));if(c){c.unread=0;state.selConv=c.id;save();render();}});
+      }
+
+      function rNotifs(vp) {
+        const items=state.notifs.filter(n=>state.notifFilter==='all'||n.cat===state.notifFilter);
+        const groups=['Today','Earlier'].map(g=>[g,items.filter(n=>n.grp===g)]).filter(([,a])=>a.length);
+        vp.innerHTML = `<div class="pad"><div class="rb"><h1 class="t-h">Activity</h1><button id="mall" class="btn btn-s btn-sm" type="button">Mark all read</button></div>
+          <div class="rail">${[['all','All'],['circle','Circles'],['like','Likes'],['message','Messages'],['safety','Safety']].map(([k,l])=>`<button class="chip ${state.notifFilter===k?'on':''}" data-nf="${k}" type="button">${l}</button>`).join('')}</div>
+          ${groups.map(([g,arr])=>`<span class="lbl" style="color:var(--em-hi);margin:2px 0 -4px;">${g}</span>${arr.map(n=>`<button class="card" data-ni="${n.id}" type="button" style="text-align:left;cursor:pointer;${n.read?'':'border-color:var(--em-brd);background:#123172;'}">
+            <div class="rb"><span class="pill ${n.cat==='safety'?'p-i':n.read?'p-n':'p-em'}">${esc(n.cat.toUpperCase())}</span><span class="t-m">${esc(n.time)}</span></div>
+            <strong>${esc(n.title)}</strong><span class="t-2">${esc(n.body)}</span>
+          </button>`).join('')}`).join('')}
+        </div>`;
+        vp.querySelector('#mall').onclick=()=>{state.notifs.forEach(n=>n.read=true);save();render();toast('All marked read');};
+        vp.querySelectorAll('[data-nf]').forEach(b=>b.onclick=()=>{state.notifFilter=b.getAttribute('data-nf');render();});
+        vp.querySelectorAll('[data-ni]').forEach(b=>b.onclick=()=>{const n=state.notifs.find(x=>x.id===b.getAttribute('data-ni'));if(n){n.read=true;save();if(n.go)go(n.go);else render();}});
+      }
+
+      function rSettings(vp) {
+        const s=state.settings;
+        const tg=(k,t,d)=>`<div class="tg-row"><div class="col grow" style="gap:1px;"><strong style="font-size:13.5px;">${t}</strong><span class="t-m" style="font-size:11.5px;">${d}</span></div><button class="sw ${s[k]?'on':''}" data-tg="${k}" type="button" role="switch" aria-checked="${Boolean(s[k])}" aria-label="${t}"></button></div>`;
+        vp.innerHTML = `<div class="pad"><div class="rb"><h1 class="t-h">Settings &amp; Privacy</h1><span class="pill p-i">RLS Ready</span></div>
+          <section class="card"><h2 class="t-s" style="color:var(--em-hi);">Privacy &amp; Youth Safety</h2>
+            ${tg('privateProfile','Private profile','Approved connections only.')}
+            ${tg('youthSafetyMode','Youth Safety Mode','Stricter filters & protected interactions.')}
+            ${tg('restrictUnknownMentions','Restrict unknown mentions','Block tags outside your Circles.')}
+            ${tg('hideOnlineStatus','Hide online status','Keep active status private.')}
+            <div><span class="lbl">DM Policy</span><div class="rail">${[['friends_only','Friends Only'],['circles_and_friends','Circles & Friends'],['off','Off']].map(([k,l])=>`<button class="chip ${s.dmPolicy===k?'on':''}" data-dm="${k}" type="button">${l}</button>`).join('')}</div></div>
+            <div><span class="lbl">Content Filter</span><div class="rail">${[['strict','Strict'],['standard','Standard'],['relaxed','Relaxed']].map(([k,l])=>`<button class="chip ${s.contentFilter===k?'on':''}" data-cf="${k}" type="button">${l}</button>`).join('')}</div></div>
+            <div><span class="lbl">Screen-Time Reminder</span><div class="rail">${[[null,'Off'],[30,'30m'],[45,'45m'],[60,'60m']].map(([k,l])=>`<button class="chip ${String(s.screenTimeReminderMins)===String(k)?'on':''}" data-st="${k===null?'':k}" type="button">${l}</button>`).join('')}</div></div>
+          </section>
+          <section class="card"><h2 class="t-s" style="color:var(--em-hi);">Accessibility</h2>
+            ${tg('highContrastBoost','High-contrast boost','Elevated borders & text legibility.')}
+            ${tg('reducedMotion','Reduced motion','Minimize UI animations.')}
+            ${tg('captionsAlwaysOn','Captions always on','Display Watch captions by default.')}
+            ${tg('audioMutedByDefault','Mute Watch by default','Start video previews muted.')}
+          </section>
+          <section class="card"><h2 class="t-s" style="color:var(--em-hi);">Safety Log (Demo)</h2>
+            <p class="t-2">Blocked: <strong>${state.blocked.length}</strong> · Muted: <strong>${state.muted.length}</strong> · Reports: <strong>${state.reports.length}</strong></p>
+            ${state.blocked.map(id=>`<div class="rb"><span class="t-m">${esc(id)} (blocked)</span><button class="chip" data-ub="${esc(id)}" type="button">Unblock</button></div>`).join('')}
+            ${state.muted.map(id=>`<div class="rb"><span class="t-m">${esc(id)} (muted)</span><button class="chip" data-um="${esc(id)}" type="button">Unmute</button></div>`).join('')}
+          </section>
+          <div class="col" style="gap:9px;">
+            <button id="exp" class="btn btn-s btn-w" type="button">Export Demo JSON Snapshot</button>
+            <button id="rst" class="btn btn-s btn-w" type="button">Reset Demo Data</button>
+            <button id="out" class="btn btn-d btn-w" type="button">Sign Out of Demo</button>
+          </div>
+        </div>`;
+        vp.querySelectorAll('[data-tg]').forEach(b=>b.onclick=()=>{const k=b.getAttribute('data-tg');s[k]=!s[k];save();render();toast('Preference updated');});
+        vp.querySelectorAll('[data-dm]').forEach(b=>b.onclick=()=>{s.dmPolicy=b.getAttribute('data-dm');save();render();});
+        vp.querySelectorAll('[data-cf]').forEach(b=>b.onclick=()=>{s.contentFilter=b.getAttribute('data-cf');save();render();});
+        vp.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{const v=b.getAttribute('data-st');s.screenTimeReminderMins=v?Number(v):null;save();render();});
+        vp.querySelectorAll('[data-ub]').forEach(b=>b.onclick=()=>{state.blocked=state.blocked.filter(x=>x!==b.getAttribute('data-ub'));save();render();});
+        vp.querySelectorAll('[data-um]').forEach(b=>b.onclick=()=>{state.muted=state.muted.filter(x=>x!==b.getAttribute('data-um'));save();render();});
+        vp.querySelector('#exp').onclick=openExport;
+        vp.querySelector('#rst').onclick=()=>{clearInterval(playTimer);try{localStorage.removeItem(KEY);}catch{}state=freshState();render();toast('Demo data reset');};
+        vp.querySelector('#out').onclick=()=>{clearInterval(playTimer);state.auth=false;state.user=null;go('welcome');toast('Signed out');};
+      }
+
+      function render() {
+        document.body.classList.toggle('hc', Boolean(state.settings.highContrastBoost));
+        document.body.classList.toggle('rm', Boolean(state.settings.reducedMotion));
+        renderChrome();
+        const vp = document.getElementById('vp');
+        ({ welcome:rWelcome, registration:rReg, login:rLogin, home:rHome, watch:rWatch, create:rCreate, circles:rCircles, my_space:rProfile, messages:rMessages, notifications:rNotifs, settings:rSettings }[state.screen] || rWelcome)(vp);
+      }
+
+      const frame = document.getElementById('frame'), tb = document.getElementById('toolbar');
+      document.querySelectorAll('[data-vp]').forEach(b=>b.onclick=()=>{
+        const m=b.getAttribute('data-vp');
+        frame.classList.toggle('ipad',m==='ipad'); frame.classList.toggle('wide',m==='wide');
+        tb.classList.toggle('ipad',m==='ipad'); tb.classList.toggle('wide',m==='wide');
+        document.querySelectorAll('[data-vp]').forEach(x=>x.classList.toggle('on',x===b));
+      });
+      render();
+    })();
+  </script>
+</body>
+</html>
