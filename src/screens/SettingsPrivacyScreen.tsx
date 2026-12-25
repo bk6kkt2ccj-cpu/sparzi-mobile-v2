@@ -26,7 +26,7 @@ const SCREEN_TIME_OPTIONS: { value: number | null; label: string }[] = [
 ];
 
 export function SettingsPrivacyScreen() {
-  const { state, palette, dispatch, goBackFromOverlay, exportDemoJson } = useSparziStore();
+  const { state, palette, dispatch, exportDemoJson } = useSparziStore();
   const [exportModalOpen, setExportModalOpen] = useState(false);
   const [resetModalOpen, setResetModalOpen] = useState(false);
   const [exportedText, setExportedText] = useState('');
@@ -71,21 +71,10 @@ export function SettingsPrivacyScreen() {
         showsVerticalScrollIndicator={false}
       >
         <View style={styles.headerRow}>
-          <Pressable
-            onPress={goBackFromOverlay}
-            accessibilityRole="button"
-            accessibilityLabel="Close Settings and Privacy"
-            style={[
-              styles.backBtn,
-              { backgroundColor: palette.cardSurface, borderColor: palette.borderSubtle },
-            ]}
-          >
-            <Text style={[typeScale.bodyStrong, { color: palette.textPrimary }]}>←</Text>
-          </Pressable>
-          <Text style={[typeScale.title, styles.flexOne, { color: palette.textPrimary }]}>
-            Settings & Privacy
+          <Text style={[typeScale.caption, styles.flexOne, { color: palette.textMuted }]}>
+            Privacy, youth safety & accessibility preferences
           </Text>
-          <Pill label="Demo Local" tone="emerald" />
+          <Pill label="Saved locally" tone="emerald" />
         </View>
 
         <View

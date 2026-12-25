@@ -191,8 +191,8 @@ export function DemoNoticeBar() {
   const { palette, backendMode } = useSparziStore();
   const isLive = backendMode === 'live_api';
   const label = isLive
-    ? 'Live SQLite backend · Persistent sessions & safety rules active'
-    : 'Local demo fallback · Fictional profiles & in-memory data';
+    ? 'Live SQLite backend · Persistent sessions & Spark Engine v1.0'
+    : 'Saved on this device · Spark Engine v1.0 · Local demo data';
 
   return (
     <View

@@ -217,12 +217,68 @@ interface StoreContextValue {
   deleteAccount: () => Promise<void>;
 }
 
+const STATE_STORAGE_KEY = 'sparzi_app_state_v2';
+
+function loadPersistedState(): AppState {
+  const base = localDemoRepository.bootstrap();
+  try {
+    if (typeof globalThis === 'undefined' || !('localStorage' in globalThis) || !globalThis.localStorage) {
+      return base;
+    }
+    const raw = globalThis.localStorage.getItem(STATE_STORAGE_KEY);
+    if (!raw) return base;
+    const parsed = JSON.parse(raw) as Partial<AppState>;
+    const validAuth = Boolean(parsed.isAuthenticated && parsed.currentUser);
+    return {
+      ...base,
+      ...parsed,
+      isAuthenticated: validAuth,
+      currentUser: validAuth ? parsed.currentUser! : null,
+      activeScreen: validAuth ? (parsed.activeScreen ?? 'home') : 'welcome',
+      settings: { ...base.settings, ...(parsed.settings ?? {}) },
+      toastText: null,
+      selectedConversationId: null,
+      selectedCircleId: null,
+    };
+  } catch {
+    return base;
+  }
+}
+
+function savePersistedState(state: AppState): void {
+  try {
+    if (typeof globalThis === 'undefined' || !('localStorage' in globalThis) || !globalThis.localStorage) {
+      return;
+    }
+    const toStore: AppState = {
+      ...state,
+      toastText: null,
+    };
+    globalThis.localStorage.setItem(STATE_STORAGE_KEY, JSON.stringify(toStore));
+  } catch {}
+}
+
+function clearPersistedState(): void {
+  try {
+    if (typeof globalThis !== 'undefined' && 'localStorage' in globalThis && globalThis.localStorage) {
+      globalThis.localStorage.removeItem(STATE_STORAGE_KEY);
+    }
+  } catch {}
+}
+
 const SparziStoreContext = createContext<StoreContextValue | null>(null);
 
 export function SparziStoreProvider({ children }: { children: ReactNode }) {
-  const [state, rawDispatch] = useReducer(reducer, undefined, () => localDemoRepository.bootstrap());
+  const [state, rawDispatch] = useReducer(reducer, undefined, loadPersistedState);
   const [backendMode, setBackendMode] = useState<BackendMode>('checking');
   const [authBusy, setAuthBusy] = useState(false);
+
+  // Persist local mode changes across iPhone/iPad Safari reloads
+  useEffect(() => {
+    if (backendMode === 'local_demo') {
+      savePersistedState(state);
+    }
+  }, [state, backendMode]);
 
   // Detect live SQLite backend & restore saved session token on startup
   useEffect(() => {
@@ -265,6 +321,9 @@ export function SparziStoreProvider({ children }: { children: ReactNode }) {
   const dispatch = useCallback(
     (action: Action) => {
       if (backendMode !== 'live_api') {
+        if (action.type === 'RESET_DEMO') {
+          clearPersistedState();
+        }
         rawDispatch(action);
         return;
       }
