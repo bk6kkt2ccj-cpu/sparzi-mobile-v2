@@ -1,5 +1,6 @@
-import { useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
+  ActivityIndicator,
   Modal,
   Pressable,
   ScrollView,
@@ -7,6 +8,8 @@ import {
   Text,
   TextInput,
   View,
+  type NativeScrollEvent,
+  type NativeSyntheticEvent,
 } from 'react-native';
 import { ActionButton, Avatar, OrbitalArt, Pill } from '../components/Primitives.tsx';
 import { radii, spacing, touchTargetMin, typeScale } from '../design/tokens.ts';
@@ -43,7 +46,7 @@ function audienceMeta(audience: Audience): { label: string; tone: 'emerald' | 'i
 }
 
 export function HomeFeedScreen() {
-  const { state, palette, dispatch, navigate, showToast } = useSparziStore();
+  const { state, palette, backendMode, dispatch, navigate, showToast } = useSparziStore();
 
   const [filter, setFilter] = useState<FeedFilter>('for_you');
   const [searchQuery, setSearchQuery] = useState('');
@@ -55,6 +58,16 @@ export function HomeFeedScreen() {
   const [reportReason, setReportReason] = useState<string>(REPORT_REASONS[0]);
   const [reportNote, setReportNote] = useState('');
   const [expandedSparkPostId, setExpandedSparkPostId] = useState<string | null>(null);
+  const [isLoadingMore, setIsLoadingMore] = useState(false);
+  const [dismissedBreakAt, setDismissedBreakAt] = useState(0);
+  const loadingMoreRef = useRef(false);
+  const loadTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (loadTimerRef.current) clearTimeout(loadTimerRef.current);
+    };
+  }, []);
 
   const blockedSet = useMemo(() => new Set(state.blockedUserIds), [state.blockedUserIds]);
   const mutedSet = useMemo(() => new Set(state.mutedUserIds), [state.mutedUserIds]);
@@ -101,13 +114,28 @@ export function HomeFeedScreen() {
       return matchesBody || matchesAuthor || matchesCircle || matchesTag || matchesPoll;
     });
 
-    return rankFeedPosts(baseFiltered, {
+    const ctx = {
       currentUser: state.currentUser,
       joinedCircleIds,
       blockedUserIds: blockedSet,
       mutedUserIds: mutedSet,
       settings: state.settings,
-    });
+    };
+
+    if (filter === 'saved' || rawQuery.length > 0) {
+      return rankFeedPosts(baseFiltered, ctx);
+    }
+
+    const primaryPosts = baseFiltered.filter((p) => !p.id.startsWith('demo-inf-'));
+    const infinitePosts = baseFiltered.filter((p) => p.id.startsWith('demo-inf-'));
+    const rankedPrimary = rankFeedPosts(primaryPosts, ctx);
+
+    const rankedBatches: RankedPost[] = [];
+    for (let i = 0; i < infinitePosts.length; i += 4) {
+      rankedBatches.push(...rankFeedPosts(infinitePosts.slice(i, i + 4), ctx));
+    }
+
+    return [...rankedPrimary, ...rankedBatches];
   }, [
     state.posts,
     state.currentUser,
@@ -195,12 +223,47 @@ export function HomeFeedScreen() {
     setSafetyPost(null);
   }
 
+  const canInfiniteScroll =
+    backendMode === 'local_demo' && filter !== 'saved' && searchQuery.trim().length === 0;
+
+  const triggerLoadMore = useCallback(() => {
+    if (!canInfiniteScroll || loadingMoreRef.current) return;
+    loadingMoreRef.current = true;
+    setIsLoadingMore(true);
+    const delayMs = state.settings.reducedMotion ? 60 : 220;
+    loadTimerRef.current = setTimeout(() => {
+      dispatch({ type: 'LOAD_MORE_DEMO_POSTS', count: 4 });
+      loadingMoreRef.current = false;
+      setIsLoadingMore(false);
+    }, delayMs);
+  }, [canInfiniteScroll, dispatch, state.settings.reducedMotion]);
+
+  const handleFeedScroll = useCallback(
+    (event: NativeSyntheticEvent<NativeScrollEvent>) => {
+      if (!canInfiniteScroll || loadingMoreRef.current) return;
+      const { layoutMeasurement, contentOffset, contentSize } = event.nativeEvent;
+      if (contentSize.height <= layoutMeasurement.height + 40) return;
+      const distanceFromBottom = contentSize.height - (layoutMeasurement.height + contentOffset.y);
+      if (distanceFromBottom <= 260) {
+        triggerLoadMore();
+      }
+    },
+    [canInfiniteScroll, triggerLoadMore],
+  );
+
+  const showSparkBreak =
+    canInfiniteScroll &&
+    rankedPosts.length >= 21 &&
+    rankedPosts.length - dismissedBreakAt >= 16;
+
   return (
     <View style={[styles.root, { backgroundColor: palette.baseBg }]}>
       <ScrollView
         contentContainerStyle={styles.scrollContent}
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
+        onScroll={handleFeedScroll}
+        scrollEventThrottle={150}
       >
         {/* Youth Safety Mode banner */}
         {state.settings.youthSafetyMode ? (
@@ -897,6 +960,62 @@ export function HomeFeedScreen() {
             );
           })
         )}
+
+        {canInfiniteScroll ? (
+          <View style={styles.infiniteFooter}>
+            {showSparkBreak ? (
+              <View
+                accessibilityRole="summary"
+                style={[
+                  styles.sparkBreakCard,
+                  { backgroundColor: palette.emeraldSoft, borderColor: palette.emeraldBorder },
+                ]}
+              >
+                <Text style={[styles.sparkBreakTitle, { color: palette.emeraldBright }]}>
+                  Mindful Spark Break
+                </Text>
+                <Text style={[styles.sparkBreakBody, { color: palette.textSecondary }]}>
+                  You&apos;ve explored {rankedPosts.length} demo sparks. Take a quick stretch anytime — or keep scrolling.
+                </Text>
+                <ActionButton
+                  label="Got it"
+                  variant="secondary"
+                  compact
+                  onPress={() => setDismissedBreakAt(rankedPosts.length)}
+                  accessibilityLabel="Dismiss mindful break reminder"
+                />
+              </View>
+            ) : null}
+
+            <View
+              style={[
+                styles.loadMoreCard,
+                { backgroundColor: palette.cardSurface, borderColor: palette.borderSubtle },
+              ]}
+            >
+              {isLoadingMore ? (
+                <View style={styles.loadingRow} accessibilityLiveRegion="polite">
+                  <ActivityIndicator size="small" color={palette.emeraldBright} />
+                  <Text style={[styles.loadingText, { color: palette.textSecondary }]}>
+                    Loading more demo sparks…
+                  </Text>
+                </View>
+              ) : (
+                <Text style={[styles.loadingText, { color: palette.textMuted }]}>
+                  Showing {rankedPosts.length} demo sparks · Scroll for more
+                </Text>
+              )}
+              <ActionButton
+                label={isLoadingMore ? 'Loading…' : 'Load more sparks'}
+                variant="secondary"
+                compact
+                onPress={triggerLoadMore}
+                disabled={isLoadingMore}
+                accessibilityLabel="Load more fictional demo sparks"
+              />
+            </View>
+          </View>
+        ) : null}
       </ScrollView>
 
       {/* Story Viewer Modal */}
@@ -1462,5 +1581,41 @@ const styles = StyleSheet.create({
     fontSize: 22,
     fontWeight: '800',
     paddingHorizontal: 6,
+  },
+  infiniteFooter: {
+    gap: spacing.sm,
+    paddingTop: spacing.xs,
+    paddingBottom: spacing.lg,
+  },
+  sparkBreakCard: {
+    borderWidth: 1,
+    borderRadius: radii.lg,
+    padding: spacing.md,
+    gap: spacing.xs,
+    alignItems: 'flex-start',
+  },
+  sparkBreakTitle: {
+    ...typeScale.caption,
+    fontWeight: '800',
+  },
+  sparkBreakBody: {
+    ...typeScale.caption,
+    lineHeight: 19,
+  },
+  loadMoreCard: {
+    borderWidth: 1,
+    borderRadius: radii.lg,
+    padding: spacing.md,
+    alignItems: 'center',
+    gap: spacing.sm,
+  },
+  loadingRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+  },
+  loadingText: {
+    ...typeScale.caption,
+    textAlign: 'center',
   },
 });

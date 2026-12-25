@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useReducer, useState, type ReactNode } from 'react';
+import { generateDemoPostBatch } from '../data/demoFeedGenerator.ts';
 import { getPalette, type SparziPalette } from '../design/tokens.ts';
 import { localDemoRepository } from '../services/api.ts';
 import { getStoredToken, setStoredToken, sparziApi } from '../services/httpClient.ts';
@@ -26,6 +27,7 @@ type Action =
   | { type: 'LOGIN'; personaId: string }
   | { type: 'LOGOUT' }
   | { type: 'PUBLISH_POST'; payload: CreatePostPayload }
+  | { type: 'LOAD_MORE_DEMO_POSTS'; count?: number }
   | { type: 'VOTE_POLL'; postId: string; optionId: string }
   | { type: 'TOGGLE_LIKE'; postId: string }
   | { type: 'TOGGLE_RESPARK'; postId: string }
@@ -109,6 +111,14 @@ function reducer(state: AppState, action: Action): AppState {
       };
     case 'PUBLISH_POST':
       return localDemoRepository.publishPost(state, action.payload).state;
+    case 'LOAD_MORE_DEMO_POSTS': {
+      const existingIds = new Set(state.posts.map((p) => p.id));
+      const batch = generateDemoPostBatch(state.posts.length, action.count ?? 4, existingIds);
+      return {
+        ...state,
+        posts: [...state.posts, ...batch],
+      };
+    }
     case 'VOTE_POLL':
       return localDemoRepository.votePoll(state, action.postId, action.optionId);
     case 'TOGGLE_LIKE':
@@ -252,8 +262,23 @@ function savePersistedState(state: AppState): void {
     if (typeof globalThis === 'undefined' || !('localStorage' in globalThis) || !globalThis.localStorage) {
       return;
     }
+    let keptInf = 0;
+    const compactPosts = state.posts.filter((p) => {
+      if (!p.id.startsWith('demo-inf-')) return true;
+      const interacted =
+        p.likedByMe ||
+        p.resparkedByMe ||
+        p.savedByMe ||
+        p.comments.length > 0 ||
+        Boolean(p.poll?.votedOptionId) ||
+        state.currentUser?.pinnedPostId === p.id;
+      if (interacted) return true;
+      keptInf += 1;
+      return keptInf <= 40;
+    });
     const toStore: AppState = {
       ...state,
+      posts: compactPosts,
       toastText: null,
     };
     globalThis.localStorage.setItem(STATE_STORAGE_KEY, JSON.stringify(toStore));
@@ -336,6 +361,9 @@ export function SparziStoreProvider({ children }: { children: ReactNode }) {
   // Intercepts actions to sync transparently with Supabase or SQLite API when connected
   const dispatch = useCallback(
     (action: Action) => {
+      if (action.type === 'LOAD_MORE_DEMO_POSTS' && backendMode !== 'local_demo') {
+        return;
+      }
       if (backendMode === 'supabase') {
         const uid = state.currentUser?.id;
         if (action.type === 'LOGOUT') {
