@@ -602,7 +602,7 @@ export function HomeFeedScreen() {
               >
                 {/* Pinned / Circle / Spark Engine v1.0 score badges */}
                 <View style={styles.metaTopRow}>
-                  {isPinned ? <Pill label="Pinned to My Space" tone="emerald" /> : null}
+                  {isPinned ? <Pill label="Pinned" tone="emerald" /> : null}
                   {post.circleName && post.circleId ? (
                     <Pressable
                       onPress={() => {
