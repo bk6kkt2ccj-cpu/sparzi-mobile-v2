@@ -1,0 +1,22 @@
+# Render Blueprint for Sparzi Mobile 2.0 (Free Docker Web Service)
+# Serves BOTH the Expo Web frontend (dist/) and Node.js + SQLite REST API (/api/*)
+# on a single public HTTPS URL accessible from iPhone & iPad Safari.
+#
+# Note: Free Render disks are ephemeral across redeploys. Connect live Supabase
+# PostgreSQL once SUPABASE_ACCESS_TOKEN is saved for durable production data.
+services:
+  - type: web
+    name: sparzi-mobile-v2
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: HOST
+        value: 0.0.0.0
+      - key: NODE_ENV
+        value: production
+      - key: SPARZI_ALLOW_DEMO_LOGIN
+        value: "true"
+      - key: SPARZI_DB_PATH
+        value: /app/server/data/sparzi.db

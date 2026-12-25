@@ -1,0 +1,12 @@
+node_modules/
+dist/
+web-build/
+.expo/
+.env
+.env.*
+!.env.example
+server/data/*.db
+server/data/*.db-shm
+server/data/*.db-wal
+*.log
+.DS_Store
