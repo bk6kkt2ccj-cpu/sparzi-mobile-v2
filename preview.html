@@ -57,37 +57,17 @@
         #020612;
       -webkit-font-smoothing: antialiased;
     }
-    .stage { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 14px; gap: 10px; }
-    .toolbar {
-      display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      width: 100%; max-width: 430px; padding: 7px 14px; border-radius: 999px;
-      background: rgba(9, 18, 43, 0.86); border: 1px solid rgba(130, 175, 255, 0.24); backdrop-filter: blur(14px);
-      font-size: 12px; color: var(--txt2); transition: max-width .2s ease;
-    }
-    .toolbar.ipad { max-width: 780px; }
-    .toolbar.wide { max-width: 1040px; }
-    .t-btn { border: 1px solid transparent; background: transparent; color: var(--txt2); font-size: 12px; font-weight: 700; padding: 5px 11px; border-radius: 999px; cursor: pointer; }
-    .t-btn.on { background: linear-gradient(135deg, #4EFF85, #18D857); border-color: #86FFAA; color: #031509; }
+    .stage { width: 100%; min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start; padding: 0; gap: 0; }
+    .toolbar { display: none; }
     .frame {
-      width: 100%; max-width: 430px; height: 860px; height: min(860px, calc(100vh - 76px)); height: min(860px, calc(100dvh - 76px)); min-height: 600px;
-      background: var(--base); border-radius: 40px;
-      border: 2.5px solid transparent;
-      background-image: linear-gradient(var(--base), var(--base)), linear-gradient(155deg, #2998FF 0%, #7C4DFF 45%, #4EFF85 100%);
-      background-origin: border-box; background-clip: content-box, border-box;
-      box-shadow: 0 30px 90px rgba(0, 0, 0, 0.78), 0 0 40px rgba(45, 107, 255, 0.22), 0 0 36px rgba(24, 216, 87, 0.14);
-      display: flex; flex-direction: column; overflow: hidden; position: relative; transition: max-width .22s ease;
-    }
-    .frame.ipad { max-width: 780px; border-radius: 28px; }
-    .frame.wide { max-width: 1040px; border-radius: 22px; }
-    @media (max-width: 640px) {
-      .stage { padding: 0; gap: 0; }
-      .toolbar { display: none; }
-      .frame, .frame.ipad, .frame.wide { max-width: 100%; height: 100vh; height: 100dvh; min-height: 100vh; min-height: 100dvh; border-radius: 0; border: none; box-shadow: none; background-image: none; background: var(--base); }
+      width: 100%; max-width: 100%; height: 100vh; height: 100dvh; min-height: 100vh; min-height: 100dvh;
+      background: var(--base); border-radius: 0; border: none; box-shadow: none;
+      display: flex; flex-direction: column; overflow: hidden; position: relative;
     }
     .topbar {
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      padding: calc(8px + env(safe-area-inset-top)) 14px 8px;
-      background: rgba(4, 9, 26, 0.90); backdrop-filter: blur(16px); border-bottom: 1px solid rgba(130, 175, 255, 0.14); flex-shrink: 0;
+      padding: calc(8px + env(safe-area-inset-top)) 16px 8px;
+      background: rgba(4, 9, 26, 0.94); backdrop-filter: blur(16px); border-bottom: 1px solid rgba(130, 175, 255, 0.14); flex-shrink: 0;
     }
     .brand-word { font-size: 27px; font-weight: 900; font-style: italic; letter-spacing: -.05em; }
     .brand-dot { color: #4EFF85; font-style: normal; }
@@ -96,20 +76,19 @@
       color: #4EFF85; background: rgba(24, 216, 87, 0.08); border-bottom: 1px solid rgba(78, 255, 133, 0.16); flex-shrink: 0;
     }
     .vp {
-      flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch;
+      flex: 1; width: 100%; overflow-y: auto; -webkit-overflow-scrolling: touch; display: flex; flex-direction: column;
       background:
         radial-gradient(ellipse at 92% 0%, rgba(24, 216, 87, 0.12), transparent 36%),
         radial-gradient(ellipse at 6% 32%, rgba(45, 107, 255, 0.16), transparent 44%),
         var(--base);
     }
-    .pad { padding: 14px; display: flex; flex-direction: column; gap: 12px; padding-bottom: 24px; }
+    .pad { flex: 1 0 auto; width: 100%; padding: 14px 16px calc(24px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 12px; }
     .tabbar {
       display: grid; grid-template-columns: repeat(5, 1fr); align-items: center;
-      margin: 6px 12px calc(10px + env(safe-area-inset-bottom)); padding: 5px 6px;
-      border-radius: 999px;
-      background: rgba(12, 23, 53, 0.94); backdrop-filter: blur(18px);
-      border: 1px solid rgba(130, 175, 255, 0.20);
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+      width: 100%; margin: 0; padding: 6px 8px calc(8px + env(safe-area-inset-bottom));
+      border-radius: 0;
+      background: rgba(6, 14, 34, 0.98); backdrop-filter: blur(18px);
+      border-top: 1px solid rgba(130, 175, 255, 0.18);
       flex-shrink: 0;
     }
     .tab {
@@ -603,29 +582,29 @@
       }
 
       function rWelcome(vp) {
-        vp.innerHTML = `<div class="pad" style="min-height:100%;justify-content:space-between;padding:18px 18px 24px;">
-          <div class="hero" style="flex:1;justify-content:center;gap:14px;">
-            <span class="pill p-em" style="margin-bottom:4px;">LIVE DEMO · SPARK ENGINE v1.0</span>
-            ${logo(142)}
-            <h1 style="font-size:54px;font-weight:900;font-style:italic;letter-spacing:-.05em;line-height:1;margin:0;">sparzi<span class="brand-dot">.</span></h1>
-            <p style="color:#F1F5FF;font-weight:700;font-style:italic;font-size:17px;max-width:260px;line-height:1.35;">Your World. Your People.<br/>Your Spark.</p>
-            <svg viewBox="0 0 360 72" style="width:100%;margin-top:4px;opacity:.92;" aria-hidden="true">
-              <defs><linearGradient id="hz" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#0088FF"/><stop offset="50%" stop-color="#2EE65B"/><stop offset="100%" stop-color="#00C2FF"/></linearGradient></defs>
-              <ellipse cx="180" cy="108" rx="220" ry="82" fill="#04183C" stroke="url(#hz)" stroke-width="2.6"/>
-            </svg>
-            <div class="col" style="gap:10px;width:100%;margin-top:4px;">
-              <button id="wR" class="btn btn-p btn-w" type="button" style="min-height:52px;font-size:16px;">Create Account</button>
-              <button id="wL" class="btn btn-s btn-w" type="button" style="min-height:50px;font-size:15.5px;">Log In</button>
-              <button id="wE" class="btn btn-g btn-w" type="button" style="font-size:14px;">Explore Demo →</button>
-            </div>
-            <div class="row" style="gap:7px;margin-top:4px;justify-content:center;" aria-hidden="true">
+        vp.innerHTML = `<div style="flex:1;width:100%;min-height:100%;display:flex;flex-direction:column;justify-content:space-between;align-items:center;text-align:center;padding:calc(28px + env(safe-area-inset-top)) 24px calc(24px + env(safe-area-inset-bottom));background:radial-gradient(ellipse at 50% 24%, rgba(45,107,255,0.34), transparent 52%),radial-gradient(ellipse at 65% 78%, rgba(24,216,87,0.26), transparent 48%),linear-gradient(180deg, #020612 0%, #06163B 65%, #04122E 100%);gap:18px;">
+          <span class="pill p-em">LIVE DEMO · SPARK ENGINE v1.0</span>
+          <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;flex:1;">
+            ${logo(148)}
+            <h1 style="font-size:56px;font-weight:900;font-style:italic;letter-spacing:-.05em;line-height:1;margin:0;">sparzi<span class="brand-dot">.</span></h1>
+            <p style="color:#F1F5FF;font-weight:700;font-style:italic;font-size:17.5px;max-width:420px;line-height:1.38;">Your World. Your People. Your Spark.</p>
+          </div>
+          <svg viewBox="0 0 360 64" preserveAspectRatio="xMidYMax slice" style="width:calc(100% + 48px);margin:0 -24px;opacity:.92;" aria-hidden="true">
+            <defs><linearGradient id="hz" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#0088FF"/><stop offset="50%" stop-color="#2EE65B"/><stop offset="100%" stop-color="#00C2FF"/></linearGradient></defs>
+            <ellipse cx="180" cy="108" rx="230" ry="82" fill="#04183C" stroke="url(#hz)" stroke-width="2.6"/>
+          </svg>
+          <div class="col" style="gap:10px;width:100%;">
+            <button id="wR" class="btn btn-p btn-w" type="button" style="min-height:54px;font-size:16.5px;">Create Account</button>
+            <button id="wL" class="btn btn-s btn-w" type="button" style="min-height:52px;font-size:16px;">Log In</button>
+            <button id="wE" class="btn btn-g btn-w" type="button" style="font-size:14.5px;">Explore Demo →</button>
+            <div class="row" style="gap:7px;margin-top:2px;justify-content:center;" aria-hidden="true">
               <span style="width:18px;height:6px;border-radius:99px;background:#FFF;"></span>
               <span style="width:6px;height:6px;border-radius:99px;background:rgba(255,255,255,.32);"></span>
               <span style="width:6px;height:6px;border-radius:99px;background:rgba(255,255,255,.32);"></span>
               <span style="width:6px;height:6px;border-radius:99px;background:rgba(255,255,255,.32);"></span>
             </div>
+            <p class="t-m" style="text-align:center;font-size:11.5px;margin-top:4px;">Fictional local demo · Zero real PII collected · Supabase Ready</p>
           </div>
-          <p class="t-m" style="text-align:center;font-size:11.5px;">Fictional local demo · Zero real PII collected · Supabase Ready</p>
         </div>`;
         vp.querySelector('#wR').onclick = () => go('registration');
         vp.querySelector('#wL').onclick = () => go('login');
