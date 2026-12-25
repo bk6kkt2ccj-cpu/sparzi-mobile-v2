@@ -2,6 +2,8 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useReducer,
 import { getPalette, type SparziPalette } from '../design/tokens.ts';
 import { localDemoRepository } from '../services/api.ts';
 import { getStoredToken, setStoredToken, sparziApi } from '../services/httpClient.ts';
+import { isSupabaseConfigured } from '../services/supabaseClient.ts';
+import { supabaseRepository } from '../services/supabaseRepository.ts';
 import type {
   AppScreen,
   AppState,
@@ -12,7 +14,7 @@ import type {
   TabScreen,
 } from '../types/domain.ts';
 
-export type BackendMode = 'checking' | 'live_api' | 'local_demo';
+export type BackendMode = 'checking' | 'supabase' | 'live_api' | 'local_demo';
 
 type Action =
   | { type: 'HYDRATE'; snapshot: AppState; toast?: string }
@@ -280,10 +282,24 @@ export function SparziStoreProvider({ children }: { children: ReactNode }) {
     }
   }, [state, backendMode]);
 
-  // Detect live SQLite backend & restore saved session token on startup
+  // Detect Supabase -> SQLite API -> localStorage demo mode on startup
   useEffect(() => {
     let active = true;
     (async () => {
+      if (isSupabaseConfigured()) {
+        setBackendMode('supabase');
+        const userId = await supabaseRepository.getSessionUserId();
+        if (!active || !userId) return;
+        const snapshot = await supabaseRepository.hydrate(userId);
+        if (!active || !snapshot) return;
+        rawDispatch({
+          type: 'HYDRATE',
+          snapshot,
+          toast: 'Connected to live multi-user Sparzi (Supabase).',
+        });
+        return;
+      }
+
       const health = await sparziApi.health();
       if (!active) return;
       if (health.ok) {
@@ -317,9 +333,69 @@ export function SparziStoreProvider({ children }: { children: ReactNode }) {
     [],
   );
 
-  // Intercepts actions to sync transparently with SQLite API when connected
+  // Intercepts actions to sync transparently with Supabase or SQLite API when connected
   const dispatch = useCallback(
     (action: Action) => {
+      if (backendMode === 'supabase') {
+        const uid = state.currentUser?.id;
+        if (action.type === 'LOGOUT') {
+          void supabaseRepository.signOut().finally(() => rawDispatch({ type: 'LOGOUT' }));
+          return;
+        }
+        rawDispatch(action);
+        if (!uid) return;
+        const sync = (promise: Promise<AppState | null>, toast?: string) => {
+          void promise
+            .then((next) => {
+              if (next) rawDispatch({ type: 'HYDRATE', snapshot: next, toast });
+            })
+            .catch((err) => {
+              rawDispatch({
+                type: 'TOAST',
+                text: err instanceof Error ? err.message : 'Supabase sync failed.',
+              });
+            });
+        };
+        switch (action.type) {
+          case 'PUBLISH_POST':
+            sync(supabaseRepository.createPost(uid, action.payload), 'Spark shared live to Supabase!');
+            break;
+          case 'TOGGLE_LIKE':
+            sync(supabaseRepository.togglePostTable('post_likes', uid, action.postId));
+            break;
+          case 'TOGGLE_RESPARK':
+            sync(supabaseRepository.togglePostTable('post_resparks', uid, action.postId));
+            break;
+          case 'TOGGLE_SAVE':
+            sync(supabaseRepository.togglePostTable('post_saves', uid, action.postId));
+            break;
+          case 'ADD_COMMENT':
+            sync(supabaseRepository.addComment(uid, action.postId, action.body), 'Reply shared live!');
+            break;
+          case 'TOGGLE_CIRCLE_JOIN':
+            sync(supabaseRepository.toggleCircleJoin(uid, action.circleId));
+            break;
+          case 'UPDATE_SETTINGS':
+            sync(supabaseRepository.updateSettings(uid, action.patch));
+            break;
+          case 'UPDATE_PROFILE':
+            sync(supabaseRepository.updateProfile(uid, action.patch), 'Profile saved to Supabase.');
+            break;
+          case 'REPORT':
+            sync(
+              supabaseRepository.submitReport(uid, action.targetType, action.targetId, action.targetLabel, action.reason),
+              'Safety report saved to Supabase.',
+            );
+            break;
+          case 'RESET_DEMO':
+            sync(supabaseRepository.hydrate(uid), 'Refreshed live feed from Supabase.');
+            break;
+          default:
+            break;
+        }
+        return;
+      }
+
       if (backendMode !== 'live_api') {
         if (action.type === 'RESET_DEMO') {
           clearPersistedState();
@@ -439,10 +515,24 @@ export function SparziStoreProvider({ children }: { children: ReactNode }) {
           break;
       }
     },
-    [backendMode, hydrateFromResult],
+    [backendMode, hydrateFromResult, state.currentUser?.id],
   );
 
   const loginWithPassword = useCallback(async (handle: string, password: string) => {
+    if (backendMode === 'supabase') {
+      setAuthBusy(true);
+      const res = await supabaseRepository.signIn(handle, password);
+      setAuthBusy(false);
+      if (!res.ok || !res.state) {
+        return { ok: false, error: res.error || 'Invalid credentials.' };
+      }
+      rawDispatch({
+        type: 'HYDRATE',
+        snapshot: res.state,
+        toast: `Welcome back, ${res.state.currentUser?.displayName ?? 'member'}! (Live Supabase)`,
+      });
+      return { ok: true };
+    }
     if (backendMode !== 'live_api') {
       return { ok: false, error: 'Live backend is offline. Use a fictional persona below.' };
     }
@@ -462,6 +552,20 @@ export function SparziStoreProvider({ children }: { children: ReactNode }) {
   }, [backendMode]);
 
   const registerWithPassword = useCallback(async (payload: RegistrationPayload & { password: string }) => {
+    if (backendMode === 'supabase') {
+      setAuthBusy(true);
+      const res = await supabaseRepository.signUp(payload);
+      setAuthBusy(false);
+      if (!res.ok || !res.state) {
+        return { ok: false, error: res.error || 'Could not create Supabase account.' };
+      }
+      rawDispatch({
+        type: 'HYDRATE',
+        snapshot: res.state,
+        toast: 'Account created live on Supabase!',
+      });
+      return { ok: true };
+    }
     if (backendMode !== 'live_api') {
       rawDispatch({ type: 'REGISTER', payload });
       return { ok: true };

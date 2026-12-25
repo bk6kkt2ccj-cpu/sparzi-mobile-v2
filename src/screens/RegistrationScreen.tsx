@@ -64,8 +64,8 @@ export function RegistrationScreen() {
       setErrorMessage(result.error ?? 'Please review the fields above.');
       return;
     }
-    if (backendMode === 'live_api' && password.length < 8) {
-      setErrorMessage('Password must be at least 8 characters (salted scrypt hash stored server-side).');
+    if ((backendMode === 'live_api' || backendMode === 'supabase') && password.length < 8) {
+      setErrorMessage('Password must be at least 8 characters.');
       return;
     }
     setErrorMessage(null);
@@ -185,10 +185,12 @@ export function RegistrationScreen() {
           </View>
         </View>
 
-        {backendMode === 'live_api' ? (
+        {backendMode === 'live_api' || backendMode === 'supabase' ? (
           <View style={styles.fieldGroup}>
             <Text style={[typeScale.bodyStrong, { color: palette.textPrimary }]}>
-              Password (8+ chars, hashed with scrypt)
+              {backendMode === 'supabase'
+                ? 'Password (8+ chars, secured by Supabase Auth)'
+                : 'Password (8+ chars, hashed with scrypt)'}
             </Text>
             <TextInput
               value={password}
@@ -358,7 +360,7 @@ export function RegistrationScreen() {
               ? 'Registration Blocked (Under 13)'
               : authBusy
                 ? 'Creating Account…'
-                : backendMode === 'live_api'
+                : backendMode === 'live_api' || backendMode === 'supabase'
                   ? 'Create Account'
                   : 'Create Demo Account'
           }

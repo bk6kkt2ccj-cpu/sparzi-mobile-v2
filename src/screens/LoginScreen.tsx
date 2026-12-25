@@ -62,16 +62,16 @@ export function LoginScreen() {
             accessibilityRole="header"
             style={[typeScale.title, { color: palette.textPrimary }]}
           >
-            {backendMode === 'live_api' ? 'Sign In' : 'Choose Demo Persona'}
+            {backendMode === 'live_api' || backendMode === 'supabase' ? 'Sign In' : 'Choose Demo Persona'}
           </Text>
         </View>
         <Pill
-          label={backendMode === 'live_api' ? 'LIVE DB' : 'DEMO'}
-          tone={backendMode === 'live_api' ? 'emerald' : 'warning'}
+          label={backendMode === 'live_api' || backendMode === 'supabase' ? 'LIVE DB' : 'DEMO'}
+          tone={backendMode === 'live_api' || backendMode === 'supabase' ? 'emerald' : 'warning'}
         />
       </View>
 
-      {backendMode === 'live_api' ? (
+      {backendMode === 'live_api' || backendMode === 'supabase' ? (
         <View
           style={[
             styles.personaCard,

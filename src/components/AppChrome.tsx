@@ -189,10 +189,13 @@ export function TopBar({ title, onBack }: TopBarProps) {
 
 export function DemoNoticeBar() {
   const { palette, backendMode } = useSparziStore();
-  const isLive = backendMode === 'live_api';
-  const label = isLive
-    ? 'Live SQLite backend · Persistent sessions & Spark Engine v1.0'
-    : 'Saved on this device · Spark Engine v1.0 · Local demo data';
+  const isLive = backendMode === 'supabase' || backendMode === 'live_api';
+  const label =
+    backendMode === 'supabase'
+      ? 'Live Supabase cloud · Multi-user shared feed & Spark Engine v1.0'
+      : backendMode === 'live_api'
+        ? 'Live SQLite backend · Persistent sessions & Spark Engine v1.0'
+        : 'Saved on this device · Spark Engine v1.0 · Local demo data';
 
   return (
     <View
