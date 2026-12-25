@@ -117,18 +117,18 @@
       display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
       font-size: 10.5px; font-weight: 700; cursor: pointer;
     }
-    .tab.on { color: #FFFFFF; }
+    .tab.on { color: #4EFF85; }
     .tab-i { width: 40px; height: 28px; border-radius: 999px; display: flex; align-items: center; justify-content: center; }
-    .tab.on .tab-i { background: rgba(78, 255, 133, 0.16); color: #4EFF85; }
+    .tab.on .tab-i { background: rgba(78, 255, 133, 0.14); color: #4EFF85; }
     .tab-i.plus {
-      width: 48px; height: 42px; border-radius: 999px;
-      background: linear-gradient(135deg, #4EFF85, #18D857);
-      border: 2px solid #9DFFBA; color: #031509;
-      box-shadow: 0 0 22px rgba(24, 216, 87, 0.38);
+      width: 46px; height: 46px; border-radius: 999px;
+      background: #061126;
+      border: 2.5px solid #FFFFFF; color: #FFFFFF;
+      box-shadow: 0 0 18px rgba(0, 150, 255, 0.35);
     }
     .tab.on .tab-i.plus {
-      background: linear-gradient(180deg, #3BE652, #129E2A);
-      border-color: #7BFF96; color: #031509;
+      background: linear-gradient(135deg, #4EFF85, #18D857);
+      border-color: #9DFFBA; color: #031509;
     }
     .ico-btn {
       position: relative; width: 42px; height: 42px; border-radius: 999px;
@@ -193,7 +193,7 @@
       border: 1px solid var(--b-sub); color: var(--txt2); font-size: 12.5px; font-weight: 700;
       cursor: pointer; white-space: nowrap; flex-shrink: 0; display: inline-flex; align-items: center; gap: 4px;
     }
-    .chip.on { background: var(--em-soft); border-color: var(--em-brd); color: var(--em-hi); }
+    .chip.on { background: var(--em); border-color: var(--em-hi); color: var(--on-em); box-shadow: 0 3px 12px rgba(24, 216, 87, 0.28); }
     .st-btn { display: flex; flex-direction: column; align-items: center; gap: 5px; background: none; border: none; color: var(--txt2); cursor: pointer; font-size: 11px; font-weight: 700; flex-shrink: 0; width: 64px; padding: 0; }
     .st-ring { padding: 3px; border-radius: 999px; background: linear-gradient(135deg, #4EFF85 0%, #2998FF 55%, #7C4DFF 100%); box-shadow: 0 0 14px rgba(41, 152, 255, 0.25); }
     .st-ring.seen { background: var(--b-sub); box-shadow: none; }
@@ -475,7 +475,9 @@
         watch: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9l5 3-5 3z"/></svg>',
         plus: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
         circles: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg>',
-        user: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>'
+        user: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>',
+        search: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>',
+        img: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="9.5" r="1.6"/><path d="M21 15l-5-5L5 20"/></svg>'
       };
 
       const toastEl = document.getElementById('toast');
@@ -585,10 +587,11 @@
         const nc = state.notifs.filter(n=>!n.read).length;
         const ttl = { messages: 'Messages', notifications: 'Notifications', settings: 'Settings & Privacy', people: 'Find Friends', user_profile: 'Profile' }[state.screen];
         const bk = Boolean(ttl);
-        tb.innerHTML = `<div class="row">${bk ? `<button class="ico-btn" id="bk" type="button" aria-label="Back">${ico.back}</button><span style="font-size:18px;font-weight:800;">${esc(ttl)}</span>` : `<span class="brand-word">sparzi<span class="brand-dot">.</span></span><span class="pill p-em">SPARK v1.0</span>`}</div>
-          <div class="row"><button class="ico-btn ${state.screen==='messages'?'on':''}" id="goM" type="button" aria-label="Messages">${ico.msg}${mc?`<span class="dot">${mc}</span>`:''}</button>
+        tb.innerHTML = `<div class="row">${bk ? `<button class="ico-btn" id="bk" type="button" aria-label="Back">${ico.back}</button><span style="font-size:18px;font-weight:800;">${esc(ttl)}</span>` : `<span class="brand-word">sparzi<span class="brand-dot">.</span></span>`}</div>
+          <div class="row">${!bk ? `<button class="ico-btn" id="goP" type="button" aria-label="Search people">${ico.search || '🔍'}</button>` : ''}<button class="ico-btn ${state.screen==='messages'?'on':''}" id="goM" type="button" aria-label="Messages">${ico.msg}${mc?`<span class="dot">${mc}</span>`:''}</button>
           <button class="ico-btn ${state.screen==='notifications'?'on':''}" id="goN" type="button" aria-label="Notifications">${ico.bell}${nc?`<span class="dot">${nc}</span>`:''}</button></div>`;
         if (bk) tb.querySelector('#bk').onclick = () => go(state.screen==='settings'?'my_space':state.screen==='user_profile'?'people':state.tab);
+        const goP = tb.querySelector('#goP'); if (goP) goP.onclick = () => go('people');
         tb.querySelector('#goM').onclick = () => go('messages');
         tb.querySelector('#goN').onclick = () => go('notifications');
         const tabs = [['home','Home',ico.home],['watch','Watch',ico.watch],['create','',ico.plus],['circles','Circles',ico.circles],['my_space','My Space',ico.user]];
@@ -859,15 +862,20 @@
         const canInf = state.feedFilter !== 'saved' && q.length === 0;
         const showBreak = canInf && ranked.length >= 21 && (ranked.length - infBreakDismissedAt) >= 16;
 
+        const meU = state.user || PERSONAS[0];
         vp.innerHTML = `<div class="pad">
-          <div class="rail" aria-label="Spark stories">
-            ${state.stories.map(st=>`<button class="st-btn" data-st="${st.id}" type="button"><div class="st-ring ${st.seen?'seen':''}"><div class="av" style="background:${st.color};width:48px;height:48px;">${esc(st.initials)}</div></div><span>${esc(st.name)}</span></button>`).join('')}
-          </div>
-          <input id="fq" class="inp" placeholder="Search sparks, people, or #tags…" value="${esc(state.feedQuery)}" style="min-height:42px;border-radius:999px;padding:8px 15px;"/>
+          <button id="hQuick" type="button" style="display:flex;align-items:center;gap:10px;width:100%;background:var(--card);border:1px solid var(--b-sub);border-radius:999px;padding:7px 14px 7px 8px;color:var(--txt2);font-size:14px;font-weight:600;text-align:left;cursor:pointer;" aria-label="Create a new spark">
+            <div class="av" style="background:${esc(meU.avatarColor || '#16A34A')};width:36px;height:36px;font-size:12.5px;border-color:var(--em-hi);box-shadow:0 0 0 2px rgba(78,255,133,0.28);">${esc(meU.initials || 'SP')}</div>
+            <span class="grow">What’s sparking today?</span>
+            <span style="width:32px;height:32px;border-radius:10px;background:rgba(56,189,248,0.14);color:#7DD3FC;display:flex;align-items:center;justify-content:center;">${ico.img}</span>
+          </button>
           <div class="rail">
             ${[['all','For You'],['circles','My Circles'],['saved','Saved'],['polls','Polls']].map(([k,l])=>`<button class="chip ${state.feedFilter===k?'on':''}" data-ff="${k}" type="button">${l}</button>`).join('')}
-            <button id="hPpl" class="chip" style="border-color:var(--em-brd);color:var(--em-hi);" type="button">${state.incomingFriendIds.length?`Find Friends (${state.incomingFriendIds.length})`:'Find Friends'}</button>
-            <button id="hNew" class="chip" style="background:var(--em);color:var(--on-em);border-color:var(--em);" type="button">+ Spark</button>
+            <button id="hPpl" class="chip" type="button">${state.incomingFriendIds.length?`Friends (${state.incomingFriendIds.length})`:'Friends'}</button>
+          </div>
+          <input id="fq" class="inp" placeholder="Search sparks, people, or #tags…" value="${esc(state.feedQuery)}" style="min-height:40px;border-radius:999px;padding:7px 14px;"/>
+          <div class="rail" aria-label="Spark stories">
+            ${state.stories.map(st=>`<button class="st-btn" data-st="${st.id}" type="button"><div class="st-ring ${st.seen?'seen':''}"><div class="av" style="background:${st.color};width:44px;height:44px;font-size:12.5px;">${esc(st.initials)}</div></div><span>${esc(st.name)}</span></button>`).join('')}
           </div>
           ${(() => {
             if (!q) return '';
@@ -972,7 +980,7 @@
         vp.querySelectorAll('[data-sp]').forEach(b=>b.onclick=()=>{const id=b.getAttribute('data-sp');openSparks[id]=!openSparks[id];render();});
         vp.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{const st=state.stories.find(x=>x.id===b.getAttribute('data-st'));if(st)openStory(st);});
         vp.querySelector('#fq').oninput=(e)=>{state.feedQuery=e.target.value;render();const el=vp.querySelector('#fq');el.focus();el.setSelectionRange(el.value.length,el.value.length);};
-        vp.querySelector('#hNew').onclick=()=>go('create');
+        const hQuick = vp.querySelector('#hQuick'); if (hQuick) hQuick.onclick=()=>go('create');
         const hPpl = vp.querySelector('#hPpl'); if (hPpl) hPpl.onclick = () => go('people');
         const mpAll = vp.querySelector('#mpAll'); if (mpAll) mpAll.onclick = () => { state.peopleQuery = state.feedQuery; state.peopleTab = 'all'; go('people'); };
         vp.querySelectorAll('[data-up]').forEach(b=>b.onclick=()=>openUserProfile(b.getAttribute('data-up')));
@@ -1045,34 +1053,48 @@
       }
 
       function rCreate(vp) {
-        vp.innerHTML = `<div class="pad"><div class="rb"><h1 class="t-h">Create a Post</h1><span class="pill p-em">Local Demo</span></div>
-          <div class="card">
-            <div><label class="lbl" for="pb">Your Spark</label><textarea id="pb" class="ta" maxlength="500" placeholder="What are you building, noticing, or celebrating?">${esc(draft.body)}</textarea><div id="pcc" class="t-m" style="text-align:right;margin-top:3px;">${draft.body.length} / 500</div></div>
-            <div class="card" style="background:var(--deep);border-color:var(--em-brd);gap:8px;">
-              <div class="rb"><span class="lbl" style="margin:0;">Photo or Video</span><span class="pill p-em">Stays on Device</span></div>
-              <input id="pImgIn" type="file" accept="image/*" style="display:none;"/>
-              <input id="pVidIn" type="file" accept="video/*" style="display:none;"/>
-              <div class="row">
-                <button id="addImg" class="btn btn-p btn-sm grow" type="button">📷 Add Photo</button>
-                <button id="addVid" class="btn btn-s btn-sm grow" type="button">🎥 Add Video</button>
+        const meU = state.user || PERSONAS[0];
+        vp.innerHTML = `<div class="pad">
+          <div class="rb">
+            <div class="row" style="gap:10px;">
+              <div class="av" style="background:${esc(meU.avatarColor||'#16A34A')};border-color:var(--em-hi);">${esc(meU.initials||'SP')}</div>
+              <div class="col" style="gap:1px;">
+                <strong style="font-size:15.5px;">${esc(meU.displayName||'Demo Member')}</strong>
+                <span class="t-m">@${esc(meU.handle||'sparzi.demo')} · ${esc(draft.aud)} · Local Demo</span>
               </div>
-              ${draft.media ? `${mediaHtml(Object.assign({}, draft.media, { alt: draft.alt }))}
-                <input id="pAlt" class="inp" maxlength="140" value="${esc(draft.alt)}" placeholder="Optional alt text / caption…" style="min-height:40px;padding:7px 11px;"/>
-                <button id="rmMed" class="btn btn-s btn-sm" type="button" style="align-self:flex-start;">Remove Media</button>` : ''}
             </div>
+            <span class="pill p-em">Local Only</span>
+          </div>
+          <div class="card">
+            <div><label class="lbl" for="pb">What’s sparking today?</label><textarea id="pb" class="ta" maxlength="500" placeholder="Share a photo, video, question, or idea with your Circles…">${esc(draft.body)}</textarea><div id="pcc" class="t-m" style="text-align:right;margin-top:3px;">${draft.body.length} / 500</div></div>
+            <input id="pImgIn" type="file" accept="image/*" style="display:none;"/>
+            <input id="pVidIn" type="file" accept="video/*" style="display:none;"/>
+            <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;background:var(--deep);border:1px solid var(--b-sub);border-radius:16px;padding:8px 6px;">
+              <button id="addImg" type="button" style="display:flex;flex-direction:column;align-items:center;gap:4px;background:none;border:none;color:var(--txt2);font-size:11.5px;font-weight:700;cursor:pointer;min-height:56px;justify-content:center;"><span style="width:36px;height:36px;border-radius:11px;background:rgba(56,189,248,0.18);display:flex;align-items:center;justify-content:center;font-size:17px;">🖼</span><span>Photo</span></button>
+              <button id="addVid" type="button" style="display:flex;flex-direction:column;align-items:center;gap:4px;background:none;border:none;color:var(--txt2);font-size:11.5px;font-weight:700;cursor:pointer;min-height:56px;justify-content:center;"><span style="width:36px;height:36px;border-radius:11px;background:rgba(244,63,94,0.20);display:flex;align-items:center;justify-content:center;font-size:17px;color:#FDA4AF;">▶</span><span>Video</span></button>
+              <button id="qPoll" type="button" style="display:flex;flex-direction:column;align-items:center;gap:4px;background:${draft.pollOn?'var(--em-soft)':'none'};border:none;border-radius:12px;color:${draft.pollOn?'var(--em-hi)':'var(--txt2)'};font-size:11.5px;font-weight:700;cursor:pointer;min-height:56px;justify-content:center;"><span style="width:36px;height:36px;border-radius:11px;background:rgba(250,204,21,0.18);display:flex;align-items:center;justify-content:center;font-size:17px;">📊</span><span>Poll</span></button>
+              <button id="qLive" type="button" style="display:flex;flex-direction:column;align-items:center;gap:4px;background:none;border:none;color:var(--txt2);font-size:11.5px;font-weight:700;cursor:pointer;min-height:56px;justify-content:center;"><span style="width:36px;height:36px;border-radius:11px;background:rgba(239,68,68,0.20);display:flex;align-items:center;justify-content:center;font-size:17px;">📡</span><span>Live</span></button>
+            </div>
+            ${draft.media ? `<div class="card" style="background:var(--deep);border-color:var(--em-brd);gap:8px;padding:10px;">
+              ${mediaHtml(Object.assign({}, draft.media, { alt: draft.alt }))}
+              <input id="pAlt" class="inp" maxlength="140" value="${esc(draft.alt)}" placeholder="Optional alt text / caption…" style="min-height:40px;padding:7px 11px;"/>
+              <button id="rmMed" class="btn btn-s btn-sm" type="button" style="align-self:flex-start;">Remove Media</button>
+            </div>` : ''}
             <div><span class="lbl">Audience</span><div class="rail">${[['friends','Friends'],['circles','Circle'],['public','Public Demo']].map(([k,l])=>`<button class="chip ${draft.aud===k?'on':''}" data-aud="${k}" type="button">${l}</button>`).join('')}</div></div>
-            <div><span class="lbl">Circle</span><div class="rail">${state.circles.map(c=>`<button class="chip ${draft.cid===c.id?'on':''}" data-cid="${c.id}" type="button">${esc(c.name)}</button>`).join('')}</div></div>
+            <div><span class="lbl">Add to Circle</span><div class="rail">${state.circles.map(c=>`<button class="chip ${draft.cid===c.id?'on':''}" data-cid="${c.id}" type="button">${esc(c.name)}</button>`).join('')}</div></div>
             <div><span class="lbl">Artwork Card</span><div class="rail">${[['none','None'],['aurora','Aurora'],['orbital','Orbital'],['studio','Studio'],['forest','Garden'],['cobalt','Audio']].map(([k,l])=>`<button class="chip ${draft.tone===k?'on':''}" data-tn="${k}" type="button">${l}</button>`).join('')}</div></div>
             ${!draft.media && draft.tone!=='none'?`<div class="art">${art(draft.tone,112)}<span class="art-lbl">Preview Attachment</span></div>`:''}
             <div><label class="lbl" for="ptags">#Tags (space or comma separated)</label><input id="ptags" class="inp" value="${esc(draft.tags)}" placeholder="design space a11y"/></div>
             <div class="tg-row"><span class="lbl" style="margin:0;">Attach Interactive Poll</span><button id="ptgl" class="sw ${draft.pollOn?'on':''}" type="button" role="switch" aria-checked="${draft.pollOn}"></button></div>
             ${draft.pollOn?`<div class="col" style="gap:7px;"><input id="pq" class="inp" value="${esc(draft.pq)}" placeholder="Poll question…"/><input id="po1" class="inp" value="${esc(draft.po1)}" placeholder="Option 1"/><input id="po2" class="inp" value="${esc(draft.po2)}" placeholder="Option 2"/></div>`:''}
             <div id="cerr" class="err" hidden></div>
-            <button id="pub" class="btn btn-p btn-w" type="button">Post Spark to Feed</button>
+            <button id="pub" class="btn btn-p btn-w" type="button">Share</button>
           </div></div>`;
         const pb=vp.querySelector('#pb'); pb.oninput=()=>{draft.body=pb.value;vp.querySelector('#pcc').textContent=`${pb.value.length} / 500`;};
         vp.querySelector('#addImg').onclick=()=>vp.querySelector('#pImgIn').click();
         vp.querySelector('#addVid').onclick=()=>vp.querySelector('#pVidIn').click();
+        vp.querySelector('#qPoll').onclick=()=>{draft.pollOn=!draft.pollOn;render();};
+        vp.querySelector('#qLive').onclick=()=>toast('Live Rooms coming soon with Supabase Realtime.');
         const onPick = async (ev) => {
           const f = ev.target.files && ev.target.files[0]; if (!f) return;
           const res = await processPreviewFile(f);
@@ -1134,17 +1156,38 @@
         }
         const q=state.circleQuery.trim().toLowerCase();
         const list=state.circles.filter(c=>(state.circleFilter==='all'||c.joined)&&(!q||(c.name+' '+c.cat).toLowerCase().includes(q)));
-        vp.innerHTML = `<div class="pad"><div><h1 class="t-h">Sparzi Circles</h1><p class="t-m">${state.circles.filter(c=>c.joined).length} joined · Moderated demo groups</p></div>
-          <input id="cq" class="inp" placeholder="Search Circles…" value="${esc(state.circleQuery)}" style="min-height:42px;border-radius:999px;padding:8px 15px;"/>
-          <div class="rail"><button class="chip ${state.circleFilter==='all'?'on':''}" data-cf="all" type="button">Discover All</button><button class="chip ${state.circleFilter==='joined'?'on':''}" data-cf="joined" type="button">Joined</button></div>
-          ${list.map(c=>`<article class="card" style="padding:0;overflow:hidden;">
-            <div data-co="${c.id}" style="cursor:pointer;">${art(c.tone,92)}</div>
-            <div style="padding:13px;display:flex;flex-direction:column;gap:8px;">
-              <div class="rb"><div class="col" style="gap:1px;"><h2 class="t-s">${esc(c.name)}</h2><span class="t-m">${esc(c.cat)} · ${c.members.toLocaleString()} members</span></div><span class="pill p-em">Moderated</span></div>
-              <p class="t-2">${esc(c.desc)}</p>
-              <div class="row"><button class="btn ${c.joined?'btn-s':'btn-p'} btn-sm grow" data-cj="${c.id}" type="button">${c.joined?'✓ Joined':'+ Join'}</button><button class="btn btn-s btn-sm" data-co="${c.id}" type="button">Channels →</button></div>
-            </div>
-          </article>`).join('')}
+        const tileStyle = {
+          orbital: ['#1D4ED8', '#6366F1', '🪐'],
+          studio: ['#2563EB', '#0EA5E9', '💻'],
+          forest: ['#059669', '#22C55E', '🌿'],
+          cobalt: ['#A21CAF', '#EC4899', '🎵'],
+          aurora: ['#EA580C', '#F43F5E', '✨']
+        };
+        const fmtMem = (n) => n >= 1000 ? `${(n/1000).toFixed(1).replace(/\.0$/,'')}K` : String(n);
+        vp.innerHTML = `<div class="pad">
+          <div class="col" style="gap:2px;"><h1 class="t-h">Find your community</h1><p class="t-m">${state.circles.filter(c=>c.joined).length} joined · Safe, moderated Sparzi Circles</p></div>
+          <div class="rail">
+            <button class="chip ${state.circleFilter==='all'?'on':''}" data-cf="all" type="button">Discover</button>
+            <button class="chip ${state.circleFilter==='joined'?'on':''}" data-cf="joined" type="button">My Circles (${state.circles.filter(c=>c.joined).length})</button>
+          </div>
+          <input id="cq" class="inp" placeholder="Search Circles, topics, or #channels…" value="${esc(state.circleQuery)}" style="min-height:42px;border-radius:999px;padding:8px 15px;"/>
+          <div class="col" style="gap:10px;">
+          ${list.map(c=>{
+            const [c1,c2,em] = tileStyle[c.tone] || ['#1D4ED8','#0EA5E9','◎'];
+            return `<article class="card" style="padding:12px 13px;">
+              <div class="row" style="gap:12px;">
+                <button data-co="${c.id}" type="button" style="display:flex;align-items:center;gap:12px;background:none;border:none;color:inherit;text-align:left;cursor:pointer;padding:0;flex:1;min-width:0;">
+                  <div style="width:48px;height:48px;border-radius:13px;background:linear-gradient(135deg,${c1},${c2});display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;box-shadow:0 4px 14px rgba(0,0,0,0.32);">${em}</div>
+                  <div class="col grow" style="gap:2px;min-width:0;">
+                    <strong style="font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(c.name)}</strong>
+                    <span class="t-m" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${fmtMem(c.members)} members · ${esc(c.cat)}</span>
+                  </div>
+                </button>
+                <button class="btn ${c.joined?'btn-s':'btn-p'} btn-sm" style="min-width:74px;" data-cj="${c.id}" type="button">${c.joined?'Joined':'Join'}</button>
+              </div>
+            </article>`;
+          }).join('')}
+          </div>
         </div>`;
         vp.querySelector('#cq').oninput=(e)=>{state.circleQuery=e.target.value;render();const el=vp.querySelector('#cq');el.focus();el.setSelectionRange(el.value.length,el.value.length);};
         vp.querySelectorAll('[data-cf]').forEach(b=>b.onclick=()=>{state.circleFilter=b.getAttribute('data-cf');render();});
@@ -1176,10 +1219,10 @@
             </div>
           </div>
           ${pinned?`<div class="card" style="border-color:var(--em-brd);"><span class="pill p-em" style="align-self:flex-start;">★ Pinned Spark</span><p class="t-2" style="color:var(--txt);">${esc(pinned.body)}</p>${pinned.media?mediaHtml(pinned.media):''}</div>`:''}
-          <div class="rail">
-            <button class="chip ${state.profileTab==='posts'?'on':''}" data-pt="posts" type="button">My Sparks (${myP.length})</button>
-            <button class="chip ${state.profileTab==='saved'?'on':''}" data-pt="saved" type="button">Saved (${svP.length})</button>
-            <button class="chip ${state.profileTab==='circles'?'on':''}" data-pt="circles" type="button">Circles (${jC.length})</button>
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);border-bottom:1px solid var(--b-sub);gap:4px;">
+            <button data-pt="posts" type="button" style="background:none;border:none;border-bottom:3px solid ${state.profileTab==='posts'?'var(--em-hi)':'transparent'};color:${state.profileTab==='posts'?'var(--em-hi)':'var(--txt2)'};font-size:13.5px;font-weight:${state.profileTab==='posts'?'800':'600'};padding:10px 4px;cursor:pointer;">Posts (${myP.length})</button>
+            <button data-pt="saved" type="button" style="background:none;border:none;border-bottom:3px solid ${state.profileTab==='saved'?'var(--em-hi)':'transparent'};color:${state.profileTab==='saved'?'var(--em-hi)':'var(--txt2)'};font-size:13.5px;font-weight:${state.profileTab==='saved'?'800':'600'};padding:10px 4px;cursor:pointer;">Saved (${svP.length})</button>
+            <button data-pt="circles" type="button" style="background:none;border:none;border-bottom:3px solid ${state.profileTab==='circles'?'var(--em-hi)':'transparent'};color:${state.profileTab==='circles'?'var(--em-hi)':'var(--txt2)'};font-size:13.5px;font-weight:${state.profileTab==='circles'?'800':'600'};padding:10px 4px;cursor:pointer;">Circles (${jC.length})</button>
           </div>
           ${state.profileTab==='circles'?jC.map(c=>`<div class="card"><strong>${esc(c.name)}</strong><span class="t-m">${esc(c.cat)} · ${c.members.toLocaleString()} members</span></div>`).join(''):(state.profileTab==='posts'?myP:svP).map(p=>`<div class="card"><strong style="font-size:13px;color:var(--em-hi);">${esc(p.name)} · ${esc(p.time)}</strong><p class="t-2" style="color:var(--txt);">${esc(p.body)}</p>${p.media?mediaHtml(p.media):''}</div>`).join('')||'<div class="card"><p class="t-m">Nothing saved here yet.</p></div>'}
         </div>`;
@@ -1248,12 +1291,28 @@
       function rNotifs(vp) {
         const items=state.notifs.filter(n=>state.notifFilter==='all'||n.cat===state.notifFilter);
         const groups=['Today','Earlier'].map(g=>[g,items.filter(n=>n.grp===g)]).filter(([,a])=>a.length);
-        vp.innerHTML = `<div class="pad"><div class="rb"><h1 class="t-h">Activity</h1><button id="mall" class="btn btn-s btn-sm" type="button">Mark all read</button></div>
-          <div class="rail">${[['all','All'],['circle','Circles'],['like','Likes'],['message','Messages'],['safety','Safety']].map(([k,l])=>`<button class="chip ${state.notifFilter===k?'on':''}" data-nf="${k}" type="button">${l}</button>`).join('')}</div>
-          ${groups.map(([g,arr])=>`<span class="lbl" style="color:var(--em-hi);margin:2px 0 -4px;">${g}</span>${arr.map(n=>`<button class="card" data-ni="${n.id}" type="button" style="text-align:left;cursor:pointer;${n.read?'':'border-color:var(--em-brd);background:#123172;'}">
-            <div class="rb"><span class="pill ${n.cat==='safety'?'p-i':n.read?'p-n':'p-em'}">${esc(n.cat.toUpperCase())}</span><span class="t-m">${esc(n.time)}</span></div>
-            <strong>${esc(n.title)}</strong><span class="t-2">${esc(n.body)}</span>
-          </button>`).join('')}`).join('')}
+        const nMeta = {
+          like: ['♥', '#FF3B7F', 'rgba(255,59,127,0.16)'],
+          circle: ['◎', '#4EFF85', 'rgba(78,255,133,0.14)'],
+          message: ['✉', '#38BDF8', 'rgba(56,189,248,0.15)'],
+          comment: ['💬', '#E2E8F0', 'rgba(226,232,240,0.12)'],
+          safety: ['🛡', '#FBBF24', 'rgba(251,191,36,0.16)']
+        };
+        vp.innerHTML = `<div class="pad"><div class="rb"><h1 class="t-h">Notifications</h1><button id="mall" class="btn btn-s btn-sm" type="button">Mark all read</button></div>
+          <div class="rail">${[['all','All'],['like','Likes'],['circle','Circles'],['message','Messages'],['safety','Safety']].map(([k,l])=>`<button class="chip ${state.notifFilter===k?'on':''}" data-nf="${k}" type="button">${l}</button>`).join('')}</div>
+          ${groups.map(([g,arr])=>`<span class="lbl" style="color:var(--em-hi);margin:2px 0 -4px;">${g}</span>${arr.map(n=>{
+            const [gChar,gCol,gBg] = nMeta[n.cat] || ['◎','#4EFF85','rgba(78,255,133,0.14)'];
+            return `<button class="card" data-ni="${n.id}" type="button" style="text-align:left;cursor:pointer;${n.read?'':'border-color:var(--em-brd);background:rgba(16,42,96,0.88);'}">
+              <div class="row" style="align-items:flex-start;gap:12px;">
+                <div style="width:40px;height:40px;border-radius:12px;background:${gBg};color:${gCol};display:flex;align-items:center;justify-content:center;font-size:19px;flex-shrink:0;">${gChar}</div>
+                <div class="col grow" style="gap:3px;">
+                  <div class="rb"><strong style="font-size:14px;">${esc(n.title)}</strong><span class="t-m" style="flex-shrink:0;">${esc(n.time)}</span></div>
+                  <span class="t-2">${esc(n.body)}</span>
+                </div>
+                ${n.read?'':'<span style="width:9px;height:9px;border-radius:99px;background:var(--em-hi);margin-top:6px;flex-shrink:0;"></span>'}
+              </div>
+            </button>`;
+          }).join('')}`).join('')}
         </div>`;
         vp.querySelector('#mall').onclick=()=>{state.notifs.forEach(n=>n.read=true);save();render();toast('All marked read');};
         vp.querySelectorAll('[data-nf]').forEach(b=>b.onclick=()=>{state.notifFilter=b.getAttribute('data-nf');render();});
