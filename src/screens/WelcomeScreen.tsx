@@ -44,7 +44,9 @@ export function WelcomeScreen() {
 
       <ScrollView contentContainerStyle={styles.container}>
         <View style={styles.topBadge}>
-          <Pill label="LIVE DEMO · SPARK ENGINE v1.0" tone="emerald" />
+          <View>
+            <Pill label="LIVE DEMO · SPARK ENGINE v1.0" tone="emerald" />
+          </View>
         </View>
 
         <View style={styles.heroCenter}>
@@ -120,7 +122,7 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     fontStyle: 'italic',
     textAlign: 'center',
-    maxWidth: 280,
+    maxWidth: 420,
     lineHeight: 24,
   },
   actions: {

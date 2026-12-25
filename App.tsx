@@ -170,9 +170,12 @@ export default function App() {
 const styles = StyleSheet.create({
   safe: {
     flex: 1,
+    width: '100%',
+    height: '100%',
   },
   content: {
     flex: 1,
+    width: '100%',
   },
   toast: {
     marginHorizontal: spacing.lg,
