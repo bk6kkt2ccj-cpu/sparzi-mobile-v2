@@ -218,9 +218,11 @@
     .react-c { border: 1px solid var(--b-sub); background: var(--deep); color: var(--txt); border-radius: 999px; font-size: 11px; padding: 2px 7px; cursor: pointer; }
     .react-c.on { border-color: var(--em-hi); background: var(--em-soft); }
     .toast {
-      position: absolute; left: 14px; right: 14px; bottom: 82px; padding: 10px 13px; border-radius: 13px;
-      background: #0D6E36; border: 1px solid var(--em-hi); color: #FFF; font-size: 13px; font-weight: 700;
-      text-align: center; box-shadow: 0 12px 28px rgba(0,0,0,.45); z-index: 40; cursor: pointer;
+      position: absolute; left: 50%; transform: translateX(-50%); bottom: 78px;
+      width: max-content; max-width: calc(100% - 28px);
+      padding: 9px 18px; border-radius: 999px;
+      background: rgba(6, 40, 24, 0.96); border: 1px solid var(--em-hi); color: #FFF; font-size: 12.5px; font-weight: 700;
+      text-align: center; box-shadow: 0 12px 28px rgba(0,0,0,.48); z-index: 40; cursor: pointer;
     }
     .toast.auth { bottom: 18px; }
     .modal-bg { position: absolute; inset: 0; background: rgba(2,6,18,.8); backdrop-filter: blur(6px); display: flex; align-items: flex-end; justify-content: center; padding: 14px; z-index: 50; }
@@ -1039,10 +1041,10 @@
               <div class="av" style="background:${esc(meU.avatarColor||'#16A34A')};border-color:var(--em-hi);">${esc(meU.initials||'SP')}</div>
               <div class="col" style="gap:1px;">
                 <strong style="font-size:15.5px;">${esc(meU.displayName||'Demo Member')}</strong>
-                <span class="t-m">@${esc(meU.handle||'sparzi.demo')} · ${esc(draft.aud)} · Demo</span>
+                <span class="t-m">@${esc(meU.handle||'sparzi.demo')} · ${esc(draft.aud)}</span>
               </div>
             </div>
-            <span class="pill p-em">Local Only</span>
+            <button id="pubTop" class="btn btn-p btn-sm" type="button">Share</button>
           </div>
           <div class="card">
             <div><label class="lbl" for="pb">What’s sparking today?</label><textarea id="pb" class="ta" maxlength="500" placeholder="Share a photo, video, question, or idea with your Circles…">${esc(draft.body)}</textarea><div id="pcc" class="t-m" style="text-align:right;margin-top:3px;">${draft.body.length} / 500</div></div>
@@ -1070,6 +1072,7 @@
             <button id="pub" class="btn btn-p btn-w" type="button">Share</button>
           </div></div>`;
         const pb=vp.querySelector('#pb'); pb.oninput=()=>{draft.body=pb.value;vp.querySelector('#pcc').textContent=`${pb.value.length} / 500`;};
+        const pubTop = vp.querySelector('#pubTop'); if (pubTop) pubTop.onclick=()=>vp.querySelector('#pub').click();
         vp.querySelector('#addImg').onclick=()=>vp.querySelector('#pImgIn').click();
         vp.querySelector('#addVid').onclick=()=>vp.querySelector('#pVidIn').click();
         vp.querySelector('#qPoll').onclick=()=>{draft.pollOn=!draft.pollOn;render();};
