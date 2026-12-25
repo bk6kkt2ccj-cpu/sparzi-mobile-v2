@@ -13,7 +13,7 @@
   <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png" />
   <link rel="icon" type="image/png" sizes="16x16" href="./favicon-16.png" />
   <link rel="icon" type="image/svg+xml" href="./icon.svg" />
-  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="manifest" href="./demo.webmanifest" />
   <title>Sparzi 2.0 — Your World. Your People. Your Spark.</title>
   <style>
     :root {
@@ -57,35 +57,36 @@
       -webkit-text-size-adjust: 100%;
       -webkit-font-smoothing: antialiased;
     }
-    .stage { position: fixed; top: 0; right: 0; bottom: 0; left: 0; width: 100%; height: 100%; display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start; padding: 0; gap: 0; }
+    .stage { position: fixed; top: 0; right: 0; bottom: 0; left: 0; width: 100%; height: 100vh; height: 100dvh; height: var(--app-dvh, 100dvh); display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start; padding: 0; gap: 0; overflow: hidden; }
     .toolbar { display: none; }
     .frame {
-      width: 100%; max-width: 100%; height: 100%;
+      width: 100%; max-width: none; height: 100%;
       background: var(--base); border-radius: 0; border: none; box-shadow: none;
       display: flex; flex-direction: column; overflow: hidden; position: relative;
     }
     .topbar {
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      padding: calc(8px + env(safe-area-inset-top)) 16px 8px;
+      padding: calc(8px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) 8px calc(16px + env(safe-area-inset-left));
       background: rgba(4, 9, 26, 0.94); backdrop-filter: blur(16px); border-bottom: 1px solid rgba(130, 175, 255, 0.14); flex-shrink: 0;
     }
     .brand-word { font-size: 27px; font-weight: 900; font-style: italic; letter-spacing: -.05em; }
     .brand-dot { color: #4EFF85; font-style: normal; }
     .demo-bar {
-      text-align: center; padding: 3px 10px; font-size: 10px; font-weight: 700; letter-spacing: 0.25px;
+      text-align: center; padding: 3px calc(10px + env(safe-area-inset-right)) 3px calc(10px + env(safe-area-inset-left)); font-size: 10px; font-weight: 700; letter-spacing: 0.25px;
       color: #4EFF85; background: rgba(24, 216, 87, 0.08); border-bottom: 1px solid rgba(78, 255, 133, 0.16); flex-shrink: 0;
     }
     .vp {
-      flex: 1; width: 100%; overflow-y: auto; -webkit-overflow-scrolling: touch; display: flex; flex-direction: column;
+      flex: 1; min-height: 0; width: 100%; overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; display: flex; flex-direction: column;
       background:
         radial-gradient(ellipse at 92% 0%, rgba(24, 216, 87, 0.12), transparent 36%),
         radial-gradient(ellipse at 6% 32%, rgba(45, 107, 255, 0.16), transparent 44%),
         var(--base);
     }
-    .pad { flex: 1 0 auto; width: 100%; padding: 14px 16px calc(24px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 12px; }
+    .pad { flex: 1 0 auto; width: 100%; padding: 14px calc(16px + env(safe-area-inset-right)) calc(24px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left)); display: flex; flex-direction: column; gap: 12px; }
+    img, video { max-width: 100%; }
     .tabbar {
       display: grid; grid-template-columns: repeat(5, 1fr); align-items: center;
-      width: 100%; margin: 0; padding: 6px 8px calc(8px + env(safe-area-inset-bottom));
+      width: 100%; margin: 0; padding: 6px calc(8px + env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) calc(8px + env(safe-area-inset-left));
       border-radius: 0;
       background: rgba(6, 14, 34, 0.98); backdrop-filter: blur(18px);
       border-top: 1px solid rgba(130, 175, 255, 0.18);
@@ -160,6 +161,7 @@
     .p-w { background: var(--warn-s); border-color: rgba(252, 211, 77, 0.4); color: var(--warn); }
     .p-i { background: var(--info-s); border-color: rgba(76, 201, 255, 0.36); color: var(--info); }
     .p-n { background: var(--elev); border-color: var(--b-sub); color: var(--txt2); }
+    .p-d { background: var(--dng-s); border-color: rgba(251, 113, 133, 0.42); color: #FECACA; }
     .av {
       width: 42px; height: 42px; border-radius: 999px; display: flex; align-items: center; justify-content: center;
       font-weight: 800; font-size: 14px; color: #FFF; border: 2px solid rgba(255,255,255,.22); flex-shrink: 0;
@@ -224,6 +226,7 @@
       background: rgba(6, 40, 24, 0.96); border: 1px solid var(--em-hi); color: #FFF; font-size: 12.5px; font-weight: 700;
       text-align: center; box-shadow: 0 12px 28px rgba(0,0,0,.48); z-index: 40; cursor: pointer;
     }
+    .toast.chat { bottom: 138px; }
     .toast.auth { bottom: 18px; }
     .modal-bg { position: absolute; inset: 0; background: rgba(2,6,18,.8); backdrop-filter: blur(6px); display: flex; align-items: flex-end; justify-content: center; padding: 14px; z-index: 50; }
     .modal { width: 100%; background: var(--card); border: 1px solid var(--b-str); border-radius: 24px; padding: 18px; display: flex; flex-direction: column; gap: 11px; max-height: 82%; overflow-y: auto; }
@@ -466,6 +469,7 @@
         toastEl.textContent = text;
         toastEl.hidden = false;
         toastEl.classList.toggle('auth', ['welcome', 'registration', 'login'].includes(state.screen));
+        toastEl.classList.toggle('chat', state.screen === 'messages' && Boolean(state.selConv));
         clearTimeout(toastTimer);
         toastTimer = setTimeout(() => { toastEl.hidden = true; }, 3000);
       }
@@ -488,6 +492,7 @@
         if (next !== 'watch') { clearInterval(playTimer); state.playingId = null; }
         if (next !== 'home') document.getElementById('vp').onscroll = null;
         state.screen = next;
+        toastEl.classList.toggle('chat', state.screen === 'messages' && Boolean(state.selConv));
         save(); render();
         document.getElementById('vp').scrollTop = 0;
       }
@@ -599,6 +604,7 @@
             <button id="wR" class="btn btn-p btn-w" type="button" style="min-height:54px;font-size:16.5px;">Create Account</button>
             <button id="wL" class="btn btn-s btn-w" type="button" style="min-height:52px;font-size:16px;">Log In</button>
             <button id="wE" class="btn btn-g btn-w" type="button" style="font-size:14.5px;">Explore Demo →</button>
+            <button id="wInst" class="pill p-em" type="button" style="align-self:center;padding:7px 14px;cursor:pointer;font-size:12px;" hidden>⊕ Save to Home Screen</button>
             <div class="row" style="gap:7px;margin-top:2px;justify-content:center;" aria-hidden="true">
               <span style="width:18px;height:6px;border-radius:99px;background:#FFF;"></span>
               <span style="width:6px;height:6px;border-radius:99px;background:rgba(255,255,255,.32);"></span>
@@ -611,6 +617,8 @@
         vp.querySelector('#wR').onclick = () => go('registration');
         vp.querySelector('#wL').onclick = () => go('login');
         vp.querySelector('#wE').onclick = () => { state.user = Object.assign({}, PERSONAS[0]); state.auth = true; applyAge(state.user.ageBand); go('home'); toast('Entered Demo Mode as Maya Lin'); };
+        const wInst = vp.querySelector('#wInst');
+        if (wInst && !isStandalone()) { wInst.hidden = false; wInst.onclick = openInstall; }
       }
 
       function rReg(vp) {
@@ -745,18 +753,18 @@
         cv.unread = 0; state.selConv = cv.id; go('messages');
       }
       const INF_TEMPLATES = [
-        { authorId:'user-elena', name:'Elena Ortiz', handle:'elena.demo', initials:'EO', color:'#0EA5E9', cid:'c-cos', cname:'Orbital & Night Sky', body:'Caught the ISS passing overhead right after dusk — a steady bright dot crossing west to east in just under four minutes.', tags:['space','nightsky','astronomy'], tone:'orbital', mediaLbl:'Orbital Flyover · Demo Art', likes:132, resparks:18 },
-        { authorId:'user-tariq', name:'Tariq Hassan', handle:'tariq.demo', initials:'TH', color:'#10B981', cid:'c-bld', cname:'Indie Builders', body:'Tested Sparzi with VoiceOver on iOS today. Clear focus order and 44pt buttons turn every screen into a breeze.', tags:['accessibility','design','mobile'], tone:'studio', mediaLbl:'VoiceOver Checklist · Demo', likes:94, resparks:14 },
-        { authorId:'persona-priya', name:'Priya Nair', handle:'priya.demo', initials:'PN', color:'#0D9488', cid:'c-grn', cname:'Green Horizon', body:'Rain barrels filled overnight and the balcony rosemary finally bloomed. Small habitat corners really bring pollinators back.', tags:['garden','nature','climate'], tone:'forest', mediaLbl:'Balcony Bloom · Simulated', likes:176, resparks:23 },
-        { authorId:'user-kai', name:'Kai Novak', handle:'kai.demo', initials:'KN', color:'#3B82F6', cid:'c-snd', cname:'Spark Sound Lab', body:'Recorded rain tapping against a tin skylight and layered a warm pad underneath. Instant focus soundtrack for homework or coding.', tags:['music','ambient','coding'], tone:'cobalt', mediaLbl:'Skylight Rain Loop · 0:45', likes:88, resparks:12 },
-        { authorId:'persona-devon', name:'Devon Brooks', handle:'devonb.demo', initials:'DB', color:'#2563EB', cid:'c-bld', cname:'Indie Builders', body:'Our school robotics team switched to modular quick-release mounts so repairs take 30 seconds between practice rounds.', tags:['robotics','coding','stem'], likes:112, resparks:16, poll:{ q:'Favorite weekend STEM build?', opts:[{id:'s1',l:'Mini weather station',v:31},{id:'s2',l:'Line-following rover',v:44},{id:'s3',l:'Pocket synth kit',v:27}] } },
-        { authorId:'user-hana', name:'Hana Sato', handle:'hana.demo', initials:'HS', color:'#14B8A6', cid:'c-cal', cname:'Calm Creators', body:'Started a weekly 20-minute offline sketchbook habit. Zero perfection pressure — just pencils, color swatches, and quiet tea.', tags:['wellbeing','design','calm'], tone:'aurora', mediaLbl:'Calm Sketchbook · Demo', likes:149, resparks:21 },
-        { authorId:'persona-maya', name:'Maya Lin', handle:'mayalin.demo', initials:'ML', color:'#16A34A', cid:'c-cos', cname:'Orbital & Night Sky', body:'Fun design note: deep navy backgrounds with soft emerald spark rings reduce eye fatigue compared to harsh pure-black neon.', tags:['design','space','accessibility'], likes:161, resparks:25 },
-        { authorId:'user-elena', name:'Elena Ortiz', handle:'elena.demo', initials:'EO', color:'#0EA5E9', cid:'c-cal', cname:'Calm Creators', body:'Reminder to step away from your screen for two minutes and look at something 20 feet away. Your eyes will thank you later.', tags:['wellbeing','safety','calm'], likes:193, resparks:34 },
-        { authorId:'user-tariq', name:'Tariq Hassan', handle:'tariq.demo', initials:'TH', color:'#10B981', cid:'c-bld', cname:'Indie Builders', body:'Should Spark Engine show a quick "Why am I seeing this?" button on every post? Transparency builds real community trust.', tags:['sparzi','design','safety'], likes:127, resparks:20, poll:{ q:'What ranking control matters most?', opts:[{id:'r1',l:'Show 6-signal breakdown',v:63},{id:'r2',l:'Chronological toggle',v:49},{id:'r3',l:'Boost joined Circles',v:58}] } },
-        { authorId:'user-hana', name:'Hana Sato', handle:'hana.demo', initials:'HS', color:'#14B8A6', cid:'c-grn', cname:'Green Horizon', body:'Swapped single-use plastic plant labels for smooth river pebbles painted with chalk markers. Weatherproof and way nicer to look at.', tags:['garden','diy','nature'], tone:'forest', mediaLbl:'Garden Pebble Labels · Demo', likes:105, resparks:15 },
-        { authorId:'user-kai', name:'Kai Novak', handle:'kai.demo', initials:'KN', color:'#3B82F6', cid:'c-snd', cname:'Spark Sound Lab', body:'Pro tip for student filmmakers: always capture 15 seconds of room tone at each location so edits never sound choppy.', tags:['audio','music','tips'], likes:96, resparks:17 },
-        { authorId:'persona-maya', name:'Maya Lin', handle:'mayalin.demo', initials:'ML', color:'#16A34A', cid:'c-cal', cname:'Calm Creators', body:'Gentle reminder for everyone building online: a smaller circle that feels safe beats a massive feed that feels noisy.', tags:['sparzi','community','wellbeing'], likes:205, resparks:41 }
+        { authorId:'user-elena', name:'Elena Ortiz', handle:'elena.demo', initials:'EO', color:'#0EA5E9', cid:'c-sky', cname:'Orbital & Night Sky', body:'Caught the ISS passing overhead right after dusk — a steady bright dot crossing west to east in just under four minutes.', tags:['space','nightsky','astronomy'], tone:'orbital', mediaLbl:'Orbital Flyover · Demo Art', likes:132, resparks:18 },
+        { authorId:'user-tariq', name:'Tariq Hassan', handle:'tariq.demo', initials:'TH', color:'#10B981', cid:'c-build', cname:'Indie Builders', body:'Tested Sparzi with VoiceOver on iOS today. Clear focus order and 44pt buttons turn every screen into a breeze.', tags:['accessibility','design','mobile'], tone:'studio', mediaLbl:'VoiceOver Checklist · Demo', likes:94, resparks:14 },
+        { authorId:'persona-priya', name:'Priya Nair', handle:'priya.demo', initials:'PN', color:'#0D9488', cid:'c-green', cname:'Green Horizon', body:'Rain barrels filled overnight and the balcony rosemary finally bloomed. Small habitat corners really bring pollinators back.', tags:['garden','nature','climate'], tone:'forest', mediaLbl:'Balcony Bloom · Simulated', likes:176, resparks:23 },
+        { authorId:'user-kai', name:'Kai Novak', handle:'kai.demo', initials:'KN', color:'#3B82F6', cid:'c-sound', cname:'Spark Sound Lab', body:'Recorded rain tapping against a tin skylight and layered a warm pad underneath. Instant focus soundtrack for homework or coding.', tags:['music','ambient','coding'], tone:'cobalt', mediaLbl:'Skylight Rain Loop · 0:45', likes:88, resparks:12 },
+        { authorId:'persona-devon', name:'Devon Brooks', handle:'devonb.demo', initials:'DB', color:'#2563EB', cid:'c-build', cname:'Indie Builders', body:'Our school robotics team switched to modular quick-release mounts so repairs take 30 seconds between practice rounds.', tags:['robotics','coding','stem'], likes:112, resparks:16, poll:{ q:'Favorite weekend STEM build?', opts:[{id:'s1',l:'Mini weather station',v:31},{id:'s2',l:'Line-following rover',v:44},{id:'s3',l:'Pocket synth kit',v:27}] } },
+        { authorId:'user-hana', name:'Hana Sato', handle:'hana.demo', initials:'HS', color:'#14B8A6', cid:'c-calm', cname:'Calm Creators', body:'Started a weekly 20-minute offline sketchbook habit. Zero perfection pressure — just pencils, color swatches, and quiet tea.', tags:['wellbeing','design','calm'], tone:'aurora', mediaLbl:'Calm Sketchbook · Demo', likes:149, resparks:21 },
+        { authorId:'persona-maya', name:'Maya Lin', handle:'mayalin.demo', initials:'ML', color:'#16A34A', cid:'c-sky', cname:'Orbital & Night Sky', body:'Fun design note: deep navy backgrounds with soft emerald spark rings reduce eye fatigue compared to harsh pure-black neon.', tags:['design','space','accessibility'], likes:161, resparks:25 },
+        { authorId:'user-elena', name:'Elena Ortiz', handle:'elena.demo', initials:'EO', color:'#0EA5E9', cid:'c-calm', cname:'Calm Creators', body:'Reminder to step away from your screen for two minutes and look at something 20 feet away. Your eyes will thank you later.', tags:['wellbeing','safety','calm'], likes:193, resparks:34 },
+        { authorId:'user-tariq', name:'Tariq Hassan', handle:'tariq.demo', initials:'TH', color:'#10B981', cid:'c-build', cname:'Indie Builders', body:'Should Spark Engine show a quick "Why am I seeing this?" button on every post? Transparency builds real community trust.', tags:['sparzi','design','safety'], likes:127, resparks:20, poll:{ q:'What ranking control matters most?', opts:[{id:'r1',l:'Show 6-signal breakdown',v:63},{id:'r2',l:'Chronological toggle',v:49},{id:'r3',l:'Boost joined Circles',v:58}] } },
+        { authorId:'user-hana', name:'Hana Sato', handle:'hana.demo', initials:'HS', color:'#14B8A6', cid:'c-green', cname:'Green Horizon', body:'Swapped single-use plastic plant labels for smooth river pebbles painted with chalk markers. Weatherproof and way nicer to look at.', tags:['garden','diy','nature'], tone:'forest', mediaLbl:'Garden Pebble Labels · Demo', likes:105, resparks:15 },
+        { authorId:'user-kai', name:'Kai Novak', handle:'kai.demo', initials:'KN', color:'#3B82F6', cid:'c-sound', cname:'Spark Sound Lab', body:'Pro tip for student filmmakers: always capture 15 seconds of room tone at each location so edits never sound choppy.', tags:['audio','music','tips'], likes:96, resparks:17 },
+        { authorId:'persona-maya', name:'Maya Lin', handle:'mayalin.demo', initials:'ML', color:'#16A34A', cid:'c-calm', cname:'Calm Creators', body:'Gentle reminder for everyone building online: a smaller circle that feels safe beats a massive feed that feels noisy.', tags:['sparzi','community','wellbeing'], likes:205, resparks:41 }
       ];
       function infAgeLabel(idx) {
         const hrs = 4 + Math.floor(idx * 1.4);
@@ -1239,9 +1247,9 @@
             </div>
           </div>`;
           const sc=vp.querySelector('#csc'); sc.scrollTop=sc.scrollHeight;
-          vp.querySelector('#cbk').onclick=()=>{state.selConv=null;render();};
+          vp.querySelector('#cbk').onclick=()=>{state.selConv=null;toastEl.classList.remove('chat');render();};
           vp.querySelector('#crp').onclick=()=>openReport('message',act.id,`${act.name} DM`);
-          vp.querySelector('#cbl').onclick=()=>{if(!state.blocked.includes(act.pid))state.blocked.push(act.pid);state.selConv=null;save();render();toast(`Blocked ${act.name}`);};
+          vp.querySelector('#cbl').onclick=()=>{if(!state.blocked.includes(act.pid))state.blocked.push(act.pid);state.selConv=null;toastEl.classList.remove('chat');save();render();toast(`Blocked ${act.name}`);};
           vp.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{
             const m=act.msgs.find(x=>x.id===b.getAttribute('data-rm')); const e=b.getAttribute('data-re');
             if(!m)return; const ex=m.rx.find(r=>r.e===e);
@@ -1267,7 +1275,7 @@
           </div></button>`).join('')||'<div class="card"><p class="t-m">No conversations found.</p></div>'}
         </div>`;
         vp.querySelector('#mq').oninput=(e)=>{state.msgQuery=e.target.value;render();const el=vp.querySelector('#mq');el.focus();el.setSelectionRange(el.value.length,el.value.length);};
-        vp.querySelectorAll('[data-cv]').forEach(b=>b.onclick=()=>{const c=state.convs.find(x=>x.id===b.getAttribute('data-cv'));if(c){c.unread=0;state.selConv=c.id;save();render();}});
+        vp.querySelectorAll('[data-cv]').forEach(b=>b.onclick=()=>{const c=state.convs.find(x=>x.id===b.getAttribute('data-cv'));if(c){c.unread=0;state.selConv=c.id;toastEl.classList.add('chat');save();render();}});
       }
 
       function rNotifs(vp) {
@@ -1331,6 +1339,7 @@
             <span class="t-m">Sparzi Mobile 2.0 Alpha · Spark Engine v1.0 · Fictional Local Demo</span>
           </section>
           <div class="col" style="gap:9px;">
+            <button id="instSet" class="btn btn-p btn-w" type="button">Save to Phone Home Screen</button>
             <button id="exp" class="btn btn-s btn-w" type="button">Export Demo JSON Snapshot</button>
             <button id="rst" class="btn btn-s btn-w" type="button">Reset Demo Data</button>
             <button id="out" class="btn btn-d btn-w" type="button">Sign Out of Demo</button>
@@ -1342,6 +1351,7 @@
         vp.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{const v=b.getAttribute('data-st');s.screenTimeReminderMins=v?Number(v):null;save();render();});
         vp.querySelectorAll('[data-ub]').forEach(b=>b.onclick=()=>{state.blocked=state.blocked.filter(x=>x!==b.getAttribute('data-ub'));save();render();});
         vp.querySelectorAll('[data-um]').forEach(b=>b.onclick=()=>{state.muted=state.muted.filter(x=>x!==b.getAttribute('data-um'));save();render();});
+        const instSet = vp.querySelector('#instSet'); if (instSet) instSet.onclick = openInstall;
         vp.querySelector('#exp').onclick=openExport;
         vp.querySelector('#rst').onclick=()=>{clearInterval(playTimer);try{localStorage.removeItem(KEY);}catch{}state=freshState();render();toast('Demo data reset');};
         vp.querySelector('#out').onclick=()=>{clearInterval(playTimer);state.auth=false;state.user=null;go('welcome');toast('Signed out');};
@@ -1442,6 +1452,67 @@
         tb.classList.toggle('ipad',m==='ipad'); tb.classList.toggle('wide',m==='wide');
         document.querySelectorAll('[data-vp]').forEach(x=>x.classList.toggle('on',x===b));
       });
+      const syncViewport = () => {
+        const vv = window.visualViewport;
+        if (!vv) return;
+        document.documentElement.style.setProperty('--app-dvh', `${Math.round(vv.height)}px`);
+      };
+      if (window.visualViewport) {
+        syncViewport();
+        window.visualViewport.addEventListener('resize', syncViewport);
+        window.visualViewport.addEventListener('scroll', syncViewport);
+      }
+      document.addEventListener('focusin', (e) => {
+        const t = e.target;
+        if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA')) {
+          setTimeout(() => { try { t.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch {} }, 220);
+        }
+      });
+      let deferredInstallPrompt = null;
+      const isStandalone = () => (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+      });
+      function openInstall() {
+        const h = document.getElementById('modalHost'); h.hidden = false;
+        const standaloneNow = isStandalone();
+        const canPrompt = Boolean(deferredInstallPrompt);
+        h.innerHTML = `<div class="modal-bg" id="mbg"><div class="modal" role="dialog" aria-modal="true" aria-label="Save Sparzi to Home Screen">
+          <div class="rb"><h3 class="t-s">Save Sparzi to Home Screen</h3><button class="ico-btn" id="mclose" type="button" aria-label="Close">✕</button></div>
+          ${standaloneNow ? `<div class="pill p-em" style="align-self:flex-start;">Already running full-screen from Home Screen</div>` : ''}
+          ${canPrompt ? `<button id="instNow" class="btn btn-p btn-w" type="button">Install Sparzi Now</button>` : ''}
+          <div style="background:var(--deep);border:1px solid var(--b-sub);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:6px;">
+            <strong style="color:var(--em-hi);font-size:13.5px;">iPhone &amp; iPad (Safari)</strong>
+            <p class="t-2">1. Tap the <strong>Share</strong> button (square with arrow ↑) at the bottom of Safari.</p>
+            <p class="t-2">2. Scroll down and tap <strong>Add to Home Screen</strong>, then tap <strong>Add</strong>.</p>
+            <p class="t-m">Opens full-screen with the Sparzi logo icon and no browser bars.</p>
+          </div>
+          <div style="background:var(--deep);border:1px solid var(--b-sub);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:6px;">
+            <strong style="color:var(--info);font-size:13.5px;">Android (Chrome)</strong>
+            <p class="t-2">1. Tap the <strong>⋮ menu</strong> in the top-right corner.</p>
+            <p class="t-2">2. Tap <strong>Install app</strong> or <strong>Add to Home screen</strong>.</p>
+          </div>
+          <button id="mclose2" class="btn btn-s btn-w" type="button">Done</button>
+        </div></div>`;
+        const close = () => closeModal();
+        h.querySelector('#mclose').onclick = close;
+        h.querySelector('#mclose2').onclick = close;
+        h.querySelector('#mbg').onclick = (e) => { if (e.target.id === 'mbg') close(); };
+        const instNow = h.querySelector('#instNow');
+        if (instNow) instNow.onclick = async () => {
+          if (!deferredInstallPrompt) return;
+          deferredInstallPrompt.prompt();
+          try { await deferredInstallPrompt.userChoice; } catch {}
+          deferredInstallPrompt = null;
+          close();
+        };
+      }
+      if ('serviceWorker' in navigator && location.protocol === 'https:' && /\/preview\.html$/.test(location.pathname)) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('./sw-demo.js', { scope: './preview.html' }).catch(() => {});
+        });
+      }
       render();
     })();
   </script>

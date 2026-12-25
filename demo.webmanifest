@@ -1,0 +1,31 @@
+{
+  "id": "/sparzi-mobile-v2/preview.html",
+  "name": "Sparzi",
+  "short_name": "Sparzi",
+  "description": "Your World. Your People. Your Spark.",
+  "start_url": "/sparzi-mobile-v2/preview.html",
+  "scope": "/sparzi-mobile-v2/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#04091A",
+  "theme_color": "#04091A",
+  "icons": [
+    {
+      "src": "/sparzi-mobile-v2/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/sparzi-mobile-v2/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/sparzi-mobile-v2/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    }
+  ]
+}
