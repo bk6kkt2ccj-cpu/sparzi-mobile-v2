@@ -494,12 +494,12 @@
         const bl = new Set(state.blocked);
         const mc = state.convs.reduce((s,c)=>s+(bl.has(c.pid)?0:c.unread),0);
         const nc = state.notifs.filter(n=>!n.read).length;
-        const ttl = { messages: 'Messages', notifications: 'Notifications', settings: 'Settings & Privacy' }[state.screen];
+        const ttl = { messages: 'Messages', notifications: 'Notifications', settings: 'Settings & Privacy', people: 'Find Friends', user_profile: 'Profile' }[state.screen];
         const bk = Boolean(ttl);
         tb.innerHTML = `<div class="row">${bk ? `<button class="ico-btn" id="bk" type="button" aria-label="Back">${ico.back}</button><span style="font-size:18px;font-weight:800;">${esc(ttl)}</span>` : `<span class="brand-word">sparzi<span class="brand-dot">.</span></span><span class="pill p-em">SPARK v1.0</span>`}</div>
           <div class="row"><button class="ico-btn ${state.screen==='messages'?'on':''}" id="goM" type="button" aria-label="Messages">${ico.msg}${mc?`<span class="dot">${mc}</span>`:''}</button>
           <button class="ico-btn ${state.screen==='notifications'?'on':''}" id="goN" type="button" aria-label="Notifications">${ico.bell}${nc?`<span class="dot">${nc}</span>`:''}</button></div>`;
-        if (bk) tb.querySelector('#bk').onclick = () => go(state.screen==='settings'?'my_space':state.tab);
+        if (bk) tb.querySelector('#bk').onclick = () => go(state.screen==='settings'?'my_space':state.screen==='user_profile'?'people':state.tab);
         tb.querySelector('#goM').onclick = () => go('messages');
         tb.querySelector('#goN').onclick = () => go('notifications');
         const tabs = [['home','Home',ico.home],['watch','Watch',ico.watch],['create','',ico.plus],['circles','Circles',ico.circles],['my_space','My Space',ico.user]];
@@ -620,19 +620,70 @@
       let openSparks = {};
       let infLoading = false;
       let infBreakDismissedAt = 0;
+      const DIRECTORY = [
+        { id:'persona-maya', displayName:'Maya Lin', handle:'mayalin.demo', initials:'ML', color:'#16A34A', bio:'Mobile designer, weekend astrophotographer & tea enthusiast. Building calm social spaces.', loc:'Pacific Orbit · Demo', interests:['Design','Space','Accessibility','Photography'], followers:1412, sparks:68, tone:'aurora', verified:true, joined:'Founding Demo Member' },
+        { id:'persona-devon', displayName:'Devon Brooks', handle:'devonb.demo', initials:'DB', color:'#2563EB', bio:'Robotics club lead & synth tinkerer. Always exploring with STEM Circles.', loc:'Youth Safety Mode · Demo', interests:['Robotics','Music','Science','Coding'], followers:348, sparks:31, tone:'cobalt', verified:false, joined:'Joined Jan 2026' },
+        { id:'persona-priya', displayName:'Priya Nair', handle:'priya.demo', initials:'PN', color:'#0D9488', bio:'Community gardener & climate-tech writer sharing hopeful stories.', loc:'Green Horizon · Demo', interests:['Nature','Writing','Climate','Cooking'], followers:890, sparks:47, tone:'forest', verified:false, joined:'Joined Jan 2026' },
+        { id:'user-elena', displayName:'Elena Ortiz', handle:'elena.demo', initials:'EO', color:'#0EA5E9', bio:'Backyard astrophotographer chasing crescent moons, ISS flyovers, and dark-sky parks.', loc:'Orbital & Night Sky · Demo', interests:['Space','Astronomy','Photography','NightSky'], followers:642, sparks:41, tone:'orbital', verified:true, joined:'Joined Jan 2026' },
+        { id:'user-tariq', displayName:'Tariq Hassan', handle:'tariq.demo', initials:'TH', color:'#10B981', bio:'Design systems nerd focused on WCAG contrast, OLED dark mode, and effortless VoiceOver flows.', loc:'Indie Builders · Demo', interests:['Design','Accessibility','Mobile','UI'], followers:518, sparks:36, tone:'studio', verified:false, joined:'Joined Feb 2026' },
+        { id:'user-hana', displayName:'Hana Sato', handle:'hana.demo', initials:'HS', color:'#14B8A6', bio:'Rooftop herb grower, park cleanup volunteer, and weekend sketchbook journalist.', loc:'Green Horizon · Demo', interests:['Garden','Nature','Climate','Wellbeing'], followers:724, sparks:52, tone:'forest', verified:false, joined:'Joined Feb 2026' },
+        { id:'user-kai', displayName:'Kai Novak', handle:'kai.demo', initials:'KN', color:'#3B82F6', bio:'Ambient sound designer crafting calm 72 BPM focus loops and cozy field recordings.', loc:'Spark Sound Lab · Demo', interests:['Music','Audio','Ambient','Coding'], followers:391, sparks:29, tone:'cobalt', verified:false, joined:'Joined Mar 2026' },
+        { id:'user-samira', displayName:'Samira Patel', handle:'samira.demo', initials:'SP', color:'#6366F1', bio:'Planetarium volunteer sharing beginner telescope tips and constellation myths for everyone.', loc:'Orbital & Night Sky · Demo', interests:['Space','Science','Astronomy','Writing'], followers:287, sparks:18, tone:'orbital', verified:false, joined:'Joined Apr 2026' },
+        { id:'user-leo', displayName:'Leo Martinez', handle:'leo.demo', initials:'LM', color:'#059669', bio:'Trail runner & community compost coordinator mapping green bike paths across the city.', loc:'Green Horizon · Demo', interests:['Climate','Nature','Community','Photography'], followers:412, sparks:24, tone:'forest', verified:false, joined:'Joined May 2026' },
+        { id:'user-nora', displayName:'Nora Kim', handle:'nora.demo', initials:'NK', color:'#22C55E', bio:'Indie game artist exploring cozy palettes, safe teen communities, and readable typography.', loc:'Calm Creators · Demo', interests:['Design','Coding','Accessibility','Wellbeing'], followers:605, sparks:33, tone:'aurora', verified:true, joined:'Joined Jun 2026' }
+      ];
+      function findUser(id) { return DIRECTORY.find(u => u.id === id) || null; }
+      function searchUsers(q) {
+        const cleanQ = String(q || '').trim().toLowerCase().replace(/^@+/, '');
+        return DIRECTORY.filter(u => {
+          if (state.user && u.id === state.user.id) return false;
+          if (!cleanQ) return true;
+          return `${u.displayName} ${u.handle} ${u.bio} ${u.loc} ${u.interests.join(' ')}`.toLowerCase().includes(cleanQ);
+        });
+      }
+      function openUserProfile(uid) {
+        if (state.user && uid === state.user.id) { go('my_space'); return; }
+        state.selProfile = uid;
+        go('user_profile');
+      }
+      function toggleFriend(uid) {
+        const u = findUser(uid); const nm = u ? u.displayName : 'this member';
+        const isFr = state.friendIds.includes(uid);
+        const wasIn = state.incomingFriendIds.includes(uid);
+        if (isFr) {
+          state.friendIds = state.friendIds.filter(x => x !== uid);
+          toast(`Removed ${nm} from friends (demo)`);
+        } else {
+          state.friendIds.push(uid);
+          state.incomingFriendIds = state.incomingFriendIds.filter(x => x !== uid);
+          state.blocked = state.blocked.filter(x => x !== uid);
+          toast(wasIn ? `Accepted ${nm}'s friend request (demo)!` : `Added ${nm} as a friend (demo)!`);
+        }
+        save(); render();
+      }
+      function startDmWith(uid) {
+        if (state.blocked.includes(uid)) { toast('Unblock this account first to message.'); return; }
+        let cv = state.convs.find(c => c.pid === uid);
+        if (!cv) {
+          const u = findUser(uid); if (!u) return;
+          cv = { id: 'cv-' + uid, pid: uid, name: u.displayName, handle: u.handle, initials: u.initials, color: u.color, rel: state.friendIds.includes(uid) ? 'Friend' : 'Circle Member', unread: 0, prev: 'Say hello to start a demo chat!', time: 'Now', msgs: [] };
+          state.convs.unshift(cv);
+        }
+        cv.unread = 0; state.selConv = cv.id; go('messages');
+      }
       const INF_TEMPLATES = [
-        { authorId:'u-elena', name:'Elena Ortiz', handle:'elena.demo', initials:'EO', color:'#0EA5E9', cid:'c-cos', cname:'Orbital & Night Sky', body:'Caught the ISS passing overhead right after dusk — a steady bright dot crossing west to east in just under four minutes.', tags:['space','nightsky','astronomy'], tone:'orbital', mediaLbl:'Orbital Flyover · Demo Art', likes:132, resparks:18 },
-        { authorId:'u-tariq', name:'Tariq Hassan', handle:'tariq.demo', initials:'TH', color:'#10B981', cid:'c-bld', cname:'Indie Builders', body:'Tested Sparzi with VoiceOver on iOS today. Clear focus order and 44pt buttons turn every screen into a breeze.', tags:['accessibility','design','mobile'], tone:'studio', mediaLbl:'VoiceOver Checklist · Demo', likes:94, resparks:14 },
-        { authorId:'p-priya', name:'Priya Nair', handle:'priya.demo', initials:'PN', color:'#0D9488', cid:'c-grn', cname:'Green Horizon', body:'Rain barrels filled overnight and the balcony rosemary finally bloomed. Small habitat corners really bring pollinators back.', tags:['garden','nature','climate'], tone:'forest', mediaLbl:'Balcony Bloom · Simulated', likes:176, resparks:23 },
-        { authorId:'u-kai', name:'Kai Novak', handle:'kai.demo', initials:'KN', color:'#3B82F6', cid:'c-snd', cname:'Spark Sound Lab', body:'Recorded rain tapping against a tin skylight and layered a warm pad underneath. Instant focus soundtrack for homework or coding.', tags:['music','ambient','coding'], tone:'cobalt', mediaLbl:'Skylight Rain Loop · 0:45', likes:88, resparks:12 },
-        { authorId:'p-devon', name:'Devon Brooks', handle:'devonb.demo', initials:'DB', color:'#2563EB', cid:'c-bld', cname:'Indie Builders', body:'Our school robotics team switched to modular quick-release mounts so repairs take 30 seconds between practice rounds.', tags:['robotics','coding','stem'], likes:112, resparks:16, poll:{ q:'Favorite weekend STEM build?', opts:[{id:'s1',l:'Mini weather station',v:31},{id:'s2',l:'Line-following rover',v:44},{id:'s3',l:'Pocket synth kit',v:27}] } },
-        { authorId:'u-hana', name:'Hana Sato', handle:'hana.demo', initials:'HS', color:'#14B8A6', cid:'c-cal', cname:'Calm Creators', body:'Started a weekly 20-minute offline sketchbook habit. Zero perfection pressure — just pencils, color swatches, and quiet tea.', tags:['wellbeing','design','calm'], tone:'aurora', mediaLbl:'Calm Sketchbook · Demo', likes:149, resparks:21 },
-        { authorId:'p-maya', name:'Maya Lin', handle:'mayalin.demo', initials:'ML', color:'#16A34A', cid:'c-cos', cname:'Orbital & Night Sky', body:'Fun design note: deep navy backgrounds with soft emerald spark rings reduce eye fatigue compared to harsh pure-black neon.', tags:['design','space','accessibility'], likes:161, resparks:25 },
-        { authorId:'u-elena', name:'Elena Ortiz', handle:'elena.demo', initials:'EO', color:'#0EA5E9', cid:'c-cal', cname:'Calm Creators', body:'Reminder to step away from your screen for two minutes and look at something 20 feet away. Your eyes will thank you later.', tags:['wellbeing','safety','calm'], likes:193, resparks:34 },
-        { authorId:'u-tariq', name:'Tariq Hassan', handle:'tariq.demo', initials:'TH', color:'#10B981', cid:'c-bld', cname:'Indie Builders', body:'Should Spark Engine show a quick "Why am I seeing this?" button on every post? Transparency builds real community trust.', tags:['sparzi','design','safety'], likes:127, resparks:20, poll:{ q:'What ranking control matters most?', opts:[{id:'r1',l:'Show 6-signal breakdown',v:63},{id:'r2',l:'Chronological toggle',v:49},{id:'r3',l:'Boost joined Circles',v:58}] } },
-        { authorId:'u-hana', name:'Hana Sato', handle:'hana.demo', initials:'HS', color:'#14B8A6', cid:'c-grn', cname:'Green Horizon', body:'Swapped single-use plastic plant labels for smooth river pebbles painted with chalk markers. Weatherproof and way nicer to look at.', tags:['garden','diy','nature'], tone:'forest', mediaLbl:'Garden Pebble Labels · Demo', likes:105, resparks:15 },
-        { authorId:'u-kai', name:'Kai Novak', handle:'kai.demo', initials:'KN', color:'#3B82F6', cid:'c-snd', cname:'Spark Sound Lab', body:'Pro tip for student filmmakers: always capture 15 seconds of room tone at each location so edits never sound choppy.', tags:['audio','music','tips'], likes:96, resparks:17 },
-        { authorId:'p-maya', name:'Maya Lin', handle:'mayalin.demo', initials:'ML', color:'#16A34A', cid:'c-cal', cname:'Calm Creators', body:'Gentle reminder for everyone building online: a smaller circle that feels safe beats a massive feed that feels noisy.', tags:['sparzi','community','wellbeing'], likes:205, resparks:41 }
+        { authorId:'user-elena', name:'Elena Ortiz', handle:'elena.demo', initials:'EO', color:'#0EA5E9', cid:'c-cos', cname:'Orbital & Night Sky', body:'Caught the ISS passing overhead right after dusk — a steady bright dot crossing west to east in just under four minutes.', tags:['space','nightsky','astronomy'], tone:'orbital', mediaLbl:'Orbital Flyover · Demo Art', likes:132, resparks:18 },
+        { authorId:'user-tariq', name:'Tariq Hassan', handle:'tariq.demo', initials:'TH', color:'#10B981', cid:'c-bld', cname:'Indie Builders', body:'Tested Sparzi with VoiceOver on iOS today. Clear focus order and 44pt buttons turn every screen into a breeze.', tags:['accessibility','design','mobile'], tone:'studio', mediaLbl:'VoiceOver Checklist · Demo', likes:94, resparks:14 },
+        { authorId:'persona-priya', name:'Priya Nair', handle:'priya.demo', initials:'PN', color:'#0D9488', cid:'c-grn', cname:'Green Horizon', body:'Rain barrels filled overnight and the balcony rosemary finally bloomed. Small habitat corners really bring pollinators back.', tags:['garden','nature','climate'], tone:'forest', mediaLbl:'Balcony Bloom · Simulated', likes:176, resparks:23 },
+        { authorId:'user-kai', name:'Kai Novak', handle:'kai.demo', initials:'KN', color:'#3B82F6', cid:'c-snd', cname:'Spark Sound Lab', body:'Recorded rain tapping against a tin skylight and layered a warm pad underneath. Instant focus soundtrack for homework or coding.', tags:['music','ambient','coding'], tone:'cobalt', mediaLbl:'Skylight Rain Loop · 0:45', likes:88, resparks:12 },
+        { authorId:'persona-devon', name:'Devon Brooks', handle:'devonb.demo', initials:'DB', color:'#2563EB', cid:'c-bld', cname:'Indie Builders', body:'Our school robotics team switched to modular quick-release mounts so repairs take 30 seconds between practice rounds.', tags:['robotics','coding','stem'], likes:112, resparks:16, poll:{ q:'Favorite weekend STEM build?', opts:[{id:'s1',l:'Mini weather station',v:31},{id:'s2',l:'Line-following rover',v:44},{id:'s3',l:'Pocket synth kit',v:27}] } },
+        { authorId:'user-hana', name:'Hana Sato', handle:'hana.demo', initials:'HS', color:'#14B8A6', cid:'c-cal', cname:'Calm Creators', body:'Started a weekly 20-minute offline sketchbook habit. Zero perfection pressure — just pencils, color swatches, and quiet tea.', tags:['wellbeing','design','calm'], tone:'aurora', mediaLbl:'Calm Sketchbook · Demo', likes:149, resparks:21 },
+        { authorId:'persona-maya', name:'Maya Lin', handle:'mayalin.demo', initials:'ML', color:'#16A34A', cid:'c-cos', cname:'Orbital & Night Sky', body:'Fun design note: deep navy backgrounds with soft emerald spark rings reduce eye fatigue compared to harsh pure-black neon.', tags:['design','space','accessibility'], likes:161, resparks:25 },
+        { authorId:'user-elena', name:'Elena Ortiz', handle:'elena.demo', initials:'EO', color:'#0EA5E9', cid:'c-cal', cname:'Calm Creators', body:'Reminder to step away from your screen for two minutes and look at something 20 feet away. Your eyes will thank you later.', tags:['wellbeing','safety','calm'], likes:193, resparks:34 },
+        { authorId:'user-tariq', name:'Tariq Hassan', handle:'tariq.demo', initials:'TH', color:'#10B981', cid:'c-bld', cname:'Indie Builders', body:'Should Spark Engine show a quick "Why am I seeing this?" button on every post? Transparency builds real community trust.', tags:['sparzi','design','safety'], likes:127, resparks:20, poll:{ q:'What ranking control matters most?', opts:[{id:'r1',l:'Show 6-signal breakdown',v:63},{id:'r2',l:'Chronological toggle',v:49},{id:'r3',l:'Boost joined Circles',v:58}] } },
+        { authorId:'user-hana', name:'Hana Sato', handle:'hana.demo', initials:'HS', color:'#14B8A6', cid:'c-grn', cname:'Green Horizon', body:'Swapped single-use plastic plant labels for smooth river pebbles painted with chalk markers. Weatherproof and way nicer to look at.', tags:['garden','diy','nature'], tone:'forest', mediaLbl:'Garden Pebble Labels · Demo', likes:105, resparks:15 },
+        { authorId:'user-kai', name:'Kai Novak', handle:'kai.demo', initials:'KN', color:'#3B82F6', cid:'c-snd', cname:'Spark Sound Lab', body:'Pro tip for student filmmakers: always capture 15 seconds of room tone at each location so edits never sound choppy.', tags:['audio','music','tips'], likes:96, resparks:17 },
+        { authorId:'persona-maya', name:'Maya Lin', handle:'mayalin.demo', initials:'ML', color:'#16A34A', cid:'c-cal', cname:'Calm Creators', body:'Gentle reminder for everyone building online: a smaller circle that feels safe beats a massive feed that feels noisy.', tags:['sparzi','community','wellbeing'], likes:205, resparks:41 }
       ];
       function infAgeLabel(idx) {
         const hrs = 4 + Math.floor(idx * 1.4);
@@ -726,8 +777,27 @@
           <input id="fq" class="inp" placeholder="Search sparks, people, or #tags…" value="${esc(state.feedQuery)}" style="min-height:42px;border-radius:999px;padding:8px 15px;"/>
           <div class="rail">
             ${[['all','For You'],['circles','My Circles'],['saved','Saved'],['polls','Polls']].map(([k,l])=>`<button class="chip ${state.feedFilter===k?'on':''}" data-ff="${k}" type="button">${l}</button>`).join('')}
+            <button id="hPpl" class="chip" style="border-color:var(--em-brd);color:var(--em-hi);" type="button">${state.incomingFriendIds.length?`Find Friends (${state.incomingFriendIds.length})`:'Find Friends'}</button>
             <button id="hNew" class="chip" style="background:var(--em);color:var(--on-em);border-color:var(--em);" type="button">+ Spark</button>
           </div>
+          ${(() => {
+            if (!q) return '';
+            const mp = searchUsers(q).slice(0, 4);
+            if (!mp.length) return '';
+            return `<div class="card" style="border-color:var(--em-brd);gap:8px;">
+              <div class="rb"><strong style="font-size:12.5px;color:var(--em-hi);">People matching “${esc(state.feedQuery.trim())}”</strong><button id="mpAll" class="btn-g" style="border:none;color:var(--txt2);font-size:12px;font-weight:700;cursor:pointer;" type="button">See all</button></div>
+              ${mp.map(u => {
+                const fr = state.friendIds.includes(u.id);
+                return `<div class="rb" style="gap:8px;">
+                  <button data-up="${u.id}" type="button" style="display:flex;align-items:center;gap:9px;background:none;border:none;color:inherit;text-align:left;cursor:pointer;flex:1;padding:0;">
+                    <div class="av" style="background:${esc(u.color)};width:36px;height:36px;font-size:12px;">${esc(u.initials)}</div>
+                    <div class="col" style="gap:1px;"><strong style="font-size:13.5px;">${esc(u.displayName)}</strong><span class="t-m">@${esc(u.handle)}</span></div>
+                  </button>
+                  <button class="btn ${fr?'btn-s':'btn-p'} btn-sm" data-tf="${u.id}" type="button">${fr?'Friends ✓':'+ Add'}</button>
+                </div>`;
+              }).join('')}
+            </div>`;
+          })()}
           ${state.settings.youthSafetyMode ? `<div class="pill p-i" style="justify-content:center;padding:6px;">Youth Safety Mode Active · Filter: ${esc(state.settings.contentFilter)}</div>` : ''}
           ${ranked.length===0 ? '<div class="card" style="text-align:center;"><p class="t-m">No sparks match this filter.</p></div>' : ranked.map(({p, score, signals})=>{
             const tot = p.poll ? p.poll.opts.reduce((s,o)=>s+o.v,0) : 0;
@@ -744,7 +814,7 @@
                 Interest (30%): ${signals.interest} · Connection (25%): ${signals.connection} · Quality (15%): ${signals.quality}<br/>
                 Engagement (10%): ${signals.engagement} · Freshness (10%): ${signals.freshness} · Discovery (10%): ${signals.discovery}
               </div>`:''}
-              <div class="row"><div class="av" style="background:${esc(p.color)};">${esc(p.initials)}</div><div class="grow col" style="gap:1px;"><strong>${esc(p.name)}</strong><span class="t-m">@${esc(p.handle)} · ${esc(p.time)}${pinned?' · Pinned':''}</span></div></div>
+              <button data-up="${p.authorId}" type="button" style="display:flex;align-items:center;gap:10px;background:none;border:none;color:inherit;text-align:left;cursor:pointer;padding:0;width:100%;" aria-label="View profile for ${esc(p.name)}"><div class="av" style="background:${esc(p.color)};${state.friendIds.includes(p.authorId)?'box-shadow:0 0 0 2px var(--em-hi);':''}">${esc(p.initials)}</div><div class="grow col" style="gap:1px;"><strong>${esc(p.name)}${state.friendIds.includes(p.authorId)?' · Friend':''}</strong><span class="t-m">@${esc(p.handle)} · ${esc(p.time)}${pinned?' · Pinned':''}</span></div></button>
               <p class="t-2" style="color:var(--txt);font-size:14.5px;">${esc(p.body)}</p>
               ${p.tags?.length?`<div class="row wrap" style="gap:5px;">${p.tags.map(t=>`<span class="pill p-n">#${esc(t)}</span>`).join('')}</div>`:''}
               ${p.tone?`<div class="art">${art(p.tone,156)}<span class="art-lbl">${esc(p.mediaLbl||'Demo Artwork')}</span></div>`:''}
@@ -974,14 +1044,15 @@
               <div class="row" style="align-items:flex-end;gap:14px;"><div class="av av-lg" style="background:${esc(u.avatarColor)};">${esc(u.initials)}</div>
                 <div class="grow" style="display:grid;grid-template-columns:repeat(3,1fr);text-align:center;">
                   <div><strong>${u.sparksCount}</strong><div class="t-m">Sparks</div></div>
+                  <button id="spFr" type="button" style="background:none;border:none;color:inherit;cursor:pointer;padding:0;"><strong style="color:var(--em-hi);">${state.friendIds.length}</strong><div class="t-m">Friends</div></button>
                   <div><strong>${u.followersCount}</strong><div class="t-m">Followers</div></div>
-                  <div><strong>${u.followingCount}</strong><div class="t-m">Following</div></div>
                 </div>
               </div>
               <div><h1 class="t-h">${esc(u.displayName)}</h1><span class="t-m">@${esc(u.handle)}</span></div>
               <div class="row wrap" style="gap:5px;"><span class="pill p-em">${state.settings.privateProfile?'Private Profile':'Public Demo'}</span><span class="pill p-w">Fictional</span>${u.interests.map(i=>`<span class="pill p-n">${esc(i)}</span>`).join('')}</div>
               <p class="t-2">${esc(u.bio)}</p>
               <div class="row"><button id="ep" class="btn btn-s btn-sm grow" type="button">Edit Profile</button><button id="opSet" class="btn btn-p btn-sm grow" type="button">Settings &amp; Privacy</button></div>
+              <button id="spFind" class="btn btn-s btn-sm btn-w" type="button">${state.incomingFriendIds.length?`Find Friends (${state.incomingFriendIds.length} request)`:'Find Friends &amp; Profiles'}</button>
             </div>
           </div>
           ${pinned?`<div class="card" style="border-color:var(--em-brd);"><span class="pill p-em" style="align-self:flex-start;">★ Pinned Spark</span><p class="t-2" style="color:var(--txt);">${esc(pinned.body)}</p></div>`:''}
@@ -993,6 +1064,8 @@
           ${state.profileTab==='circles'?jC.map(c=>`<div class="card"><strong>${esc(c.name)}</strong><span class="t-m">${esc(c.cat)} · ${c.members.toLocaleString()} members</span></div>`).join(''):(state.profileTab==='posts'?myP:svP).map(p=>`<div class="card"><strong style="font-size:13px;color:var(--em-hi);">${esc(p.name)} · ${esc(p.time)}</strong><p class="t-2" style="color:var(--txt);">${esc(p.body)}</p></div>`).join('')||'<div class="card"><p class="t-m">Nothing saved here yet.</p></div>'}
         </div>`;
         vp.querySelector('#ep').onclick=openProfileEdit;
+        const spFr = vp.querySelector('#spFr'); if (spFr) spFr.onclick = () => { state.peopleTab = 'friends'; go('people'); };
+        const spFind = vp.querySelector('#spFind'); if (spFind) spFind.onclick = () => { state.peopleTab = 'all'; go('people'); };
         vp.querySelector('#opSet').onclick=()=>go('settings');
         vp.querySelectorAll('[data-pt]').forEach(b=>b.onclick=()=>{state.profileTab=b.getAttribute('data-pt');render();});
       }
@@ -1108,12 +1181,92 @@
         vp.querySelector('#out').onclick=()=>{clearInterval(playTimer);state.auth=false;state.user=null;go('welcome');toast('Signed out');};
       }
 
+      function rPeople(vp) {
+        const bl = new Set(state.blocked);
+        const fr = new Set(state.friendIds);
+        const inc = new Set(state.incomingFriendIds);
+        const base = searchUsers(state.peopleQuery);
+        const list = state.peopleTab === 'friends' ? base.filter(u => fr.has(u.id)) : state.peopleTab === 'requests' ? base.filter(u => inc.has(u.id)) : base;
+        vp.innerHTML = `<div class="pad">
+          <div class="card">
+            <h1 class="t-s">Find Friends &amp; Profiles</h1>
+            <p class="t-m">Search fictional demo members by name, @handle, or interest.</p>
+            <input id="pq" class="inp" placeholder="Search name, @handle, or interest…" value="${esc(state.peopleQuery)}" style="min-height:42px;border-radius:999px;padding:8px 15px;"/>
+            <div class="rail">
+              <button class="chip ${state.peopleTab==='all'?'on':''}" data-ptab="all" type="button">Discover</button>
+              <button class="chip ${state.peopleTab==='friends'?'on':''}" data-ptab="friends" type="button">Friends (${state.friendIds.filter(id=>!bl.has(id)).length})</button>
+              <button class="chip ${state.peopleTab==='requests'?'on':''}" data-ptab="requests" type="button">Requests (${state.incomingFriendIds.filter(id=>!bl.has(id)).length})</button>
+            </div>
+          </div>
+          ${list.length===0 ? '<div class="card" style="text-align:center;"><p class="t-m">No people match this view yet.</p></div>' : list.map(u => {
+            const isF = fr.has(u.id), isIn = inc.has(u.id), isB = bl.has(u.id);
+            return `<article class="card">
+              <button data-up="${u.id}" type="button" style="display:flex;align-items:center;gap:10px;background:none;border:none;color:inherit;text-align:left;cursor:pointer;padding:0;width:100%;">
+                <div class="av" style="background:${esc(u.color)};width:48px;height:48px;${isF||isIn?'box-shadow:0 0 0 2px var(--em-hi);':''}">${esc(u.initials)}</div>
+                <div class="grow col" style="gap:2px;">
+                  <div class="row wrap" style="gap:5px;"><strong>${esc(u.displayName)}</strong>${isF?'<span class="pill p-em">Friend</span>':''}${isIn?'<span class="pill p-i">Requested You</span>':''}${isB?'<span class="pill p-d">Blocked</span>':''}</div>
+                  <span class="t-m">@${esc(u.handle)} · ${esc(u.loc)}</span>
+                </div>
+              </button>
+              <p class="t-2">${esc(u.bio)}</p>
+              <div class="row wrap" style="gap:5px;">${u.interests.slice(0,3).map(t=>`<span class="pill p-n">${esc(t)}</span>`).join('')}</div>
+              <div class="row">
+                ${isB ? `<button class="btn btn-s btn-sm grow" data-ubp="${u.id}" type="button">Unblock</button>` : isIn ? `<button class="btn btn-p btn-sm grow" data-tf="${u.id}" type="button">Accept</button><button class="btn btn-s btn-sm grow" data-dec="${u.id}" type="button">Decline</button>` : `<button class="btn ${isF?'btn-s':'btn-p'} btn-sm grow" data-tf="${u.id}" type="button">${isF?'Friends ✓':'+ Add Friend'}</button><button class="btn btn-s btn-sm grow" data-up="${u.id}" type="button">View Profile</button>`}
+              </div>
+            </article>`;
+          }).join('')}
+        </div>`;
+        const pq = vp.querySelector('#pq');
+        pq.oninput = (e) => { state.peopleQuery = e.target.value; rPeople(vp); const el = vp.querySelector('#pq'); el.focus(); el.setSelectionRange(el.value.length, el.value.length); };
+        vp.querySelectorAll('[data-ptab]').forEach(b=>b.onclick=()=>{ state.peopleTab = b.getAttribute('data-ptab'); rPeople(vp); });
+        vp.querySelectorAll('[data-up]').forEach(b=>b.onclick=()=>openUserProfile(b.getAttribute('data-up')));
+        vp.querySelectorAll('[data-tf]').forEach(b=>b.onclick=()=>toggleFriend(b.getAttribute('data-tf')));
+        vp.querySelectorAll('[data-dec]').forEach(b=>b.onclick=()=>{ const id=b.getAttribute('data-dec'); state.incomingFriendIds=state.incomingFriendIds.filter(x=>x!==id); save(); rPeople(vp); toast('Request declined (demo)'); });
+        vp.querySelectorAll('[data-ubp]').forEach(b=>b.onclick=()=>{ const id=b.getAttribute('data-ubp'); state.blocked=state.blocked.filter(x=>x!==id); save(); rPeople(vp); toast('Account unblocked'); });
+      }
+
+      function rUserProfile(vp) {
+        const u = findUser(state.selProfile);
+        if (!u) { vp.innerHTML = `<div class="pad"><div class="card" style="text-align:center;"><p class="t-m">Profile not found.</p><button id="gf" class="btn btn-p btn-sm" type="button">Find Friends</button></div></div>`; vp.querySelector('#gf').onclick=()=>go('people'); return; }
+        const isF = state.friendIds.includes(u.id);
+        const isIn = state.incomingFriendIds.includes(u.id);
+        const isB = state.blocked.includes(u.id);
+        const isM = state.muted.includes(u.id);
+        const posts = state.posts.filter(p => p.authorId === u.id);
+        vp.innerHTML = `<div class="pad">
+          <div class="card" style="padding:0;overflow:hidden;">${art(u.tone, 108)}
+            <div style="padding:14px;display:flex;flex-direction:column;gap:10px;margin-top:-36px;">
+              <div class="row" style="align-items:flex-end;gap:14px;"><div class="av av-lg" style="background:${esc(u.color)};">${esc(u.initials)}</div>
+                <div class="grow" style="display:grid;grid-template-columns:repeat(3,1fr);text-align:center;">
+                  <div><strong>${Math.max(u.sparks, posts.length)}</strong><div class="t-m">Sparks</div></div>
+                  <div><strong>${(u.followers + (isF?1:0)).toLocaleString()}</strong><div class="t-m">Followers</div></div>
+                  <div><strong>${isF?'Yes':'—'}</strong><div class="t-m">Friend</div></div>
+                </div>
+              </div>
+              <div><h1 class="t-h">${esc(u.displayName)}</h1><span class="t-m">@${esc(u.handle)} · ${esc(u.joined)}</span></div>
+              <div class="row wrap" style="gap:5px;">${u.verified?'<span class="pill p-em">Verified Demo</span>':''}${isF?'<span class="pill p-em">Friend ✓</span>':''}${isIn?'<span class="pill p-i">Requested You</span>':''}${u.interests.map(i=>`<span class="pill p-n">${esc(i)}</span>`).join('')}</div>
+              <p class="t-2">${esc(u.bio)}</p>
+              ${isB ? `<div class="card" style="border-color:var(--warn);"><p class="t-2">You blocked ${esc(u.displayName)}.</p><button id="uUnb" class="btn btn-s btn-sm" type="button">Unblock</button></div>` : `
+              <div class="row"><button id="uFr" class="btn ${isF?'btn-s':'btn-p'} btn-sm grow" type="button">${isIn?'Accept Request':isF?'Friends ✓':'+ Add Friend'}</button><button id="uMsg" class="btn btn-s btn-sm grow" type="button">Message</button></div>
+              <div class="row"><button id="uMute" class="btn btn-s btn-sm grow" type="button">${isM?'Unmute':'Mute'}</button><button id="uBlk" class="btn btn-s btn-sm grow" type="button">Block</button><button id="uRep" class="btn btn-s btn-sm grow" style="color:var(--warn);" type="button">Report</button></div>`}
+            </div>
+          </div>
+          ${isB ? '' : (posts.map(p => `<div class="card"><div class="rb">${p.cname?`<span class="pill p-i">${esc(p.cname)}</span>`:'<span></span>'}<span class="t-m">${esc(p.time)}</span></div><p class="t-2" style="color:var(--txt);">${esc(p.body)}</p>${p.tone?`<div class="art">${art(p.tone,132)}</div>`:''}</div>`).join('') || '<div class="card"><p class="t-m">Scroll the Home feed to load more fictional sparks from this member.</p></div>')}
+        </div>`;
+        const uFr = vp.querySelector('#uFr'); if (uFr) uFr.onclick = () => toggleFriend(u.id);
+        const uMsg = vp.querySelector('#uMsg'); if (uMsg) uMsg.onclick = () => startDmWith(u.id);
+        const uMute = vp.querySelector('#uMute'); if (uMute) uMute.onclick = () => { if (isM) state.muted = state.muted.filter(x=>x!==u.id); else state.muted.push(u.id); save(); rUserProfile(vp); toast(isM?'Unmuted':'Muted (demo)'); };
+        const uBlk = vp.querySelector('#uBlk'); if (uBlk) uBlk.onclick = () => { if (!state.blocked.includes(u.id)) state.blocked.push(u.id); save(); rUserProfile(vp); toast('Blocked (demo)'); };
+        const uUnb = vp.querySelector('#uUnb'); if (uUnb) uUnb.onclick = () => { state.blocked = state.blocked.filter(x=>x!==u.id); save(); rUserProfile(vp); toast('Unblocked'); };
+        const uRep = vp.querySelector('#uRep'); if (uRep) uRep.onclick = () => openReport('user', u.id, u.displayName);
+      }
+
       function render() {
         document.body.classList.toggle('hc', Boolean(state.settings.highContrastBoost));
         document.body.classList.toggle('rm', Boolean(state.settings.reducedMotion));
         renderChrome();
         const vp = document.getElementById('vp');
-        ({ welcome:rWelcome, registration:rReg, login:rLogin, home:rHome, watch:rWatch, create:rCreate, circles:rCircles, my_space:rProfile, messages:rMessages, notifications:rNotifs, settings:rSettings }[state.screen] || rWelcome)(vp);
+        ({ welcome:rWelcome, registration:rReg, login:rLogin, home:rHome, watch:rWatch, create:rCreate, circles:rCircles, my_space:rProfile, messages:rMessages, notifications:rNotifs, settings:rSettings, people:rPeople, user_profile:rUserProfile }[state.screen] || rWelcome)(vp);
       }
 
       const frame = document.getElementById('frame'), tb = document.getElementById('toolbar');
