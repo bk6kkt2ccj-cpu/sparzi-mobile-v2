@@ -369,11 +369,70 @@
           });
         } catch { return base; }
       })();
-      let draft = { body: '', aud: 'circles', cid: 'c-build', tone: 'none', tags: '', pollOn: false, pq: '', po1: '', po2: '' };
+      let draft = { body: '', aud: 'circles', cid: 'c-build', tone: 'none', tags: '', pollOn: false, pq: '', po1: '', po2: '', media: null, alt: '' };
       let toastTimer = null;
       let playTimer = null;
 
-      const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch {} };
+      const save = () => {
+        try {
+          const cleanPosts = state.posts.map(p => (p.media && (p.media.ephemeral || String(p.media.uri).startsWith('blob:')) ? Object.assign({}, p, { media: null }) : p));
+          try {
+            localStorage.setItem(KEY, JSON.stringify(Object.assign({}, state, { posts: cleanPosts })));
+          } catch {
+            const textOnly = cleanPosts.map(p => (p.media ? Object.assign({}, p, { media: null }) : p));
+            localStorage.setItem(KEY, JSON.stringify(Object.assign({}, state, { posts: textOnly })));
+          }
+        } catch {}
+      };
+      function mediaHtml(m) {
+        if (!m || !m.uri) return '';
+        const cap = esc(m.alt || (m.type === 'video' ? 'Demo Video' : 'Demo Photo'));
+        const badge = m.ephemeral ? 'SESSION ONLY' : 'LOCAL DEMO';
+        const inner = m.type === 'video'
+          ? `<video src="${esc(m.uri)}" controls playsinline ${state.settings.audioMutedByDefault ? 'muted' : ''} preload="metadata" aria-label="${cap}" style="width:100%;max-height:260px;display:block;background:#020714;"></video>`
+          : `<img src="${esc(m.uri)}" alt="${cap}" style="width:100%;max-height:260px;object-fit:cover;display:block;background:#020714;"/>`;
+        return `<div style="border:1px solid var(--b-sub);border-radius:14px;overflow:hidden;background:var(--deep);">${inner}<div class="rb" style="padding:6px 10px;font-size:11px;color:var(--txt2);"><span>${cap}</span><strong style="color:var(--em-hi);">${badge}</strong></div></div>`;
+      }
+      function processPreviewFile(file) {
+        return new Promise((resolve) => {
+          const mime = (file.type || '').toLowerCase();
+          const isImg = mime.startsWith('image/') || /\.(png|jpe?g|webp|gif|heic|heif)$/i.test(file.name);
+          const isVid = mime.startsWith('video/') || /\.(mp4|mov|m4v|webm|ogg)$/i.test(file.name);
+          if (!isImg && !isVid) { resolve({ error: 'Please pick a photo (JPG, PNG, WebP) or video (MP4, MOV, WebM).' }); return; }
+          if (isImg) {
+            if (file.size > 18 * 1024 * 1024) { resolve({ error: 'Photo is too large (max 18 MB).' }); return; }
+            const u = URL.createObjectURL(file);
+            const im = new Image();
+            im.onload = () => {
+              try {
+                const sc = Math.min(1, 1080 / Math.max(im.width || 1, im.height || 1));
+                const cv = document.createElement('canvas');
+                cv.width = Math.max(1, Math.round(im.width * sc));
+                cv.height = Math.max(1, Math.round(im.height * sc));
+                cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height);
+                const d = cv.toDataURL('image/jpeg', 0.82);
+                URL.revokeObjectURL(u);
+                resolve({ media: { type: 'image', uri: d, mime: 'image/jpeg', fileName: file.name, ephemeral: false } });
+              } catch {
+                URL.revokeObjectURL(u);
+                resolve({ error: 'Could not process that image.' });
+              }
+            };
+            im.onerror = () => { URL.revokeObjectURL(u); resolve({ error: 'Unsupported image format.' }); };
+            im.src = u;
+            return;
+          }
+          if (file.size > 50 * 1024 * 1024) { resolve({ error: 'Video is too large (max 50 MB).' }); return; }
+          if (file.size <= 2 * 1024 * 1024) {
+            const r = new FileReader();
+            r.onload = () => resolve({ media: { type: 'video', uri: String(r.result || ''), mime: mime || 'video/mp4', fileName: file.name, ephemeral: false } });
+            r.onerror = () => resolve({ media: { type: 'video', uri: URL.createObjectURL(file), mime: mime || 'video/mp4', fileName: file.name, ephemeral: true } });
+            r.readAsDataURL(file);
+            return;
+          }
+          resolve({ media: { type: 'video', uri: URL.createObjectURL(file), mime: mime || 'video/mp4', fileName: file.name, ephemeral: true } });
+        });
+      }
       const esc = (s) => String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
       const clean = (s, max) => String(s ?? '').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g,'').replace(/[<>]/g,'').trim().slice(0, max);
       const fmtDur = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
@@ -841,7 +900,7 @@
               <button data-up="${p.authorId}" type="button" style="display:flex;align-items:center;gap:10px;background:none;border:none;color:inherit;text-align:left;cursor:pointer;padding:0;width:100%;" aria-label="View profile for ${esc(p.name)}"><div class="av" style="background:${esc(p.color)};${state.friendIds.includes(p.authorId)?'box-shadow:0 0 0 2px var(--em-hi);':''}">${esc(p.initials)}</div><div class="grow col" style="gap:1px;"><strong>${esc(p.name)}${state.friendIds.includes(p.authorId)?' · Friend':''}</strong><span class="t-m">@${esc(p.handle)} · ${esc(p.time)}${pinned?' · Pinned':''}</span></div></button>
               <p class="t-2" style="color:var(--txt);font-size:14.5px;">${esc(p.body)}</p>
               ${p.tags?.length?`<div class="row wrap" style="gap:5px;">${p.tags.map(t=>`<span class="pill p-n">#${esc(t)}</span>`).join('')}</div>`:''}
-              ${p.tone?`<div class="art">${art(p.tone,156)}<span class="art-lbl">${esc(p.mediaLbl||'Demo Artwork')}</span></div>`:''}
+              ${p.media ? mediaHtml(p.media) : p.tone ? `<div class="art">${art(p.tone,156)}<span class="art-lbl">${esc(p.mediaLbl||'Demo Artwork')}</span></div>` : ''}
               ${p.poll?`<div style="display:flex;flex-direction:column;gap:6px;background:var(--base);padding:11px;border-radius:14px;border:1px solid var(--b-sub);">
                 <strong style="font-size:13.5px;">${esc(p.poll.q)}</strong>
                 ${p.poll.opts.map(o=>{const pct=tot?Math.round((o.v/tot)*100):0;return `<button class="poll-opt ${p.poll.voted===o.id?'voted':''}" data-vp-p="${p.id}" data-vp-o="${o.id}" type="button"><span class="poll-fill" style="width:${pct}%;"></span><span>${esc(o.l)}</span><span>${pct}%</span></button>`;}).join('')}
@@ -980,13 +1039,25 @@
       }
 
       function rCreate(vp) {
-        vp.innerHTML = `<div class="pad"><div class="rb"><h1 class="t-h">Create a Post</h1><span class="pill p-w">Local Demo</span></div>
+        vp.innerHTML = `<div class="pad"><div class="rb"><h1 class="t-h">Create a Post</h1><span class="pill p-em">Local Demo</span></div>
           <div class="card">
             <div><label class="lbl" for="pb">Your Spark</label><textarea id="pb" class="ta" maxlength="500" placeholder="What are you building, noticing, or celebrating?">${esc(draft.body)}</textarea><div id="pcc" class="t-m" style="text-align:right;margin-top:3px;">${draft.body.length} / 500</div></div>
+            <div class="card" style="background:var(--deep);border-color:var(--em-brd);gap:8px;">
+              <div class="rb"><span class="lbl" style="margin:0;">Photo or Video</span><span class="pill p-em">Stays on Device</span></div>
+              <input id="pImgIn" type="file" accept="image/*" style="display:none;"/>
+              <input id="pVidIn" type="file" accept="video/*" style="display:none;"/>
+              <div class="row">
+                <button id="addImg" class="btn btn-p btn-sm grow" type="button">📷 Add Photo</button>
+                <button id="addVid" class="btn btn-s btn-sm grow" type="button">🎥 Add Video</button>
+              </div>
+              ${draft.media ? `${mediaHtml(Object.assign({}, draft.media, { alt: draft.alt }))}
+                <input id="pAlt" class="inp" maxlength="140" value="${esc(draft.alt)}" placeholder="Optional alt text / caption…" style="min-height:40px;padding:7px 11px;"/>
+                <button id="rmMed" class="btn btn-s btn-sm" type="button" style="align-self:flex-start;">Remove Media</button>` : ''}
+            </div>
             <div><span class="lbl">Audience</span><div class="rail">${[['friends','Friends'],['circles','Circle'],['public','Public Demo']].map(([k,l])=>`<button class="chip ${draft.aud===k?'on':''}" data-aud="${k}" type="button">${l}</button>`).join('')}</div></div>
             <div><span class="lbl">Circle</span><div class="rail">${state.circles.map(c=>`<button class="chip ${draft.cid===c.id?'on':''}" data-cid="${c.id}" type="button">${esc(c.name)}</button>`).join('')}</div></div>
             <div><span class="lbl">Artwork Card</span><div class="rail">${[['none','None'],['aurora','Aurora'],['orbital','Orbital'],['studio','Studio'],['forest','Garden'],['cobalt','Audio']].map(([k,l])=>`<button class="chip ${draft.tone===k?'on':''}" data-tn="${k}" type="button">${l}</button>`).join('')}</div></div>
-            ${draft.tone!=='none'?`<div class="art">${art(draft.tone,112)}<span class="art-lbl">Preview Attachment</span></div>`:''}
+            ${!draft.media && draft.tone!=='none'?`<div class="art">${art(draft.tone,112)}<span class="art-lbl">Preview Attachment</span></div>`:''}
             <div><label class="lbl" for="ptags">#Tags (space or comma separated)</label><input id="ptags" class="inp" value="${esc(draft.tags)}" placeholder="design space a11y"/></div>
             <div class="tg-row"><span class="lbl" style="margin:0;">Attach Interactive Poll</span><button id="ptgl" class="sw ${draft.pollOn?'on':''}" type="button" role="switch" aria-checked="${draft.pollOn}"></button></div>
             ${draft.pollOn?`<div class="col" style="gap:7px;"><input id="pq" class="inp" value="${esc(draft.pq)}" placeholder="Poll question…"/><input id="po1" class="inp" value="${esc(draft.po1)}" placeholder="Option 1"/><input id="po2" class="inp" value="${esc(draft.po2)}" placeholder="Option 2"/></div>`:''}
@@ -994,6 +1065,19 @@
             <button id="pub" class="btn btn-p btn-w" type="button">Post Spark to Feed</button>
           </div></div>`;
         const pb=vp.querySelector('#pb'); pb.oninput=()=>{draft.body=pb.value;vp.querySelector('#pcc').textContent=`${pb.value.length} / 500`;};
+        vp.querySelector('#addImg').onclick=()=>vp.querySelector('#pImgIn').click();
+        vp.querySelector('#addVid').onclick=()=>vp.querySelector('#pVidIn').click();
+        const onPick = async (ev) => {
+          const f = ev.target.files && ev.target.files[0]; if (!f) return;
+          const res = await processPreviewFile(f);
+          ev.target.value = '';
+          if (res.error) { const er = vp.querySelector('#cerr'); er.hidden = false; er.textContent = res.error; return; }
+          draft.media = res.media; draft.tone = 'none'; rCreate(vp);
+        };
+        vp.querySelector('#pImgIn').onchange = onPick;
+        vp.querySelector('#pVidIn').onchange = onPick;
+        const pAlt = vp.querySelector('#pAlt'); if (pAlt) pAlt.oninput = (e) => { draft.alt = e.target.value; };
+        const rmMed = vp.querySelector('#rmMed'); if (rmMed) rmMed.onclick = () => { draft.media = null; draft.alt = ''; rCreate(vp); };
         vp.querySelector('#ptags').oninput=(e)=>draft.tags=e.target.value;
         if(draft.pollOn){vp.querySelector('#pq').oninput=(e)=>draft.pq=e.target.value;vp.querySelector('#po1').oninput=(e)=>draft.po1=e.target.value;vp.querySelector('#po2').oninput=(e)=>draft.po2=e.target.value;}
         vp.querySelector('#ptgl').onclick=()=>{draft.pollOn=!draft.pollOn;render();};
@@ -1001,8 +1085,8 @@
         vp.querySelectorAll('[data-cid]').forEach(b=>b.onclick=()=>{const id=b.getAttribute('data-cid');draft.cid=draft.cid===id?null:id;render();});
         vp.querySelectorAll('[data-tn]').forEach(b=>b.onclick=()=>{draft.tone=b.getAttribute('data-tn');render();});
         vp.querySelector('#pub').onclick=()=>{
-          const e=vp.querySelector('#cerr'), body=clean(draft.body,500);
-          if(body.length<2){e.hidden=false;e.textContent='Write at least a couple of characters.';return;}
+          const e=vp.querySelector('#cerr'), rawBody=clean(draft.body,500);
+          if(!draft.media && rawBody.length<2){e.hidden=false;e.textContent='Write at least a couple of characters or add a photo/video.';return;}
           let poll;
           if(draft.pollOn){
             const q=clean(draft.pq,120), o1=clean(draft.po1,48), o2=clean(draft.po2,48);
@@ -1011,10 +1095,12 @@
           }
           const c=state.circles.find(x=>x.id===draft.cid);
           const tags=draft.tags.split(/[\s,]+/).map(t=>t.toLowerCase().replace(/[^a-z0-9_]/g,'')).filter(t=>t.length>=2).slice(0,4);
-          state.posts.unshift({id:`post-${Date.now()}`,authorId:state.user.id,name:state.user.displayName,handle:state.user.handle,initials:state.user.initials,color:state.user.avatarColor,cid:c?.id,cname:c?.name,body,tags,tone:draft.tone==='none'?null:draft.tone,mediaLbl:'Demo Spark Attachment',time:'Just now',likes:0,liked:false,resparks:0,resparked:false,saved:false,poll,comments:[],mine:true});
+          const med = draft.media ? Object.assign({}, draft.media, { alt: clean(draft.alt, 140) || undefined }) : null;
+          const body = rawBody || (med?.type === 'video' ? 'Shared a demo video.' : 'Shared a demo photo.');
+          state.posts.unshift({id:`post-${Date.now()}`,authorId:state.user.id,name:state.user.displayName,handle:state.user.handle,initials:state.user.initials,color:state.user.avatarColor,cid:c?.id,cname:c?.name,body,tags,tone:med?null:(draft.tone==='none'?null:draft.tone),media:med,mediaLbl:'Demo Spark Attachment',time:'Just now',likes:0,liked:false,resparks:0,resparked:false,saved:false,poll,comments:[],mine:true});
           state.user.sparksCount++;
-          draft={body:'',aud:'circles',cid:c?.id||'c-build',tone:'none',tags:'',pollOn:false,pq:'',po1:'',po2:''};
-          state.feedFilter='all'; go('home'); toast('Spark published to demo feed');
+          draft={body:'',aud:'circles',cid:c?.id||'c-build',tone:'none',tags:'',pollOn:false,pq:'',po1:'',po2:'',media:null,alt:''};
+          state.feedFilter='all'; save(); go('home'); toast('Spark published to demo feed');
         };
       }
 
@@ -1083,13 +1169,13 @@
               <button id="spFind" class="btn btn-s btn-sm btn-w" type="button">${state.incomingFriendIds.length?`Find Friends (${state.incomingFriendIds.length} request)`:'Find Friends &amp; Profiles'}</button>
             </div>
           </div>
-          ${pinned?`<div class="card" style="border-color:var(--em-brd);"><span class="pill p-em" style="align-self:flex-start;">★ Pinned Spark</span><p class="t-2" style="color:var(--txt);">${esc(pinned.body)}</p></div>`:''}
+          ${pinned?`<div class="card" style="border-color:var(--em-brd);"><span class="pill p-em" style="align-self:flex-start;">★ Pinned Spark</span><p class="t-2" style="color:var(--txt);">${esc(pinned.body)}</p>${pinned.media?mediaHtml(pinned.media):''}</div>`:''}
           <div class="rail">
             <button class="chip ${state.profileTab==='posts'?'on':''}" data-pt="posts" type="button">My Sparks (${myP.length})</button>
             <button class="chip ${state.profileTab==='saved'?'on':''}" data-pt="saved" type="button">Saved (${svP.length})</button>
             <button class="chip ${state.profileTab==='circles'?'on':''}" data-pt="circles" type="button">Circles (${jC.length})</button>
           </div>
-          ${state.profileTab==='circles'?jC.map(c=>`<div class="card"><strong>${esc(c.name)}</strong><span class="t-m">${esc(c.cat)} · ${c.members.toLocaleString()} members</span></div>`).join(''):(state.profileTab==='posts'?myP:svP).map(p=>`<div class="card"><strong style="font-size:13px;color:var(--em-hi);">${esc(p.name)} · ${esc(p.time)}</strong><p class="t-2" style="color:var(--txt);">${esc(p.body)}</p></div>`).join('')||'<div class="card"><p class="t-m">Nothing saved here yet.</p></div>'}
+          ${state.profileTab==='circles'?jC.map(c=>`<div class="card"><strong>${esc(c.name)}</strong><span class="t-m">${esc(c.cat)} · ${c.members.toLocaleString()} members</span></div>`).join(''):(state.profileTab==='posts'?myP:svP).map(p=>`<div class="card"><strong style="font-size:13px;color:var(--em-hi);">${esc(p.name)} · ${esc(p.time)}</strong><p class="t-2" style="color:var(--txt);">${esc(p.body)}</p>${p.media?mediaHtml(p.media):''}</div>`).join('')||'<div class="card"><p class="t-m">Nothing saved here yet.</p></div>'}
         </div>`;
         vp.querySelector('#ep').onclick=openProfileEdit;
         const spFr = vp.querySelector('#spFr'); if (spFr) spFr.onclick = () => { state.peopleTab = 'friends'; go('people'); };
