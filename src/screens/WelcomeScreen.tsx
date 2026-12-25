@@ -1,4 +1,5 @@
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Defs, Ellipse, LinearGradient, RadialGradient, Rect, Stop } from 'react-native-svg';
 import { BrandMark, SparziWordmark } from '../components/BrandMark.tsx';
 import { Pill } from '../components/Primitives.tsx';
@@ -8,6 +9,7 @@ import { useSparziStore } from '../state/SparziStore.tsx';
 
 export function WelcomeScreen() {
   const { palette, dispatch, navigate } = useSparziStore();
+  const insets = useSafeAreaInsets();
 
   return (
     <View style={[styles.root, { backgroundColor: palette.voidBg }]}>
@@ -42,7 +44,15 @@ export function WelcomeScreen() {
         </Svg>
       </View>
 
-      <ScrollView contentContainerStyle={styles.container}>
+      <ScrollView
+        contentContainerStyle={[
+          styles.container,
+          {
+            paddingTop: Math.max(spacing.xxl, insets.top + spacing.md),
+            paddingBottom: Math.max(spacing.xxl, insets.bottom + spacing.md),
+          },
+        ]}
+      >
         <View style={styles.topBadge}>
           <View>
             <Pill label="LIVE DEMO · SPARK ENGINE v1.0" tone="emerald" />

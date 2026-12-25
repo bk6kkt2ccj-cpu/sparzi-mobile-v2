@@ -1,4 +1,5 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle, Path, Rect } from 'react-native-svg';
 import { radii, spacing, touchTargetMin, typeScale } from '../design/tokens.ts';
 import { useSparziStore } from '../state/SparziStore.tsx';
@@ -356,9 +357,10 @@ function TabIcon({ id, color, isActive }: { id: TabScreen; color: string; isActi
 
 export function BottomTabBar() {
   const { state, palette, navigate } = useSparziStore();
+  const insets = useSafeAreaInsets();
 
   return (
-    <View style={[styles.tabDockOuter, { backgroundColor: palette.baseBg }]}>
+    <View style={[styles.tabDockOuter, { backgroundColor: palette.cardSurface }]}>
       <View
         accessibilityRole="tablist"
         style={[
@@ -366,6 +368,7 @@ export function BottomTabBar() {
           {
             backgroundColor: palette.cardSurface,
             borderColor: palette.borderSubtle,
+            paddingBottom: Math.max(6, insets.bottom),
           },
         ]}
       >

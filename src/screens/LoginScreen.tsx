@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
 import { ActionButton, Avatar, Pill } from '../components/Primitives.tsx';
 import { DEMO_PERSONAS } from '../data/seed.ts';
@@ -23,6 +24,7 @@ function BackArrow({ color }: { color: string }) {
 
 export function LoginScreen() {
   const { palette, backendMode, authBusy, dispatch, navigate, loginWithPassword } = useSparziStore();
+  const insets = useSafeAreaInsets();
   const [handle, setHandle] = useState('');
   const [password, setPassword] = useState('');
   const [authError, setAuthError] = useState<string | null>(null);
@@ -38,7 +40,13 @@ export function LoginScreen() {
   return (
     <ScrollView
       style={{ flex: 1, backgroundColor: palette.baseBg }}
-      contentContainerStyle={styles.container}
+      contentContainerStyle={[
+        styles.container,
+        {
+          paddingTop: Math.max(spacing.lg, insets.top + spacing.sm),
+          paddingBottom: Math.max(spacing.xxxl, insets.bottom + spacing.lg),
+        },
+      ]}
       keyboardShouldPersistTaps="handled"
     >
       {/* Header */}

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
 import { ActionButton, Pill, ToggleRow } from '../components/Primitives.tsx';
 import { radii, spacing, touchTargetMin, typeScale } from '../design/tokens.ts';
@@ -42,6 +43,7 @@ function BackArrow({ color }: { color: string }) {
 
 export function RegistrationScreen() {
   const { palette, backendMode, authBusy, navigate, registerWithPassword } = useSparziStore();
+  const insets = useSafeAreaInsets();
   const [displayName, setDisplayName] = useState('');
   const [handle, setHandle] = useState('');
   const [password, setPassword] = useState('');
@@ -78,7 +80,13 @@ export function RegistrationScreen() {
   return (
     <ScrollView
       style={{ flex: 1, backgroundColor: palette.baseBg }}
-      contentContainerStyle={styles.container}
+      contentContainerStyle={[
+        styles.container,
+        {
+          paddingTop: Math.max(spacing.lg, insets.top + spacing.sm),
+          paddingBottom: Math.max(spacing.xxxl, insets.bottom + spacing.lg),
+        },
+      ]}
       keyboardShouldPersistTaps="handled"
     >
       {/* Header */}

@@ -120,8 +120,8 @@ function SparziShell() {
 
   return (
     <SafeAreaView
-      style={[styles.safe, { backgroundColor: palette.baseBg }]}
-      edges={['top', 'bottom']}
+      style={[styles.safe, { backgroundColor: isAuth ? palette.voidBg : palette.baseBg }]}
+      edges={isAuth ? [] : ['top', 'left', 'right']}
     >
       <StatusBar style="light" />
       {!isAuth && (

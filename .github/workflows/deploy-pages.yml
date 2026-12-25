@@ -71,10 +71,11 @@ jobs:
             );
             html = html.replace(
               "html,\n      body {\n        height: 100%;\n      }",
-              "html,\n      body {\n        width: 100%;\n        height: 100%;\n        height: 100dvh;\n        margin: 0;\n        padding: 0;\n        overflow: hidden;\n        background: #020714;\n        color: #FFFFFF;\n        font-family: -apple-system, BlinkMacSystemFont, sans-serif;\n      }\n      #root {\n        width: 100%;\n        height: 100%;\n        display: flex;\n      }"
+              "html,\n      body {\n        width: 100%;\n        height: 100%;\n        margin: 0;\n        padding: 0;\n        overflow: hidden;\n        background: #04091A;\n        color: #FFFFFF;\n        -webkit-text-size-adjust: 100%;\n        overscroll-behavior: none;\n        font-family: -apple-system, BlinkMacSystemFont, sans-serif;\n      }\n      #root {\n        position: fixed;\n        inset: 0;\n        width: 100%;\n        height: 100%;\n        display: flex;\n        background: #04091A;\n      }"
             );
             const iosHeadTags = [
-              "<meta name=\"theme-color\" content=\"#020714\">",
+              "<meta name=\"theme-color\" content=\"#04091A\">",
+              "<meta name=\"mobile-web-app-capable\" content=\"yes\">",
               "<meta name=\"apple-mobile-web-app-capable\" content=\"yes\">",
               "<meta name=\"apple-mobile-web-app-status-bar-style\" content=\"black-translucent\">",
               "<meta name=\"apple-mobile-web-app-title\" content=\"Sparzi\">",
