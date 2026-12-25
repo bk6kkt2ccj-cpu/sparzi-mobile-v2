@@ -120,27 +120,83 @@ export const supabaseRepository = {
     const displayName = sanitizeText(payload.displayName, MAX_NAME_LENGTH);
     const email = toAuthEmail(payload.email || handle);
 
-    const { data, error } = await sb.auth.signUp({ email, password: payload.password });
+    const { data, error } = await sb.auth.signUp({
+      email,
+      password: payload.password,
+      options: {
+        data: {
+          display_name: displayName,
+          handle,
+          age_band: payload.ageBand,
+        },
+      },
+    });
     if (error || !data.user) {
       return { ok: false, error: error?.message || 'Could not create Supabase account.' };
     }
 
-    const userId = data.user.id;
-    const defaults = defaultSettingsForAgeBand(payload.ageBand);
+    if (!data.session) {
+      return {
+        ok: false,
+        error: 'Account created! Please check your email to confirm before signing in.',
+      };
+    }
+
+    const ensured = await this.ensureProfileFromSession(data.user.id, {
+      displayName,
+      handle,
+      ageBand: payload.ageBand,
+    });
+    if (!ensured.ok) {
+      return { ok: false, error: ensured.error };
+    }
+
+    const state = await this.hydrate(data.user.id);
+    return state ? { ok: true, state } : { ok: false, error: 'Could not load profile after signup.' };
+  },
+
+  async ensureProfileFromSession(
+    userId: string,
+    fallback?: { displayName: string; handle: string; ageBand: Exclude<AgeBand, 'under_13'> },
+  ): Promise<{ ok: boolean; error?: string }> {
+    const sb = getSupabaseClient();
+    if (!sb) return { ok: false, error: 'Supabase is not configured in this build.' };
+
+    const { data: existing } = await sb
+      .from('profiles')
+      .select('id')
+      .eq('id', userId)
+      .maybeSingle();
+    if (existing) return { ok: true };
+
+    const { data: userRes } = await sb.auth.getUser();
+    const meta = (userRes.user?.user_metadata ?? {}) as Record<string, unknown>;
+    const rawEmailHandle = userRes.user?.email?.split('@')[0] || `spark${userId.slice(0, 6)}`;
+    const handleCandidate =
+      fallback?.handle || (typeof meta.handle === 'string' ? meta.handle : rawEmailHandle);
+    const handle = normalizeHandle(handleCandidate).slice(0, 24) || `spark${userId.slice(0, 6)}`;
+    const displayName = sanitizeText(
+      fallback?.displayName || (typeof meta.display_name === 'string' ? meta.display_name : handle),
+      MAX_NAME_LENGTH,
+    );
+    const rawAgeBand = fallback?.ageBand || meta.age_band;
+    const ageBand: Exclude<AgeBand, 'under_13'> =
+      rawAgeBand === 'teen_13_15' || rawAgeBand === 'teen_16_17' || rawAgeBand === 'adult_18_plus'
+        ? rawAgeBand
+        : 'teen_16_17';
+    const defaults = defaultSettingsForAgeBand(ageBand);
 
     const { error: profileErr } = await sb.from('profiles').upsert({
       id: userId,
-      display_name: displayName,
-      handle,
+      display_name: displayName.length >= 2 ? displayName : 'Sparzi Member',
+      handle: handle.length >= 3 ? handle : `u${userId.slice(0, 7)}`,
       bio: 'Joined Sparzi! Sharing positive sparks.',
       initials: computeInitials(displayName),
       avatar_color: '#16A34A',
       interests: ['Community', 'Design'],
-      age_band: payload.ageBand,
+      age_band: ageBand,
     });
-    if (profileErr) {
-      return { ok: false, error: profileErr.message };
-    }
+    if (profileErr) return { ok: false, error: profileErr.message };
 
     await sb.from('user_settings').upsert({
       user_id: userId,
@@ -156,16 +212,7 @@ export const supabaseRepository = {
       youth_safety_mode: defaults.youthSafetyMode,
       audio_muted_by_default: defaults.audioMutedByDefault,
     });
-
-    if (!data.session) {
-      return {
-        ok: false,
-        error: 'Account created! Please check your email to confirm before signing in.',
-      };
-    }
-
-    const state = await this.hydrate(userId);
-    return state ? { ok: true, state } : { ok: false, error: 'Could not load profile after signup.' };
+    return { ok: true };
   },
 
   async signIn(
@@ -181,6 +228,10 @@ export const supabaseRepository = {
     });
     if (error || !data.user) {
       return { ok: false, error: error?.message || 'Invalid credentials.' };
+    }
+    const ensured = await this.ensureProfileFromSession(data.user.id);
+    if (!ensured.ok) {
+      return { ok: false, error: ensured.error };
     }
     const state = await this.hydrate(data.user.id);
     return state ? { ok: true, state } : { ok: false, error: 'Could not load Sparzi profile.' };
