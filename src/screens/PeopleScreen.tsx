@@ -99,15 +99,18 @@ export function PeopleScreen() {
                   style={[
                     styles.tabChip,
                     {
-                      backgroundColor: selected ? palette.emeraldSoft : palette.deepSurface,
-                      borderColor: selected ? palette.emeraldBorder : palette.borderSubtle,
+                      backgroundColor: selected ? palette.emerald : palette.deepSurface,
+                      borderColor: selected ? palette.emeraldBright : palette.borderSubtle,
                     },
                   ]}
                 >
                   <Text
                     style={[
                       styles.tabChipText,
-                      { color: selected ? palette.emeraldBright : palette.textSecondary },
+                      {
+                        color: selected ? palette.textOnAccent : palette.textSecondary,
+                        fontWeight: selected ? '800' : '600',
+                      },
                     ]}
                   >
                     {item.label}

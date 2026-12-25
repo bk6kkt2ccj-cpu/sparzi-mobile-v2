@@ -60,9 +60,10 @@ export function LoginScreen() {
         <View style={styles.headerTitleCol}>
           <Text
             accessibilityRole="header"
+            numberOfLines={1}
             style={[typeScale.title, { color: palette.textPrimary }]}
           >
-            {backendMode === 'live_api' || backendMode === 'supabase' ? 'Sign In' : 'Choose Demo Persona'}
+            {backendMode === 'live_api' || backendMode === 'supabase' ? 'Sign In' : 'Log In'}
           </Text>
         </View>
         <Pill

@@ -30,7 +30,7 @@ const REPORT_REASONS = [
 ];
 
 export function MessagesScreen() {
-  const { state, palette, dispatch, goBackFromOverlay, navigate } = useSparziStore();
+  const { state, palette, dispatch, navigate } = useSparziStore();
   const [query, setQuery] = useState('');
   const [draft, setDraft] = useState('');
   const [sendError, setSendError] = useState<string | null>(null);
@@ -451,19 +451,8 @@ export function MessagesScreen() {
         keyboardShouldPersistTaps="handled"
       >
         <View style={styles.inboxHeader}>
-          <Pressable
-            onPress={goBackFromOverlay}
-            accessibilityRole="button"
-            accessibilityLabel="Close Messages"
-            style={[
-              styles.backBtn,
-              { backgroundColor: palette.cardSurface, borderColor: palette.borderSubtle },
-            ]}
-          >
-            <Text style={[typeScale.bodyStrong, { color: palette.textPrimary }]}>←</Text>
-          </Pressable>
           <Text style={[typeScale.title, styles.flexOne, { color: palette.textPrimary }]}>
-            Messages
+            Inbox
           </Text>
           <Pill label={dmMeta.label} tone={dmMeta.tone} />
         </View>

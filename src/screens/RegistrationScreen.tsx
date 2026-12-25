@@ -100,9 +100,10 @@ export function RegistrationScreen() {
         <View style={styles.headerTitleCol}>
           <Text
             accessibilityRole="header"
+            numberOfLines={1}
             style={[typeScale.title, { color: palette.textPrimary }]}
           >
-            Create Demo Account
+            Create Account
           </Text>
         </View>
         <Pill label="DEMO" tone="emerald" />

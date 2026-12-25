@@ -135,8 +135,8 @@ export function SettingsPrivacyScreen() {
                   style={[
                     styles.chip,
                     {
-                      backgroundColor: active ? palette.emeraldSoft : palette.deepSurface,
-                      borderColor: active ? palette.emeraldBorder : palette.borderSubtle,
+                      backgroundColor: active ? palette.emerald : palette.deepSurface,
+                      borderColor: active ? palette.emeraldBright : palette.borderSubtle,
                     },
                   ]}
                 >
@@ -144,8 +144,8 @@ export function SettingsPrivacyScreen() {
                     style={[
                       typeScale.caption,
                       {
-                        color: active ? palette.emeraldBright : palette.textSecondary,
-                        fontWeight: '700',
+                        color: active ? palette.textOnAccent : palette.textSecondary,
+                        fontWeight: active ? '800' : '600',
                       },
                     ]}
                   >
@@ -180,8 +180,8 @@ export function SettingsPrivacyScreen() {
                   style={[
                     styles.chip,
                     {
-                      backgroundColor: active ? palette.infoSoft : palette.deepSurface,
-                      borderColor: active ? palette.info : palette.borderSubtle,
+                      backgroundColor: active ? palette.emerald : palette.deepSurface,
+                      borderColor: active ? palette.emeraldBright : palette.borderSubtle,
                     },
                   ]}
                 >
@@ -189,8 +189,8 @@ export function SettingsPrivacyScreen() {
                     style={[
                       typeScale.caption,
                       {
-                        color: active ? palette.info : palette.textSecondary,
-                        fontWeight: '700',
+                        color: active ? palette.textOnAccent : palette.textSecondary,
+                        fontWeight: active ? '800' : '600',
                       },
                     ]}
                   >
@@ -227,8 +227,8 @@ export function SettingsPrivacyScreen() {
                   style={[
                     styles.chip,
                     {
-                      backgroundColor: active ? palette.emeraldSoft : palette.deepSurface,
-                      borderColor: active ? palette.emeraldBorder : palette.borderSubtle,
+                      backgroundColor: active ? palette.emerald : palette.deepSurface,
+                      borderColor: active ? palette.emeraldBright : palette.borderSubtle,
                     },
                   ]}
                 >
@@ -236,8 +236,8 @@ export function SettingsPrivacyScreen() {
                     style={[
                       typeScale.caption,
                       {
-                        color: active ? palette.emeraldBright : palette.textSecondary,
-                        fontWeight: '700',
+                        color: active ? palette.textOnAccent : palette.textSecondary,
+                        fontWeight: active ? '800' : '600',
                       },
                     ]}
                   >
@@ -424,6 +424,40 @@ export function SettingsPrivacyScreen() {
             onPress={() => dispatch({ type: 'LOGOUT' })}
             accessibilityLabel="Sign out of demo account"
           />
+        </View>
+
+        <View
+          style={[
+            styles.card,
+            {
+              backgroundColor: palette.cardSurface,
+              borderColor: 'rgba(78, 255, 133, 0.24)',
+              alignItems: 'center',
+            },
+          ]}
+        >
+          <Text
+            style={{
+              fontSize: 24,
+              fontWeight: '900',
+              fontStyle: 'italic',
+              letterSpacing: -0.8,
+              color: palette.textPrimary,
+            }}
+          >
+            sparzi<Text style={{ color: palette.emeraldBright, fontStyle: 'normal' }}>.</Text>
+          </Text>
+          <Text
+            style={[
+              typeScale.caption,
+              { color: palette.textSecondary, fontStyle: 'italic', fontWeight: '700' },
+            ]}
+          >
+            Your World. Your People. Your Spark.
+          </Text>
+          <Text style={[typeScale.micro, { color: palette.textMuted, textAlign: 'center' }]}>
+            Sparzi Mobile 2.0 Alpha · Spark Engine v1.0 · Fictional Local Demo
+          </Text>
         </View>
       </ScrollView>
 

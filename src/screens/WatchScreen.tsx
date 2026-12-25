@@ -226,8 +226,8 @@ export function WatchScreen() {
                   style={({ pressed }) => [
                     styles.catChip,
                     {
-                      backgroundColor: selected ? palette.emeraldSoft : palette.deepSurface,
-                      borderColor: selected ? palette.emeraldBorder : palette.borderSubtle,
+                      backgroundColor: selected ? palette.emerald : palette.deepSurface,
+                      borderColor: selected ? palette.emeraldBright : palette.borderSubtle,
                       opacity: pressed ? 0.85 : 1,
                     },
                   ]}
@@ -235,7 +235,10 @@ export function WatchScreen() {
                   <Text
                     style={[
                       styles.catChipText,
-                      { color: selected ? palette.emeraldBright : palette.textSecondary },
+                      {
+                        color: selected ? palette.textOnAccent : palette.textSecondary,
+                        fontWeight: selected ? '800' : '600',
+                      },
                     ]}
                   >
                     {cat}
@@ -313,20 +316,23 @@ export function WatchScreen() {
                         styles.playPill,
                         {
                           backgroundColor: isPlaying
-                            ? 'rgba(3, 8, 22, 0.85)'
-                            : palette.emerald,
-                          borderColor: isPlaying ? palette.emeraldBright : palette.emeraldBright,
-                          opacity: pressed ? 0.85 : 1,
+                            ? 'rgba(3, 8, 22, 0.78)'
+                            : 'rgba(6, 18, 42, 0.72)',
+                          borderColor: isPlaying ? palette.emeraldBright : 'rgba(255, 255, 255, 0.85)',
+                          opacity: pressed ? 0.82 : 1,
                         },
                       ]}
                     >
                       <Text
                         style={[
                           styles.playPillText,
-                          { color: isPlaying ? palette.emeraldBright : palette.textOnAccent },
+                          {
+                            color: isPlaying ? palette.emeraldBright : '#FFFFFF',
+                            marginLeft: isPlaying || isFinished ? 0 : 3,
+                          },
                         ]}
                       >
-                        {isPlaying ? '❚❚ Pause' : isFinished ? '↻ Replay' : '▶ Play'}
+                        {isPlaying ? '❚❚' : isFinished ? '↻' : '▶'}
                       </Text>
                     </Pressable>
                   </View>
@@ -677,15 +683,14 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   playPill: {
-    minHeight: 48,
-    minWidth: 112,
-    paddingHorizontal: spacing.lg,
-    borderRadius: radii.pill,
-    borderWidth: 1,
+    width: 62,
+    height: 62,
+    borderRadius: 31,
+    borderWidth: 2,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  playPillText: { ...typeScale.bodyStrong },
+  playPillText: { fontSize: 22, fontWeight: '800' },
   captionOverlayWrap: {
     position: 'absolute',
     left: spacing.sm,

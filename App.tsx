@@ -141,7 +141,7 @@ function SparziShell() {
           style={[
             styles.toast,
             {
-              backgroundColor: palette.emeraldDark,
+              backgroundColor: 'rgba(6, 40, 24, 0.96)',
               borderColor: palette.emeraldBright,
             },
           ]}
@@ -180,13 +180,13 @@ const styles = StyleSheet.create({
   toast: {
     marginHorizontal: spacing.lg,
     marginBottom: spacing.sm,
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
-    borderRadius: radii.md,
+    paddingHorizontal: spacing.lg,
+    paddingVertical: spacing.sm + 1,
+    borderRadius: radii.pill,
     borderWidth: 1,
   },
   toastText: {
-    fontSize: 13,
+    fontSize: 12.5,
     fontWeight: '700',
     textAlign: 'center',
   },

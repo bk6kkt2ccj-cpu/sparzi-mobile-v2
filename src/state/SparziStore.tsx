@@ -415,6 +415,15 @@ export function SparziStoreProvider({ children }: { children: ReactNode }) {
   const [backendMode, setBackendMode] = useState<BackendMode>('checking');
   const [authBusy, setAuthBusy] = useState(false);
 
+  // Auto-dismiss transient toast notifications so bottom content stays unobstructed
+  useEffect(() => {
+    if (!state.toastText) return;
+    const t = setTimeout(() => {
+      rawDispatch({ type: 'TOAST', text: null });
+    }, 2600);
+    return () => clearTimeout(t);
+  }, [state.toastText]);
+
   // Persist local mode changes across iPhone/iPad Safari reloads
   useEffect(() => {
     if (backendMode === 'local_demo') {
