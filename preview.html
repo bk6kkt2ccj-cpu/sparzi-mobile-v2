@@ -228,6 +228,29 @@
     }
     .toast.chat { bottom: 138px; }
     .toast.auth { bottom: 18px; }
+    @keyframes livePulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.45; transform: scale(0.86); } }
+    @keyframes floatRx { 0% { opacity: 1; transform: translateY(0) scale(1); } 100% { opacity: 0; transform: translateY(-92px) scale(1.28); } }
+    .live-badge {
+      display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 999px;
+      background: rgba(239, 68, 68, 0.92); color: #FFF; font-size: 10.5px; font-weight: 900; letter-spacing: 0.4px;
+      box-shadow: 0 2px 10px rgba(239, 68, 68, 0.45);
+    }
+    .live-dot { width: 7px; height: 7px; border-radius: 99px; background: #FFF; animation: livePulse 1.3s ease-in-out infinite; }
+    .live-card {
+      width: 218px; flex-shrink: 0; padding: 0; overflow: hidden; border-radius: 18px;
+      border: 1px solid rgba(248, 113, 113, 0.42); background: var(--card); color: var(--txt); text-align: left; cursor: pointer;
+    }
+    .float-rx { position: absolute; bottom: 14px; font-size: 24px; pointer-events: none; animation: floatRx 1.25s ease-out forwards; }
+    .ai-chip {
+      border: 1px solid var(--em-brd); background: linear-gradient(135deg, rgba(24,216,87,0.18), rgba(45,107,255,0.18));
+      color: var(--em-hi);
+    }
+    .ico-btn.ai { border-color: var(--em-brd); color: var(--em-hi); background: rgba(24, 216, 87, 0.12); }
+    @media (max-width: 400px) {
+      .topbar .ico-btn { width: 38px; height: 38px; }
+      .topbar .brand-word { font-size: 24px; }
+      .topbar .row { gap: 6px; }
+    }
     .modal-bg { position: absolute; inset: 0; background: rgba(2,6,18,.8); backdrop-filter: blur(6px); display: flex; align-items: flex-end; justify-content: center; padding: 14px; z-index: 50; }
     .modal { width: 100%; background: var(--card); border: 1px solid var(--b-str); border-radius: 24px; padding: 18px; display: flex; flex-direction: column; gap: 11px; max-height: 82%; overflow-y: auto; }
     .err { padding: 10px 12px; border-radius: 12px; background: var(--dng-s); border: 1px solid rgba(248,113,113,.5); color: #FEE2E2; font-size: 13px; font-weight: 600; }
@@ -342,7 +365,29 @@
           incomingFriendIds: ['user-hana'],
           selProfile: null,
           peopleQuery: '',
-          peopleTab: 'all'
+          peopleTab: 'all',
+          selLive: null,
+          liveTab: 'rooms',
+          liveMuted: true,
+          liveChatMuted: false,
+          aiMsgs: [
+            { id: 'ai-0', role: 'ai', text: 'Hey! I’m Spark AI — your creative, youth-safe helper running 100% locally in this demo. Ask me for post ideas, hashtags, Circle picks, alt text, or how your Spark Score works!', time: 'Now' }
+          ],
+          liveRooms: [
+            { id: 'lv-1', title: 'Stargazing: Crescent Moon Watch', hostId: 'user-elena', host: 'Elena Ortiz', initials: 'EO', color: '#0EA5E9', cid: 'c-sky', cname: 'Orbital & Night Sky', tone: 'orbital', viewers: 142, startedSec: 418, isHost: false, cap: '“Look just above the eastern treeline — Saturn is sparkling right next to the moon.”', rxCount: 84, msgs: [
+              { id: 'lm1', user: 'Samira', text: 'Caught it with binoculars from the balcony!' },
+              { id: 'lm2', user: 'Tariq', text: 'So crisp tonight — love the clear sky.' },
+              { id: 'lm3', user: 'Maya', text: 'Adding this view to my autumn album!' }
+            ]},
+            { id: 'lv-2', title: 'Mobile UI & Dark Mode Critique', hostId: 'user-tariq', host: 'Tariq Hassan', initials: 'TH', color: '#10B981', cid: 'c-build', cname: 'Indie Builders', tone: 'studio', viewers: 86, startedSec: 912, isHost: false, cap: '“Checking 44pt tap targets and emerald contrast ratios for iPhone Safari.”', rxCount: 51, msgs: [
+              { id: 'lm4', user: 'Nora', text: 'Deep navy feels so much calmer than pure black.' },
+              { id: 'lm5', user: 'Devon', text: 'Those rounded pills look super easy to tap one-handed!' }
+            ]},
+            { id: 'lv-3', title: 'Ambient Lo-Fi Study Session', hostId: 'user-kai', host: 'Kai Novak', initials: 'KN', color: '#3B82F6', cid: 'c-sound', cname: 'Spark Sound Lab', tone: 'cobalt', viewers: 219, startedSec: 1525, isHost: false, cap: '“72 BPM skylight rain + soft orbital pad — 25 min focus sprint starting now.”', rxCount: 163, msgs: [
+              { id: 'lm6', user: 'Hana', text: 'Perfect soundtrack for sketching tonight.' },
+              { id: 'lm7', user: 'Leo', text: 'Focus sprint 2 of 3 — let’s go!' }
+            ]}
+          ]
         };
       }
 
@@ -353,15 +398,21 @@
           return Object.assign(base, parsed, {
             friendIds: Array.isArray(parsed.friendIds) ? parsed.friendIds : base.friendIds,
             incomingFriendIds: Array.isArray(parsed.incomingFriendIds) ? parsed.incomingFriendIds : base.incomingFriendIds,
+            aiMsgs: Array.isArray(parsed.aiMsgs) && parsed.aiMsgs.length ? parsed.aiMsgs : base.aiMsgs,
+            liveRooms: Array.isArray(parsed.liveRooms) && parsed.liveRooms.length ? parsed.liveRooms : base.liveRooms,
             selProfile: null,
+            selLive: null,
+            liveTab: 'rooms',
             peopleQuery: '',
             peopleTab: 'all'
           });
         } catch { return base; }
       })();
       let draft = { body: '', aud: 'circles', cid: 'c-build', tone: 'none', tags: '', pollOn: false, pq: '', po1: '', po2: '', media: null, alt: '' };
+      let liveDraft = { title: '', cid: 'c-build', tone: 'aurora', aud: 'circles', caps: true, shield: true };
       let toastTimer = null;
       let playTimer = null;
+      let liveTimer = null;
 
       const save = () => {
         try {
@@ -461,7 +512,8 @@
         circles: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg>',
         user: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>',
         search: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>',
-        img: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="9.5" r="1.6"/><path d="M21 15l-5-5L5 20"/></svg>'
+        img: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="9.5" r="1.6"/><path d="M21 15l-5-5L5 20"/></svg>',
+        spark: '<svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.1 6.4L20.5 10.5l-6.4 2.1L12 19l-2.1-6.4L3.5 10.5l6.4-2.1L12 2z"/><path d="M19 15l.9 2.6L22.5 18.5l-2.6.9L19 22l-.9-2.6-2.6-.9 2.6-.9L19 15z" opacity=".75"/></svg>'
       };
 
       const toastEl = document.getElementById('toast');
@@ -469,7 +521,7 @@
         toastEl.textContent = text;
         toastEl.hidden = false;
         toastEl.classList.toggle('auth', ['welcome', 'registration', 'login'].includes(state.screen));
-        toastEl.classList.toggle('chat', state.screen === 'messages' && Boolean(state.selConv));
+        toastEl.classList.toggle('chat', (state.screen === 'messages' && Boolean(state.selConv)) || state.screen === 'ai' || (state.screen === 'live' && Boolean(state.selLive)));
         clearTimeout(toastTimer);
         toastTimer = setTimeout(() => { toastEl.hidden = true; }, 3000);
       }
@@ -490,9 +542,10 @@
         if (next !== 'messages') state.selConv = null;
         if (next !== 'circles') state.selCircle = null;
         if (next !== 'watch') { clearInterval(playTimer); state.playingId = null; }
+        if (next !== 'live') { clearInterval(liveTimer); liveTimer = null; state.selLive = null; }
         if (next !== 'home') document.getElementById('vp').onscroll = null;
         state.screen = next;
-        toastEl.classList.toggle('chat', state.screen === 'messages' && Boolean(state.selConv));
+        toastEl.classList.toggle('chat', (state.screen === 'messages' && Boolean(state.selConv)) || state.screen === 'ai' || (state.screen === 'live' && Boolean(state.selLive)));
         save(); render();
         document.getElementById('vp').scrollTop = 0;
       }
@@ -571,18 +624,19 @@
         const bl = new Set(state.blocked);
         const mc = state.convs.reduce((s,c)=>s+(bl.has(c.pid)?0:c.unread),0);
         const nc = state.notifs.filter(n=>!n.read).length;
-        const ttl = { messages: 'Messages', notifications: 'Notifications', settings: 'Settings & Privacy', people: 'Find Friends', user_profile: 'Profile' }[state.screen];
+        const ttl = { messages: 'Messages', notifications: 'Notifications', settings: 'Settings & Privacy', people: 'Find Friends', user_profile: 'Profile', ai: 'Spark AI', live: 'Sparzi Live' }[state.screen];
         const bk = Boolean(ttl);
         tb.innerHTML = `<div class="row">${bk ? `<button class="ico-btn" id="bk" type="button" aria-label="Back">${ico.back}</button><span style="font-size:18px;font-weight:800;">${esc(ttl)}</span>` : `<span class="brand-word">sparzi<span class="brand-dot">.</span></span>`}</div>
-          <div class="row">${!bk ? `<button class="ico-btn" id="goP" type="button" aria-label="Search people">${ico.search || '🔍'}</button>` : ''}<button class="ico-btn ${state.screen==='messages'?'on':''}" id="goM" type="button" aria-label="Messages">${ico.msg}${mc?`<span class="dot">${mc}</span>`:''}</button>
+          <div class="row">${!bk ? `<button class="ico-btn ai" id="goAI" type="button" aria-label="Spark AI assistant">${ico.spark}</button><button class="ico-btn" id="goP" type="button" aria-label="Search people">${ico.search || '🔍'}</button>` : ''}<button class="ico-btn ${state.screen==='messages'?'on':''}" id="goM" type="button" aria-label="Messages">${ico.msg}${mc?`<span class="dot">${mc}</span>`:''}</button>
           <button class="ico-btn ${state.screen==='notifications'?'on':''}" id="goN" type="button" aria-label="Notifications">${ico.bell}${nc?`<span class="dot">${nc}</span>`:''}</button></div>`;
         if (bk) tb.querySelector('#bk').onclick = () => go(state.screen==='settings'?'my_space':state.screen==='user_profile'?'people':state.tab);
+        const goAI = tb.querySelector('#goAI'); if (goAI) goAI.onclick = () => go('ai');
         const goP = tb.querySelector('#goP'); if (goP) goP.onclick = () => go('people');
         tb.querySelector('#goM').onclick = () => go('messages');
         tb.querySelector('#goN').onclick = () => go('notifications');
         const tabs = [['home','Home',ico.home],['watch','Watch',ico.watch],['create','',ico.plus],['circles','Circles',ico.circles],['my_space','My Space',ico.user]];
         nav.innerHTML = tabs.map(([id,lb,ic])=>{
-          const on = state.screen===id || (state.screen==='settings' && id==='my_space');
+          const on = state.screen===id || (state.screen==='settings' && id==='my_space') || (state.screen==='live' && id==='watch');
           return `<button class="tab ${on?'on':''}" data-t="${id}" type="button" role="tab" aria-selected="${on}" aria-label="${lb||'Create Post'}"><span class="tab-i ${id==='create'?'plus':''}">${ic}</span>${lb?`<span>${lb}</span>`:''}</button>`;
         }).join('');
         nav.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>go(b.getAttribute('data-t')));
@@ -860,12 +914,23 @@
           </button>
           <div class="rail">
             ${[['all','For You'],['circles','My Circles'],['saved','Saved'],['polls','Polls']].map(([k,l])=>`<button class="chip ${state.feedFilter===k?'on':''}" data-ff="${k}" type="button">${l}</button>`).join('')}
+            <button id="hLive" class="chip" type="button" style="border-color:rgba(248,113,113,0.48);color:#FCA5A5;"><span class="live-dot" style="background:#F87171;"></span>Live (${state.liveRooms.length})</button>
+            <button id="hAI" class="chip ai-chip" type="button">✦ Spark AI</button>
             <button id="hPpl" class="chip" type="button">${state.incomingFriendIds.length?`Friends (${state.incomingFriendIds.length})`:'Friends'}</button>
           </div>
           <input id="fq" class="inp" placeholder="Search sparks, people, or #tags…" value="${esc(state.feedQuery)}" style="min-height:40px;border-radius:999px;padding:7px 14px;"/>
           <div class="rail" aria-label="Spark stories">
             ${state.stories.map(st=>`<button class="st-btn" data-st="${st.id}" type="button"><div class="st-ring ${st.seen?'seen':''}"><div class="av" style="background:${st.color};width:44px;height:44px;font-size:12.5px;">${esc(st.initials)}</div></div><span>${esc(st.name)}</span></button>`).join('')}
           </div>
+          ${!q && state.feedFilter === 'all' && state.liveRooms.length ? `<div class="col" style="gap:6px;">
+            <div class="rb"><span class="row" style="gap:6px;font-size:12.5px;font-weight:800;"><span class="live-badge"><span class="live-dot"></span>LIVE</span><span style="color:var(--txt2);">Happening now · Demo</span></span><button id="hAllLive" class="btn-g" style="border:none;font-size:12px;font-weight:700;min-height:28px;padding:0;cursor:pointer;" type="button">See all →</button></div>
+            <div class="rail" aria-label="Active live rooms">
+              ${state.liveRooms.map(lv=>`<button class="live-card" data-lv="${lv.id}" type="button">
+                <div style="position:relative;">${art(lv.tone, 84)}<span class="live-badge" style="position:absolute;top:7px;left:7px;"><span class="live-dot"></span>LIVE</span><span class="pill" style="position:absolute;top:7px;right:7px;background:rgba(3,8,22,.82);color:#FFF;">👁 ${lv.viewers}</span></div>
+                <div style="padding:8px 10px;display:flex;flex-direction:column;gap:2px;"><strong style="font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(lv.title)}</strong><span class="t-m" style="font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(lv.host)} · ${esc(lv.cname)}</span></div>
+              </button>`).join('')}
+            </div>
+          </div>` : ''}
           ${(() => {
             if (!q) return '';
             const mp = searchUsers(q).slice(0, 4);
@@ -970,6 +1035,10 @@
         vp.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{const st=state.stories.find(x=>x.id===b.getAttribute('data-st'));if(st)openStory(st);});
         vp.querySelector('#fq').oninput=(e)=>{state.feedQuery=e.target.value;render();const el=vp.querySelector('#fq');el.focus();el.setSelectionRange(el.value.length,el.value.length);};
         const hQuick = vp.querySelector('#hQuick'); if (hQuick) hQuick.onclick=()=>go('create');
+        const hLive = vp.querySelector('#hLive'); if (hLive) hLive.onclick=()=>{ state.liveTab='rooms'; state.selLive=null; go('live'); };
+        const hAllLive = vp.querySelector('#hAllLive'); if (hAllLive) hAllLive.onclick=()=>{ state.liveTab='rooms'; state.selLive=null; go('live'); };
+        const hAI = vp.querySelector('#hAI'); if (hAI) hAI.onclick=()=>go('ai');
+        vp.querySelectorAll('[data-lv]').forEach(b=>b.onclick=()=>{ state.selLive=b.getAttribute('data-lv'); state.liveTab='rooms'; go('live'); });
         const hPpl = vp.querySelector('#hPpl'); if (hPpl) hPpl.onclick = () => go('people');
         const mpAll = vp.querySelector('#mpAll'); if (mpAll) mpAll.onclick = () => { state.peopleQuery = state.feedQuery; state.peopleTab = 'all'; go('people'); };
         vp.querySelectorAll('[data-up]').forEach(b=>b.onclick=()=>openUserProfile(b.getAttribute('data-up')));
@@ -1000,6 +1069,7 @@
         vp.innerHTML = `<div class="pad">
           <div class="rb"><div><h1 class="t-h">Watch</h1><p class="t-m">Simulated clips · Zero ad trackers</p></div>
             <div class="row" style="gap:5px;">
+              <button id="wGoLive" class="chip" type="button" style="border-color:rgba(248,113,113,0.48);color:#FCA5A5;"><span class="live-dot" style="background:#F87171;"></span>Live</button>
               <button id="ccT" class="chip ${state.settings.captionsAlwaysOn?'on':''}" type="button">CC</button>
               <button id="auT" class="chip ${!state.settings.audioMutedByDefault?'on':''}" type="button">${state.settings.audioMutedByDefault?'Muted':'Audio'}</button>
             </div>
@@ -1027,6 +1097,7 @@
             </article>`;
           }).join('')}
         </div>`;
+        vp.querySelector('#wGoLive').onclick=()=>{ state.liveTab='rooms'; state.selLive=null; go('live'); };
         vp.querySelector('#ccT').onclick=()=>{state.settings.captionsAlwaysOn=!state.settings.captionsAlwaysOn;save();render();};
         vp.querySelector('#auT').onclick=()=>{state.settings.audioMutedByDefault=!state.settings.audioMutedByDefault;save();render();};
         vp.querySelectorAll('[data-pl]').forEach(el=>el.onclick=()=>{
@@ -1055,7 +1126,7 @@
             <button id="pubTop" class="btn btn-p btn-sm" type="button">Share</button>
           </div>
           <div class="card">
-            <div><label class="lbl" for="pb">What’s sparking today?</label><textarea id="pb" class="ta" maxlength="500" placeholder="Share a photo, video, question, or idea with your Circles…">${esc(draft.body)}</textarea><div id="pcc" class="t-m" style="text-align:right;margin-top:3px;">${draft.body.length} / 500</div></div>
+            <div><div class="rb" style="margin-bottom:5px;"><label class="lbl" for="pb" style="margin:0;">What’s sparking today?</label><button id="aiDraft" class="chip ai-chip" type="button" style="min-height:30px;padding:0 11px;font-size:11.5px;">✦ Draft with AI</button></div><textarea id="pb" class="ta" maxlength="500" placeholder="Share a photo, video, question, or idea with your Circles…">${esc(draft.body)}</textarea><div id="pcc" class="t-m" style="text-align:right;margin-top:3px;">${draft.body.length} / 500</div></div>
             <input id="pImgIn" type="file" accept="image/*" style="display:none;"/>
             <input id="pVidIn" type="file" accept="video/*" style="display:none;"/>
             <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;background:var(--deep);border:1px solid var(--b-sub);border-radius:16px;padding:8px 6px;">
@@ -1080,11 +1151,22 @@
             <button id="pub" class="btn btn-p btn-w" type="button">Share</button>
           </div></div>`;
         const pb=vp.querySelector('#pb'); pb.oninput=()=>{draft.body=pb.value;vp.querySelector('#pcc').textContent=`${pb.value.length} / 500`;};
+        const aiDraft = vp.querySelector('#aiDraft'); if (aiDraft) aiDraft.onclick = () => {
+          const ideas = [
+            { body: 'Quick check-in with my Circles: what’s one tiny win or creative project that sparked joy for you this week?', tags: 'sparzi community wins', tone: 'aurora' },
+            { body: 'Stepping outside for five minutes of night-sky watching tonight — drop your favorite constellation or playlist below!', tags: 'nightsky calm space', tone: 'orbital' },
+            { body: 'Hot take for builders: clean dark mode + fast load times beat flashy clutter every time. Agree or disagree?', tags: 'design mobile a11y', tone: 'studio' },
+            { body: 'Sharing my go-to focus setup: phone muted, calm 72 BPM loop on, and a single goal for the next 25 minutes.', tags: 'focus music wellbeing', tone: 'cobalt' }
+          ];
+          const pick = ideas[Math.floor(Math.random() * ideas.length)];
+          draft.body = pick.body; draft.tags = pick.tags; if (!draft.media) draft.tone = pick.tone;
+          rCreate(vp); toast('Spark AI drafted an idea (demo)');
+        };
         const pubTop = vp.querySelector('#pubTop'); if (pubTop) pubTop.onclick=()=>vp.querySelector('#pub').click();
         vp.querySelector('#addImg').onclick=()=>vp.querySelector('#pImgIn').click();
         vp.querySelector('#addVid').onclick=()=>vp.querySelector('#pVidIn').click();
         vp.querySelector('#qPoll').onclick=()=>{draft.pollOn=!draft.pollOn;render();};
-        vp.querySelector('#qLive').onclick=()=>toast('Live Rooms coming soon with Supabase Realtime.');
+        vp.querySelector('#qLive').onclick=()=>{ state.liveTab='host'; state.selLive=null; go('live'); };
         const onPick = async (ev) => {
           const f = ev.target.files && ev.target.files[0]; if (!f) return;
           const res = await processPreviewFile(f);
@@ -1437,12 +1519,321 @@
         const uRep = vp.querySelector('#uRep'); if (uRep) uRep.onclick = () => openReport('user', u.id, u.displayName);
       }
 
+      function generateSparkAiReply(raw) {
+        const t = String(raw || '').toLowerCase();
+        // Gentle youth-safety & privacy guard (local demo only)
+        if (/(\b\d{3}[-.\s]?\d{3}[-.\s]?\d{4}\b|\b\S+@\S+\.\S+\b)/.test(raw)) {
+          return { text: 'Heads up — please don’t share phone numbers, emails, or personal info! This demo uses fictional info only to protect your privacy.', action: { type: 'settings', label: 'Review Safety Settings' } };
+        }
+        if (/(harm|bully|hate|hurt myself|suicide|address|password)/.test(t)) {
+          return { text: 'I’m here to help keep Sparzi kind and safe. If something feels unsafe, you can mute, block, or report anytime from any post or chat — or talk with a trusted adult.', action: { type: 'settings', label: 'Open Safety Controls' } };
+        }
+        if (/(write|draft|post|idea|caption)/.test(t)) {
+          const drafts = [
+            { text: 'Here’s a fresh Spark you can publish right now:\n“Testing calm dark-mode vibes tonight! What’s one app, song, or hobby keeping you inspired this week?”', draftBody: 'Testing calm dark-mode vibes tonight! What’s one app, song, or hobby keeping you inspired this week?', tags: 'sparzi community calm', tone: 'aurora' },
+            { text: 'Try this cozy post for your Circle:\n“Five-minute evening reset: step outside, look up at the sky, and drop your favorite night-sky photo or song below.”', draftBody: 'Five-minute evening reset: step outside, look up at the sky, and drop your favorite night-sky photo or song below.', tags: 'nightsky space wellbeing', tone: 'orbital' },
+            { text: 'Here’s an engaging question for Indie Builders:\n“Big poll idea — what matters most in a social app: privacy controls, calm design, or zero ad clutter?”', draftBody: 'What matters most in a social app: privacy controls, calm design, or zero ad clutter?', tags: 'design privacy sparzi', tone: 'studio' }
+          ];
+          const d = drafts[Math.floor(Math.random() * drafts.length)];
+          return { text: d.text, action: { type: 'use_draft', label: 'Use in Create Post', draftBody: d.draftBody, tags: d.tags, tone: d.tone } };
+        }
+        if (/(tag|hashtag)/.test(t)) {
+          return { text: 'Here are balanced, discovery-friendly #tags based on popular Sparzi Circles:\n#sparzi #indiebuilders #nightsky #a11y #calmweb #climatehope #ambient #stem', action: { type: 'use_tags', label: 'Add Tags to Draft', tags: 'sparzi design community a11y' } };
+        }
+        if (/(circle|group|community|recommend)/.test(t)) {
+          const pick = state.circles.find(c => !c.joined) || state.circles[0];
+          return { text: `Check out **${pick.name}** (${pick.cat}, ${pick.members.toLocaleString()} members): ${pick.desc}`, action: { type: 'open_circle', label: `Open ${pick.name}`, cid: pick.id } };
+        }
+        if (/(live|stream|broadcast|go live)/.test(t)) {
+          return { text: `There are ${state.liveRooms.length} simulated Live Rooms happening right now! You can watch live chat, send floating reactions, or preview hosting your own room.`, action: { type: 'open_live', label: 'Open Sparzi Live' } };
+        }
+        if (/(spark score|algorithm|rank|engine|for you)/.test(t)) {
+          return { text: 'Spark Engine v1.0 scores every eligible post out of 100:\n• Interest (30%)\n• Connection (25%)\n• Quality (15%)\n• Engagement (10%)\n• Freshness (10%)\n• Discovery (10%)\nSpark Shield filters out blocked, unsafe, or non-age-appropriate items first!' };
+        }
+        if (/(safe|privacy|youth|teen|shield|dm)/.test(t)) {
+          return { text: `Your current shields:\n• Private profile: ${state.settings.privateProfile ? 'On' : 'Off'}\n• Youth Safety Mode: ${state.settings.youthSafetyMode ? 'On' : 'Off'}\n• DM policy: ${state.settings.dmPolicy.replace(/_/g,' ')}\n• Content filter: ${state.settings.contentFilter}`, action: { type: 'settings', label: 'Adjust Privacy & Safety' } };
+        }
+        if (/(daily|prompt|icebreaker|question)/.test(t)) {
+          const prompts = [
+            '“If your favorite song were a color palette, what three colors would it be?”',
+            '“What’s one small craft, build, or recipe you want to try this weekend?”',
+            '“Drop a photo of the sky or window view near you right now!”'
+          ];
+          const p = prompts[Math.floor(Math.random() * prompts.length)];
+          return { text: `Today’s Circle icebreaker:\n${p}`, action: { type: 'use_draft', label: 'Post This Prompt', draftBody: p.replace(/[“”]/g, ''), tags: 'daily spark community', tone: 'aurora' } };
+        }
+        if (/(space|moon|star|planet|sky)/.test(t)) {
+          return { text: 'Fun night-sky tip: give your eyes 10 minutes away from bright screens to spot fainter constellations! You can also join Elena’s live stargazing room right now.', action: { type: 'open_live_id', label: 'Join Stargazing Live', lid: 'lv-1' } };
+        }
+        return { text: 'Got it! Remember I’m a simulated local Spark AI (no external servers or tracking). Try asking me to “write a post”, “suggest #tags”, “find a Circle”, “explain Spark Score”, or “open Live”.', action: { type: 'use_draft', label: 'Start a New Post', draftBody: clean(raw, 220), tags: 'sparzi', tone: 'none' } };
+      }
+
+      function rAi(vp) {
+        const prompts = [
+          'Write a post',
+          'Suggest #tags',
+          'Find a Circle',
+          'Open Live',
+          'Explain Spark Score',
+          'Safety tips',
+          'Daily prompt'
+        ];
+        vp.innerHTML = `<div class="chat-wrap">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 14px;background:rgba(12,23,53,0.94);border-bottom:1px solid var(--em-brd);flex-shrink:0;">
+            <div class="row" style="gap:9px;min-width:0;">
+              <div class="av" style="background:linear-gradient(135deg,#18D857,#2563EB);border-color:var(--em-hi);width:38px;height:38px;">${ico.spark}</div>
+              <div class="col" style="gap:1px;min-width:0;"><strong style="font-size:14.5px;">Spark AI <span class="pill p-em" style="margin-left:4px;font-size:9.5px;">LOCAL DEMO</span></strong><span class="t-m" style="font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Private on-device helper · Zero PII sent</span></div>
+            </div>
+            <button id="aiReset" class="chip" style="min-height:34px;font-size:11.5px;padding:0 11px;" type="button">Reset</button>
+          </div>
+          <div class="rail" style="padding:8px 12px;background:var(--deep);border-bottom:1px solid var(--b-sub);flex-shrink:0;">
+            ${prompts.map(pr => `<button class="chip ai-chip" data-aip="${esc(pr)}" type="button" style="min-height:34px;font-size:12px;padding:0 12px;">${esc(pr)}</button>`).join('')}
+          </div>
+          <div id="aiScroll" class="chat-scroll">
+            ${state.aiMsgs.map(m => {
+              const me = m.role === 'user';
+              return `<div class="bub ${me ? 'b-me' : 'b-th'}" style="${me ? '' : 'border-color:var(--em-brd);'}">
+                <div style="white-space:pre-line;">${esc(m.text)}</div>
+                ${m.action ? `<button class="btn btn-p btn-sm" data-aia="${m.id}" type="button" style="margin-top:8px;min-height:36px;font-size:12px;">${esc(m.action.label)}</button>` : ''}
+                <div style="font-size:10px;opacity:.72;margin-top:4px;">${me ? 'You' : 'Spark AI · simulated'} · ${esc(m.time || 'Now')}</div>
+              </div>`;
+            }).join('')}
+          </div>
+          <div style="display:flex;gap:7px;padding:9px 12px;background:var(--void);border-top:1px solid var(--b-sub);flex-shrink:0;">
+            <input id="aiInp" class="inp" placeholder="Ask Spark AI for ideas, tags, or help…" style="min-height:44px;border-radius:999px;"/>
+            <button id="aiSend" class="btn btn-p btn-sm" style="min-height:44px;" type="button">Ask</button>
+          </div>
+        </div>`;
+        const sc = vp.querySelector('#aiScroll'); sc.scrollTop = sc.scrollHeight;
+        const sendPrompt = (txt) => {
+          const val = clean(txt, 320); if (!val) return;
+          state.aiMsgs.push({ id: `ai-u-${Date.now()}`, role: 'user', text: val, time: 'Just now' });
+          const rep = generateSparkAiReply(val);
+          state.aiMsgs.push({ id: `ai-r-${Date.now() + 1}`, role: 'ai', text: rep.text, action: rep.action, time: 'Just now' });
+          if (state.aiMsgs.length > 40) state.aiMsgs = state.aiMsgs.slice(-40);
+          save(); rAi(vp);
+        };
+        vp.querySelector('#aiSend').onclick = () => sendPrompt(vp.querySelector('#aiInp').value);
+        vp.querySelector('#aiInp').onkeydown = (e) => { if (e.key === 'Enter') sendPrompt(vp.querySelector('#aiInp').value); };
+        vp.querySelectorAll('[data-aip]').forEach(b => b.onclick = () => sendPrompt(b.getAttribute('data-aip')));
+        vp.querySelector('#aiReset').onclick = () => {
+          state.aiMsgs = [freshState().aiMsgs[0]];
+          save(); rAi(vp); toast('Spark AI chat cleared');
+        };
+        vp.querySelectorAll('[data-aia]').forEach(b => b.onclick = () => {
+          const msg = state.aiMsgs.find(m => m.id === b.getAttribute('data-aia'));
+          const act = msg && msg.action; if (!act) return;
+          if (act.type === 'use_draft') {
+            draft.body = act.draftBody || draft.body;
+            draft.tags = act.tags || draft.tags;
+            if (!draft.media && act.tone) draft.tone = act.tone;
+            go('create'); toast('Draft copied to Create Post');
+          } else if (act.type === 'use_tags') {
+            draft.tags = act.tags || draft.tags;
+            go('create'); toast('Hashtags added to Create Post');
+          } else if (act.type === 'open_circle') {
+            state.selCircle = act.cid; go('circles');
+          } else if (act.type === 'open_live') {
+            state.liveTab = 'rooms'; state.selLive = null; go('live');
+          } else if (act.type === 'open_live_id') {
+            state.selLive = act.lid; state.liveTab = 'rooms'; go('live');
+          } else if (act.type === 'settings') {
+            go('settings');
+          }
+        });
+      }
+
+      const LIVE_BOT_LINES = [
+        ['Samira', 'This vibe is awesome!'],
+        ['Nora', 'Love how smooth the mobile layout feels.'],
+        ['Devon', 'Dropping sparkles from STEM club!'],
+        ['Hana', 'Joining in with a cup of mint tea.'],
+        ['Leo', 'Great moderation & zero clutter.'],
+        ['Priya', 'Saving this Circle to my favorites!']
+      ];
+
+      function rLive(vp) {
+        clearInterval(liveTimer); liveTimer = null;
+        const active = state.selLive ? state.liveRooms.find(r => r.id === state.selLive) : null;
+        if (active) {
+          toastEl.classList.add('chat');
+          vp.innerHTML = `<div class="chat-wrap">
+            <div style="position:relative;flex-shrink:0;overflow:hidden;border-bottom:1px solid var(--b-sub);" id="lvStage">
+              ${art(active.tone, 210)}
+              <div style="position:absolute;inset:0;background:linear-gradient(180deg, rgba(2,6,18,0.68) 0%, rgba(2,6,18,0.18) 50%, rgba(2,6,18,0.82) 100%);display:flex;flex-direction:column;justify-content:space-between;padding:10px 12px;">
+                <div class="rb" style="gap:6px;flex-wrap:wrap;">
+                  <div class="row" style="gap:6px;">
+                    <span class="live-badge"><span class="live-dot"></span>LIVE</span>
+                    <span class="pill" style="background:rgba(3,8,22,.78);color:#FFF;" id="lvViewers">👁 ${active.viewers}</span>
+                    <span class="pill" style="background:rgba(3,8,22,.78);color:var(--em-hi);" id="lvTimer">${fmtDur(active.startedSec)}</span>
+                  </div>
+                  <div class="row" style="gap:6px;">
+                    <button id="lvAudio" class="chip" type="button" style="min-height:30px;padding:0 10px;font-size:11.5px;background:rgba(3,8,22,.78);">${state.liveMuted ? 'Muted' : 'Audio'}</button>
+                    <button id="lvExit" class="btn btn-d btn-sm" type="button" style="min-height:30px;padding:0 11px;font-size:11.5px;">${active.isHost ? 'End Live' : 'Leave'}</button>
+                  </div>
+                </div>
+                <div class="col" style="gap:4px;">
+                  <div class="row" style="gap:8px;">
+                    <div class="av" style="background:${esc(active.color)};width:34px;height:34px;font-size:12px;">${esc(active.initials)}</div>
+                    <div class="col" style="gap:0;min-width:0;"><strong style="font-size:14px;">${esc(active.title)}</strong><span class="t-m" style="font-size:11px;color:#E2E8F0;">${esc(active.host)} · ${esc(active.cname)} · Simulated</span></div>
+                  </div>
+                  ${state.settings.captionsAlwaysOn ? `<div style="padding:5px 9px;border-radius:10px;background:rgba(3,8,22,.82);font-size:12px;color:#FFF;">${esc(active.cap)}</div>` : ''}
+                </div>
+              </div>
+              <div id="lvFloatHost" style="position:absolute;inset:0;pointer-events:none;overflow:hidden;"></div>
+            </div>
+            <div class="rb" style="padding:6px 12px;background:var(--deep);border-bottom:1px solid var(--b-sub);flex-shrink:0;">
+              <span class="pill p-em" style="font-size:10.5px;">🛡 Youth-Safe Chat Shield</span>
+              <div class="row" style="gap:5px;">
+                <button id="lvMuteChat" class="chip" type="button" style="min-height:30px;padding:0 10px;font-size:11px;">${state.liveChatMuted ? 'Unmute Chat' : 'Mute Chat'}</button>
+                <button id="lvRep" class="chip" type="button" style="min-height:30px;padding:0 10px;font-size:11px;color:var(--warn);">Report</button>
+              </div>
+            </div>
+            <div id="lvChat" class="chat-scroll" style="gap:6px;padding:10px 12px;">
+              ${state.liveChatMuted ? '<p class="t-m" style="text-align:center;margin:auto;">Live chat muted on your device.</p>' : active.msgs.map(m => `<div style="font-size:13px;line-height:1.35;background:rgba(12,23,53,0.72);border:1px solid var(--b-sub);border-radius:12px;padding:6px 10px;"><strong style="color:var(--em-hi);">${esc(m.user)}:</strong> ${esc(m.text)}</div>`).join('')}
+            </div>
+            <div class="row" style="padding:6px 12px 0;justify-content:space-between;background:var(--void);flex-shrink:0;">
+              <div class="row" style="gap:6px;">
+                ${['💚','🔥','✨','👏'].map(em => `<button class="react-c" data-lvrx="${em}" type="button" style="font-size:15px;padding:4px 10px;min-height:34px;">${em}</button>`).join('')}
+              </div>
+              <span class="t-m" id="lvRxCnt" style="font-size:11.5px;">${active.rxCount} reactions</span>
+            </div>
+            <div style="display:flex;gap:7px;padding:8px 12px;background:var(--void);border-top:1px solid var(--b-sub);flex-shrink:0;">
+              <input id="lvInp" class="inp" placeholder="Say something in live chat…" style="min-height:44px;border-radius:999px;"/>
+              <button id="lvSend" class="btn btn-p btn-sm" style="min-height:44px;" type="button">Send</button>
+            </div>
+          </div>`;
+          const chatEl = vp.querySelector('#lvChat'); chatEl.scrollTop = chatEl.scrollHeight;
+          const spawnFloat = (em) => {
+            if (state.settings.reducedMotion) return;
+            const host = vp.querySelector('#lvFloatHost'); if (!host) return;
+            const s = document.createElement('span');
+            s.className = 'float-rx';
+            s.textContent = em;
+            s.style.right = `${14 + Math.floor(Math.random() * 54)}px`;
+            host.appendChild(s);
+            setTimeout(() => s.remove(), 1300);
+          };
+          vp.querySelector('#lvAudio').onclick = () => { state.liveMuted = !state.liveMuted; save(); rLive(vp); };
+          vp.querySelector('#lvMuteChat').onclick = () => { state.liveChatMuted = !state.liveChatMuted; save(); rLive(vp); };
+          vp.querySelector('#lvRep').onclick = () => openReport('live', active.id, `${active.title} (Live)`);
+          vp.querySelector('#lvExit').onclick = () => {
+            clearInterval(liveTimer); liveTimer = null;
+            if (active.isHost) {
+              state.liveRooms = state.liveRooms.filter(r => r.id !== active.id);
+              toast('Ended your simulated live room');
+            }
+            state.selLive = null; toastEl.classList.remove('chat'); save(); rLive(vp);
+          };
+          vp.querySelectorAll('[data-lvrx]').forEach(b => b.onclick = () => {
+            active.rxCount++;
+            const cEl = vp.querySelector('#lvRxCnt'); if (cEl) cEl.textContent = `${active.rxCount} reactions`;
+            spawnFloat(b.getAttribute('data-lvrx'));
+          });
+          const sendLv = () => {
+            const inp = vp.querySelector('#lvInp'), txt = clean(inp.value, 220); if (!txt) return;
+            active.msgs.push({ id: `lm-${Date.now()}`, user: state.user?.displayName?.split(' ')[0] || 'You', text: txt });
+            if (active.msgs.length > 40) active.msgs = active.msgs.slice(-40);
+            inp.value = '';
+            if (!state.liveChatMuted) {
+              const row = document.createElement('div');
+              row.style.cssText = 'font-size:13px;line-height:1.35;background:rgba(12,70,40,0.45);border:1px solid var(--em-brd);border-radius:12px;padding:6px 10px;';
+              row.innerHTML = `<strong style="color:var(--em-hi);">${esc(state.user?.displayName?.split(' ')[0] || 'You')}:</strong> ${esc(txt)}`;
+              chatEl.appendChild(row); chatEl.scrollTop = chatEl.scrollHeight;
+            }
+            save();
+          };
+          vp.querySelector('#lvSend').onclick = sendLv;
+          vp.querySelector('#lvInp').onkeydown = (e) => { if (e.key === 'Enter') sendLv(); };
+          let ticks = 0;
+          liveTimer = setInterval(() => {
+            if (state.screen !== 'live' || state.selLive !== active.id) { clearInterval(liveTimer); liveTimer = null; return; }
+            ticks++;
+            active.startedSec++;
+            const tEl = document.getElementById('lvTimer'); if (tEl) tEl.textContent = fmtDur(active.startedSec);
+            if (ticks % 3 === 0) {
+              active.viewers = Math.max(12, active.viewers + (Math.random() > 0.45 ? 1 : -1) * Math.ceil(Math.random() * 3));
+              const vEl = document.getElementById('lvViewers'); if (vEl) vEl.textContent = `👁 ${active.viewers}`;
+            }
+            if (ticks % 5 === 0 && !state.liveChatMuted) {
+              const [u, line] = LIVE_BOT_LINES[Math.floor(Math.random() * LIVE_BOT_LINES.length)];
+              active.msgs.push({ id: `lmb-${Date.now()}`, user: u, text: line });
+              if (active.msgs.length > 40) active.msgs = active.msgs.slice(-40);
+              const row = document.createElement('div');
+              row.style.cssText = 'font-size:13px;line-height:1.35;background:rgba(12,23,53,0.72);border:1px solid var(--b-sub);border-radius:12px;padding:6px 10px;';
+              row.innerHTML = `<strong style="color:var(--em-hi);">${esc(u)}:</strong> ${esc(line)}`;
+              chatEl.appendChild(row); chatEl.scrollTop = chatEl.scrollHeight;
+              spawnFloat(['💚','✨','🔥'][Math.floor(Math.random() * 3)]);
+            }
+          }, 1000);
+          return;
+        }
+        toastEl.classList.remove('chat');
+        vp.innerHTML = `<div class="pad">
+          <div class="rb">
+            <div class="col" style="gap:2px;"><h1 class="t-h">Sparzi Live</h1><p class="t-m">Simulated Live Rooms · Camera off by default</p></div>
+            <span class="live-badge"><span class="live-dot"></span>${state.liveRooms.length} LIVE</span>
+          </div>
+          <div class="rail">
+            <button class="chip ${state.liveTab==='rooms'?'on':''}" data-lt="rooms" type="button">Live Rooms (${state.liveRooms.length})</button>
+            <button class="chip ${state.liveTab==='host'?'on':''}" data-lt="host" type="button">📡 Go Live (Demo)</button>
+          </div>
+          ${state.liveTab === 'host' ? `<div class="card">
+            <div class="rb"><h2 class="t-s">Start a Simulated Live Room</h2><span class="pill p-w">Demo Preview</span></div>
+            <div class="art" style="position:relative;">${art(liveDraft.tone, 140)}<span class="live-badge" style="position:absolute;top:10px;left:10px;"><span class="live-dot"></span>PREVIEW</span><span class="art-lbl">Camera off by default for privacy</span></div>
+            <div><label class="lbl" for="lvTitle">Room Title</label><input id="lvTitle" class="inp" maxlength="60" value="${esc(liveDraft.title)}" placeholder="e.g., Late-Night Sketch & Chat"/></div>
+            <div><span class="lbl">Circle</span><div class="rail">${state.circles.map(c=>`<button class="chip ${liveDraft.cid===c.id?'on':''}" data-lvc="${c.id}" type="button">${esc(c.name)}</button>`).join('')}</div></div>
+            <div><span class="lbl">Stage Theme</span><div class="rail">${[['aurora','Aurora'],['orbital','Orbital'],['studio','Studio'],['forest','Garden'],['cobalt','Audio']].map(([k,l])=>`<button class="chip ${liveDraft.tone===k?'on':''}" data-lvtn="${k}" type="button">${l}</button>`).join('')}</div></div>
+            <div class="tg-row"><span class="lbl" style="margin:0;">Live Captions On</span><button id="lvCapT" class="sw ${liveDraft.caps?'on':''}" type="button" role="switch" aria-checked="${liveDraft.caps}"></button></div>
+            <div class="tg-row"><span class="lbl" style="margin:0;">Youth-Safe Chat Shield</span><button id="lvShT" class="sw ${liveDraft.shield?'on':''}" type="button" role="switch" aria-checked="${liveDraft.shield}"></button></div>
+            <div id="lvErr" class="err" hidden></div>
+            <button id="lvStart" class="btn btn-p btn-w" type="button">Start Simulated Live Room</button>
+          </div>` : `<div class="col" style="gap:11px;">
+            ${state.liveRooms.map(lv => `<button class="card" data-openlv="${lv.id}" type="button" style="padding:0;overflow:hidden;text-align:left;cursor:pointer;border-color:rgba(248,113,113,0.34);">
+              <div style="position:relative;">${art(lv.tone, 148)}
+                <span class="live-badge" style="position:absolute;top:10px;left:10px;"><span class="live-dot"></span>LIVE</span>
+                <span class="pill" style="position:absolute;top:10px;right:10px;background:rgba(3,8,22,.82);color:#FFF;">👁 ${lv.viewers} watching</span>
+                <span class="art-lbl">${esc(lv.cname)} · ${fmtDur(lv.startedSec)}</span>
+              </div>
+              <div style="padding:12px 14px;display:flex;align-items:center;gap:10px;">
+                <div class="av" style="background:${esc(lv.color)};width:40px;height:40px;">${esc(lv.initials)}</div>
+                <div class="col grow" style="gap:2px;"><strong style="font-size:15px;">${esc(lv.title)}</strong><span class="t-m">${esc(lv.host)} · Youth-Safe Shield On</span></div>
+                <span style="color:var(--em-hi);font-weight:900;font-size:18px;">→</span>
+              </div>
+            </button>`).join('')}
+          </div>`}
+        </div>`;
+        vp.querySelectorAll('[data-lt]').forEach(b => b.onclick = () => { state.liveTab = b.getAttribute('data-lt'); rLive(vp); });
+        vp.querySelectorAll('[data-openlv]').forEach(b => b.onclick = () => { state.selLive = b.getAttribute('data-openlv'); rLive(vp); });
+        const lvTitle = vp.querySelector('#lvTitle'); if (lvTitle) lvTitle.oninput = (e) => { liveDraft.title = e.target.value; };
+        vp.querySelectorAll('[data-lvc]').forEach(b => b.onclick = () => { liveDraft.cid = b.getAttribute('data-lvc'); rLive(vp); });
+        vp.querySelectorAll('[data-lvtn]').forEach(b => b.onclick = () => { liveDraft.tone = b.getAttribute('data-lvtn'); rLive(vp); });
+        const lvCapT = vp.querySelector('#lvCapT'); if (lvCapT) lvCapT.onclick = () => { liveDraft.caps = !liveDraft.caps; rLive(vp); };
+        const lvShT = vp.querySelector('#lvShT'); if (lvShT) lvShT.onclick = () => { liveDraft.shield = !liveDraft.shield; rLive(vp); };
+        const lvStart = vp.querySelector('#lvStart'); if (lvStart) lvStart.onclick = () => {
+          const title = clean(liveDraft.title, 60);
+          if (title.length < 3) { const er = vp.querySelector('#lvErr'); er.hidden = false; er.textContent = 'Give your live room a title (3+ characters).'; return; }
+          const c = state.circles.find(x => x.id === liveDraft.cid) || state.circles[0];
+          const meU = state.user || PERSONAS[0];
+          const room = {
+            id: `lv-host-${Date.now()}`, title, hostId: meU.id, host: meU.displayName, initials: meU.initials, color: meU.avatarColor || '#16A34A',
+            cid: c.id, cname: c.name, tone: liveDraft.tone, viewers: 14, startedSec: 0, isHost: true,
+            cap: liveDraft.caps ? '“Live captions enabled · Welcome everyone to my simulated Sparzi Live room!”' : '',
+            rxCount: 0, msgs: [{ id: `lmm-${Date.now()}`, user: 'Spark Shield', text: 'Simulated Live Room started. Chat moderation is active.' }]
+          };
+          state.liveRooms.unshift(room);
+          liveDraft = { title: '', cid: c.id, tone: liveDraft.tone, aud: 'circles', caps: true, shield: true };
+          state.selLive = room.id; state.liveTab = 'rooms';
+          save(); rLive(vp); toast('You’re live (simulated demo)!');
+        };
+      }
+
       function render() {
         document.body.classList.toggle('hc', Boolean(state.settings.highContrastBoost));
         document.body.classList.toggle('rm', Boolean(state.settings.reducedMotion));
         renderChrome();
         const vp = document.getElementById('vp');
-        ({ welcome:rWelcome, registration:rReg, login:rLogin, home:rHome, watch:rWatch, create:rCreate, circles:rCircles, my_space:rProfile, messages:rMessages, notifications:rNotifs, settings:rSettings, people:rPeople, user_profile:rUserProfile }[state.screen] || rWelcome)(vp);
+        ({ welcome:rWelcome, registration:rReg, login:rLogin, home:rHome, watch:rWatch, create:rCreate, circles:rCircles, my_space:rProfile, messages:rMessages, notifications:rNotifs, settings:rSettings, people:rPeople, user_profile:rUserProfile, ai:rAi, live:rLive }[state.screen] || rWelcome)(vp);
       }
 
       const frame = document.getElementById('frame'), tb = document.getElementById('toolbar');
