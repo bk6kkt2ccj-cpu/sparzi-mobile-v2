@@ -196,7 +196,7 @@
     }
     .poll-opt.voted { border-color: var(--em-hi); }
     .poll-fill { position: absolute; left: 0; top: 0; bottom: 0; background: rgba(34,197,94,.22); pointer-events: none; transition: width .22s ease; }
-    .poll-opt > span { position: relative; z-index: 1; }
+    .poll-opt > span:not(.poll-fill) { position: relative; z-index: 1; }
     .acts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; border-top: 1px solid var(--b-sub); padding-top: 9px; }
     .act {
       min-height: 42px; border-radius: 11px; border: 1px solid transparent; background: var(--deep);
