@@ -1,133 +1,94 @@
-import { useId } from 'react';
-import { View } from 'react-native';
-import Svg, {
-  Circle,
-  Defs,
-  Ellipse,
-  LinearGradient,
-  Path,
-  RadialGradient,
-  Rect,
-  Stop,
-} from 'react-native-svg';
+import { Text, View } from 'react-native';
+import Svg, { Defs, LinearGradient, Path, Stop } from 'react-native-svg';
 
 export interface BrandMarkProps {
   size?: number;
 }
 
 /**
- * Placeholder Sparzi orbital "S" brand mark rendered inline with SVG.
- * Replace with the official Sparzi logo asset once attached to the project.
+ * Recreates Sparzi's signature blue-to-emerald ribbon "S" mark with upper-right spark star
+ * matching the official visual design reference.
  */
 export function BrandMark({ size = 44 }: BrandMarkProps) {
-  const rawId = useId();
-  const uid = rawId.replace(/[^a-zA-Z0-9_-]/g, '');
-  const bgId = `bm-bg-${uid}`;
-  const glowId = `bm-glow-${uid}`;
-  const coreId = `bm-core-${uid}`;
-  const ringId = `bm-ring-${uid}`;
-
+  const height = Math.round(size * 0.86);
   return (
-    <View
-      accessible
+    <Svg
+      width={size}
+      height={height}
+      viewBox="0 0 120 104"
       accessibilityRole="image"
-      accessibilityLabel="Sparzi logo mark (placeholder)"
-      style={{ width: size, height: size }}
+      accessibilityLabel="Sparzi ribbon S logo with spark star"
     >
-      <Svg width={size} height={size} viewBox="0 0 100 100">
-        <Defs>
-          <LinearGradient id={bgId} x1="0" y1="0" x2="1" y2="1">
-            <Stop offset="0%" stopColor="#0D2562" />
-            <Stop offset="55%" stopColor="#07163B" />
-            <Stop offset="100%" stopColor="#030A1F" />
-          </LinearGradient>
-          <RadialGradient id={glowId} cx="36%" cy="28%" r="72%">
-            <Stop offset="0%" stopColor="#3B82F6" stopOpacity="0.62" />
-            <Stop offset="55%" stopColor="#1D4ED8" stopOpacity="0.22" />
-            <Stop offset="100%" stopColor="#050D24" stopOpacity="0" />
-          </RadialGradient>
-          <LinearGradient id={coreId} x1="0.15" y1="0.1" x2="0.85" y2="0.95">
-            <Stop offset="0%" stopColor="#2563EB" />
-            <Stop offset="52%" stopColor="#1E40AF" />
-            <Stop offset="100%" stopColor="#0B2259" />
-          </LinearGradient>
-          <LinearGradient id={ringId} x1="0" y1="1" x2="1" y2="0">
-            <Stop offset="0%" stopColor="#0D9488" />
-            <Stop offset="48%" stopColor="#22C55E" />
-            <Stop offset="100%" stopColor="#86EFAC" />
-          </LinearGradient>
-        </Defs>
+      <Defs>
+        <LinearGradient id="sparziBlueTop" x1="0" y1="0" x2="1" y2="0.6">
+          <Stop offset="0%" stopColor="#00C6FF" />
+          <Stop offset="55%" stopColor="#0066FF" />
+          <Stop offset="100%" stopColor="#1CE84A" />
+        </LinearGradient>
+        <LinearGradient id="sparziGreenBot" x1="0" y1="0.2" x2="1" y2="0.8">
+          <Stop offset="0%" stopColor="#0077FF" />
+          <Stop offset="50%" stopColor="#0CC43B" />
+          <Stop offset="100%" stopColor="#6BFF63" />
+        </LinearGradient>
+        <LinearGradient id="sparziSpark" x1="0" y1="0" x2="1" y2="1">
+          <Stop offset="0%" stopColor="#FFFFFF" />
+          <Stop offset="100%" stopColor="#D7FFE0" />
+        </LinearGradient>
+      </Defs>
 
-        {/* Rounded deep navy emblem base */}
-        <Rect
-          x="3"
-          y="3"
-          width="94"
-          height="94"
-          rx="28"
-          fill={`url(#${bgId})`}
-          stroke="rgba(147, 197, 253, 0.34)"
-          strokeWidth="2"
-        />
-        <Rect x="3" y="3" width="94" height="94" rx="28" fill={`url(#${glowId})`} />
+      {/* Upper sweeping blue-to-green ribbon */}
+      <Path
+        d="M92 24C80 12 46 10 27 25C16 33 17 48 31 54C42 58 63 59 73 63C66 49 48 48 42 42C37 37 44 29 59 29C71 29 83 32 90 36C96 31 95 27 92 24Z"
+        fill="url(#sparziBlueTop)"
+      />
+      {/* Lower sweeping blue-to-neon-emerald ribbon */}
+      <Path
+        d="M25 78C39 92 73 94 92 78C103 68 101 52 85 46C73 41 53 41 44 37C51 52 70 53 77 60C82 65 75 74 59 74C46 74 34 70 26 65C20 71 21 75 25 78Z"
+        fill="url(#sparziGreenBot)"
+      />
+      {/* 4-point spark star */}
+      <Path
+        d="M96 4 L99.5 16.5 L112 20 L99.5 23.5 L96 36 L92.5 23.5 L80 20 L92.5 16.5 Z"
+        fill="url(#sparziSpark)"
+      />
+    </Svg>
+  );
+}
 
-        {/* Back half of the tilted emerald orbital ring */}
-        <Path
-          d="M 14 57 C 11 40, 32 23, 60 22 C 77 21, 88 29, 88 38"
-          fill="none"
-          stroke="#16A34A"
-          strokeOpacity="0.52"
-          strokeWidth="4.5"
-          strokeLinecap="round"
-        />
+export interface WordmarkProps {
+  fontSize?: number;
+}
 
-        {/* Subtle inner royal-blue orbital sphere */}
-        <Circle
-          cx="50"
-          cy="50"
-          r="30"
-          fill={`url(#${coreId})`}
-          stroke="rgba(147, 197, 253, 0.36)"
-          strokeWidth="1.5"
-        />
-
-        {/* Specular highlight arc inside sphere */}
-        <Ellipse
-          cx="41"
-          cy="34"
-          rx="14"
-          ry="7"
-          transform="rotate(-18 41 34)"
-          fill="#60A5FA"
-          fillOpacity="0.22"
-        />
-
-        {/* Bold white geometric "S" glyph */}
-        <Path
-          d="M 61.5 34.5 C 59 31.2, 54.4 29.5, 49.5 29.5 C 41.2 29.5, 36.2 33.8, 36.2 39.6 C 36.2 46.2, 42.2 48.6, 50.4 50.4 C 58.3 52.1, 63.5 54.4, 63.5 60.5 C 63.5 66.8, 57.6 71.2, 49.2 71.2 C 42.8 71.2, 37.8 69.1, 34.6 64.9"
-          fill="none"
-          stroke="#FFFFFF"
-          strokeWidth="9.5"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-
-        {/* Front half of the emerald orbital ring sweeping over the sphere */}
-        <Path
-          d="M 88 38 C 90 54, 69 72, 40 74 C 24 75, 16 67, 14 57"
-          fill="none"
-          stroke={`url(#${ringId})`}
-          strokeWidth="5.2"
-          strokeLinecap="round"
-        />
-
-        {/* Glowing emerald orbital spark node */}
-        <Circle cx="81" cy="28" r="7" fill="#22C55E" fillOpacity="0.26" />
-        <Circle cx="81" cy="28" r="3.6" fill="#86EFAC" />
-
-        {/* Secondary cobalt star accent */}
-        <Circle cx="21" cy="72" r="2.2" fill="#93C5FD" fillOpacity="0.85" />
-      </Svg>
+/**
+ * Bold italic lowercase "sparzi." wordmark with signature bright emerald dot.
+ */
+export function SparziWordmark({ fontSize = 26 }: WordmarkProps) {
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'baseline' }}>
+      <Text
+        accessibilityLabel="Sparzi"
+        style={{
+          color: '#FFFFFF',
+          fontSize,
+          fontWeight: '900',
+          fontStyle: 'italic',
+          letterSpacing: -1.1,
+          lineHeight: Math.round(fontSize * 1.12),
+        }}
+      >
+        sparzi
+      </Text>
+      <Text
+        style={{
+          color: '#32E850',
+          fontSize: Math.round(fontSize * 1.1),
+          fontWeight: '900',
+          marginLeft: 1,
+          lineHeight: Math.round(fontSize * 1.12),
+        }}
+      >
+        .
+      </Text>
     </View>
   );
 }

@@ -1,298 +1,187 @@
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
-import Svg, { Circle, Path } from 'react-native-svg';
-import { BrandMark } from '../components/BrandMark.tsx';
-import { ActionButton, Pill } from '../components/Primitives.tsx';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import Svg, { Defs, Ellipse, LinearGradient, RadialGradient, Rect, Stop } from 'react-native-svg';
+import { BrandMark, SparziWordmark } from '../components/BrandMark.tsx';
+import { Pill } from '../components/Primitives.tsx';
 import { DEMO_PERSONAS } from '../data/seed.ts';
-import { radii, spacing, typeScale } from '../design/tokens.ts';
+import { radii, spacing, touchTargetMin } from '../design/tokens.ts';
 import { useSparziStore } from '../state/SparziStore.tsx';
-
-function SparkIcon({ color }: { color: string }) {
-  return (
-    <Svg width={20} height={20} viewBox="0 0 24 24" fill="none">
-      <Path
-        d="M12 3L14.3 9.2L20.5 11.5L14.3 13.8L12 20L9.7 13.8L3.5 11.5L9.7 9.2L12 3Z"
-        stroke={color}
-        strokeWidth={2}
-        strokeLinejoin="round"
-      />
-    </Svg>
-  );
-}
-
-function ShieldIcon({ color }: { color: string }) {
-  return (
-    <Svg width={20} height={20} viewBox="0 0 24 24" fill="none">
-      <Path
-        d="M12 3.5L5.5 6.2V11.8C5.5 16.05 8.27 19.65 12 21C15.73 19.65 18.5 16.05 18.5 11.8V6.2L12 3.5Z"
-        stroke={color}
-        strokeWidth={2}
-        strokeLinejoin="round"
-      />
-      <Path
-        d="M9.2 12L11.2 14L15 10"
-        stroke={color}
-        strokeWidth={2}
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </Svg>
-  );
-}
-
-function CirclesIcon({ color }: { color: string }) {
-  return (
-    <Svg width={20} height={20} viewBox="0 0 24 24" fill="none">
-      <Circle cx="9.5" cy="12" r="5" stroke={color} strokeWidth={2} />
-      <Circle cx="15" cy="12" r="4.5" stroke={color} strokeWidth={2} />
-    </Svg>
-  );
-}
 
 export function WelcomeScreen() {
   const { palette, dispatch, navigate } = useSparziStore();
 
   return (
-    <ScrollView
-      style={{ flex: 1, backgroundColor: palette.baseBg }}
-      contentContainerStyle={styles.container}
-    >
-      {/* Hero section */}
-      <View style={styles.heroBlock}>
-        <View
-          style={[
-            styles.haloOuter,
-            {
-              backgroundColor: palette.emeraldSoft,
-              borderColor: palette.emeraldBorder,
-            },
-          ]}
-        >
-          <View
-            style={[
-              styles.haloInner,
-              {
-                backgroundColor: palette.deepSurface,
-                borderColor: palette.borderSubtle,
-              },
-            ]}
-          >
-            <BrandMark size={84} />
-          </View>
-        </View>
-
-        <View style={styles.brandBadgeRow}>
-          <Text style={[styles.wordmark, { color: palette.textPrimary }]}>Sparzi</Text>
-          <Pill label="2.0 DEMO" tone="emerald" />
-        </View>
-
-        <Text
-          accessibilityRole="header"
-          style={[typeScale.hero, styles.slogan, { color: palette.textPrimary }]}
-        >
-          Your World.{'\n'}Your People.{'\n'}Your Spark.
-        </Text>
-
-        <Text style={[typeScale.body, styles.subtitle, { color: palette.textSecondary }]}>
-          A calmer, privacy-first social experience built for curious communities, clear controls,
-          and respectful conversation.
-        </Text>
+    <View style={[styles.root, { backgroundColor: palette.voidBg }]}>
+      {/* Cosmic blue & emerald horizon backdrop matching reference splash */}
+      <View style={StyleSheet.absoluteFill} pointerEvents="none">
+        <Svg width="100%" height="100%" viewBox="0 0 400 840" preserveAspectRatio="xMidYMid slice">
+          <Defs>
+            <LinearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+              <Stop offset="0%" stopColor="#020817" />
+              <Stop offset="55%" stopColor="#041538" />
+              <Stop offset="100%" stopColor="#02091A" />
+            </LinearGradient>
+            <RadialGradient id="glowTop" cx="50%" cy="28%" r="48%">
+              <Stop offset="0%" stopColor="#0084FF" stopOpacity="0.30" />
+              <Stop offset="100%" stopColor="#020817" stopOpacity="0" />
+            </RadialGradient>
+            <RadialGradient id="glowGreen" cx="58%" cy="74%" r="45%">
+              <Stop offset="0%" stopColor="#1CE84A" stopOpacity="0.28" />
+              <Stop offset="100%" stopColor="#020817" stopOpacity="0" />
+            </RadialGradient>
+            <LinearGradient id="horizon" x1="0" y1="0" x2="1" y2="0">
+              <Stop offset="0%" stopColor="#0095FF" />
+              <Stop offset="50%" stopColor="#2EE65B" />
+              <Stop offset="100%" stopColor="#00C2FF" />
+            </LinearGradient>
+          </Defs>
+          <Rect width="400" height="840" fill="url(#sky)" />
+          <Rect width="400" height="840" fill="url(#glowTop)" />
+          <Rect width="400" height="840" fill="url(#glowGreen)" />
+          <Ellipse cx="200" cy="705" rx="340" ry="190" fill="#031433" stroke="url(#horizon)" strokeWidth="2.5" opacity="0.92" />
+          <Ellipse cx="200" cy="735" rx="300" ry="165" fill="none" stroke="#1CE84A" strokeWidth="1.2" opacity="0.35" />
+        </Svg>
       </View>
 
-      {/* Concise highlights */}
-      <View
-        style={[
-          styles.highlightsCard,
-          {
-            backgroundColor: palette.cardSurface,
-            borderColor: palette.borderSubtle,
-          },
-        ]}
-      >
-        <View style={styles.highlightRow}>
-          <View
-            style={[
-              styles.highlightIconWrap,
-              { backgroundColor: palette.emeraldSoft, borderColor: palette.emeraldBorder },
-            ]}
-          >
-            <CirclesIcon color={palette.emeraldBright} />
-          </View>
-          <View style={styles.highlightCopy}>
-            <Text style={[typeScale.bodyStrong, { color: palette.textPrimary }]}>
-              Intentional Circles
-            </Text>
-            <Text style={[typeScale.caption, { color: palette.textSecondary }]}>
-              Topic-led communities with visible rules and youth-safe moderation.
-            </Text>
-          </View>
+      <ScrollView contentContainerStyle={styles.container}>
+        <View style={styles.topBadge}>
+          <Pill label="LIVE DEMO · SPARK ENGINE v1.0" tone="emerald" />
         </View>
 
-        <View style={[styles.divider, { backgroundColor: palette.borderSubtle }]} />
-
-        <View style={styles.highlightRow}>
-          <View
-            style={[
-              styles.highlightIconWrap,
-              { backgroundColor: palette.infoSoft, borderColor: 'rgba(56, 189, 248, 0.4)' },
-            ]}
-          >
-            <ShieldIcon color={palette.info} />
-          </View>
-          <View style={styles.highlightCopy}>
-            <Text style={[typeScale.bodyStrong, { color: palette.textPrimary }]}>
-              Safety by Default
-            </Text>
-            <Text style={[typeScale.caption, { color: palette.textSecondary }]}>
-              Private profiles, DM shields, and stricter teen safeguards out of the box.
-            </Text>
-          </View>
+        <View style={styles.heroCenter}>
+          <BrandMark size={148} />
+          <SparziWordmark fontSize={54} />
+          <Text style={styles.slogan}>Your World. Your People. Your Spark.</Text>
         </View>
 
-        <View style={[styles.divider, { backgroundColor: palette.borderSubtle }]} />
-
-        <View style={styles.highlightRow}>
-          <View
-            style={[
-              styles.highlightIconWrap,
-              { backgroundColor: palette.emeraldSoft, borderColor: palette.emeraldBorder },
-            ]}
+        <View style={styles.actions}>
+          <Pressable
+            onPress={() => navigate('registration')}
+            accessibilityRole="button"
+            accessibilityLabel="Create Account"
+            style={({ pressed }) => [styles.primaryPill, { opacity: pressed ? 0.88 : 1 }]}
           >
-            <SparkIcon color={palette.emeraldBright} />
-          </View>
-          <View style={styles.highlightCopy}>
-            <Text style={[typeScale.bodyStrong, { color: palette.textPrimary }]}>
-              Accessible Craft
-            </Text>
-            <Text style={[typeScale.caption, { color: palette.textSecondary }]}>
-              High-contrast mode, captions always on, and calm 44pt+ touch controls.
-            </Text>
+            <Text style={styles.primaryPillText}>Create Account</Text>
+          </Pressable>
+
+          <Pressable
+            onPress={() => navigate('login')}
+            accessibilityRole="button"
+            accessibilityLabel="Log In"
+            style={({ pressed }) => [styles.secondaryPill, { opacity: pressed ? 0.85 : 1 }]}
+          >
+            <Text style={styles.secondaryPillText}>Log In</Text>
+          </Pressable>
+
+          <Pressable
+            onPress={() => dispatch({ type: 'LOGIN', personaId: DEMO_PERSONAS[0].id })}
+            accessibilityRole="button"
+            accessibilityLabel="Explore demo immediately"
+            style={styles.exploreLink}
+          >
+            <Text style={styles.exploreText}>Explore Demo →</Text>
+          </Pressable>
+
+          <View style={styles.dots} aria-hidden>
+            <View style={[styles.dot, styles.dotActive]} />
+            <View style={styles.dot} />
+            <View style={styles.dot} />
+            <View style={styles.dot} />
           </View>
         </View>
-      </View>
-
-      {/* Simulated demo notice */}
-      <View
-        style={[
-          styles.demoNotice,
-          {
-            backgroundColor: palette.deepSurface,
-            borderColor: palette.borderSubtle,
-          },
-        ]}
-      >
-        <Pill label="SIMULATED" tone="warning" />
-        <Text style={[typeScale.caption, { color: palette.textSecondary, flex: 1 }]}>
-          This interactive preview uses fictional personas and local in-memory data only — no real
-          accounts or personal information are collected.
-        </Text>
-      </View>
-
-      {/* Primary CTAs */}
-      <View style={styles.ctaStack}>
-        <ActionButton
-          label="Create Account"
-          onPress={() => navigate('registration')}
-          variant="primary"
-          accessibilityLabel="Create a fictional demo account"
-        />
-        <ActionButton
-          label="Log In"
-          onPress={() => navigate('login')}
-          variant="secondary"
-          accessibilityLabel="Log in with a fictional demo persona"
-        />
-        <ActionButton
-          label="Explore Demo"
-          onPress={() => dispatch({ type: 'LOGIN', personaId: DEMO_PERSONAS[0].id })}
-          variant="ghost"
-          accessibilityLabel={`Explore demo immediately as ${DEMO_PERSONAS[0].displayName}`}
-        />
-      </View>
-    </ScrollView>
+      </ScrollView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
+  root: {
+    flex: 1,
+  },
   container: {
+    flexGrow: 1,
+    justifyContent: 'space-between',
     paddingHorizontal: spacing.xl,
     paddingTop: spacing.xxl,
-    paddingBottom: spacing.xxxl,
+    paddingBottom: spacing.xxl,
     gap: spacing.xl,
   },
-  heroBlock: {
+  topBadge: {
     alignItems: 'center',
-    gap: spacing.md,
   },
-  haloOuter: {
-    width: 126,
-    height: 126,
-    borderRadius: 63,
-    borderWidth: 1,
+  heroCenter: {
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  haloInner: {
-    width: 106,
-    height: 106,
-    borderRadius: 34,
-    borderWidth: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  brandBadgeRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
     gap: spacing.sm,
-    marginTop: spacing.xs,
-  },
-  wordmark: {
-    fontSize: 22,
-    fontWeight: '900',
-    letterSpacing: -0.4,
+    marginVertical: spacing.lg,
   },
   slogan: {
+    color: '#F1F5FF',
+    fontSize: 17,
+    fontWeight: '700',
+    fontStyle: 'italic',
     textAlign: 'center',
+    maxWidth: 280,
+    lineHeight: 24,
   },
-  subtitle: {
-    textAlign: 'center',
-    maxWidth: 340,
-  },
-  highlightsCard: {
-    borderRadius: radii.xl,
-    borderWidth: 1,
-    padding: spacing.lg,
+  actions: {
     gap: spacing.md,
-  },
-  highlightRow: {
-    flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing.md,
+    width: '100%',
   },
-  highlightIconWrap: {
-    width: 42,
-    height: 42,
-    borderRadius: radii.md,
-    borderWidth: 1,
+  primaryPill: {
+    width: '100%',
+    minHeight: 54,
+    borderRadius: radii.pill,
+    backgroundColor: '#19A82E',
+    borderWidth: 1.5,
+    borderColor: '#5AF26A',
     alignItems: 'center',
     justifyContent: 'center',
   },
-  highlightCopy: {
-    flex: 1,
-    gap: 2,
+  primaryPillText: {
+    color: '#FFFFFF',
+    fontSize: 17,
+    fontWeight: '800',
+    letterSpacing: 0.2,
   },
-  divider: {
-    height: 1,
+  secondaryPill: {
     width: '100%',
+    minHeight: 52,
+    borderRadius: radii.pill,
+    backgroundColor: 'rgba(5, 16, 40, 0.72)',
+    borderWidth: 1.5,
+    borderColor: 'rgba(219, 234, 254, 0.65)',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
-  demoNotice: {
+  secondaryPillText: {
+    color: '#FFFFFF',
+    fontSize: 16,
+    fontWeight: '700',
+  },
+  exploreLink: {
+    minHeight: touchTargetMin,
+    justifyContent: 'center',
+    paddingHorizontal: spacing.lg,
+  },
+  exploreText: {
+    color: '#4EF268',
+    fontSize: 14,
+    fontWeight: '800',
+  },
+  dots: {
     flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: spacing.sm + 2,
-    borderRadius: radii.lg,
-    borderWidth: 1,
-    padding: spacing.md,
+    gap: 8,
+    marginTop: spacing.xs,
   },
-  ctaStack: {
-    gap: spacing.sm + 2,
+  dot: {
+    width: 7,
+    height: 7,
+    borderRadius: 4,
+    backgroundColor: 'rgba(255,255,255,0.32)',
+  },
+  dotActive: {
+    width: 18,
+    backgroundColor: '#FFFFFF',
   },
 });

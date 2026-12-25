@@ -229,6 +229,32 @@ export function HomeFeedScreen() {
           </View>
         ) : null}
 
+        {/* Quick-composer bar matching reference Home Feed */}
+        <Pressable
+          onPress={() => navigate('create')}
+          accessibilityRole="button"
+          accessibilityLabel="Create a new spark"
+          style={({ pressed }) => [
+            styles.quickComposer,
+            {
+              backgroundColor: palette.cardSurface,
+              borderColor: palette.borderSubtle,
+              opacity: pressed ? 0.88 : 1,
+            },
+          ]}
+        >
+          <Avatar
+            initials={state.currentUser?.initials ?? 'SP'}
+            color={state.currentUser?.avatarColor ?? palette.emerald}
+            size={36}
+            ring
+          />
+          <Text style={[styles.quickComposerText, { color: palette.textMuted }]}>
+            What&apos;s sparking today?
+          </Text>
+          <Text style={[styles.quickComposerIcon, { color: palette.emeraldBright }]}>+</Text>
+        </Pressable>
+
         {/* Orbital Sparks Stories Rail */}
         <View style={styles.sectionBlock}>
           <View style={styles.sectionHeaderRow}>
@@ -1418,5 +1444,23 @@ const styles = StyleSheet.create({
   },
   sparkFormula: {
     ...typeScale.micro,
+  },
+  quickComposer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    minHeight: 54,
+    paddingHorizontal: spacing.md,
+    borderRadius: radii.xl,
+    borderWidth: 1,
+  },
+  quickComposerText: {
+    ...typeScale.body,
+    flex: 1,
+  },
+  quickComposerIcon: {
+    fontSize: 22,
+    fontWeight: '800',
+    paddingHorizontal: 6,
   },
 });

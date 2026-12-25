@@ -3,7 +3,7 @@ import Svg, { Circle, Path, Rect } from 'react-native-svg';
 import { radii, spacing, touchTargetMin, typeScale } from '../design/tokens.ts';
 import { useSparziStore } from '../state/SparziStore.tsx';
 import type { TabScreen } from '../types/domain.ts';
-import { BrandMark } from './BrandMark.tsx';
+import { BrandMark, SparziWordmark } from './BrandMark.tsx';
 import { Pill } from './Primitives.tsx';
 
 export interface TopBarProps {
@@ -98,8 +98,7 @@ export function TopBar({ title, onBack }: TopBarProps) {
       <View style={styles.topBarLeft}>
         {isRoot ? (
           <View style={styles.brandRow}>
-            <BrandMark size={34} />
-            <Text style={[styles.wordmark, { color: palette.textPrimary }]}>Sparzi</Text>
+            <SparziWordmark fontSize={27} />
             <Pill label="DEMO" tone="emerald" />
           </View>
         ) : (
@@ -351,26 +350,21 @@ export function BottomTabBar() {
                 style={[
                   styles.createPill,
                   {
-                    backgroundColor: palette.emerald,
-                    borderColor: isActive ? palette.textPrimary : palette.emeraldBright,
-                    borderWidth: isActive ? 2 : 1,
+                    width: 48,
+                    height: 48,
+                    borderRadius: 24,
+                    backgroundColor: isActive ? palette.emerald : palette.deepSurface,
+                    borderColor: isActive ? palette.emeraldBright : palette.textPrimary,
+                    borderWidth: 2.5,
                   },
                 ]}
               >
-                <TabIcon id="create" color={palette.textOnAccent} isActive={isActive} />
+                <TabIcon
+                  id="create"
+                  color={isActive ? palette.textOnAccent : palette.textPrimary}
+                  isActive={isActive}
+                />
               </View>
-              <Text
-                numberOfLines={1}
-                style={[
-                  styles.tabLabel,
-                  {
-                    color: palette.emeraldBright,
-                    fontWeight: '700',
-                  },
-                ]}
-              >
-                {tab.label}
-              </Text>
             </Pressable>
           );
         }

@@ -153,8 +153,8 @@ export function ActionButton({
         };
       case 'secondary':
         return {
-          bg: palette.elevatedSurface,
-          border: palette.borderStrong,
+          bg: palette.deepSurface,
+          border: 'rgba(219, 234, 254, 0.45)',
           text: palette.textPrimary,
         };
       case 'danger':
