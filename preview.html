@@ -340,11 +340,28 @@
             { id: 'n3', cat: 'like', grp: 'Today', title: 'Hana Sato & 11 others liked your spark', body: '“Rebuilt Sparzi 2.0 from the ground up…”', time: '18m ago', read: false, go: 'my_space' },
             { id: 'n4', cat: 'safety', grp: 'Earlier', title: 'Youth Safety & Privacy Defaults Active', body: 'Private profile and DM shield protections enabled.', time: 'Yesterday', read: true, go: 'settings' },
             { id: 'n5', cat: 'comment', grp: 'Earlier', title: 'Tariq Hassan replied', body: '“Cohesive emerald highlights!”', time: 'Yesterday', read: true, go: 'home' }
-          ]
+          ],
+          friendIds: ['user-elena', 'user-tariq'],
+          incomingFriendIds: ['user-hana'],
+          selProfile: null,
+          peopleQuery: '',
+          peopleTab: 'all'
         };
       }
 
-      let state = (() => { try { return Object.assign(freshState(), JSON.parse(localStorage.getItem(KEY) || '{}')); } catch { return freshState(); } })();
+      let state = (() => {
+        const base = freshState();
+        try {
+          const parsed = JSON.parse(localStorage.getItem(KEY) || '{}');
+          return Object.assign(base, parsed, {
+            friendIds: Array.isArray(parsed.friendIds) ? parsed.friendIds : base.friendIds,
+            incomingFriendIds: Array.isArray(parsed.incomingFriendIds) ? parsed.incomingFriendIds : base.incomingFriendIds,
+            selProfile: null,
+            peopleQuery: '',
+            peopleTab: 'all'
+          });
+        } catch { return base; }
+      })();
       let draft = { body: '', aud: 'circles', cid: 'c-build', tone: 'none', tags: '', pollOn: false, pq: '', po1: '', po2: '' };
       let toastTimer = null;
       let playTimer = null;
@@ -884,6 +901,10 @@
         vp.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{const st=state.stories.find(x=>x.id===b.getAttribute('data-st'));if(st)openStory(st);});
         vp.querySelector('#fq').oninput=(e)=>{state.feedQuery=e.target.value;render();const el=vp.querySelector('#fq');el.focus();el.setSelectionRange(el.value.length,el.value.length);};
         vp.querySelector('#hNew').onclick=()=>go('create');
+        const hPpl = vp.querySelector('#hPpl'); if (hPpl) hPpl.onclick = () => go('people');
+        const mpAll = vp.querySelector('#mpAll'); if (mpAll) mpAll.onclick = () => { state.peopleQuery = state.feedQuery; state.peopleTab = 'all'; go('people'); };
+        vp.querySelectorAll('[data-up]').forEach(b=>b.onclick=()=>openUserProfile(b.getAttribute('data-up')));
+        vp.querySelectorAll('[data-tf]').forEach(b=>b.onclick=()=>toggleFriend(b.getAttribute('data-tf')));
         vp.querySelectorAll('[data-ff]').forEach(b=>b.onclick=()=>{state.feedFilter=b.getAttribute('data-ff');render();});
         vp.querySelectorAll('[data-vp-p]').forEach(b=>b.onclick=()=>{
           const p=state.posts.find(x=>x.id===b.getAttribute('data-vp-p')); const oid=b.getAttribute('data-vp-o');
