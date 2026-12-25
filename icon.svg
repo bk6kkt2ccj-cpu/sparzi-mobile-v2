@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="Sparzi app icon">
+  <defs>
+    <radialGradient id="bgCore" cx="50%" cy="46%" r="70%">
+      <stop offset="0%" stop-color="#0B2252"/>
+      <stop offset="52%" stop-color="#04102B"/>
+      <stop offset="100%" stop-color="#020714"/>
+    </radialGradient>
+    <radialGradient id="greenGlow" cx="68%" cy="32%" r="48%">
+      <stop offset="0%" stop-color="#32E850" stop-opacity="0.30"/>
+      <stop offset="55%" stop-color="#0CC43B" stop-opacity="0.10"/>
+      <stop offset="100%" stop-color="#020714" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="blueGlow" cx="28%" cy="62%" r="50%">
+      <stop offset="0%" stop-color="#0095FF" stop-opacity="0.32"/>
+      <stop offset="60%" stop-color="#0044CC" stop-opacity="0.10"/>
+      <stop offset="100%" stop-color="#020714" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="sparziBlueTop" x1="0" y1="0" x2="1" y2="0.6">
+      <stop offset="0%" stop-color="#00C6FF"/>
+      <stop offset="55%" stop-color="#0066FF"/>
+      <stop offset="100%" stop-color="#1CE84A"/>
+    </linearGradient>
+    <linearGradient id="sparziGreenBot" x1="0" y1="0.2" x2="1" y2="0.8">
+      <stop offset="0%" stop-color="#0077FF"/>
+      <stop offset="50%" stop-color="#0CC43B"/>
+      <stop offset="100%" stop-color="#6BFF63"/>
+    </linearGradient>
+    <linearGradient id="sparziSpark" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#D7FFE0"/>
+    </linearGradient>
+    <linearGradient id="orbitStroke" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#00C6FF" stop-opacity="0.35"/>
+      <stop offset="50%" stop-color="#32E850" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#0066FF" stop-opacity="0.12"/>
+    </linearGradient>
+    <filter id="softGlow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="8" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- Full-bleed opaque cosmic navy background (iOS applies rounded squircle mask) -->
+  <rect width="512" height="512" fill="url(#bgCore)"/>
+  <rect width="512" height="512" fill="url(#blueGlow)"/>
+  <rect width="512" height="512" fill="url(#greenGlow)"/>
+
+  <!-- Subtle orbital ring framing the Sparzi S -->
+  <ellipse cx="256" cy="260" rx="188" ry="118" transform="rotate(-18 256 260)" fill="none" stroke="url(#orbitStroke)" stroke-width="5"/>
+
+  <!-- Official Sparzi ribbon S + 4-point spark star scaled cleanly into safe center -->
+  <g transform="translate(80, 96) scale(2.96)" filter="url(#softGlow)">
+    <path
+      d="M92 24C80 12 46 10 27 25C16 33 17 48 31 54C42 58 63 59 73 63C66 49 48 48 42 42C37 37 44 29 59 29C71 29 83 32 90 36C96 31 95 27 92 24Z"
+      fill="url(#sparziBlueTop)"
+    />
+    <path
+      d="M25 78C39 92 73 94 92 78C103 68 101 52 85 46C73 41 53 41 44 37C51 52 70 53 77 60C82 65 75 74 59 74C46 74 34 70 26 65C20 71 21 75 25 78Z"
+      fill="url(#sparziGreenBot)"
+    />
+    <path
+      d="M96 4 L99.5 16.5 L112 20 L99.5 23.5 L96 36 L92.5 23.5 L80 20 L92.5 16.5 Z"
+      fill="url(#sparziSpark)"
+    />
+  </g>
+</svg>
