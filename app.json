@@ -7,6 +7,7 @@
     "userInterfaceStyle": "dark",
     "backgroundColor": "#050B1D",
     "primaryColor": "#16A34A",
+    "icon": "./assets/icon.png",
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.sparzi.mobile.v2"
@@ -14,15 +15,17 @@
     "android": {
       "package": "com.sparzi.mobile.v2",
       "adaptiveIcon": {
-        "backgroundColor": "#050B1D"
+        "foregroundImage": "./assets/icon.png",
+        "backgroundColor": "#020714"
       }
     },
     "web": {
       "bundler": "metro",
+      "favicon": "./public/favicon-32.png",
       "name": "Sparzi — Your World. Your People. Your Spark.",
       "shortName": "Sparzi",
-      "themeColor": "#050B1D",
-      "backgroundColor": "#050B1D",
+      "themeColor": "#020714",
+      "backgroundColor": "#020714",
       "description": "Project RPL-001 Sparzi Mobile 2.0 interactive prototype (fictional local demo data only)."
     }
   }
