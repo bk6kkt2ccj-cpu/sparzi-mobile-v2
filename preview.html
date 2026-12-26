@@ -8,6 +8,8 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Sparzi" />
   <meta name="theme-color" content="#0F141E" />
+  <meta name="referrer" content="no-referrer" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';" />
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
   <link rel="apple-touch-icon-precomposed" sizes="180x180" href="./apple-touch-icon.png" />
   <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png" />
@@ -314,7 +316,7 @@
   <div class="stage">
     <div id="frame" class="frame" role="application" aria-label="Sparzi Mobile 2.0">
       <header id="topbar" class="topbar" hidden></header>
-      <div id="demobar" class="demo-bar" hidden>Demo v2.1.0 · Social Feed · Watch · Live · Fictional Data</div>
+      <div id="demobar" class="demo-bar" hidden>Demo v2.1.1 · Social Feed · Watch · Live · Fictional Data</div>
       <main id="vp" class="vp"></main>
       <nav id="tabbar" class="tabbar" aria-label="Primary tabs" hidden></nav>
       <div id="toast" class="toast" role="alert" hidden></div>
@@ -355,10 +357,10 @@
       function coverPhotoHtml(key, alt, h = 112) {
         const src = getPhotoByKey(key);
         if (!src) return art('cafe', h);
-        return `<img src="${src}" alt="${esc(alt)}" style="width:100%;height:${h}px;object-fit:cover;display:block;background:#090D14;"/>`;
+        const ok = safeImgSrc(src); return ok ? `<img src="${esc(ok)}" alt="${esc(alt)}" style="width:100%;height:${h}px;object-fit:cover;display:block;background:#090D14;"/>` : art('cafe', h);
       }
       function getPostPhotoSrc(p) {
-        if (p.media && p.media.type === 'image' && p.media.uri) return p.media.uri;
+        if (p.media && p.media.type === 'image' && p.media.uri) return safeImgSrc(p.media.uri);
         const m = POST_PHOTOS[p.id];
         return (m && MEDIA_POSTS[m.key]) ? MEDIA_POSTS[m.key] : null;
       }
@@ -368,7 +370,7 @@
         const cap = (POST_PHOTOS[p.id] && POST_PHOTOS[p.id].cap) || p.photoCaption || p.body || '';
         const h = document.getElementById('modalHost'); h.hidden = false;
         h.innerHTML = `<div class="modal-bg" id="mbg"><div class="modal" role="dialog" aria-modal="true" aria-label="Photo post" style="padding:0;overflow:hidden;">
-          <img src="${src}" alt="${esc(cap)}" style="width:100%;max-height:58vh;object-fit:cover;display:block;background:#090D14;"/>
+          <img src="${esc(src)}" alt="${esc(cap)}" style="width:100%;max-height:58vh;object-fit:cover;display:block;background:#090D14;"/>
           <div style="padding:14px;display:flex;flex-direction:column;gap:9px;">
             <div class="rb"><div class="row" style="gap:9px;"><div class="av" style="width:36px;height:36px;background:${esc(p.color||'#16A34A')};">${avInner(p.authorId, p.initials, p.name)}</div><div class="col" style="gap:0;"><strong>${esc(p.name)}</strong><span class="t-m">${esc(p.time)}</span></div></div><button class="ico-btn" id="mclose" type="button" aria-label="Close">✕</button></div>
             <p class="t-2" style="color:var(--txt);">${esc(p.body)}</p>
@@ -382,7 +384,7 @@
         h.querySelector('#lbShare').onclick = () => { closeModal(); openShareSheet(p); };
       }
       function getAvatarSrc(id, nameHint) {
-        if (state && state.user && id === state.user.id && state.user.avatarUrl) return state.user.avatarUrl;
+        if (state && state.user && id === state.user.id && state.user.avatarUrl) { const ok = safeImgSrc(state.user.avatarUrl); if (ok) return ok; }
         const k1 = id && AVATAR_BY_ID[id];
         if (k1 && MEDIA_AVATARS[k1]) return MEDIA_AVATARS[k1];
         if (nameHint) {
@@ -394,7 +396,7 @@
       }
       function avInner(id, initials, nameHint) {
         const src = getAvatarSrc(id, nameHint);
-        return src ? `<img class="av-img" src="${src}" alt="${esc(nameHint || initials || 'User')} profile picture"/>` : esc(initials || 'SP');
+        const ok = safeImgSrc(src); return ok ? `<img class="av-img" src="${esc(ok)}" alt="${esc(nameHint || initials || 'User')} profile picture"/>` : esc(initials || 'SP');
       }
       function postPhotoHtml(p) {
         if (p.media) return mediaHtml(p.media);
@@ -411,8 +413,15 @@
       function processAvatarFile(file) {
         return new Promise((resolve) => {
           const mime = (file.type || '').toLowerCase();
-          if (!mime.startsWith('image/') && !/\.(png|jpe?g|webp|gif|heic|heif)$/i.test(file.name)) {
+          const name = String(file.name || '').toLowerCase();
+          if (mime.includes('svg') || /\.svgz?$/i.test(name)) {
+            resolve({ error: 'SVG images are blocked for security. Please use JPG, PNG, or WebP.' }); return;
+          }
+          if (!mime.startsWith('image/') && !/\.(png|jpe?g|webp|gif|heic|heif)$/i.test(name)) {
             resolve({ error: 'Please pick an image (JPG, PNG, or WebP).' }); return;
+          }
+          if (file.size > 18 * 1024 * 1024) {
+            resolve({ error: 'Profile photo is too large (max 18 MB).' }); return;
           }
           const u = URL.createObjectURL(file);
           const im = new Image();
@@ -593,16 +602,22 @@
         if (!m || !m.uri) return '';
         const cap = esc(m.alt || (m.type === 'video' ? 'Demo Video' : 'Demo Photo'));
         const badge = m.ephemeral ? 'SESSION ONLY' : 'LOCAL DEMO';
+        const safeSrc = m.type === 'video' ? safeVideoSrc(m.uri) : safeImgSrc(m.uri);
+        if (!safeSrc) return '';
         const inner = m.type === 'video'
-          ? `<video src="${esc(m.uri)}" controls playsinline ${state.settings.audioMutedByDefault ? 'muted' : ''} preload="metadata" aria-label="${cap}" style="width:100%;max-height:260px;display:block;background:#020714;"></video>`
-          : `<img src="${esc(m.uri)}" alt="${cap}" style="width:100%;max-height:260px;object-fit:cover;display:block;background:#020714;"/>`;
+          ? `<video src="${esc(safeSrc)}" controls playsinline ${state.settings.audioMutedByDefault ? 'muted' : ''} preload="metadata" aria-label="${cap}" style="width:100%;max-height:260px;display:block;background:#020714;"></video>`
+          : `<img src="${esc(safeSrc)}" alt="${cap}" style="width:100%;max-height:260px;object-fit:cover;display:block;background:#020714;"/>`;
         return `<div style="border:1px solid var(--b-sub);border-radius:14px;overflow:hidden;background:var(--deep);">${inner}<div class="rb" style="padding:6px 10px;font-size:11px;color:var(--txt2);"><span>${cap}</span><strong style="color:var(--em-hi);">${badge}</strong></div></div>`;
       }
       function processPreviewFile(file) {
         return new Promise((resolve) => {
           const mime = (file.type || '').toLowerCase();
-          const isImg = mime.startsWith('image/') || /\.(png|jpe?g|webp|gif|heic|heif)$/i.test(file.name);
-          const isVid = mime.startsWith('video/') || /\.(mp4|mov|m4v|webm|ogg)$/i.test(file.name);
+          const name = String(file.name || '').toLowerCase();
+          if (mime.includes('svg') || /\.svgz?$/i.test(name)) {
+            resolve({ error: 'SVG images are blocked for security. Please use JPG, PNG, or WebP.' }); return;
+          }
+          const isImg = mime.startsWith('image/') || /\.(png|jpe?g|webp|gif|heic|heif)$/i.test(name);
+          const isVid = mime.startsWith('video/') || /\.(mp4|mov|m4v|webm|ogg)$/i.test(name);
           if (!isImg && !isVid) { resolve({ error: 'Please pick a photo (JPG, PNG, WebP) or video (MP4, MOV, WebM).' }); return; }
           if (isImg) {
             if (file.size > 18 * 1024 * 1024) { resolve({ error: 'Photo is too large (max 18 MB).' }); return; }
@@ -640,6 +655,30 @@
       }
       const esc = (s) => String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
       const clean = (s, max) => String(s ?? '').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g,'').replace(/[<>]/g,'').trim().slice(0, max);
+      function safeImgSrc(u) {
+        if (typeof u !== 'string') return null;
+        const s = u.trim();
+        if (/^data:image\/(?:jpeg|jpg|png|webp|gif);base64,[A-Za-z0-9+/=]+$/i.test(s)) return s;
+        if (/^blob:(?:https?:\/\/[^\s"'<>]+|null\/[^\s"'<>]+)/i.test(s)) return s;
+        return null;
+      }
+      function safeVideoSrc(u) {
+        if (typeof u !== 'string') return null;
+        const s = u.trim();
+        if (/^data:video\/(?:mp4|webm|ogg|quicktime|x-m4v);base64,[A-Za-z0-9+/=]+$/i.test(s)) return s;
+        if (/^blob:(?:https?:\/\/[^\s"'<>]+|null\/[^\s"'<>]+)/i.test(s)) return s;
+        return null;
+      }
+      function checkMessageSafety(raw) {
+        const txt = String(raw || '');
+        if (/(\b\d{3}[-.\s]?\d{3}[-.\s]?\d{4}\b|\b[^\s@]+@[^\s@]+\.[^\s@]+\b)/.test(txt)) {
+          return 'Safety Shield: Please don’t share phone numbers or emails in demo chats.';
+        }
+        if (/\b(password|passcode|home\s+address|ssn|social\s+security|credit\s+card|hurt\s+myself|suicide)\b/i.test(txt)) {
+          return 'Safety Shield: Blocked sensitive or unsafe content. Report or ask a trusted adult if needed.';
+        }
+        return null;
+      }
       const fmtDur = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 
       function logo(sz) {
@@ -703,7 +742,7 @@
         state.settings.screenTimeReminderMins = minor ? 45 : 60;
       }
 
-      const APP_VERSION = '2.1.0';
+      const APP_VERSION = '2.1.1';
       function go(next) {
         if (['home','watch','create','circles','my_space'].includes(next)) state.tab = next;
         if (next !== 'messages') state.selConv = null;
@@ -724,6 +763,7 @@
       function openChangelog() {
         const h = document.getElementById('modalHost'); h.hidden = false;
         const items = [
+          ['Security & Safety Update v2.1.1', 'Enforced DM Policy, added PII/safety checks in Live Chat & DMs, CSP & no-referrer headers, safe media URI validation, and 18 MB / non-SVG upload caps.'],
           ['Unified Social Redesign', 'Fresh dark-slate social look inspired by Facebook, Instagram & YouTube — built for everyday connection.'],
           ['Facebook Quick Composer', 'Share a post, photo, video, or start a live room right from the top of Home.'],
           ['Instagram Edge-to-Edge Photos', 'Full-bleed captioned photos in the feed plus a 3-column square Photos grid on My Space.'],
@@ -733,7 +773,7 @@
         ];
         h.innerHTML = `<div class="modal-bg" id="mbg"><div class="modal" role="dialog" aria-modal="true" aria-label="What is new in Sparzi 2.1">
           <div class="rb"><h3 class="t-s">What’s New in v${APP_VERSION}</h3><button class="ico-btn" id="mclose" type="button" aria-label="Close">✕</button></div>
-          <span class="pill p-em" style="align-self:flex-start;">Update 2.1.0 · Installed</span>
+          <span class="pill p-em" style="align-self:flex-start;">Update 2.1.1 · Installed</span>
           <div class="col" style="gap:9px;">${items.map(([t, d]) => `<div style="background:var(--deep);border:1px solid var(--b-sub);border-radius:14px;padding:10px 12px;"><strong style="font-size:13.5px;color:var(--em-hi);display:block;">${esc(t)}</strong><span class="t-m" style="font-size:12px;">${esc(d)}</span></div>`).join('')}</div>
           <button id="mclose2" class="btn btn-p btn-w" type="button">Awesome!</button>
         </div></div>`;
@@ -874,7 +914,7 @@
           h.innerHTML = `<div class="modal-bg" id="mbg"><div class="modal" role="dialog" aria-modal="true" aria-label="Edit demo profile">
             <h3 class="t-s">Edit Demo Profile</h3>
             <div class="row" style="gap:12px;">
-              <div class="av av-lg" style="background:${esc(state.user.avatarColor)};flex-shrink:0;">${pendingAv ? `<img class="av-img" src="${pendingAv}" alt="Selected avatar"/>` : esc(state.user.initials)}</div>
+              <div class="av av-lg" style="background:${esc(state.user.avatarColor)};flex-shrink:0;">${safeImgSrc(pendingAv) ? `<img class="av-img" src="${esc(safeImgSrc(pendingAv))}" alt="Selected avatar"/>` : esc(state.user.initials)}</div>
               <div class="col grow" style="gap:6px;">
                 <input id="avFile" type="file" accept="image/*" style="display:none;"/>
                 <button id="avUpBtn" class="btn btn-s btn-sm" type="button">Upload Profile Photo</button>
@@ -1010,7 +1050,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           ['user-kai','KN','Kai','#3B82F6']
         ];
         vp.innerHTML = `<div style="flex:1;width:100%;min-height:100%;display:flex;flex-direction:column;justify-content:space-between;align-items:center;text-align:center;padding:calc(28px + env(safe-area-inset-top)) 22px calc(24px + env(safe-area-inset-bottom));background:linear-gradient(180deg, #111827 0%, #0F141E 100%);gap:20px;">
-          <span class="pill p-em">UPDATE v2.1.0 · LIVE DEMO</span>
+          <span class="pill p-em">UPDATE v2.1.1 · LIVE DEMO</span>
           <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;flex:1;max-width:460px;">
             <div style="padding:16px 20px;border-radius:28px;background:var(--card);border:1px solid var(--b-sub);box-shadow:0 12px 32px rgba(0,0,0,0.28);">${logo(104)}</div>
             <h1 style="font-size:50px;font-weight:900;font-style:italic;letter-spacing:-.05em;line-height:1;margin:0;">sparzi<span class="brand-dot">.</span></h1>
@@ -1048,14 +1088,14 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           if (!pv) return;
           const nm = clean(vp.querySelector('#rn')?.value || 'JL', 40) || 'JL';
           const ini = nm.split(/\s+/).map(x=>x[0]).join('').slice(0,2).toUpperCase() || 'SP';
-          pv.innerHTML = chosenAv ? `<img class="av-img" src="${chosenAv}" alt="Selected profile picture"/>` : esc(ini);
+          const okAv = safeImgSrc(chosenAv); pv.innerHTML = okAv ? `<img class="av-img" src="${esc(okAv)}" alt="Selected profile picture"/>` : esc(ini);
           vp.querySelectorAll('[data-rav]').forEach(btn => btn.classList.toggle('on', MEDIA_AVATARS[btn.getAttribute('data-rav')] === chosenAv));
         };
         vp.innerHTML = `<div class="pad" style="padding-top:calc(14px + env(safe-area-inset-top));padding-bottom:calc(24px + env(safe-area-inset-bottom));"><button id="rb" class="btn btn-g" style="align-self:flex-start;padding-left:0;" type="button">← Back</button>
           <div style="text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px;">${logo(54)}<h1 class="t-h">Create Account</h1><span class="pill p-w">NO REAL DATA COLLECTED</span></div>
           <div class="card">
             <div style="display:flex;flex-direction:column;align-items:center;gap:9px;padding-bottom:6px;border-bottom:1px solid var(--b-sub);">
-              <div id="rAvPrev" class="av av-lg" style="background:#16A34A;width:72px;height:72px;border-color:var(--em-hi);">${chosenAv ? `<img class="av-img" src="${chosenAv}" alt="Selected profile picture"/>` : 'JL'}</div>
+              <div id="rAvPrev" class="av av-lg" style="background:#16A34A;width:72px;height:72px;border-color:var(--em-hi);">${safeImgSrc(chosenAv) ? `<img class="av-img" src="${esc(safeImgSrc(chosenAv))}" alt="Selected profile picture"/>` : 'JL'}</div>
               <div class="row" style="gap:8px;justify-content:center;">
                 <button id="rAvUp" class="btn btn-s btn-sm" type="button">Upload Photo</button>
                 <button id="rAvClr" class="btn btn-g btn-sm" type="button" style="color:var(--muted);min-height:36px;">Use Initials</button>
@@ -1196,8 +1236,18 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         }
         save(); render();
       }
+      function canDmUser(uid) {
+        if (state.blocked.includes(uid)) return 'Unblock this account first to message.';
+        if (state.settings.dmPolicy === 'off') return 'Direct Messages are turned off in Settings & Privacy.';
+        if (state.settings.dmPolicy === 'friends_only' && !state.friendIds.includes(uid)) {
+          const u = findUser(uid);
+          return `DM Policy is Friends Only. Add ${u ? u.displayName : 'this member'} as a friend to message.`;
+        }
+        return null;
+      }
       function startDmWith(uid) {
-        if (state.blocked.includes(uid)) { toast('Unblock this account first to message.'); return; }
+        const deny = canDmUser(uid);
+        if (deny) { toast(deny); return; }
         let cv = state.convs.find(c => c.pid === uid);
         if (!cv) {
           const u = findUser(uid); if (!u) return;
@@ -1508,7 +1558,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
             const cIn = w.creator.split(/\s+/).map(x=>x[0]).join('').slice(0,2).toUpperCase();
             return `<article class="card" style="padding:0;overflow:hidden;gap:0;">
               <div class="yt-thumb" data-pl="${w.id}" role="button" tabindex="0" aria-label="Play ${esc(w.title)}">
-                ${tSrc ? `<img src="${tSrc}" alt="${esc(w.title)}"/>` : art(w.tone, 200)}
+                ${safeImgSrc(tSrc) ? `<img src="${esc(safeImgSrc(tSrc))}" alt="${esc(w.title)}"/>` : art(w.tone, 200)}
                 <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:${pl?'rgba(0,0,0,0.45)':'rgba(0,0,0,0.18)'};padding:12px;">
                   <div style="width:56px;height:56px;border-radius:999px;background:rgba(15,20,30,0.78);border:2px solid ${pl?'var(--em-hi)':'rgba(255,255,255,0.92)'};color:${pl?'var(--em-hi)':'#FFFFFF'};display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:900;box-shadow:0 6px 20px rgba(0,0,0,0.45);${pl?'':'padding-left:3px;'}">${pl?'❚❚':'▶'}</div>
                   ${pl?`<div style="width:78%;height:4px;border-radius:99px;background:rgba(255,255,255,.32);overflow:hidden;"><div id="wp-${w.id}" style="height:100%;background:var(--em-hi);width:${pr}%;"></div></div>`:''}
@@ -1746,7 +1796,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
             ${tabBtn('circles', `Groups (${jC.length})`)}
           </div>
           ${state.profileTab==='photos'
-            ? `<div class="ig-grid">${photoP.map(p=>`<button class="ig-cell" data-ph="${p.id}" type="button" aria-label="View photo by ${esc(p.name)}"><img src="${getPostPhotoSrc(p)}" alt="${esc(p.name)} photo"/></button>`).join('')}</div>`
+            ? `<div class="ig-grid">${photoP.map(p=>`<button class="ig-cell" data-ph="${p.id}" type="button" aria-label="View photo by ${esc(p.name)}"><img src="${esc(getPostPhotoSrc(p) || '')}" alt="${esc(p.name)} photo"/></button>`).join('')}</div>`
             : state.profileTab==='circles'
               ? jC.map(c=>`<div class="card"><strong>${esc(c.name)}</strong><span class="t-m">${esc(c.cat)} · ${c.members.toLocaleString()} members</span></div>`).join('')
               : (state.profileTab==='posts'?myP:svP).map(p=>`<div class="card"><div class="row" style="gap:8px;"><div class="av" style="width:30px;height:30px;background:${esc(p.color)};">${avInner(p.authorId, p.initials, p.name)}</div><strong style="font-size:13px;color:var(--em-hi);">${esc(p.name)} · ${esc(p.time)}</strong></div><p class="t-2" style="color:var(--txt);">${esc(p.body)}</p>${postPhotoHtml(p)}</div>`).join('')||'<div class="card"><p class="t-m">Nothing here yet.</p></div>'}
@@ -1793,7 +1843,9 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
             save();render();
           });
           const send=()=>{
+            const deny=canDmUser(act.pid); if(deny){toast(deny);return;}
             const inp=vp.querySelector('#minp'), text=clean(inp.value,400); if(!text)return;
+            const warn=checkMessageSafety(text); if(warn){toast(warn);return;}
             act.msgs.push({id:`m-${Date.now()}`,sid:state.user.id,body:text,time:'Just now',rx:[]});
             act.prev=text; act.time='Just now'; state.typingConv=act.id; save(); render();
             setTimeout(()=>{if(state.typingConv!==act.id)return;state.typingConv=null;act.msgs.push({id:`mr-${Date.now()}`,sid:act.pid,body:'Got your spark! (Simulated reply — Supabase Realtime pending.)',time:'Just now',rx:[]});act.prev='Got your spark! (Simulated reply)';save();render();},650);
@@ -1811,7 +1863,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           </div></button>`).join('')||'<div class="card"><p class="t-m">No conversations found.</p></div>'}
         </div>`;
         vp.querySelector('#mq').oninput=(e)=>{state.msgQuery=e.target.value;render();const el=vp.querySelector('#mq');el.focus();el.setSelectionRange(el.value.length,el.value.length);};
-        vp.querySelectorAll('[data-cv]').forEach(b=>b.onclick=()=>{const c=state.convs.find(x=>x.id===b.getAttribute('data-cv'));if(c){c.unread=0;state.selConv=c.id;toastEl.classList.add('chat');save();render();}});
+        vp.querySelectorAll('[data-cv]').forEach(b=>b.onclick=()=>{const c=state.convs.find(x=>x.id===b.getAttribute('data-cv'));if(!c)return;const deny=canDmUser(c.pid);if(deny){toast(deny);return;}c.unread=0;state.selConv=c.id;toastEl.classList.add('chat');save();render();});
       }
 
       function rNotifs(vp) {
@@ -1828,7 +1880,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           <div class="rail">${[['all','All'],['like','Likes'],['circle','Circles'],['message','Messages'],['safety','Safety']].map(([k,l])=>`<button class="chip ${state.notifFilter===k?'on':''}" data-nf="${k}" type="button">${l}</button>`).join('')}</div>
           ${groups.map(([g,arr])=>`<span class="lbl" style="color:var(--em-hi);margin:2px 0 -4px;">${g}</span>${arr.map(n=>{
             const [gChar,gCol,gBg] = nMeta[n.cat] || ['◎','#4EFF85','rgba(78,255,133,0.14)'];
-            return `<button class="card" data-ni="${n.id}" type="button" style="text-align:left;cursor:pointer;color:var(--txt);${n.read?'':'border-color:var(--em-brd);background:rgba(16,42,96,0.88);'}">
+            return `<button class="card" data-ni="${n.id}" type="button" style="text-align:left;cursor:pointer;color:var(--txt);${n.read?'':'border-color:var(--em-brd);background:rgba(24,216,87,0.08);'}">
               <div class="row" style="align-items:flex-start;gap:12px;">
                 <div style="width:40px;height:40px;border-radius:12px;background:${gBg};color:${gCol};display:flex;align-items:center;justify-content:center;font-size:19px;flex-shrink:0;">${gChar}</div>
                 <div class="col grow" style="gap:3px;">
@@ -2217,6 +2269,8 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           });
           const sendLv = () => {
             const inp = vp.querySelector('#lvInp'), txt = clean(inp.value, 220); if (!txt) return;
+            const warn = checkMessageSafety(txt);
+            if (warn) { toast(warn); return; }
             active.msgs.push({ id: `lm-${Date.now()}`, user: state.user?.displayName?.split(' ')[0] || 'You', text: txt });
             if (active.msgs.length > 40) active.msgs = active.msgs.slice(-40);
             inp.value = '';

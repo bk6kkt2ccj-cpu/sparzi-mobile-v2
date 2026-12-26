@@ -1,20 +1,31 @@
 {
   "app": "Sparzi Mobile 2.0 Live Demo",
   "url": "https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html",
-  "currentVersion": "2.0.0",
+  "currentVersion": "2.1.1",
   "cadence": {
     "miniBugFixUpdates": {
       "frequency": "every_2_weeks",
       "dayOfWeek": "Tuesday",
       "anchorDate": "2026-12-29",
       "scope": "Bug fixes, accessibility/mobile polish, and issue resolutions",
-      "upcomingDates": ["2026-12-29", "2027-01-12", "2027-01-26", "2027-02-09", "2027-02-23"]
+      "upcomingDates": [
+        "2026-12-29",
+        "2027-01-12",
+        "2027-01-26",
+        "2027-02-09",
+        "2027-02-23"
+      ]
     },
     "majorFeatureUpdates": {
       "frequency": "monthly",
       "timing": "last_day_of_month",
       "scope": "Major improvements and new features based on user feedback and roadmap suggestions",
-      "upcomingDates": ["2026-12-31", "2027-01-31", "2027-02-28", "2027-03-31"]
+      "upcomingDates": [
+        "2026-12-31",
+        "2027-01-31",
+        "2027-02-28",
+        "2027-03-31"
+      ]
     }
   },
   "suggestedBacklog": {
