@@ -48,6 +48,7 @@
       --em: #22C55E; --em-hi: #86EFAC; --txt2: #F1F5F9; --muted: #CBD5E1;
     }
     .rm *, .rm *::before, .rm *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+    [hidden] { display: none !important; }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     html, body {
       margin: 0; padding: 0; width: 100%; height: 100%; height: -webkit-fill-available; font-family: var(--font); color: var(--txt);
@@ -972,10 +973,13 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
       }
 
       function renderChrome() {
-        const isAuth = ['welcome','registration','login'].includes(state.screen);
+        const isAuth = !state.auth || !state.user || ['welcome','registration','login'].includes(state.screen);
         const tb = document.getElementById('topbar'), db = document.getElementById('demobar'), nav = document.getElementById('tabbar');
         tb.hidden = isAuth; db.hidden = isAuth; nav.hidden = isAuth;
-        if (isAuth) return;
+        tb.style.display = isAuth ? 'none' : '';
+        db.style.display = isAuth ? 'none' : '';
+        nav.style.display = isAuth ? 'none' : '';
+        if (isAuth) { tb.innerHTML = ''; nav.innerHTML = ''; return; }
         const bl = new Set(state.blocked);
         const mc = state.convs.reduce((s,c)=>s+(bl.has(c.pid)?0:c.unread),0);
         const nc = state.notifs.filter(n=>!n.read).length;
@@ -1909,8 +1913,15 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         };
         const instSet = vp.querySelector('#instSet'); if (instSet) instSet.onclick = openInstall;
         vp.querySelector('#exp').onclick=openExport;
-        vp.querySelector('#rst').onclick=()=>{clearInterval(playTimer);try{localStorage.removeItem(KEY);}catch{}state=freshState();render();toast('Demo data reset');};
-        vp.querySelector('#out').onclick=()=>{clearInterval(playTimer);state.auth=false;state.user=null;go('welcome');toast('Signed out');};
+        vp.querySelector('#rst').onclick=()=>{clearInterval(playTimer);clearInterval(liveTimer);liveTimer=null;closeModal();toastEl.classList.remove('chat');try{localStorage.removeItem(KEY);}catch{}state=freshState();render();toast('Demo data reset');};
+        vp.querySelector('#out').onclick=()=>{
+          clearInterval(playTimer); clearInterval(liveTimer); liveTimer=null;
+          closeModal(); toastEl.classList.remove('chat');
+          state.auth=false; state.user=null;
+          state.playingId=null; state.selConv=null; state.selCircle=null; state.selProfile=null; state.selLive=null;
+          state.tab='home';
+          go('welcome'); toast('Signed out');
+        };
       }
 
       function rPeople(vp) {
@@ -2303,6 +2314,9 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
       }
 
       function render() {
+        if ((!state.auth || !state.user) && !['welcome','registration','login'].includes(state.screen)) {
+          state.screen = 'welcome';
+        }
         document.body.classList.toggle('hc', Boolean(state.settings.highContrastBoost));
         document.body.classList.toggle('rm', Boolean(state.settings.reducedMotion));
         renderChrome();
