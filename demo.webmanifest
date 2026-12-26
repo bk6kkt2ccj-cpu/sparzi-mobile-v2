@@ -7,8 +7,8 @@
   "scope": "/sparzi-mobile-v2/",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#04091A",
-  "theme_color": "#04091A",
+  "background_color": "#0F141E",
+  "theme_color": "#0F141E",
   "icons": [
     {
       "src": "/sparzi-mobile-v2/icon-192.png",
