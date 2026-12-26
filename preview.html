@@ -444,7 +444,7 @@
       }
       const PERSONAS = [
         { id: 'persona-maya', displayName: 'Maya Lin', handle: 'mayalin.demo', initials: 'ML', avatarColor: '#16A34A', bio: 'Mobile designer, weekend travel photographer & matcha fan. Connecting friends and creators.', interests: ['Design', 'Photography', 'Travel', 'Tech'], ageBand: 'adult_18_plus', followersCount: 1412, followingCount: 263, sparksCount: 68, pinnedPostId: 'post-201' },
-        { id: 'persona-devon', displayName: 'Devon Brooks', handle: 'devonb.demo', initials: 'DB', avatarColor: '#2563EB', bio: 'Robotics club lead, gamer & beat maker. Sharing projects with friends.', interests: ['Robotics', 'Music', 'Gaming', 'Coding'], ageBand: 'teen_16_17', followersCount: 348, followingCount: 92, sparksCount: 31 },
+        { id: 'persona-devon', displayName: 'Devon Brooks', handle: 'devonb.demo', initials: 'DB', avatarColor: '#2563EB', bio: 'Robotics mentor, gamer & beat maker. Sharing weekend builds with friends.', interests: ['Robotics', 'Music', 'Gaming', 'Coding'], ageBand: 'adult_18_plus', followersCount: 348, followingCount: 92, sparksCount: 31 },
         { id: 'persona-priya', displayName: 'Priya Nair', handle: 'priya.demo', initials: 'PN', avatarColor: '#0D9488', bio: 'Home cook, community gardener & lifestyle writer sharing everyday tips.', interests: ['Food', 'Nature', 'Lifestyle', 'Writing'], ageBand: 'adult_18_plus', followersCount: 890, followingCount: 184, sparksCount: 47 }
       ];
 
@@ -576,6 +576,10 @@
               merged.user = Object.assign({}, merged.user, { bio: PERSONAS[0].bio, interests: PERSONAS[0].interests });
             }
             merged.themeVersion = '2.1-social';
+            try { localStorage.setItem(KEY, JSON.stringify(merged)); } catch {}
+          }
+          if (merged.user && merged.user.id === 'persona-devon' && merged.user.ageBand === 'teen_16_17') {
+            merged.user = Object.assign({}, merged.user, { ageBand: 'adult_18_plus', bio: PERSONAS[1].bio });
             try { localStorage.setItem(KEY, JSON.stringify(merged)); } catch {}
           }
           return merged;
@@ -1157,6 +1161,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
             <div class="grow col" style="gap:2px;"><strong style="font-size:15.5px;color:var(--txt);">${esc(p.displayName)}</strong><span class="t-m">@${esc(p.handle)}</span><span class="pill ${p.ageBand==='adult_18_plus'?'p-em':'p-i'}" style="align-self:flex-start;margin-top:2px;">${p.ageBand==='adult_18_plus'?'Adult Demo':'Teen Safety Defaults'}</span></div>
             <span style="color:var(--em-hi);font-weight:900;font-size:20px;">→</span>
           </div></button>`).join('')}
+          <p class="t-m" style="text-align:center;font-size:12px;margin-top:4px;">Want to test Teen Safety Defaults? Choose 13–15 or 16–17 in Create Account.</p>
         </div>`;
         vp.querySelector('#lb').onclick = () => go('welcome');
         vp.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{
@@ -1197,7 +1202,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
       let infBreakDismissedAt = 0;
       const DIRECTORY = [
         { id:'persona-maya', displayName:'Maya Lin', handle:'mayalin.demo', initials:'ML', color:'#16A34A', bio:'Mobile designer, weekend travel photographer & matcha fan. Connecting friends and creators.', loc:'Indie Builders · Demo', interests:['Design','Photography','Travel','Tech'], followers:1412, sparks:68, tone:'cafe', coverKey:'maya_desk', verified:true, joined:'Founding Demo Member' },
-        { id:'persona-devon', displayName:'Devon Brooks', handle:'devonb.demo', initials:'DB', color:'#2563EB', bio:'Robotics club lead, gamer & beat maker. Sharing projects with friends.', loc:'Youth Safety Mode · Demo', interests:['Robotics','Music','Gaming','Coding'], followers:348, sparks:31, tone:'music', coverKey:'kai_synth', verified:false, joined:'Joined Jan 2026' },
+        { id:'persona-devon', displayName:'Devon Brooks', handle:'devonb.demo', initials:'DB', color:'#2563EB', bio:'Robotics mentor, gamer & beat maker. Sharing weekend builds with friends.', loc:'Indie Builders · Demo', interests:['Robotics','Music','Gaming','Coding'], followers:348, sparks:31, tone:'music', coverKey:'kai_synth', verified:false, joined:'Joined Jan 2026' },
         { id:'persona-priya', displayName:'Priya Nair', handle:'priya.demo', initials:'PN', color:'#0D9488', bio:'Home cook, community gardener & lifestyle writer sharing everyday tips.', loc:'Home & Garden · Demo', interests:['Food','Nature','Lifestyle','Writing'], followers:890, sparks:47, tone:'nature', coverKey:'w2', verified:false, joined:'Joined Jan 2026' },
         { id:'user-elena', displayName:'Elena Ortiz', handle:'elena.demo', initials:'EO', color:'#0EA5E9', bio:'Travel photographer sharing weekend road trips, scenic trails, and phone camera tips.', loc:'Golden Hour Photos · Demo', interests:['Photography','Travel','Outdoors','Food'], followers:642, sparks:41, tone:'sunset', coverKey:'elena_scenic', verified:true, joined:'Joined Jan 2026' },
         { id:'user-tariq', displayName:'Tariq Hassan', handle:'tariq.demo', initials:'TH', color:'#10B981', bio:'Design systems nerd focused on WCAG contrast, clean dark mode, and smooth mobile UI.', loc:'Indie Builders · Demo', interests:['Design','Accessibility','Mobile','UI'], followers:518, sparks:36, tone:'studio', coverKey:'tariq_setup', verified:false, joined:'Joined Feb 2026' },
@@ -1261,7 +1266,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         { authorId:'user-tariq', name:'Tariq Hassan', handle:'tariq.demo', initials:'TH', color:'#10B981', cid:'c-build', cname:'Indie Builders', body:'Tested Sparzi with VoiceOver on iOS today. Clear focus order and 44pt buttons turn every screen into a breeze.', tags:['accessibility','design','mobile'], tone:'studio', mediaLbl:'VoiceOver Checklist · Demo', likes:94, resparks:14 },
         { authorId:'persona-priya', name:'Priya Nair', handle:'priya.demo', initials:'PN', color:'#0D9488', cid:'c-green', cname:'Home & Garden', body:'Tried a 15-minute homemade pesto pasta tonight using fresh balcony basil and roasted garlic. Easy weeknight favorite!', tags:['food','garden','lifestyle'], tone:'nature', mediaLbl:'Weeknight Kitchen Note', likes:176, resparks:23 },
         { authorId:'user-kai', name:'Kai Novak', handle:'kai.demo', initials:'KN', color:'#3B82F6', cid:'c-sound', cname:'Beat Makers & Music', body:'Recorded rain tapping against the window and layered warm electric piano chords underneath. Instant study soundtrack.', tags:['music','lofi','coding'], tone:'music', mediaLbl:'Rainy Day Loop · 0:45', likes:88, resparks:12 },
-        { authorId:'persona-devon', name:'Devon Brooks', handle:'devonb.demo', initials:'DB', color:'#2563EB', cid:'c-build', cname:'Indie Builders', body:'Our school robotics team switched to modular quick-release mounts so repairs take 30 seconds between practice rounds.', tags:['robotics','coding','tech'], likes:112, resparks:16, poll:{ q:'Favorite weekend project build?', opts:[{id:'s1',l:'Mini weather station',v:31},{id:'s2',l:'Line-following rover',v:44},{id:'s3',l:'Pocket synth kit',v:27}] } },
+        { authorId:'persona-devon', name:'Devon Brooks', handle:'devonb.demo', initials:'DB', color:'#2563EB', cid:'c-build', cname:'Indie Builders', body:'Our local robotics club switched to modular quick-release mounts so repairs take 30 seconds between practice rounds.', tags:['robotics','coding','tech'], likes:112, resparks:16, poll:{ q:'Favorite weekend project build?', opts:[{id:'s1',l:'Mini weather station',v:31},{id:'s2',l:'Line-following rover',v:44},{id:'s3',l:'Pocket synth kit',v:27}] } },
         { authorId:'user-hana', name:'Hana Sato', handle:'hana.demo', initials:'HS', color:'#14B8A6', cid:'c-calm', cname:'Daily Creatives', body:'Started a weekly 20-minute offline sketchbook habit. Zero perfection pressure — just pencils, color swatches, and quiet tea.', tags:['art','lifestyle','design'], tone:'cafe', mediaLbl:'Sketchbook Session', likes:149, resparks:21 },
         { authorId:'persona-maya', name:'Maya Lin', handle:'mayalin.demo', initials:'ML', color:'#16A34A', cid:'c-calm', cname:'Daily Creatives', body:'Soft dark-slate backgrounds make photos pop way better than harsh neon borders. Clean design lets friends and stories shine.', tags:['design','photography','accessibility'], likes:161, resparks:25 },
         { authorId:'user-elena', name:'Elena Ortiz', handle:'elena.demo', initials:'EO', color:'#0EA5E9', cid:'c-calm', cname:'Daily Creatives', body:'Reminder to step away from your screen for two minutes and grab some fresh air. Your eyes will thank you later.', tags:['lifestyle','safety','wellness'], likes:193, resparks:34 },
