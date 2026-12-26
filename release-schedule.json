@@ -1,0 +1,35 @@
+{
+  "app": "Sparzi Mobile 2.0 Live Demo",
+  "url": "https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html",
+  "currentVersion": "2.0.0",
+  "cadence": {
+    "miniBugFixUpdates": {
+      "frequency": "every_2_weeks",
+      "dayOfWeek": "Tuesday",
+      "anchorDate": "2026-12-29",
+      "scope": "Bug fixes, accessibility/mobile polish, and issue resolutions",
+      "upcomingDates": ["2026-12-29", "2027-01-12", "2027-01-26", "2027-02-09", "2027-02-23"]
+    },
+    "majorFeatureUpdates": {
+      "frequency": "monthly",
+      "timing": "last_day_of_month",
+      "scope": "Major improvements and new features based on user feedback and roadmap suggestions",
+      "upcomingDates": ["2026-12-31", "2027-01-31", "2027-02-28", "2027-03-31"]
+    }
+  },
+  "suggestedBacklog": {
+    "nextMiniFixes": [
+      "Live reply timestamp updates inside open DM threads",
+      "Offline photo attachment fallback banner",
+      "Auto-pause Watch simulated playback on tab switch",
+      "Search query highlight polish in Circles and Find Friends"
+    ],
+    "nextMajorFeatures": [
+      "Simulated DM voice notes",
+      "Custom profile themes and banner selector",
+      "Circle events & RSVP cards",
+      "Spark AI smart post rewriter & tone selector",
+      "Full-screen vertical swipe mode in Watch"
+    ]
+  }
+}

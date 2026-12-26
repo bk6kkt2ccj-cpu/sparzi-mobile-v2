@@ -374,6 +374,7 @@
           liveTab: 'rooms',
           liveMuted: true,
           liveChatMuted: false,
+          feedback: [],
           aiMsgs: [
             { id: 'ai-0', role: 'ai', text: 'Hey! I’m Spark AI — your creative, youth-safe helper running 100% locally in this demo. Ask me for post ideas, hashtags, Circle picks, alt text, or how your Spark Score works!', time: 'Now' }
           ],
@@ -404,6 +405,7 @@
             incomingFriendIds: Array.isArray(parsed.incomingFriendIds) ? parsed.incomingFriendIds : base.incomingFriendIds,
             aiMsgs: Array.isArray(parsed.aiMsgs) && parsed.aiMsgs.length ? parsed.aiMsgs : base.aiMsgs,
             liveRooms: Array.isArray(parsed.liveRooms) && parsed.liveRooms.length ? parsed.liveRooms : base.liveRooms,
+            feedback: Array.isArray(parsed.feedback) ? parsed.feedback : [],
             selProfile: null,
             selLive: null,
             liveTab: 'rooms',
@@ -581,6 +583,92 @@
         h.querySelector('#mclose').onclick = closeModal;
         h.querySelector('#mclose2').onclick = closeModal;
         h.querySelector('#mbg').onclick = (e) => { if (e.target.id === 'mbg') closeModal(); };
+      }
+
+      function getNextReleaseDates() {
+        const now = new Date();
+        const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        const fmt = (d) => d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
+        const daysTo = (d) => Math.max(0, Math.round((d - today) / 86400000));
+        // Biweekly Tuesday anchor: Dec 29, 2026
+        const anchor = new Date(2026, 11, 29);
+        let mini = new Date(anchor);
+        while (mini < today) mini.setDate(mini.getDate() + 14);
+        // End-of-month major release
+        let major = new Date(today.getFullYear(), today.getMonth() + 1, 0);
+        if (major < today) major = new Date(today.getFullYear(), today.getMonth() + 2, 0);
+        const majorFollowing = new Date(major.getFullYear(), major.getMonth() + 2, 0);
+        return {
+          miniStr: fmt(mini), miniDays: daysTo(mini),
+          majorStr: fmt(major), majorDays: daysTo(major),
+          nextMajorStr: fmt(majorFollowing)
+        };
+      }
+
+      function openUpdateCenter() {
+        const r = getNextReleaseDates();
+        let fbCat = 'Feature';
+        const draw = () => {
+          const h = document.getElementById('modalHost'); h.hidden = false;
+          h.innerHTML = `<div class="modal-bg" id="mbg"><div class="modal" role="dialog" aria-modal="true" aria-label="Release Schedule and Feedback">
+            <div class="rb"><h3 class="t-s">Update Center · v${APP_VERSION}</h3><button class="ico-btn" id="mclose" type="button" aria-label="Close">✕</button></div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+              <div style="background:var(--deep);border:1px solid var(--info-s);border-radius:14px;padding:10px;">
+                <span class="pill p-i" style="font-size:9.5px;margin-bottom:5px;">BIWEEKLY · TUE</span>
+                <strong style="display:block;font-size:13px;">Mini Bug-Fix</strong>
+                <span class="t-m" style="font-size:11px;display:block;">${esc(r.miniStr)}</span>
+                <span style="font-size:11px;color:var(--info);font-weight:700;">${r.miniDays === 0 ? 'Due today' : `in ${r.miniDays}d`}</span>
+              </div>
+              <div style="background:var(--deep);border:1px solid var(--em-brd);border-radius:14px;padding:10px;">
+                <span class="pill p-em" style="font-size:9.5px;margin-bottom:5px;">END OF MONTH</span>
+                <strong style="display:block;font-size:13px;">Major Feature</strong>
+                <span class="t-m" style="font-size:11px;display:block;">${esc(r.majorStr)}</span>
+                <span style="font-size:11px;color:var(--em-hi);font-weight:700;">${r.majorDays === 0 ? 'Due today' : `in ${r.majorDays}d`}</span>
+              </div>
+            </div>
+            <div style="background:var(--deep);border:1px solid var(--b-sub);border-radius:14px;padding:11px;display:flex;flex-direction:column;gap:5px;">
+              <strong style="font-size:13px;color:var(--em-hi);">Suggested Next Roadmap</strong>
+              <p class="t-m" style="font-size:11.5px;">• <strong style="color:var(--txt);">Next Mini (Tue):</strong> Live reply timestamps, offline photo banner, Watch auto-pause on tab switch.</p>
+              <p class="t-m" style="font-size:11.5px;">• <strong style="color:var(--txt);">End-of-Month Major:</strong> Simulated DM voice notes, custom profile banners, Circle events &amp; RSVPs, Spark AI post rewriter.</p>
+              <span class="t-m" style="font-size:10.5px;">Following major: ${esc(r.nextMajorStr)}</span>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:7px;">
+              <span class="lbl" style="margin:0;">Log Feedback for Next Update (Local)</span>
+              <div class="rail" style="gap:6px;">
+                ${['Bug Fix','Feature','Polish'].map(cat=>`<button class="chip ${fbCat===cat?'on':''}" data-fbc="${cat}" type="button" style="min-height:32px;font-size:12px;padding:0 12px;">${cat}</button>`).join('')}
+              </div>
+              <textarea id="fbTxt" class="ta" maxlength="260" placeholder="Share a bug, suggestion, or feature idea for the next Tuesday / monthly update…" style="min-height:74px;"></textarea>
+              <div class="row">
+                <button id="fbSave" class="btn btn-p btn-sm grow" type="button">Save Idea</button>
+                ${state.feedback.length ? `<button id="fbCopy" class="btn btn-s btn-sm" type="button">Copy (${state.feedback.length})</button>` : ''}
+              </div>
+              ${state.feedback.length ? `<div class="col" style="gap:5px;max-height:110px;overflow-y:auto;">${state.feedback.map(f=>`<div class="rb" style="background:var(--base);border:1px solid var(--b-sub);border-radius:10px;padding:6px 9px;font-size:12px;"><span class="grow"><strong>[${esc(f.cat)}]</strong> ${esc(f.text)}</span><button class="btn-g" data-fbd="${f.id}" type="button" style="min-height:28px;color:var(--muted);padding:0 6px;border:none;cursor:pointer;">✕</button></div>`).join('')}</div>` : ''}
+            </div>
+            <button id="mclose2" class="btn btn-s btn-w" type="button">Done</button>
+          </div></div>`;
+          h.querySelector('#mclose').onclick = closeModal;
+          h.querySelector('#mclose2').onclick = closeModal;
+          h.querySelector('#mbg').onclick = (e) => { if (e.target.id === 'mbg') closeModal(); };
+          h.querySelectorAll('[data-fbc]').forEach(b => b.onclick = () => { fbCat = b.getAttribute('data-fbc'); draw(); });
+          h.querySelector('#fbSave').onclick = () => {
+            const val = clean(h.querySelector('#fbTxt').value, 260);
+            if (val.length < 3) { toast('Write a short note first'); return; }
+            state.feedback.unshift({ id: `fb-${Date.now()}`, cat: fbCat, text: val, at: new Date().toLocaleDateString('en-US') });
+            if (state.feedback.length > 25) state.feedback = state.feedback.slice(0, 25);
+            save(); draw(); toast('Saved to local feedback list');
+          };
+          const fbCopy = h.querySelector('#fbCopy');
+          if (fbCopy) fbCopy.onclick = async () => {
+            const summary = state.feedback.map(f => `- [${f.cat}] ${f.text} (${f.at})`).join('\n');
+            try { await navigator.clipboard.writeText(`Sparzi Demo Feedback:\n${summary}`); toast('Feedback copied! Paste into chat anytime.'); }
+            catch { toast('Copy unavailable — screenshot or review list'); }
+          };
+          h.querySelectorAll('[data-fbd]').forEach(b => b.onclick = () => {
+            state.feedback = state.feedback.filter(x => x.id !== b.getAttribute('data-fbd'));
+            save(); draw();
+          });
+        };
+        draw();
       }
 
       function closeModal() {
@@ -1464,8 +1552,10 @@
             <span class="brand-word" style="font-size:26px;">sparzi<span class="brand-dot">.</span></span>
             <p class="t-2" style="font-style:italic;font-weight:700;color:#F1F5FF;">Your World. Your People. Your Spark.</p>
             <span class="t-m">Sparzi Mobile 2.0 · Update v${APP_VERSION} · Spark Engine v1.0</span>
+            ${(() => { const rd = getNextReleaseDates(); return `<span class="t-m" style="font-size:11px;color:var(--info);">Mini fixes: Tue biweekly (${esc(rd.miniStr)})</span><span class="t-m" style="font-size:11px;color:var(--em-hi);">Major update: End of month (${esc(rd.majorStr)})</span>`; })()}
             <div class="row wrap" style="justify-content:center;gap:8px;margin-top:4px;">
-              <button id="whatsNew" class="chip ai-chip" type="button" style="min-height:34px;font-size:12px;">What’s New</button>
+              <button id="updCtr" class="chip ai-chip" type="button" style="min-height:34px;font-size:12px;">Schedule &amp; Feedback${state.feedback.length ? ` (${state.feedback.length})` : ''}</button>
+              <button id="whatsNew" class="chip" type="button" style="min-height:34px;font-size:12px;">What’s New</button>
               <button id="chkUpd" class="chip" type="button" style="min-height:34px;font-size:12px;">Check for Updates</button>
             </div>
           </section>
@@ -1482,6 +1572,7 @@
         vp.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{const v=b.getAttribute('data-st');s.screenTimeReminderMins=v?Number(v):null;save();render();});
         vp.querySelectorAll('[data-ub]').forEach(b=>b.onclick=()=>{state.blocked=state.blocked.filter(x=>x!==b.getAttribute('data-ub'));save();render();});
         vp.querySelectorAll('[data-um]').forEach(b=>b.onclick=()=>{state.muted=state.muted.filter(x=>x!==b.getAttribute('data-um'));save();render();});
+        const updCtr = vp.querySelector('#updCtr'); if (updCtr) updCtr.onclick = openUpdateCenter;
         const whatsNew = vp.querySelector('#whatsNew'); if (whatsNew) whatsNew.onclick = openChangelog;
         const chkUpd = vp.querySelector('#chkUpd'); if (chkUpd) chkUpd.onclick = async () => {
           try {
