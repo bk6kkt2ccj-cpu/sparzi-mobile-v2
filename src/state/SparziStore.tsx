@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useReducer, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useReducer, useRef, useState, type ReactNode } from 'react';
 import { generateDemoPostBatch } from '../data/demoFeedGenerator.ts';
 import { findDemoDirectoryProfile } from '../data/demoUsers.ts';
 import { getPalette, type SparziPalette } from '../design/tokens.ts';
@@ -6,11 +6,21 @@ import { localDemoRepository } from '../services/api.ts';
 import { getStoredToken, setStoredToken, sparziApi } from '../services/httpClient.ts';
 import { isSupabaseConfigured } from '../services/supabaseClient.ts';
 import { supabaseRepository } from '../services/supabaseRepository.ts';
+import { THEME_VERSION } from '../data/seed.ts';
+import {
+  DEMO_BOT_POOL,
+  generateCommentBotReply,
+  generatePostBotReply,
+  makeBotComment,
+  pickDemoBots,
+} from '../utils/demoBots.ts';
 import { sanitizeMediaForStorage } from '../utils/mediaPicker.ts';
+import { canDmUser } from '../utils/safety.ts';
 import type {
   AppScreen,
   AppState,
   CreatePostPayload,
+  PostComment,
   PrivacySettings,
   RegistrationPayload,
   SafetyReport,
@@ -47,6 +57,8 @@ type Action =
   | { type: 'TOGGLE_WATCH_FOLLOW'; watchId: string }
   | { type: 'SEND_MESSAGE'; convId: string; body: string }
   | { type: 'SIM_REPLY'; convId: string }
+  | { type: 'BOT_POST_REACT'; postId: string; comment: PostComment; addLike?: boolean; notifTitle: string; notifBody: string }
+  | { type: 'BOT_COMMENT_REPLY'; postId: string; comment: PostComment; notifTitle: string; notifBody: string }
   | { type: 'REACT_MESSAGE'; convId: string; msgId: string; emoji: string }
   | { type: 'MARK_NOTIF_READ'; id: string }
   | { type: 'MARK_ALL_NOTIFS_READ' }
@@ -145,8 +157,16 @@ function reducer(state: AppState, action: Action): AppState {
       };
     }
     case 'START_DM': {
-      if (state.blockedUserIds.includes(action.userId)) {
-        return { ...state, toastText: 'Unblock this account first to send a message.' };
+      const targetProfile = findDemoDirectoryProfile(action.userId);
+      const dmCheck = canDmUser(
+        state.settings,
+        state.blockedUserIds,
+        state.friendIds,
+        action.userId,
+        targetProfile?.displayName,
+      );
+      if (!dmCheck.allowed) {
+        return { ...state, toastText: dmCheck.reason ?? 'Direct messages are restricted.' };
       }
       const existing = state.conversations.find((cv) => cv.participantId === action.userId);
       if (existing) {
@@ -159,8 +179,8 @@ function reducer(state: AppState, action: Action): AppState {
           ),
         };
       }
-      const profile = findDemoDirectoryProfile(action.userId);
-      if (!profile) return state;
+      if (!targetProfile) return state;
+      const profile = targetProfile;
       const newConvId = `conv-${profile.id}`;
       const isFriend = state.friendIds.includes(profile.id);
       return {
@@ -196,6 +216,8 @@ function reducer(state: AppState, action: Action): AppState {
         isAuthenticated: false,
         currentUser: null,
         selectedConversationId: null,
+        selectedCircleId: null,
+        selectedProfileId: null,
         activeTab: 'home',
         activeScreen: 'welcome',
         toastText: 'Signed out.',
@@ -220,8 +242,10 @@ function reducer(state: AppState, action: Action): AppState {
       return localDemoRepository.togglePostSave(state, action.postId);
     case 'PIN_POST':
       return localDemoRepository.pinPost(state, action.postId);
-    case 'ADD_COMMENT':
-      return localDemoRepository.addComment(state, action.postId, action.body).state;
+    case 'ADD_COMMENT': {
+      const res = localDemoRepository.addComment(state, action.postId, action.body);
+      return res.error ? { ...res.state, toastText: res.error } : res.state;
+    }
     case 'MARK_STORY_SEEN':
       return localDemoRepository.markStorySeen(state, action.storyId);
     case 'TOGGLE_CIRCLE_JOIN':
@@ -232,10 +256,74 @@ function reducer(state: AppState, action: Action): AppState {
       return localDemoRepository.toggleWatchSave(state, action.watchId);
     case 'TOGGLE_WATCH_FOLLOW':
       return localDemoRepository.toggleWatchFollow(state, action.watchId);
-    case 'SEND_MESSAGE':
-      return localDemoRepository.sendMessage(state, action.convId, action.body).state;
+    case 'SEND_MESSAGE': {
+      const res = localDemoRepository.sendMessage(state, action.convId, action.body);
+      return res.error ? { ...res.state, toastText: res.error } : res.state;
+    }
     case 'SIM_REPLY':
       return localDemoRepository.appendSimulatedReply(state, action.convId);
+    case 'BOT_POST_REACT': {
+      if (state.settings.autoBotReplies === false) return state;
+      if (state.blockedUserIds.includes(action.comment.authorId) || state.mutedUserIds.includes(action.comment.authorId)) {
+        return state;
+      }
+      const target = state.posts.find((p) => p.id === action.postId);
+      if (!target) return state;
+      if (target.comments.some((c) => c.id === action.comment.id)) return state;
+      return {
+        ...state,
+        posts: state.posts.map((p) =>
+          p.id === action.postId
+            ? {
+                ...p,
+                likesCount: p.likesCount + (action.addLike ? 1 : 0),
+                comments: [...p.comments, action.comment],
+              }
+            : p,
+        ),
+        notifications: [
+          {
+            id: `nt-bot-${Date.now()}-${Math.floor(Math.random() * 999)}`,
+            category: 'comment',
+            group: 'Today',
+            title: action.notifTitle,
+            body: action.notifBody,
+            createdAtLabel: 'Just now',
+            read: false,
+            targetScreen: 'home',
+          },
+          ...state.notifications,
+        ],
+      };
+    }
+    case 'BOT_COMMENT_REPLY': {
+      if (state.settings.autoBotReplies === false) return state;
+      if (state.blockedUserIds.includes(action.comment.authorId) || state.mutedUserIds.includes(action.comment.authorId)) {
+        return state;
+      }
+      const target = state.posts.find((p) => p.id === action.postId);
+      if (!target) return state;
+      if (target.comments.some((c) => c.id === action.comment.id)) return state;
+      return {
+        ...state,
+        posts: state.posts.map((p) =>
+          p.id === action.postId ? { ...p, comments: [...p.comments, action.comment] } : p,
+        ),
+        notifications: [
+          {
+            id: `nt-botr-${Date.now()}-${Math.floor(Math.random() * 999)}`,
+            category: 'comment',
+            group: 'Today',
+            title: action.notifTitle,
+            body: action.notifBody,
+            createdAtLabel: 'Just now',
+            read: false,
+            targetScreen: 'home',
+          },
+          ...state.notifications,
+        ],
+      };
+    }
     case 'REACT_MESSAGE':
       return localDemoRepository.toggleMessageReaction(state, action.convId, action.msgId, action.emoji);
     case 'MARK_NOTIF_READ':
@@ -321,6 +409,18 @@ interface StoreContextValue {
 }
 
 const STATE_STORAGE_KEY = 'sparzi_app_state_v2';
+const SYNC_CHANNEL_NAME = 'sparzi_demo_sync';
+const TAB_ID = `tab-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+
+function postSyncMessage(): void {
+  try {
+    if (typeof globalThis !== 'undefined' && 'BroadcastChannel' in globalThis) {
+      const ch = new BroadcastChannel(SYNC_CHANNEL_NAME);
+      ch.postMessage({ source: TAB_ID, at: Date.now() });
+      ch.close();
+    }
+  } catch {}
+}
 
 function loadPersistedState(): AppState {
   const base = localDemoRepository.bootstrap();
@@ -332,33 +432,62 @@ function loadPersistedState(): AppState {
     if (!raw) return base;
     const parsed = JSON.parse(raw) as Partial<AppState>;
     const validAuth = Boolean(parsed.isAuthenticated && parsed.currentUser);
+    const needsMigration = parsed.themeVersion !== THEME_VERSION;
+    const upgradedUser =
+      validAuth && parsed.currentUser
+        ? parsed.currentUser.id === 'persona-devon' && parsed.currentUser.ageBand !== 'adult_18_plus'
+          ? {
+              ...parsed.currentUser,
+              ageBand: 'adult_18_plus' as const,
+              bio: 'Robotics mentor & synth tinkerer. Always building projects with local makers.',
+              locationLabel: 'Indie Builders · Demo',
+            }
+          : parsed.currentUser
+        : null;
+    const preservedUserPosts = needsMigration && Array.isArray(parsed.posts)
+      ? parsed.posts.filter((p) => p.isUserCreated)
+      : null;
+
     return {
       ...base,
-      ...parsed,
+      ...(needsMigration ? {} : parsed),
       isAuthenticated: validAuth,
-      currentUser: validAuth ? parsed.currentUser! : null,
+      currentUser: upgradedUser,
+      posts: needsMigration
+        ? [...(preservedUserPosts ?? []), ...base.posts]
+        : Array.isArray(parsed.posts)
+          ? parsed.posts
+          : base.posts,
       activeScreen:
         validAuth && parsed.activeScreen !== 'user_profile'
           ? (parsed.activeScreen ?? 'home')
           : validAuth
             ? 'home'
             : 'welcome',
-      settings: { ...base.settings, ...(parsed.settings ?? {}) },
+      settings: {
+        ...base.settings,
+        ...(parsed.settings ?? {}),
+        autoBotReplies: parsed.settings?.autoBotReplies ?? true,
+      },
+      blockedUserIds: Array.isArray(parsed.blockedUserIds) ? parsed.blockedUserIds : base.blockedUserIds,
+      mutedUserIds: Array.isArray(parsed.mutedUserIds) ? parsed.mutedUserIds : base.mutedUserIds,
       friendIds: Array.isArray(parsed.friendIds) ? parsed.friendIds : base.friendIds,
       incomingFriendIds: Array.isArray(parsed.incomingFriendIds)
         ? parsed.incomingFriendIds
         : base.incomingFriendIds,
+      reports: Array.isArray(parsed.reports) ? parsed.reports : base.reports,
       toastText: null,
       selectedConversationId: null,
       selectedCircleId: null,
       selectedProfileId: null,
+      themeVersion: THEME_VERSION,
     };
   } catch {
     return base;
   }
 }
 
-function savePersistedState(state: AppState): void {
+function savePersistedState(state: AppState, broadcast = true): void {
   try {
     if (typeof globalThis === 'undefined' || !('localStorage' in globalThis) || !globalThis.localStorage) {
       return;
@@ -386,6 +515,7 @@ function savePersistedState(state: AppState): void {
       ...state,
       posts: sanitizedPosts,
       toastText: null,
+      themeVersion: THEME_VERSION,
     };
     try {
       globalThis.localStorage.setItem(STATE_STORAGE_KEY, JSON.stringify(toStore));
@@ -397,6 +527,7 @@ function savePersistedState(state: AppState): void {
         JSON.stringify({ ...toStore, posts: textOnlyPosts }),
       );
     }
+    if (broadcast) postSyncMessage();
   } catch {}
 }
 
@@ -405,6 +536,7 @@ function clearPersistedState(): void {
     if (typeof globalThis !== 'undefined' && 'localStorage' in globalThis && globalThis.localStorage) {
       globalThis.localStorage.removeItem(STATE_STORAGE_KEY);
     }
+    postSyncMessage();
   } catch {}
 }
 
@@ -414,6 +546,17 @@ export function SparziStoreProvider({ children }: { children: ReactNode }) {
   const [state, rawDispatch] = useReducer(reducer, undefined, loadPersistedState);
   const [backendMode, setBackendMode] = useState<BackendMode>('checking');
   const [authBusy, setAuthBusy] = useState(false);
+  const botTimersRef = useRef<ReturnType<typeof setTimeout>[]>([]);
+  const suppressBroadcastRef = useRef(false);
+  const stateRef = useRef(state);
+  stateRef.current = state;
+
+  const clearBotTimers = useCallback(() => {
+    for (const t of botTimersRef.current) clearTimeout(t);
+    botTimersRef.current = [];
+  }, []);
+
+  useEffect(() => clearBotTimers, [clearBotTimers]);
 
   // Auto-dismiss transient toast notifications so bottom content stays unobstructed
   useEffect(() => {
@@ -427,9 +570,50 @@ export function SparziStoreProvider({ children }: { children: ReactNode }) {
   // Persist local mode changes across iPhone/iPad Safari reloads
   useEffect(() => {
     if (backendMode === 'local_demo') {
-      savePersistedState(state);
+      const shouldBroadcast = !suppressBroadcastRef.current;
+      suppressBroadcastRef.current = false;
+      savePersistedState(state, shouldBroadcast);
     }
   }, [state, backendMode]);
+
+  // Sync local_demo state across Android/iPhone dual preview frames and tabs
+  useEffect(() => {
+    if (backendMode !== 'local_demo' || typeof globalThis === 'undefined') return undefined;
+    const reloadFromStorage = () => {
+      const next = loadPersistedState();
+      const cur = stateRef.current;
+      const keepAuthScreen =
+        !next.isAuthenticated &&
+        !cur.isAuthenticated &&
+        (cur.activeScreen === 'login' || cur.activeScreen === 'registration');
+      suppressBroadcastRef.current = true;
+      rawDispatch({
+        type: 'HYDRATE',
+        snapshot: keepAuthScreen ? { ...next, activeScreen: cur.activeScreen } : next,
+      });
+    };
+    let ch: BroadcastChannel | null = null;
+    if ('BroadcastChannel' in globalThis) {
+      try {
+        ch = new BroadcastChannel(SYNC_CHANNEL_NAME);
+        ch.onmessage = (ev: MessageEvent) => {
+          if (ev?.data?.source === TAB_ID) return;
+          reloadFromStorage();
+        };
+      } catch {
+        ch = null;
+      }
+    }
+    const win = typeof window !== 'undefined' ? window : null;
+    const onStorage = (ev: StorageEvent) => {
+      if (ev.key === STATE_STORAGE_KEY) reloadFromStorage();
+    };
+    win?.addEventListener('storage', onStorage);
+    return () => {
+      ch?.close();
+      win?.removeEventListener('storage', onStorage);
+    };
+  }, [backendMode]);
 
   // Detect Supabase -> SQLite API -> localStorage demo mode on startup
   useEffect(() => {
@@ -550,9 +734,98 @@ export function SparziStoreProvider({ children }: { children: ReactNode }) {
 
       if (backendMode !== 'live_api') {
         if (action.type === 'RESET_DEMO') {
+          clearBotTimers();
           clearPersistedState();
+          rawDispatch(action);
+          return;
         }
+        if (action.type === 'LOGOUT') {
+          clearBotTimers();
+          rawDispatch(action);
+          return;
+        }
+        const prevTopId = stateRef.current.posts[0]?.id;
         rawDispatch(action);
+
+        if (
+          backendMode === 'local_demo' &&
+          stateRef.current.settings.autoBotReplies !== false &&
+          stateRef.current.currentUser
+        ) {
+          if (action.type === 'PUBLISH_POST') {
+            const currentUid = stateRef.current.currentUser.id;
+            const excluded = new Set([
+              currentUid,
+              ...stateRef.current.blockedUserIds,
+              ...stateRef.current.mutedUserIds,
+            ]);
+            const bots = pickDemoBots(excluded, 2);
+            const usedReplies = new Set<string>();
+            bots.forEach((bot, idx) => {
+              const replyText = generatePostBotReply(
+                {
+                  body: action.payload.body,
+                  media: action.payload.media,
+                  poll: action.payload.pollQuestion
+                    ? {
+                        question: action.payload.pollQuestion,
+                        options: (action.payload.pollOptions ?? []).map((label, i) => ({
+                          id: String(i),
+                          label,
+                          votes: 0,
+                        })),
+                      }
+                    : undefined,
+                  tags: action.payload.tags ?? [],
+                },
+                bot,
+                usedReplies,
+              );
+              usedReplies.add(replyText);
+              const timer = setTimeout(() => {
+                const latestPost = stateRef.current.posts[0];
+                if (!latestPost || latestPost.id === prevTopId || !latestPost.isUserCreated) return;
+                rawDispatch({
+                  type: 'BOT_POST_REACT',
+                  postId: latestPost.id,
+                  comment: makeBotComment(bot, replyText, `${idx}`),
+                  addLike: true,
+                  notifTitle: `${bot.name} (Demo bot) commented`,
+                  notifBody: `“${replyText}”`,
+                });
+              }, 1350 + idx * 1200);
+              botTimersRef.current.push(timer);
+            });
+          } else if (action.type === 'ADD_COMMENT') {
+            const targetPost = stateRef.current.posts.find((p) => p.id === action.postId);
+            const resCheck = localDemoRepository.addComment(stateRef.current, action.postId, action.body);
+            if (targetPost && !resCheck.error) {
+              const currentUid = stateRef.current.currentUser.id;
+              const excluded = new Set([
+                currentUid,
+                ...stateRef.current.blockedUserIds,
+                ...stateRef.current.mutedUserIds,
+              ]);
+              const authorBot = DEMO_BOT_POOL.find(
+                (b) => b.id === targetPost.authorId && !excluded.has(b.id),
+              );
+              const bot = authorBot ?? pickDemoBots(excluded, 1)[0];
+              if (bot) {
+                const replyText = generateCommentBotReply(action.body, targetPost, bot);
+                const timer = setTimeout(() => {
+                  rawDispatch({
+                    type: 'BOT_COMMENT_REPLY',
+                    postId: action.postId,
+                    comment: makeBotComment(bot, replyText, 'reply'),
+                    notifTitle: `${bot.name} (Demo bot) replied`,
+                    notifBody: `“${replyText}”`,
+                  });
+                }, 1150);
+                botTimersRef.current.push(timer);
+              }
+            }
+          }
+        }
         return;
       }
 

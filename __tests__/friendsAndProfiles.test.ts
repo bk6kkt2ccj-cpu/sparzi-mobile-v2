@@ -31,7 +31,7 @@ describe('demoUsers — search & profile directory', () => {
     const byHandle = searchDemoUsers('@tariq.demo');
     assert.equal(byHandle[0]?.id, 'user-tariq');
 
-    const byInterest = searchDemoUsers('astronomy');
+    const byInterest = searchDemoUsers('photography');
     assert.ok(byInterest.some((u) => u.id === 'user-elena'));
     assert.ok(byInterest.some((u) => u.id === 'user-samira'));
 

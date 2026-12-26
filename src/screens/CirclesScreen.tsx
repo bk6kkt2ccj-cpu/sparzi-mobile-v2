@@ -461,10 +461,10 @@ export function CirclesScreen() {
             const tileMeta = (() => {
               const cat = circle.category.toLowerCase();
               if (cat.includes('tech') || cat.includes('design')) return { bg: palette.catTech, glyph: '💻' };
-              if (cat.includes('space') || cat.includes('science')) return { bg: palette.catGaming, glyph: '🪐' };
+              if (cat.includes('photo')) return { bg: palette.catGaming, glyph: '📷' };
               if (cat.includes('music') || cat.includes('audio')) return { bg: palette.catMusic, glyph: '🎵' };
-              if (cat.includes('nature') || cat.includes('climate')) return { bg: palette.catNature, glyph: '🌿' };
-              return { bg: palette.catCreators, glyph: '✨' };
+              if (cat.includes('nature') || cat.includes('garden')) return { bg: palette.catNature, glyph: '🌿' };
+              return { bg: palette.catCreators, glyph: '🎨' };
             })();
 
             return (

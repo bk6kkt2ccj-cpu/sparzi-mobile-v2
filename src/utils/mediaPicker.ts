@@ -70,6 +70,9 @@ function compressImageToJpegDataUrl(file: File): Promise<string> {
  */
 export async function processWebMediaFile(file: File): Promise<MediaPickResult> {
   const mime = (file.type || '').toLowerCase();
+  if (mime.includes('svg') || /\.svgz?$/i.test(file.name)) {
+    return { error: 'SVG files are blocked for security. Please choose a JPG, PNG, WebP, or GIF image.' };
+  }
   const isImage = mime.startsWith('image/') || /\.(png|jpe?g|webp|gif|heic|heif)$/i.test(file.name);
   const isVideo = mime.startsWith('video/') || /\.(mp4|mov|m4v|webm|ogg)$/i.test(file.name);
 

@@ -142,7 +142,7 @@ export function RegistrationScreen() {
               setDisplayName(text);
               if (errorMessage) setErrorMessage(null);
             }}
-            placeholder="e.g. Jordan Sky"
+            placeholder="e.g. Jordan Lee"
             placeholderTextColor={palette.textMuted}
             maxLength={MAX_NAME_LENGTH}
             accessibilityLabel="Fictional display name"
@@ -183,7 +183,7 @@ export function RegistrationScreen() {
                 setHandle(text);
                 if (errorMessage) setErrorMessage(null);
               }}
-              placeholder="jordansky.demo"
+              placeholder="jordanlee.demo"
               placeholderTextColor={palette.textMuted}
               autoCapitalize="none"
               autoCorrect={false}

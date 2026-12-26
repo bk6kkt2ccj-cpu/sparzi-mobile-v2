@@ -78,7 +78,7 @@ export function NotificationsScreen() {
               style={({ pressed }) => [
                 styles.notifCard,
                 {
-                  backgroundColor: item.read ? palette.cardSurface : palette.elevatedSurface,
+                  backgroundColor: item.read ? palette.cardSurface : palette.emeraldSoft,
                   borderColor: item.read ? palette.borderSubtle : palette.emeraldBorder,
                   opacity: pressed ? 0.86 : 1,
                 },

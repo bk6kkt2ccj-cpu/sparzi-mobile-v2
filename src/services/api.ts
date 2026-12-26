@@ -6,11 +6,14 @@ import type {
   RegistrationPayload,
   SafetyReport,
 } from '../types/domain.ts';
+import { generateDmBotReply } from '../utils/demoBots.ts';
 import {
   MAX_BIO_LENGTH,
   MAX_MESSAGE_LENGTH,
   MAX_NAME_LENGTH,
   MAX_POST_LENGTH,
+  canDmUser,
+  checkMessageSafety,
   computeInitials,
   defaultSettingsForAgeBand,
   normalizeHandle,
@@ -294,6 +297,8 @@ export const localDemoRepository: SparziRepository = {
     if (!state.currentUser) return { state, error: 'Sign in first.' };
     const check = validateMessageBody(body);
     if (!check.valid) return { state, error: check.error };
+    const safetyErr = checkMessageSafety(body);
+    if (safetyErr) return { state, error: safetyErr };
     const user = state.currentUser;
     const clean = sanitizeText(body, 280);
     return {
@@ -388,8 +393,21 @@ export const localDemoRepository: SparziRepository = {
 
   sendMessage(state, convId, body) {
     if (!state.currentUser) return { state, error: 'Sign in first.' };
+    const targetConv = state.conversations.find((cv) => cv.id === convId);
+    if (targetConv) {
+      const dmCheck = canDmUser(
+        state.settings,
+        state.blockedUserIds,
+        state.friendIds,
+        targetConv.participantId,
+        targetConv.participantName,
+      );
+      if (!dmCheck.allowed) return { state, error: dmCheck.reason };
+    }
     const check = validateMessageBody(body);
     if (!check.valid) return { state, error: check.error };
+    const safetyErr = checkMessageSafety(body);
+    if (safetyErr) return { state, error: safetyErr };
     const clean = sanitizeText(body, MAX_MESSAGE_LENGTH);
     return {
       state: {
@@ -421,7 +439,9 @@ export const localDemoRepository: SparziRepository = {
   },
 
   appendSimulatedReply(state, convId) {
-    const replyText = 'Got your spark! (Simulated reply — Supabase Realtime pending.)';
+    const conv = state.conversations.find((cv) => cv.id === convId);
+    const lastUserMsg = conv?.messages.at(-1)?.body ?? '';
+    const replyText = generateDmBotReply(lastUserMsg, conv?.participantName ?? 'Sparzi Bot');
     return {
       ...state,
       conversations: state.conversations.map((cv) =>

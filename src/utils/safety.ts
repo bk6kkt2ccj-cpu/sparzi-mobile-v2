@@ -126,7 +126,79 @@ export function defaultSettingsForAgeBand(ageBand: Exclude<AgeBand, 'under_13'>)
     captionsAlwaysOn: true,
     youthSafetyMode: minor,
     audioMutedByDefault: true,
+    autoBotReplies: true,
   };
+}
+
+/**
+ * Blocks phone numbers, email addresses, and sensitive/unsafe keywords in DMs & comments.
+ * Returns a user-facing error message if blocked, or null when safe.
+ */
+export function checkMessageSafety(raw: string): string | null {
+  const text = String(raw || '').trim();
+  if (!text) return null;
+  if (/(?:\+?\d[\d\s().-]{7,}\d)/.test(text)) {
+    return 'Safety Shield: Please do not share phone numbers in this demo.';
+  }
+  if (/\b[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}\b/i.test(text)) {
+    return 'Safety Shield: Please do not share email addresses in this demo.';
+  }
+  if (/\b(kill yourself|kys|send nudes|home address|social security|credit card|ssn)\b/i.test(text)) {
+    return 'Safety Shield: That message violates Sparzi safety rules and was blocked.';
+  }
+  return null;
+}
+
+/**
+ * Validates image URIs before rendering (blocks javascript:, data:image/svg+xml, etc.).
+ */
+export function safeImageUri(uri?: string | null): string | null {
+  if (!uri || typeof uri !== 'string') return null;
+  const trimmed = uri.trim();
+  if (!trimmed) return null;
+  if (/^data:image\/(?:png|jpe?g|webp|gif);base64,/i.test(trimmed)) return trimmed;
+  if (/^blob:/i.test(trimmed)) return trimmed;
+  if (/^https:\/\//i.test(trimmed)) return trimmed;
+  return null;
+}
+
+/**
+ * Validates video URIs before rendering.
+ */
+export function safeVideoUri(uri?: string | null): string | null {
+  if (!uri || typeof uri !== 'string') return null;
+  const trimmed = uri.trim();
+  if (!trimmed) return null;
+  if (/^data:video\/(?:mp4|webm|ogg|quicktime|x-m4v);base64,/i.test(trimmed)) return trimmed;
+  if (/^blob:/i.test(trimmed)) return trimmed;
+  if (/^https:\/\//i.test(trimmed)) return trimmed;
+  return null;
+}
+
+/**
+ * Enforces dmPolicy and block list before opening or sending a direct message.
+ */
+export function canDmUser(
+  settings: Pick<PrivacySettings, 'dmPolicy'>,
+  blockedUserIds: readonly string[],
+  friendIds: readonly string[],
+  targetUserId: string,
+  targetDisplayName?: string,
+): { allowed: boolean; reason?: string } {
+  if (blockedUserIds.includes(targetUserId)) {
+    return { allowed: false, reason: 'Unblock this account first to send a message.' };
+  }
+  if (settings.dmPolicy === 'off') {
+    return { allowed: false, reason: 'Direct messages are turned off in Settings & Privacy.' };
+  }
+  if (settings.dmPolicy === 'friends_only' && !friendIds.includes(targetUserId)) {
+    const label = targetDisplayName ? `Add ${targetDisplayName}` : 'Add this member';
+    return {
+      allowed: false,
+      reason: `DM Policy is set to Friends Only. ${label} as a friend first to message them.`,
+    };
+  }
+  return { allowed: true };
 }
 
 /**

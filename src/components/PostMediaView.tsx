@@ -4,6 +4,8 @@ import { radii, spacing, typeScale } from '../design/tokens.ts';
 import { useSparziStore } from '../state/SparziStore.tsx';
 import type { PostMedia } from '../types/domain.ts';
 
+import { safeImageUri, safeVideoUri } from '../utils/safety.ts';
+
 export interface PostMediaViewProps {
   media: PostMedia;
   maxHeight?: number;
@@ -15,6 +17,22 @@ export interface PostMediaViewProps {
  */
 export function PostMediaView({ media, maxHeight = 280 }: PostMediaViewProps) {
   const { palette, state } = useSparziStore();
+  const validUri = media.type === 'video' ? safeVideoUri(media.uri) : safeImageUri(media.uri);
+
+  if (!validUri) {
+    return (
+      <View
+        style={[
+          styles.wrap,
+          { backgroundColor: palette.deepSurface, borderColor: palette.borderSubtle, padding: spacing.md },
+        ]}
+      >
+        <Text style={[typeScale.caption, { color: palette.danger }]}>
+          Media blocked by Safety Shield (unsupported or unsafe source).
+        </Text>
+      </View>
+    );
+  }
 
   return (
     <View
@@ -25,7 +43,7 @@ export function PostMediaView({ media, maxHeight = 280 }: PostMediaViewProps) {
     >
       {media.type === 'image' ? (
         <Image
-          source={{ uri: media.uri }}
+          source={{ uri: validUri }}
           accessibilityLabel={media.altText || media.fileName || 'User uploaded demo photo'}
           resizeMode="cover"
           style={[styles.image, { height: Math.min(maxHeight, 260) }]}
@@ -33,7 +51,7 @@ export function PostMediaView({ media, maxHeight = 280 }: PostMediaViewProps) {
       ) : Platform.OS === 'web' ? (
         <View style={styles.videoShell}>
           {createElement('video', {
-            src: media.uri,
+            src: validUri,
             controls: true,
             playsInline: true,
             muted: state.settings.audioMutedByDefault,
@@ -41,9 +59,10 @@ export function PostMediaView({ media, maxHeight = 280 }: PostMediaViewProps) {
             'aria-label': media.altText || media.fileName || 'User uploaded demo video',
             style: {
               width: '100%',
+              maxWidth: '100%',
               maxHeight,
               display: 'block',
-              backgroundColor: '#020714',
+              backgroundColor: '#070A10',
               borderRadius: radii.md,
               objectFit: 'contain',
             },
@@ -74,17 +93,21 @@ export function PostMediaView({ media, maxHeight = 280 }: PostMediaViewProps) {
 
 const styles = StyleSheet.create({
   wrap: {
+    width: '100%',
+    maxWidth: '100%',
     borderWidth: 1,
     borderRadius: radii.lg,
     overflow: 'hidden',
   },
   image: {
     width: '100%',
-    backgroundColor: '#020714',
+    maxWidth: '100%',
+    backgroundColor: '#070A10',
   },
   videoShell: {
     width: '100%',
-    backgroundColor: '#020714',
+    maxWidth: '100%',
+    backgroundColor: '#070A10',
   },
   nativeFallback: {
     padding: spacing.lg,

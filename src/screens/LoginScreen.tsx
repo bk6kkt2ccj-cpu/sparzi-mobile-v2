@@ -174,7 +174,7 @@ export function LoginScreen() {
                 <Avatar
                   initials={persona.initials}
                   color={persona.avatarColor}
-                  size={52}
+                  size={54}
                   ring={Boolean(persona.isVerifiedDemo)}
                 />
                 <View style={styles.personaIdentity}>
@@ -191,7 +191,7 @@ export function LoginScreen() {
                 {isTeen ? (
                   <Pill label="Teen Safety Defaults" tone="info" />
                 ) : (
-                  <Pill label="Adult Demo" tone="emerald" />
+                  <Pill label="Adult Demo (18+)" tone="emerald" />
                 )}
                 {persona.isVerifiedDemo ? <Pill label="Verified Demo" tone="neutral" /> : null}
               </View>
@@ -233,6 +233,10 @@ export function LoginScreen() {
           );
         })}
       </View>
+
+      <Text style={[typeScale.caption, { color: palette.textMuted, textAlign: 'center' }]}>
+        Want to test Teen Safety Defaults? Choose 13–15 or 16–17 in Create Account.
+      </Text>
 
       <ActionButton
         label="Create a New Fictional Account"

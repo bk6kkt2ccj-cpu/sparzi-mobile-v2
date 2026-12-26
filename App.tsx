@@ -1,6 +1,6 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react';
 import { StatusBar } from 'expo-status-bar';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { BottomTabBar, DemoNoticeBar, TopBar } from './src/components/AppChrome.tsx';
 import { radii, spacing } from './src/design/tokens.ts';
@@ -124,33 +124,38 @@ function SparziShell() {
       edges={isAuth ? [] : ['top', 'left', 'right']}
     >
       <StatusBar style="light" />
-      {!isAuth && (
-        <>
-          <TopBar title={overlayTitle} onBack={handleBack} />
-          <DemoNoticeBar />
-        </>
-      )}
+      <KeyboardAvoidingView
+        style={styles.keyboardWrap}
+        behavior={Platform.OS === 'ios' ? 'padding' : Platform.OS === 'android' ? 'height' : undefined}
+      >
+        {!isAuth && (
+          <>
+            <TopBar title={overlayTitle} onBack={handleBack} />
+            <DemoNoticeBar />
+          </>
+        )}
 
-      <View style={styles.content}>{renderScreen()}</View>
+        <View style={styles.content}>{renderScreen()}</View>
 
-      {state.toastText && (
-        <Pressable
-          onPress={() => showToast('')}
-          accessibilityRole="alert"
-          accessibilityLabel={state.toastText}
-          style={[
-            styles.toast,
-            {
-              backgroundColor: 'rgba(6, 40, 24, 0.96)',
-              borderColor: palette.emeraldBright,
-            },
-          ]}
-        >
-          <Text style={[styles.toastText, { color: palette.textPrimary }]}>{state.toastText}</Text>
-        </Pressable>
-      )}
+        {state.toastText && (
+          <Pressable
+            onPress={() => showToast('')}
+            accessibilityRole="alert"
+            accessibilityLabel={state.toastText}
+            style={[
+              styles.toast,
+              {
+                backgroundColor: 'rgba(6, 40, 24, 0.96)',
+                borderColor: palette.emeraldBright,
+              },
+            ]}
+          >
+            <Text style={[styles.toastText, { color: palette.textPrimary }]}>{state.toastText}</Text>
+          </Pressable>
+        )}
 
-      {!isAuth && <BottomTabBar />}
+        {!isAuth && <BottomTabBar />}
+      </KeyboardAvoidingView>
     </SafeAreaView>
   );
 }
@@ -172,10 +177,19 @@ const styles = StyleSheet.create({
     flex: 1,
     width: '100%',
     height: '100%',
+    overflow: 'hidden',
+  },
+  keyboardWrap: {
+    flex: 1,
+    width: '100%',
+    minHeight: 0,
+    overflow: 'hidden',
   },
   content: {
     flex: 1,
     width: '100%',
+    minHeight: 0,
+    overflow: 'hidden',
   },
   toast: {
     alignSelf: 'center',
@@ -194,7 +208,7 @@ const styles = StyleSheet.create({
   },
   errorScreen: {
     flex: 1,
-    backgroundColor: '#040C1E',
+    backgroundColor: '#0B0F17',
     alignItems: 'center',
     justifyContent: 'center',
     padding: 24,

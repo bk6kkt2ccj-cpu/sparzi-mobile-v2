@@ -59,6 +59,7 @@ export interface PostComment {
   authorHandle: string;
   body: string;
   createdAtLabel: string;
+  isBot?: boolean;
 }
 
 export interface PostMedia {
@@ -189,6 +190,7 @@ export interface PrivacySettings {
   captionsAlwaysOn: boolean;
   youthSafetyMode: boolean;
   audioMutedByDefault: boolean;
+  autoBotReplies?: boolean;
 }
 
 export interface SafetyReport {
@@ -223,6 +225,7 @@ export interface AppState {
   selectedProfileId: string | null;
   toastText: string | null;
   lastResetAtIso: string;
+  themeVersion?: string;
 }
 
 export interface RegistrationPayload {

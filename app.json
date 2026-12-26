@@ -2,21 +2,36 @@
   "expo": {
     "name": "Sparzi",
     "slug": "sparzi-mobile-v2",
-    "version": "2.0.0",
-    "orientation": "portrait",
+    "version": "2.2.0",
+    "orientation": "default",
     "userInterfaceStyle": "dark",
-    "backgroundColor": "#050B1D",
-    "primaryColor": "#16A34A",
+    "backgroundColor": "#0B0F17",
+    "primaryColor": "#18D857",
     "icon": "./assets/icon.png",
+    "splash": {
+      "image": "./assets/icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#0B0F17"
+    },
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.sparzi.mobile.v2"
+      "bundleIdentifier": "com.sparzi.mobile.v2",
+      "buildNumber": "1",
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      },
+      "privacyManifests": {
+        "NSPrivacyTracking": false,
+        "NSPrivacyTrackingDomains": [],
+        "NSPrivacyCollectedDataTypes": [],
+        "NSPrivacyAccessedAPITypes": []
+      }
     },
     "android": {
       "package": "com.sparzi.mobile.v2",
       "adaptiveIcon": {
         "foregroundImage": "./assets/icon.png",
-        "backgroundColor": "#020714"
+        "backgroundColor": "#0B0F17"
       }
     },
     "web": {
@@ -24,9 +39,9 @@
       "favicon": "./public/favicon-32.png",
       "name": "Sparzi — Your World. Your People. Your Spark.",
       "shortName": "Sparzi",
-      "themeColor": "#020714",
-      "backgroundColor": "#020714",
-      "description": "Project RPL-001 Sparzi Mobile 2.0 interactive prototype (fictional local demo data only)."
+      "themeColor": "#0B0F17",
+      "backgroundColor": "#0B0F17",
+      "description": "Project RPL-001 Sparzi Mobile 2.2 interactive prototype (fictional local demo data only)."
     }
   }
 }

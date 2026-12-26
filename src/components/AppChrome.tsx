@@ -369,6 +369,8 @@ export function BottomTabBar() {
             backgroundColor: palette.cardSurface,
             borderColor: palette.borderSubtle,
             paddingBottom: Math.max(6, insets.bottom),
+            paddingLeft: Math.max(6, insets.left),
+            paddingRight: Math.max(6, insets.right),
           },
         ]}
       >
@@ -453,6 +455,7 @@ export function BottomTabBar() {
 
 const styles = StyleSheet.create({
   topBar: {
+    flexShrink: 0,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
@@ -515,6 +518,7 @@ const styles = StyleSheet.create({
     lineHeight: 12,
   },
   noticeBar: {
+    flexShrink: 0,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -534,6 +538,7 @@ const styles = StyleSheet.create({
     letterSpacing: 0.2,
   },
   tabDockOuter: {
+    flexShrink: 0,
     width: '100%',
     paddingHorizontal: 0,
     paddingTop: 0,

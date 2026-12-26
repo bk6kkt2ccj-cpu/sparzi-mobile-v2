@@ -266,7 +266,7 @@ export function SettingsPrivacyScreen() {
           />
           <ToggleRow
             label="Reduced Motion"
-            description="Minimize non-essential transitions and orbital animations."
+            description="Minimize non-essential transitions and UI animations."
             value={settings.reducedMotion}
             onChange={(val) => updateSettings({ reducedMotion: val })}
           />
@@ -281,6 +281,12 @@ export function SettingsPrivacyScreen() {
             description="Start Watch clips muted until you tap to unmute."
             value={settings.audioMutedByDefault}
             onChange={(val) => updateSettings({ audioMutedByDefault: val })}
+          />
+          <ToggleRow
+            label="Demo Bot Replies"
+            description="Let labeled Demo bots reply to your posts, photos, and comments in local demo mode."
+            value={settings.autoBotReplies !== false}
+            onChange={(val) => updateSettings({ autoBotReplies: val })}
           />
         </View>
 
@@ -456,7 +462,7 @@ export function SettingsPrivacyScreen() {
             Your World. Your People. Your Spark.
           </Text>
           <Text style={[typeScale.micro, { color: palette.textMuted, textAlign: 'center' }]}>
-            Sparzi Mobile 2.0 Alpha · Spark Engine v1.0 · Fictional Local Demo
+            Sparzi Mobile 2.2 · Spark Engine v1.0 · Fictional Local Demo
           </Text>
         </View>
       </ScrollView>

@@ -34,13 +34,13 @@ export interface SparziPalette {
 }
 
 export const basePalette: SparziPalette = {
-  voidBg: '#020612',
-  baseBg: '#04091A',
-  deepSurface: '#09122B',
-  cardSurface: '#0C1735',
-  elevatedSurface: '#13234D',
-  inputSurface: '#071026',
-  borderSubtle: 'rgba(130, 175, 255, 0.16)',
+  voidBg: '#070A10',
+  baseBg: '#0B0F17',
+  deepSurface: '#0F141E',
+  cardSurface: '#161D2B',
+  elevatedSurface: '#1E2738',
+  inputSurface: '#0F141E',
+  borderSubtle: 'rgba(255, 255, 255, 0.10)',
   borderStrong: 'rgba(62, 230, 89, 0.45)',
   emeraldDark: '#0C7A26',
   emerald: '#18D857',
@@ -70,16 +70,16 @@ export const basePalette: SparziPalette = {
 
 export const highContrastPalette: SparziPalette = {
   ...basePalette,
-  voidBg: '#01040B',
-  baseBg: '#020714',
-  deepSurface: '#061330',
-  cardSurface: '#0A1C46',
-  elevatedSurface: '#133172',
-  borderSubtle: 'rgba(147, 210, 255, 0.58)',
+  voidBg: '#04060A',
+  baseBg: '#06090F',
+  deepSurface: '#0B1018',
+  cardSurface: '#101722',
+  elevatedSurface: '#192334',
+  borderSubtle: 'rgba(203, 216, 238, 0.48)',
   borderStrong: 'rgba(110, 242, 136, 0.88)',
   emerald: '#22C55E',
   emeraldBright: '#7BFF96',
-  textSecondary: '#E8F0FF',
+  textSecondary: '#F1F5FF',
   textMuted: '#CBD8EE',
 };
 

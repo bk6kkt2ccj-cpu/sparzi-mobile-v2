@@ -12,7 +12,7 @@ import { ActionButton, Avatar, Pill } from '../components/Primitives.tsx';
 import { radii, spacing, touchTargetMin, typeScale } from '../design/tokens.ts';
 import { useSparziStore } from '../state/SparziStore.tsx';
 import type { DmPolicy } from '../types/domain.ts';
-import { MAX_MESSAGE_LENGTH, validateMessageBody } from '../utils/safety.ts';
+import { MAX_MESSAGE_LENGTH, canDmUser, checkMessageSafety, validateMessageBody } from '../utils/safety.ts';
 
 const REACTION_EMOJIS = ['✨', '💚', '👍', '😄'];
 
@@ -74,11 +74,30 @@ export function MessagesScreen() {
   const dmMeta = DM_POLICY_META[state.settings.dmPolicy];
   const dmsDisabled = state.settings.dmPolicy === 'off';
 
+  const activeDmAccess = activeConv
+    ? canDmUser(
+        state.settings,
+        state.blockedUserIds,
+        state.friendIds,
+        activeConv.participantId,
+        activeConv.participantName,
+      )
+    : { allowed: !dmsDisabled };
+
   const handleSend = () => {
-    if (!activeConv || dmsDisabled) return;
+    if (!activeConv) return;
+    if (!activeDmAccess.allowed) {
+      setSendError(activeDmAccess.reason ?? 'Direct messages are restricted in Settings.');
+      return;
+    }
     const check = validateMessageBody(draft);
     if (!check.valid) {
       setSendError(check.error ?? 'Type a message first.');
+      return;
+    }
+    const safetyErr = checkMessageSafety(draft);
+    if (safetyErr) {
+      setSendError(safetyErr);
       return;
     }
     const convId = activeConv.id;
@@ -216,7 +235,7 @@ export function MessagesScreen() {
                   <View style={styles.bubbleMeta}>
                     <Text style={[typeScale.micro, { color: palette.textMuted }]}>
                       {msg.createdAtLabel}
-                      {msg.status === 'simulated_reply' ? ' · Simulated' : ''}
+                      {msg.status === 'simulated_reply' ? ' · Demo bot' : ''}
                     </Text>
                   </View>
                 </Pressable>
@@ -296,7 +315,7 @@ export function MessagesScreen() {
               ]}
             >
               <Text style={[typeScale.caption, { color: palette.emeraldBright }]}>
-                {activeConv.participantName} is typing… (simulated)
+                {activeConv.participantName} is typing… (Demo bot)
               </Text>
             </View>
           )}
@@ -308,8 +327,10 @@ export function MessagesScreen() {
             { backgroundColor: palette.deepSurface, borderTopColor: palette.borderSubtle },
           ]}
         >
-          {sendError && (
-            <Text style={[typeScale.caption, { color: palette.danger }]}>{sendError}</Text>
+          {(sendError || !activeDmAccess.allowed) && (
+            <Text style={[typeScale.caption, { color: palette.danger }]}>
+              {sendError ?? activeDmAccess.reason}
+            </Text>
           )}
           <View style={styles.composerRow}>
             <TextInput
@@ -318,11 +339,11 @@ export function MessagesScreen() {
                 setDraft(text);
                 if (sendError) setSendError(null);
               }}
-              editable={!dmsDisabled}
+              editable={activeDmAccess.allowed}
               maxLength={MAX_MESSAGE_LENGTH}
               placeholder={
-                dmsDisabled
-                  ? 'Direct messages are turned off in Settings'
+                !activeDmAccess.allowed
+                  ? (activeDmAccess.reason ?? 'Direct messages are restricted in Settings')
                   : `Message ${activeConv.participantName}…`
               }
               placeholderTextColor={palette.textMuted}
@@ -340,7 +361,7 @@ export function MessagesScreen() {
             <ActionButton
               label="Send"
               variant="primary"
-              disabled={dmsDisabled || draft.trim().length === 0}
+              disabled={!activeDmAccess.allowed || draft.trim().length === 0}
               onPress={handleSend}
               accessibilityLabel="Send message"
             />
@@ -571,8 +592,8 @@ export function MessagesScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1 },
-  flexOne: { flex: 1 },
+  container: { flex: 1, minHeight: 0, overflow: 'hidden' },
+  flexOne: { flex: 1, minWidth: 0 },
   scrollContent: {
     padding: spacing.lg,
     gap: spacing.md,
@@ -706,6 +727,7 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.sm,
   },
   composerBar: {
+    flexShrink: 0,
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.sm,
     borderTopWidth: 1,

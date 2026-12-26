@@ -14,7 +14,7 @@ import { radii, spacing, touchTargetMin, typeScale } from '../design/tokens.ts';
 import { useSparziStore } from '../state/SparziStore.tsx';
 import { MAX_BIO_LENGTH, MAX_NAME_LENGTH, sanitizeText } from '../utils/safety.ts';
 
-type ProfileTab = 'sparks' | 'saved' | 'circles';
+type ProfileTab = 'sparks' | 'photos' | 'saved' | 'circles';
 
 export function MySpaceScreen() {
   const { state, palette, dispatch, navigate } = useSparziStore();
@@ -34,6 +34,11 @@ export function MySpaceScreen() {
   const mySparks = useMemo(
     () => (user ? state.posts.filter((p) => p.authorId === user.id) : []),
     [state.posts, user],
+  );
+
+  const photoPosts = useMemo(
+    () => state.posts.filter((p) => Boolean(p.media?.uri || p.mediaTone)),
+    [state.posts],
   );
 
   const savedPosts = useMemo(() => state.posts.filter((p) => p.savedByMe), [state.posts]);
@@ -260,6 +265,7 @@ export function MySpaceScreen() {
           {(
             [
               { id: 'sparks', label: `Posts (${mySparks.length})` },
+              { id: 'photos', label: `Photos (${photoPosts.length})` },
               { id: 'saved', label: `Saved (${savedPosts.length + savedWatch.length})` },
               { id: 'circles', label: `Circles (${joinedCircles.length})` },
             ] as const
@@ -298,6 +304,54 @@ export function MySpaceScreen() {
             );
           })}
         </View>
+
+        {activeTab === 'photos' && (
+          <View
+            style={{
+              flexDirection: 'row',
+              flexWrap: 'wrap',
+              gap: 6,
+            }}
+          >
+            {photoPosts.length === 0 ? (
+              <View
+                style={[
+                  styles.emptyCard,
+                  { width: '100%', backgroundColor: palette.cardSurface, borderColor: palette.borderSubtle },
+                ]}
+              >
+                <Text style={[typeScale.bodyStrong, { color: palette.textPrimary }]}>
+                  No photos yet
+                </Text>
+                <ActionButton label="Share a Photo" compact onPress={() => navigate('create')} />
+              </View>
+            ) : (
+              photoPosts.map((post) => (
+                <Pressable
+                  key={`grid-${post.id}`}
+                  onPress={() => navigate('home')}
+                  accessibilityRole="button"
+                  accessibilityLabel={`Open photo post by ${post.authorName}`}
+                  style={{
+                    width: '32%',
+                    aspectRatio: 1,
+                    borderRadius: radii.sm,
+                    overflow: 'hidden',
+                    borderWidth: 1,
+                    borderColor: palette.borderSubtle,
+                    backgroundColor: palette.deepSurface,
+                  }}
+                >
+                  {post.media ? (
+                    <PostMediaView media={post.media} maxHeight={120} />
+                  ) : post.mediaTone ? (
+                    <OrbitalArt tone={post.mediaTone} height={120} />
+                  ) : null}
+                </Pressable>
+              ))
+            )}
+          </View>
+        )}
 
         {activeTab === 'sparks' && (
           <View style={styles.listGap}>

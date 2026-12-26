@@ -31,11 +31,11 @@ const AUDIENCE_OPTIONS: { id: Audience; label: string; hint: string }[] = [
 ];
 
 const ARTWORK_OPTIONS: { id: ArtworkTone; label: string }[] = [
-  { id: 'orbital', label: 'Orbital' },
-  { id: 'forest', label: 'Forest' },
-  { id: 'cobalt', label: 'Cobalt' },
+  { id: 'orbital', label: 'Sunset' },
+  { id: 'forest', label: 'Garden' },
+  { id: 'cobalt', label: 'Music' },
   { id: 'studio', label: 'Studio' },
-  { id: 'aurora', label: 'Aurora' },
+  { id: 'aurora', label: 'Café' },
 ];
 
 export function CreatePostScreen() {
@@ -134,7 +134,7 @@ export function CreatePostScreen() {
     const cleanMediaLabel = mediaLabel.trim()
       ? sanitizeText(mediaLabel, 48)
       : mediaTone
-        ? `${ARTWORK_OPTIONS.find((a) => a.id === mediaTone)?.label ?? 'Orbital'} Artwork · Demo`
+        ? `${ARTWORK_OPTIONS.find((a) => a.id === mediaTone)?.label ?? 'Sunset'} Artwork · Demo`
         : undefined;
 
     const finalMedia: PostMedia | undefined = attachedMedia
@@ -643,13 +643,13 @@ export function CreatePostScreen() {
                 height={152}
                 label={
                   mediaLabel.trim() ||
-                  `${ARTWORK_OPTIONS.find((a) => a.id === mediaTone)?.label ?? 'Orbital'} Preview`
+                  `${ARTWORK_OPTIONS.find((a) => a.id === mediaTone)?.label ?? 'Sunset'} Preview`
                 }
               />
               <TextInput
                 value={mediaLabel}
                 onChangeText={setMediaLabel}
-                placeholder="Optional artwork label (e.g. Crescent Moon Study)"
+                placeholder="Optional artwork label (e.g. Golden Hour Overlook)"
                 placeholderTextColor={palette.textMuted}
                 maxLength={48}
                 accessibilityLabel="Artwork label"
@@ -685,7 +685,7 @@ export function CreatePostScreen() {
           <TextInput
             value={tagsRaw}
             onChangeText={setTagsRaw}
-            placeholder="Comma-separated, e.g. design, space, a11y"
+            placeholder="Comma-separated, e.g. photography, travel, music"
             placeholderTextColor={palette.textMuted}
             autoCapitalize="none"
             autoCorrect={false}

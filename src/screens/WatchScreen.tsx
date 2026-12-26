@@ -127,7 +127,7 @@ export function WatchScreen() {
             <View style={styles.headerTextWrap}>
               <Text style={[styles.screenTitle, { color: palette.textPrimary }]}>Watch</Text>
               <Text style={[styles.screenSubtitle, { color: palette.textSecondary }]}>
-                Calm orbital clips with captions and muted-by-default audio.
+                Short videos with captions and muted-by-default audio.
               </Text>
             </View>
             <Pill label="Preview" tone="info" />
@@ -420,11 +420,11 @@ export function WatchScreen() {
                   </View>
 
                   <ActionButton
-                    label={item.followingCreator ? 'Following' : 'Follow'}
+                    label={item.followingCreator ? 'Subscribed' : 'Subscribe'}
                     variant={item.followingCreator ? 'secondary' : 'primary'}
                     compact
                     onPress={() => dispatch({ type: 'TOGGLE_WATCH_FOLLOW', watchId: item.id })}
-                    accessibilityLabel={`${item.followingCreator ? 'Unfollow' : 'Follow'} ${item.creatorName}`}
+                    accessibilityLabel={`${item.followingCreator ? 'Unsubscribe from' : 'Subscribe to'} ${item.creatorName}`}
                   />
                 </View>
 

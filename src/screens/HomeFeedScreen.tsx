@@ -12,14 +12,13 @@ import {
   type NativeSyntheticEvent,
 } from 'react-native';
 import { PostMediaView } from '../components/PostMediaView.tsx';
-import Svg, { Circle, Path, Rect } from 'react-native-svg';
 import { ActionButton, Avatar, OrbitalArt, Pill } from '../components/Primitives.tsx';
 import { searchDemoUsers } from '../data/demoUsers.ts';
 import { radii, spacing, touchTargetMin, typeScale } from '../design/tokens.ts';
 import { rankFeedPosts, type RankedPost } from '../engine/sparkEngine.ts';
 import { useSparziStore } from '../state/SparziStore.tsx';
 import type { Audience, FeedPost, SparkStory } from '../types/domain.ts';
-import { sanitizeText, validateMessageBody } from '../utils/safety.ts';
+import { checkMessageSafety, sanitizeText, validateMessageBody } from '../utils/safety.ts';
 
 type FeedFilter = 'for_you' | 'circles' | 'saved' | 'polls';
 
@@ -189,6 +188,14 @@ export function HomeFeedScreen() {
       }));
       return;
     }
+    const safetyErr = checkMessageSafety(raw);
+    if (safetyErr) {
+      setCommentErrors((prev) => ({
+        ...prev,
+        [postId]: safetyErr,
+      }));
+      return;
+    }
     dispatch({ type: 'ADD_COMMENT', postId, body: raw });
     setCommentDrafts((prev) => ({ ...prev, [postId]: '' }));
     setCommentErrors((prev) => {
@@ -292,44 +299,93 @@ export function HomeFeedScreen() {
           </Pressable>
         ) : null}
 
-        {/* Reference-matched top quick-composer bar: [green-ring avatar] What's sparking today? [photo icon] */}
-        <Pressable
-          onPress={() => navigate('create')}
-          accessibilityRole="button"
-          accessibilityLabel="Create a new spark, photo, or video"
-          style={({ pressed }) => [
-            styles.quickComposer,
+        {/* Facebook-style top quick-composer card */}
+        <View
+          style={[
             {
               backgroundColor: palette.cardSurface,
               borderColor: palette.borderSubtle,
-              opacity: pressed ? 0.88 : 1,
+              borderWidth: 1,
+              borderRadius: radii.lg,
+              padding: spacing.md,
+              gap: spacing.sm,
             },
           ]}
         >
-          <Avatar
-            initials={state.currentUser?.initials ?? 'SP'}
-            color={state.currentUser?.avatarColor ?? palette.emerald}
-            size={36}
-            ring
-          />
-          <Text style={[styles.quickComposerText, { color: palette.textSecondary }]}>
-            What&apos;s sparking today?
-          </Text>
-          <View style={styles.quickMediaRow}>
+          <Pressable
+            onPress={() => navigate('create')}
+            accessibilityRole="button"
+            accessibilityLabel="Create a new post, photo, or video"
+            style={({ pressed }) => [
+              {
+                flexDirection: 'row',
+                alignItems: 'center',
+                gap: spacing.sm,
+                opacity: pressed ? 0.85 : 1,
+              },
+            ]}
+          >
+            <Avatar
+              initials={state.currentUser?.initials ?? 'SP'}
+              color={state.currentUser?.avatarColor ?? palette.emerald}
+              size={40}
+              ring
+            />
             <View
-              style={[
-                styles.quickMediaChip,
-                { backgroundColor: palette.deepSurface, borderColor: palette.borderSubtle },
-              ]}
+              style={{
+                flex: 1,
+                minHeight: 40,
+                borderRadius: radii.pill,
+                backgroundColor: palette.inputSurface,
+                borderWidth: 1,
+                borderColor: palette.borderSubtle,
+                justifyContent: 'center',
+                paddingHorizontal: spacing.md,
+              }}
             >
-              <Svg width={18} height={18} viewBox="0 0 24 24" fill="none">
-                <Rect x={3} y={4} width={18} height={16} rx={3} stroke="#7DD3FC" strokeWidth={2} />
-                <Circle cx={9} cy={9.5} r={1.6} fill="#7DD3FC" />
-                <Path d="M21 15L16 10L5 20" stroke="#7DD3FC" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
-              </Svg>
+              <Text style={[styles.quickComposerText, { color: palette.textSecondary }]}>
+                What&apos;s on your mind?
+              </Text>
             </View>
+          </Pressable>
+          <View
+            style={{
+              flexDirection: 'row',
+              borderTopWidth: 1,
+              borderTopColor: palette.borderSubtle,
+              paddingTop: spacing.xs + 2,
+              justifyContent: 'space-around',
+            }}
+          >
+            {[
+              { label: 'Photo', icon: '📷', color: '#4ADE80' },
+              { label: 'Video', icon: '🎬', color: '#60A5FA' },
+              { label: 'Poll', icon: '📊', color: '#FBBF24' },
+            ].map((item) => (
+              <Pressable
+                key={item.label}
+                onPress={() => navigate('create')}
+                accessibilityRole="button"
+                accessibilityLabel={`Create ${item.label.toLowerCase()} post`}
+                style={({ pressed }) => ({
+                  flex: 1,
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  gap: 6,
+                  minHeight: 36,
+                  borderRadius: radii.sm,
+                  opacity: pressed ? 0.72 : 1,
+                })}
+              >
+                <Text style={{ fontSize: 15 }}>{item.icon}</Text>
+                <Text style={{ fontSize: 13, fontWeight: '700', color: item.color }}>
+                  {item.label}
+                </Text>
+              </Pressable>
+            ))}
           </View>
-        </Pressable>
+        </View>
 
         {/* Reference-matched solid green pill segment bar right below composer */}
         <View style={styles.controlsBlock}>
@@ -1000,6 +1056,7 @@ export function HomeFeedScreen() {
                             onPress={() => dispatch({ type: 'OPEN_PROFILE', userId: cm.authorId })}
                             accessibilityRole="button"
                             accessibilityLabel={`View profile for ${cm.authorName}`}
+                            style={{ flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 6 }}
                           >
                             <Text style={[styles.commentAuthor, { color: palette.textPrimary }]}>
                               {cm.authorName}{' '}
@@ -1007,6 +1064,7 @@ export function HomeFeedScreen() {
                                 @{cm.authorHandle} · {cm.createdAtLabel}
                               </Text>
                             </Text>
+                            {cm.isBot ? <Pill label="Demo bot" tone="info" /> : null}
                           </Pressable>
                           <Text style={[styles.commentBody, { color: palette.textSecondary }]}>
                             {cm.body}
@@ -1168,7 +1226,7 @@ export function HomeFeedScreen() {
                       {activeStory.authorName}
                     </Text>
                     <Text style={[styles.authorHandle, { color: palette.textMuted }]}>
-                      {activeStory.createdAtLabel} · Orbital Spark
+                      {activeStory.createdAtLabel} · Story
                     </Text>
                   </View>
                 </View>
