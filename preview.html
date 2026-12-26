@@ -120,7 +120,7 @@
       border: 2px solid var(--void);
     }
     .card {
-      background: var(--card);
+      background: var(--card); color: var(--txt); font-family: var(--font);
       border: 1px solid var(--b-sub); border-radius: 16px;
       padding: 14px; display: flex; flex-direction: column; gap: 10px;
       box-shadow: 0 2px 12px rgba(0, 0, 0, 0.20);
@@ -1037,12 +1037,33 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
       }
 
       function rReg(vp) {
-        let age = 'adult_18_plus', pledge = true;
+        let age = 'adult_18_plus', pledge = true, chosenAv = null;
+        const avKeys = Object.keys(MEDIA_AVATARS);
+        const updateAvPrev = () => {
+          const pv = vp.querySelector('#rAvPrev');
+          if (!pv) return;
+          const nm = clean(vp.querySelector('#rn')?.value || 'JL', 40) || 'JL';
+          const ini = nm.split(/\s+/).map(x=>x[0]).join('').slice(0,2).toUpperCase() || 'SP';
+          pv.innerHTML = chosenAv ? `<img class="av-img" src="${chosenAv}" alt="Selected profile picture"/>` : esc(ini);
+          vp.querySelectorAll('[data-rav]').forEach(btn => btn.classList.toggle('on', MEDIA_AVATARS[btn.getAttribute('data-rav')] === chosenAv));
+        };
         vp.innerHTML = `<div class="pad" style="padding-top:calc(14px + env(safe-area-inset-top));padding-bottom:calc(24px + env(safe-area-inset-bottom));"><button id="rb" class="btn btn-g" style="align-self:flex-start;padding-left:0;" type="button">← Back</button>
           <div style="text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px;">${logo(54)}<h1 class="t-h">Create Account</h1><span class="pill p-w">NO REAL DATA COLLECTED</span></div>
           <div class="card">
-            <div><label class="lbl" for="rn">Fictional Display Name</label><input id="rn" class="inp" value="Jordan Sky" maxlength="40"/></div>
-            <div><label class="lbl" for="rh">Demo Handle</label><input id="rh" class="inp" value="jordansky.demo" maxlength="24"/></div>
+            <div style="display:flex;flex-direction:column;align-items:center;gap:9px;padding-bottom:6px;border-bottom:1px solid var(--b-sub);">
+              <div id="rAvPrev" class="av av-lg" style="background:#16A34A;width:72px;height:72px;border-color:var(--em-hi);">${chosenAv ? `<img class="av-img" src="${chosenAv}" alt="Selected profile picture"/>` : 'JL'}</div>
+              <div class="row" style="gap:8px;justify-content:center;">
+                <button id="rAvUp" class="btn btn-s btn-sm" type="button">Upload Photo</button>
+                <button id="rAvClr" class="btn btn-g btn-sm" type="button" style="color:var(--muted);min-height:36px;">Use Initials</button>
+                <input id="rAvFile" type="file" accept="image/*" hidden/>
+              </div>
+              <span class="lbl" style="margin:0;align-self:flex-start;">Or choose a demo profile picture</span>
+              <div class="av-pick-grid" style="width:100%;">
+                ${avKeys.map(k => `<button type="button" class="av-pick-btn ${MEDIA_AVATARS[k]===chosenAv?'on':''}" data-rav="${k}" aria-label="Choose ${k} avatar"><img src="${MEDIA_AVATARS[k]}" alt="${k} avatar"/></button>`).join('')}
+              </div>
+            </div>
+            <div><label class="lbl" for="rn">Fictional Display Name</label><input id="rn" class="inp" value="Jordan Lee" maxlength="40"/></div>
+            <div><label class="lbl" for="rh">Demo Handle</label><input id="rh" class="inp" value="jordanlee.demo" maxlength="24"/></div>
             <div><span class="lbl">Age Band (Youth Safety Gate)</span><div class="age-g">
               <button class="age-b" data-a="under_13" type="button"><strong>Under 13</strong><span class="t-m">Paused for safety</span></button>
               <button class="age-b" data-a="teen_13_15" type="button"><strong>13–15</strong><span class="t-m">Strict defaults</span></button>
@@ -1054,6 +1075,20 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
             <button id="rsub" class="btn btn-p btn-w" type="button">Create &amp; Enter Sparzi</button>
           </div></div>`;
         vp.querySelector('#rb').onclick = () => go('welcome');
+        vp.querySelector('#rn').oninput = () => { if (!chosenAv) updateAvPrev(); };
+        vp.querySelector('#rAvUp').onclick = () => vp.querySelector('#rAvFile').click();
+        vp.querySelector('#rAvClr').onclick = () => { chosenAv = null; updateAvPrev(); };
+        vp.querySelector('#rAvFile').onchange = async (ev) => {
+          const f = ev.target.files && ev.target.files[0]; if (!f) return;
+          const res = await processAvatarFile(f);
+          ev.target.value = '';
+          if (res.error) { const e = vp.querySelector('#rerr'); e.hidden = false; e.textContent = res.error; return; }
+          chosenAv = res.url; updateAvPrev(); toast('Profile picture ready');
+        };
+        vp.querySelectorAll('[data-rav]').forEach(btn => btn.onclick = () => {
+          chosenAv = MEDIA_AVATARS[btn.getAttribute('data-rav')] || null;
+          updateAvPrev();
+        });
         vp.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{age=b.getAttribute('data-a');vp.querySelectorAll('[data-a]').forEach(x=>x.classList.toggle('on',x===b));});
         const ps = vp.querySelector('#ps');
         ps.onclick = () => { pledge=!pledge; ps.classList.toggle('on',pledge); ps.setAttribute('aria-checked',String(pledge)); };
@@ -1065,7 +1100,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           if(h.length<3){e.hidden=false;e.textContent='Handle needs 3+ valid characters.';return;}
           if(age==='under_13'){e.hidden=false;e.textContent='Sparzi requires accounts to be 13+. Under-13 registration is blocked for youth safety.';return;}
           if(!pledge){e.hidden=false;e.textContent='Confirm the safety pledge to continue.';return;}
-          state.user = { id:`demo-${Date.now()}`, displayName:n, handle:h, initials:n.split(/\s+/).map(x=>x[0]).join('').slice(0,2).toUpperCase(), avatarColor:'#16A34A', bio:'Exploring Sparzi 2.0 in Demo Mode.', interests:['Design','Community'], ageBand:age, followersCount:1, followingCount:3, sparksCount:0 };
+          state.user = { id:`demo-${Date.now()}`, displayName:n, handle:h, initials:n.split(/\s+/).map(x=>x[0]).join('').slice(0,2).toUpperCase(), avatarColor:'#16A34A', avatarUrl: chosenAv || null, bio:'New to Sparzi — here to connect with friends and share moments.', interests:['Design','Community'], ageBand:age, followersCount:1, followingCount:3, sparksCount:0 };
           state.auth = true; applyAge(age); go('home'); toast('Simulated account created locally');
         };
       }
@@ -1073,9 +1108,9 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
       function rLogin(vp) {
         vp.innerHTML = `<div class="pad" style="padding-top:calc(14px + env(safe-area-inset-top));padding-bottom:calc(24px + env(safe-area-inset-bottom));"><button id="lb" class="btn btn-g" style="align-self:flex-start;padding-left:0;" type="button">← Back</button>
           <div style="text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px;">${logo(56)}<h1 class="t-h">Log In (Simulated)</h1><span class="pill p-i">3 FICTIONAL PERSONAS</span></div>
-          ${PERSONAS.map(p=>`<button class="card" data-p="${p.id}" type="button" style="text-align:left;cursor:pointer;"><div class="row">
-            <div class="av" style="background:${p.avatarColor};width:48px;height:48px;">${avInner(p.id, p.initials, p.displayName)}</div>
-            <div class="grow col"><strong>${esc(p.displayName)}</strong><span class="t-m">@${esc(p.handle)}</span><span class="pill ${p.ageBand==='adult_18_plus'?'p-em':'p-i'}" style="align-self:flex-start;margin-top:2px;">${p.ageBand==='adult_18_plus'?'Adult Demo':'Teen Safety Defaults'}</span></div>
+          ${PERSONAS.map(p=>`<button class="card" data-p="${p.id}" type="button" style="text-align:left;cursor:pointer;width:100%;"><div class="row" style="gap:12px;">
+            <div class="av" style="background:${p.avatarColor};width:54px;height:54px;border-color:rgba(78,255,133,0.45);">${avInner(p.id, p.initials, p.displayName)}</div>
+            <div class="grow col" style="gap:2px;"><strong style="font-size:15.5px;color:var(--txt);">${esc(p.displayName)}</strong><span class="t-m">@${esc(p.handle)}</span><span class="pill ${p.ageBand==='adult_18_plus'?'p-em':'p-i'}" style="align-self:flex-start;margin-top:2px;">${p.ageBand==='adult_18_plus'?'Adult Demo':'Teen Safety Defaults'}</span></div>
             <span style="color:var(--em-hi);font-weight:900;font-size:20px;">→</span>
           </div></button>`).join('')}
         </div>`;
