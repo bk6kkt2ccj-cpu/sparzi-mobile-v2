@@ -1,7 +1,7 @@
 {
   "app": "Sparzi Mobile 2.0 Live Demo",
   "url": "https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html",
-  "currentVersion": "2.1.1",
+  "currentVersion": "2.2.0",
   "cadence": {
     "miniBugFixUpdates": {
       "frequency": "every_2_weeks",

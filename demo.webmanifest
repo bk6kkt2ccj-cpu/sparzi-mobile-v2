@@ -2,7 +2,7 @@
   "id": "/sparzi-mobile-v2/preview.html",
   "name": "Sparzi",
   "short_name": "Sparzi",
-  "description": "Your World. Your People. Your Spark.",
+  "description": "Your World. Your People. Your Spark. Live synced demo for Android & iPhone.",
   "start_url": "/sparzi-mobile-v2/preview.html",
   "scope": "/sparzi-mobile-v2/",
   "display": "standalone",
@@ -14,18 +14,42 @@
       "src": "/sparzi-mobile-v2/icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "/sparzi-mobile-v2/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
     },
     {
       "src": "/sparzi-mobile-v2/icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "/sparzi-mobile-v2/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     },
     {
       "src": "/sparzi-mobile-v2/apple-touch-icon.png",
       "sizes": "180x180",
       "type": "image/png"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Android + iPhone Side-by-Side",
+      "short_name": "Side-by-Side",
+      "url": "/sparzi-mobile-v2/side-by-side.html"
+    },
+    {
+      "name": "Sparzi for Android",
+      "short_name": "Android",
+      "url": "/sparzi-mobile-v2/android.html"
     }
   ]
 }

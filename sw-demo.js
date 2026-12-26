@@ -1,8 +1,10 @@
 // Minimal network-first Service Worker scoped to preview.html only.
 // Always fetches fresh content when online; caches demo assets for offline Home Screen launch.
-const CACHE = 'sparzi-demo-pwa-v11';
+const CACHE = 'sparzi-demo-pwa-v12';
 const DEMO_ASSETS = [
   './preview.html',
+  './side-by-side.html',
+  './android.html',
   './demo.webmanifest',
   './apple-touch-icon.png',
   './icon-192.png',
@@ -33,6 +35,8 @@ self.addEventListener('fetch', (event) => {
   if (url.origin !== self.location.origin) return;
   const isDemoAsset =
     url.pathname.endsWith('/preview.html') ||
+    url.pathname.endsWith('/side-by-side.html') ||
+    url.pathname.endsWith('/android.html') ||
     url.pathname.endsWith('/demo.webmanifest') ||
     /\/(apple-touch-icon|icon-192|icon-512|favicon-32|favicon-16|icon)\.(png|svg)$/.test(url.pathname);
   if (!isDemoAsset) return;

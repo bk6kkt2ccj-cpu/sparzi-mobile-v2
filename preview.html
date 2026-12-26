@@ -186,6 +186,11 @@
     .ig-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; border-radius: 12px; overflow: hidden; }
     .ig-cell { position: relative; aspect-ratio: 1 / 1; padding: 0; border: none; background: #090D14; overflow: hidden; cursor: pointer; }
     .ig-cell img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .bot-pill { display: inline-flex; align-items: center; padding: 1px 6px; border-radius: 999px; font-size: 9.5px; font-weight: 800; letter-spacing: 0.2px; background: rgba(56, 189, 248, 0.14); border: 1px solid rgba(56, 189, 248, 0.36); color: #7DD3FC; vertical-align: middle; margin-left: 4px; }
+    .plat-android .tabbar { border-top-color: rgba(148, 163, 184, 0.22); padding-bottom: calc(10px + env(safe-area-inset-bottom)); }
+    .plat-android .tab.on .tab-i { width: 52px; border-radius: 999px; }
+    .plat-android .topbar { box-shadow: 0 2px 10px rgba(0, 0, 0, 0.22); }
+    .plat-badge { font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 999px; background: rgba(148, 163, 184, 0.14); color: var(--txt2); border: 1px solid var(--b-sub); letter-spacing: 0.2px; }
     .wel-stack { display: flex; align-items: center; justify-content: center; }
     .wel-stack .av { width: 52px; height: 52px; margin-left: -12px; border: 3px solid var(--base); box-shadow: 0 6px 18px rgba(0,0,0,0.4); }
     .wel-stack .av:first-child { margin-left: 0; }
@@ -316,7 +321,7 @@
   <div class="stage">
     <div id="frame" class="frame" role="application" aria-label="Sparzi Mobile 2.0">
       <header id="topbar" class="topbar" hidden></header>
-      <div id="demobar" class="demo-bar" hidden>Demo v2.1.1 · Social Feed · Watch · Live · Fictional Data</div>
+      <div id="demobar" class="demo-bar" hidden>v2.2.0 · Android + iPhone Sync · Demo Bots</div>
       <main id="vp" class="vp"></main>
       <nav id="tabbar" class="tabbar" aria-label="Primary tabs" hidden></nav>
       <div id="toast" class="toast" role="alert" hidden></div>
@@ -367,21 +372,38 @@
       function openPhotoLightbox(p) {
         const src = getPostPhotoSrc(p);
         if (!src) return;
-        const cap = (POST_PHOTOS[p.id] && POST_PHOTOS[p.id].cap) || p.photoCaption || p.body || '';
+        activeLightboxPostId = p.id;
+        const cap = (POST_PHOTOS[p.id] && POST_PHOTOS[p.id].cap) || p.photoCaption || p.media?.alt || p.body || '';
         const h = document.getElementById('modalHost'); h.hidden = false;
-        h.innerHTML = `<div class="modal-bg" id="mbg"><div class="modal" role="dialog" aria-modal="true" aria-label="Photo post" style="padding:0;overflow:hidden;">
-          <img src="${esc(src)}" alt="${esc(cap)}" style="width:100%;max-height:58vh;object-fit:cover;display:block;background:#090D14;"/>
-          <div style="padding:14px;display:flex;flex-direction:column;gap:9px;">
+        const cHtml = (p.comments || []).map(c => `<div class="row" style="align-items:flex-start;gap:7px;"><div class="av" style="width:26px;height:26px;font-size:10px;background:#1D4ED8;">${avInner(c.authorId || null, String(c.name||'SP').split(/\s+/).map(x=>x[0]).join('').slice(0,2).toUpperCase(), c.name)}</div><div class="grow" style="font-size:12.5px;"><strong>${esc(c.name)}</strong>${c.isBot?'<span class="bot-pill">Demo bot</span>':''} <span class="t-m" style="font-size:11px;">· ${esc(c.time)}</span><p class="t-2" style="font-size:12.5px;">${esc(c.body)}</p></div></div>`).join('') || '<p class="t-m">No comments yet — say something about this photo!</p>';
+        h.innerHTML = `<div class="modal-bg" id="mbg"><div class="modal" role="dialog" aria-modal="true" aria-label="Photo post" style="padding:0;overflow:hidden;max-height:88%;">
+          <img src="${esc(src)}" alt="${esc(cap)}" style="width:100%;max-height:40vh;object-fit:cover;display:block;background:#090D14;flex-shrink:0;"/>
+          <div style="padding:13px 14px;display:flex;flex-direction:column;gap:9px;overflow-y:auto;">
             <div class="rb"><div class="row" style="gap:9px;"><div class="av" style="width:36px;height:36px;background:${esc(p.color||'#16A34A')};">${avInner(p.authorId, p.initials, p.name)}</div><div class="col" style="gap:0;"><strong>${esc(p.name)}</strong><span class="t-m">${esc(p.time)}</span></div></div><button class="ico-btn" id="mclose" type="button" aria-label="Close">✕</button></div>
             <p class="t-2" style="color:var(--txt);">${esc(p.body)}</p>
             <span class="t-m">📸 ${esc(cap)}</span>
             <div class="row"><button class="btn ${p.liked?'btn-p':'btn-s'} btn-sm grow" id="lbLike" type="button">${p.liked?'♥ Liked':'♡ Like'} (${p.likes})</button><button class="btn btn-s btn-sm grow" id="lbShare" type="button">↗ Share</button></div>
+            <div style="background:var(--base);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:7px;">
+              ${cHtml}
+              <div class="row"><input id="lbCmtInp" class="inp" placeholder="Comment on this photo…" style="min-height:40px;padding:7px 11px;"/><button id="lbCmtSend" class="btn btn-p btn-sm" type="button">Reply</button></div>
+            </div>
           </div>
         </div></div>`;
-        h.querySelector('#mclose').onclick = closeModal;
-        h.querySelector('#mbg').onclick = (e) => { if (e.target.id === 'mbg') closeModal(); };
+        const closeLb = () => { activeLightboxPostId = null; closeModal(); };
+        h.querySelector('#mclose').onclick = closeLb;
+        h.querySelector('#mbg').onclick = (e) => { if (e.target.id === 'mbg') closeLb(); };
         h.querySelector('#lbLike').onclick = () => { p.liked = !p.liked; p.likes += p.liked ? 1 : -1; save(); openPhotoLightbox(p); render(); };
-        h.querySelector('#lbShare').onclick = () => { closeModal(); openShareSheet(p); };
+        h.querySelector('#lbShare').onclick = () => { closeLb(); openShareSheet(p); };
+        const sendLbCmt = () => {
+          const inp = h.querySelector('#lbCmtInp');
+          const val = clean(inp.value, 280); if (!val) return;
+          const warn = checkMessageSafety(val); if (warn) { toast(warn); return; }
+          p.comments.push({ authorId: state.user.id, name: state.user.displayName, time: 'Just now', body: val });
+          save(); openPhotoLightbox(p); render(); toast('Comment posted!');
+          scheduleCommentBotReply(p.id, val);
+        };
+        h.querySelector('#lbCmtSend').onclick = sendLbCmt;
+        h.querySelector('#lbCmtInp').onkeydown = (e) => { if (e.key === 'Enter') sendLbCmt(); };
       }
       function getAvatarSrc(id, nameHint) {
         if (state && state.user && id === state.user.id && state.user.avatarUrl) { const ok = safeImgSrc(state.user.avatarUrl); if (ok) return ok; }
@@ -461,7 +483,7 @@
             privateProfile: true, dmPolicy: 'circles_and_friends', contentFilter: 'standard',
             restrictUnknownMentions: true, hideOnlineStatus: false, screenTimeReminderMins: 60,
             reducedMotion: false, highContrastBoost: false, captionsAlwaysOn: true,
-            youthSafetyMode: false, audioMutedByDefault: true
+            youthSafetyMode: false, audioMutedByDefault: true, autoBotReplies: true
           },
           stories: [
             { id: 'st-1', name: 'Elena', initials: 'EO', color: '#0EA5E9', title: 'Road Trip Stop', body: 'Pulled over at the green ridge lookout — best morning coffee view of the trip!', tone: 'sunset', photoKey: 'elena_scenic', time: '8m ago', seen: false },
@@ -591,17 +613,71 @@
       let playTimer = null;
       let liveTimer = null;
 
+      const TAB_ID = 't-' + Math.random().toString(36).slice(2) + '-' + Date.now();
+      const syncChan = (typeof BroadcastChannel !== 'undefined') ? new BroadcastChannel('sparzi_demo_sync') : null;
       const save = () => {
         try {
           const cleanPosts = state.posts.map(p => (p.media && (p.media.ephemeral || String(p.media.uri).startsWith('blob:')) ? Object.assign({}, p, { media: null }) : p));
+          const payload = Object.assign({}, state, { posts: cleanPosts });
           try {
-            localStorage.setItem(KEY, JSON.stringify(Object.assign({}, state, { posts: cleanPosts })));
+            localStorage.setItem(KEY, JSON.stringify(payload));
           } catch {
             const textOnly = cleanPosts.map(p => (p.media ? Object.assign({}, p, { media: null }) : p));
             localStorage.setItem(KEY, JSON.stringify(Object.assign({}, state, { posts: textOnly })));
           }
+          if (syncChan) { try { syncChan.postMessage({ type: 'sync', from: TAB_ID, ts: Date.now() }); } catch {} }
         } catch {}
       };
+      function applyExternalSync() {
+        try {
+          const raw = localStorage.getItem(KEY);
+          if (!raw) return;
+          const inc = JSON.parse(raw);
+          if (!inc || typeof inc !== 'object') return;
+          const activeEl = document.activeElement;
+          const isTyping = activeEl && (activeEl.tagName === 'INPUT' || activeEl.tagName === 'TEXTAREA');
+          const curDraftId = isTyping ? (activeEl.id || activeEl.getAttribute('data-ci') || '') : '';
+          // Sync shared social state while letting each device view its own screen/tab/draft independently
+          if (Array.isArray(inc.posts)) {
+            // Preserve local ephemeral blob media URIs for matching post IDs
+            const blobMap = {};
+            state.posts.forEach(lp => { if (lp.media && String(lp.media.uri || '').startsWith('blob:')) blobMap[lp.id] = lp.media; });
+            state.posts = inc.posts.map(ip => (blobMap[ip.id] && !ip.media) ? Object.assign({}, ip, { media: blobMap[ip.id] }) : ip);
+          }
+          if (Array.isArray(inc.notifs)) state.notifs = inc.notifs;
+          if (Array.isArray(inc.convs)) state.convs = inc.convs;
+          if (Array.isArray(inc.friendIds)) state.friendIds = inc.friendIds;
+          if (Array.isArray(inc.incomingFriendIds)) state.incomingFriendIds = inc.incomingFriendIds;
+          if (Array.isArray(inc.circles)) state.circles = inc.circles;
+          if (Array.isArray(inc.watch)) state.watch = inc.watch;
+          if (Array.isArray(inc.liveRooms)) state.liveRooms = inc.liveRooms;
+          if (Array.isArray(inc.blocked)) state.blocked = inc.blocked;
+          if (Array.isArray(inc.muted)) state.muted = inc.muted;
+          if (Array.isArray(inc.reports)) state.reports = inc.reports;
+          if (Array.isArray(inc.feedback)) state.feedback = inc.feedback;
+          if (inc.settings && typeof inc.settings === 'object') state.settings = Object.assign({}, state.settings, inc.settings);
+          if (isTyping && curDraftId && ['home','create','messages','ai','live'].includes(state.screen)) {
+            // Avoid interrupting active typing; update topbar badges cleanly
+            renderChrome();
+            return;
+          }
+          if (state.auth && state.user) {
+            render();
+            if (activeLightboxPostId) {
+              const lp = state.posts.find(x => x.id === activeLightboxPostId);
+              if (lp && !document.getElementById('modalHost').hidden) openPhotoLightbox(lp);
+            }
+          }
+        } catch {}
+      }
+      if (syncChan) {
+        syncChan.onmessage = (ev) => {
+          if (ev && ev.data && ev.data.type === 'sync' && ev.data.from !== TAB_ID) applyExternalSync();
+        };
+      }
+      window.addEventListener('storage', (ev) => {
+        if (ev.key === KEY && ev.newValue) applyExternalSync();
+      });
       function mediaHtml(m) {
         if (!m || !m.uri) return '';
         const cap = esc(m.alt || (m.type === 'video' ? 'Demo Video' : 'Demo Photo'));
@@ -746,7 +822,7 @@
         state.settings.screenTimeReminderMins = minor ? 45 : 60;
       }
 
-      const APP_VERSION = '2.1.1';
+      const APP_VERSION = '2.2.0';
       function go(next) {
         if (['home','watch','create','circles','my_space'].includes(next)) state.tab = next;
         if (next !== 'messages') state.selConv = null;
@@ -767,6 +843,9 @@
       function openChangelog() {
         const h = document.getElementById('modalHost'); h.hidden = false;
         const items = [
+          ['Android + iPhone Side-by-Side Sync', 'Same live build for Android & iPhone with real-time tab/device sync via BroadcastChannel & storage events, plus a dedicated Side-by-Side view.'],
+          ['Smart Bot Replies to Photos & Comments', 'Fictional demo bots now leave contextual replies on any photo, video, poll, post, or comment (with a toggle in Settings).'],
+          ['Photo Lightbox Comments', 'Tap any photo in My Space Photos grid to view, like, share, or comment with live bot responses.'],
           ['Security & Safety Update v2.1.1', 'Enforced DM Policy, added PII/safety checks in Live Chat & DMs, CSP & no-referrer headers, safe media URI validation, and 18 MB / non-SVG upload caps.'],
           ['Unified Social Redesign', 'Fresh dark-slate social look inspired by Facebook, Instagram & YouTube — built for everyday connection.'],
           ['Facebook Quick Composer', 'Share a post, photo, video, or start a live room right from the top of Home.'],
@@ -777,7 +856,7 @@
         ];
         h.innerHTML = `<div class="modal-bg" id="mbg"><div class="modal" role="dialog" aria-modal="true" aria-label="What is new in Sparzi 2.1">
           <div class="rb"><h3 class="t-s">What’s New in v${APP_VERSION}</h3><button class="ico-btn" id="mclose" type="button" aria-label="Close">✕</button></div>
-          <span class="pill p-em" style="align-self:flex-start;">Update 2.1.1 · Installed</span>
+          <span class="pill p-em" style="align-self:flex-start;">Update 2.2.0 · Installed</span>
           <div class="col" style="gap:9px;">${items.map(([t, d]) => `<div style="background:var(--deep);border:1px solid var(--b-sub);border-radius:14px;padding:10px 12px;"><strong style="font-size:13.5px;color:var(--em-hi);display:block;">${esc(t)}</strong><span class="t-m" style="font-size:12px;">${esc(d)}</span></div>`).join('')}</div>
           <button id="mclose2" class="btn btn-p btn-w" type="button">Awesome!</button>
         </div></div>`;
@@ -873,6 +952,7 @@
       }
 
       function closeModal() {
+        activeLightboxPostId = null;
         const h = document.getElementById('modalHost');
         h.hidden = true; h.innerHTML = '';
       }
@@ -1054,7 +1134,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           ['user-kai','KN','Kai','#3B82F6']
         ];
         vp.innerHTML = `<div style="flex:1;width:100%;min-height:100%;display:flex;flex-direction:column;justify-content:space-between;align-items:center;text-align:center;padding:calc(28px + env(safe-area-inset-top)) 22px calc(24px + env(safe-area-inset-bottom));background:linear-gradient(180deg, #111827 0%, #0F141E 100%);gap:20px;">
-          <span class="pill p-em">UPDATE v2.1.1 · LIVE DEMO</span>
+          <span class="pill p-em">UPDATE v2.2.0 · ANDROID &amp; iPHONE</span>
           <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;flex:1;max-width:460px;">
             <div style="padding:16px 20px;border-radius:28px;background:var(--card);border:1px solid var(--b-sub);box-shadow:0 12px 32px rgba(0,0,0,0.28);">${logo(104)}</div>
             <h1 style="font-size:50px;font-weight:900;font-style:italic;letter-spacing:-.05em;line-height:1;margin:0;">sparzi<span class="brand-dot">.</span></h1>
@@ -1074,6 +1154,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
             <button id="wL" class="btn btn-s btn-w" type="button" style="min-height:50px;font-size:15.5px;">Log In</button>
             <button id="wE" class="btn btn-g btn-w" type="button" style="font-size:14.5px;">Explore Demo →</button>
             <button id="wInst" class="pill p-em" type="button" style="align-self:center;padding:7px 14px;cursor:pointer;font-size:12px;" hidden>⊕ Save to Home Screen</button>
+            <a id="wDual" href="./side-by-side.html" class="pill p-i" style="align-self:center;padding:6px 13px;font-size:11.5px;text-decoration:none;">📱 Android + iPhone Side-by-Side</a>
             <p class="t-m" style="text-align:center;font-size:11.5px;margin-top:4px;">Fictional local demo · Zero real PII collected · Supabase Ready</p>
           </div>
         </div>`;
@@ -1081,7 +1162,9 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         vp.querySelector('#wL').onclick = () => go('login');
         vp.querySelector('#wE').onclick = () => { state.user = Object.assign({}, PERSONAS[0]); state.auth = true; applyAge(state.user.ageBand); go('home'); toast('Entered Demo Mode as Maya Lin'); };
         const wInst = vp.querySelector('#wInst');
-        if (wInst && !isStandalone()) { wInst.hidden = false; wInst.onclick = openInstall; }
+        if (wInst && !isStandalone() && !IS_EMBED) { wInst.hidden = false; wInst.textContent = PLATFORM === 'android' ? '⊕ Install on Android' : '⊕ Save to Home Screen'; wInst.onclick = openInstall; }
+        const wDual = vp.querySelector('#wDual');
+        if (wDual && IS_EMBED) wDual.hidden = true;
       }
 
       function rReg(vp) {
@@ -1196,6 +1279,162 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         const m = l.match(/(\d+)\s*m\b/); if (m) return Math.max(20, Math.round(100 - Number(m[1]) * 1.1));
         const h = l.match(/(\d+)\s*h\b/); if (h) return Math.max(15, Math.round(78 - Number(h[1]) * 14));
         return l.includes('yesterday') ? 24 : 40;
+      }
+      let activeLightboxPostId = null;
+      const BOT_POOL_FALLBACK = [
+        { id: 'user-elena', displayName: 'Elena Ortiz', initials: 'EO', color: '#0EA5E9' },
+        { id: 'user-tariq', displayName: 'Tariq Hassan', initials: 'TH', color: '#10B981' },
+        { id: 'user-hana', displayName: 'Hana Sato', initials: 'HS', color: '#14B8A6' },
+        { id: 'user-kai', displayName: 'Kai Novak', initials: 'KN', color: '#3B82F6' },
+        { id: 'persona-priya', displayName: 'Priya Nair', initials: 'PN', color: '#0D9488' },
+        { id: 'persona-devon', displayName: 'Devon Brooks', initials: 'DB', color: '#2563EB' },
+        { id: 'user-samira', displayName: 'Samira Patel', initials: 'SP', color: '#6366F1' },
+        { id: 'user-leo', displayName: 'Leo Martinez', initials: 'LM', color: '#059669' },
+        { id: 'user-nora', displayName: 'Nora Kim', initials: 'NK', color: '#22C55E' },
+        { id: 'persona-maya', displayName: 'Maya Lin', initials: 'ML', color: '#16A34A' }
+      ];
+      function pickDemoBot(excludeIds = []) {
+        const blocked = new Set([...(state.blocked || []), ...(state.muted || []), ...excludeIds, state.user?.id]);
+        const pool = BOT_POOL_FALLBACK.filter(b => !blocked.has(b.id));
+        if (!pool.length) return null;
+        return pool[Math.floor(Math.random() * pool.length)];
+      }
+      function pickOne(arr, avoid) { const pool = avoid ? arr.filter(x => x !== avoid) : arr; const use = pool.length ? pool : arr; return use[Math.floor(Math.random() * use.length)]; }
+      function generatePostBotReply(post, bot, idx = 0, avoid = "") {
+        const hay = `${post.body || ''} ${post.media?.alt || ''} ${(post.tags || []).join(' ')}`.toLowerCase();
+        const isImg = Boolean(post.media && post.media.type === 'image');
+        const isVid = Boolean(post.media && post.media.type === 'video');
+        if (/(dog|puppy|cat|kitten|pet)/.test(hay)) return pickOne(['Aww, so adorable! Pets always brighten the feed 🐾', '10/10 cuteness — give them extra treats!']);
+        if (/(coffee|latte|matcha|tea|espresso|cafe|café)/.test(hay)) return pickOne(['Now I want a cup too! Looks super cozy ☕', 'Great café spot — love the vibe!', 'Best way to kick off the morning! Awesome pic.'], avoid);
+        if (/(food|pasta|pizza|dinner|lunch|breakfast|cook|recipe|bake|taco|burger)/.test(hay)) return pickOne(['That looks delicious! Saving this idea for later 🍽️', 'Okay you just made me hungry — drop the recipe!']);
+        if (/(sunset|sunrise|beach|hike|trail|mountain|park|travel|trip|road|lake|view|drive)/.test(hay)) return pickOne(['What an incredible view! Looks peaceful out there.', 'Adding this spot to my weekend list! Great shot.']);
+        if (/(garden|plant|flower|basil|mint|herb|bloom|leaf|nature)/.test(hay)) return pickOne(['So green and healthy! Love seeing home gardens thrive 🌿', 'Your plants look amazing — awesome care!']);
+        if (/(music|beat|song|guitar|piano|synth|lofi|lo-fi|audio|playlist)/.test(hay)) return pickOne(['Love this sound! Instant study/chill playlist add 🎵', 'Such a clean vibe — would totally listen on repeat!']);
+        if (/(game|gaming|robot|code|coding|app|design|ui|phone|android|iphone|tech|build)/.test(hay)) return pickOne(['Super cool build! Clean work like this is why I love this group 💻', 'Looks super crisp! Works great on both Android and iPhone.']);
+        if (/(art|draw|sketch|paint|illustration|comic|photo|camera)/.test(hay)) return pickOne(['Love the creativity and composition here! 🎨', 'Really clean framing — thanks for sharing!']);
+        if (/(run|workout|gym|bike|soccer|basketball|fitness|walk)/.test(hay)) return pickOne(['Nice work getting out there! Keep it up 💪', 'Love the energy — great way to spend the day!']);
+        if (/(book|read|study|school|library|journal)/.test(hay)) return pickOne(['Always looking for a good read — how is it so far? 📚', 'Cozy setup! Good luck with your reading goal.']);
+        if (post.poll) return pickOne([`Just voted on “${post.poll.q}” — curious to see which wins!`, 'Great poll question! Cast my vote just now.']);
+        if (isImg) {
+          return idx === 0
+            ? pickOne(['Love this picture! The framing and colors look great 📸', 'Such a crisp photo — thanks for sharing this!', 'Awesome shot! Where was this taken?'])
+            : pickOne(['Seconding that — really cool pic!', 'Adding a like! Great photo.', 'Looks awesome in the feed!']);
+        }
+        if (isVid) {
+          return idx === 0
+            ? pickOne(['Just watched this clip — turned out awesome! 🎥', 'Super smooth video! Thanks for posting.'])
+            : pickOne(['Love the energy in this video!', 'Fun watch! Drop more clips like this.']);
+        }
+        return idx === 0
+          ? pickOne(['Love this post! Thanks for sharing with everyone.', 'So relatable — appreciate you posting this!', 'Great update! Always nice seeing what you’re up to.'])
+          : pickOne(['100% agree with this!', 'Dropping a quick hello & like 👋']);
+      }
+      function generateCommentBotReply(post, commentText) {
+        const t = String(commentText || '').toLowerCase();
+        const hasPhoto = Boolean(post && (post.media?.type === 'image' || POST_PHOTOS[post.id]));
+        const hasVid = Boolean(post && post.media?.type === 'video');
+        if (/\?/.test(commentText)) {
+          if (/(where|location|place|spot)/.test(t)) return pickOne(['Right near the scenic park overlook — super easy weekend visit!', 'Just down the trail outside town! Definitely worth checking out.']);
+          if (/(camera|lens|phone|settings|app|filter|edit)/.test(t)) return pickOne(['Shot right on my phone with a tiny brightness tweak — nothing fancy! 📱', 'Just standard portrait/auto mode in good daylight!']);
+          if (/(recipe|make|how|ingredients)/.test(t)) return pickOne(['Super simple — fresh herbs, a little garlic, and 15 minutes total!', 'Happy to share the quick steps anytime!']);
+          return pickOne(['Great question! Definitely took a couple tries, glad it turned out well.', 'Good question! I’ll share a fuller follow-up post soon.']);
+        }
+        if (/(love|nice|awesome|cool|great|amazing|fire|cute|pretty|beautiful|clean|sweet|good|best|wow|dope|sick)/.test(t)) {
+          if (hasPhoto) return pickOne(['Thank you so much! Really happy with how this photo turned out 📸', 'Appreciate it! Glad you like the shot 🙌']);
+          if (hasVid) return pickOne(['Thanks a ton! Glad you enjoyed the video 🎥', 'Appreciate the kind words — more clips coming soon!']);
+          return pickOne(['Thank you so much! Really appreciate that 🙌', 'Means a lot — glad you liked it!']);
+        }
+        if (/(photo|pic|picture|shot|lighting|color|view|angle|frame)/.test(t)) {
+          return pickOne(['Thanks! The natural light did most of the work 📸', 'Right? Caught it at just the right moment!']);
+        }
+        if (/(coffee|tea|matcha|food|hungry|yummy|tasty|yum)/.test(t)) return pickOne(['Haha right? Seriously the best treat today!', 'Can’t beat it — definitely recommend trying it!']);
+        if (/(music|song|beat|chill|listen|vibe)/.test(t)) return pickOne(['Appreciate it! Always fun experimenting with new loops 🎵', 'Glad the vibe hit right!']);
+        if (/(agree|true|same|facts|real|yes|yep|totally)/.test(t)) return pickOne(['Glad we’re on the same page!', 'Right?! Definitely feels worth talking about.']);
+        if (hasPhoto) return pickOne(['Thanks for checking out the photo! Always appreciate your thoughts 📸', 'Glad you stopped by — love hearing reactions to this pic!']);
+        return pickOne(['Thanks for commenting! Always fun chatting with you here.', 'Appreciate you chiming in — great point!']);
+      }
+      function generateDmBotReply(text, partnerName) {
+        const t = String(text || '').toLowerCase();
+        if (/\?/.test(text)) return pickOne(['Good question! Let me check and share a quick update soon.', 'Honestly I’m down! What time works best for you?']);
+        if (/(hi|hey|hello|yo|sup|morning|evening)/.test(t)) return pickOne([`Hey! Great hearing from you — how’s your day going?`, 'Hey there! Just checked into Sparzi 👋']);
+        if (/(photo|pic|camera|walk|weekend|trip)/.test(t)) return pickOne(['Would love to see the photos! Sounds like a fun plan 📸', 'Count me in — good light and great company!']);
+        if (/(thanks|thank|ty|appreciate)/.test(t)) return pickOne(['Anytime! Always happy to help 😊', 'You’re welcome!']);
+        return `Got your message! — ${partnerName} (Demo bot)`;
+      }
+      function schedulePostBotReplies(postId) {
+        if (!state.settings.autoBotReplies) return;
+        const p = state.posts.find(x => x.id === postId);
+        if (!p || checkMessageSafety(p.body) || (p.media?.alt && checkMessageSafety(p.media.alt))) return;
+        const b1 = pickDemoBot();
+        if (!b1) return;
+        const b2 = pickDemoBot([b1.id]);
+        const isImg = Boolean(p.media && p.media.type === 'image');
+        const isVid = Boolean(p.media && p.media.type === 'video');
+        const kind = isImg ? 'photo' : isVid ? 'video' : p.poll ? 'poll' : 'post';
+
+        setTimeout(() => {
+          const target = state.posts.find(x => x.id === postId);
+          if (!target || !state.auth || !state.user || !state.settings.autoBotReplies) return;
+          if (state.blocked.includes(b1.id) || state.muted.includes(b1.id)) return;
+          const replyText = generatePostBotReply(target, b1, 0);
+          target.likes = (target.likes || 0) + 1;
+          if (target.poll && target.poll.opts && target.poll.opts.length) {
+            target.poll.opts[Math.floor(Math.random() * target.poll.opts.length)].v++;
+          }
+          target.comments.push({ authorId: b1.id, name: b1.displayName, time: 'Just now', body: replyText, isBot: true });
+          state.openCmts[target.id] = true;
+          state.notifs.unshift({ id: `n-bot-${Date.now()}-1`, cat: 'comment', grp: 'Today', title: `${b1.displayName} commented on your ${kind}`, body: `“${replyText}”`, time: 'Just now', read: false, go: 'home' });
+          save();
+          if (state.screen === 'home' || state.screen === 'my_space' || state.screen === 'notifications') render();
+          else renderChrome();
+          toast(`${b1.displayName.split(' ')[0]} commented on your ${kind} (Demo bot)`);
+        }, 1600);
+
+        if (b2) {
+          setTimeout(() => {
+            const target = state.posts.find(x => x.id === postId);
+            if (!target || !state.auth || !state.user || !state.settings.autoBotReplies) return;
+            if (state.blocked.includes(b2.id) || state.muted.includes(b2.id)) return;
+            const prevTxt = (target.comments || []).filter(c => c.isBot).map(c => c.body).slice(-1)[0] || "";
+            const replyText = generatePostBotReply(target, b2, 1, prevTxt);
+            if (replyText === prevTxt && prevTxt) { const alt = pickOne(['Seconding that — awesome post!', 'Love seeing this in the feed today 🙌', 'Such a great share — dropping a like!'], prevTxt); target.comments.push({ authorId: b2.id, name: b2.displayName, time: 'Just now', body: alt, isBot: true }); target.likes = (target.likes || 0) + 1; state.notifs.unshift({ id: `n-bot-${Date.now()}-2`, cat: 'like', grp: 'Today', title: `${b2.displayName} liked & replied to your ${kind}`, body: `“${alt}”`, time: 'Just now', read: false, go: 'home' }); save(); if (state.screen === 'home' || state.screen === 'my_space' || state.screen === 'notifications') render(); else renderChrome(); return; }
+            target.likes = (target.likes || 0) + 1;
+            target.comments.push({ authorId: b2.id, name: b2.displayName, time: 'Just now', body: replyText, isBot: true });
+            state.notifs.unshift({ id: `n-bot-${Date.now()}-2`, cat: 'like', grp: 'Today', title: `${b2.displayName} liked & replied to your ${kind}`, body: `“${replyText}”`, time: 'Just now', read: false, go: 'home' });
+            save();
+            if (state.screen === 'home' || state.screen === 'my_space' || state.screen === 'notifications') render();
+            else renderChrome();
+          }, 3400);
+        }
+      }
+      function scheduleCommentBotReply(postId, commentText) {
+        if (!state.settings.autoBotReplies) return;
+        const p = state.posts.find(x => x.id === postId);
+        if (!p) return;
+        let bot = null;
+        if (p.authorId && p.authorId !== state.user?.id && !state.blocked.includes(p.authorId) && !state.muted.includes(p.authorId)) {
+          bot = BOT_POOL_FALLBACK.find(b => b.id === p.authorId) || null;
+        }
+        if (!bot) bot = pickDemoBot();
+        if (!bot) return;
+        setTimeout(() => {
+          const target = state.posts.find(x => x.id === postId);
+          if (!target || !state.auth || !state.user || !state.settings.autoBotReplies) return;
+          if (state.blocked.includes(bot.id) || state.muted.includes(bot.id)) return;
+          const replyText = generateCommentBotReply(target, commentText);
+          target.comments.push({ authorId: bot.id, name: bot.displayName, time: 'Just now', body: replyText, isBot: true });
+          state.openCmts[target.id] = true;
+          state.notifs.unshift({ id: `n-creply-${Date.now()}`, cat: 'comment', grp: 'Today', title: `${bot.displayName} replied to your comment`, body: `“${replyText}”`, time: 'Just now', read: false, go: 'home' });
+          save();
+          if (activeLightboxPostId === target.id && !document.getElementById('modalHost').hidden) {
+            openPhotoLightbox(target);
+          } else if (state.screen === 'home' || state.screen === 'my_space' || state.screen === 'notifications') {
+            render();
+          } else {
+            renderChrome();
+          }
+          toast(`${bot.displayName.split(' ')[0]} replied to your comment (Demo bot)`);
+        }, 1350);
       }
       let openSparks = {};
       let infLoading = false;
@@ -1454,7 +1693,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
                 </div>
               </div>
               ${cOpen?`<div style="background:var(--base);border-radius:13px;padding:11px;display:flex;flex-direction:column;gap:7px;">
-                ${p.comments.map(c=>`<div class="row" style="align-items:flex-start;gap:8px;"><div class="av" style="width:28px;height:28px;font-size:10px;background:#1D4ED8;">${avInner(c.authorId || null, String(c.name||'SP').split(/\s+/).map(x=>x[0]).join('').slice(0,2).toUpperCase(), c.name)}</div><div class="grow"><strong style="font-size:13px;">${esc(c.name)}</strong> <span class="t-m">· ${esc(c.time)}</span><p class="t-2">${esc(c.body)}</p></div></div>`).join('')||'<p class="t-m">No replies yet.</p>'}
+                ${p.comments.map(c=>`<div class="row" style="align-items:flex-start;gap:8px;"><div class="av" style="width:28px;height:28px;font-size:10px;background:#1D4ED8;">${avInner(c.authorId || null, String(c.name||'SP').split(/\s+/).map(x=>x[0]).join('').slice(0,2).toUpperCase(), c.name)}</div><div class="grow"><strong style="font-size:13px;">${esc(c.name)}</strong>${c.isBot?'<span class="bot-pill">Demo bot</span>':''} <span class="t-m">· ${esc(c.time)}</span><p class="t-2">${esc(c.body)}</p></div></div>`).join('')||'<p class="t-m">No replies yet.</p>'}
                 <div class="row"><input class="inp" data-ci="${p.id}" placeholder="Write a simulated reply…" style="min-height:40px;padding:7px 11px;"/><button class="btn btn-p btn-sm" data-cs="${p.id}" type="button">Reply</button></div>
               </div>`:''}
             </article>`;
@@ -1532,9 +1771,19 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         });
         vp.querySelectorAll('[data-cm]').forEach(b=>b.onclick=()=>{const id=b.getAttribute('data-cm');state.openCmts[id]=!state.openCmts[id];render();});
         vp.querySelectorAll('[data-cs]').forEach(b=>b.onclick=()=>{
-          const id=b.getAttribute('data-cs'); const val=clean(vp.querySelector(`[data-ci="${id}"]`).value,280);
-          if(!val)return; const p=state.posts.find(x=>x.id===id);
-          if(p){p.comments.push({authorId:state.user.id,name:state.user.displayName,time:'Just now',body:val});save();render();toast('Comment posted!');}
+          const id=b.getAttribute('data-cs'); const inp=vp.querySelector(`[data-ci="${id}"]`); const val=clean(inp.value,280);
+          if(!val)return;
+          const warn=checkMessageSafety(val); if(warn){toast(warn);return;}
+          const p=state.posts.find(x=>x.id===id);
+          if(p){p.comments.push({authorId:state.user.id,name:state.user.displayName,time:'Just now',body:val});save();render();toast('Comment posted!');scheduleCommentBotReply(id, val);}
+        });
+        vp.querySelectorAll('[data-ci]').forEach(inp=>inp.onkeydown=(e)=>{ if(e.key==='Enter'){ const id=inp.getAttribute('data-ci'); const btn=vp.querySelector(`[data-cs="${id}"]`); if(btn) btn.click(); } });
+        vp.querySelectorAll('.post-photo-card').forEach(el=>{
+          const card = el.closest('article.card');
+          const id = card?.querySelector('[data-lk]')?.getAttribute('data-lk');
+          if(!id) return;
+          el.style.cursor='pointer';
+          el.onclick=()=>{ const p=state.posts.find(x=>x.id===id); if(p) openPhotoLightbox(p); };
         });
         vp.querySelectorAll('[data-mt]').forEach(b=>b.onclick=()=>{const id=b.getAttribute('data-mt');if(!state.muted.includes(id))state.muted.push(id);save();render();toast('Account muted (demo)');});
         vp.querySelectorAll('[data-bl]').forEach(b=>b.onclick=()=>{const id=b.getAttribute('data-bl');if(!state.blocked.includes(id))state.blocked.push(id);save();render();toast('Account blocked (demo)');});
@@ -1693,10 +1942,12 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           const tags=draft.tags.split(/[\s,]+/).map(t=>t.toLowerCase().replace(/[^a-z0-9_]/g,'')).filter(t=>t.length>=2).slice(0,4);
           const med = draft.media ? Object.assign({}, draft.media, { alt: clean(draft.alt, 140) || undefined }) : null;
           const body = rawBody || (med?.type === 'video' ? 'Shared a demo video.' : 'Shared a demo photo.');
-          state.posts.unshift({id:`post-${Date.now()}`,authorId:state.user.id,name:state.user.displayName,handle:state.user.handle,initials:state.user.initials,color:state.user.avatarColor,cid:c?.id,cname:c?.name,body,tags,tone:med?null:(draft.tone==='none'?null:draft.tone),media:med,mediaLbl:'Demo Spark Attachment',time:'Just now',likes:0,liked:false,resparks:0,resparked:false,saved:false,poll,comments:[],mine:true});
+          const newPostId = `post-${Date.now()}`;
+          state.posts.unshift({id:newPostId,authorId:state.user.id,name:state.user.displayName,handle:state.user.handle,initials:state.user.initials,color:state.user.avatarColor,cid:c?.id,cname:c?.name,body,tags,tone:med?null:(draft.tone==='none'?null:draft.tone),media:med,mediaLbl:'Demo Spark Attachment',time:'Just now',likes:0,liked:false,resparks:0,resparked:false,saved:false,poll,comments:[],mine:true});
           state.user.sparksCount++;
           draft={body:'',aud:'circles',cid:c?.id||'c-build',tone:'none',tags:'',pollOn:false,pq:'',po1:'',po2:'',media:null,alt:''};
-          state.feedFilter='all'; save(); go('home'); toast('Spark published to demo feed');
+          state.feedFilter='all'; save(); go('home'); toast(med?.type==='image' ? 'Photo published — demo bots are checking it out!' : med?.type==='video' ? 'Video published — demo bots are watching!' : 'Post published to demo feed');
+          schedulePostBotReplies(newPostId);
         };
       }
 
@@ -1853,7 +2104,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
             const warn=checkMessageSafety(text); if(warn){toast(warn);return;}
             act.msgs.push({id:`m-${Date.now()}`,sid:state.user.id,body:text,time:'Just now',rx:[]});
             act.prev=text; act.time='Just now'; state.typingConv=act.id; save(); render();
-            setTimeout(()=>{if(state.typingConv!==act.id)return;state.typingConv=null;act.msgs.push({id:`mr-${Date.now()}`,sid:act.pid,body:'Got your spark! (Simulated reply — Supabase Realtime pending.)',time:'Just now',rx:[]});act.prev='Got your spark! (Simulated reply)';save();render();},650);
+            setTimeout(()=>{if(state.typingConv!==act.id)return;state.typingConv=null;act.msgs.push({id:`mr-${Date.now()}`,sid:act.pid,body:generateDmBotReply(text, act.name),time:'Just now',rx:[]});act.prev=act.msgs[act.msgs.length-1].body;save();render();},650);
           };
           vp.querySelector('#msend').onclick=send;
           vp.querySelector('#minp').onkeydown=(e)=>{if(e.key==='Enter')send();};
@@ -1920,6 +2171,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
             ${tg('reducedMotion','Reduced motion','Minimize UI animations.')}
             ${tg('captionsAlwaysOn','Captions always on','Display Watch captions by default.')}
             ${tg('audioMutedByDefault','Mute Watch by default','Start video previews muted.')}
+            ${tg('autoBotReplies','Demo bot replies','Simulated friends reply to your photos, posts & comments.')}
           </section>
           <section class="card"><h2 class="t-s" style="color:var(--em-hi);">Safety Log (Demo)</h2>
             <p class="t-2">Blocked: <strong>${state.blocked.length}</strong> · Muted: <strong>${state.muted.length}</strong> · Reports: <strong>${state.reports.length}</strong></p>
@@ -1938,7 +2190,8 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
             </div>
           </section>
           <div class="col" style="gap:9px;">
-            <button id="instSet" class="btn btn-p btn-w" type="button">Save to Phone Home Screen</button>
+            <button id="instSet" class="btn btn-p btn-w" type="button">Save to Phone Home Screen (Android / iPhone)</button>
+            ${IS_EMBED ? '' : '<a href="./side-by-side.html" class="btn btn-s btn-w" style="text-decoration:none;">Open Android + iPhone Side-by-Side</a>'}
             <button id="exp" class="btn btn-s btn-w" type="button">Export Demo JSON Snapshot</button>
             <button id="rst" class="btn btn-s btn-w" type="button">Reset Demo Data</button>
             <button id="out" class="btn btn-d btn-w" type="button">Sign Out of Demo</button>
@@ -2400,6 +2653,12 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         }
       });
       let deferredInstallPrompt = null;
+      const _qs = new URLSearchParams(location.search);
+      const _ua = navigator.userAgent || '';
+      const PLATFORM = _qs.get('platform') === 'android' ? 'android' : _qs.get('platform') === 'ios' ? 'ios' : (/Android/i.test(_ua) ? 'android' : (/iPhone|iPad|iPod/i.test(_ua) ? 'ios' : 'web'));
+      const IS_EMBED = _qs.get('embed') === '1';
+      if (PLATFORM === 'android') document.documentElement.classList.add('plat-android');
+      if (PLATFORM === 'ios') document.documentElement.classList.add('plat-ios');
       const isStandalone = () => (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
       window.addEventListener('beforeinstallprompt', (e) => {
         e.preventDefault();
@@ -2413,17 +2672,21 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           <div class="rb"><h3 class="t-s">Save Sparzi to Home Screen</h3><button class="ico-btn" id="mclose" type="button" aria-label="Close">✕</button></div>
           ${standaloneNow ? `<div class="pill p-em" style="align-self:flex-start;">Already running full-screen from Home Screen</div>` : ''}
           ${canPrompt ? `<button id="instNow" class="btn btn-p btn-w" type="button">Install Sparzi Now</button>` : ''}
-          <div style="background:var(--deep);border:1px solid var(--b-sub);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:6px;">
-            <strong style="color:var(--em-hi);font-size:13.5px;">iPhone &amp; iPad (Safari)</strong>
-            <p class="t-2">1. Tap the <strong>Share</strong> button (square with arrow ↑) at the bottom of Safari.</p>
-            <p class="t-2">2. Scroll down and tap <strong>Add to Home Screen</strong>, then tap <strong>Add</strong>.</p>
-            <p class="t-m">Opens full-screen with the Sparzi logo icon and no browser bars.</p>
-          </div>
-          <div style="background:var(--deep);border:1px solid var(--b-sub);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:6px;">
-            <strong style="color:var(--info);font-size:13.5px;">Android (Chrome)</strong>
-            <p class="t-2">1. Tap the <strong>⋮ menu</strong> in the top-right corner.</p>
-            <p class="t-2">2. Tap <strong>Install app</strong> or <strong>Add to Home screen</strong>.</p>
-          </div>
+          ${(() => {
+            const iosCard = `<div style="background:var(--deep);border:1px solid ${PLATFORM==='ios'?'var(--em-brd)':'var(--b-sub)'};border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:6px;">
+              <strong style="color:var(--em-hi);font-size:13.5px;">iPhone &amp; iPad (Safari)</strong>
+              <p class="t-2">1. Tap the <strong>Share</strong> button (square with arrow ↑) at the bottom of Safari.</p>
+              <p class="t-2">2. Scroll down and tap <strong>Add to Home Screen</strong>, then tap <strong>Add</strong>.</p>
+              <p class="t-m">Opens full-screen with the Sparzi logo icon and no browser bars.</p>
+            </div>`;
+            const andCard = `<div style="background:var(--deep);border:1px solid ${PLATFORM==='android'?'var(--em-brd)':'var(--b-sub)'};border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:6px;">
+              <strong style="color:var(--info);font-size:13.5px;">Android (Chrome / Samsung Internet)</strong>
+              <p class="t-2">1. Tap the <strong>⋮ menu</strong> in the top-right corner.</p>
+              <p class="t-2">2. Tap <strong>Install app</strong> or <strong>Add to Home screen</strong>.</p>
+              <p class="t-m">Stays synced side-by-side with the exact same updates as iPhone.</p>
+            </div>`;
+            return PLATFORM === 'android' ? andCard + iosCard : iosCard + andCard;
+          })()}
           <button id="mclose2" class="btn btn-s btn-w" type="button">Done</button>
         </div></div>`;
         const close = () => closeModal();
@@ -2439,7 +2702,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           close();
         };
       }
-      if ('serviceWorker' in navigator && location.protocol === 'https:' && /\/preview\.html$/.test(location.pathname)) {
+      if ('serviceWorker' in navigator && location.protocol === 'https:' && /\/(preview|android)\.html$/.test(location.pathname)) {
         window.addEventListener('load', () => {
           navigator.serviceWorker.register('./sw-demo.js', { scope: './preview.html' }).then((reg) => {
             reg.addEventListener('updatefound', () => {
