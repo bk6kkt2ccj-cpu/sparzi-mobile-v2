@@ -7,8 +7,8 @@
   "scope": "/sparzi-mobile-v2/",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#0F141E",
-  "theme_color": "#0F141E",
+  "background_color": "#080D18",
+  "theme_color": "#080D18",
   "icons": [
     {
       "src": "/sparzi-mobile-v2/icon-192.png",
@@ -51,5 +51,14 @@
       "short_name": "Android",
       "url": "/sparzi-mobile-v2/android.html"
     }
+  ],
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "categories": [
+    "social",
+    "lifestyle",
+    "photo"
   ]
 }

@@ -1,7 +1,7 @@
 {
   "app": "Sparzi Mobile 2.0 Live Demo",
   "url": "https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html",
-  "currentVersion": "2.9.1",
+  "currentVersion": "3.0.0",
   "cadence": {
     "miniBugFixUpdates": {
       "frequency": "every_2_weeks",
@@ -43,23 +43,23 @@
   },
   "lastUpdated": "2026-12-27",
   "latestReleaseNotes": [
-    "Added WebKit-safe tap-to-fullscreen overlay (.video-tap-fs) to Profile video cards and user-uploaded mediaHtml() videos so every video in Sparzi opens Full-Screen Reels cleanly",
-    "Fixed My Space Stranger View button wrapping onto two lines on 375px/390px phones",
-    "Improved Light Mode WCAG contrast on recommendation pills (.rec-pill) and custom algorithm cards (.algo-card / .algo-w)",
-    "Cleared recent-video anti-repeat history on Reset Demo Data and guarded Reels slide re-ranking with Math.max(curIdx, fsActiveIdx) + 2 so active playback is never interrupted",
-    "Verified main repo TypeScript + 25/25 unit tests green, zero duplicate IDs/functions/timers, and zero console/page/network errors across WebKit and Chromium"
+    "Liquid Glass (iOS 26) & Material 3 Expressive (Android 16) layout polish across every screen",
+    "Floating frosted-glass bottom navigation dock with centered tablet max-width, specular rim highlights & raised readability opacity",
+    "Native drag-handle modal sheets, refined 20px cards, ambient emerald/blue top glow & subtle haptic feedback (respecting Reduced Motion)",
+    "Auto System Theme (Auto / Dark / Light) following iOS & Android appearance live with dynamic theme-color syncing (#080D18 / #EDF2F8)",
+    "Updated demo.webmanifest with display_override, categories & #080D18 theme colors for modern iPhone & Android Home Screen installs"
   ],
   "latestNotes": {
-    "version": "2.9.1",
+    "version": "3.0.0",
     "date": "2026-12-27",
-    "type": "bugfix-firmware",
-    "title": "Bug Fixes & Ask AI Firmware Update",
+    "type": "major-layout-update",
+    "title": "Liquid Glass & Material 3 Expressive Update",
     "highlights": [
-      "Stopped live camera tracks safely whenever closing Instant Post via Escape or modal close",
-      "Prevented stale async Ask AI pixel scans from reopening a closed modal via request token guard",
-      "Stripped duplicate origUri backups from saved/published photos (cutting edited photo localStorage usage in half)",
-      "Fixed post-context privacy wording in Ask AI ('in posts or captions.')",
-      "Cleared pending mlSaveTimer on Sign Out & Reset Demo Data"
+      "Floating frosted-glass bottom navigation dock (iOS 26 rounded capsule + Android 16 Material 3 Expressive active pill)",
+      "Auto System Theme selector (Auto / Dark / Light) with live prefers-color-scheme listener & status-bar theme-color syncing",
+      "Native modal drag-handle grabbers, specular rim highlights, ambient top glow & subtle haptics",
+      "Polished dock opacity (rgba(10,15,28,0.88) dark / rgba(255,255,255,0.90) light) for crisp contrast over scrolled posts",
+      "Updated PWA manifest with display_override, categories & #080D18 colors while preserving full standalone icons & shortcuts"
     ]
   }
 }
