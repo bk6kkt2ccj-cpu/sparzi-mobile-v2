@@ -1,7 +1,7 @@
 {
   "app": "Sparzi Mobile 2.0 Live Demo",
   "url": "https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html",
-  "currentVersion": "2.4.4",
+  "currentVersion": "2.5.0",
   "cadence": {
     "miniBugFixUpdates": {
       "frequency": "every_2_weeks",
@@ -43,9 +43,8 @@
   },
   "lastUpdated": "2026-12-27",
   "latestReleaseNotes": [
-    "Added Spark Engine + Spark ML v2 video recommendations driven by what you like, post (with auto keyword extraction), share, save, and watch",
-    "Added live recommendation scores and transparent reason chips (e.g. 'Because you posted #coffee', 'Because you shared #sunset', 'Because you liked #music') across Watch and Full-Screen Reels",
-    "Added Share button and real-time upcoming-slide re-ranking inside Full-Screen Reels so liking, saving, or sharing immediately adapts the next videos you swipe into",
-    "Fixed double-counting of share signals and added Liked / Posted / Shared / Played breakdown in Settings -> Spark ML v2"
+    "Every user and every Demo Bot now has a unique custom 6-signal algorithm (distinct ALGO code, algorithm name, weights summing to 100%, discovery randomness %, and focus hashtags) visible on My Space, Settings, and every profile",
+    "Fresh random video order, newly varied titles/captions, and anti-repeat recent-video tracking every time you log in, sign up, or open the app",
+    "Added \u26f6 Reels launcher in Watch header, \ud83c\udfb2 Shuffle button in Full-Screen Auto-Scroll Reels & Settings, and active ALGO badge on every reel"
   ]
 }

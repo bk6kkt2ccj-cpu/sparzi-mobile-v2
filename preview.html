@@ -504,6 +504,19 @@
       background: rgba(76, 201, 255, 0.14); border: 1px solid rgba(76, 201, 255, 0.36); color: var(--info);
       max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
     }
+    .algo-card {
+      background: var(--deep); border: 1px solid var(--em-brd); border-radius: 14px;
+      padding: 10px 12px; display: flex; flex-direction: column; gap: 7px;
+    }
+    .algo-wgrid {
+      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px;
+    }
+    .algo-w {
+      background: var(--base); border: 1px solid var(--b-sub); border-radius: 9px;
+      padding: 4px 6px; font-size: 10.5px; color: var(--txt2);
+      display: flex; align-items: center; justify-content: space-between; gap: 4px;
+    }
+    .algo-w strong { color: var(--em-hi); font-size: 11px; }
     .fs-rec-pill {
       display: inline-flex; align-items: center; gap: 4px;
       padding: 2px 8px; border-radius: 999px; font-size: 10px; font-weight: 700;
@@ -581,7 +594,7 @@
   <div class="stage">
     <div id="frame" class="frame" role="application" aria-label="Sparzi Mobile 2.0">
       <header id="topbar" class="topbar" hidden></header>
-      <div id="demobar" class="demo-bar" hidden>v2.4.4 · Smart Video Recommendations</div>
+      <div id="demobar" class="demo-bar" hidden>v2.5.0 · Custom User Algos &amp; Fresh Reels</div>
       <div id="ptr" class="ptr" aria-live="polite" hidden><span id="ptrIco" class="ptr-ico">↓</span><span id="ptrTxt">Pull down to refresh…</span></div>
       <main id="vp" class="vp"></main>
       <nav id="tabbar" class="tabbar" aria-label="Primary tabs" hidden></nav>
@@ -1576,7 +1589,7 @@
         draft.aud = 'friends';
       }
 
-      const APP_VERSION = '2.4.4';
+      const APP_VERSION = '2.5.0';
       // ---- v2.3.4 Share Demo Link, QR Code & Invite Onboarding ----
       const SHARE_SIGNUP_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html?start=signup';
       const SHARE_DUAL_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/side-by-side.html';
@@ -1746,33 +1759,53 @@
         const vPacks = ENDLESS_PACKS.filter(pk => Boolean(pk.videoKey));
         if (!vPacks.length || !all.length) return [];
         const ml = typeof ensureSparkMl === 'function' ? ensureSparkMl() : { tags: {}, authors: {} };
+        const algo = (typeof getUserCustomAlgorithm === 'function') ? getUserCustomAlgorithm(state.user) : { code: 'ALGO-0000', exploreRate: 0.2, biasTags: [], name: 'Spark Algo' };
+        const recentVids = new Set(typeof loadRecentVideoKeys === 'function' ? loadRecentVideoKeys() : []);
         const slides = [];
         for (let i = 0; i < count; i++) {
           fsReelCursor++;
-          const pk = pickWeighted(vPacks, x => 1 + x.tags.reduce((s, t) => s + Math.max(0, ml.tags[t] || 0), 0) * 0.65) || vPacks[fsReelCursor % vPacks.length];
+          const useExplore = Math.random() < (algo.exploreRate || 0.2);
+          let pk;
+          if (useExplore) {
+            const unseen = vPacks.filter(x => !recentVids.has(x.videoKey));
+            const pool = unseen.length ? unseen : vPacks;
+            pk = pool[Math.floor(Math.random() * pool.length)];
+          } else {
+            pk = pickWeighted(vPacks, x => 1 + x.tags.reduce((s, t) => s + Math.max(0, ml.tags[t] || 0) + (algo.biasTags.includes(t) ? 1.4 : 0), 0) * 0.65) || vPacks[fsReelCursor % vPacks.length];
+          }
+          // Avoid repeating the exact same clip back-to-back in the batch
+          if (slides.length && slides[slides.length - 1].videoKey === pk.videoKey && vPacks.length > 1) {
+            const alts = vPacks.filter(x => x.videoKey !== pk.videoKey);
+            pk = alts[Math.floor(Math.random() * alts.length)];
+          }
           const cr = pickWeighted(all, u => 1 + Math.max(0, (ml.authors[u.id] || 0) * 0.4) + (state.friendIds.includes(u.id) ? 1.5 : 0)) || all[fsReelCursor % all.length];
           const vUrl = getBotVideoUrl(pk.videoKey);
           if (!vUrl) continue;
-          const postId = `fs-reel-${fsReelCursor}-${Date.now().toString(36)}`;
+          const vTitles = (typeof VIDEO_VARIANT_TITLES !== 'undefined' && VIDEO_VARIANT_TITLES[pk.videoKey]) ? VIDEO_VARIANT_TITLES[pk.videoKey] : [pk.videoTitle];
+          const pickedTitle = vTitles[Math.floor(Math.random() * vTitles.length)];
+          const pickedCap = pk.captions[Math.floor(Math.random() * pk.captions.length)];
+          const postId = `fs-reel-${sessionAlgoSeed.toString(36)}-${fsReelCursor}-${Math.floor(Math.random() * 999)}`;
           const newObj = {
             id: postId, authorId: cr.id, creatorId: cr.id,
             name: cr.displayName, creator: cr.displayName, handle: cr.handle,
             initials: cr.initials, color: cr.color,
             cid: pk.cid, cname: pk.cname,
-            body: pk.captions[fsReelCursor % pk.captions.length],
+            body: pickedCap,
             tags: [...pk.tags],
-            videoPreview: { thumbKey: pk.photoKey, videoUrl: vUrl, title: pk.videoTitle, durLabel: '0:08', watchId: pk.videoKey },
-            time: 'Just now', likes: 85 + (fsReelCursor * 37) % 1400, liked: false, resparks: 12, resparked: false, saved: false, comments: [],
-            isEndless: true, isBotAuthor: !cr.isMemberAccount
+            videoPreview: { thumbKey: pk.photoKey, videoUrl: vUrl, title: pickedTitle, durLabel: '0:08', watchId: pk.videoKey },
+            time: 'Just now', likes: 85 + Math.floor(Math.random() * 1400), liked: false, resparks: 12, resparked: false, saved: false, comments: [],
+            isEndless: true, isBotAuthor: !cr.isMemberAccount, videoKey: pk.videoKey
           };
           if (typeof sessionInfPosts !== 'undefined') sessionInfPosts.push(newObj);
-          const recMeta = (typeof rankVideoRecommendations === 'function') ? rankVideoRecommendations([Object.assign({}, newObj, { title: pk.videoTitle, videoUrl: vUrl, cap: newObj.body })])[0] : null;
+          if (typeof saveRecentVideoKey === 'function') saveRecentVideoKey(pk.videoKey);
+          const recMeta = (typeof rankVideoRecommendations === 'function') ? rankVideoRecommendations([Object.assign({}, newObj, { title: pickedTitle, videoUrl: vUrl, cap: pickedCap })])[0] : null;
           slides.push({
             id: postId,
+            videoKey: pk.videoKey,
             src: vUrl,
             poster: safeImgSrc(getPhotoByKey(pk.photoKey)),
-            title: pk.videoTitle,
-            caption: newObj.body,
+            title: pickedTitle,
+            caption: pickedCap,
             creator: cr.displayName,
             handle: cr.handle,
             creatorId: cr.id,
@@ -1781,8 +1814,9 @@
             liked: false,
             saved: false,
             startAt: 0,
+            algoCode: algo.code,
             score: recMeta ? recMeta.score : 82.0,
-            reason: recMeta ? recMeta.reason : 'Recommended for you',
+            reason: useExplore ? 'Fresh random discovery' : (recMeta ? recMeta.reason : 'Recommended for you'),
             isRefObj: true
           });
         }
@@ -1803,7 +1837,7 @@
                 <strong style="font-size:13.5px;color:#FFFFFF;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(item.creator)} <span style="color:rgba(255,255,255,0.62);font-weight:600;font-size:11.5px;">@${esc(item.handle)}</span></strong>
                 <span style="font-size:12px;color:rgba(255,255,255,0.85);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(item.title)}</span>
                 <div class="row" style="gap:5px;margin-top:2px;min-width:0;">
-                  <span class="fs-rec-pill">Spark ${Number(item.score || 82).toFixed(1)} · ${esc(item.reason || 'Recommended for you')}</span>
+                  <span class="fs-rec-pill">${esc(item.algoCode || 'ALGO')} · Spark ${Number(item.score || 82).toFixed(1)} · ${esc(item.reason || 'Recommended for you')}</span>
                 </div>
               </div>
               <div class="row" style="gap:5px;flex-shrink:0;">
@@ -1858,14 +1892,16 @@
         const seed = [];
         if (firstItem) { seed.push(firstItem); seenSrc.add(firstItem.id); }
 
-        document.querySelectorAll('#feedStream video, #watchStream video').forEach(v => {
-          const it = normalizeToReelItem(v);
-          if (it && !seenSrc.has(it.id)) {
-            it.startAt = 0;
-            seed.push(it);
-            seenSrc.add(it.id);
-          }
-        });
+        if (triggerVideoElOrId !== null) {
+          document.querySelectorAll('#feedStream video, #watchStream video').forEach(v => {
+            const it = normalizeToReelItem(v);
+            if (it && !seenSrc.has(it.id)) {
+              it.startAt = 0;
+              seed.push(it);
+              seenSrc.add(it.id);
+            }
+          });
+        }
         while (seed.length < 6) {
           const more = generateEndlessReelSlides(6 - seed.length);
           if (!more.length) break;
@@ -1882,6 +1918,7 @@
               <strong style="font-size:13px;color:#FFFFFF;white-space:nowrap;">Sparzi Reels</strong>
               <button id="fsAutoBtn" class="fs-reel-btn ${state.settings.autoPlayNext !== false ? 'on' : ''}" type="button" aria-label="Toggle auto-play next">↻ Auto</button>
               <button id="fsMuteBtn" class="fs-reel-btn ${!state.settings.audioMutedByDefault ? 'on' : ''}" type="button" aria-label="Toggle sound">${state.settings.audioMutedByDefault ? '🔇' : '🔊'}</button>
+              <button id="fsShuffleBtn" class="fs-reel-btn" type="button" aria-label="Shuffle new videos">🎲</button>
             </div>
             <button id="fsClose" class="fs-exit-btn" type="button" aria-label="Exit full screen">✕ Exit</button>
           </div>
@@ -1977,6 +2014,12 @@
 
         bindSlideButtons(sc);
         host.querySelector('#fsClose').onclick = closeFullScreenReels;
+        const shufBtn = host.querySelector('#fsShuffleBtn');
+        if (shufBtn) shufBtn.onclick = () => {
+          sessionAlgoSeed = (Date.now() ^ Math.floor(Math.random() * 0x7fffffff)) >>> 0;
+          openFullScreenReels(null);
+          toast(`🎲 Fresh random order · ${getUserCustomAlgorithm(state.user).code}`);
+        };
         host.querySelector('#fsAutoBtn').onclick = () => {
           state.settings.autoPlayNext = state.settings.autoPlayNext === false ? true : false;
           const on = state.settings.autoPlayNext !== false;
@@ -2082,6 +2125,12 @@
 
       // Tap/click on video body (above the bottom native control bar) OR [data-fs-vid] opens Full-Screen Reels!
       document.addEventListener('click', (e) => {
+        const lrBtn = e.target.closest && e.target.closest('[data-launch-reels]');
+        if (lrBtn) {
+          e.preventDefault(); e.stopPropagation();
+          openFullScreenReels(null);
+          return;
+        }
         const fsBtn = e.target.closest && e.target.closest('[data-fs-vid]');
         if (fsBtn) {
           e.preventDefault(); e.stopPropagation();
@@ -2121,6 +2170,7 @@
       function openChangelog() {
         const h = document.getElementById('modalHost'); h.hidden = false;
         const items = [
+          ['v2.5.0 Per-User Custom Algorithms & Fresh Videos Every Login', 'Every user and demo bot now has a unique custom 6-signal algorithm (name, ALGO code, weights summing to 100%, discovery %, and focus tags) visible on My Space, Settings, and every profile. Videos shuffle freshly on every login with varied titles, a recent-video anti-repeat tracker, and a 🎲 Shuffle button inside Full-Screen Auto-Scroll Reels.'],
           ['v2.4.3 Smart Video Recommendations (Like, Post & Share)', 'Added built-in Spark Engine + Spark ML v2 video recommendations across Watch and Full-Screen Reels. Trains automatically on what you like, post, share, save, and watch — citing honest reasons like "Because you posted #coffee" and live re-ranking upcoming videos as you scroll!'],
           ['v2.4.2 Auto-Play Next & Full-Screen Vertical Reels', 'Videos now auto-advance to the next one when finished (with a Settings toggle). Tap any video or Full Screen to open the vertical infinite-scrolling Reels viewer with a dedicated top-right Exit button above the video so nothing covers playback.'],
           ['v2.4.0 Endless Mixed-Media Scrolling & Spark ML v2', 'Added on-device machine learning ranking (learns from likes, comments, reposts, saves, polls, shares, video plays, hashtags & dwell time with 15% discovery) plus a zero-lag endless Home & Watch feed mixing real photos, MP4 videos with sound, polls & posts from both bots and public users.'],
@@ -2419,7 +2469,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
 
       function rWelcome(vp) {
         vp.innerHTML = `<div style="flex:1;width:100%;min-height:100%;display:flex;flex-direction:column;justify-content:space-between;align-items:center;text-align:center;padding:calc(28px + env(safe-area-inset-top)) 22px calc(24px + env(safe-area-inset-bottom));background:linear-gradient(180deg, var(--elev) 0%, var(--base) 100%);gap:20px;">
-          <span class="pill p-em">UPDATE v2.4.4 · SMART VIDEO RECS</span>
+          <span class="pill p-em">UPDATE v2.5.0 · CUSTOM ALGORITHMS</span>
           <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;flex:1;max-width:460px;">
             <div style="padding:16px 20px;border-radius:28px;background:var(--card);border:1px solid var(--b-sub);box-shadow:0 12px 32px rgba(0,0,0,0.28);">${logo(104)}</div>
             <h1 style="font-size:50px;font-weight:900;font-style:italic;letter-spacing:-.05em;line-height:1;margin:0;">sparzi<span class="brand-dot">.</span></h1>
@@ -2442,7 +2492,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         </div>`;
         vp.querySelector('#wR').onclick = () => go('registration');
         vp.querySelector('#wL').onclick = () => go('login');
-        vp.querySelector('#wE').onclick = () => { state.user = Object.assign({}, PERSONAS[0]); state.auth = true; applyAge(state.user.ageBand); go('home'); toast('Entered Demo Mode as Maya Lin'); };
+        vp.querySelector('#wE').onclick = () => { state.user = Object.assign({}, PERSONAS[0]); state.auth = true; applyAge(state.user.ageBand); startFreshVideoSession(state.user); go('home'); toast(`Welcome Maya · ${getUserCustomAlgorithm(state.user).shortName} active!`); };
         const wShare = vp.querySelector('#wShare'); if (wShare) wShare.onclick = openShareDemoModal;
         const wInst = vp.querySelector('#wInst');
         if (wInst && !isStandalone() && !IS_EMBED) { wInst.hidden = false; wInst.textContent = PLATFORM === 'android' ? '⊕ Install on Android' : '⊕ Save to Home Screen'; wInst.onclick = openInstall; }
@@ -2533,6 +2583,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
             const vault = loadVault();
             vault[h] = { handle: h, salt: bufToB64(salt), hash: bufToB64(hash), cloudBacked, createdAt: new Date().toISOString(), snapshot: captureCurrentSnapshot() };
             saveVault(vault);
+            startFreshVideoSession(state.user);
             go('home');
             toast(cloudBacked ? `Account @${h} synced to cloud!` : `Account @${h} saved securely on this device`);
           } catch (err) {
@@ -2607,6 +2658,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
               });
               state.auth = true;
               loginAttempts = 0;
+              startFreshVideoSession(state.user);
               go('home');
               toast(`Welcome back, ${state.user.displayName}!`);
               return;
@@ -2623,6 +2675,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
             loginAttempts = 0;
             applyAccountSnapshot(rec.snapshot);
             state.auth = true;
+            startFreshVideoSession(state.user);
             go('home');
             toast(`Welcome back, ${state.user.displayName}!`);
           } catch (err) {
@@ -2635,7 +2688,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         lpw.onkeydown = (ev) => { if (ev.key === 'Enter') doLogin(); };
         vp.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{
           const p = PERSONAS.find(x=>x.id===b.getAttribute('data-p'));
-          if(p){ state.user=Object.assign({},p); state.auth=true; applyAge(p.ageBand); go('home'); toast(`Signed in as ${p.displayName}`); }
+          if(p){ state.user=Object.assign({},p); state.auth=true; applyAge(p.ageBand); startFreshVideoSession(state.user); go('home'); toast(`${p.displayName} · ${getUserCustomAlgorithm(p).shortName} loaded!`); }
         });
       }
 
@@ -2644,19 +2697,20 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         if (!Number.isFinite(value)) return 0;
         return Math.max(0, Math.min(100, value));
       }
-      function calculateSparkScore(signals, eligibility) {
+      function calculateSparkScore(signals, eligibility, customWeights = null) {
         // Spark Shield eligibility checks
         if (!eligibility.safetyApproved || !eligibility.privacyAllowed || !eligibility.ageAppropriate || eligibility.blocked) {
           return null;
         }
-        // Spark Engine ranking formula
+        const w = customWeights || { interest: 0.30, connection: 0.25, quality: 0.15, engagement: 0.10, freshness: 0.10, discovery: 0.10 };
+        // Spark Engine ranking formula (per-user custom weights when provided)
         const score =
-          sparkNormalize(signals.interest) * 0.30 +
-          sparkNormalize(signals.connection) * 0.25 +
-          sparkNormalize(signals.quality) * 0.15 +
-          sparkNormalize(signals.engagement) * 0.10 +
-          sparkNormalize(signals.freshness) * 0.10 +
-          sparkNormalize(signals.discovery) * 0.10;
+          sparkNormalize(signals.interest) * w.interest +
+          sparkNormalize(signals.connection) * w.connection +
+          sparkNormalize(signals.quality) * w.quality +
+          sparkNormalize(signals.engagement) * w.engagement +
+          sparkNormalize(signals.freshness) * w.freshness +
+          sparkNormalize(signals.discovery) * w.discovery;
         return Math.round(score * 100) / 100;
       }
       function sparkFreshness(label) {
@@ -3676,6 +3730,209 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         });
         return Array.from(out).slice(0, 6);
       }
+      // ---- v2.5.0 Per-User & Per-Bot Custom Algorithms + Fresh Random Video Session Engine ----
+      let sessionAlgoSeed = (Date.now() ^ Math.floor(Math.random() * 0x7fffffff)) >>> 0;
+      let sessionBootCount = 0;
+      const RECENT_VIDS_KEY = 'sparzi_recent_vids_v1';
+
+      function algoHash(str) {
+        let h = 2166136261 >>> 0;
+        const s = String(str || 'sparzi');
+        for (let i = 0; i < s.length; i++) {
+          h ^= s.charCodeAt(i);
+          h = Math.imul(h, 16777619) >>> 0;
+        }
+        return h >>> 0;
+      }
+      function algoRand(seed) {
+        let t = (seed + 0x6D2B79F5) >>> 0;
+        t = Math.imul(t ^ (t >>> 15), t | 1) >>> 0;
+        t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      }
+      function sessionJitter(key) {
+        return algoRand((sessionAlgoSeed ^ algoHash(key)) >>> 0);
+      }
+      function loadRecentVideoKeys() {
+        try {
+          const arr = JSON.parse(localStorage.getItem(RECENT_VIDS_KEY) || '[]');
+          return Array.isArray(arr) ? arr.slice(-24) : [];
+        } catch { return []; }
+      }
+      function saveRecentVideoKey(vKey) {
+        if (!vKey) return;
+        try {
+          const arr = loadRecentVideoKeys().filter(k => k !== vKey);
+          arr.push(vKey);
+          localStorage.setItem(RECENT_VIDS_KEY, JSON.stringify(arr.slice(-24)));
+        } catch {}
+      }
+
+      const BOT_CUSTOM_ALGOS = {
+        'persona-maya':  { name: 'Visual Spark Engine',    pace: 'Curated',         exploreRate: 0.18, biasTags: ['design','photography','coffee','ui'],     weights: { interest: 0.34, connection: 0.20, quality: 0.18, engagement: 0.08, freshness: 0.10, discovery: 0.10 } },
+        'persona-devon': { name: 'Maker Pulse Radar',      pace: 'Discovery-Heavy', exploreRate: 0.30, biasTags: ['coding','tech','music','gaming'],         weights: { interest: 0.26, connection: 0.16, quality: 0.14, engagement: 0.12, freshness: 0.14, discovery: 0.18 } },
+        'persona-priya': { name: 'Warm Harvest Feed',      pace: 'Social-First',    exploreRate: 0.16, biasTags: ['garden','food','coffee','nature'],        weights: { interest: 0.28, connection: 0.30, quality: 0.14, engagement: 0.09, freshness: 0.11, discovery: 0.08 } },
+        'user-elena':    { name: 'Horizon Finder Algo',    pace: 'Discovery-Heavy', exploreRate: 0.24, biasTags: ['coast','travel','sunset','photography'],  weights: { interest: 0.30, connection: 0.18, quality: 0.20, engagement: 0.07, freshness: 0.10, discovery: 0.15 } },
+        'user-tariq':    { name: 'Clean Craft Engine',     pace: 'Curated',         exploreRate: 0.15, biasTags: ['ui','design','coding','tech'],            weights: { interest: 0.33, connection: 0.22, quality: 0.21, engagement: 0.06, freshness: 0.10, discovery: 0.08 } },
+        'user-hana':     { name: 'Calm Bloom Ranker',      pace: 'Social-First',    exploreRate: 0.17, biasTags: ['garden','nature','morning','food'],       weights: { interest: 0.29, connection: 0.28, quality: 0.15, engagement: 0.08, freshness: 0.11, discovery: 0.09 } },
+        'user-kai':      { name: 'Soundwave Radar',        pace: 'Balanced',        exploreRate: 0.26, biasTags: ['music','beats','ambient','rain'],         weights: { interest: 0.31, connection: 0.17, quality: 0.16, engagement: 0.11, freshness: 0.09, discovery: 0.16 } },
+        'user-samira':   { name: 'Skyward Explore Algo',   pace: 'Discovery-Heavy', exploreRate: 0.28, biasTags: ['travel','sunset','nature','books'],       weights: { interest: 0.27, connection: 0.19, quality: 0.15, engagement: 0.09, freshness: 0.12, discovery: 0.18 } },
+        'user-leo':      { name: 'Trail Momentum Feed',    pace: 'Fresh-First',     exploreRate: 0.22, biasTags: ['fitness','nature','coast','morning'],     weights: { interest: 0.26, connection: 0.21, quality: 0.13, engagement: 0.11, freshness: 0.17, discovery: 0.12 } },
+        'user-nora':     { name: 'Cozy Palette Engine',    pace: 'Curated',         exploreRate: 0.19, biasTags: ['art','design','rain','study'],            weights: { interest: 0.32, connection: 0.21, quality: 0.18, engagement: 0.07, freshness: 0.10, discovery: 0.12 } }
+      };
+      const ALL_TOPIC_POOL = ['coffee','sunset','coast','travel','music','beats','design','coding','tech','garden','nature','rain','food','photography','morning','study','art','fitness'];
+
+      function getUserCustomAlgorithm(userOrId) {
+        const u = (userOrId && typeof userOrId === 'object') ? userOrId : (typeof findUser === 'function' ? findUser(userOrId) : null) || state.user || { id: String(userOrId || 'guest'), displayName: 'Guest', handle: 'guest.demo', interests: [] };
+        const uid = u.id || 'guest';
+        const first = String(u.displayName || 'User').trim().split(/\s+/)[0];
+        const h = algoHash(`${uid}:${u.handle || ''}:${u.displayName || ''}`);
+        const code = 'ALGO-' + (h & 0xFFFF).toString(16).toUpperCase().padStart(4, '0');
+        const preset = BOT_CUSTOM_ALGOS[uid];
+        if (preset) {
+          return {
+            ownerId: uid,
+            ownerName: first,
+            code,
+            name: `${first}’s ${preset.name}`,
+            shortName: preset.name,
+            pace: preset.pace,
+            exploreRate: preset.exploreRate,
+            biasTags: [...preset.biasTags],
+            weights: Object.assign({}, preset.weights),
+            isBotAlgo: Boolean(!u.isCustomAccount && uid !== state.user?.id)
+          };
+        }
+        // Deterministically synthesize a truly unique 6-signal algorithm for every newly registered human user!
+        const raw = [
+          0.22 + algoRand(h + 1) * 0.16, // interest
+          0.14 + algoRand(h + 2) * 0.16, // connection
+          0.10 + algoRand(h + 3) * 0.12, // quality
+          0.06 + algoRand(h + 4) * 0.10, // engagement
+          0.08 + algoRand(h + 5) * 0.10, // freshness
+          0.08 + algoRand(h + 6) * 0.14  // discovery
+        ];
+        const sum = raw.reduce((a, b) => a + b, 0);
+        const norm = raw.map(v => Math.round((v / sum) * 100) / 100);
+        // Ensure exact 1.00 sum by adjusting interest
+        const drift = Math.round((1 - norm.reduce((a, b) => a + b, 0)) * 100) / 100;
+        norm[0] = Math.round((norm[0] + drift) * 100) / 100;
+        const weights = {
+          interest: norm[0], connection: norm[1], quality: norm[2],
+          engagement: norm[3], freshness: norm[4], discovery: norm[5]
+        };
+        const exploreRate = Math.round((0.14 + algoRand(h + 9) * 0.22) * 100) / 100;
+        const titles = ['Spark Engine', 'Pulse Ranker', 'Reel Radar', 'Flow Finder', 'Orbit Feed', 'Signal Studio'];
+        const shortName = titles[h % titles.length];
+        const pace = weights.discovery >= 0.16 ? 'Discovery-Heavy' : weights.connection >= 0.24 ? 'Social-First' : weights.freshness >= 0.15 ? 'Fresh-First' : 'Balanced';
+        const interestTags = Array.isArray(u.interests) ? u.interests.map(t => String(t).toLowerCase().trim()).filter(Boolean) : [];
+        const pickedBias = [...interestTags];
+        for (let k = 0; pickedBias.length < 4 && k < 12; k++) {
+          const cand = ALL_TOPIC_POOL[Math.floor(algoRand(h + 30 + k) * ALL_TOPIC_POOL.length)];
+          if (!pickedBias.includes(cand)) pickedBias.push(cand);
+        }
+        return {
+          ownerId: uid,
+          ownerName: first,
+          code,
+          name: `${first}’s ${shortName}`,
+          shortName,
+          pace,
+          exploreRate,
+          biasTags: pickedBias.slice(0, 4),
+          weights,
+          isBotAlgo: false
+        };
+      }
+
+      function renderAlgoCardHtml(userObj, showLaunchBtn = false) {
+        const algo = getUserCustomAlgorithm(userObj);
+        const w = algo.weights;
+        const pct = v => `${Math.round(v * 100)}%`;
+        return `<div class="algo-card" data-algo-code="${esc(algo.code)}">
+          <div class="rb" style="gap:6px;flex-wrap:wrap;">
+            <strong style="font-size:12.5px;color:var(--em-hi);">⚡ ${esc(algo.name)}</strong>
+            <span class="pill p-i" style="font-size:10px;padding:1px 7px;">${esc(algo.code)} · ${esc(algo.pace)}</span>
+          </div>
+          <div class="algo-wgrid">
+            <div class="algo-w"><span>Interest</span><strong>${pct(w.interest)}</strong></div>
+            <div class="algo-w"><span>Social</span><strong>${pct(w.connection)}</strong></div>
+            <div class="algo-w"><span>Quality</span><strong>${pct(w.quality)}</strong></div>
+            <div class="algo-w"><span>Engage</span><strong>${pct(w.engagement)}</strong></div>
+            <div class="algo-w"><span>Fresh</span><strong>${pct(w.freshness)}</strong></div>
+            <div class="algo-w"><span>Discover</span><strong>${pct(w.discovery)}</strong></div>
+          </div>
+          <div class="rb" style="gap:6px;flex-wrap:wrap;">
+            <span class="t-m" style="font-size:10.5px;">Discovery randomness: <strong>${Math.round(algo.exploreRate * 100)}%</strong> · Focus: ${esc(algo.biasTags.slice(0, 3).map(t => '#' + t).join(' '))}</span>
+            ${showLaunchBtn ? `<button type="button" class="chip on" data-launch-reels="1" style="min-height:28px;padding:0 10px;font-size:11px;">⛶ Full-Screen Reels</button>` : ''}
+          </div>
+        </div>`;
+      }
+
+      const VIDEO_VARIANT_TITLES = {
+        sunset_rooftop: ['Golden Hour Rooftop Skyline', 'Sunset Clouds Over the City', '5 Minutes of Dusk Light', 'Rooftop Glow · 0:08', 'Evening Skyline Shift'],
+        w1: ['Coastal Drive Horizon Clip', 'Cliffside Road Trip POV', 'Ocean Breeze Scenic Stop', 'Unplanned Coastline Turn', 'Golden Highway Overlook'],
+        w2: ['Morning Pour-Over & Café Mood', 'First Sip Before the Rush', 'Warm Café Light · 0:08', 'Iced Latte Check-In', 'Slow Morning Coffee Break'],
+        w3: ['Clean Mobile UI Walkthrough', 'OLED Dark & Light Polish', '60fps Micro-Interaction Test', 'Behind the Build · 0:08', 'Spacing & Contrast Tweaks'],
+        w4: ['Balcony Herb Garden Tour', 'Sunny Planter Check-In', 'Fresh Basil & Mint Update', 'Tiny Home Jungle · 0:08', 'Morning Watering Routine'],
+        kai_synth: ['72 BPM Ambient Synth Loop', 'Cozy Midnight Chord Pad', 'Pocket Synth Jam · 0:08', 'Lo-Fi Study Soundscape', 'Warm Analog Reverb Test'],
+        rainy_desk: ['Rainy Desk Study Ambience', 'Rain on the Window Focus', 'Cozy Lamp & Rain · 0:08', 'Creative Drizzle Session', 'Late Afternoon Flow State'],
+        farmers_market: ['Saturday Farmers Market Stroll', 'Fresh Peaches & Sourdough', 'Morning Market Finds · 0:08', 'Neighborhood Grower Walk', 'Weekend Harvest Picks']
+      };
+
+      function startFreshVideoSession(userObj = null) {
+        const randPart = (typeof crypto !== 'undefined' && crypto.getRandomValues) ? crypto.getRandomValues(new Uint32Array(1))[0] : Math.floor(Math.random() * 0x7fffffff);
+        const uHash = algoHash((userObj || state.user)?.id || 'anon');
+        sessionAlgoSeed = (Date.now() ^ randPart ^ uHash ^ ((++sessionBootCount) * 2654435761)) >>> 0;
+        if (typeof resetEndlessSession === 'function') resetEndlessSession();
+        // Pre-populate a brand-new randomized batch of Watch videos tailored to THIS user's custom algorithm!
+        if (typeof ENDLESS_PACKS !== 'undefined' && typeof getEndlessAuthors === 'function') {
+          const algo = getUserCustomAlgorithm(userObj || state.user);
+          const recent = new Set(loadRecentVideoKeys());
+          const hide = new Set([...(state.blocked || []), ...(state.muted || [])]);
+          const { all } = getEndlessAuthors(hide);
+          const vPacks = ENDLESS_PACKS.filter(pk => Boolean(pk.videoKey));
+          // Shuffle preferring videoKeys not shown in the last login!
+          const shuffled = [...vPacks].sort((a, b) => {
+            const aRec = recent.has(a.videoKey) ? 1 : 0;
+            const bRec = recent.has(b.videoKey) ? 1 : 0;
+            if (aRec !== bRec) return aRec - bRec;
+            const aBias = a.tags.filter(t => algo.biasTags.includes(t)).length * 0.28;
+            const bBias = b.tags.filter(t => algo.biasTags.includes(t)).length * 0.28;
+            return (sessionJitter(b.videoKey + '-login') + bBias) - (sessionJitter(a.videoKey + '-login') + aBias);
+          });
+          const catMap = { 'c-sky': 'Photography', 'c-calm': 'Lifestyle', 'c-build': 'Tech', 'c-green': 'Lifestyle', 'c-sound': 'Music' };
+          const picked = shuffled.slice(0, 4);
+          picked.forEach((pk, idx) => {
+            const cr = all.length ? all[Math.floor(sessionJitter(pk.videoKey + '-cr-' + idx) * all.length)] : { id: 'user-elena', displayName: 'Elena Ortiz', handle: 'elena.demo' };
+            const vUrl = getBotVideoUrl(pk.videoKey);
+            if (!vUrl) return;
+            const titles = VIDEO_VARIANT_TITLES[pk.videoKey] || [pk.videoTitle];
+            const tPick = titles[Math.floor(sessionJitter(pk.videoKey + '-ttl-' + idx) * titles.length)];
+            const capPick = pk.captions[Math.floor(sessionJitter(pk.videoKey + '-cap-' + idx) * pk.captions.length)];
+            sessionWatchExtras.push({
+              id: `w-sess-${sessionAlgoSeed.toString(36)}-${idx}`,
+              creatorId: cr.id,
+              title: tPick,
+              creator: cr.displayName,
+              handle: cr.handle,
+              dur: 8,
+              videoUrl: vUrl,
+              thumbKey: pk.photoKey,
+              cat: catMap[pk.cid] || 'Lifestyle',
+              views: `${(1.4 + sessionJitter(pk.videoKey + '-vw-' + idx) * 24).toFixed(1)}K views`,
+              cap: capPick,
+              likes: 95 + Math.floor(sessionJitter(pk.videoKey + '-lk-' + idx) * 1850),
+              liked: false, saved: false, follow: false, tone: 'studio',
+              tags: [...pk.tags],
+              videoKey: pk.videoKey,
+              isFreshSession: true
+            });
+          });
+          if (picked[0]) saveRecentVideoKey(picked[0].videoKey);
+        }
+      }
+
       let sessionInfPosts = [];
       let sessionWatchExtras = [];
       let infCursor = 0;
@@ -3817,36 +4074,39 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         if ((ml.interactions || 0) >= 2) return 'Fresh discovery pick';
         return 'Trending in Watch';
       }
-      function rankVideoRecommendations(videos) {
-        const joined = new Set(state.circles.filter(c => c.joined).map(c => c.id));
+      function rankVideoRecommendations(videos, forUser = null) {
+        const algo = getUserCustomAlgorithm(forUser || state.user);
         const hide = new Set([...state.blocked, ...state.muted]);
-        const userInterests = (state.user?.interests || []).map(i => i.toLowerCase());
+        const userInterests = [...new Set([...((forUser || state.user)?.interests || []).map(i => i.toLowerCase()), ...algo.biasTags])];
         return videos.map(w => {
           const tags = extractTopicTags(w);
           const hay = `${w.title || ''} ${w.cap || ''} ${w.cat || ''} ${tags.join(' ')}`.toLowerCase();
           const iMatches = userInterests.filter(t => hay.includes(t)).length;
           const isOwn = Boolean(state.user && w.creatorId === state.user.id);
           const isFriend = Boolean(w.creatorId && state.friendIds.includes(w.creatorId));
+          const jitterBoost = sessionJitter(w.id || w.videoKey || w.title || '') * (algo.exploreRate * 28);
           const signals = {
-            interest: sparkNormalize(Math.min(100, 40 + iMatches * 22 + (w.follow ? 12 : 0))),
-            connection: sparkNormalize(isOwn ? 98 : isFriend ? 88 : w.follow ? 82 : 48),
+            interest: sparkNormalize(Math.min(100, 38 + iMatches * 16 + (w.follow ? 12 : 0))),
+            connection: sparkNormalize(isOwn ? 98 : isFriend ? 88 : w.follow ? 82 : 46),
             quality: sparkNormalize(w.videoUrl ? 92 : 70),
             engagement: sparkNormalize(Math.min(100, Math.round((w.likes || 0) * 0.04 + (w.saved ? 20 : 0)))),
-            freshness: sparkNormalize(w.isUserVideo ? 98 : (w.id && w.id.startsWith('w-inf-') ? 82 : 90)),
-            discovery: sparkNormalize(w.follow ? 46 : 86)
+            freshness: sparkNormalize(w.isUserVideo ? 98 : w.isFreshSession ? 96 : (w.id && w.id.startsWith('w-inf-') ? 82 : 86)),
+            discovery: sparkNormalize(Math.min(100, (w.follow ? 44 : 74) + jitterBoost))
           };
           const baseScore = calculateSparkScore(signals, {
             safetyApproved: true,
             privacyAllowed: !w.isPrivate || isOwn,
             ageAppropriate: true,
             blocked: hide.has(w.creatorId)
-          });
+          }, algo.weights);
           if (baseScore === null) return null;
           const mlProxy = Object.assign({}, w, { tags, authorId: w.creatorId });
           const mlInfo = getSparkMlBoost(mlProxy);
-          const score = Math.round(Math.max(0, Math.min(100, baseScore + mlInfo.boost)) * 100) / 100;
+          // Blend per-session random exploration unique to THIS login & user algorithm!
+          const sessionNoise = (sessionJitter(w.id + algo.code) - 0.5) * (algo.exploreRate * 22);
+          const score = Math.round(Math.max(0, Math.min(100, baseScore + mlInfo.boost + sessionNoise)) * 100) / 100;
           const reason = getVideoRecReason(mlProxy, mlInfo);
-          return { w, score, signals, mlInfo, reason };
+          return { w, score, signals, mlInfo, reason, algo };
         }).filter(Boolean).sort((a, b) => b.score - a.score);
       }
       function getSparkMlSummary() {
@@ -4563,8 +4823,9 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         vp.innerHTML = `<div class="pad">
           <div class="rb"><div><h1 class="t-h">Watch</h1><p class="t-m">Videos &amp; Live · Zero ad trackers</p></div>
             <div class="row" style="gap:5px;">
-              <button id="ccT" class="chip ${state.settings.captionsAlwaysOn?'on':''}" type="button" style="min-height:34px;padding:0 11px;">CC</button>
-              <button id="auT" class="chip ${!state.settings.audioMutedByDefault?'on':''}" type="button" style="min-height:34px;padding:0 11px;">${state.settings.audioMutedByDefault?'Muted':'Audio'}</button>
+              <button id="wReelsBtn" class="chip on" type="button" style="min-height:34px;padding:0 10px;">⛶ Reels</button>
+              <button id="ccT" class="chip ${state.settings.captionsAlwaysOn?'on':''}" type="button" style="min-height:34px;padding:0 10px;">CC</button>
+              <button id="auT" class="chip ${!state.settings.audioMutedByDefault?'on':''}" type="button" style="min-height:34px;padding:0 10px;">${state.settings.audioMutedByDefault?'Muted':'Audio'}</button>
             </div>
           </div>
           <div class="rail" aria-label="Video categories">
@@ -4648,6 +4909,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
             watchInfObserver.observe(wSent);
           }
         }
+        const wReelsBtn = vp.querySelector('#wReelsBtn'); if (wReelsBtn) wReelsBtn.onclick = () => openFullScreenReels(null);
         vp.querySelector('#wGoLive').onclick=()=>{ state.liveTab='rooms'; state.selLive=null; go('live'); };
         vp.querySelector('#ccT').onclick=()=>{state.settings.captionsAlwaysOn=!state.settings.captionsAlwaysOn;save();render();};
         vp.querySelector('#auT').onclick=()=>{
@@ -4871,6 +5133,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
               <div><h1 class="t-h">${esc(u.displayName)}</h1><span class="t-m">@${esc(u.handle)}</span></div>
               <div class="row wrap" style="gap:5px;"><span class="pill ${state.settings.privateProfile?'p-em':'p-n'}">${state.settings.privateProfile?'🔒 Private Page':'Public Page'}</span><span class="pill ${state.settings.privatePostsAndMedia?'p-em':'p-n'}">${state.settings.privatePostsAndMedia?'🔒 Media Private':'Public Media'}</span><span class="pill ${u.cloudBacked?'p-em':'p-w'}">${u.cloudBacked?'Cloud Synced':u.isCustomAccount?'Device Account':'Demo Persona'}</span>${isMinorUser()?'<span class="pill p-i">Under-18 Protected</span>':''}${u.interests.map(i=>`<span class="pill p-n">${esc(i)}</span>`).join('')}</div>
               <p class="t-2">${esc(u.bio)}</p>
+              ${renderAlgoCardHtml(u, true)}
               <div class="row"><button id="ep" class="btn btn-s btn-sm grow" type="button">Edit Profile</button><button id="opSet" class="btn btn-p btn-sm grow" type="button">Settings</button></div>
               <div class="row" style="gap:6px;"><button id="spFind" class="btn btn-s btn-sm grow" type="button">${state.incomingFriendIds.length?`Find Friends (${state.incomingFriendIds.length})`:'Find Friends'}</button><button id="spPrev" class="btn ${state.previewAsStranger?'btn-p':'btn-s'} btn-sm grow" type="button">${state.previewAsStranger?'Exit Stranger View':'👁 View as Stranger'}</button></div>
             </div>
@@ -5141,7 +5404,11 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
                 <p class="t-m" style="font-size:12px;">Liked: <strong style="color:var(--txt);">${ms.liked}</strong> · Posted: <strong style="color:var(--txt);">${ms.posted}</strong> · Shared: <strong style="color:var(--txt);">${ms.shared}</strong> · Played: <strong style="color:var(--txt);">${ms.watchPlays}</strong></p>
                 <p class="t-m" style="font-size:11.5px;">Signals learned: <strong style="color:var(--txt);">${ms.sigs}</strong> · Posts scrolled: <strong style="color:var(--txt);">${ms.seenCount}</strong> · Fav format: <strong style="color:var(--txt);">${esc(ms.fmtLabel)}</strong></p>
                 ${ms.topTags.length ? `<div class="row wrap" style="gap:5px;">${ms.topTags.map(t=>`<span class="pill p-i">#${esc(t)}</span>`).join('')}</div>` : '<p class="t-m" style="font-size:11.5px;">Scroll, like, save, or watch videos to teach Spark ML what you love.</p>'}
-                <button id="mlResetBtn" class="btn btn-s btn-sm" type="button" style="align-self:flex-start;">Reset ML Model</button>`;
+                ${renderAlgoCardHtml(state.user, true)}
+                <div class="row" style="gap:6px;flex-wrap:wrap;">
+                  <button id="mlShuffleBtn" class="btn btn-p btn-sm" type="button">🎲 Fresh Video Shuffle</button>
+                  <button id="mlResetBtn" class="btn btn-s btn-sm" type="button">Reset ML Model</button>
+                </div>`;
             })()}
           </section>
           <section class="card"><h2 class="t-s" style="color:var(--em-hi);">Account Storage Status</h2>
@@ -5267,6 +5534,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         vp.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{const v=b.getAttribute('data-st');s.screenTimeReminderMins=v?Number(v):null;save();render();});
         vp.querySelectorAll('[data-ub]').forEach(b=>b.onclick=()=>{state.blocked=state.blocked.filter(x=>x!==b.getAttribute('data-ub'));save();render();});
         vp.querySelectorAll('[data-um]').forEach(b=>b.onclick=()=>{state.muted=state.muted.filter(x=>x!==b.getAttribute('data-um'));save();render();});
+        const mlShuffleBtn = vp.querySelector('#mlShuffleBtn'); if (mlShuffleBtn) mlShuffleBtn.onclick = () => { startFreshVideoSession(state.user); toast(`🎲 New video order · ${getUserCustomAlgorithm(state.user).code}`); go('watch'); };
         const mlResetBtn = vp.querySelector('#mlResetBtn'); if (mlResetBtn) mlResetBtn.onclick = () => { resetSparkMl(); render(); };
         const updCtr = vp.querySelector('#updCtr'); if (updCtr) updCtr.onclick = openUpdateCenter;
         const whatsNew = vp.querySelector('#whatsNew'); if (whatsNew) whatsNew.onclick = openChangelog;
@@ -5430,6 +5698,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
               <div><h1 class="t-h">${esc(u.displayName)}</h1><span class="t-m">@${esc(u.handle)} · ${esc(u.joined)}</span></div>
               <div class="row wrap" style="gap:5px;">${u.isBot?'<span class="pill p-i">Demo bot</span>':''}${u.verified?'<span class="pill p-em">Verified Demo</span>':''}${isF?'<span class="pill p-em">Friend ✓</span>':''}${isIn?'<span class="pill p-em">Requested You</span>':''}${isOut?'<span class="pill p-w">Pending…</span>':''}${u.interests.map(i=>`<span class="pill p-n">${esc(i)}</span>`).join('')}</div>
               <p class="t-2">${esc(u.bio)}</p>
+              ${renderAlgoCardHtml(u, false)}
               ${isB ? `<div class="card" style="border-color:var(--warn);"><p class="t-2">You blocked ${esc(u.displayName)}.</p><button id="uUnb" class="btn btn-s btn-sm" type="button">Unblock</button></div>` : `
               <div class="row"><button id="uFr" class="btn ${isF||isOut?'btn-s':'btn-p'} btn-sm grow" type="button">${isIn?'Accept Request':isF?'Friends ✓':isOut?'Pending… (Cancel)':'+ Send Request'}</button><button id="uMsg" class="btn btn-s btn-sm grow" type="button">Message</button></div>${isOut?`<p class="t-m" style="color:var(--em-hi);">Waiting for ${esc(u.displayName)} (Demo bot) to respond…</p>`:''}
               <div class="row"><button id="uMute" class="btn btn-s btn-sm grow" type="button">${isM?'Unmute':'Mute'}</button><button id="uBlk" class="btn btn-s btn-sm grow" type="button">Block</button><button id="uRep" class="btn btn-s btn-sm grow" style="color:var(--warn);" type="button">Report</button></div>`}
@@ -6401,6 +6670,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           }).catch(() => {});
         });
       }
+      if (state.auth && state.user) startFreshVideoSession(state.user);
       render();
       if (state.auth && state.user) syncDailyBotFeed(false);
     })();
