@@ -1,7 +1,7 @@
 {
   "app": "Sparzi Mobile 2.0 Live Demo",
   "url": "https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html",
-  "currentVersion": "3.2.1",
+  "currentVersion": "3.2.2",
   "cadence": {
     "miniBugFixUpdates": {
       "frequency": "every_2_weeks",
@@ -43,23 +43,23 @@
   },
   "lastUpdated": "2026-12-27",
   "latestReleaseNotes": [
-    "Limited the 3,000,000 pre-public virtual bot network to at most 1 incoming friend request per user per calendar day",
-    "Enforced the 1/day cap across Activity Waves, 45s background pulses, and pull-to-refresh (preventing double bot requests)",
-    "Added live 0/1 or 1/1 today \u00b7 max reached status bar inside Settings -> Pre-Public Bot Network",
-    "Added per-account daily tracking (vbotFriendReqDate/vbotFriendReqToday) inside localStorage and custom account snapshots",
-    "Paused bot friend requests on refresh when Public Mode is enabled"
+    "Added 11 brand-new photorealistic scenes as both lean JPEGs and playable 8s MP4 videos with unique ambient sound (aurora lake, rainy Tokyo alley, golden retriever, wood-fired pizza, coastal surf, sunset skatepark, matcha & croissants, alpine camp, vinyl lounge, cherry blossoms, home workout)",
+    "Expanded the 3M pre-public virtual bot media library to 23 distinct real photos and 19 distinct playable MP4 videos",
+    "Added persistent Fisher-Yates zero-repeat shuffle decks for photos, videos, and combinatorial captions so no two posts repeat until every unique item is shown (and reshuffles never repeat the last item)",
+    "Virtual bot posts now alternate unique photos and playable MP4 videos and sync new bot videos directly to the Watch tab",
+    "Added live Unique no-repeat media counter (X/23 photos \u00b7 Y/19 videos) and instant Unique Photo / Unique Video buttons in Settings -> Pre-Public Bot Network"
   ],
   "latestNotes": {
-    "version": "3.2.1",
+    "version": "3.2.2",
     "date": "2026-12-27",
-    "type": "bugfix-firmware",
-    "title": "Daily Bot Friend Request Limit (1/day)",
+    "type": "feature",
+    "title": "Expanded Unique Bot Media & Zero-Repeat Deck",
     "highlights": [
-      "Limited the 3,000,000 pre-public virtual bot network to at most 1 incoming friend request per user per calendar day",
-      "Enforced the 1/day cap across Activity Waves, 45s background pulses, and pull-to-refresh (preventing double bot requests)",
-      "Added live 0/1 or 1/1 today \u00b7 max reached status bar inside Settings -> Pre-Public Bot Network",
-      "Added per-account daily tracking (vbotFriendReqDate/vbotFriendReqToday) inside localStorage and custom account snapshots",
-      "Paused bot friend requests on refresh when Public Mode is enabled"
+      "Added 11 brand-new photorealistic scenes as both lean JPEGs and playable 8s MP4 videos with unique ambient sound (aurora lake, rainy Tokyo alley, golden retriever, wood-fired pizza, coastal surf, sunset skatepark, matcha & croissants, alpine camp, vinyl lounge, cherry blossoms, home workout)",
+      "Expanded the 3M pre-public virtual bot media library to 23 distinct real photos and 19 distinct playable MP4 videos",
+      "Added persistent Fisher-Yates zero-repeat shuffle decks for photos, videos, and combinatorial captions so no two posts repeat until every unique item is shown (and reshuffles never repeat the last item)",
+      "Virtual bot posts now alternate unique photos and playable MP4 videos and sync new bot videos directly to the Watch tab",
+      "Added live Unique no-repeat media counter (X/23 photos \u00b7 Y/19 videos) and instant Unique Photo / Unique Video buttons in Settings -> Pre-Public Bot Network"
     ]
   }
 }
