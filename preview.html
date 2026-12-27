@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -120,7 +120,7 @@
       -webkit-text-size-adjust: 100%;
       -webkit-font-smoothing: antialiased;
     }
-    .stage { position: fixed; top: 0; right: 0; bottom: 0; left: 0; width: 100%; height: 100vh; height: 100dvh; height: var(--app-dvh, 100dvh); display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start; padding: 0; gap: 0; overflow: hidden; }
+    .stage { position: fixed; top: var(--app-vvt, 0px); right: 0; left: 0; bottom: auto; width: 100%; height: 100vh; height: 100dvh; height: var(--app-dvh, 100dvh); display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start; padding: 0; gap: 0; overflow: hidden; }
     .toolbar { display: none; }
     .frame {
       width: 100%; max-width: none; height: 100%;
@@ -392,8 +392,33 @@
     .sw::after { content: ""; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 999px; background: #FFF; transition: transform .15s ease; }
     .sw.on { background: var(--em); border-color: var(--em-hi); }
     .sw.on::after { transform: translateX(20px); }
-    .chat-wrap { display: flex; flex-direction: column; height: 100%; }
-    .chat-scroll { flex: 1; overflow-y: auto; padding: 13px; display: flex; flex-direction: column; gap: 9px; }
+    .chat-wrap { display: flex; flex-direction: column; flex: 1; min-height: 0; height: 100%; overflow: hidden; background: var(--base); }
+    .chat-hdr {
+      display: flex; align-items: center; gap: 8px; flex-shrink: 0;
+      padding: calc(8px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) 8px calc(10px + env(safe-area-inset-left));
+      background: var(--deep); border-bottom: 1px solid var(--b-sub);
+    }
+    .chat-scroll {
+      flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden;
+      -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
+      padding: 10px calc(12px + env(safe-area-inset-right)) 10px calc(12px + env(safe-area-inset-left));
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .chat-dock { flex-shrink: 0; background: var(--void); border-top: 1px solid var(--b-sub); }
+    .chat-composer {
+      display: flex; align-items: center; gap: 7px;
+      padding: 7px calc(12px + env(safe-area-inset-right)) calc(9px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left));
+      background: var(--void);
+    }
+    .chat-composer .inp { font-size: 16px; min-height: 42px; padding: 8px 14px; border-radius: 999px; }
+    body.in-chat .vp { overflow: hidden; }
+    body.kb-open .chat-hdr { padding-top: 6px; padding-bottom: 6px; }
+    body.kb-open .dm-prompts { display: none; }
+    body.kb-open .chat-composer { padding-top: 6px; padding-bottom: 6px; }
+    body.kb-open .tabbar { display: none !important; }
+    body.kb-open .demo-bar { display: none !important; }
+    body.in-chat .toast.chat { bottom: calc(108px + env(safe-area-inset-bottom)); }
+    body.kb-open.in-chat .toast.chat { bottom: 62px; }
     .bub { max-width: 82%; padding: 10px 13px; border-radius: 17px; font-size: 14px; line-height: 1.4; }
     .b-me { align-self: flex-end; background: var(--em-dark); color: #FFF; border-bottom-right-radius: 4px; }
     .b-th { align-self: flex-start; background: var(--card); border: 1px solid var(--b-sub); border-bottom-left-radius: 4px; }
@@ -457,7 +482,7 @@
   <div class="stage">
     <div id="frame" class="frame" role="application" aria-label="Sparzi Mobile 2.0">
       <header id="topbar" class="topbar" hidden></header>
-      <div id="demobar" class="demo-bar" hidden>v2.3.1 · Natural Chat &amp; Member DMs</div>
+      <div id="demobar" class="demo-bar" hidden>v2.3.2 · Keyboard-Ready Messaging</div>
       <div id="ptr" class="ptr" aria-live="polite" hidden><span id="ptrIco" class="ptr-ico">↓</span><span id="ptrTxt">Pull down to refresh…</span></div>
       <main id="vp" class="vp"></main>
       <nav id="tabbar" class="tabbar" aria-label="Primary tabs" hidden></nav>
@@ -1160,6 +1185,8 @@
       let liveDraft = { title: '', cid: 'c-build', tone: 'cafe', aud: 'circles', caps: true, shield: true };
       let toastTimer = null;
       let playTimer = null;
+      let chatDraftText = '';
+      let keepChatFocus = false;
       let liveTimer = null;
 
       const TAB_ID = 't-' + Math.random().toString(36).slice(2) + '-' + Date.now();
@@ -1418,7 +1445,7 @@
         draft.aud = 'friends';
       }
 
-      const APP_VERSION = '2.3.1';
+      const APP_VERSION = '2.3.2';
       function pauseAllVideos(exceptEl = null) {
         document.querySelectorAll('video').forEach(v => {
           if (v !== exceptEl && !v.paused) {
@@ -1432,7 +1459,7 @@
       function go(next) {
         pauseAllVideos();
         if (['home','watch','create','circles','my_space'].includes(next)) state.tab = next;
-        if (next !== 'messages') state.selConv = null;
+        if (next !== 'messages') { state.selConv = null; chatDraftText = ''; keepChatFocus = false; document.body.classList.remove('in-chat', 'kb-open'); }
         if (next !== 'circles') state.selCircle = null;
         if (next !== 'watch') { clearInterval(playTimer); state.playingId = null; }
         if (next !== 'live') { clearInterval(liveTimer); liveTimer = null; state.selLive = null; }
@@ -1707,11 +1734,13 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
 
       function renderChrome() {
         const isAuth = !state.auth || !state.user || ['welcome','registration','login'].includes(state.screen);
+        const inActiveChat = !isAuth && state.screen === 'messages' && Boolean(state.selConv);
+        document.body.classList.toggle('in-chat', inActiveChat);
         const tb = document.getElementById('topbar'), db = document.getElementById('demobar'), nav = document.getElementById('tabbar');
-        tb.hidden = isAuth; db.hidden = isAuth; nav.hidden = isAuth;
-        tb.style.display = isAuth ? 'none' : '';
-        db.style.display = isAuth ? 'none' : '';
-        nav.style.display = isAuth ? 'none' : '';
+        tb.hidden = isAuth || inActiveChat; db.hidden = isAuth || inActiveChat; nav.hidden = isAuth || inActiveChat;
+        tb.style.display = (isAuth || inActiveChat) ? 'none' : '';
+        db.style.display = (isAuth || inActiveChat) ? 'none' : '';
+        nav.style.display = (isAuth || inActiveChat) ? 'none' : '';
         if (isAuth) { tb.innerHTML = ''; nav.innerHTML = ''; const pt = document.getElementById('ptr'); if (pt) { pt.hidden = true; pt.style.height = '0px'; pt.classList.remove('pulling','ready','loading'); } return; }
         const bl = new Set(state.blocked);
         const mc = state.convs.reduce((s,c)=>s+(bl.has(c.pid)?0:c.unread),0);
@@ -1744,7 +1773,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           ['user-kai','KN','Kai','#3B82F6']
         ];
         vp.innerHTML = `<div style="flex:1;width:100%;min-height:100%;display:flex;flex-direction:column;justify-content:space-between;align-items:center;text-align:center;padding:calc(28px + env(safe-area-inset-top)) 22px calc(24px + env(safe-area-inset-bottom));background:linear-gradient(180deg, var(--elev) 0%, var(--base) 100%);gap:20px;">
-          <span class="pill p-em">UPDATE v2.3.1 · GENUINE CONVERSATIONS</span>
+          <span class="pill p-em">UPDATE v2.3.2 · KEYBOARD-FIT CHAT</span>
           <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;flex:1;max-width:460px;">
             <div style="padding:16px 20px;border-radius:28px;background:var(--card);border:1px solid var(--b-sub);box-shadow:0 12px 32px rgba(0,0,0,0.28);">${logo(104)}</div>
             <h1 style="font-size:50px;font-weight:900;font-style:italic;letter-spacing:-.05em;line-height:1;margin:0;">sparzi<span class="brand-dot">.</span></h1>
@@ -3357,16 +3386,16 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         const act=list.find(c=>c.id===state.selConv);
         if(act){
           vp.innerHTML = `<div class="chat-wrap">
-            <div style="display:flex;align-items:center;gap:8px;padding:9px 12px;background:var(--deep);border-bottom:1px solid var(--b-sub);">
-              <button id="cbk" class="btn btn-g btn-sm" style="padding:0 8px;" type="button">← Inbox</button>
+            <div class="chat-hdr">
+              <button id="cbk" class="btn btn-g btn-sm" style="padding:0 6px;min-height:36px;" type="button" aria-label="Back to Inbox">←</button>
               ${(() => {
                 const partner = findUser(act.pid);
                 const role = partner && partner.isMemberAccount ? 'Sparzi Member' : 'Demo bot';
                 return `<div class="av" style="width:34px;height:34px;background:${esc(act.color||'#16A34A')};flex-shrink:0;">${avInner(act.pid, act.initials, act.name)}</div>
                 <div class="grow col" style="gap:0;min-width:0;"><strong style="font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(act.name)}</strong><span class="t-m" style="font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${role} · ${esc(act.rel)}</span></div>`;
               })()}
-              <button id="crp" class="chip" style="min-height:34px;color:var(--warn);" type="button">Report</button>
-              <button id="cbl" class="chip" style="min-height:34px;" type="button">Block</button>
+              <button id="crp" class="chip" style="min-height:32px;padding:0 9px;font-size:11.5px;color:var(--warn);" type="button">Report</button>
+              <button id="cbl" class="chip" style="min-height:32px;padding:0 9px;font-size:11.5px;" type="button">Block</button>
             </div>
             <div id="csc" class="chat-scroll">
               ${act.msgs.map(m=>{const me=m.sid===state.user.id;return `<div class="bub ${me?'b-me':'b-th'}"><div>${esc(m.body)}</div>
@@ -3374,20 +3403,31 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
                 <div style="font-size:10px;opacity:.7;margin-top:3px;">${esc(m.time)}</div></div>`;}).join('')}
               ${state.typingConv===act.id?`<div class="bub b-th" aria-label="${esc(act.name)} is typing"><div class="typing-dots"><span></span><span></span><span></span></div></div>`:''}
             </div>
-            ${(() => {
-              const partner = findUser(act.pid);
-              const chips = partner && partner.isMemberAccount
-                ? ['Hey! How’s your day?', 'Just saw your profile!', 'What are you up to?']
-                : ['Hey! How’s your day?', 'What are you working on?', 'Any good music or coffee recs?', 'Feeling a bit tired today'];
-              return `<div class="dm-prompts" aria-label="Conversation starters">${chips.map(c=>`<button class="dm-pchip" data-qmsg="${esc(c)}" type="button">${esc(c)}</button>`).join('')}</div>`;
-            })()}
-            <div style="display:flex;gap:7px;padding:7px 12px 10px;background:var(--void);">
-              <input id="minp" class="inp" placeholder="Message ${esc(act.name.split(/\s+/)[0])}…" style="min-height:44px;border-radius:999px;"/>
-              <button id="msend" class="btn btn-p btn-sm" style="min-height:44px;" type="button">Send</button>
+            <div class="chat-dock">
+              ${(() => {
+                const partner = findUser(act.pid);
+                const chips = partner && partner.isMemberAccount
+                  ? ['Hey! How’s your day?', 'Just saw your profile!', 'What are you up to?']
+                  : ['Hey! How’s your day?', 'What are you working on?', 'Any good music or coffee recs?', 'Feeling a bit tired today'];
+                return `<div class="dm-prompts" style="border-top:none;" aria-label="Conversation starters">${chips.map(c=>`<button class="dm-pchip" data-qmsg="${esc(c)}" type="button">${esc(c)}</button>`).join('')}</div>`;
+              })()}
+              <div class="chat-composer">
+                <input id="minp" class="inp" type="text" enterkeyhint="send" autocomplete="off" placeholder="Message ${esc(act.name.split(/\s+/)[0])}…" value="${esc(chatDraftText)}" />
+                <button id="msend" class="btn btn-p btn-sm" style="min-height:42px;flex-shrink:0;" type="button">Send</button>
+              </div>
             </div>
           </div>`;
-          const sc=vp.querySelector('#csc'); sc.scrollTop=sc.scrollHeight;
-          vp.querySelector('#cbk').onclick=()=>{state.selConv=null;toastEl.classList.remove('chat');render();};
+          const sc=vp.querySelector('#csc');
+          if (sc) { sc.scrollTop=sc.scrollHeight; requestAnimationFrame(() => { sc.scrollTop = sc.scrollHeight; }); }
+          const minpEl = vp.querySelector('#minp');
+          if (minpEl) {
+            minpEl.oninput = (ev) => { chatDraftText = ev.target.value; };
+            if (keepChatFocus) {
+              keepChatFocus = false;
+              setTimeout(() => { try { minpEl.focus({ preventScroll: true }); } catch {} }, 0);
+            }
+          }
+          vp.querySelector('#cbk').onclick=()=>{chatDraftText='';keepChatFocus=false;state.selConv=null;document.body.classList.remove('in-chat','kb-open');toastEl.classList.remove('chat');render();};
           vp.querySelector('#crp').onclick=()=>openReport('message',act.id,`${act.name} DM`);
           vp.querySelector('#cbl').onclick=()=>{if(!state.blocked.includes(act.pid))state.blocked.push(act.pid);state.selConv=null;toastEl.classList.remove('chat');save();render();toast(`Blocked ${act.name}`);};
           vp.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{
@@ -3400,6 +3440,9 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
             const deny=canDmUser(act.pid); if(deny){toast(deny);return;}
             const inp=vp.querySelector('#minp'), text=clean(typeof overrideText==='string'?overrideText:inp.value,400); if(!text)return;
             const warn=checkMessageSafety(text); if(warn){toast(warn);return;}
+            const hadFocus = document.activeElement === inp;
+            chatDraftText = '';
+            keepChatFocus = hadFocus;
             const msgObj={id:`m-${Date.now()}-${Math.floor(Math.random()*999)}`,sid:state.user.id,body:text,time:'Just now',rx:[]};
             act.msgs.push(msgObj);
             act.prev=text; act.time='Just now';
@@ -3416,15 +3459,19 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
             setTimeout(()=>{
               if(state.typingConv!==act.id && state.selConv!==act.id) return;
               state.typingConv=null;
+              keepChatFocus = (document.activeElement && document.activeElement.id === 'minp');
               act.msgs.push({id:`mr-${Date.now()}`,sid:act.pid,body:replyText,time:'Just now',rx:[]});
               act.prev=replyText; act.time='Just now';
               if (state.selConv!==act.id) act.unread=(act.unread||0)+1;
               save(); render();
             }, delay);
           };
+          const msendBtn = vp.querySelector('#msend');
+          // Prevent Send tap from blurring the input and dropping the phone keyboard
+          msendBtn.onpointerdown = (e) => { if (document.activeElement === vp.querySelector('#minp')) e.preventDefault(); };
           vp.querySelectorAll('[data-qmsg]').forEach(b=>b.onclick=()=>send(b.getAttribute('data-qmsg')));
-          vp.querySelector('#msend').onclick=()=>send();
-          vp.querySelector('#minp').onkeydown=(e)=>{if(e.key==='Enter')send();};
+          msendBtn.onclick=()=>send();
+          vp.querySelector('#minp').onkeydown=(e)=>{if(e.key==='Enter'){e.preventDefault();send();}};
           return;
         }
         vp.innerHTML = `<div class="pad"><div class="rb"><h1 class="t-h">Inbox</h1><div class="row" style="gap:6px;"><span class="pill p-em">DM: ${esc(state.settings.dmPolicy.replace(/_/g,' '))}</span><button id="mNew" class="btn btn-p btn-sm" type="button" style="min-height:32px;padding:0 11px;font-size:12px;">+ New</button></div></div>
@@ -4352,10 +4399,26 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         ({ welcome:rWelcome, registration:rReg, login:rLogin, home:rHome, watch:rWatch, create:rCreate, circles:rCircles, my_space:rProfile, messages:rMessages, notifications:rNotifs, settings:rSettings, people:rPeople, user_profile:rUserProfile, ai:rAi, live:rLive }[state.screen] || rWelcome)(vp);
       }
 
+      let maxSeenWinH = window.innerHeight;
+      const scrollChatBottom = () => {
+        const sc = document.getElementById('csc');
+        if (sc) sc.scrollTop = sc.scrollHeight;
+      };
       const syncViewport = () => {
         const vv = window.visualViewport;
         if (!vv) return;
-        document.documentElement.style.setProperty('--app-dvh', `${Math.round(vv.height)}px`);
+        const h = Math.round(vv.height);
+        const top = Math.max(0, Math.round(vv.offsetTop || 0));
+        document.documentElement.style.setProperty('--app-dvh', `${h}px`);
+        document.documentElement.style.setProperty('--app-vvt', `${top}px`);
+        if (window.innerHeight > maxSeenWinH) maxSeenWinH = window.innerHeight;
+        const focusedInp = document.activeElement && (document.activeElement.tagName === 'INPUT' || document.activeElement.tagName === 'TEXTAREA');
+        const kbOpen = h < (maxSeenWinH - 110) || Boolean(focusedInp && document.activeElement.id === 'minp');
+        document.body.classList.toggle('kb-open', kbOpen);
+        if (document.body.classList.contains('in-chat')) {
+          requestAnimationFrame(scrollChatBottom);
+          setTimeout(scrollChatBottom, 90);
+        }
       };
       if (window.visualViewport) {
         syncViewport();
@@ -4364,8 +4427,19 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
       }
       document.addEventListener('focusin', (e) => {
         const t = e.target;
-        if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA')) {
+        if (t && t.id === 'minp') {
+          document.body.classList.add('kb-open');
+          setTimeout(() => { syncViewport(); scrollChatBottom(); }, 180);
+          setTimeout(scrollChatBottom, 360);
+        } else if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA')) {
           setTimeout(() => { try { t.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch {} }, 220);
+        }
+      });
+      document.addEventListener('focusout', (e) => {
+        if (e.target && e.target.id === 'minp') {
+          setTimeout(() => {
+            if (!document.activeElement || document.activeElement.id !== 'minp') syncViewport();
+          }, 120);
         }
       });
       let deferredInstallPrompt = null;
@@ -4626,7 +4700,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
               const total = localAdded + remoteAdded;
               if (total > 0) {
                 if (state.screen === 'home' || state.screen === 'watch') render();
-                toast(`Added ${total} new daily bot ${total === 1 ? 'update' : 'updates'}!`);
+                if (!document.body.classList.contains('in-chat')) toast(`Added ${total} new daily bot ${total === 1 ? 'update' : 'updates'}!`);
               } else if (manual) {
                 toast('Today’s bot feed is up to date! Next drop arrives on schedule.');
               }

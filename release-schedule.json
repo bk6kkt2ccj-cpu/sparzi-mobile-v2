@@ -1,7 +1,7 @@
 {
   "app": "Sparzi Mobile 2.0 Live Demo",
   "url": "https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html",
-  "currentVersion": "2.3.1",
+  "currentVersion": "2.3.2",
   "cadence": {
     "miniBugFixUpdates": {
       "frequency": "every_2_weeks",
@@ -45,9 +45,10 @@
   },
   "lastUpdated": "2026-12-26",
   "latestReleaseNotes": [
-    "Rebuilt bot DM conversations with 10 distinct bot voices (BOT_VOICES), multi-turn history awareness, anti-repeat selection, empathetic check-ins, and topic-specific replies",
-    "Added animated 3-dot typing indicator and natural length-proportional reply timing",
-    "Added real bidirectional member-to-member DMs between registered accounts with unread counts and zero fake bot hijacking",
-    "Upgraded Inbox with + New button, Member/Bot pills, conversation starter chips, and cleaner chat headers"
+    "Rebuilt active DM chat layout so the keyboard, message input box, and conversation thread all stay visible together at the same time on iPhone & Android",
+    "Pinned app viewport to visualViewport height + offsetTop (--app-vvt) and added interactive-widget=resizes-content for Android Chrome",
+    "Hidden global top bar, demo banner, and bottom tab bar inside active conversations, freeing ~124px+ of message space (356px message list at 390x460 keyboard height)",
+    "Set message box font-size to 16px (prevents iPhone Safari auto-zoom) and kept focus on the input when tapping Send so the keyboard stays open while chatting",
+    "Auto-scrolls to the newest message whenever the keyboard opens or a reply arrives; suppresses background daily-feed toasts inside open chats"
   ]
 }
