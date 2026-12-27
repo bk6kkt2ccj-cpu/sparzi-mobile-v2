@@ -1,7 +1,7 @@
 {
   "app": "Sparzi Mobile 2.0 Live Demo",
   "url": "https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html",
-  "currentVersion": "3.0.0",
+  "currentVersion": "3.1.0",
   "cadence": {
     "miniBugFixUpdates": {
       "frequency": "every_2_weeks",
@@ -43,23 +43,23 @@
   },
   "lastUpdated": "2026-12-27",
   "latestReleaseNotes": [
-    "Liquid Glass (iOS 26) & Material 3 Expressive (Android 16) layout polish across every screen",
-    "Floating frosted-glass bottom navigation dock with centered tablet max-width, specular rim highlights & raised readability opacity",
-    "Native drag-handle modal sheets, refined 20px cards, ambient emerald/blue top glow & subtle haptic feedback (respecting Reduced Motion)",
-    "Auto System Theme (Auto / Dark / Light) following iOS & Android appearance live with dynamic theme-color syncing (#080D18 / #EDF2F8)",
-    "Updated demo.webmanifest with display_override, categories & #080D18 theme colors for modern iPhone & Android Home Screen installs"
+    "Added Activity on Your Posts card to the Home Feed showing recent likes, shares/reposts, and comments alongside a thumbnail & quote of what you posted",
+    "Added full-width Your post activity strips (overlapping avatars + readable like/share/comment lines) to Feed and My Space post cards",
+    "Added dedicated My Space -> Activity tab with All / Likes / Shares / Comments filters and upgraded My Space -> Posts cards with interactive buttons & inline replies",
+    "Added Activity on Your Post bottom sheet displaying what you posted, stat pills, full actor lists, and inline reply box",
+    "Added live bot share/repost events + postId & postSnippet links inside Notifications with new Shares & Comments filter chips"
   ],
   "latestNotes": {
-    "version": "3.0.0",
+    "version": "3.1.0",
     "date": "2026-12-27",
-    "type": "major-layout-update",
-    "title": "Liquid Glass & Material 3 Expressive Update",
+    "type": "feature-update",
+    "title": "Post Activity on Feed & My Space",
     "highlights": [
-      "Floating frosted-glass bottom navigation dock (iOS 26 rounded capsule + Android 16 Material 3 Expressive active pill)",
-      "Auto System Theme selector (Auto / Dark / Light) with live prefers-color-scheme listener & status-bar theme-color syncing",
-      "Native modal drag-handle grabbers, specular rim highlights, ambient top glow & subtle haptics",
-      "Polished dock opacity (rgba(10,15,28,0.88) dark / rgba(255,255,255,0.90) light) for crisp contrast over scrolled posts",
-      "Updated PWA manifest with display_override, categories & #080D18 colors while preserving full standalone icons & shortcuts"
+      "Added Activity on Your Posts card to the Home Feed showing recent likes, shares/reposts, and comments alongside a thumbnail & quote of what you posted",
+      "Added full-width Your post activity strips (overlapping avatars + readable like/share/comment lines) to Feed and My Space post cards",
+      "Added dedicated My Space -> Activity tab with All / Likes / Shares / Comments filters and upgraded My Space -> Posts cards with interactive buttons & inline replies",
+      "Added Activity on Your Post bottom sheet displaying what you posted, stat pills, full actor lists, and inline reply box",
+      "Added live bot share/repost events + postId & postSnippet links inside Notifications with new Shares & Comments filter chips"
     ]
   }
 }

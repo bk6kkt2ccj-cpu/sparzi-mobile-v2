@@ -1001,13 +1001,116 @@
       .tab, .tab-i, .chip, .act, .btn, .ico-btn { transition-duration: .01ms !important; }
     }
     body.in-chat .pad { padding-bottom: 12px; }
+    /* v3.1.0 Post Activity (Likes, Shares, Comments + What You Posted) */
+    .act-strip {
+      display: flex; flex-direction: column; align-items: stretch; gap: 6px; width: 100%;
+      padding: 9px 11px; border-radius: 14px; text-align: left; cursor: pointer;
+      background: rgba(255, 255, 255, 0.04); border: 1px solid var(--b-sub);
+      color: var(--txt2); font-size: 12px; line-height: 1.38;
+      transition: background .16s ease, border-color .16s ease, transform .16s var(--spring);
+    }
+    .act-strip-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .act-strip:active { transform: scale(0.985); }
+    .act-strip.mine {
+      background: rgba(24, 216, 87, 0.08);
+      border-color: rgba(78, 255, 133, 0.28);
+    }
+    body.light .act-strip {
+      background: rgba(15, 23, 42, 0.035);
+      border-color: rgba(15, 23, 42, 0.09);
+      color: var(--txt2);
+    }
+    body.light .act-strip.mine {
+      background: rgba(22, 163, 74, 0.08);
+      border-color: rgba(22, 163, 74, 0.28);
+    }
+    .act-av-stack { display: inline-flex; align-items: center; flex-shrink: 0; }
+    .act-av-stack .av {
+      width: 24px; height: 24px; font-size: 9px;
+      border: 2px solid var(--card); margin-left: -7px;
+    }
+    .act-av-stack .av:first-child { margin-left: 0; }
+    .act-lines { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
+    .act-line { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .act-line strong { color: var(--txt); font-weight: 700; }
+    .act-ico-lk { color: #FF4D8D; font-weight: 800; }
+    .act-ico-sh { color: #38BDF8; font-weight: 800; }
+    .act-ico-cm { color: #4EFF85; font-weight: 800; }
+    body.light .act-ico-cm { color: #15803D; }
+    body.light .act-ico-sh { color: #0284C7; }
+    .act-feed-card {
+      border-color: rgba(78, 255, 133, 0.26);
+      background: linear-gradient(180deg, rgba(16, 36, 44, 0.62), rgba(16, 24, 42, 0.88));
+      gap: 9px;
+    }
+    body.light .act-feed-card {
+      border-color: rgba(22, 163, 74, 0.26);
+      background: linear-gradient(180deg, rgba(232, 250, 239, 0.92), rgba(255, 255, 255, 0.96));
+    }
+    .act-row {
+      display: flex; flex-direction: column; gap: 6px; width: 100%;
+      padding: 10px 11px; border-radius: 14px; text-align: left; cursor: pointer;
+      background: rgba(255, 255, 255, 0.045); border: 1px solid var(--b-sub);
+      color: var(--txt); transition: transform .15s var(--spring), border-color .15s ease;
+    }
+    .act-row:active { transform: scale(0.985); }
+    body.light .act-row {
+      background: rgba(255, 255, 255, 0.88); border-color: rgba(15, 23, 42, 0.09);
+    }
+    .act-av-wrap { position: relative; flex-shrink: 0; }
+    .act-kind-dot {
+      position: absolute; right: -3px; bottom: -2px;
+      width: 17px; height: 17px; border-radius: 999px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 9px; font-weight: 900; color: #FFFFFF;
+      border: 2px solid var(--card);
+    }
+    .act-kind-dot.like { background: #E11D62; }
+    .act-kind-dot.share { background: #0284C7; }
+    .act-kind-dot.comment { background: #16A34A; }
+    .act-post-ref {
+      display: flex; align-items: center; gap: 9px;
+      padding: 7px 9px; border-radius: 11px;
+      background: var(--base); border: 1px solid var(--b-sub);
+      font-size: 11.5px; color: var(--txt2);
+    }
+    .act-post-ref img, .act-post-ref-vid {
+      width: 38px; height: 38px; border-radius: 8px;
+      object-fit: cover; flex-shrink: 0; display: block;
+    }
+    .act-post-ref-vid {
+      background: linear-gradient(135deg, #0F172A, #1E3A5F);
+      color: #FFFFFF; display: flex; align-items: center; justify-content: center;
+      font-size: 14px; font-weight: 900;
+    }
+    .ms-tabs {
+      display: flex; align-items: center; gap: 4px;
+      overflow-x: auto; scrollbar-width: none;
+      border-bottom: 1px solid var(--b-sub);
+      padding-bottom: 0;
+    }
+    .ms-tabs::-webkit-scrollbar { display: none; }
+    .ms-tab {
+      background: none; border: none; border-bottom: 3px solid transparent;
+      color: var(--txt2); font-size: 12.5px; font-weight: 700;
+      padding: 10px 10px; cursor: pointer; white-space: nowrap; flex-shrink: 0;
+    }
+    .ms-tab.on { border-bottom-color: var(--em-hi); color: var(--em-hi); font-weight: 800; }
+    .my-act-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
+    .my-act-pill {
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+      padding: 8px 6px; border-radius: 13px; border: 1px solid var(--b-sub);
+      background: var(--deep); color: var(--txt); cursor: pointer; font-size: 11px; font-weight: 700;
+    }
+    .my-act-pill.on { border-color: var(--em-hi); background: var(--em-soft); color: var(--em-hi); }
+    .my-act-pill strong { font-size: 15px; font-variant-numeric: tabular-nums; }
   </style>
 </head>
 <body>
   <div class="stage">
     <div id="frame" class="frame" role="application" aria-label="Sparzi Mobile 2.0">
       <header id="topbar" class="topbar" hidden></header>
-      <div id="demobar" class="demo-bar" hidden>v3.0.0 · Liquid Glass &amp; M3 Expressive</div>
+      <div id="demobar" class="demo-bar" hidden>v3.1.0 · Post Activity &amp; Liquid Glass</div>
       <div id="ptr" class="ptr" aria-live="polite" hidden><span id="ptrIco" class="ptr-ico">↓</span><span id="ptrTxt">Pull down to refresh…</span></div>
       <main id="vp" class="vp"></main>
       <nav id="tabbar" class="tabbar" aria-label="Primary tabs" hidden></nav>
@@ -1610,7 +1713,7 @@
             { id: 'c-calm', name: 'Daily Creatives', cat: 'Art & Lifestyle', desc: 'Sketchbooks, coffee spots, journaling & everyday inspiration.', members: 2765, joined: true, tone: 'cafe', rules: ['Supportive tone always'], channels: ['#weekly-wins'] }
           ],
           posts: [
-            { id: 'post-201', authorId: 'persona-maya', name: 'Maya Lin', handle: 'mayalin.demo', initials: 'ML', color: '#16A34A', cid: 'c-build', cname: 'Indie Builders', body: 'Just rolled out Sparzi v2.1 — a cleaner social feed inspired by the best of Facebook, Instagram, and YouTube. What do you think of the new look?', tags: ['sparzi', 'design', 'community'], tone: 'cafe', mediaLbl: 'Sparzi v2.1 Social Layout', time: '6m ago', likes: 118, liked: true, resparks: 24, resparked: false, saved: true, poll: { q: 'Which feature do you use most?', voted: null, opts: [{ id: 'o1', l: 'Feed & Groups', v: 42 }, { id: 'o2', l: 'Photos & Stories', v: 29 }, { id: 'o3', l: 'Watch & Live Video', v: 54 }] }, comments: [{ name: 'Tariq Hassan', time: '3m ago', body: 'So much cleaner — feels like a real everyday social app!' }] },
+            { id: 'post-201', authorId: 'persona-maya', name: 'Maya Lin', handle: 'mayalin.demo', initials: 'ML', color: '#16A34A', cid: 'c-build', cname: 'Indie Builders', body: 'Just rolled out Sparzi v2.1 — a cleaner social feed inspired by the best of Facebook, Instagram, and YouTube. What do you think of the new look?', tags: ['sparzi', 'design', 'community'], tone: 'cafe', mediaLbl: 'Sparzi v2.1 Social Layout', time: '6m ago', likes: 118, liked: true, likedBy: [{ id: 'user-hana', name: 'Hana Sato', initials: 'HS', color: '#14B8A6', time: '2m ago', isBot: true }, { id: 'user-elena', name: 'Elena Ortiz', initials: 'EO', color: '#0EA5E9', time: '4m ago', isBot: true }, { id: 'user-tariq', name: 'Tariq Hassan', initials: 'TH', color: '#10B981', time: '5m ago', isBot: true }], resparks: 24, resparked: false, sharedBy: [{ id: 'user-elena', name: 'Elena Ortiz', initials: 'EO', color: '#0EA5E9', time: '3m ago', isBot: true, kind: 'share' }, { id: 'persona-priya', name: 'Priya Nair', initials: 'PN', color: '#0D9488', time: '5m ago', isBot: true, kind: 'repost' }], saved: true, poll: { q: 'Which feature do you use most?', voted: null, opts: [{ id: 'o1', l: 'Feed & Groups', v: 42 }, { id: 'o2', l: 'Photos & Stories', v: 29 }, { id: 'o3', l: 'Watch & Live Video', v: 54 }] }, comments: [{ authorId: 'user-tariq', name: 'Tariq Hassan', time: '3m ago', body: 'So much cleaner — feels like a real everyday social app!', isBot: true }] },
             { id: 'post-202', authorId: 'user-elena', name: 'Elena Ortiz', handle: 'elena.demo', initials: 'EO', color: '#0EA5E9', cid: 'c-sky', cname: 'Golden Hour Photos', body: 'Early morning drive along the green hills before the traffic picked up. Nothing beats fresh air and a camera roll full of views.', tags: ['photography', 'travel', 'outdoors'], tone: 'sunset', mediaLbl: 'Morning Ridge Drive', time: '24m ago', likes: 146, liked: false, resparks: 19, resparked: false, saved: false, comments: [] },
             { id: 'post-203', authorId: 'user-tariq', name: 'Tariq Hassan', handle: 'tariq.demo', initials: 'TH', color: '#10B981', cid: 'c-build', cname: 'Indie Builders', body: 'Dark interfaces need generous contrast and clean spacing so photos, videos, and chats stay super readable all day.', tags: ['accessibility', 'ui', 'tech'], tone: 'studio', mediaLbl: 'Morning Desk Setup', time: '1h ago', likes: 93, liked: false, resparks: 11, resparked: false, saved: true, comments: [] },
             { id: 'post-204', authorId: 'user-hana', name: 'Hana Sato', handle: 'hana.demo', initials: 'HS', color: '#14B8A6', cid: 'c-green', cname: 'Home & Garden', body: 'Rooftop basil and mint hit harvest height! Free seed envelopes at the community hub Saturday.', tags: ['garden', 'lifestyle', 'food'], tone: 'nature', mediaLbl: 'Rooftop Herb Garden', time: '2h ago', likes: 214, liked: false, resparks: 31, resparked: false, saved: false, comments: [] },
@@ -1637,9 +1740,10 @@
           notifs: [
             { id: 'n1', cat: 'circle', grp: 'Today', title: 'New poll in Indie Builders', body: '54 votes on Watch & Live Video.', time: '6m ago', read: false, go: 'home' },
             { id: 'n2', cat: 'message', grp: 'Today', title: 'Elena Ortiz sent a message', body: '“Are you coming on Saturday’s photo walk?”', time: '4m ago', read: false, go: 'messages' },
-            { id: 'n3', cat: 'like', grp: 'Today', title: 'Hana Sato & 11 others liked your post', body: '“Just rolled out Sparzi v2.1…”', time: '18m ago', read: false, go: 'my_space' },
+            { id: 'n3', cat: 'like', grp: 'Today', title: 'Hana Sato, Elena Ortiz & 116 others liked your post', body: 'Tap to see everyone who liked and what you posted.', time: '2m ago', read: false, go: 'my_space', postId: 'post-201', postSnippet: 'Just rolled out Sparzi v2.1 — a cleaner social feed inspired by the best of Facebook, Instagram, and YouTube.' },
+            { id: 'n3-sh', cat: 'share', grp: 'Today', title: 'Elena Ortiz & Priya Nair shared your post', body: 'Tap to view shares and your original post.', time: '3m ago', read: false, go: 'my_space', postId: 'post-201', postSnippet: 'Just rolled out Sparzi v2.1 — a cleaner social feed inspired by the best of Facebook, Instagram, and YouTube.' },
             { id: 'n4', cat: 'safety', grp: 'Earlier', title: 'Youth Safety & Privacy Defaults Active', body: 'Private profile and DM shield protections enabled.', time: 'Yesterday', read: true, go: 'settings' },
-            { id: 'n5', cat: 'comment', grp: 'Earlier', title: 'Tariq Hassan replied', body: '“So much cleaner — feels like a real social app!”', time: 'Yesterday', read: true, go: 'home' }
+            { id: 'n5', cat: 'comment', grp: 'Earlier', title: 'Tariq Hassan commented on your post', body: '“So much cleaner — feels like a real everyday social app!”', time: '3m ago', read: true, go: 'my_space', postId: 'post-201', postSnippet: 'Just rolled out Sparzi v2.1 — a cleaner social feed inspired by the best of Facebook, Instagram, and YouTube.' }
           ],
           friendIds: ['user-elena', 'user-tariq'],
           incomingFriendIds: ['user-hana'],
@@ -3275,7 +3379,7 @@
         draft.aud = 'friends';
       }
 
-      const APP_VERSION = '3.0.0';
+      const APP_VERSION = '3.1.0';
       // ---- v2.3.4 Share Demo Link, QR Code & Invite Onboarding ----
       const SHARE_SIGNUP_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html?start=signup';
       const SHARE_DUAL_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/side-by-side.html';
@@ -3889,6 +3993,7 @@
       function openChangelog() {
         const h = document.getElementById('modalHost'); h.hidden = false;
         const items = [
+          ['v3.1.0 Post Activity on Feed & My Space', 'See exactly who liked, shared/reposted, or commented on your posts right on the Home Feed, in a new dedicated My Space → Activity tab, inside every My Space post card, and in Notifications — always paired with a preview of what you posted! Tap any activity row or engagement strip to open the full activity sheet.'],
           ['v3.0.0 Liquid Glass & Material 3 Expressive Update', 'Major layout & OS integration refresh for the latest iOS and Android! Floating frosted-glass bottom navigation dock, specular rim highlights, ambient atmospheric glow, native drag-handle modal sheets, Auto System Theme (follows iPhone/Android Dark & Light live), dynamic status-bar theme-color syncing, refined tablet max-width reading column, and subtle haptic feedback!'],
           ['v2.9.1 Bug Fixes & Ask AI Firmware Update', 'Stopped live camera tracks safely whenever closing Instant Post via Escape or modal close, prevented stale async Ask AI pixel scans from reopening a closed modal, stripped duplicate origUri backups from saved/published photos (cutting edited photo storage in half!), fixed post-context privacy wording in Ask AI, and cleared pending ML save timers on Sign Out & Reset.'],
           ['v2.9.0 Ask AI — Pre-Post Photo, Video & Edit Review', 'NEW ✦ Ask AI checks your photos, videos, edits, captions & privacy BEFORE you post! Inspects real photo exposure/contrast/resolution, video length/trim/speed/filter/captions/cover, PII safety & alt text — gives a /100 readiness score plus 1-tap Auto Alt Text, Smart Tags & Friends Only fixes. 100% on-device!'],
@@ -4107,6 +4212,267 @@
         draw();
       }
 
+      // ---- v3.1.0 Post Activity Helpers (Likes, Shares & Comments + Original Post Preview) ----
+      let actFeedCollapsed = false;
+      function isMyPost(p) {
+        if (!p || !state.user) return false;
+        return Boolean(p.mine || p.authorId === state.user.id);
+      }
+      function ensurePostActors(p) {
+        if (!p) return p;
+        if (!Array.isArray(p.likedBy)) {
+          p.likedBy = p.id === 'post-201' ? [
+            { id: 'user-hana', name: 'Hana Sato', initials: 'HS', color: '#14B8A6', time: '2m ago', isBot: true },
+            { id: 'user-elena', name: 'Elena Ortiz', initials: 'EO', color: '#0EA5E9', time: '4m ago', isBot: true },
+            { id: 'user-tariq', name: 'Tariq Hassan', initials: 'TH', color: '#10B981', time: '5m ago', isBot: true }
+          ] : [];
+        }
+        if (!Array.isArray(p.sharedBy)) {
+          p.sharedBy = p.id === 'post-201' ? [
+            { id: 'user-elena', name: 'Elena Ortiz', initials: 'EO', color: '#0EA5E9', time: '3m ago', isBot: true, kind: 'share' },
+            { id: 'persona-priya', name: 'Priya Nair', initials: 'PN', color: '#0D9488', time: '5m ago', isBot: true, kind: 'repost' }
+          ] : [];
+        }
+        if (!Array.isArray(p.comments)) p.comments = [];
+        return p;
+      }
+      function buildActorObj(u, kind = 'like', isBot = false) {
+        const nm = u?.displayName || u?.name || 'Sparzi Member';
+        const init = u?.initials || nm.split(/\s+/).map(x => x[0]).join('').slice(0, 2).toUpperCase() || 'SP';
+        return {
+          id: u?.id || ('actor-' + nm.toLowerCase().replace(/[^a-z0-9]/g, '')),
+          name: nm,
+          initials: init,
+          color: u?.color || u?.avatarColor || '#16A34A',
+          time: 'Just now',
+          isBot: Boolean(isBot || u?.isBot),
+          kind
+        };
+      }
+      function recordPostActor(p, field, actor) {
+        ensurePostActors(p);
+        if (!actor || !actor.name) return;
+        p[field] = p[field].filter(a => a && a.id !== actor.id && a.name !== actor.name);
+        p[field].unshift(Object.assign({}, actor, { time: actor.time || 'Just now' }));
+        if (p[field].length > 18) p[field] = p[field].slice(0, 18);
+      }
+      function removePostActor(p, field, actorId) {
+        if (!p || !Array.isArray(p[field])) return;
+        p[field] = p[field].filter(a => a && a.id !== actorId);
+      }
+      function actTimeRank(lbl) {
+        const s = String(lbl || '').toLowerCase();
+        if (s.includes('just now') || s === 'now') return 0;
+        const m = s.match(/(\d+)\s*m\b/); if (m) return Number(m[1]);
+        const h = s.match(/(\d+)\s*h\b/); if (h) return Number(h[1]) * 60;
+        if (s.includes('yesterday')) return 1440;
+        const d = s.match(/(\d+)\s*d\b/); if (d) return Number(d[1]) * 1440;
+        return 5000;
+      }
+      function formatActorVerb(actors, totalCount, verb, nounPlural) {
+        const arr = (actors || []).filter(Boolean);
+        const tot = Math.max(totalCount || 0, arr.length);
+        if (tot <= 0) return '';
+        if (!arr.length) return `${tot} ${tot === 1 ? nounPlural.replace(/s$/, '') : nounPlural}`;
+        const n1 = arr[0].name;
+        if (tot === 1) return `${n1} ${verb}`;
+        if (arr.length >= 2 && tot === 2) return `${n1} & ${arr[1].name} ${verb}`;
+        if (arr.length >= 2 && tot > 2) return `${n1}, ${arr[1].name} & ${tot - 2} other${tot - 2 === 1 ? '' : 's'} ${verb}`;
+        return `${n1} & ${tot - 1} other${tot - 1 === 1 ? '' : 's'} ${verb}`;
+      }
+      function getPostMiniThumbHtml(p) {
+        if (!p) return '';
+        const src = getPostPhotoSrc(p);
+        if (src) return `<img src="${esc(src)}" alt="Post preview" loading="lazy"/>`;
+        if (p.media && p.media.type === 'video') {
+          if (p.media.poster) return `<img src="${esc(p.media.poster)}" alt="Video preview" loading="lazy"/>`;
+          return `<div class="act-post-ref-vid" aria-hidden="true">▶</div>`;
+        }
+        if (p.videoPreview && p.videoPreview.thumbKey && typeof getPhotoByKey === "function") {
+          const vs = safeImgSrc(getPhotoByKey(p.videoPreview.thumbKey));
+          if (vs) return `<img src="${esc(vs)}" alt="Video preview" loading="lazy"/>`;
+        }
+        return '';
+      }
+      function renderPostPreviewRefHtml(p, label = 'Your post') {
+        if (!p) return '';
+        const thumb = getPostMiniThumbHtml(p);
+        const snippet = String(p.body || '').trim() || (p.media?.type === 'video' ? 'Video post' : 'Photo post');
+        return `<div class="act-post-ref">
+          ${thumb}
+          <div class="col grow" style="gap:1px;min-width:0;">
+            <span style="font-size:10.5px;font-weight:800;color:var(--em-hi);">${esc(label)} · ${esc(p.time || 'Posted')}</span>
+            <span style="color:var(--txt);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">“${esc(snippet)}”</span>
+          </div>
+        </div>`;
+      }
+      function getMyPostActivityItems(limit = 40) {
+        if (!state.user) return [];
+        const myPosts = getUserPosts(state.user.id);
+        const items = [];
+        myPosts.forEach(p => {
+          ensurePostActors(p);
+          p.likedBy.forEach((a, idx) => {
+            if (a.id === state.user.id) return;
+            items.push({ kind: 'like', actor: a, text: `${a.name} liked your post`, body: '', time: a.time || 'Recently', rank: actTimeRank(a.time) + idx * 0.01, post: p });
+          });
+          p.sharedBy.forEach((a, idx) => {
+            if (a.id === state.user.id) return;
+            const verb = a.kind === 'repost' ? 'reposted your post' : 'shared your post';
+            items.push({ kind: 'share', actor: a, text: `${a.name} ${verb}`, body: '', time: a.time || 'Recently', rank: actTimeRank(a.time) + idx * 0.01, post: p });
+          });
+          p.comments.forEach((c, idx) => {
+            if (c.authorId && c.authorId === state.user.id) return;
+            const nm = c.name || 'Sparzi Member';
+            const u = c.authorId ? findUser(c.authorId) : null;
+            const actor = { id: c.authorId || ('cm-' + nm), name: nm, initials: (u?.initials || nm.split(/\s+/).map(x=>x[0]).join('').slice(0,2).toUpperCase() || 'SP'), color: u?.color || '#1D4ED8', isBot: Boolean(c.isBot || u?.isBot) };
+            items.push({ kind: 'comment', actor, text: `${nm} commented on your post`, body: c.body || '', time: c.time || 'Recently', rank: actTimeRank(c.time) + idx * 0.01, post: p });
+          });
+        });
+        items.sort((a, b) => a.rank - b.rank);
+        return items.slice(0, limit);
+      }
+      function renderActivityRowHtml(it, compact = false) {
+        const iconMap = { like: '♥', share: '↗', comment: '💬' };
+        const a = it.actor || {};
+        return `<button class="act-row" data-pact="${esc(it.post.id)}" data-pact-tab="${it.kind === 'like' ? 'likes' : it.kind === 'share' ? 'shares' : 'comments'}" type="button" aria-label="View activity on your post">
+          <div class="row" style="gap:9px;align-items:center;">
+            <div class="act-av-wrap">
+              <div class="av" style="width:34px;height:34px;font-size:11px;background:${esc(a.color || '#16A34A')};">${avInner(a.id || null, a.initials || 'SP', a.name)}</div>
+              <span class="act-kind-dot ${it.kind}" aria-hidden="true">${iconMap[it.kind] || '•'}</span>
+            </div>
+            <div class="col grow" style="gap:1px;min-width:0;">
+              <div class="rb" style="gap:6px;align-items:flex-start;">
+                <strong style="font-size:12.5px;line-height:1.25;min-width:0;">${esc(it.text)}</strong>
+                <span class="t-m" style="font-size:10.5px;flex-shrink:0;white-space:nowrap;">${esc(it.time)}</span>
+              </div>
+              ${a.isBot ? `<span class="bot-pill" style="align-self:flex-start;margin:1px 0 0;">Demo bot</span>` : ''}
+              ${it.body ? `<span class="t-2" style="font-size:12px;color:var(--txt);${compact ? 'white-space:nowrap;overflow:hidden;text-overflow:ellipsis;' : ''}">“${esc(it.body)}”</span>` : ''}
+            </div>
+          </div>
+          ${renderPostPreviewRefHtml(it.post, 'Your post')}
+        </button>`;
+      }
+      function renderPostActivityStripHtml(p) {
+        if (!p) return '';
+        ensurePostActors(p);
+        const mine = isMyPost(p);
+        const likes = p.likes || 0;
+        const shares = p.resparks || 0;
+        const cmts = p.comments.length;
+        if (!likes && !shares && !cmts && !p.likedBy.length && !p.sharedBy.length) {
+          return mine ? `<button class="act-strip mine" data-pact="${esc(p.id)}" type="button"><span class="act-lines"><span class="act-line">No likes, shares, or comments yet — tap to view post activity</span></span><span class="t-m" style="font-size:11px;flex-shrink:0;">Details ›</span></button>` : '';
+        }
+        const avSeen = new Set();
+        const avs = [];
+        [...p.likedBy, ...p.sharedBy, ...p.comments.map(c => { const u = c.authorId ? findUser(c.authorId) : null; return { id: c.authorId || c.name, name: c.name, initials: u?.initials || String(c.name || 'SP').split(/\s+/).map(x=>x[0]).join('').slice(0,2).toUpperCase(), color: u?.color || '#1D4ED8' }; })].forEach(a => {
+          if (!a || !a.name || avSeen.has(a.name) || avs.length >= 3) return;
+          avSeen.add(a.name); avs.push(a);
+        });
+        const lkTxt = formatActorVerb(p.likedBy, likes, 'liked', 'likes');
+        const shTxt = formatActorVerb(p.sharedBy, shares, 'shared', 'shares');
+        const latestC = cmts ? p.comments[p.comments.length - 1] : null;
+        const cmTxt = latestC ? `${latestC.name}: “${String(latestC.body || '').slice(0, 44)}${String(latestC.body || '').length > 44 ? '…' : ''}”` : '';
+        return `<button class="act-strip ${mine ? 'mine' : ''}" data-pact="${esc(p.id)}" type="button" aria-label="View likes, shares, and comments for this post">
+          <span class="act-strip-top">
+            <span class="row" style="gap:7px;min-width:0;">
+              ${avs.length ? `<span class="act-av-stack">${avs.map(a => `<span class="av" style="background:${esc(a.color || '#16A34A')};">${avInner(a.id || null, a.initials || 'SP', a.name)}</span>`).join('')}</span>` : ''}
+              <span style="font-size:11px;font-weight:800;color:${mine?'var(--em-hi)':'var(--txt2)'};">${mine ? 'Your post activity' : 'Post activity'}</span>
+            </span>
+            <span class="t-m" style="font-size:11px;flex-shrink:0;font-weight:700;color:${mine?'var(--em-hi)':'var(--muted)'};">View all ›</span>
+          </span>
+          <span class="act-lines">
+            ${lkTxt ? `<span class="act-line"><span class="act-ico-lk">♥</span> ${esc(lkTxt)}</span>` : ''}
+            ${shTxt ? `<span class="act-line"><span class="act-ico-sh">↗</span> ${esc(shTxt)}</span>` : ''}
+            ${cmTxt ? `<span class="act-line"><span class="act-ico-cm">💬</span> ${esc(cmTxt)}</span>` : ''}
+          </span>
+        </button>`;
+      }
+      function openPostActivityModal(p, initialTab = 'all') {
+        if (!p) return;
+        ensurePostActors(p);
+        let tab = initialTab || 'all';
+        const h = document.getElementById('modalHost');
+        h.hidden = false;
+        const draw = () => {
+          const mine = isMyPost(p);
+          const likes = Math.max(p.likes || 0, p.likedBy.length);
+          const shares = Math.max(p.resparks || 0, p.sharedBy.length);
+          const cmts = p.comments.length;
+          const renderActorItem = (a, badge, badgeCls) => `<button class="row" data-act-up="${esc(a.id || '')}" type="button" style="width:100%;background:var(--deep);border:1px solid var(--b-sub);border-radius:12px;padding:8px 10px;color:inherit;text-align:left;cursor:pointer;gap:9px;">
+            <div class="av" style="width:34px;height:34px;font-size:11px;background:${esc(a.color || '#16A34A')};">${avInner(a.id || null, a.initials || 'SP', a.name)}</div>
+            <div class="col grow" style="gap:1px;min-width:0;"><strong style="font-size:13px;">${esc(a.name)}${a.isBot ? ' <span class="bot-pill">Demo bot</span>' : ''}</strong><span class="t-m" style="font-size:11px;">${esc(a.time || 'Recently')}</span></div>
+            <span class="pill ${badgeCls}" style="flex-shrink:0;">${badge}</span>
+          </button>`;
+          const othersLike = Math.max(0, likes - p.likedBy.length);
+          const othersShare = Math.max(0, shares - p.sharedBy.length);
+          let bodyHtml = '';
+          if (tab === 'all' || tab === 'likes') {
+            bodyHtml += `<div class="col" style="gap:6px;"><span class="lbl" style="margin:2px 0 0;color:#FF4D8D;">♥ Likes (${likes})</span>${p.likedBy.map(a => renderActorItem(a, '♥ Liked', 'p-n')).join('') || '<span class="t-m">No named likes yet.</span>'}${othersLike > 0 ? `<span class="t-m" style="font-size:11.5px;padding-left:4px;">+ ${othersLike} other${othersLike===1?'':'s'} liked this post</span>` : ''}</div>`;
+          }
+          if (tab === 'all' || tab === 'shares') {
+            bodyHtml += `<div class="col" style="gap:6px;"><span class="lbl" style="margin:4px 0 0;color:#38BDF8;">↗ Shares &amp; Reposts (${shares})</span>${p.sharedBy.map(a => renderActorItem(a, a.kind === 'repost' ? '↻ Reposted' : '↗ Shared', 'p-i')).join('') || '<span class="t-m">No named shares yet.</span>'}${othersShare > 0 ? `<span class="t-m" style="font-size:11.5px;padding-left:4px;">+ ${othersShare} other${othersShare===1?'':'s'} shared or reposted this</span>` : ''}</div>`;
+          }
+          if (tab === 'all' || tab === 'comments') {
+            bodyHtml += `<div class="col" style="gap:6px;"><span class="lbl" style="margin:4px 0 0;color:var(--em-hi);">💬 Comments (${cmts})</span>${p.comments.map(c => {
+              const u = c.authorId ? findUser(c.authorId) : null;
+              const init = u?.initials || String(c.name || 'SP').split(/\s+/).map(x=>x[0]).join('').slice(0,2).toUpperCase();
+              return `<div class="row" style="align-items:flex-start;gap:9px;background:var(--deep);border:1px solid var(--b-sub);border-radius:12px;padding:8px 10px;">
+                <div class="av" style="width:32px;height:32px;font-size:11px;background:${esc(u?.color || '#1D4ED8')};">${avInner(c.authorId || null, init, c.name)}</div>
+                <div class="col grow" style="gap:2px;min-width:0;"><strong style="font-size:13px;">${esc(c.name)}${c.isBot ? ' <span class="bot-pill">Demo bot</span>' : ''} <span class="t-m" style="font-weight:500;">· ${esc(c.time || 'Recently')}</span></strong><p class="t-2" style="color:var(--txt);font-size:13px;">${esc(c.body)}</p></div>
+              </div>`;
+            }).join('') || '<span class="t-m">No comments yet — start the conversation below!</span>'}</div>`;
+          }
+          h.innerHTML = `<div class="modal-bg" id="mbg"><div class="modal" role="dialog" aria-modal="true" aria-label="Post activity" style="max-height:88%;gap:11px;">
+            <div class="rb" style="flex-shrink:0;"><h3 class="t-s">${mine ? 'Activity on Your Post' : 'Post Activity'}</h3><button class="ico-btn" id="mclose" type="button" aria-label="Close">✕</button></div>
+            <div class="card" style="padding:11px;gap:8px;flex-shrink:0;background:var(--base);">
+              <div class="row" style="gap:9px;">
+                <div class="av" style="width:34px;height:34px;background:${esc(p.color || '#16A34A')};">${avInner(p.authorId, p.initials, p.name)}</div>
+                <div class="col grow" style="gap:1px;"><strong style="font-size:13px;">${esc(p.name)}${mine ? ' <span class="pill p-em" style="padding:1px 6px;font-size:9.5px;">What you posted</span>' : ''}</strong><span class="t-m" style="font-size:11px;">@${esc(p.handle)} · ${esc(p.time || 'Posted')}</span></div>
+              </div>
+              <p class="t-2" style="color:var(--txt);font-size:13.5px;">${esc(p.body)}</p>
+              ${getPostMiniThumbHtml(p) ? `<div class="row" style="gap:8px;background:var(--deep);border:1px solid var(--b-sub);border-radius:10px;padding:6px;">${getPostMiniThumbHtml(p)}<span class="t-m" style="font-size:11.5px;">${esc(p.media?.alt || p.mediaLbl || (p.media?.type==='video'?'Video attachment':'Photo attachment'))}</span></div>` : ''}
+            </div>
+            <div class="my-act-grid" style="flex-shrink:0;">
+              <button class="my-act-pill ${tab==='likes'?'on':''}" data-mtab="likes" type="button"><strong style="color:#FF4D8D;">${likes}</strong><span>♥ Likes</span></button>
+              <button class="my-act-pill ${tab==='shares'?'on':''}" data-mtab="shares" type="button"><strong style="color:#38BDF8;">${shares}</strong><span>↗ Shares</span></button>
+              <button class="my-act-pill ${tab==='comments'?'on':''}" data-mtab="comments" type="button"><strong style="color:var(--em-hi);">${cmts}</strong><span>💬 Comments</span></button>
+            </div>
+            <div class="row" style="flex-shrink:0;gap:6px;flex-wrap:wrap;">${[['all','All'],['likes','Likes'],['shares','Shares'],['comments','Comments']].map(([k,l])=>`<button class="chip ${tab===k?'on':''}" data-mtab="${k}" type="button" style="min-height:32px;padding:0 12px;font-size:12px;flex:1;justify-content:center;">${l}</button>`).join('')}</div>
+            <div class="col" style="gap:10px;">${bodyHtml}</div>
+            <div class="row" style="flex-shrink:0;padding-top:4px;border-top:1px solid var(--b-sub);">
+              <input id="actReplyIn" class="inp" placeholder="Add a reply…" style="min-height:40px;padding:7px 11px;"/>
+              <button id="actReplyBtn" class="btn btn-p btn-sm" type="button">Reply</button>
+            </div>
+          </div></div>`;
+          h.querySelector('#mclose').onclick = closeModal;
+          h.querySelector('#mbg').onclick = (e) => { if (e.target.id === 'mbg') closeModal(); };
+          h.querySelectorAll('[data-mtab]').forEach(b => b.onclick = () => { tab = b.getAttribute('data-mtab'); draw(); });
+          h.querySelectorAll('[data-act-up]').forEach(b => b.onclick = () => {
+            const uid = b.getAttribute('data-act-up');
+            if (uid && findUser(uid)) { closeModal(); openUserProfile(uid); }
+          });
+          const doReply = () => {
+            const inp = h.querySelector('#actReplyIn');
+            const val = clean(inp?.value || '', 280);
+            if (!val) return;
+            const warn = checkMessageSafety(val); if (warn) { toast(warn); return; }
+            const target = ensurePersistedPost(p.id) || p;
+            target.comments.push({ authorId: state.user.id, name: state.user.displayName, time: 'Just now', body: val });
+            recordSparkMl(target, 'comment', 3.0);
+            save();
+            tab = 'comments';
+            draw();
+            if (state.screen === 'home' || state.screen === 'my_space') render();
+            toast('Comment posted!');
+            scheduleCommentBotReply(target.id, val);
+          };
+          h.querySelector('#actReplyBtn').onclick = doReply;
+          h.querySelector('#actReplyIn').onkeydown = (e) => { if (e.key === 'Enter') doReply(); };
+        };
+        draw();
+      }
+
       function openShareSheet(p) {
         if (typeof recordSparkMl === 'function' && p) recordSparkMl(p, 'share', 3.6);
         const h = document.getElementById('modalHost'); h.hidden = false;
@@ -4133,10 +4499,21 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         h.querySelector('#mclose2').onclick = closeModal;
         h.querySelector('#mbg').onclick = (e) => { if (e.target.id === 'mbg') closeModal(); };
         const shN = h.querySelector('#shNative');
+        const trackMyShare = () => {
+          const target = ensurePersistedPost(p.id) || findAnyPost(p.id) || p;
+          if (!target || !state.user) return;
+          ensurePostActors(target);
+          const already = target.sharedBy.some(a => a.id === state.user.id && a.kind === 'share');
+          recordPostActor(target, 'sharedBy', buildActorObj(state.user, 'share', false));
+          if (!already) target.resparks = (target.resparks || 0) + 1;
+          save();
+          if (state.screen === 'home' || state.screen === 'my_space') render();
+        };
         if (shN) shN.onclick = async () => {
-          try { await navigator.share({ title: `${p.name} on Sparzi`, text: shareText }); closeModal(); toast('Shared!'); } catch {}
+          try { await navigator.share({ title: `${p.name} on Sparzi`, text: shareText }); trackMyShare(); closeModal(); toast('Shared!'); } catch {}
         };
         h.querySelector('#shCopy').onclick = async () => {
+          trackMyShare();
           try { await navigator.clipboard.writeText(shareText); closeModal(); toast('Copied Spark caption & link!'); }
           catch { closeModal(); toast('Link copied (demo)'); }
         };
@@ -4146,7 +4523,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
             cv.msgs.push({ id: `ms-${Date.now()}`, sid: state.user.id, body: `Shared a spark from ${p.name}: "${p.body.slice(0, 90)}"`, time: 'Just now', rx: [] });
             cv.prev = `Shared ${p.name}'s spark`;
             cv.time = 'Just now';
-            save();
+            trackMyShare();
             closeModal();
             toast(`Sent to ${cv.name}!`);
           }
@@ -4199,7 +4576,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
 
       function rWelcome(vp) {
         vp.innerHTML = `<div style="flex:1;width:100%;min-height:100%;display:flex;flex-direction:column;justify-content:space-between;align-items:center;text-align:center;padding:calc(28px + env(safe-area-inset-top)) 22px calc(24px + env(safe-area-inset-bottom));background:linear-gradient(180deg, var(--elev) 0%, var(--base) 100%);gap:20px;">
-          <span class="pill p-em">NEW v3.0.0 · iOS &amp; ANDROID DESIGN</span>
+          <span class="pill p-em">NEW v3.1.0 · LIVE POST ACTIVITY</span>
           <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;flex:1;max-width:460px;">
             <div style="padding:16px 20px;border-radius:28px;background:var(--card);border:1px solid var(--b-sub);box-shadow:0 12px 32px rgba(0,0,0,0.28);">${logo(104)}</div>
             <h1 style="font-size:50px;font-weight:900;font-style:italic;letter-spacing:-.05em;line-height:1;margin:0;">sparzi<span class="brand-dot">.</span></h1>
@@ -5075,23 +5452,26 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         const isVid = Boolean(p.media && p.media.type === 'video');
         const kind = isImg ? 'photo' : isVid ? 'video' : p.poll ? 'poll' : 'post';
 
+        const b3 = pickDemoBot([b1.id, b2?.id].filter(Boolean)) || b2 || b1;
         const t1 = setTimeout(() => {
           botReplyTimers = botReplyTimers.filter(x => x !== t1);
           const target = state.posts.find(x => x.id === postId);
           if (!target || !state.auth || !state.user || !state.settings.autoBotReplies) return;
           if (state.blocked.includes(b1.id) || state.muted.includes(b1.id)) return;
+          ensurePostActors(target);
           const replyText = generatePostBotReply(target, b1, 0);
           target.likes = (target.likes || 0) + 1;
+          recordPostActor(target, 'likedBy', buildActorObj(b1, 'like', true));
           if (target.poll && target.poll.opts && target.poll.opts.length) {
             target.poll.opts[Math.floor(Math.random() * target.poll.opts.length)].v++;
           }
           target.comments.push({ authorId: b1.id, name: b1.displayName, time: 'Just now', body: replyText, isBot: true });
           state.openCmts[target.id] = true;
-          state.notifs.unshift({ id: `n-bot-${Date.now()}-1`, cat: 'comment', grp: 'Today', title: `${b1.displayName} commented on your ${kind}`, body: `“${replyText}”`, time: 'Just now', read: false, go: 'home' });
+          state.notifs.unshift({ id: `n-bot-${Date.now()}-1`, cat: 'comment', grp: 'Today', title: `${b1.displayName} commented on your ${kind}`, body: `“${replyText}”`, time: 'Just now', read: false, go: 'my_space', postId: target.id, postSnippet: String(target.body || '').slice(0, 96) });
           save();
           if (state.screen === 'home' || state.screen === 'my_space' || state.screen === 'notifications') render();
           else renderChrome();
-          toast(`${b1.displayName.split(' ')[0]} commented on your ${kind} (Demo bot)`);
+          toast(`${b1.displayName.split(' ')[0]} liked & commented on your ${kind}`);
         }, 1600);
         botReplyTimers.push(t1);
 
@@ -5101,17 +5481,38 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
             const target = state.posts.find(x => x.id === postId);
             if (!target || !state.auth || !state.user || !state.settings.autoBotReplies) return;
             if (state.blocked.includes(b2.id) || state.muted.includes(b2.id)) return;
+            ensurePostActors(target);
             const prevTxt = (target.comments || []).filter(c => c.isBot).map(c => c.body).slice(-1)[0] || "";
-            const replyText = generatePostBotReply(target, b2, 1, prevTxt);
-            if (replyText === prevTxt && prevTxt) { const alt = pickOne(['Seconding that — awesome post!', 'Love seeing this in the feed today 🙌', 'Such a great share — dropping a like!'], prevTxt); target.comments.push({ authorId: b2.id, name: b2.displayName, time: 'Just now', body: alt, isBot: true }); target.likes = (target.likes || 0) + 1; state.notifs.unshift({ id: `n-bot-${Date.now()}-2`, cat: 'like', grp: 'Today', title: `${b2.displayName} liked & replied to your ${kind}`, body: `“${alt}”`, time: 'Just now', read: false, go: 'home' }); save(); if (state.screen === 'home' || state.screen === 'my_space' || state.screen === 'notifications') render(); else renderChrome(); return; }
+            const genText = generatePostBotReply(target, b2, 1, prevTxt);
+            const replyText = (genText === prevTxt && prevTxt) ? pickOne(['Seconding that — awesome post!', 'Love seeing this in the feed today 🙌', 'Such a great share — dropping a like!'], prevTxt) : genText;
             target.likes = (target.likes || 0) + 1;
+            recordPostActor(target, 'likedBy', buildActorObj(b2, 'like', true));
             target.comments.push({ authorId: b2.id, name: b2.displayName, time: 'Just now', body: replyText, isBot: true });
-            state.notifs.unshift({ id: `n-bot-${Date.now()}-2`, cat: 'like', grp: 'Today', title: `${b2.displayName} liked & replied to your ${kind}`, body: `“${replyText}”`, time: 'Just now', read: false, go: 'home' });
+            state.notifs.unshift({ id: `n-bot-${Date.now()}-2`, cat: 'like', grp: 'Today', title: `${b2.displayName} liked & replied to your ${kind}`, body: `“${replyText}”`, time: 'Just now', read: false, go: 'my_space', postId: target.id, postSnippet: String(target.body || '').slice(0, 96) });
             save();
             if (state.screen === 'home' || state.screen === 'my_space' || state.screen === 'notifications') render();
             else renderChrome();
           }, 3400);
           botReplyTimers.push(t2);
+        }
+
+        if (b3) {
+          const t3 = setTimeout(() => {
+            botReplyTimers = botReplyTimers.filter(x => x !== t3);
+            const target = state.posts.find(x => x.id === postId);
+            if (!target || !state.auth || !state.user || !state.settings.autoBotReplies) return;
+            if (state.blocked.includes(b3.id) || state.muted.includes(b3.id)) return;
+            ensurePostActors(target);
+            const shareKind = Math.random() < 0.5 ? 'repost' : 'share';
+            target.resparks = (target.resparks || 0) + 1;
+            recordPostActor(target, 'sharedBy', buildActorObj(b3, shareKind, true));
+            state.notifs.unshift({ id: `n-bot-${Date.now()}-3`, cat: 'share', grp: 'Today', title: `${b3.displayName} ${shareKind === 'repost' ? 'reposted' : 'shared'} your ${kind}`, body: `Shared your post to their feed.`, time: 'Just now', read: false, go: 'my_space', postId: target.id, postSnippet: String(target.body || '').slice(0, 96) });
+            save();
+            if (state.screen === 'home' || state.screen === 'my_space' || state.screen === 'notifications') render();
+            else renderChrome();
+            toast(`${b3.displayName.split(' ')[0]} ${shareKind === 'repost' ? 'reposted' : 'shared'} your ${kind}`);
+          }, 5200);
+          botReplyTimers.push(t3);
         }
       }
       function scheduleCommentBotReply(postId, commentText) {
@@ -5132,7 +5533,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           const replyText = generateCommentBotReply(target, commentText);
           target.comments.push({ authorId: bot.id, name: bot.displayName, time: 'Just now', body: replyText, isBot: true });
           state.openCmts[target.id] = true;
-          state.notifs.unshift({ id: `n-creply-${Date.now()}`, cat: 'comment', grp: 'Today', title: `${bot.displayName} replied to your comment`, body: `“${replyText}”`, time: 'Just now', read: false, go: 'home' });
+          state.notifs.unshift({ id: `n-creply-${Date.now()}`, cat: 'comment', grp: 'Today', title: `${bot.displayName} replied to your comment`, body: `“${replyText}”`, time: 'Just now', read: false, go: isMyPost(target) ? 'my_space' : 'home', postId: target.id, postSnippet: String(target.body || '').slice(0, 96) });
           save();
           if (activeLightboxPostId === target.id && !document.getElementById('modalHost').hidden) {
             openPhotoLightbox(target);
@@ -6422,7 +6823,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           : (p.isEndless ? (p.isBotAuthor ? '<span class="pill p-i" style="padding:1px 7px;font-size:10px;">Demo bot</span>' : '<span class="pill p-em" style="padding:1px 7px;font-size:10px;">Member</span>') : ''));
         return `<article class="card" data-pid="${esc(p.id)}">
           <div class="rb" style="gap:6px;flex-wrap:wrap;">
-            <div class="row wrap" style="gap:6px;">${pinned?'<span class="pill p-em">Pinned</span>':''}${p.resparked?'<span class="pill p-em">↻ Reposted</span>':''}${p.cname?`<span class="pill p-i">${esc(p.cname)}</span>`:''}</div>
+            <div class="row wrap" style="gap:6px;">${isMyPost(p)?'<span class="pill p-em">Your Post</span>':''}${pinned?'<span class="pill p-em">Pinned</span>':''}${p.resparked?'<span class="pill p-em">↻ Reposted</span>':''}${p.cname?`<span class="pill p-i">${esc(p.cname)}</span>`:''}</div>
             <button class="pill p-em" data-sp="${p.id}" type="button" style="cursor:pointer;" aria-label="Spark score ${score.toFixed(2)}. Tap for breakdown">Spark ${score.toFixed(1)}</button>
           </div>
           ${spOpen?`<div style="background:var(--deep);border:1px solid var(--em-brd);border-radius:12px;padding:9px 11px;font-size:11.5px;color:var(--txt2);line-height:1.45;">
@@ -6440,6 +6841,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
             ${p.poll.opts.map(o=>{const pct=tot?Math.round((o.v/tot)*100):0;return `<button class="poll-opt ${p.poll.voted===o.id?'voted':''}" data-vp-p="${p.id}" data-vp-o="${o.id}" type="button"><span class="poll-fill" style="width:${pct}%;"></span><span>${esc(o.l)}</span><span>${pct}%</span></button>`;}).join('')}
             <span class="t-m">${tot} simulated votes</span>
           </div>`:''}
+          ${renderPostActivityStripHtml(p)}
           <div class="acts-5">
             <button class="act ${p.liked?'on':''}" data-lk="${p.id}" type="button" aria-label="Like (${p.likes})">${p.liked?'♥':'♡'} ${p.likes}</button>
             <button class="act ${cOpen?'on':''}" data-cm="${p.id}" type="button" aria-label="Comment (${p.comments.length})">💬 ${p.comments.length}</button>
@@ -6554,6 +6956,21 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
               }).join('')}
             </div>`;
           })()}
+          ${(() => {
+            if (q || state.feedFilter === 'saved') return '';
+            const myActs = getMyPostActivityItems(3);
+            if (!myActs.length) return '';
+            return `<div class="card act-feed-card" id="homeMyActCard">
+              <div class="rb" style="gap:8px;">
+                <strong style="font-size:13.5px;color:var(--em-hi);">Activity on Your Posts</strong>
+                <div class="row" style="gap:8px;">
+                  <button id="homeSeeMyAct" class="btn-g" type="button" style="min-height:26px;padding:0 4px;font-size:12px;font-weight:800;border:none;cursor:pointer;">See all →</button>
+                  <button id="homeTogMyAct" class="btn-g" type="button" style="min-height:26px;padding:0 4px;font-size:12px;color:var(--muted);border:none;cursor:pointer;">${actFeedCollapsed ? 'Show' : 'Hide'}</button>
+                </div>
+              </div>
+              ${actFeedCollapsed ? '' : myActs.map(it => renderActivityRowHtml(it, true)).join('')}
+            </div>`;
+          })()}
           ${state.settings.youthSafetyMode ? `<div class="pill p-i" style="justify-content:center;padding:6px;">Youth Safety Mode Active · Filter: ${esc(state.settings.contentFilter)}</div>` : ''}
           <div id="feedStream" class="col" style="gap:12px;">
             ${ranked.length===0 ? '<div class="card" style="text-align:center;"><p class="t-m">No sparks match this filter.</p></div>' : ranked.map(item => renderPostCardHtml(item)).join('')}
@@ -6579,15 +6996,25 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
             p.poll.opts.forEach(o=>{if(o.id===oid)o.v++;if(o.id===p.poll.voted)o.v=Math.max(0,o.v-1);});
             p.poll.voted=oid; recordSparkMl(p,'poll',2.2); save(); render(); toast('Poll vote recorded · ML tuned');
           });
+          root.querySelectorAll('[data-pact]').forEach(b=>b.onclick=()=>{
+            const pid=b.getAttribute('data-pact'); const p=findAnyPost(pid);
+            if(p) openPostActivityModal(p, b.getAttribute('data-pact-tab') || 'all');
+          });
           root.querySelectorAll('[data-lk]').forEach(b=>b.onclick=()=>{
             const pid=b.getAttribute('data-lk'); const p=ensurePersistedPost(pid)||findAnyPost(pid); if(!p)return;
-            p.liked=!p.liked; p.likes+=p.liked?1:-1;
+            ensurePostActors(p);
+            p.liked=!p.liked; p.likes=Math.max(0,(p.likes||0)+(p.liked?1:-1));
+            if(p.liked) recordPostActor(p,'likedBy',buildActorObj(state.user,'like',false));
+            else removePostActor(p,'likedBy',state.user.id);
             recordSparkMl(p, p.liked?'like':'unlike', p.liked?2.0:-1.2);
             save(); render();
           });
           root.querySelectorAll('[data-rs]').forEach(b=>b.onclick=()=>{
             const pid=b.getAttribute('data-rs'); const p=ensurePersistedPost(pid)||findAnyPost(pid); if(!p)return;
-            p.resparked=!p.resparked; p.resparks+=p.resparked?1:-1;
+            ensurePostActors(p);
+            p.resparked=!p.resparked; p.resparks=Math.max(0,(p.resparks||0)+(p.resparked?1:-1));
+            if(p.resparked) recordPostActor(p,'sharedBy',buildActorObj(state.user,'repost',false));
+            else removePostActor(p,'sharedBy',state.user.id);
             recordSparkMl(p, p.resparked?'repost':'unlike', p.resparked?3.2:-1.5);
             save(); render(); toast(p.resparked?'Reposted · ML tuned':'Removed repost');
           });
@@ -6686,7 +7113,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
             frag.innerHTML = rankedBatch.map(item => renderPostCardHtml(item)).join('');
             const addedNodes = Array.from(frag.children);
             addedNodes.forEach(node => streamEl.appendChild(node));
-            bindCardHandlers(streamEl);
+        bindCardHandlers(streamEl);
             // Rolling DOM window cap so marathon scrolling stays 60fps forever
             const allCards = streamEl.querySelectorAll('article[data-pid]');
             if (allCards.length > ENDLESS_DOM_CAP) {
@@ -6744,6 +7171,14 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         const mpAll = vp.querySelector('#mpAll'); if (mpAll) mpAll.onclick = () => { state.peopleQuery = state.feedQuery; state.peopleTab = 'all'; go('people'); };
         vp.querySelectorAll('[data-tf]').forEach(b=>b.onclick=()=>toggleFriend(b.getAttribute('data-tf')));
         vp.querySelectorAll('[data-ff]').forEach(b=>b.onclick=()=>{state.feedFilter=b.getAttribute('data-ff');render();});
+        const hSeeAct = vp.querySelector('#homeSeeMyAct');
+        if (hSeeAct) hSeeAct.onclick = () => { state.profileTab = 'activity'; go('my_space'); };
+        const hTogAct = vp.querySelector('#homeTogMyAct');
+        if (hTogAct) hTogAct.onclick = () => { actFeedCollapsed = !actFeedCollapsed; rHome(vp); };
+        vp.querySelectorAll('#homeMyActCard [data-pact]').forEach(b => b.onclick = () => {
+          const p = findAnyPost(b.getAttribute('data-pact'));
+          if (p) openPostActivityModal(p, b.getAttribute('data-pact-tab') || 'all');
+        });
         if (streamEl) bindCardHandlers(streamEl);
         // Bind non-card profile links (e.g., search people matches)
         vp.querySelectorAll('.card [data-up]').forEach(b=>{ if(!b.closest('#feedStream')) b.onclick=()=>openUserProfile(b.getAttribute('data-up')); });
@@ -7161,7 +7596,39 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         const jC=state.circles.filter(c=>c.joined);
         const pinned=myP.find(p=>p.id===u.pinnedPostId) || null;
         const coverKey = findUser(u.id)?.coverKey || null;
-        const tabBtn = (k, lbl) => `<button data-pt="${k}" type="button" style="background:none;border:none;border-bottom:3px solid ${state.profileTab===k?'var(--em-hi)':'transparent'};color:${state.profileTab===k?'var(--em-hi)':'var(--txt2)'};font-size:11px;font-weight:${state.profileTab===k?'800':'600'};padding:10px 1px;cursor:pointer;white-space:nowrap;">${lbl}</button>`;
+        const myActItems = getMyPostActivityItems(50);
+        const myActFilter = state.myActFilter || 'all';
+        const shownMyActs = myActFilter === 'all' ? myActItems : myActItems.filter(it => it.kind === myActFilter);
+        const tabBtn = (k, lbl) => `<button class="ms-tab ${state.profileTab===k?'on':''}" data-pt="${k}" type="button">${lbl}</button>`;
+        const renderMyPostCard = (p) => {
+          ensurePostActors(p);
+          const cOpen = Boolean(state.openCmts[p.id]);
+          const tot = p.poll ? p.poll.opts.reduce((s,o)=>s+o.v,0) : 0;
+          return `<div class="card" data-mpid="${esc(p.id)}">
+            <div class="rb" style="gap:8px;flex-wrap:wrap;">
+              <div class="row" style="gap:8px;">
+                <div class="av" style="width:32px;height:32px;background:${esc(p.color)};">${avInner(p.authorId, p.initials, p.name)}</div>
+                <div class="col" style="gap:1px;"><strong style="font-size:13px;color:var(--em-hi);">${esc(p.name)}${p.isInstant?' <span class="instant-badge" style="font-size:9.5px;padding:1px 6px;">⚡ INSTANT</span>':''}</strong><span class="t-m" style="font-size:11px;">${esc(p.time)}${p.cname?' · '+esc(p.cname):''}</span></div>
+              </div>
+              ${(p.isPrivateMedia||p.visibility==='friends')?'<span class="priv-tag">🔒 Private</span>':''}
+            </div>
+            <p class="t-2" style="color:var(--txt);font-size:14px;">${esc(p.body)}</p>
+            ${p.tags?.length?`<div class="row wrap" style="gap:5px;">${p.tags.map(t=>`<span class="pill p-n">#${esc(t)}</span>`).join('')}</div>`:''}
+            ${postPhotoHtml(p)}
+            ${p.poll?`<div style="display:flex;flex-direction:column;gap:5px;background:var(--base);padding:10px;border-radius:12px;border:1px solid var(--b-sub);"><strong style="font-size:13px;">${esc(p.poll.q)}</strong>${p.poll.opts.map(o=>{const pct=tot?Math.round((o.v/tot)*100):0;return `<div class="poll-opt" style="cursor:default;"><span class="poll-fill" style="width:${pct}%;"></span><span>${esc(o.l)}</span><span>${pct}%</span></div>`;}).join('')}<span class="t-m">${tot} votes</span></div>`:''}
+            ${state.previewAsStranger ? '' : renderPostActivityStripHtml(p)}
+            <div class="acts">
+              <button class="act ${p.liked?'on':''}" data-mplk="${esc(p.id)}" type="button">${p.liked?'♥':'♡'} ${p.likes||0}</button>
+              <button class="act ${cOpen?'on':''}" data-mpcm="${esc(p.id)}" type="button">💬 ${p.comments.length}</button>
+              <button class="act ${p.resparked?'on':''}" data-mprs="${esc(p.id)}" type="button">↻ ${p.resparks||0}</button>
+              <button class="act" data-mpsh="${esc(p.id)}" type="button">↗ Share</button>
+            </div>
+            ${cOpen ? `<div style="background:var(--base);border-radius:13px;padding:10px;display:flex;flex-direction:column;gap:7px;">
+              ${p.comments.map(c=>`<div class="row" style="align-items:flex-start;gap:8px;"><div class="av" style="width:26px;height:26px;font-size:9.5px;background:#1D4ED8;">${avInner(c.authorId || null, String(c.name||'SP').split(/\s+/).map(x=>x[0]).join('').slice(0,2).toUpperCase(), c.name)}</div><div class="grow"><strong style="font-size:12.5px;">${esc(c.name)}</strong>${c.isBot?'<span class="bot-pill">Demo bot</span>':''} <span class="t-m">· ${esc(c.time)}</span><p class="t-2">${esc(c.body)}</p></div></div>`).join('')||'<p class="t-m">No comments yet.</p>'}
+              <div class="row"><input class="inp" data-mpci="${esc(p.id)}" placeholder="Reply to comments…" style="min-height:38px;padding:6px 10px;"/><button class="btn btn-p btn-sm" data-mpcs="${esc(p.id)}" type="button">Reply</button></div>
+            </div>` : ''}
+          </div>`;
+        };
         const emptyMedia = (kind, msg, cta) => `<div class="card" style="text-align:center;align-items:center;gap:10px;padding:20px 14px;"><p class="t-2">${msg}</p><button class="btn btn-p btn-sm" data-go-create="${kind}" type="button">${cta}</button></div>`;
         vp.innerHTML = `<div class="pad">
           <div class="card" style="padding:0;overflow:hidden;">${renderUserCoverBanner(u, 128)}
@@ -7184,17 +7651,23 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           ${state.previewAsStranger ? `<div class="priv-banner">👁 <strong>Stranger View:</strong> This is what someone who is <strong>not</strong> your approved friend sees.</div>` : ''}
           ${(state.previewAsStranger && state.settings.privateProfile)
             ? `<div class="card priv-lock-card"><div style="font-size:32px;">🔒</div><strong style="font-size:16px;">This Account is Private</strong><p class="t-2" style="max-width:280px;">Only approved friends can view ${esc(u.displayName)}’s posts, photos, and videos.</p><span class="pill p-em">Protected · ${isMinorUser()?'Under-18 Defaults':'Private Page On'}</span></div>`
-            : `${pinned && !(state.previewAsStranger && (pinned.isPrivateMedia || state.settings.privatePostsAndMedia))?`<div class="card" style="border-color:var(--em-brd);"><span class="pill p-em" style="align-self:flex-start;">★ Pinned Post</span><p class="t-2" style="color:var(--txt);">${esc(pinned.body)}</p>${postPhotoHtml(pinned)}</div>`:''}`}
-          ${(state.previewAsStranger && state.settings.privateProfile) ? '' : `<div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-bottom:1px solid var(--b-sub);gap:1px;">
+            : `${pinned && !(state.previewAsStranger && (pinned.isPrivateMedia || state.settings.privatePostsAndMedia))?`<div class="card" style="border-color:var(--em-brd);"><span class="pill p-em" style="align-self:flex-start;">★ Pinned Post</span><p class="t-2" style="color:var(--txt);">${esc(pinned.body)}</p>${postPhotoHtml(pinned)}${state.previewAsStranger?'':renderPostActivityStripHtml(pinned)}</div>`:''}`}
+          ${(state.previewAsStranger && state.settings.privateProfile) ? '' : `<div class="ms-tabs" role="tablist" aria-label="My Space sections">
             ${tabBtn('posts', `Posts (${myP.length})`)}
+            ${state.previewAsStranger ? '' : tabBtn('activity', `Activity (${myActItems.length})`)}
             ${tabBtn('photos', `Photos (${photoP.length})`)}
             ${tabBtn('videos', `Videos (${videoP.length})`)}
             ${tabBtn('saved', `Saved (${svP.length})`)}
             ${tabBtn('circles', `Groups (${jC.length})`)}
           </div>
-          ${(state.previewAsStranger && state.settings.privatePostsAndMedia && ['posts','photos','videos'].includes(state.profileTab))
+          ${(state.previewAsStranger && state.settings.privatePostsAndMedia && ['posts','photos','videos','activity'].includes(state.profileTab))
             ? `<div class="card priv-lock-card"><div style="font-size:28px;">🔒</div><strong>${state.profileTab==='photos'?'Photos':state.profileTab==='videos'?'Videos':'Posts'} Are Private</strong><p class="t-2">Only approved friends can view these ${state.profileTab}.</p></div>`
-            : (state.profileTab==='photos'
+            : (state.profileTab==='activity' && !state.previewAsStranger
+              ? `<div class="col" style="gap:10px;">
+                  <div class="rail">${[['all',`All (${myActItems.length})`],['like',`♥ Likes (${myActItems.filter(x=>x.kind==='like').length})`],['share',`↗ Shares (${myActItems.filter(x=>x.kind==='share').length})`],['comment',`💬 Comments (${myActItems.filter(x=>x.kind==='comment').length})`]].map(([k,l])=>`<button class="chip ${myActFilter===k?'on':''}" data-maf="${k}" type="button">${l}</button>`).join('')}</div>
+                  ${shownMyActs.length ? shownMyActs.map(it => renderActivityRowHtml(it, false)).join('') : '<div class="card" style="text-align:center;padding:20px 14px;"><p class="t-2">No activity matching this filter yet. Share a post to see likes, shares, and comments here!</p></div>'}
+                </div>`
+              : state.profileTab==='photos'
               ? (photoP.length
                   ? `<div class="ig-grid">${photoP.map(p=>`<button class="ig-cell" data-ph="${p.id}" type="button" aria-label="View your photo"><img src="${esc(getPostPhotoSrc(p) || '')}" alt="${esc(p.name)} photo"/>${(p.isPrivateMedia||state.settings.privatePostsAndMedia)?'<span class="priv-tag" style="position:absolute;top:4px;left:4px;padding:1px 5px;">🔒</span>':''}</button>`).join('')}</div>`
                   : emptyMedia('photo', 'Only photos you take or post appear here. You haven’t posted any photos yet.', '+ Post a Photo'))
@@ -7203,8 +7676,8 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
                 : state.profileTab==='circles'
                   ? (jC.map(c=>`<div class="card"><strong>${esc(c.name)}</strong><span class="t-m">${esc(c.cat)} · ${c.members.toLocaleString()} members</span></div>`).join('') || '<div class="card"><p class="t-m">You haven’t joined any groups yet.</p></div>')
                   : (state.profileTab==='posts'
-                      ? (myP.map(p=>`<div class="card"><div class="rb" style="gap:8px;"><div class="row" style="gap:8px;"><div class="av" style="width:30px;height:30px;background:${esc(p.color)};">${avInner(p.authorId, p.initials, p.name)}</div><strong style="font-size:13px;color:var(--em-hi);">${esc(p.name)} · ${esc(p.time)}</strong></div>${(p.isPrivateMedia||p.visibility==='friends')?'<span class="priv-tag">🔒 Private</span>':''}</div><p class="t-2" style="color:var(--txt);">${esc(p.body)}</p>${postPhotoHtml(p)}</div>`).join('') || emptyMedia('post', 'Only posts you share appear here. Create your first post!', '+ Create a Post'))
-                    : (svP.map(p=>`<div class="card"><div class="row" style="gap:8px;"><div class="av" style="width:30px;height:30px;background:${esc(p.color)};">${avInner(p.authorId, p.initials, p.name)}</div><strong style="font-size:13px;color:var(--em-hi);">${esc(p.name)} · ${esc(p.time)}</strong></div><p class="t-2" style="color:var(--txt);">${esc(p.body)}</p>${postPhotoHtml(p)}</div>`).join('') || '<div class="card"><p class="t-m">No saved posts yet.</p></div>')))}`}
+                      ? (myP.map(p => renderMyPostCard(p)).join('') || emptyMedia('post', 'Only posts you share appear here. Create your first post!', '+ Create a Post'))
+                    : (svP.map(p => renderMyPostCard(p)).join('') || '<div class="card"><p class="t-m">No saved posts yet.</p></div>')))}`}
         </div>`;
         vp.querySelector('#ep').onclick=openProfileEdit;
         const spFr = vp.querySelector('#spFr'); if (spFr) spFr.onclick = () => { state.peopleTab = 'friends'; go('people'); };
@@ -7212,6 +7685,34 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         const spPrev = vp.querySelector('#spPrev'); if (spPrev) spPrev.onclick = () => { state.previewAsStranger = !state.previewAsStranger; render(); };
         vp.querySelector('#opSet').onclick=()=>go('settings');
         vp.querySelectorAll('[data-pt]').forEach(b=>b.onclick=()=>{state.profileTab=b.getAttribute('data-pt');render();});
+        vp.querySelectorAll('[data-maf]').forEach(b=>b.onclick=()=>{state.myActFilter=b.getAttribute('data-maf');render();});
+        vp.querySelectorAll('[data-pact]').forEach(b=>b.onclick=()=>{const p=findAnyPost(b.getAttribute('data-pact'));if(p)openPostActivityModal(p,b.getAttribute('data-pact-tab')||'all');});
+        vp.querySelectorAll('[data-mplk]').forEach(b=>b.onclick=()=>{
+          const p=findAnyPost(b.getAttribute('data-mplk')); if(!p)return;
+          ensurePostActors(p);
+          p.liked=!p.liked; p.likes=Math.max(0,(p.likes||0)+(p.liked?1:-1));
+          if(p.liked) recordPostActor(p,'likedBy',buildActorObj(state.user,'like',false));
+          else removePostActor(p,'likedBy',state.user.id);
+          save(); render();
+        });
+        vp.querySelectorAll('[data-mprs]').forEach(b=>b.onclick=()=>{
+          const p=findAnyPost(b.getAttribute('data-mprs')); if(!p)return;
+          ensurePostActors(p);
+          p.resparked=!p.resparked; p.resparks=Math.max(0,(p.resparks||0)+(p.resparked?1:-1));
+          if(p.resparked) recordPostActor(p,'sharedBy',buildActorObj(state.user,'repost',false));
+          else removePostActor(p,'sharedBy',state.user.id);
+          save(); render(); toast(p.resparked?'Reposted!':'Removed repost');
+        });
+        vp.querySelectorAll('[data-mpsh]').forEach(b=>b.onclick=()=>{const p=findAnyPost(b.getAttribute('data-mpsh'));if(p)openShareSheet(p);});
+        vp.querySelectorAll('[data-mpcm]').forEach(b=>b.onclick=()=>{const id=b.getAttribute('data-mpcm');state.openCmts[id]=!state.openCmts[id];render();});
+        vp.querySelectorAll('[data-mpcs]').forEach(b=>b.onclick=()=>{
+          const id=b.getAttribute('data-mpcs'); const inp=vp.querySelector(`[data-mpci="${id}"]`); const val=clean(inp?.value||'',280);
+          if(!val)return;
+          const warn=checkMessageSafety(val); if(warn){toast(warn);return;}
+          const p=findAnyPost(id);
+          if(p){p.comments.push({authorId:state.user.id,name:state.user.displayName,time:'Just now',body:val});save();render();toast('Comment posted!');scheduleCommentBotReply(id,val);}
+        });
+        vp.querySelectorAll('[data-mpci]').forEach(inp=>inp.onkeydown=(e)=>{if(e.key==='Enter'){const id=inp.getAttribute('data-mpci');const btn=vp.querySelector(`[data-mpcs="${id}"]`);if(btn)btn.click();}});
         vp.querySelectorAll('[data-ph]').forEach(b=>b.onclick=()=>{const p=state.posts.find(x=>x.id===b.getAttribute('data-ph'));if(p)openPhotoLightbox(p);});
         vp.querySelectorAll('[data-go-create]').forEach(b=>b.onclick=()=>{
           const k = b.getAttribute('data-go-create');
@@ -7348,6 +7849,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         const groups=['Today','Earlier'].map(g=>[g,items.filter(n=>n.grp===g)]).filter(([,a])=>a.length);
         const nMeta = {
           like: ['♥', '#FF3B7F', 'rgba(255,59,127,0.16)'],
+          share: ['↗', '#38BDF8', 'rgba(56,189,248,0.16)'],
           circle: ['◎', '#4EFF85', 'rgba(78,255,133,0.14)'],
           message: ['✉', '#38BDF8', 'rgba(56,189,248,0.15)'],
           comment: ['💬', '#E2E8F0', 'rgba(226,232,240,0.12)'],
@@ -7355,7 +7857,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           friend: ['👋', '#4EFF85', 'rgba(24,216,87,0.16)']
         };
         vp.innerHTML = `<div class="pad"><div class="rb"><h1 class="t-h">Notifications</h1><button id="mall" class="btn btn-s btn-sm" type="button">Mark all read</button></div>
-          <div class="rail">${[['all','All'],['friend','Friends'],['like','Likes'],['circle','Circles'],['message','Messages'],['safety','Safety']].map(([k,l])=>`<button class="chip ${state.notifFilter===k?'on':''}" data-nf="${k}" type="button">${l}</button>`).join('')}</div>
+          <div class="rail">${[['all','All'],['like','Likes'],['share','Shares'],['comment','Comments'],['friend','Friends'],['circle','Circles'],['message','Messages'],['safety','Safety']].map(([k,l])=>`<button class="chip ${state.notifFilter===k?'on':''}" data-nf="${k}" type="button">${l}</button>`).join('')}</div>
           ${groups.map(([g,arr])=>`<span class="lbl" style="color:var(--em-hi);margin:2px 0 -4px;">${g}</span>${arr.map(n=>{
             const [gChar,gCol,gBg] = nMeta[n.cat] || ['◎','#4EFF85','rgba(78,255,133,0.14)'];
             return `<button class="card" data-ni="${n.id}" type="button" style="text-align:left;cursor:pointer;color:var(--txt);${n.read?'':'border-color:var(--em-brd);background:rgba(24,216,87,0.08);'}">
@@ -7363,7 +7865,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
                 <div style="width:40px;height:40px;border-radius:12px;background:${gBg};color:${gCol};display:flex;align-items:center;justify-content:center;font-size:19px;flex-shrink:0;">${gChar}</div>
                 <div class="col grow" style="gap:3px;">
                   <div class="rb"><strong style="font-size:14px;">${esc(n.title)}</strong><span class="t-m" style="flex-shrink:0;">${esc(n.time)}</span></div>
-                  <span class="t-2">${esc(n.body)}</span>
+                  <span class="t-2">${esc(n.body)}</span>${n.postSnippet ? `<span class="t-m" style="font-size:11px;margin-top:2px;padding:5px 8px;border-radius:9px;background:var(--base);border:1px solid var(--b-sub);">Your post: “${esc(n.postSnippet)}”</span>` : ''}
                 </div>
                 ${n.read?'':'<span style="width:9px;height:9px;border-radius:99px;background:var(--em-hi);margin-top:6px;flex-shrink:0;"></span>'}
               </div>
@@ -7372,7 +7874,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         </div>`;
         vp.querySelector('#mall').onclick=()=>{state.notifs.forEach(n=>n.read=true);save();render();toast('All marked read');};
         vp.querySelectorAll('[data-nf]').forEach(b=>b.onclick=()=>{state.notifFilter=b.getAttribute('data-nf');render();});
-        vp.querySelectorAll('[data-ni]').forEach(b=>b.onclick=()=>{const n=state.notifs.find(x=>x.id===b.getAttribute('data-ni'));if(n){n.read=true;if(n.tab==='requests')state.peopleTab='requests';if(n.uid)state.selProfile=n.uid;save();if(n.go)go(n.go);else render();}});
+        vp.querySelectorAll('[data-ni]').forEach(b=>b.onclick=()=>{const n=state.notifs.find(x=>x.id===b.getAttribute('data-ni'));if(n){n.read=true;if(n.tab==='requests')state.peopleTab='requests';if(n.uid)state.selProfile=n.uid;save();const np=n.postId?findAnyPost(n.postId):null;if(np){const tab=n.cat==='like'?'likes':n.cat==='share'?'shares':n.cat==='comment'?'comments':'all';openPostActivityModal(np,tab);renderChrome();return;}if(n.go)go(n.go);else render();}});
       }
 
       function rSettings(vp) {
