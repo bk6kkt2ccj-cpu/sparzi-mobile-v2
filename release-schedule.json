@@ -1,7 +1,7 @@
 {
   "app": "Sparzi Mobile 2.0 Live Demo",
   "url": "https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html",
-  "currentVersion": "2.3.2",
+  "currentVersion": "2.3.3",
   "cadence": {
     "miniBugFixUpdates": {
       "frequency": "every_2_weeks",
@@ -45,10 +45,9 @@
   },
   "lastUpdated": "2026-12-26",
   "latestReleaseNotes": [
-    "Rebuilt active DM chat layout so the keyboard, message input box, and conversation thread all stay visible together at the same time on iPhone & Android",
-    "Pinned app viewport to visualViewport height + offsetTop (--app-vvt) and added interactive-widget=resizes-content for Android Chrome",
-    "Hidden global top bar, demo banner, and bottom tab bar inside active conversations, freeing ~124px+ of message space (356px message list at 390x460 keyboard height)",
-    "Set message box font-size to 16px (prevents iPhone Safari auto-zoom) and kept focus on the input when tapping Send so the keyboard stays open while chatting",
-    "Auto-scrolls to the newest message whenever the keyboard opens or a reply arrives; suppresses background daily-feed toasts inside open chats"
+    "Added persistent per-bot conversation memory & organic learning engine so bots remember your name, favorites, likes/dislikes, current projects, goals, recent mood, and favorite chat topics across sessions",
+    "Bots naturally acknowledge newly learned facts, greet you with personalized follow-ups when you return, and answer 'What do you remember about me?' accurately",
+    "Added a compact brain Memory chip in bot chat headers opening the What [Bot] Remembers viewer modal with a one-tap Forget All control (plus 'forget that' chat command)",
+    "Added a Bot conversation memory toggle in Settings and enforced strict per-account memory isolation with zero PII storage (phone numbers, emails, URLs, and passwords are never saved)"
   ]
 }

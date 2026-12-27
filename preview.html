@@ -303,6 +303,10 @@
     .cov-opt { position: relative; border: 2px solid transparent; border-radius: 10px; overflow: hidden; padding: 0; background: var(--deep); cursor: pointer; aspect-ratio: 16 / 9; }
     .cov-opt img { width: 100%; height: 100%; object-fit: cover; display: block; }
     @keyframes spDot { 0%, 60%, 100% { transform: translateY(0); opacity: .4; } 30% { transform: translateY(-4px); opacity: 1; } }
+    .mem-btn { position: relative; min-height: 32px; padding: 0 9px; border-radius: 999px; border: 1px solid var(--b-sub); background: var(--elev); color: var(--txt); font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; gap: 4px; cursor: pointer; flex-shrink: 0; }
+    .mem-btn.has { border-color: var(--em-brd); color: var(--em-hi); background: var(--em-soft); }
+    .mem-list { display: flex; flex-direction: column; gap: 6px; }
+    .mem-item { padding: 8px 11px; border-radius: 12px; background: var(--deep); border: 1px solid var(--b-sub); font-size: 12.5px; color: var(--txt2); display: flex; justify-content: space-between; gap: 8px; align-items: center; }
     .typing-dots { display: inline-flex; align-items: center; gap: 4px; padding: 3px 2px; }
     .typing-dots span { width: 7px; height: 7px; border-radius: 999px; background: var(--em-hi); animation: spDot 1.15s infinite ease-in-out; }
     .typing-dots span:nth-child(2) { animation-delay: .16s; }
@@ -482,7 +486,7 @@
   <div class="stage">
     <div id="frame" class="frame" role="application" aria-label="Sparzi Mobile 2.0">
       <header id="topbar" class="topbar" hidden></header>
-      <div id="demobar" class="demo-bar" hidden>v2.3.2 · Keyboard-Ready Messaging</div>
+      <div id="demobar" class="demo-bar" hidden>v2.3.3 · Bots Remember &amp; Learn</div>
       <div id="ptr" class="ptr" aria-live="polite" hidden><span id="ptrIco" class="ptr-ico">↓</span><span id="ptrTxt">Pull down to refresh…</span></div>
       <main id="vp" class="vp"></main>
       <nav id="tabbar" class="tabbar" aria-label="Primary tabs" hidden></nav>
@@ -573,6 +577,7 @@
           outgoingFriendIds: [...(state.outgoingFriendIds || [])],
           savedPostIds: (state.posts || []).filter(p => p.saved).map(p => p.id),
           convs: (state.convs || []).map(c => Object.assign({}, c, { msgs: (c.msgs || []).slice(-60) })),
+          botMemory: JSON.parse(JSON.stringify(state.botMemory || {})),
           myPosts
         };
       }
@@ -612,6 +617,7 @@
         } else {
           state.convs = freshState().convs;
         }
+        state.botMemory = (snap.botMemory && typeof snap.botMemory === 'object') ? JSON.parse(JSON.stringify(snap.botMemory)) : {};
       }
       async function cloudSignup({ handle, password, displayName, initials, ageBand, bio }) {
         const res = await fetch(`${CLOUD_CFG.url}/auth/v1/signup`, {
@@ -1024,13 +1030,13 @@
           msgQuery: '', notifFilter: 'all', profileTab: 'posts',
           selConv: null, selCircle: null, openCmts: {},
           playingId: null, watchProg: {}, watchFilter: 'all', typingConv: null,
-          themeVersion: '2.1-social', videoVersion: '2.2.4', privacyVersion: '2.2.8', previewAsStranger: false, dailyDate: '', dailySlotsLive: [], dailyEdition: '', dailyFetchedAt: 0,
+          themeVersion: '2.1-social', videoVersion: '2.2.4', privacyVersion: '2.2.8', previewAsStranger: false, dailyDate: '', dailySlotsLive: [], dailyEdition: '', dailyFetchedAt: 0, botMemory: {},
           blocked: [], muted: [], reports: [],
           settings: {
             privateProfile: true, privatePostsAndMedia: true, dmPolicy: 'circles_and_friends', contentFilter: 'standard',
             restrictUnknownMentions: true, hideOnlineStatus: false, screenTimeReminderMins: 60,
             reducedMotion: false, highContrastBoost: false, captionsAlwaysOn: true,
-            youthSafetyMode: false, audioMutedByDefault: false, autoBotReplies: true, autoDailyUpdates: true, theme: 'dark'
+            youthSafetyMode: false, audioMutedByDefault: false, autoBotReplies: true, autoDailyUpdates: true, botMemoryEnabled: true, theme: 'dark'
           },
           stories: [
             { id: 'st-1', name: 'Elena', initials: 'EO', color: '#0EA5E9', title: 'Road Trip Stop', body: 'Pulled over at the green ridge lookout — best morning coffee view of the trip!', tone: 'sunset', photoKey: 'elena_scenic', time: '8m ago', seen: false },
@@ -1445,7 +1451,7 @@
         draft.aud = 'friends';
       }
 
-      const APP_VERSION = '2.3.2';
+      const APP_VERSION = '2.3.3';
       function pauseAllVideos(exceptEl = null) {
         document.querySelectorAll('video').forEach(v => {
           if (v !== exceptEl && !v.paused) {
@@ -1773,7 +1779,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           ['user-kai','KN','Kai','#3B82F6']
         ];
         vp.innerHTML = `<div style="flex:1;width:100%;min-height:100%;display:flex;flex-direction:column;justify-content:space-between;align-items:center;text-align:center;padding:calc(28px + env(safe-area-inset-top)) 22px calc(24px + env(safe-area-inset-bottom));background:linear-gradient(180deg, var(--elev) 0%, var(--base) 100%);gap:20px;">
-          <span class="pill p-em">UPDATE v2.3.2 · KEYBOARD-FIT CHAT</span>
+          <span class="pill p-em">UPDATE v2.3.3 · BOT MEMORY &amp; CHAT</span>
           <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;flex:1;max-width:460px;">
             <div style="padding:16px 20px;border-radius:28px;background:var(--card);border:1px solid var(--b-sub);box-shadow:0 12px 32px rgba(0,0,0,0.28);">${logo(104)}</div>
             <h1 style="font-size:50px;font-weight:900;font-style:italic;letter-spacing:-.05em;line-height:1;margin:0;">sparzi<span class="brand-dot">.</span></h1>
@@ -1919,7 +1925,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
             };
             state.auth = true;
             applyAge(age);
-            state.friendIds = []; state.incomingFriendIds = []; state.outgoingFriendIds = []; state.convs = freshState().convs;
+            state.friendIds = []; state.incomingFriendIds = []; state.outgoingFriendIds = []; state.convs = freshState().convs; state.botMemory = {};
             const vault = loadVault();
             vault[h] = { handle: h, salt: bufToB64(salt), hash: bufToB64(hash), cloudBacked, createdAt: new Date().toISOString(), snapshot: captureCurrentSnapshot() };
             saveVault(vault);
@@ -2219,6 +2225,199 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         return pool[Math.floor(Math.random() * pool.length)];
       }
 
+
+      // ---- v2.3.3 Per-Bot Persistent Memory & Learning Engine ----
+      function getBotMem(botId) {
+        if (!state.botMemory || typeof state.botMemory !== 'object') state.botMemory = {};
+        if (!state.botMemory[botId]) {
+          state.botMemory[botId] = {
+            turnCount: 0,
+            preferredName: null,
+            favorites: {},
+            likes: [],
+            dislikes: [],
+            workingOn: null,
+            goal: null,
+            upcoming: null,
+            lastMood: null,
+            topics: {},
+            lastSummary: null,
+            lastSeenAt: 0
+          };
+        }
+        return state.botMemory[botId];
+      }
+      function countBotMemFacts(botId) {
+        const m = state.botMemory && state.botMemory[botId];
+        if (!m) return 0;
+        let c = 0;
+        if (m.preferredName) c++;
+        if (m.workingOn) c++;
+        if (m.goal) c++;
+        if (m.upcoming) c++;
+        if (m.lastMood && m.lastMood.label) c++;
+        c += Object.keys(m.favorites || {}).filter(k => m.favorites[k]).length;
+        c += (m.likes || []).length + (m.dislikes || []).length;
+        return c;
+      }
+      function cleanFactPhrase(raw) {
+        let x = clean(raw || '', 48)
+          .replace(/^(?:really|super|very|so|a lot of|some|the|my|that|this)\s+/i, '')
+          .replace(/[.!?,;:"'()]+$/g, '')
+          .trim();
+        if (x.length < 2 || x.length > 44) return '';
+        // Privacy guard: never store phone numbers, emails, URLs, or passwords
+        if (checkMessageSafety(x) || /@|https?:|www\.|\bpassword\b|\bpasscode\b/i.test(x)) return '';
+        if (/^(?:you|u|me|it|that|this|them|him|her|to|for|nothing|idk|lol|haha|yes|no|yeah|nah|ok|okay)$/i.test(x)) return '';
+        return x;
+      }
+      function addUniqueMem(arr, item, maxLen = 8) {
+        if (!item) return false;
+        const low = item.toLowerCase();
+        if (arr.some(x => x.toLowerCase() === low)) return false;
+        arr.unshift(item);
+        if (arr.length > maxLen) arr.length = maxLen;
+        return true;
+      }
+      function learnFromUserMessage(botId, rawText) {
+        if (state.settings.botMemoryEnabled === false) return [];
+        const raw = String(rawText || '').trim();
+        if (!raw || checkMessageSafety(raw)) return [];
+        const t = raw.toLowerCase();
+        const mem = getBotMem(botId);
+        mem.turnCount = (mem.turnCount || 0) + 1;
+        mem.lastSeenAt = Date.now();
+        const learned = [];
+
+        // 1. Preferred name
+        const nmMatch = raw.match(/\b(?:call me|my name is|i go by|i’m named|i'm named)\s+([A-Za-z][A-Za-z'\-]{1,18})\b/i);
+        if (nmMatch) {
+          const nm = nmMatch[1].charAt(0).toUpperCase() + nmMatch[1].slice(1);
+          if (!/^(Tired|Happy|Good|Fine|Okay|Busy|Here|Back|Sorry|Down|Bored)$/i.test(nm)) {
+            mem.preferredName = nm;
+            learned.push({ kind: 'name', value: nm });
+          }
+        }
+
+        // 2. Favorite [category] is [value]
+        const favMatch = raw.match(/\b(?:my\s+)?(?:fav(?:ou?rite)?)\s+(song|track|artist|band|music|genre|food|meal|drink|coffee|tea|movie|film|show|series|game|book|color|colour|hobby|place|season|sport)\s+(?:is|are|=)\s+([^.!?\n,;]{2,40})/i);
+        if (favMatch) {
+          const cat = favMatch[1].toLowerCase().replace('favourite', 'favorite');
+          const val = cleanFactPhrase(favMatch[2]);
+          if (val) {
+            mem.favorites = mem.favorites || {};
+            mem.favorites[cat] = val;
+            learned.push({ kind: 'favorite', cat, value: val });
+          }
+        }
+
+        // 3. Likes / loves / obsessed with / really into
+        const likeRe = /\b(?:i\s+(?:really\s+|lowkey\s+|actually\s+)?(?:love|like|enjoy|adore)|i(?:'m|’m| am)\s+(?:really\s+|super\s+|so\s+)?(?:into|obsessed with|hooked on))\s+([^.!?\n,;]{2,38})/i;
+        const lm = raw.match(likeRe);
+        if (lm) {
+          const val = cleanFactPhrase(lm[1].split(/\b(?:and|but|because|since|right now|lately|today)\b/i)[0]);
+          if (val && !/^(to\s+go|you|talking|chatting|it|that|this)$/i.test(val)) {
+            if (addUniqueMem(mem.likes, val, 10)) {
+              learned.push({ kind: 'like', value: val });
+            }
+          }
+        }
+
+        // 4. Dislikes
+        const disRe = /\b(?:i\s+(?:really\s+)?(?:hate|dislike)|i\s+(?:don't|don’t|do not)\s+(?:really\s+)?like|not a fan of)\s+([^.!?\n,;]{2,36})/i;
+        const dm = raw.match(disRe);
+        if (dm) {
+          const val = cleanFactPhrase(dm[1].split(/\b(?:and|but|because)\b/i)[0]);
+          if (val && addUniqueMem(mem.dislikes, val, 6)) {
+            learned.push({ kind: 'dislike', value: val });
+          }
+        }
+
+        // 5. Working on / building / studying
+        const workRe = /\b(?:i(?:'m|’m| am)\s+(?:currently\s+)?(?:working on|building|making|creating|studying|reading|watching|playing|practicing|training for))\s+([^.!?\n,;]{2,44})/i;
+        const wm = raw.match(workRe);
+        if (wm) {
+          const val = cleanFactPhrase(wm[1].split(/\b(?:and|but|today|right now|for now)\b/i)[0]);
+          if (val) {
+            mem.workingOn = val;
+            learned.push({ kind: 'workingOn', value: val });
+          }
+        }
+
+        // 6. Goals
+        const goalRe = /\b(?:i\s+(?:want to|wanna|hope to|am trying to|'m trying to|’m trying to|plan to)\s+)([^.!?\n,;]{3,42})/i;
+        const gm = raw.match(goalRe);
+        if (gm && !/\b(?:talk|chat|sleep|eat|ask|know|remember|forget|check|test|see)\b/i.test(gm[1].split(/\s+/)[0])) {
+          const val = cleanFactPhrase(gm[1]);
+          if (val) {
+            mem.goal = val;
+            learned.push({ kind: 'goal', value: val });
+          }
+        }
+
+        // 7. Mood memory
+        if (/\b(tired|exhausted|sleepy|burnt|burnout|drained)\b/.test(t)) mem.lastMood = { label: 'tired', at: Date.now() };
+        else if (/\b(stressed|anxious|overwhelmed|rough day|bad day|sad|down)\b/.test(t)) mem.lastMood = { label: 'stressed', at: Date.now() };
+        else if (/\b(bored)\b/.test(t)) mem.lastMood = { label: 'bored', at: Date.now() };
+        else if (/\b(excited|stoked|pumped|hyped|happy|great mood|proud|amazing|good news)\b/.test(t)) mem.lastMood = { label: 'happy', at: Date.now() };
+
+        // 8. Topic affinity tracking
+        const topicMap = [
+          ['music', /\b(music|song|beat|synth|playlist|album|lofi|lo-fi|guitar|piano|headphones)\b/],
+          ['coffee & food', /\b(coffee|tea|matcha|latte|food|dinner|lunch|cook|bake|pasta|ramen|cafe|café)\b/],
+          ['photos & sky', /\b(photo|pic|camera|video|sunset|sunrise|sky|moon|rooftop)\b/],
+          ['design & tech', /\b(code|coding|app|design|ui|sparzi|tech|build|project)\b/],
+          ['outdoors', /\b(walk|run|hike|park|beach|garden|plant|trail|outside|rain|weather)\b/],
+          ['media', /\b(game|gaming|movie|show|series|book|read|watch)\b/]
+        ];
+        mem.topics = mem.topics || {};
+        for (const [label, re] of topicMap) {
+          if (re.test(t)) mem.topics[label] = (mem.topics[label] || 0) + 1;
+        }
+        return learned;
+      }
+
+      function buildBotMemorySummary(botId) {
+        const m = state.botMemory && state.botMemory[botId];
+        if (!m) return [];
+        const rows = [];
+        if (m.preferredName) rows.push({ label: 'Calls you', value: m.preferredName });
+        Object.keys(m.favorites || {}).forEach(k => {
+          if (m.favorites[k]) rows.push({ label: `Favorite ${k}`, value: m.favorites[k] });
+        });
+        if (m.likes && m.likes.length) rows.push({ label: 'You enjoy', value: m.likes.join(', ') });
+        if (m.dislikes && m.dislikes.length) rows.push({ label: 'Not a fan of', value: m.dislikes.join(', ') });
+        if (m.workingOn) rows.push({ label: 'Working on', value: m.workingOn });
+        if (m.goal) rows.push({ label: 'Goal', value: m.goal });
+        if (m.lastMood && m.lastMood.label) rows.push({ label: 'Recent vibe', value: m.lastMood.label });
+        const topTopics = Object.entries(m.topics || {}).sort((a,b) => b[1]-a[1]).slice(0,3).map(x=>x[0]);
+        if (topTopics.length) rows.push({ label: 'Favorite chats', value: topTopics.join(' · ') });
+        return rows;
+      }
+
+      function openBotMemoryModal(conv) {
+        const pid = conv.pid;
+        const rows = buildBotMemorySummary(pid);
+        const h = document.getElementById('modalHost'); h.hidden = false;
+        h.innerHTML = `<div class="modal-bg" id="mbg"><div class="modal" role="dialog" aria-modal="true" aria-label="Bot memory">
+          <div class="rb"><h3 class="t-s">🧠 What ${esc(conv.name.split(/\s+/)[0])} Remembers</h3><span class="pill p-i">Demo bot</span></div>
+          <p class="t-m" style="font-size:12px;">Learned only from your chats with ${esc(conv.name)} on this device. No personal contact info is ever saved.</p>
+          ${rows.length ? `<div class="mem-list">${rows.map(r => `<div class="mem-item"><strong style="color:var(--txt);flex-shrink:0;">${esc(r.label)}</strong><span style="text-align:right;color:var(--em-hi);font-weight:700;">${esc(r.value)}</span></div>`).join('')}</div>` : `<div class="card" style="text-align:center;padding:14px;"><p class="t-m">Nothing saved yet! Tell ${esc(conv.name.split(/\s+/)[0])} your favorite music, drink, or what you’re working on.</p></div>`}
+          <div class="row" style="gap:8px;">
+            ${rows.length ? `<button id="memClear" class="btn btn-d grow" type="button">Forget All</button>` : ''}
+            <button id="mclose" class="btn btn-p grow" type="button">Done</button>
+          </div>
+        </div></div>`;
+        h.querySelector('#mclose').onclick = closeModal;
+        h.querySelector('#mbg').onclick = (e) => { if (e.target.id === 'mbg') closeModal(); };
+        const clr = h.querySelector('#memClear');
+        if (clr) clr.onclick = () => {
+          if (state.botMemory) delete state.botMemory[pid];
+          save(); closeModal(); render();
+          toast(`${conv.name.split(/\s+/)[0]} forgot your saved chat notes`);
+        };
+      }
+
       function generateDmBotReply(text, partnerName, conv) {
         const raw = String(text || '').trim();
         const t = raw.toLowerCase();
@@ -2236,6 +2435,49 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         const lastBot = [...msgs].reverse().find(m => m.sid === pid);
         const lastBotText = lastBot ? String(lastBot.body || '').toLowerCase() : '';
         const botAskedSomething = /\?/.test(lastBotText);
+        const memOn = state.settings.botMemoryEnabled !== false;
+        const mem = memOn ? getBotMem(pid) : {};
+        const uName = mem.preferredName ? `, ${mem.preferredName}` : '';
+
+        // 0a. Forget command
+        if (/\b(forget everything|forget what you know|clear your memory|forget about me|forget that)\b/.test(t)) {
+          if (state.botMemory) delete state.botMemory[pid];
+          return `All cleared! I forgot those saved notes from our earlier chats. Always happy to start fresh.`;
+        }
+
+        // 0b. Direct recall: "what do you remember / know about me?"
+        if (/\b(what do you remember|what do you know about me|do you remember me|remember anything about me|what have you learned)\b/.test(t)) {
+          const rows = buildBotMemorySummary(pid);
+          if (!rows.length) {
+            return `Honestly I don’t have anything saved yet! Tell me what you’re into, your favorite music or drink, or what you’re working on and I’ll keep track for next time.`;
+          }
+          const pieces = rows.slice(0, 5).map(r => `${r.label.toLowerCase()}: ${r.value}`);
+          return `Of course${uName}! From our past chats I remember — ${pieces.join('; ')}. Tell me anytime if anything changed or you want me to forget it!`;
+        }
+
+        // 0c. Learn new facts organically from this message
+        const learned = memOn ? learnFromUserMessage(pid, raw) : [];
+        if (learned.length) {
+          const primary = learned[0];
+          if (primary.kind === 'name') {
+            return `Got it, ${primary.value}! Way nicer having a name to use — I’ll definitely remember that. How’s your day going?`;
+          }
+          if (primary.kind === 'favorite') {
+            return `Ooh ${primary.value} is such a great ${primary.cat} pick${uName}! Locking that into memory — what got you into it?`;
+          }
+          if (primary.kind === 'workingOn') {
+            return `Wait, ${primary.value} sounds genuinely cool${uName}! I’ll remember to ask how it’s coming along next time — how’s it going so far?`;
+          }
+          if (primary.kind === 'like') {
+            return `Good to know you’re into ${primary.value}${uName}! I’ll definitely remember that — how did you first get into it?`;
+          }
+          if (primary.kind === 'dislike') {
+            return `Hahaha noted${uName}, no ${primary.value} around here! I’ll keep that in mind.`;
+          }
+          if (primary.kind === 'goal') {
+            return `Love that goal${uName} — wanting to ${primary.value} is awesome. I’ll cheer you on next time we chat! What’s your first step?`;
+          }
+        }
 
         // 1. Goodbyes
         if (/\b(bye|gtg|gotta go|see ya|later|goodnight|good night|gn|ttyl|sleep)\b/.test(t)) {
@@ -2287,9 +2529,25 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           ], recentBotTexts);
         }
 
-        // 6. Greetings
+        // 6. Greetings (personalized with memory from prior conversations!)
         if (/^(hi|hey|heyy|heyyy|hello|yo|sup|good morning|morning|good evening|good afternoon|what's up|whats up|hii)\b/.test(t) && raw.length < 40) {
-          return pickFresh(voice.greet, recentBotTexts);
+          const memoryGreets = [];
+          if (mem.lastMood && mem.lastMood.label === 'tired') {
+            memoryGreets.push(`Hey${uName}! Last time you seemed a little tired — did you finally get some decent rest?`);
+          } else if (mem.lastMood && mem.lastMood.label === 'stressed') {
+            memoryGreets.push(`Hey${uName}! Checking in on you — hope things feel a bit lighter than last time we chatted.`);
+          }
+          if (mem.workingOn) {
+            memoryGreets.push(`Hey${uName}! Good to see you back — how is ${mem.workingOn.replace(/^(?:a|an)\s+/i, 'your ')} coming along?`);
+          }
+          if (mem.likes && mem.likes.length) {
+            memoryGreets.push(`Hey${uName}! Always nice hearing from you — still enjoying ${mem.likes[0]} lately?`);
+          }
+          if (mem.goal) {
+            memoryGreets.push(`Hey${uName}! Any progress on wanting to ${mem.goal}? Rootin’ for you!`);
+          }
+          const greetPool = memoryGreets.length ? memoryGreets : voice.greet.map(g => uName ? g.replace(/^(Hey|Hi|Yo|Hiii)(!!|!)?/, `$1${uName}$2`) : g);
+          return pickFresh(greetPool, recentBotTexts);
         }
 
         // 7. Music / beats / audio
@@ -3394,8 +3652,14 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
                 return `<div class="av" style="width:34px;height:34px;background:${esc(act.color||'#16A34A')};flex-shrink:0;">${avInner(act.pid, act.initials, act.name)}</div>
                 <div class="grow col" style="gap:0;min-width:0;"><strong style="font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(act.name)}</strong><span class="t-m" style="font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${role} · ${esc(act.rel)}</span></div>`;
               })()}
-              <button id="crp" class="chip" style="min-height:32px;padding:0 9px;font-size:11.5px;color:var(--warn);" type="button">Report</button>
-              <button id="cbl" class="chip" style="min-height:32px;padding:0 9px;font-size:11.5px;" type="button">Block</button>
+              ${(() => {
+                const partner = findUser(act.pid);
+                if (partner && partner.isMemberAccount) {
+                  return `<button id="crp" class="chip" style="min-height:32px;padding:0 9px;font-size:11.5px;color:var(--warn);" type="button">Report</button><button id="cbl" class="chip" style="min-height:32px;padding:0 9px;font-size:11.5px;" type="button">Block</button>`;
+                }
+                const mCnt = countBotMemFacts(act.pid);
+                return `<button id="cMem" class="mem-btn ${mCnt?'has':''}" type="button" aria-label="View what this bot remembers">🧠${mCnt?` ${mCnt}`:''}</button><button id="crp" class="chip" style="min-height:32px;padding:0 8px;font-size:11.5px;color:var(--warn);" type="button">Report</button><button id="cbl" class="chip" style="min-height:32px;padding:0 8px;font-size:11.5px;" type="button">Block</button>`;
+              })()}
             </div>
             <div id="csc" class="chat-scroll">
               ${act.msgs.map(m=>{const me=m.sid===state.user.id;return `<div class="bub ${me?'b-me':'b-th'}"><div>${esc(m.body)}</div>
@@ -3408,7 +3672,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
                 const partner = findUser(act.pid);
                 const chips = partner && partner.isMemberAccount
                   ? ['Hey! How’s your day?', 'Just saw your profile!', 'What are you up to?']
-                  : ['Hey! How’s your day?', 'What are you working on?', 'Any good music or coffee recs?', 'Feeling a bit tired today'];
+                  : (countBotMemFacts(act.pid) ? ['Hey!', 'What do you remember about me?', 'What are you working on?', 'Any good music or coffee recs?'] : ['Hey! How’s your day?', 'I love iced coffee', 'I’m working on a project', 'Feeling a bit tired today']);
                 return `<div class="dm-prompts" style="border-top:none;" aria-label="Conversation starters">${chips.map(c=>`<button class="dm-pchip" data-qmsg="${esc(c)}" type="button">${esc(c)}</button>`).join('')}</div>`;
               })()}
               <div class="chat-composer">
@@ -3428,6 +3692,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
             }
           }
           vp.querySelector('#cbk').onclick=()=>{chatDraftText='';keepChatFocus=false;state.selConv=null;document.body.classList.remove('in-chat','kb-open');toastEl.classList.remove('chat');render();};
+          const cMemBtn = vp.querySelector('#cMem'); if (cMemBtn) cMemBtn.onclick = () => openBotMemoryModal(act);
           vp.querySelector('#crp').onclick=()=>openReport('message',act.id,`${act.name} DM`);
           vp.querySelector('#cbl').onclick=()=>{if(!state.blocked.includes(act.pid))state.blocked.push(act.pid);state.selConv=null;toastEl.classList.remove('chat');save();render();toast(`Blocked ${act.name}`);};
           vp.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{
@@ -3572,6 +3837,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
             ${tg('audioMutedByDefault','Mute videos by default','Start bot videos muted until unmuted.')}
             ${tg('autoBotReplies','Demo bot replies','Simulated friends reply to your photos, posts & comments.')}
             ${tg('autoDailyUpdates','Daily bot feed updates','Automatically post fresh bot photos, videos & updates throughout the day.')}
+            ${tg('botMemoryEnabled','Bot conversation memory','Let demo bots remember your preferences & past chats locally on this device.')}
           </section>
           <section class="card"><h2 class="t-s" style="color:var(--em-hi);">Account Storage Status</h2>
             <p class="t-2" style="font-size:12.5px;">${state.user?.cloudBacked ? '<strong>Cloud Synced (Supabase):</strong> Log in from any iPhone, iPad, or Android with your username &amp; password.' : (state.user?.isCustomAccount ? '<strong>Saved on this device (PBKDF2 encrypted):</strong> Your account, bio, avatar, posts &amp; settings survive Sign Out here. Cross-device login turns on once the Supabase anon key is connected.' : '<strong>Demo Persona:</strong> Create an account with a username &amp; password to save your profile across sign-outs.')}</p>
