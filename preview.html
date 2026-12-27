@@ -449,6 +449,69 @@
     }
     @keyframes spSpin { to { transform: rotate(360deg); } }
     .endless-sentinel { min-height: 2px; width: 100%; }
+    .fs-reel-host {
+      position: fixed; inset: 0; z-index: 95;
+      background: #000000; color: #FFFFFF;
+      display: flex; flex-direction: column; overflow: hidden;
+    }
+    .fs-reel-topbar {
+      flex-shrink: 0;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      background: #05080F;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+      padding: calc(7px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) 7px calc(12px + env(safe-area-inset-left));
+    }
+    .fs-reel-btn {
+      min-height: 34px; padding: 0 11px; border-radius: 999px;
+      background: rgba(255, 255, 255, 0.12); border: 1px solid rgba(255, 255, 255, 0.24);
+      color: #FFFFFF; font-size: 12px; font-weight: 800; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+      white-space: nowrap; flex-shrink: 0;
+    }
+    .fs-reel-btn.on { background: rgba(24, 216, 87, 0.22); border-color: #4EFF85; color: #4EFF85; }
+    .fs-exit-btn {
+      min-height: 36px; padding: 0 13px; border-radius: 999px;
+      background: rgba(255, 255, 255, 0.18); border: 1.5px solid rgba(255, 255, 255, 0.42);
+      color: #FFFFFF; font-size: 13px; font-weight: 900; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+      flex-shrink: 0;
+    }
+    .fs-exit-btn:active { transform: scale(0.95); }
+    .fs-reel-scroll {
+      flex: 1; min-height: 0; width: 100%;
+      overflow-y: auto; overflow-x: hidden;
+      scroll-snap-type: y mandatory; -webkit-overflow-scrolling: touch;
+      background: #000000;
+    }
+    .fs-reel-slide {
+      width: 100%; height: 100%;
+      scroll-snap-align: start; scroll-snap-stop: always;
+      display: flex; flex-direction: column;
+      background: #000000; overflow: hidden;
+    }
+    .fs-video-stage {
+      flex: 1; min-height: 0; width: 100%;
+      display: flex; align-items: center; justify-content: center;
+      background: #000000; overflow: hidden;
+    }
+    .fs-video-stage video {
+      width: 100%; height: 100%; max-width: 100%; max-height: 100%;
+      object-fit: contain; display: block; background: #000000;
+    }
+    .fs-reel-footer {
+      flex-shrink: 0;
+      display: flex; flex-direction: column; gap: 7px;
+      background: #05080F;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+      padding: 9px calc(14px + env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) calc(14px + env(safe-area-inset-left));
+    }
+    .video-shell { position: relative; }
+    .video-shell video.bot-video { cursor: pointer; }
+    .video-tap-fs {
+      position: absolute; top: 0; left: 0; right: 0; bottom: 52px;
+      background: transparent; border: none; padding: 0; margin: 0;
+      cursor: pointer; z-index: 2; -webkit-tap-highlight-color: transparent;
+    }
     .toast {
       position: absolute; left: 50%; transform: translateX(-50%); bottom: 78px;
       width: max-content; max-width: calc(100% - 28px);
@@ -506,12 +569,13 @@
   <div class="stage">
     <div id="frame" class="frame" role="application" aria-label="Sparzi Mobile 2.0">
       <header id="topbar" class="topbar" hidden></header>
-      <div id="demobar" class="demo-bar" hidden>v2.4.1 · Endless Scroll &amp; Spark ML v2</div>
+      <div id="demobar" class="demo-bar" hidden>v2.4.2 · Auto-Next &amp; Full-Screen Reels</div>
       <div id="ptr" class="ptr" aria-live="polite" hidden><span id="ptrIco" class="ptr-ico">↓</span><span id="ptrTxt">Pull down to refresh…</span></div>
       <main id="vp" class="vp"></main>
       <nav id="tabbar" class="tabbar" aria-label="Primary tabs" hidden></nav>
       <div id="toast" class="toast" role="alert" hidden></div>
       <div id="modalHost" hidden></div>
+      <div id="fsVideoHost" hidden></div>
     </div>
   </div>
 
@@ -893,7 +957,7 @@
         if (!vids.length) return emptyHtml;
         return vids.map(v => `<article class="card" style="padding:0;overflow:hidden;gap:0;">
           <div class="video-shell">
-            <video class="bot-video" data-wid="${esc(v.watchId || v.id)}" src="${esc(v.src)}" ${v.poster ? `poster="${esc(v.poster)}"` : ''} controls playsinline loop ${state.settings.audioMutedByDefault ? 'muted' : ''} preload="metadata" aria-label="${esc(v.title)}"></video>
+            <video class="bot-video" data-wid="${esc(v.watchId || v.id)}" src="${esc(v.src)}" ${v.poster ? `poster="${esc(v.poster)}"` : ''} controls playsinline ${state.settings.autoPlayNext !== false ? '' : 'loop'} ${state.settings.audioMutedByDefault ? 'muted' : ''} preload="metadata" aria-label="${esc(v.title)}"></video>
           </div>
           <div style="padding:11px 13px;display:flex;flex-direction:column;gap:4px;">
             <div class="rb" style="gap:8px;">
@@ -978,13 +1042,17 @@
           if (vUrl) {
             return `<figure class="post-photo-card">
               <div class="video-shell">
-                <video class="bot-video" src="${esc(vUrl)}" ${vSafe ? `poster="${esc(vSafe)}"` : ''} controls playsinline loop ${state.settings.audioMutedByDefault ? 'muted' : ''} preload="metadata" aria-label="${cap}"></video>
+                <video class="bot-video" data-vid-src="${esc(vUrl)}" data-vid-title="${cap}" data-vid-pid="${esc(p.id)}" src="${esc(vUrl)}" ${vSafe ? `poster="${esc(vSafe)}"` : ''} controls playsinline ${state.settings.autoPlayNext !== false ? '' : 'loop'} ${state.settings.audioMutedByDefault ? 'muted' : ''} preload="metadata" aria-label="${cap}"></video>
+                <button type="button" class="video-tap-fs" data-fs-vid="${esc(p.id)}" aria-label="Open ${cap} full screen"></button>
               </div>
               <figcaption class="post-photo-cap" style="flex-direction:column;align-items:stretch;gap:4px;">
                 <div style="display:flex;align-items:center;gap:6px;min-width:0;"><span>🎬</span><span style="font-weight:700;color:var(--txt);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${cap}</span></div>
                 <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
                   <span class="video-meta-badge">Video · ${esc(vpInfo.durLabel || '0:08')} · Sound</span>
-                  <button type="button" class="btn btn-g" style="min-height:26px;padding:0 4px;font-size:11.5px;font-weight:800;color:var(--em-hi);" data-open-watch="${esc(vpInfo.watchId || '')}">Watch →</button>
+                  <div class="row" style="gap:8px;">
+                    <button type="button" class="btn btn-g" style="min-height:26px;padding:0 4px;font-size:11.5px;font-weight:800;color:var(--info);" data-fs-vid="${esc(p.id)}">⛶ Full Screen</button>
+                    <button type="button" class="btn btn-g" style="min-height:26px;padding:0 4px;font-size:11.5px;font-weight:800;color:var(--em-hi);" data-open-watch="${esc(vpInfo.watchId || '')}">Watch →</button>
+                  </div>
                 </div>
               </figcaption>
             </figure>`;
@@ -1063,7 +1131,7 @@
             privateProfile: true, privatePostsAndMedia: true, dmPolicy: 'circles_and_friends', contentFilter: 'standard',
             restrictUnknownMentions: true, hideOnlineStatus: false, screenTimeReminderMins: 60,
             reducedMotion: false, highContrastBoost: false, captionsAlwaysOn: true,
-            youthSafetyMode: false, audioMutedByDefault: false, autoBotReplies: true, autoDailyUpdates: true, botMemoryEnabled: true, sparkMlEnabled: true, theme: 'dark'
+            youthSafetyMode: false, audioMutedByDefault: false, autoBotReplies: true, autoDailyUpdates: true, botMemoryEnabled: true, sparkMlEnabled: true, autoPlayNext: true, theme: 'dark'
           },
           stories: [
             { id: 'st-1', name: 'Elena', initials: 'EO', color: '#0EA5E9', title: 'Road Trip Stop', body: 'Pulled over at the green ridge lookout — best morning coffee view of the trip!', tone: 'sunset', photoKey: 'elena_scenic', time: '8m ago', seen: false },
@@ -1316,7 +1384,7 @@
         const safeSrc = m.type === 'video' ? safeVideoSrc(m.uri) : safeImgSrc(m.uri);
         if (!safeSrc) return '';
         const inner = m.type === 'video'
-          ? `<video src="${esc(safeSrc)}" controls playsinline ${state.settings.audioMutedByDefault ? 'muted' : ''} preload="metadata" aria-label="${cap}" style="width:100%;max-height:260px;display:block;background:#020714;"></video>`
+          ? `<video class="bot-video" src="${esc(safeSrc)}" controls playsinline ${state.settings.autoPlayNext !== false ? '' : 'loop'} ${state.settings.audioMutedByDefault ? 'muted' : ''} preload="metadata" aria-label="${cap}" style="width:100%;max-height:260px;display:block;background:#020714;cursor:pointer;"></video>`
           : `<img src="${esc(safeSrc)}" alt="${cap}" style="width:100%;max-height:260px;object-fit:cover;display:block;background:#020714;"/>`;
         return `<div style="border:1px solid var(--b-sub);border-radius:14px;overflow:hidden;background:var(--deep);">${inner}<div class="rb" style="padding:6px 10px;font-size:11px;color:var(--txt2);"><span>${cap}</span><strong style="color:var(--em-hi);">${badge}</strong></div></div>`;
       }
@@ -1496,7 +1564,7 @@
         draft.aud = 'friends';
       }
 
-      const APP_VERSION = '2.4.1';
+      const APP_VERSION = '2.4.2';
       // ---- v2.3.4 Share Demo Link, QR Code & Invite Onboarding ----
       const SHARE_SIGNUP_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html?start=signup';
       const SHARE_DUAL_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/side-by-side.html';
@@ -1589,7 +1657,391 @@
           } catch {}
         }
       }, true);
+
+      // ---- v2.4.2 Auto-Play Next Video & Full-Screen Vertical Infinite Reels Viewer ----
+      let fsReelItems = [];
+      let fsReelObserver = null;
+      let fsReelLoading = false;
+      let fsReelCursor = 0;
+      let fsActiveIdx = 0;
+
+      function tryAutoPlayVideo(vid) {
+        if (!vid) return;
+        try {
+          vid.muted = Boolean(state.settings.audioMutedByDefault);
+          const pr = vid.play();
+          if (pr && typeof pr.catch === 'function') {
+            pr.catch(() => {
+              // Fallback muted if mobile browser requires user gesture for unmuted autoplay
+              try { vid.muted = true; vid.play().catch(() => {}); } catch {}
+            });
+          }
+        } catch {}
+      }
+
+      function normalizeToReelItem(srcElOrObj, fallbackId) {
+        if (!srcElOrObj) return null;
+        if (srcElOrObj.tagName === 'VIDEO') {
+          const v = srcElOrObj;
+          const artEl = v.closest('article.card');
+          const id = fallbackId || v.getAttribute('data-vid-pid') || v.getAttribute('data-wid') || artEl?.querySelector('[data-lk]')?.getAttribute('data-lk') || artEl?.querySelector('[data-wl]')?.getAttribute('data-wl') || `vid-${Date.now()}`;
+          const obj = (typeof findAnyPostOrWatch === 'function') ? findAnyPostOrWatch(id) : null;
+          const src = safeVideoSrc(v.currentSrc || v.getAttribute('src') || '');
+          if (!src) return null;
+          return {
+            id,
+            src,
+            poster: safeImgSrc(v.getAttribute('poster') || '') || null,
+            title: (obj && (obj.title || obj.videoPreview?.title || obj.media?.alt)) || v.getAttribute('data-vid-title') || v.getAttribute('aria-label') || 'Sparzi Video',
+            caption: (obj && (obj.body || obj.cap)) || '',
+            creator: (obj && (obj.name || obj.creator)) || 'Sparzi Creator',
+            handle: (obj && obj.handle) || 'sparzi.demo',
+            creatorId: (obj && (obj.authorId || obj.creatorId)) || null,
+            tags: (obj && Array.isArray(obj.tags)) ? [...obj.tags] : [],
+            likes: (obj && Number.isFinite(obj.likes)) ? obj.likes : 0,
+            liked: Boolean(obj && obj.liked),
+            saved: Boolean(obj && obj.saved),
+            startAt: Number.isFinite(v.currentTime) ? v.currentTime : 0,
+            isRefObj: Boolean(obj)
+          };
+        }
+        const o = srcElOrObj;
+        const tKey = o.videoPreview?.thumbKey || o.thumbKey || (typeof WATCH_THUMBS !== 'undefined' ? WATCH_THUMBS[o.id] : null);
+        const src = safeVideoSrc(o.media?.uri || o.videoPreview?.videoUrl || o.videoUrl || (typeof getBotVideoUrl === 'function' ? getBotVideoUrl(tKey || o.id) : null));
+        if (!src) return null;
+        return {
+          id: o.id,
+          src,
+          poster: tKey && typeof getPhotoByKey === 'function' ? safeImgSrc(getPhotoByKey(tKey)) : null,
+          title: o.title || o.videoPreview?.title || o.media?.alt || 'Sparzi Video',
+          caption: o.body || o.cap || '',
+          creator: o.name || o.creator || 'Sparzi Creator',
+          handle: o.handle || 'sparzi.demo',
+          creatorId: o.authorId || o.creatorId || null,
+          tags: Array.isArray(o.tags) ? [...o.tags] : [],
+          likes: Number.isFinite(o.likes) ? o.likes : 0,
+          liked: Boolean(o.liked),
+          saved: Boolean(o.saved),
+          startAt: 0,
+          isRefObj: true
+        };
+      }
+
+      function generateEndlessReelSlides(count = 5) {
+        if (typeof ENDLESS_PACKS === 'undefined' || typeof getEndlessAuthors === 'undefined') return [];
+        const hide = new Set([...(state.blocked || []), ...(state.muted || [])]);
+        const { all } = getEndlessAuthors(hide);
+        const vPacks = ENDLESS_PACKS.filter(pk => Boolean(pk.videoKey));
+        if (!vPacks.length || !all.length) return [];
+        const ml = typeof ensureSparkMl === 'function' ? ensureSparkMl() : { tags: {} };
+        const slides = [];
+        for (let i = 0; i < count; i++) {
+          fsReelCursor++;
+          const pk = pickWeighted(vPacks, x => 1 + x.tags.reduce((s, t) => s + Math.max(0, ml.tags[t] || 0), 0) * 0.45) || vPacks[fsReelCursor % vPacks.length];
+          const cr = all[fsReelCursor % all.length];
+          const vUrl = getBotVideoUrl(pk.videoKey);
+          if (!vUrl) continue;
+          const postId = `fs-reel-${fsReelCursor}-${Date.now().toString(36)}`;
+          const newObj = {
+            id: postId, authorId: cr.id, creatorId: cr.id,
+            name: cr.displayName, creator: cr.displayName, handle: cr.handle,
+            initials: cr.initials, color: cr.color,
+            cid: pk.cid, cname: pk.cname,
+            body: pk.captions[fsReelCursor % pk.captions.length],
+            tags: [...pk.tags],
+            videoPreview: { thumbKey: pk.photoKey, videoUrl: vUrl, title: pk.videoTitle, durLabel: '0:08', watchId: pk.videoKey },
+            time: 'Just now', likes: 85 + (fsReelCursor * 37) % 1400, liked: false, resparks: 12, resparked: false, saved: false, comments: [],
+            isEndless: true, isBotAuthor: !cr.isMemberAccount
+          };
+          if (typeof sessionInfPosts !== 'undefined') sessionInfPosts.push(newObj);
+          slides.push({
+            id: postId,
+            src: vUrl,
+            poster: safeImgSrc(getPhotoByKey(pk.photoKey)),
+            title: pk.videoTitle,
+            caption: newObj.body,
+            creator: cr.displayName,
+            handle: cr.handle,
+            creatorId: cr.id,
+            tags: [...pk.tags],
+            likes: newObj.likes,
+            liked: false,
+            saved: false,
+            startAt: 0,
+            isRefObj: true
+          });
+        }
+        if (typeof sessionInfPosts !== 'undefined' && sessionInfPosts.length > 260) {
+          sessionInfPosts = sessionInfPosts.slice(-260);
+        }
+        return slides;
+      }
+
+      function renderReelSlideHtml(item, idx) {
+        return `<section class="fs-reel-slide" data-reel-idx="${idx}" data-reel-id="${esc(item.id)}">
+          <div class="fs-video-stage">
+            <video class="fs-video" data-reel-vid="${idx}" src="${esc(item.src)}" ${item.poster ? `poster="${esc(item.poster)}"` : ''} controls playsinline ${state.settings.autoPlayNext !== false ? '' : 'loop'} ${state.settings.audioMutedByDefault ? 'muted' : ''} preload="metadata" aria-label="${esc(item.title)}"></video>
+          </div>
+          <div class="fs-reel-footer">
+            <div class="rb" style="gap:8px;align-items:center;">
+              <div class="col grow" style="gap:1px;min-width:0;">
+                <strong style="font-size:13.5px;color:#FFFFFF;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(item.creator)} <span style="color:rgba(255,255,255,0.62);font-weight:600;font-size:11.5px;">@${esc(item.handle)}</span></strong>
+                <span style="font-size:12px;color:rgba(255,255,255,0.85);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(item.title)}</span>
+              </div>
+              <div class="row" style="gap:6px;flex-shrink:0;">
+                <button class="fs-reel-btn ${item.liked ? 'on' : ''}" type="button" data-r-lk="${idx}" aria-label="Like reel">${item.liked ? '♥' : '♡'} ${item.likes}</button>
+                <button class="fs-reel-btn ${item.saved ? 'on' : ''}" type="button" data-r-sv="${idx}" aria-label="Save reel">${item.saved ? '★' : '☆'}</button>
+                <button class="fs-reel-btn" type="button" data-r-nxt="${idx}" aria-label="Next video">↓ Next</button>
+              </div>
+            </div>
+            ${item.caption ? `<p style="font-size:11.5px;color:rgba(255,255,255,0.72);margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(item.caption)}</p>` : ''}
+          </div>
+        </section>`;
+      }
+
+      function closeFullScreenReels() {
+        const host = document.getElementById('fsVideoHost');
+        if (fsReelObserver) { try { fsReelObserver.disconnect(); } catch {} fsReelObserver = null; }
+        if (host) {
+          host.querySelectorAll('video').forEach(v => { try { v.pause(); v.removeAttribute('src'); v.load(); } catch {} });
+          host.hidden = true;
+          host.innerHTML = '';
+        }
+        fsReelItems = [];
+        fsReelLoading = false;
+        fsActiveIdx = 0;
+      }
+
+      function scrollToReelIdx(idx) {
+        const sc = document.getElementById('fsReelScroll');
+        if (!sc) return;
+        const target = sc.querySelector(`.fs-reel-slide[data-reel-idx="${idx}"]`);
+        if (target) {
+          target.scrollIntoView({ behavior: state.settings.reducedMotion ? 'auto' : 'smooth', block: 'start' });
+        }
+      }
+
+      function openFullScreenReels(triggerVideoElOrId) {
+        const host = document.getElementById('fsVideoHost');
+        if (!host) return;
+        pauseAllVideos();
+        closeFullScreenReels();
+
+        // Collect clicked video first, then remaining visible videos in the current stream, then endless ML videos!
+        let firstItem = null;
+        if (typeof triggerVideoElOrId === 'string') {
+          const obj = (typeof findAnyPostOrWatch === 'function') ? findAnyPostOrWatch(triggerVideoElOrId) : null;
+          firstItem = normalizeToReelItem(obj, triggerVideoElOrId);
+        } else if (triggerVideoElOrId && triggerVideoElOrId.tagName === 'VIDEO') {
+          firstItem = normalizeToReelItem(triggerVideoElOrId);
+        }
+        const seenSrc = new Set();
+        const seed = [];
+        if (firstItem) { seed.push(firstItem); seenSrc.add(firstItem.id); }
+
+        document.querySelectorAll('#feedStream video, #watchStream video').forEach(v => {
+          const it = normalizeToReelItem(v);
+          if (it && !seenSrc.has(it.id)) {
+            it.startAt = 0;
+            seed.push(it);
+            seenSrc.add(it.id);
+          }
+        });
+        while (seed.length < 6) {
+          const more = generateEndlessReelSlides(6 - seed.length);
+          if (!more.length) break;
+          seed.push(...more);
+        }
+        if (!seed.length) return;
+        fsReelItems = seed;
+        fsActiveIdx = 0;
+
+        host.hidden = false;
+        host.innerHTML = `<div class="fs-reel-host" role="dialog" aria-modal="true" aria-label="Full-screen endless videos">
+          <div class="fs-reel-topbar">
+            <div class="row" style="gap:6px;min-width:0;">
+              <strong style="font-size:13px;color:#FFFFFF;white-space:nowrap;">Sparzi Reels</strong>
+              <button id="fsAutoBtn" class="fs-reel-btn ${state.settings.autoPlayNext !== false ? 'on' : ''}" type="button" aria-label="Toggle auto-play next">↻ Auto</button>
+              <button id="fsMuteBtn" class="fs-reel-btn ${!state.settings.audioMutedByDefault ? 'on' : ''}" type="button" aria-label="Toggle sound">${state.settings.audioMutedByDefault ? '🔇' : '🔊'}</button>
+            </div>
+            <button id="fsClose" class="fs-exit-btn" type="button" aria-label="Exit full screen">✕ Exit</button>
+          </div>
+          <div id="fsReelScroll" class="fs-reel-scroll">
+            ${fsReelItems.map((it, idx) => renderReelSlideHtml(it, idx)).join('')}
+          </div>
+        </div>`;
+
+        const sc = host.querySelector('#fsReelScroll');
+        const bindSlideButtons = (root) => {
+          root.querySelectorAll('[data-r-lk]').forEach(btn => btn.onclick = () => {
+            const i = Number(btn.getAttribute('data-r-lk'));
+            const it = fsReelItems[i]; if (!it) return;
+            it.liked = !it.liked; it.likes += it.liked ? 1 : -1;
+            const real = (typeof ensurePersistedPost === 'function' ? ensurePersistedPost(it.id) : null) || (typeof findAnyPostOrWatch === 'function' ? findAnyPostOrWatch(it.id) : null);
+            if (real) { real.liked = it.liked; real.likes = it.likes; if (typeof recordSparkMl === 'function') recordSparkMl(real, it.liked ? 'like' : 'unlike', it.liked ? 2.2 : -1.2); save(); }
+            btn.classList.toggle('on', it.liked);
+            btn.textContent = `${it.liked ? '♥' : '♡'} ${it.likes}`;
+          });
+          root.querySelectorAll('[data-r-sv]').forEach(btn => btn.onclick = () => {
+            const i = Number(btn.getAttribute('data-r-sv'));
+            const it = fsReelItems[i]; if (!it) return;
+            it.saved = !it.saved;
+            const real = (typeof ensurePersistedPost === 'function' ? ensurePersistedPost(it.id) : null) || (typeof findAnyPostOrWatch === 'function' ? findAnyPostOrWatch(it.id) : null);
+            if (real) { real.saved = it.saved; if (typeof recordSparkMl === 'function') recordSparkMl(real, it.saved ? 'save' : 'unsave', it.saved ? 3.8 : -1.5); save(); }
+            btn.classList.toggle('on', it.saved);
+            btn.textContent = it.saved ? '★' : '☆';
+            toast(it.saved ? 'Saved video!' : 'Removed from Saved');
+          });
+          root.querySelectorAll('[data-r-nxt]').forEach(btn => btn.onclick = () => {
+            const i = Number(btn.getAttribute('data-r-nxt'));
+            if (i + 1 >= fsReelItems.length - 1) appendMoreReelSlides();
+            scrollToReelIdx(i + 1);
+          });
+        };
+
+        const appendMoreReelSlides = () => {
+          if (fsReelLoading || !sc || host.hidden) return;
+          fsReelLoading = true;
+          const added = generateEndlessReelSlides(5);
+          if (added.length) {
+            const startIdx = fsReelItems.length;
+            fsReelItems.push(...added);
+            const frag = document.createElement('div');
+            frag.innerHTML = added.map((it, k) => renderReelSlideHtml(it, startIdx + k)).join('');
+            const newNodes = Array.from(frag.children);
+            newNodes.forEach(node => {
+              sc.appendChild(node);
+              if (fsReelObserver) fsReelObserver.observe(node);
+            });
+            bindSlideButtons(sc);
+          }
+          fsReelLoading = false;
+        };
+
+        bindSlideButtons(sc);
+        host.querySelector('#fsClose').onclick = closeFullScreenReels;
+        host.querySelector('#fsAutoBtn').onclick = () => {
+          state.settings.autoPlayNext = state.settings.autoPlayNext === false ? true : false;
+          const on = state.settings.autoPlayNext !== false;
+          host.querySelector('#fsAutoBtn').classList.toggle('on', on);
+          host.querySelectorAll('video.fs-video').forEach(v => { v.loop = !on; });
+          save();
+          toast(on ? 'Auto-play next enabled' : 'Looping current video');
+        };
+        host.querySelector('#fsMuteBtn').onclick = () => {
+          state.settings.audioMutedByDefault = !state.settings.audioMutedByDefault;
+          const m = state.settings.audioMutedByDefault;
+          host.querySelector('#fsMuteBtn').classList.toggle('on', !m);
+          host.querySelector('#fsMuteBtn').textContent = m ? '🔇' : '🔊';
+          host.querySelectorAll('video.fs-video').forEach(v => { v.muted = m; });
+          save();
+        };
+
+        if (typeof IntersectionObserver !== 'undefined') {
+          fsReelObserver = new IntersectionObserver((entries) => {
+            entries.forEach(en => {
+              const idx = Number(en.target.getAttribute('data-reel-idx'));
+              const v = en.target.querySelector('video.fs-video');
+              if (!v) return;
+              if (en.isIntersecting && en.intersectionRatio >= 0.6) {
+                fsActiveIdx = idx;
+                pauseAllVideos(v);
+                tryAutoPlayVideo(v);
+                const it = fsReelItems[idx];
+                if (it && typeof recordSparkMl === 'function') recordSparkMl(it, 'videoPlay', 2.8);
+                if (idx >= fsReelItems.length - 3) appendMoreReelSlides();
+              } else if (!en.isIntersecting && !v.paused) {
+                try { v.pause(); } catch {}
+              }
+            });
+          }, { root: sc, threshold: [0.1, 0.65] });
+          sc.querySelectorAll('.fs-reel-slide').forEach(s => fsReelObserver.observe(s));
+        }
+
+        // Start playing the first reel immediately at the carried-over timestamp
+        const firstVid = sc.querySelector('video[data-reel-vid="0"]');
+        if (firstVid) {
+          if (firstItem && firstItem.startAt > 0.2) {
+            try { firstVid.currentTime = firstItem.startAt; } catch {}
+          }
+          tryAutoPlayVideo(firstVid);
+        }
+      }
+
+      // Auto-advance when ANY video ends (Full-Screen Reels OR inline Home / Watch!)
+      document.addEventListener('ended', (e) => {
+        const v = e.target;
+        if (!v || v.tagName !== 'VIDEO' || state.settings.autoPlayNext === false) return;
+        const host = document.getElementById('fsVideoHost');
+        if (host && !host.hidden && v.classList.contains('fs-video')) {
+          const curIdx = Number(v.getAttribute('data-reel-vid'));
+          if (curIdx + 1 >= fsReelItems.length - 2) {
+            const sc = document.getElementById('fsReelScroll');
+            const more = generateEndlessReelSlides(5);
+            if (sc && more.length) {
+              const startIdx = fsReelItems.length;
+              fsReelItems.push(...more);
+              const frag = document.createElement('div');
+              frag.innerHTML = more.map((it, k) => renderReelSlideHtml(it, startIdx + k)).join('');
+              Array.from(frag.children).forEach(node => {
+                sc.appendChild(node);
+                if (fsReelObserver) fsReelObserver.observe(node);
+              });
+            }
+          }
+          scrollToReelIdx(curIdx + 1);
+          setTimeout(() => {
+            const nxt = document.querySelector(`video[data-reel-vid="${curIdx + 1}"]`);
+            if (nxt && !document.getElementById('fsVideoHost').hidden) tryAutoPlayVideo(nxt);
+          }, 260);
+          return;
+        }
+        // Inline feed (Home or Watch) auto-advance to next video!
+        const scope = v.closest('#feedStream, #watchStream') || document.getElementById('vp');
+        if (!scope) return;
+        const allVids = Array.from(scope.querySelectorAll('video'));
+        const curPos = allVids.indexOf(v);
+        if (curPos === -1) return;
+        const playNextAt = (list, pos) => {
+          const nxt = list[pos + 1];
+          if (!nxt) return false;
+          try { nxt.scrollIntoView({ behavior: state.settings.reducedMotion ? 'auto' : 'smooth', block: 'center' }); } catch {}
+          setTimeout(() => tryAutoPlayVideo(nxt), 260);
+          toast('Playing next video…');
+          return true;
+        };
+        if (!playNextAt(allVids, curPos)) {
+          // Near the very bottom: trigger endless load and then play the newly loaded video!
+          const moreBtn = document.getElementById(state.screen === 'watch' ? 'watchInfMore' : 'infMore');
+          if (moreBtn) {
+            moreBtn.click();
+            setTimeout(() => {
+              const refreshed = Array.from(scope.querySelectorAll('video'));
+              playNextAt(refreshed, refreshed.indexOf(v));
+            }, 350);
+          }
+        }
+      }, true);
+
+      // Tap/click on video body (above the bottom native control bar) OR [data-fs-vid] opens Full-Screen Reels!
+      document.addEventListener('click', (e) => {
+        const fsBtn = e.target.closest && e.target.closest('[data-fs-vid]');
+        if (fsBtn) {
+          e.preventDefault(); e.stopPropagation();
+          const shellVid = fsBtn.closest('.video-shell')?.querySelector('video');
+          openFullScreenReels(shellVid || fsBtn.getAttribute('data-fs-vid'));
+          return;
+        }
+        const vid = e.target.closest && e.target.closest('video.bot-video');
+        if (!vid || vid.classList.contains('fs-video')) return;
+        const rect = vid.getBoundingClientRect();
+        // Leave bottom 46px free for native play/pause/mute/scrub controls
+        if (rect.height > 90 && (e.clientY - rect.top) > (rect.height - 46)) return;
+        e.preventDefault(); e.stopPropagation();
+        openFullScreenReels(vid);
+      }, true);
       function go(next) {
+        closeFullScreenReels();
         pauseAllVideos();
         if (['home','watch','create','circles','my_space'].includes(next)) state.tab = next;
         if (next !== 'messages') { state.selConv = null; chatDraftText = ''; keepChatFocus = false; document.body.classList.remove('in-chat', 'kb-open'); }
@@ -1612,6 +2064,7 @@
       function openChangelog() {
         const h = document.getElementById('modalHost'); h.hidden = false;
         const items = [
+          ['v2.4.2 Auto-Play Next & Full-Screen Vertical Reels', 'Videos now auto-advance to the next one when finished (with a Settings toggle). Tap any video or Full Screen to open the vertical infinite-scrolling Reels viewer with a dedicated top-right Exit button above the video so nothing covers playback.'],
           ['v2.4.0 Endless Mixed-Media Scrolling & Spark ML v2', 'Added on-device machine learning ranking (learns from likes, comments, reposts, saves, polls, shares, video plays, hashtags & dwell time with 15% discovery) plus a zero-lag endless Home & Watch feed mixing real photos, MP4 videos with sound, polls & posts from both bots and public users.'],
           ['v2.3.7 Clean Welcome Screen', 'Removed the overlapping profile picture strip from the Welcome screen for a cleaner, distraction-free launch view.'],
           ['v2.3.6 Clean Create Account & Log In Pages', 'Removed profile pictures and the avatar picker from Create Account and Log In for a cleaner, faster start. You can still add a profile picture anytime from My Space → Edit Profile.'],
@@ -1725,7 +2178,15 @@
         const h = document.getElementById('modalHost');
         h.hidden = true; h.innerHTML = '';
       }
-      document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeModal(); });
+      document.addEventListener('keydown', (e) => {
+        const fh = document.getElementById('fsVideoHost');
+        if (fh && !fh.hidden) {
+          if (e.key === 'Escape') { closeFullScreenReels(); return; }
+          if (e.key === 'ArrowDown') { e.preventDefault(); scrollToReelIdx(fsActiveIdx + 1); return; }
+          if (e.key === 'ArrowUp' && fsActiveIdx > 0) { e.preventDefault(); scrollToReelIdx(fsActiveIdx - 1); return; }
+        }
+        if (e.key === 'Escape') closeModal();
+      });
 
       function openReport(type, id, label) {
         const h = document.getElementById('modalHost'); h.hidden = false;
@@ -1899,7 +2360,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
 
       function rWelcome(vp) {
         vp.innerHTML = `<div style="flex:1;width:100%;min-height:100%;display:flex;flex-direction:column;justify-content:space-between;align-items:center;text-align:center;padding:calc(28px + env(safe-area-inset-top)) 22px calc(24px + env(safe-area-inset-bottom));background:linear-gradient(180deg, var(--elev) 0%, var(--base) 100%);gap:20px;">
-          <span class="pill p-em">UPDATE v2.4.1 · ENDLESS ML FEED</span>
+          <span class="pill p-em">UPDATE v2.4.2 · FULL-SCREEN REELS</span>
           <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;flex:1;max-width:460px;">
             <div style="padding:16px 20px;border-radius:28px;background:var(--card);border:1px solid var(--b-sub);box-shadow:0 12px 32px rgba(0,0,0,0.28);">${logo(104)}</div>
             <h1 style="font-size:50px;font-weight:900;font-style:italic;letter-spacing:-.05em;line-height:1;margin:0;">sparzi<span class="brand-dot">.</span></h1>
@@ -3907,7 +4368,8 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         const cIn = w.creator.split(/\s+/).map(x=>x[0]).join('').slice(0,2).toUpperCase();
         return `<article class="card" data-watch-id="${esc(w.id)}" style="padding:0;overflow:hidden;gap:0;">
           ${vUrl ? `<div class="video-shell">
-            <video class="bot-video" data-wid="${esc(w.id)}" src="${esc(vUrl)}" ${tSafe ? `poster="${esc(tSafe)}"` : ''} controls playsinline loop ${state.settings.audioMutedByDefault ? 'muted' : ''} preload="metadata" aria-label="${esc(w.title)}"></video>
+            <video class="bot-video" data-wid="${esc(w.id)}" data-vid-title="${esc(w.title)}" src="${esc(vUrl)}" ${tSafe ? `poster="${esc(tSafe)}"` : ''} controls playsinline ${state.settings.autoPlayNext !== false ? '' : 'loop'} ${state.settings.audioMutedByDefault ? 'muted' : ''} preload="metadata" aria-label="${esc(w.title)}"></video>
+            <button type="button" class="video-tap-fs" data-fs-vid="${esc(w.id)}" aria-label="Open ${esc(w.title)} full screen"></button>
           </div>` : `<div class="yt-thumb" data-pl="${w.id}" role="button" tabindex="0" aria-label="Play ${esc(w.title)}">
             ${tSafe ? `<img src="${esc(tSafe)}" alt="${esc(w.title)}"/>` : art(w.tone, 200)}
             <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:${pl?'rgba(0,0,0,0.45)':'rgba(0,0,0,0.18)'};padding:12px;">
@@ -3933,7 +4395,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
             <div class="acts" style="grid-template-columns:repeat(3,1fr);">
               <button class="act ${w.liked?'on':''}" data-wl="${w.id}" type="button">👍 ${w.likes.toLocaleString()}</button>
               <button class="act ${w.saved?'on':''}" data-ws="${w.id}" type="button">${w.saved?'★ Saved':'☆ Save'}</button>
-              <button class="act" style="color:var(--warn);" data-wr="${w.id}" data-wrl="${esc(w.title)}" type="button">Report</button>
+              <button class="act" data-fs-vid="${esc(w.id)}" type="button">⛶ Full Screen</button>
             </div>
           </div>
         </article>`;
@@ -4512,6 +4974,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
             ${(() => {
               const ms = getSparkMlSummary();
               return `<div class="rb"><h2 class="t-s" style="color:var(--em-hi);">Spark ML v2 · Endless Feed</h2><span class="pill p-em">${esc(ms.stage)}</span></div>
+                ${tg('autoPlayNext','Auto-play next video','Automatically scroll and play the next video when one finishes.')}
                 ${tg('sparkMlEnabled','On-device ML personalization','Learn from your likes, saves, comments, video plays, and reading time to tune your endless feed.')}
                 <p class="t-m" style="font-size:12px;">Signals learned: <strong style="color:var(--txt);">${ms.sigs}</strong> · Posts scrolled: <strong style="color:var(--txt);">${ms.seenCount}</strong> · Videos played: <strong style="color:var(--txt);">${ms.watchPlays}</strong> · Fav format: <strong style="color:var(--txt);">${esc(ms.fmtLabel)}</strong></p>
                 ${ms.topTags.length ? `<div class="row wrap" style="gap:5px;">${ms.topTags.map(t=>`<span class="pill p-i">#${esc(t)}</span>`).join('')}</div>` : '<p class="t-m" style="font-size:11.5px;">Scroll, like, save, or watch videos to teach Spark ML what you love.</p>'}
@@ -4664,7 +5127,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         vp.querySelector('#exp').onclick=openExport;
         vp.querySelector('#rst').onclick=()=>{
           pauseAllVideos(); cloudLogout();
-          clearInterval(playTimer); clearInterval(liveTimer); liveTimer=null; clearFriendTimers(); clearBotTimers(); clearTimeout(toastTimer); resetEndlessSession();
+          closeFullScreenReels(); clearInterval(playTimer); clearInterval(liveTimer); liveTimer=null; clearFriendTimers(); clearBotTimers(); clearTimeout(toastTimer); resetEndlessSession();
           closeModal(); toastEl.classList.remove('chat'); document.body.classList.remove('in-chat','kb-open');
           chatDraftText=''; keepChatFocus=false; fbDraftText=''; fbDraftRating=0; fbDraftCat='Feature';
           invitedSignup=false; activeLightboxPostId=null; openSparks={}; infLoading=false; quotaWarned=false;
@@ -4675,7 +5138,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         };
         vp.querySelector('#out').onclick=()=>{
           pauseAllVideos(); persistActiveAccountSnapshot(); cloudLogout();
-          clearInterval(playTimer); clearInterval(liveTimer); liveTimer=null; clearFriendTimers(); clearBotTimers(); resetEndlessSession();
+          closeFullScreenReels(); clearInterval(playTimer); clearInterval(liveTimer); liveTimer=null; clearFriendTimers(); clearBotTimers(); resetEndlessSession();
           closeModal(); toastEl.classList.remove('chat'); document.body.classList.remove('in-chat','kb-open');
           chatDraftText=''; keepChatFocus=false; fbDraftText=''; fbDraftRating=0;
           invitedSignup=false; activeLightboxPostId=null; openSparks={}; infLoading=false;

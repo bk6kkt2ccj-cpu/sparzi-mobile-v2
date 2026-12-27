@@ -1,7 +1,7 @@
 {
   "app": "Sparzi Mobile 2.0 Live Demo",
   "url": "https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html",
-  "currentVersion": "2.4.1",
+  "currentVersion": "2.4.2",
   "cadence": {
     "miniBugFixUpdates": {
       "frequency": "every_2_weeks",
@@ -43,8 +43,8 @@
   },
   "lastUpdated": "2026-12-27",
   "latestReleaseNotes": [
-    "Spark Engine ML v2 on-device personalization (learns from likes, comments, reposts, saves, polls, shares, video plays, hashtag taps, and dwell time with 15% fresh discovery and Settings toggle/reset)",
-    "True endless mixed-media Home & Watch streams mixing 12 real photos, 8 real MP4 videos with sound, polls, and posts from both Demo Bots and public Member accounts",
-    "Zero-lag incremental DOM appending on both Home (#feedStream) and Watch (#watchStream) \u2014 keeps playing videos uninterrupted, keeps localStorage tiny, and never detaches buttons during scroll"
+    "Enabled automatic advance & playback to the next video when any video ends (inline Home, Watch, and full-screen Reels, with an Auto-play next video toggle in Settings and Reels top bar)",
+    "Added tap-to-open Full-Screen Vertical Reels viewer (with WebKit-safe upper tap overlay leaving native bottom controls usable, plus Full Screen button)",
+    "Placed Exit button in a dedicated top-right safe-area bar strictly above the playing video stage (zero overlap / never overshadows playback) with infinite vertical scrolling powered by Spark ML v2"
   ]
 }
