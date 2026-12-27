@@ -1,7 +1,7 @@
 {
   "app": "Sparzi Mobile 2.0 Live Demo",
   "url": "https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html",
-  "currentVersion": "2.3.3",
+  "currentVersion": "2.3.4",
   "cadence": {
     "miniBugFixUpdates": {
       "frequency": "every_2_weeks",
@@ -45,9 +45,8 @@
   },
   "lastUpdated": "2026-12-26",
   "latestReleaseNotes": [
-    "Added persistent per-bot conversation memory & organic learning engine so bots remember your name, favorites, likes/dislikes, current projects, goals, recent mood, and favorite chat topics across sessions",
-    "Bots naturally acknowledge newly learned facts, greet you with personalized follow-ups when you return, and answer 'What do you remember about me?' accurately",
-    "Added a compact brain Memory chip in bot chat headers opening the What [Bot] Remembers viewer modal with a one-tap Forget All control (plus 'forget that' chat command)",
-    "Added a Bot conversation memory toggle in Settings and enforced strict per-account memory isolation with zero PII storage (phone numbers, emails, URLs, and passwords are never saved)"
+    "Added Share Sparzi Demo modal (on Welcome and Settings -> Share & Invite Friends) with a real scannable inline QR code, native Share sheet, Copy Link, and ready-to-paste Invite Message",
+    "Added ?start=signup smart deep link so invited friends land straight on Create Account with a welcome banner",
+    "Added dedicated Feedback & Feature Requests hub right inside Settings with category pills (Feature, Bug, Design, General), optional 1-5 star rating, saved history, Delete, Copy All, and native Send button"
   ]
 }

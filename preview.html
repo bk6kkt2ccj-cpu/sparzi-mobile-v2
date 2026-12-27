@@ -306,6 +306,12 @@
     .mem-btn { position: relative; min-height: 32px; padding: 0 9px; border-radius: 999px; border: 1px solid var(--b-sub); background: var(--elev); color: var(--txt); font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; gap: 4px; cursor: pointer; flex-shrink: 0; }
     .mem-btn.has { border-color: var(--em-brd); color: var(--em-hi); background: var(--em-soft); }
     .mem-list { display: flex; flex-direction: column; gap: 6px; }
+    .qr-box { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 14px; border-radius: 18px; background: #FFFFFF; border: 1px solid var(--b-sub); align-self: center; box-shadow: 0 6px 20px rgba(0,0,0,0.22); }
+    .qr-box svg { display: block; width: 172px; height: 172px; }
+    .star-row { display: flex; gap: 6px; align-items: center; }
+    .star-btn { min-width: 36px; min-height: 36px; border-radius: 10px; border: 1px solid var(--b-sub); background: var(--deep); color: var(--muted); font-size: 18px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+    .star-btn.on { color: #FACC15; border-color: rgba(250,204,21,0.55); background: rgba(250,204,21,0.12); }
+    .fb-item { background: var(--deep); border: 1px solid var(--b-sub); border-radius: 12px; padding: 9px 11px; display: flex; flex-direction: column; gap: 4px; }
     .mem-item { padding: 8px 11px; border-radius: 12px; background: var(--deep); border: 1px solid var(--b-sub); font-size: 12.5px; color: var(--txt2); display: flex; justify-content: space-between; gap: 8px; align-items: center; }
     .typing-dots { display: inline-flex; align-items: center; gap: 4px; padding: 3px 2px; }
     .typing-dots span { width: 7px; height: 7px; border-radius: 999px; background: var(--em-hi); animation: spDot 1.15s infinite ease-in-out; }
@@ -486,7 +492,7 @@
   <div class="stage">
     <div id="frame" class="frame" role="application" aria-label="Sparzi Mobile 2.0">
       <header id="topbar" class="topbar" hidden></header>
-      <div id="demobar" class="demo-bar" hidden>v2.3.3 · Bots Remember &amp; Learn</div>
+      <div id="demobar" class="demo-bar" hidden>v2.3.4 · Easy Sharing &amp; Feedback Hub</div>
       <div id="ptr" class="ptr" aria-live="polite" hidden><span id="ptrIco" class="ptr-ico">↓</span><span id="ptrTxt">Pull down to refresh…</span></div>
       <main id="vp" class="vp"></main>
       <nav id="tabbar" class="tabbar" aria-label="Primary tabs" hidden></nav>
@@ -1451,7 +1457,77 @@
         draft.aud = 'friends';
       }
 
-      const APP_VERSION = '2.3.3';
+      const APP_VERSION = '2.3.4';
+      // ---- v2.3.4 Share Demo Link, QR Code & Invite Onboarding ----
+      const SHARE_SIGNUP_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html?start=signup';
+      const SHARE_DUAL_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/side-by-side.html';
+      const SHARE_INVITE_TEXT = `Try Sparzi Mobile 2.0! Create your account & jump right in (works on iPhone, iPad & Android):\n${SHARE_SIGNUP_URL}`;
+      const INVITE_QR_SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 41 41" width="176" height="176" shape-rendering="crispEdges" role="img" aria-label="QR code to open Sparzi signup"><rect width="41" height="41" fill="#FFFFFF"/><path fill="#09111E" d="M2 2h1v1h-1zM3 2h1v1h-1zM4 2h1v1h-1zM5 2h1v1h-1zM6 2h1v1h-1zM7 2h1v1h-1zM8 2h1v1h-1zM11 2h1v1h-1zM12 2h1v1h-1zM13 2h1v1h-1zM18 2h1v1h-1zM19 2h1v1h-1zM20 2h1v1h-1zM21 2h1v1h-1zM27 2h1v1h-1zM28 2h1v1h-1zM32 2h1v1h-1zM33 2h1v1h-1zM34 2h1v1h-1zM35 2h1v1h-1zM36 2h1v1h-1zM37 2h1v1h-1zM38 2h1v1h-1zM2 3h1v1h-1zM8 3h1v1h-1zM10 3h1v1h-1zM11 3h1v1h-1zM12 3h1v1h-1zM13 3h1v1h-1zM15 3h1v1h-1zM17 3h1v1h-1zM18 3h1v1h-1zM19 3h1v1h-1zM20 3h1v1h-1zM21 3h1v1h-1zM26 3h1v1h-1zM27 3h1v1h-1zM32 3h1v1h-1zM38 3h1v1h-1zM2 4h1v1h-1zM4 4h1v1h-1zM5 4h1v1h-1zM6 4h1v1h-1zM8 4h1v1h-1zM10 4h1v1h-1zM12 4h1v1h-1zM13 4h1v1h-1zM17 4h1v1h-1zM21 4h1v1h-1zM22 4h1v1h-1zM23 4h1v1h-1zM24 4h1v1h-1zM25 4h1v1h-1zM26 4h1v1h-1zM28 4h1v1h-1zM30 4h1v1h-1zM32 4h1v1h-1zM34 4h1v1h-1zM35 4h1v1h-1zM36 4h1v1h-1zM38 4h1v1h-1zM2 5h1v1h-1zM4 5h1v1h-1zM5 5h1v1h-1zM6 5h1v1h-1zM8 5h1v1h-1zM10 5h1v1h-1zM12 5h1v1h-1zM13 5h1v1h-1zM14 5h1v1h-1zM15 5h1v1h-1zM17 5h1v1h-1zM19 5h1v1h-1zM21 5h1v1h-1zM23 5h1v1h-1zM26 5h1v1h-1zM27 5h1v1h-1zM29 5h1v1h-1zM30 5h1v1h-1zM32 5h1v1h-1zM34 5h1v1h-1zM35 5h1v1h-1zM36 5h1v1h-1zM38 5h1v1h-1zM2 6h1v1h-1zM4 6h1v1h-1zM5 6h1v1h-1zM6 6h1v1h-1zM8 6h1v1h-1zM14 6h1v1h-1zM15 6h1v1h-1zM16 6h1v1h-1zM21 6h1v1h-1zM22 6h1v1h-1zM23 6h1v1h-1zM24 6h1v1h-1zM25 6h1v1h-1zM27 6h1v1h-1zM30 6h1v1h-1zM32 6h1v1h-1zM34 6h1v1h-1zM35 6h1v1h-1zM36 6h1v1h-1zM38 6h1v1h-1zM2 7h1v1h-1zM8 7h1v1h-1zM11 7h1v1h-1zM12 7h1v1h-1zM14 7h1v1h-1zM16 7h1v1h-1zM17 7h1v1h-1zM20 7h1v1h-1zM22 7h1v1h-1zM24 7h1v1h-1zM32 7h1v1h-1zM38 7h1v1h-1zM2 8h1v1h-1zM3 8h1v1h-1zM4 8h1v1h-1zM5 8h1v1h-1zM6 8h1v1h-1zM7 8h1v1h-1zM8 8h1v1h-1zM10 8h1v1h-1zM12 8h1v1h-1zM14 8h1v1h-1zM16 8h1v1h-1zM18 8h1v1h-1zM20 8h1v1h-1zM22 8h1v1h-1zM24 8h1v1h-1zM26 8h1v1h-1zM28 8h1v1h-1zM30 8h1v1h-1zM32 8h1v1h-1zM33 8h1v1h-1zM34 8h1v1h-1zM35 8h1v1h-1zM36 8h1v1h-1zM37 8h1v1h-1zM38 8h1v1h-1zM10 9h1v1h-1zM14 9h1v1h-1zM17 9h1v1h-1zM21 9h1v1h-1zM22 9h1v1h-1zM25 9h1v1h-1zM29 9h1v1h-1zM2 10h1v1h-1zM8 10h1v1h-1zM10 10h1v1h-1zM11 10h1v1h-1zM17 10h1v1h-1zM20 10h1v1h-1zM21 10h1v1h-1zM27 10h1v1h-1zM28 10h1v1h-1zM29 10h1v1h-1zM31 10h1v1h-1zM32 10h1v1h-1zM35 10h1v1h-1zM36 10h1v1h-1zM37 10h1v1h-1zM5 11h1v1h-1zM6 11h1v1h-1zM7 11h1v1h-1zM9 11h1v1h-1zM10 11h1v1h-1zM11 11h1v1h-1zM12 11h1v1h-1zM13 11h1v1h-1zM16 11h1v1h-1zM22 11h1v1h-1zM25 11h1v1h-1zM29 11h1v1h-1zM30 11h1v1h-1zM31 11h1v1h-1zM33 11h1v1h-1zM34 11h1v1h-1zM35 11h1v1h-1zM37 11h1v1h-1zM2 12h1v1h-1zM3 12h1v1h-1zM4 12h1v1h-1zM6 12h1v1h-1zM8 12h1v1h-1zM9 12h1v1h-1zM11 12h1v1h-1zM13 12h1v1h-1zM14 12h1v1h-1zM15 12h1v1h-1zM20 12h1v1h-1zM23 12h1v1h-1zM24 12h1v1h-1zM27 12h1v1h-1zM29 12h1v1h-1zM30 12h1v1h-1zM32 12h1v1h-1zM35 12h1v1h-1zM37 12h1v1h-1zM38 12h1v1h-1zM3 13h1v1h-1zM7 13h1v1h-1zM12 13h1v1h-1zM14 13h1v1h-1zM15 13h1v1h-1zM16 13h1v1h-1zM17 13h1v1h-1zM18 13h1v1h-1zM20 13h1v1h-1zM26 13h1v1h-1zM28 13h1v1h-1zM29 13h1v1h-1zM30 13h1v1h-1zM35 13h1v1h-1zM38 13h1v1h-1zM3 14h1v1h-1zM5 14h1v1h-1zM6 14h1v1h-1zM8 14h1v1h-1zM9 14h1v1h-1zM10 14h1v1h-1zM12 14h1v1h-1zM16 14h1v1h-1zM18 14h1v1h-1zM21 14h1v1h-1zM22 14h1v1h-1zM25 14h1v1h-1zM26 14h1v1h-1zM29 14h1v1h-1zM32 14h1v1h-1zM33 14h1v1h-1zM35 14h1v1h-1zM38 14h1v1h-1zM4 15h1v1h-1zM9 15h1v1h-1zM10 15h1v1h-1zM11 15h1v1h-1zM12 15h1v1h-1zM14 15h1v1h-1zM15 15h1v1h-1zM16 15h1v1h-1zM17 15h1v1h-1zM18 15h1v1h-1zM19 15h1v1h-1zM20 15h1v1h-1zM21 15h1v1h-1zM23 15h1v1h-1zM25 15h1v1h-1zM29 15h1v1h-1zM33 15h1v1h-1zM35 15h1v1h-1zM2 16h1v1h-1zM3 16h1v1h-1zM4 16h1v1h-1zM5 16h1v1h-1zM7 16h1v1h-1zM8 16h1v1h-1zM9 16h1v1h-1zM10 16h1v1h-1zM12 16h1v1h-1zM13 16h1v1h-1zM15 16h1v1h-1zM16 16h1v1h-1zM17 16h1v1h-1zM18 16h1v1h-1zM19 16h1v1h-1zM22 16h1v1h-1zM23 16h1v1h-1zM24 16h1v1h-1zM26 16h1v1h-1zM28 16h1v1h-1zM29 16h1v1h-1zM32 16h1v1h-1zM33 16h1v1h-1zM34 16h1v1h-1zM35 16h1v1h-1zM37 16h1v1h-1zM38 16h1v1h-1zM4 17h1v1h-1zM5 17h1v1h-1zM6 17h1v1h-1zM12 17h1v1h-1zM14 17h1v1h-1zM15 17h1v1h-1zM19 17h1v1h-1zM20 17h1v1h-1zM21 17h1v1h-1zM25 17h1v1h-1zM28 17h1v1h-1zM33 17h1v1h-1zM35 17h1v1h-1zM36 17h1v1h-1zM37 17h1v1h-1zM38 17h1v1h-1zM2 18h1v1h-1zM3 18h1v1h-1zM4 18h1v1h-1zM5 18h1v1h-1zM8 18h1v1h-1zM9 18h1v1h-1zM14 18h1v1h-1zM15 18h1v1h-1zM18 18h1v1h-1zM21 18h1v1h-1zM22 18h1v1h-1zM24 18h1v1h-1zM25 18h1v1h-1zM26 18h1v1h-1zM27 18h1v1h-1zM28 18h1v1h-1zM29 18h1v1h-1zM30 18h1v1h-1zM31 18h1v1h-1zM32 18h1v1h-1zM33 18h1v1h-1zM34 18h1v1h-1zM36 18h1v1h-1zM2 19h1v1h-1zM5 19h1v1h-1zM6 19h1v1h-1zM12 19h1v1h-1zM15 19h1v1h-1zM16 19h1v1h-1zM20 19h1v1h-1zM21 19h1v1h-1zM22 19h1v1h-1zM23 19h1v1h-1zM24 19h1v1h-1zM25 19h1v1h-1zM27 19h1v1h-1zM29 19h1v1h-1zM30 19h1v1h-1zM33 19h1v1h-1zM35 19h1v1h-1zM37 19h1v1h-1zM3 20h1v1h-1zM4 20h1v1h-1zM7 20h1v1h-1zM8 20h1v1h-1zM14 20h1v1h-1zM17 20h1v1h-1zM19 20h1v1h-1zM20 20h1v1h-1zM21 20h1v1h-1zM23 20h1v1h-1zM24 20h1v1h-1zM25 20h1v1h-1zM26 20h1v1h-1zM28 20h1v1h-1zM29 20h1v1h-1zM31 20h1v1h-1zM36 20h1v1h-1zM38 20h1v1h-1zM3 21h1v1h-1zM5 21h1v1h-1zM7 21h1v1h-1zM10 21h1v1h-1zM12 21h1v1h-1zM13 21h1v1h-1zM14 21h1v1h-1zM15 21h1v1h-1zM16 21h1v1h-1zM22 21h1v1h-1zM30 21h1v1h-1zM31 21h1v1h-1zM33 21h1v1h-1zM34 21h1v1h-1zM38 21h1v1h-1zM2 22h1v1h-1zM3 22h1v1h-1zM5 22h1v1h-1zM7 22h1v1h-1zM8 22h1v1h-1zM9 22h1v1h-1zM12 22h1v1h-1zM13 22h1v1h-1zM16 22h1v1h-1zM17 22h1v1h-1zM19 22h1v1h-1zM24 22h1v1h-1zM26 22h1v1h-1zM27 22h1v1h-1zM29 22h1v1h-1zM30 22h1v1h-1zM32 22h1v1h-1zM34 22h1v1h-1zM35 22h1v1h-1zM36 22h1v1h-1zM2 23h1v1h-1zM3 23h1v1h-1zM4 23h1v1h-1zM5 23h1v1h-1zM13 23h1v1h-1zM14 23h1v1h-1zM16 23h1v1h-1zM17 23h1v1h-1zM21 23h1v1h-1zM25 23h1v1h-1zM26 23h1v1h-1zM27 23h1v1h-1zM28 23h1v1h-1zM29 23h1v1h-1zM31 23h1v1h-1zM34 23h1v1h-1zM36 23h1v1h-1zM2 24h1v1h-1zM3 24h1v1h-1zM6 24h1v1h-1zM8 24h1v1h-1zM10 24h1v1h-1zM11 24h1v1h-1zM13 24h1v1h-1zM15 24h1v1h-1zM16 24h1v1h-1zM17 24h1v1h-1zM18 24h1v1h-1zM20 24h1v1h-1zM22 24h1v1h-1zM28 24h1v1h-1zM29 24h1v1h-1zM30 24h1v1h-1zM31 24h1v1h-1zM32 24h1v1h-1zM33 24h1v1h-1zM34 24h1v1h-1zM35 24h1v1h-1zM37 24h1v1h-1zM38 24h1v1h-1zM3 25h1v1h-1zM5 25h1v1h-1zM6 25h1v1h-1zM10 25h1v1h-1zM12 25h1v1h-1zM18 25h1v1h-1zM24 25h1v1h-1zM28 25h1v1h-1zM29 25h1v1h-1zM31 25h1v1h-1zM32 25h1v1h-1zM33 25h1v1h-1zM34 25h1v1h-1zM35 25h1v1h-1zM3 26h1v1h-1zM4 26h1v1h-1zM8 26h1v1h-1zM9 26h1v1h-1zM10 26h1v1h-1zM14 26h1v1h-1zM15 26h1v1h-1zM16 26h1v1h-1zM18 26h1v1h-1zM19 26h1v1h-1zM20 26h1v1h-1zM25 26h1v1h-1zM30 26h1v1h-1zM32 26h1v1h-1zM33 26h1v1h-1zM37 26h1v1h-1zM38 26h1v1h-1zM2 27h1v1h-1zM7 27h1v1h-1zM18 27h1v1h-1zM21 27h1v1h-1zM22 27h1v1h-1zM25 27h1v1h-1zM27 27h1v1h-1zM29 27h1v1h-1zM30 27h1v1h-1zM31 27h1v1h-1zM35 27h1v1h-1zM36 27h1v1h-1zM2 28h1v1h-1zM5 28h1v1h-1zM6 28h1v1h-1zM7 28h1v1h-1zM8 28h1v1h-1zM9 28h1v1h-1zM11 28h1v1h-1zM13 28h1v1h-1zM14 28h1v1h-1zM16 28h1v1h-1zM19 28h1v1h-1zM20 28h1v1h-1zM23 28h1v1h-1zM24 28h1v1h-1zM28 28h1v1h-1zM29 28h1v1h-1zM30 28h1v1h-1zM31 28h1v1h-1zM32 28h1v1h-1zM34 28h1v1h-1zM37 28h1v1h-1zM38 28h1v1h-1zM2 29h1v1h-1zM4 29h1v1h-1zM6 29h1v1h-1zM7 29h1v1h-1zM9 29h1v1h-1zM10 29h1v1h-1zM11 29h1v1h-1zM14 29h1v1h-1zM15 29h1v1h-1zM17 29h1v1h-1zM20 29h1v1h-1zM21 29h1v1h-1zM25 29h1v1h-1zM26 29h1v1h-1zM30 29h1v1h-1zM34 29h1v1h-1zM35 29h1v1h-1zM36 29h1v1h-1zM37 29h1v1h-1zM2 30h1v1h-1zM5 30h1v1h-1zM8 30h1v1h-1zM10 30h1v1h-1zM12 30h1v1h-1zM14 30h1v1h-1zM15 30h1v1h-1zM16 30h1v1h-1zM19 30h1v1h-1zM21 30h1v1h-1zM24 30h1v1h-1zM27 30h1v1h-1zM28 30h1v1h-1zM30 30h1v1h-1zM31 30h1v1h-1zM32 30h1v1h-1zM33 30h1v1h-1zM34 30h1v1h-1zM36 30h1v1h-1zM10 31h1v1h-1zM12 31h1v1h-1zM17 31h1v1h-1zM19 31h1v1h-1zM21 31h1v1h-1zM22 31h1v1h-1zM23 31h1v1h-1zM25 31h1v1h-1zM27 31h1v1h-1zM30 31h1v1h-1zM34 31h1v1h-1zM2 32h1v1h-1zM3 32h1v1h-1zM4 32h1v1h-1zM5 32h1v1h-1zM6 32h1v1h-1zM7 32h1v1h-1zM8 32h1v1h-1zM11 32h1v1h-1zM15 32h1v1h-1zM17 32h1v1h-1zM21 32h1v1h-1zM22 32h1v1h-1zM23 32h1v1h-1zM24 32h1v1h-1zM25 32h1v1h-1zM26 32h1v1h-1zM27 32h1v1h-1zM30 32h1v1h-1zM32 32h1v1h-1zM34 32h1v1h-1zM38 32h1v1h-1zM2 33h1v1h-1zM8 33h1v1h-1zM13 33h1v1h-1zM14 33h1v1h-1zM16 33h1v1h-1zM19 33h1v1h-1zM20 33h1v1h-1zM21 33h1v1h-1zM22 33h1v1h-1zM24 33h1v1h-1zM26 33h1v1h-1zM29 33h1v1h-1zM30 33h1v1h-1zM34 33h1v1h-1zM37 33h1v1h-1zM2 34h1v1h-1zM4 34h1v1h-1zM5 34h1v1h-1zM6 34h1v1h-1zM8 34h1v1h-1zM11 34h1v1h-1zM13 34h1v1h-1zM14 34h1v1h-1zM15 34h1v1h-1zM16 34h1v1h-1zM18 34h1v1h-1zM21 34h1v1h-1zM24 34h1v1h-1zM27 34h1v1h-1zM29 34h1v1h-1zM30 34h1v1h-1zM31 34h1v1h-1zM32 34h1v1h-1zM33 34h1v1h-1zM34 34h1v1h-1zM36 34h1v1h-1zM37 34h1v1h-1zM2 35h1v1h-1zM4 35h1v1h-1zM5 35h1v1h-1zM6 35h1v1h-1zM8 35h1v1h-1zM11 35h1v1h-1zM12 35h1v1h-1zM13 35h1v1h-1zM14 35h1v1h-1zM15 35h1v1h-1zM18 35h1v1h-1zM19 35h1v1h-1zM20 35h1v1h-1zM21 35h1v1h-1zM24 35h1v1h-1zM25 35h1v1h-1zM29 35h1v1h-1zM31 35h1v1h-1zM32 35h1v1h-1zM35 35h1v1h-1zM36 35h1v1h-1zM38 35h1v1h-1zM2 36h1v1h-1zM4 36h1v1h-1zM5 36h1v1h-1zM6 36h1v1h-1zM8 36h1v1h-1zM11 36h1v1h-1zM15 36h1v1h-1zM16 36h1v1h-1zM17 36h1v1h-1zM18 36h1v1h-1zM19 36h1v1h-1zM20 36h1v1h-1zM22 36h1v1h-1zM27 36h1v1h-1zM29 36h1v1h-1zM30 36h1v1h-1zM35 36h1v1h-1zM36 36h1v1h-1zM37 36h1v1h-1zM38 36h1v1h-1zM2 37h1v1h-1zM8 37h1v1h-1zM12 37h1v1h-1zM15 37h1v1h-1zM20 37h1v1h-1zM21 37h1v1h-1zM22 37h1v1h-1zM25 37h1v1h-1zM28 37h1v1h-1zM30 37h1v1h-1zM31 37h1v1h-1zM32 37h1v1h-1zM34 37h1v1h-1zM38 37h1v1h-1zM2 38h1v1h-1zM3 38h1v1h-1zM4 38h1v1h-1zM5 38h1v1h-1zM6 38h1v1h-1zM7 38h1v1h-1zM8 38h1v1h-1zM10 38h1v1h-1zM11 38h1v1h-1zM12 38h1v1h-1zM14 38h1v1h-1zM17 38h1v1h-1zM18 38h1v1h-1zM21 38h1v1h-1zM22 38h1v1h-1zM24 38h1v1h-1zM30 38h1v1h-1zM31 38h1v1h-1zM33 38h1v1h-1zM38 38h1v1h-1z"/></svg>';
+      let invitedSignup = false;
+      let fbDraftCat = 'Feature';
+      let fbDraftRating = 0;
+      let fbDraftText = '';
+
+      async function copyTextSafe(txt, okMsg) {
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(txt);
+            toast(okMsg); return true;
+          }
+        } catch {}
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = txt; ta.setAttribute('readonly', '');
+          ta.style.cssText = 'position:fixed;left:-9999px;top:0;';
+          document.body.appendChild(ta); ta.select();
+          document.execCommand('copy'); document.body.removeChild(ta);
+          toast(okMsg); return true;
+        } catch {
+          toast('Tap & hold the link to copy'); return false;
+        }
+      }
+      function buildFeedbackSummary() {
+        const lines = (state.feedback || []).map(f => {
+          const stars = f.rating ? ` [${'★'.repeat(f.rating)}${'☆'.repeat(5 - f.rating)}]` : '';
+          return `- [${f.cat}]${stars} ${f.text} (${f.at || 'today'})`;
+        });
+        return `Sparzi Demo Feedback (v${APP_VERSION}):\n${lines.join('\n')}`;
+      }
+      async function shareOrCopy(title, text, url, okMsg) {
+        if (navigator.share) {
+          try {
+            await navigator.share(url ? { title, text, url } : { title, text });
+            return;
+          } catch (e) {
+            if (e && e.name === 'AbortError') return;
+          }
+        }
+        copyTextSafe(url && !text.includes(url) ? `${text}\n${url}` : (text || url), okMsg);
+      }
+      function openShareDemoModal() {
+        const h = document.getElementById('modalHost'); h.hidden = false;
+        h.innerHTML = `<div class="modal-bg" id="mbg"><div class="modal" role="dialog" aria-modal="true" aria-label="Share Sparzi Demo">
+          <div class="rb"><h3 class="t-s">Share Sparzi Demo</h3><span class="pill p-em">v${APP_VERSION}</span></div>
+          <p class="t-2" style="font-size:12.5px;">Anyone who opens this link or scans the QR code jumps straight to <strong>Create Account</strong> on iPhone, iPad, or Android.</p>
+          <div class="qr-box">${INVITE_QR_SVG}<span style="color:#09111E;font-size:10.5px;font-weight:800;letter-spacing:.02em;">SCAN TO CREATE ACCOUNT</span></div>
+          <input id="shUrl" class="inp" readonly value="${SHARE_SIGNUP_URL}" aria-label="Direct invite link" style="font-size:12px;text-align:center;min-height:40px;padding:6px 10px;"/>
+          <div class="row" style="gap:6px;">
+            <button id="shNative" class="btn btn-p btn-sm grow" type="button">↗ Share…</button>
+            <button id="shCopy" class="btn btn-s btn-sm grow" type="button">Copy Link</button>
+          </div>
+          <button id="shInvite" class="btn btn-s btn-sm btn-w" type="button">Copy Friendly Invite Message</button>
+          <a href="${SHARE_DUAL_URL}" class="pill p-i" style="align-self:center;padding:6px 12px;font-size:11.5px;text-decoration:none;">📱 Android + iPhone Side-by-Side Link</a>
+          <p class="t-m" style="font-size:11px;text-align:center;line-height:1.4;">Save to Home Screen: <strong>iPhone Safari</strong> → Share → Add to Home Screen · <strong>Android Chrome</strong> → ⋮ → Add to Home screen.</p>
+          <button id="mclose" class="btn btn-g btn-w" type="button" style="min-height:38px;">Done</button>
+        </div></div>`;
+        h.querySelector('#mclose').onclick = closeModal;
+        h.querySelector('#mbg').onclick = (e) => { if (e.target.id === 'mbg') closeModal(); };
+        h.querySelector('#shUrl').onclick = (e) => { e.target.select(); copyTextSafe(SHARE_SIGNUP_URL, 'Invite link copied!'); };
+        h.querySelector('#shCopy').onclick = () => copyTextSafe(SHARE_SIGNUP_URL, 'Invite link copied!');
+        h.querySelector('#shInvite').onclick = () => copyTextSafe(SHARE_INVITE_TEXT, 'Invite message copied! Ready to paste.');
+        h.querySelector('#shNative').onclick = () => shareOrCopy('Sparzi Mobile 2.0 Demo', 'Try Sparzi Mobile 2.0 — create your account & start exploring!', SHARE_SIGNUP_URL, 'Invite link copied!');
+      }
+
       function pauseAllVideos(exceptEl = null) {
         document.querySelectorAll('video').forEach(v => {
           if (v !== exceptEl && !v.paused) {
@@ -1779,7 +1855,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           ['user-kai','KN','Kai','#3B82F6']
         ];
         vp.innerHTML = `<div style="flex:1;width:100%;min-height:100%;display:flex;flex-direction:column;justify-content:space-between;align-items:center;text-align:center;padding:calc(28px + env(safe-area-inset-top)) 22px calc(24px + env(safe-area-inset-bottom));background:linear-gradient(180deg, var(--elev) 0%, var(--base) 100%);gap:20px;">
-          <span class="pill p-em">UPDATE v2.3.3 · BOT MEMORY &amp; CHAT</span>
+          <span class="pill p-em">UPDATE v2.3.4 · SHARE &amp; FEEDBACK</span>
           <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;flex:1;max-width:460px;">
             <div style="padding:16px 20px;border-radius:28px;background:var(--card);border:1px solid var(--b-sub);box-shadow:0 12px 32px rgba(0,0,0,0.28);">${logo(104)}</div>
             <h1 style="font-size:50px;font-weight:900;font-style:italic;letter-spacing:-.05em;line-height:1;margin:0;">sparzi<span class="brand-dot">.</span></h1>
@@ -1799,13 +1875,14 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
             <button id="wL" class="btn btn-s btn-w" type="button" style="min-height:50px;font-size:15.5px;">Log In</button>
             <button id="wE" class="btn btn-g btn-w" type="button" style="font-size:14.5px;">Explore Demo →</button>
             <button id="wInst" class="pill p-em" type="button" style="align-self:center;padding:7px 14px;cursor:pointer;font-size:12px;" hidden>⊕ Save to Home Screen</button>
-            <a id="wDual" href="./side-by-side.html" class="pill p-i" style="align-self:center;padding:6px 13px;font-size:11.5px;text-decoration:none;">📱 Android + iPhone Side-by-Side</a>
+            <div class="row wrap" style="gap:7px;justify-content:center;"><button id="wShare" class="pill p-em" type="button" style="padding:6px 13px;font-size:11.5px;cursor:pointer;">↗ Share Demo &amp; QR</button><a id="wDual" href="./side-by-side.html" class="pill p-i" style="padding:6px 13px;font-size:11.5px;text-decoration:none;">📱 Side-by-Side</a></div>
             <p class="t-m" style="text-align:center;font-size:11.5px;margin-top:4px;">Fictional local demo · Zero real PII collected · Supabase Ready</p>
           </div>
         </div>`;
         vp.querySelector('#wR').onclick = () => go('registration');
         vp.querySelector('#wL').onclick = () => go('login');
         vp.querySelector('#wE').onclick = () => { state.user = Object.assign({}, PERSONAS[0]); state.auth = true; applyAge(state.user.ageBand); go('home'); toast('Entered Demo Mode as Maya Lin'); };
+        const wShare = vp.querySelector('#wShare'); if (wShare) wShare.onclick = openShareDemoModal;
         const wInst = vp.querySelector('#wInst');
         if (wInst && !isStandalone() && !IS_EMBED) { wInst.hidden = false; wInst.textContent = PLATFORM === 'android' ? '⊕ Install on Android' : '⊕ Save to Home Screen'; wInst.onclick = openInstall; }
         const wDual = vp.querySelector('#wDual');
@@ -1824,7 +1901,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           vp.querySelectorAll('[data-rav]').forEach(btn => btn.classList.toggle('on', MEDIA_AVATARS[btn.getAttribute('data-rav')] === chosenAv));
         };
         vp.innerHTML = `<div class="pad" style="padding-top:calc(14px + env(safe-area-inset-top));padding-bottom:calc(24px + env(safe-area-inset-bottom));"><button id="rb" class="btn btn-g" style="align-self:flex-start;padding-left:0;" type="button">← Back</button>
-          <div style="text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px;">${logo(54)}<h1 class="t-h">Create Account</h1><span class="pill ${hasCloudAuth()?'p-em':'p-w'}">${hasCloudAuth()?'CLOUD ACCOUNT · ALL DEVICES':'DEVICE ACCOUNT · ENCRYPTED'}</span></div>
+          <div style="text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px;">${logo(54)}${invitedSignup?'<span class="pill p-em">🎉 You’re invited to try Sparzi!</span>':''}<h1 class="t-h">Create Account</h1><span class="pill ${hasCloudAuth()?'p-em':'p-w'}">${hasCloudAuth()?'CLOUD ACCOUNT · ALL DEVICES':'DEVICE ACCOUNT · ENCRYPTED'}</span></div>
           <div class="card">
             <div style="display:flex;flex-direction:column;align-items:center;gap:9px;padding-bottom:6px;border-bottom:1px solid var(--b-sub);">
               <div id="rAvPrev" class="av av-lg" style="background:#16A34A;width:72px;height:72px;border-color:var(--em-hi);">${safeImgSrc(chosenAv) ? `<img class="av-img" src="${esc(safeImgSrc(chosenAv))}" alt="Selected profile picture"/>` : 'JL'}</div>
@@ -3788,6 +3865,13 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         const s=state.settings;
         const tg=(k,t,d)=>`<div class="tg-row"><div class="col grow" style="gap:1px;"><strong style="font-size:13.5px;">${t}</strong><span class="t-m" style="font-size:11.5px;">${d}</span></div><button class="sw ${s[k]?'on':''}" data-tg="${k}" type="button" role="switch" aria-checked="${Boolean(s[k])}" aria-label="${t}"></button></div>`;
         vp.innerHTML = `<div class="pad"><div class="rb"><h1 class="t-h">Settings &amp; Privacy</h1><span class="pill p-i">RLS Ready</span></div>
+          <section class="card"><h2 class="t-s" style="color:var(--em-hi);">Share &amp; Invite Friends</h2>
+            <p class="t-2" style="font-size:12.5px;">Share a direct signup link or scannable QR code so anyone can create an account and start right away on iPhone, iPad, or Android.</p>
+            <div class="row" style="gap:6px;">
+              <button id="setShare" class="btn btn-p btn-sm grow" type="button">↗ Share &amp; QR Code</button>
+              <button id="setCopyLink" class="btn btn-s btn-sm grow" type="button">Copy Invite Link</button>
+            </div>
+          </section>
           <section class="card"><h2 class="t-s" style="color:var(--em-hi);">Appearance</h2>
             <div><span class="lbl">Theme Mode</span><div class="rail"><button class="chip ${(s.theme||'dark')==='dark'?'on':''}" data-theme="dark" type="button" aria-pressed="${(s.theme||'dark')==='dark'}">🌙 Dark Mode</button><button class="chip ${s.theme==='light'?'on':''}" data-theme="light" type="button" aria-pressed="${s.theme==='light'}">☀️ Light Mode</button></div></div>
             <div style="border-top:1px solid var(--b-sub);padding-top:10px;display:flex;flex-direction:column;gap:8px;">
@@ -3842,6 +3926,38 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           <section class="card"><h2 class="t-s" style="color:var(--em-hi);">Account Storage Status</h2>
             <p class="t-2" style="font-size:12.5px;">${state.user?.cloudBacked ? '<strong>Cloud Synced (Supabase):</strong> Log in from any iPhone, iPad, or Android with your username &amp; password.' : (state.user?.isCustomAccount ? '<strong>Saved on this device (PBKDF2 encrypted):</strong> Your account, bio, avatar, posts &amp; settings survive Sign Out here. Cross-device login turns on once the Supabase anon key is connected.' : '<strong>Demo Persona:</strong> Create an account with a username &amp; password to save your profile across sign-outs.')}</p>
           </section>
+          <section class="card"><div class="rb"><h2 class="t-s" style="color:var(--em-hi);">Feedback &amp; Feature Requests</h2>${state.feedback.length?`<span class="pill p-em">${state.feedback.length}</span>`:''}</div>
+            <p class="t-2" style="font-size:12.5px;">Help improve Sparzi! Share bugs, design notes, or new features you’d love to see.</p>
+            <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;">
+              ${[['Feature','💡 Feature'],['Bug','🐞 Bug'],['Design','🎨 Design'],['General','💬 General']].map(([k,l])=>`<button type="button" class="chip ${fbDraftCat===k?'on':''}" data-fbcat="${k}" style="min-height:34px;padding:0 4px;font-size:11px;justify-content:center;">${l}</button>`).join('')}
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+              <span class="t-m" style="font-size:11.5px;">Rate the demo (optional)</span>
+              <div class="star-row" role="group" aria-label="Rate Sparzi demo">
+                ${[1,2,3,4,5].map(n=>`<button type="button" class="star-btn ${fbDraftRating>=n?'on':''}" data-fbstar="${n}" aria-label="${n} stars">${fbDraftRating>=n?'★':'☆'}</button>`).join('')}
+              </div>
+            </div>
+            <textarea id="setFbTxt" class="ta" maxlength="600" placeholder="What should we improve or build next? (No personal info needed)…" style="min-height:84px;">${esc(fbDraftText)}</textarea>
+            <div id="setFbErr" class="err" hidden></div>
+            <button id="setFbSub" class="btn btn-p btn-sm btn-w" type="button">Submit Feedback</button>
+            ${state.feedback.length ? `
+              <div class="rb" style="padding-top:4px;border-top:1px solid var(--b-sub);">
+                <span class="t-m" style="font-size:11.5px;">Saved on this device (${state.feedback.length})</span>
+                <div class="row" style="gap:5px;">
+                  <button id="setFbCopy" class="chip" type="button" style="min-height:30px;padding:0 9px;font-size:11px;">Copy All</button>
+                  <button id="setFbSend" class="chip on" type="button" style="min-height:30px;padding:0 9px;font-size:11px;">↗ Send</button>
+                </div>
+              </div>
+              <div class="col" style="gap:6px;max-height:200px;overflow-y:auto;">
+                ${state.feedback.map(f=>`<div class="fb-item">
+                  <div class="rb" style="gap:6px;">
+                    <div class="row wrap" style="gap:4px;"><span class="pill p-i" style="padding:1px 7px;font-size:10px;">${esc(f.cat||'General')}</span>${f.rating?`<span style="color:#FACC15;font-size:11px;letter-spacing:1px;">${'★'.repeat(f.rating)}</span>`:''}<span class="t-m" style="font-size:10.5px;">${esc(f.at||'')}</span></div>
+                    <button type="button" data-sfbd="${esc(f.id)}" style="background:none;border:none;color:var(--muted);font-size:16px;cursor:pointer;padding:0 4px;" aria-label="Delete feedback">×</button>
+                  </div>
+                  <p class="t-2" style="font-size:12.5px;color:var(--txt);">${esc(f.text)}</p>
+                </div>`).join('')}
+              </div>` : `<p class="t-m" style="font-size:11px;text-align:center;">Submissions save locally — tap <strong>Send</strong> or <strong>Copy All</strong> anytime to share your list with the Sparzi team.</p>`}
+          </section>
           <section class="card"><h2 class="t-s" style="color:var(--em-hi);">Safety Log (Demo)</h2>
             <p class="t-2">Blocked: <strong>${state.blocked.length}</strong> · Muted: <strong>${state.muted.length}</strong> · Reports: <strong>${state.reports.length}</strong></p>
             ${state.blocked.map(id=>`<div class="rb"><span class="t-m">${esc(id)} (blocked)</span><button class="chip" data-ub="${esc(id)}" type="button">Unblock</button></div>`).join('')}
@@ -3883,6 +3999,26 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           }
           applyTg();
         });
+        const sShare = vp.querySelector('#setShare'); if (sShare) sShare.onclick = openShareDemoModal;
+        const sCopyL = vp.querySelector('#setCopyLink'); if (sCopyL) sCopyL.onclick = () => copyTextSafe(SHARE_SIGNUP_URL, 'Direct signup link copied!');
+        vp.querySelectorAll('[data-fbcat]').forEach(b=>b.onclick=()=>{ fbDraftCat = b.getAttribute('data-fbcat'); render(); });
+        vp.querySelectorAll('[data-fbstar]').forEach(b=>b.onclick=()=>{ const v = Number(b.getAttribute('data-fbstar')); fbDraftRating = (fbDraftRating === v ? 0 : v); render(); });
+        const fbTa = vp.querySelector('#setFbTxt'); if (fbTa) fbTa.oninput = (ev) => { fbDraftText = ev.target.value; };
+        const fbSub = vp.querySelector('#setFbSub');
+        if (fbSub) fbSub.onclick = () => {
+          const er = vp.querySelector('#setFbErr');
+          const val = clean(fbTa ? fbTa.value : fbDraftText, 600);
+          if (val.length < 4) { if (er) { er.hidden = false; er.textContent = 'Please write a short note (4+ characters) before submitting.'; } return; }
+          const warn = checkMessageSafety(val);
+          if (warn) { if (er) { er.hidden = false; er.textContent = warn; } return; }
+          state.feedback.unshift({ id: `fb-${Date.now()}`, cat: fbDraftCat, rating: fbDraftRating || 0, text: val, version: APP_VERSION, at: new Date().toLocaleDateString('en-US', { month:'short', day:'numeric' }) });
+          if (state.feedback.length > 30) state.feedback = state.feedback.slice(0, 30);
+          fbDraftText = ''; fbDraftRating = 0;
+          save(); render(); toast('Thanks! Feedback saved — tap Send to share it with Sparzi.');
+        };
+        const fbCp = vp.querySelector('#setFbCopy'); if (fbCp) fbCp.onclick = () => copyTextSafe(buildFeedbackSummary(), 'Feedback summary copied!');
+        const fbSd = vp.querySelector('#setFbSend'); if (fbSd) fbSd.onclick = () => shareOrCopy('Sparzi Demo Feedback', buildFeedbackSummary(), '', 'Feedback summary copied! Paste into Messages or email.');
+        vp.querySelectorAll('[data-sfbd]').forEach(b=>b.onclick=()=>{ state.feedback = state.feedback.filter(x=>x.id!==b.getAttribute('data-sfbd')); save(); render(); toast('Feedback removed'); });
         vp.querySelectorAll('[data-theme]').forEach(b=>b.onclick=()=>{s.theme=b.getAttribute('data-theme');save();render();toast(s.theme==='light'?'Switched to Light Mode ☀️':'Switched to Dark Mode 🌙');});
         const covUp = vp.querySelector('#setCovUp');
         const covFile = vp.querySelector('#setCovFile');
@@ -4713,6 +4849,10 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
       const _ua = navigator.userAgent || '';
       const PLATFORM = _qs.get('platform') === 'android' ? 'android' : _qs.get('platform') === 'ios' ? 'ios' : (/Android/i.test(_ua) ? 'android' : (/iPhone|iPad|iPod/i.test(_ua) ? 'ios' : 'web'));
       const IS_EMBED = _qs.get('embed') === '1';
+      if (_qs.get('start') === 'signup' && (!state.auth || !state.user)) {
+        invitedSignup = true;
+        state.screen = 'registration';
+      }
       if (PLATFORM === 'android') document.documentElement.classList.add('plat-android');
       if (PLATFORM === 'ios') document.documentElement.classList.add('plat-ios');
       const isStandalone = () => (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
