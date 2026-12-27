@@ -581,7 +581,7 @@
   <div class="stage">
     <div id="frame" class="frame" role="application" aria-label="Sparzi Mobile 2.0">
       <header id="topbar" class="topbar" hidden></header>
-      <div id="demobar" class="demo-bar" hidden>v2.4.3 · Smart Video Recommendations</div>
+      <div id="demobar" class="demo-bar" hidden>v2.4.4 · Smart Video Recommendations</div>
       <div id="ptr" class="ptr" aria-live="polite" hidden><span id="ptrIco" class="ptr-ico">↓</span><span id="ptrTxt">Pull down to refresh…</span></div>
       <main id="vp" class="vp"></main>
       <nav id="tabbar" class="tabbar" aria-label="Primary tabs" hidden></nav>
@@ -1576,7 +1576,7 @@
         draft.aud = 'friends';
       }
 
-      const APP_VERSION = '2.4.3';
+      const APP_VERSION = '2.4.4';
       // ---- v2.3.4 Share Demo Link, QR Code & Invite Onboarding ----
       const SHARE_SIGNUP_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html?start=signup';
       const SHARE_DUAL_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/side-by-side.html';
@@ -2419,7 +2419,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
 
       function rWelcome(vp) {
         vp.innerHTML = `<div style="flex:1;width:100%;min-height:100%;display:flex;flex-direction:column;justify-content:space-between;align-items:center;text-align:center;padding:calc(28px + env(safe-area-inset-top)) 22px calc(24px + env(safe-area-inset-bottom));background:linear-gradient(180deg, var(--elev) 0%, var(--base) 100%);gap:20px;">
-          <span class="pill p-em">UPDATE v2.4.3 · SMART VIDEO RECS</span>
+          <span class="pill p-em">UPDATE v2.4.4 · SMART VIDEO RECS</span>
           <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;flex:1;max-width:460px;">
             <div style="padding:16px 20px;border-radius:28px;background:var(--card);border:1px solid var(--b-sub);box-shadow:0 12px 32px rgba(0,0,0,0.28);">${logo(104)}</div>
             <h1 style="font-size:50px;font-weight:900;font-style:italic;letter-spacing:-.05em;line-height:1;margin:0;">sparzi<span class="brand-dot">.</span></h1>
@@ -4539,10 +4539,10 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
                   ${recScore !== null ? `<span class="pill p-em" style="padding:1px 6px;font-size:9.5px;">Spark ${recScore.toFixed(1)}</span>` : ''}
                 </div>
                 <span class="t-m" style="font-size:11.5px;line-height:1.35;">${esc(w.creator)} · ${esc(w.views)}</span>
-                ${recReason ? `<span class="rec-pill" style="align-self:flex-start;margin-top:2px;">🧠 ${esc(recReason)}</span>` : ''}
               </div>
               <button class="yt-sub ${w.follow?'on':'off'}" data-wf="${w.id}" type="button">${w.follow?'Subscribed':'Subscribe'}</button>
             </div>
+            ${recReason ? `<span class="rec-pill" style="align-self:flex-start;">🧠 ${esc(recReason)}</span>` : ''}
             ${state.settings.captionsAlwaysOn ? `<p class="t-m" style="font-size:12px;color:var(--txt2);">CC: ${esc(w.cap)}</p>` : ''}
             <div class="acts" style="grid-template-columns:repeat(3,1fr);">
               <button class="act ${w.liked?'on':''}" data-wl="${w.id}" type="button">👍 ${w.likes.toLocaleString()}</button>
@@ -4572,7 +4572,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
             <button id="wGoLive" class="chip" type="button" style="border-color:rgba(248,113,113,0.48);color:#FCA5A5;"><span class="live-dot" style="background:#F87171;"></span>Live Now (${state.liveRooms.length})</button>
           </div>
           <div class="ml-bar">
-            <span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">🎯 <strong>Video Recs</strong> · ${state.settings.sparkMlEnabled ? `Liked ${wMlSum.liked} · Posted ${wMlSum.posted} · Shared ${wMlSum.shared}${wMlSum.topTags.length ? ' · #' + esc(wMlSum.topTags[0]) : ''}` : 'Paused'}</span>
+            <span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">🎯 <strong>For You</strong> · ${state.settings.sparkMlEnabled ? `♥ ${wMlSum.liked} · ✎ ${wMlSum.posted} · ↗ ${wMlSum.shared}${wMlSum.topTags.length ? ' · #' + esc(wMlSum.topTags[0]) : ''}` : 'Paused'}</span>
           </div>
           <div id="watchStream" class="col" style="gap:12px;">
             ${rankedWatch.map(r => renderWatchCardHtml(r.w, r)).join('')}
