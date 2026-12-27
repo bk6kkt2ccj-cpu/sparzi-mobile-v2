@@ -295,6 +295,14 @@
       white-space: nowrap;
     }
     body.light .priv-tag { color: #92400E; background: rgba(217,119,6,0.12); border-color: rgba(217,119,6,0.36); }
+    .cov-prev-box { position: relative; border-radius: 14px; overflow: hidden; border: 1px solid var(--b-sub); background: var(--deep); }
+    .cov-prev-img { width: 100%; height: 96px; object-fit: cover; display: block; }
+    .cov-prev-grad { width: 100%; height: 96px; background: linear-gradient(135deg,#0B1A33 0%,#0E3F38 55%,#14532D 100%); }
+    .cov-prev-av { position: absolute; left: 12px; bottom: 10px; border: 3px solid var(--card); box-shadow: 0 4px 12px rgba(0,0,0,0.45); }
+    .cov-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+    .cov-opt { position: relative; border: 2px solid transparent; border-radius: 10px; overflow: hidden; padding: 0; background: var(--deep); cursor: pointer; aspect-ratio: 16 / 9; }
+    .cov-opt img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .cov-opt.on { border-color: var(--em-hi); box-shadow: 0 0 0 2px rgba(78,255,133,0.28); }
     .d-slot.live {
       background: var(--em-soft); color: var(--em-hi); border-color: var(--em-brd);
     }
@@ -440,7 +448,7 @@
   <div class="stage">
     <div id="frame" class="frame" role="application" aria-label="Sparzi Mobile 2.0">
       <header id="topbar" class="topbar" hidden></header>
-      <div id="demobar" class="demo-bar" hidden>v2.2.9 · Find Friends, Members &amp; Bots</div>
+      <div id="demobar" class="demo-bar" hidden>v2.3.0 · Custom Profile Cover &amp; Friends</div>
       <div id="ptr" class="ptr" aria-live="polite" hidden><span id="ptrIco" class="ptr-ico">↓</span><span id="ptrTxt">Pull down to refresh…</span></div>
       <main id="vp" class="vp"></main>
       <nav id="tabbar" class="tabbar" aria-label="Primary tabs" hidden></nav>
@@ -698,6 +706,64 @@
         const src = getPhotoByKey(key);
         if (!src) return art('cafe', h);
         const ok = safeImgSrc(src); return ok ? `<img src="${esc(ok)}" alt="${esc(alt)}" style="width:100%;height:${h}px;object-fit:cover;display:block;background:#090D14;"/>` : art('cafe', h);
+      }
+      const COVER_PRESETS = [
+        { key: 'sunset_rooftop', label: 'Rooftop Sunset' },
+        { key: 'rainy_desk', label: 'Rainy Desk' },
+        { key: 'farmers_market', label: 'Morning Market' },
+        { key: 'w1', label: 'Coastal Overlook' },
+        { key: 'hana_garden', label: 'Herb Garden' },
+        { key: 'elena_scenic', label: 'Mountain Horizon' }
+      ];
+      function renderUserCoverBanner(u, h = 128) {
+        const customUrl = u && u.coverUrl ? safeImgSrc(u.coverUrl) : null;
+        if (customUrl) {
+          return `<img src="${esc(customUrl)}" alt="${esc((u.displayName || 'User') + ' cover photo')}" style="width:100%;height:${h}px;object-fit:cover;display:block;background:#090D14;"/>`;
+        }
+        const dirEntry = u && u.id ? findUser(u.id) : null;
+        const cKey = (u && u.coverKey) || (dirEntry && dirEntry.coverKey) || null;
+        if (cKey) return coverPhotoHtml(cKey, (u.displayName || 'User') + ' cover photo', h);
+        if (u && !u.isMemberAccount && u.tone && u.isBot) return art(u.tone, Math.min(h, 108));
+        return `<div style="height:108px;width:100%;background:linear-gradient(135deg,#0B1A33 0%,#0E3F38 55%,#14532D 100%);"></div>`;
+      }
+      function processCoverFile(file) {
+        return new Promise((resolve) => {
+          const mime = (file.type || '').toLowerCase();
+          const name = String(file.name || '').toLowerCase();
+          if (mime.includes('svg') || /\.svgz?$/i.test(name)) {
+            resolve({ error: 'SVG images are blocked for security. Please use JPG, PNG, or WebP.' }); return;
+          }
+          if (!mime.startsWith('image/') && !/\.(png|jpe?g|webp|gif|heic|heif)$/i.test(name)) {
+            resolve({ error: 'Please pick an image (JPG, PNG, or WebP).' }); return;
+          }
+          if (file.size > 18 * 1024 * 1024) {
+            resolve({ error: 'Cover photo is too large (max 18 MB).' }); return;
+          }
+          const u = URL.createObjectURL(file);
+          const im = new Image();
+          im.onload = () => {
+            try {
+              const tw = 960, th = 360;
+              const targetRatio = tw / th;
+              const srcRatio = (im.width || 1) / (im.height || 1);
+              let sx = 0, sy = 0, sw = im.width || 1, sh = im.height || 1;
+              if (srcRatio > targetRatio) {
+                sw = Math.round(sh * targetRatio);
+                sx = Math.round(((im.width || 1) - sw) / 2);
+              } else {
+                sh = Math.round(sw / targetRatio);
+                sy = Math.round(((im.height || 1) - sh) / 2);
+              }
+              const cv = document.createElement('canvas'); cv.width = tw; cv.height = th;
+              cv.getContext('2d').drawImage(im, sx, sy, sw, sh, 0, 0, tw, th);
+              const data = cv.toDataURL('image/jpeg', 0.80);
+              URL.revokeObjectURL(u);
+              resolve({ url: data });
+            } catch { URL.revokeObjectURL(u); resolve({ error: 'Could not crop that cover image.' }); }
+          };
+          im.onerror = () => { URL.revokeObjectURL(u); resolve({ error: 'Unsupported image format.' }); };
+          im.src = u;
+        });
       }
       function isVideoPost(p) {
         if (!p) return false;
@@ -1337,7 +1403,7 @@
         draft.aud = 'friends';
       }
 
-      const APP_VERSION = '2.2.9';
+      const APP_VERSION = '2.3.0';
       function pauseAllVideos(exceptEl = null) {
         document.querySelectorAll('video').forEach(v => {
           if (v !== exceptEl && !v.paused) {
@@ -1663,7 +1729,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           ['user-kai','KN','Kai','#3B82F6']
         ];
         vp.innerHTML = `<div style="flex:1;width:100%;min-height:100%;display:flex;flex-direction:column;justify-content:space-between;align-items:center;text-align:center;padding:calc(28px + env(safe-area-inset-top)) 22px calc(24px + env(safe-area-inset-bottom));background:linear-gradient(180deg, var(--elev) 0%, var(--base) 100%);gap:20px;">
-          <span class="pill p-em">UPDATE v2.2.9 · DISCOVER &amp; SEARCH</span>
+          <span class="pill p-em">UPDATE v2.3.0 · COVER PHOTOS</span>
           <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;flex:1;max-width:460px;">
             <div style="padding:16px 20px;border-radius:28px;background:var(--card);border:1px solid var(--b-sub);box-shadow:0 12px 32px rgba(0,0,0,0.28);">${logo(104)}</div>
             <h1 style="font-size:50px;font-weight:900;font-style:italic;letter-spacing:-.05em;line-height:1;margin:0;">sparzi<span class="brand-dot">.</span></h1>
@@ -2133,6 +2199,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           initials: u.initials || String(u.displayName || rec.handle).slice(0,2).toUpperCase(),
           color: u.avatarColor || '#16A34A',
           avatarUrl: u.avatarUrl || null,
+          coverUrl: u.coverUrl || null,
           bio: u.bio || 'Sparzi member.',
           loc: u.cloudBacked ? 'Sparzi Member · Cloud' : 'Sparzi Member · On This Device',
           interests: Array.isArray(u.interests) && u.interests.length ? u.interests : ['Community'],
@@ -2932,7 +2999,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         const tabBtn = (k, lbl) => `<button data-pt="${k}" type="button" style="background:none;border:none;border-bottom:3px solid ${state.profileTab===k?'var(--em-hi)':'transparent'};color:${state.profileTab===k?'var(--em-hi)':'var(--txt2)'};font-size:11px;font-weight:${state.profileTab===k?'800':'600'};padding:10px 1px;cursor:pointer;white-space:nowrap;">${lbl}</button>`;
         const emptyMedia = (kind, msg, cta) => `<div class="card" style="text-align:center;align-items:center;gap:10px;padding:20px 14px;"><p class="t-2">${msg}</p><button class="btn btn-p btn-sm" data-go-create="${kind}" type="button">${cta}</button></div>`;
         vp.innerHTML = `<div class="pad">
-          <div class="card" style="padding:0;overflow:hidden;">${coverKey ? coverPhotoHtml(coverKey, u.displayName + ' cover photo', 124) : `<div style="height:108px;width:100%;background:linear-gradient(135deg,#0B1A33 0%,#0E3F38 55%,#14532D 100%);"></div>`}
+          <div class="card" style="padding:0;overflow:hidden;">${renderUserCoverBanner(u, 128)}
             <div style="padding:14px;display:flex;flex-direction:column;gap:10px;margin-top:-38px;position:relative;z-index:1;">
               <div class="row" style="align-items:flex-end;gap:14px;"><div class="av av-lg" style="background:${esc(u.avatarColor)};border:3px solid var(--card);">${avInner(u.id, u.initials, u.displayName)}</div>
                 <div class="grow" style="display:grid;grid-template-columns:repeat(3,1fr);text-align:center;">
@@ -3083,6 +3150,34 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         vp.innerHTML = `<div class="pad"><div class="rb"><h1 class="t-h">Settings &amp; Privacy</h1><span class="pill p-i">RLS Ready</span></div>
           <section class="card"><h2 class="t-s" style="color:var(--em-hi);">Appearance</h2>
             <div><span class="lbl">Theme Mode</span><div class="rail"><button class="chip ${(s.theme||'dark')==='dark'?'on':''}" data-theme="dark" type="button" aria-pressed="${(s.theme||'dark')==='dark'}">🌙 Dark Mode</button><button class="chip ${s.theme==='light'?'on':''}" data-theme="light" type="button" aria-pressed="${s.theme==='light'}">☀️ Light Mode</button></div></div>
+            <div style="border-top:1px solid var(--b-sub);padding-top:10px;display:flex;flex-direction:column;gap:8px;">
+              <div><span class="lbl" style="margin:0;">My Space Cover Photo</span><span class="t-m" style="font-size:11.5px;">The picture shown behind your profile photo on My Space.</span></div>
+              ${(() => {
+                const me = state.user || PERSONAS[0];
+                const curUrl = me.coverUrl ? safeImgSrc(me.coverUrl) : null;
+                const dirC = (!curUrl && findUser(me.id)?.coverKey) ? safeImgSrc(getPhotoByKey(findUser(me.id).coverKey)) : null;
+                const showSrc = curUrl || dirC;
+                return `<div class="cov-prev-box">
+                  ${showSrc ? `<img class="cov-prev-img" src="${esc(showSrc)}" alt="Current cover preview"/>` : `<div class="cov-prev-grad"></div>`}
+                  <div class="av cov-prev-av" style="width:46px;height:46px;background:${esc(me.avatarColor||'#16A34A')};">${avInner(me.id, me.initials||'SP', me.displayName)}</div>
+                </div>
+                <div class="row" style="gap:6px;">
+                  <button id="setCovUp" class="btn btn-p btn-sm grow" type="button">Upload Photo</button>
+                  <button id="setCovView" class="btn btn-s btn-sm" type="button">Preview</button>
+                  ${me.coverUrl ? `<button id="setCovClr" class="btn btn-s btn-sm" type="button">Remove</button>` : ''}
+                  <input id="setCovFile" type="file" accept="image/*" hidden/>
+                </div>
+                <span class="t-m" style="font-size:11px;">Or choose a cover preset</span>
+                <div class="cov-grid">
+                  ${COVER_PRESETS.map(cp => {
+                    const pSrc = safeImgSrc(getPhotoByKey(cp.key));
+                    const active = curUrl && pSrc && curUrl === pSrc;
+                    return pSrc ? `<button type="button" class="cov-opt ${active?'on':''}" data-cov="${cp.key}" aria-label="Use ${esc(cp.label)} cover" title="${esc(cp.label)}"><img src="${esc(pSrc)}" alt="${esc(cp.label)}"/></button>` : '';
+                  }).join('')}
+                </div>
+                <div id="covErr" class="err" hidden></div>`;
+              })()}
+            </div>
           </section>
           <section class="card"><h2 class="t-s" style="color:var(--em-hi);">Privacy &amp; Youth Safety</h2>
             ${(isMinorUser() || s.youthSafetyMode) ? `<div class="priv-banner">🔒 <strong>Under-18 Privacy Protection:</strong> Keeping your page, posts, photos, and videos set to <strong>Private</strong> is recommended for users under 18. You can switch these on or off anytime below.</div>` : ''}
@@ -3148,6 +3243,27 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           applyTg();
         });
         vp.querySelectorAll('[data-theme]').forEach(b=>b.onclick=()=>{s.theme=b.getAttribute('data-theme');save();render();toast(s.theme==='light'?'Switched to Light Mode ☀️':'Switched to Dark Mode 🌙');});
+        const covUp = vp.querySelector('#setCovUp');
+        const covFile = vp.querySelector('#setCovFile');
+        const covErr = vp.querySelector('#covErr');
+        if (covUp && covFile) covUp.onclick = () => covFile.click();
+        if (covFile) covFile.onchange = async (ev) => {
+          const f = ev.target.files && ev.target.files[0]; if (!f) return;
+          if (covErr) covErr.hidden = true;
+          const res = await processCoverFile(f);
+          ev.target.value = '';
+          if (res.error) { if (covErr) { covErr.hidden = false; covErr.textContent = res.error; } return; }
+          if (state.user) { state.user.coverUrl = res.url; save(); render(); toast('Cover photo updated on My Space!'); }
+        };
+        const covClr = vp.querySelector('#setCovClr');
+        if (covClr) covClr.onclick = () => { if (state.user) { state.user.coverUrl = null; save(); render(); toast('Cover photo removed'); } };
+        const covView = vp.querySelector('#setCovView');
+        if (covView) covView.onclick = () => { state.profileTab = 'posts'; go('my_space'); };
+        vp.querySelectorAll('[data-cov]').forEach(b => b.onclick = () => {
+          const k = b.getAttribute('data-cov');
+          const url = safeImgSrc(getPhotoByKey(k));
+          if (url && state.user) { state.user.coverUrl = url; save(); render(); toast('Cover photo updated on My Space!'); }
+        });
         vp.querySelectorAll('[data-dm]').forEach(b=>b.onclick=()=>{s.dmPolicy=b.getAttribute('data-dm');save();render();});
         vp.querySelectorAll('[data-cf]').forEach(b=>b.onclick=()=>{s.contentFilter=b.getAttribute('data-cf');save();render();});
         vp.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{const v=b.getAttribute('data-st');s.screenTimeReminderMins=v?Number(v):null;save();render();});
@@ -3288,7 +3404,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         const upTab = state.userProfileTab || 'posts';
         const uTabBtn = (k, lbl) => `<button data-upt="${k}" type="button" style="background:none;border:none;border-bottom:3px solid ${upTab===k?'var(--em-hi)':'transparent'};color:${upTab===k?'var(--em-hi)':'var(--txt2)'};font-size:12.5px;font-weight:${upTab===k?'800':'600'};padding:10px 2px;cursor:pointer;white-space:nowrap;">${lbl}</button>`;
         vp.innerHTML = `<div class="pad">
-          <div class="card" style="padding:0;overflow:hidden;">${u.coverKey ? coverPhotoHtml(u.coverKey, u.displayName + ' cover photo', 124) : (u.isMemberAccount ? '<div style="height:108px;width:100%;background:linear-gradient(135deg,#0B1A33 0%,#0E3F38 55%,#14532D 100%);"></div>' : art(u.tone, 108))}
+          <div class="card" style="padding:0;overflow:hidden;">${renderUserCoverBanner(u, 128)}
             <div style="padding:14px;display:flex;flex-direction:column;gap:10px;margin-top:-36px;">
               <div class="row" style="align-items:flex-end;gap:14px;"><div class="av av-lg" style="background:${esc(u.color)};">${avInner(u.id, u.initials, u.displayName)}</div>
                 <div class="grow" style="display:grid;grid-template-columns:repeat(3,1fr);text-align:center;">

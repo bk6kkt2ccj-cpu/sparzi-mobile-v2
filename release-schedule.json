@@ -1,7 +1,7 @@
 {
   "app": "Sparzi Mobile 2.0 Live Demo",
   "url": "https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html",
-  "currentVersion": "2.2.9",
+  "currentVersion": "2.3.0",
   "cadence": {
     "miniBugFixUpdates": {
       "frequency": "every_2_weeks",
@@ -45,10 +45,9 @@
   },
   "lastUpdated": "2026-12-26",
   "latestReleaseNotes": [
-    "Upgraded Find Friends & Bots with a unified directory searching both registered Member accounts and Demo Bots by name, @handle, bio, or interest",
-    "Redesigned Discover, Bots, Friends, Requests, and Sent tabs into a clean 5-column zero-clipping tab bar with live counts and tailored empty states",
-    "Enabled real member-to-member friend requests across saved accounts (Send -> Sent / Requests -> Accept -> Friends / Cancel / Decline / Unfriend)",
-    "Enforced real member privacy settings when non-friends view another registered member's profile (locked account or locked posts/photos/videos)",
-    "Added search clear button (x), result counter, Member/Private badges, and fixed stale search query carryover on Sign Out"
+    "Added My Space Cover Photo picker inside Settings -> Appearance so users can add, change, preview, or remove the banner picture behind their profile photo",
+    "Supports custom photo uploads (auto-cropped safely to 960x360 JPEG, SVG blocked) plus 6 photorealistic cover presets",
+    "Live avatar-over-cover preview inside Settings and instant sync to My Space and member profile views",
+    "Persists chosen or uploaded cover photos across Sign Out and Log In inside the encrypted account vault"
   ]
 }
