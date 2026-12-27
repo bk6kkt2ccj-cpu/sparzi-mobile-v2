@@ -492,7 +492,7 @@
   <div class="stage">
     <div id="frame" class="frame" role="application" aria-label="Sparzi Mobile 2.0">
       <header id="topbar" class="topbar" hidden></header>
-      <div id="demobar" class="demo-bar" hidden>v2.3.6 · Clean Auth Pages</div>
+      <div id="demobar" class="demo-bar" hidden>v2.3.7 · Clean Welcome Screen</div>
       <div id="ptr" class="ptr" aria-live="polite" hidden><span id="ptrIco" class="ptr-ico">↓</span><span id="ptrTxt">Pull down to refresh…</span></div>
       <main id="vp" class="vp"></main>
       <nav id="tabbar" class="tabbar" aria-label="Primary tabs" hidden></nav>
@@ -1478,7 +1478,7 @@
         draft.aud = 'friends';
       }
 
-      const APP_VERSION = '2.3.6';
+      const APP_VERSION = '2.3.7';
       // ---- v2.3.4 Share Demo Link, QR Code & Invite Onboarding ----
       const SHARE_SIGNUP_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html?start=signup';
       const SHARE_DUAL_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/side-by-side.html';
@@ -1582,6 +1582,7 @@
       function openChangelog() {
         const h = document.getElementById('modalHost'); h.hidden = false;
         const items = [
+          ['v2.3.7 Clean Welcome Screen', 'Removed the overlapping profile picture strip from the Welcome screen for a cleaner, distraction-free launch view.'],
           ['v2.3.6 Clean Create Account & Log In Pages', 'Removed profile pictures and the avatar picker from Create Account and Log In for a cleaner, faster start. You can still add a profile picture anytime from My Space → Edit Profile.'],
           ['v2.3.5 Stability & Firmware Fixes', 'Isolated localStorage quota protection (never wipes media on vault errors), tracked & canceled delayed bot/DM timers on Sign Out/Reset/Block, cleaned in-chat/draft state on Reset & Sign Out, fixed Light Mode contrast in Spark AI & Live Room chat, and added global runtime error guards.'],
           ['v2.3.4 Easy Sharing & Feedback Hub', 'Added Share Sparzi Demo modal with inline scannable QR code, ?start=signup invite link, and dedicated Settings feedback form with ratings & Copy/Send.'],
@@ -1866,23 +1867,13 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
       }
 
       function rWelcome(vp) {
-        const faces = [
-          ['persona-maya','ML','Maya','#16A34A'],
-          ['user-elena','EO','Elena','#0EA5E9'],
-          ['user-tariq','TH','Tariq','#10B981'],
-          ['user-hana','HS','Hana','#14B8A6'],
-          ['user-kai','KN','Kai','#3B82F6']
-        ];
         vp.innerHTML = `<div style="flex:1;width:100%;min-height:100%;display:flex;flex-direction:column;justify-content:space-between;align-items:center;text-align:center;padding:calc(28px + env(safe-area-inset-top)) 22px calc(24px + env(safe-area-inset-bottom));background:linear-gradient(180deg, var(--elev) 0%, var(--base) 100%);gap:20px;">
-          <span class="pill p-em">UPDATE v2.3.6 · CLEAN AUTH PAGES</span>
+          <span class="pill p-em">UPDATE v2.3.7 · CLEAN WELCOME</span>
           <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;flex:1;max-width:460px;">
             <div style="padding:16px 20px;border-radius:28px;background:var(--card);border:1px solid var(--b-sub);box-shadow:0 12px 32px rgba(0,0,0,0.28);">${logo(104)}</div>
             <h1 style="font-size:50px;font-weight:900;font-style:italic;letter-spacing:-.05em;line-height:1;margin:0;">sparzi<span class="brand-dot">.</span></h1>
             <p style="color:var(--txt);font-weight:700;font-size:17px;line-height:1.35;">Your World. Your People. Your Spark.</p>
             <p class="t-2" style="max-width:340px;">Connect with friends, share photos, watch videos, and join communities — all in one place.</p>
-            <div class="wel-stack" style="margin-top:4px;" aria-label="Demo community members">
-              ${faces.map(([id,init,nm,bg])=>`<div class="av" style="background:${bg};">${avInner(id,init,nm)}</div>`).join('')}
-            </div>
             <div class="row wrap" style="justify-content:center;gap:6px;margin-top:2px;">
               <span class="pill p-n">Friends &amp; Feed</span>
               <span class="pill p-n">Photos &amp; Stories</span>

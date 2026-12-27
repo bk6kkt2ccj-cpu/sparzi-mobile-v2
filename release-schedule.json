@@ -1,7 +1,7 @@
 {
   "app": "Sparzi Mobile 2.0 Live Demo",
   "url": "https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html",
-  "currentVersion": "2.3.6",
+  "currentVersion": "2.3.7",
   "cadence": {
     "miniBugFixUpdates": {
       "frequency": "every_2_weeks",
@@ -43,8 +43,7 @@
   },
   "lastUpdated": "2026-12-27",
   "latestReleaseNotes": [
-    "Removed profile pictures, preview circle, Upload Photo button, and avatar picker grid from the Create Account page",
-    "Removed profile pictures from the demo persona cards on the Log In page",
-    "New accounts start with clean initials; users can still add or change a profile picture anytime in My Space -> Edit Profile"
+    "Removed the overlapping profile picture strip from the Welcome screen for a cleaner launch screen",
+    "Paired with v2.3.6, all three entry screens (Welcome, Create Account, and Log In) now display zero profile pictures"
   ]
 }
