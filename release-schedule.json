@@ -1,7 +1,7 @@
 {
   "app": "Sparzi Mobile 2.0 Live Demo",
   "url": "https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html",
-  "currentVersion": "3.1.1",
+  "currentVersion": "3.1.2",
   "cadence": {
     "miniBugFixUpdates": {
       "frequency": "every_2_weeks",
@@ -50,15 +50,15 @@
     "Added live bot share/repost events + postId & postSnippet links inside Notifications with new Shares & Comments filter chips"
   ],
   "latestNotes": {
-    "version": "3.1.1",
+    "version": "3.1.2",
     "date": "2026-12-27",
-    "type": "bugfix-firmware",
-    "title": "Live Room Chat Focus Fix",
+    "type": "ui-polish",
+    "title": "Scroll-Shrinking Main Bottom Bar",
     "highlights": [
-      "Hidden the main bottom navigation bar while viewing or hosting a Live Room so the live chat input box & Send button are completely unobstructed",
-      "Added safe-area bottom/side padding and 16px no-zoom text on the Live Room chat input bar",
-      "Locked Live Room scrolling to the chat list so video, reactions, and composer stay pinned cleanly on screen",
-      "Deduplicated consecutive bot chat messages inside active Live Rooms"
+      "Floating bottom bar smoothly shrinks into a compact centered icon pill when scrolling down (swiping up) across Home, Watch, Circles, My Space, and more",
+      "Smoothly expands back to full size with labels when scrolling back up (swiping down), reaching near the top, or switching tabs",
+      "Uses passive rAF-throttled scroll listening with hysteresis so zero jitter and zero conflict with infinite scrolling",
+      "Respects Reduced Motion preferences and hides cleanly inside active DMs and Live Rooms"
     ]
   }
 }

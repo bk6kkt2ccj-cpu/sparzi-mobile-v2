@@ -900,6 +900,63 @@
       border: 1px solid rgba(255, 255, 255, 0.16);
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 14px 36px rgba(0, 0, 0, 0.46);
       z-index: 35;
+      transition: max-width .26s var(--spring), left .26s var(--spring), right .26s var(--spring), bottom .26s var(--spring), padding .26s var(--spring), border-radius .26s var(--spring), transform .26s var(--spring), box-shadow .26s ease;
+    }
+    /* v3.1.2 Scroll-minimizing Liquid Glass / M3 Expressive Dock */
+    body.dock-compact .tabbar {
+      left: max(38px, env(safe-area-inset-left));
+      right: max(38px, env(safe-area-inset-right));
+      bottom: max(8px, env(safe-area-inset-bottom));
+      max-width: 310px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.26), 0 10px 26px rgba(0, 0, 0, 0.42);
+    }
+    body.light.dock-compact .tabbar {
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.96), 0 8px 22px rgba(15, 23, 42, 0.14);
+    }
+    .tab > span:not(.tab-i) {
+      display: block;
+      max-height: 16px;
+      line-height: 1.15;
+      overflow: hidden;
+      opacity: 1;
+      transition: max-height .2s ease, opacity .16s ease, margin .2s ease;
+    }
+    body.dock-compact .tab {
+      min-height: 36px;
+      gap: 0;
+    }
+    body.dock-compact .tab > span:not(.tab-i) {
+      max-height: 0;
+      opacity: 0;
+      margin: 0;
+    }
+    body.dock-compact .tab-i {
+      width: 36px;
+      height: 26px;
+      transform: scale(0.92);
+    }
+    body.dock-compact .tab.on .tab-i {
+      width: 42px;
+      height: 26px;
+    }
+    body.dock-compact .tab-i.plus {
+      width: 34px;
+      height: 34px;
+      transform: scale(1);
+    }
+    body.dock-compact .tab.on .tab-i.plus {
+      width: 36px;
+      height: 36px;
+    }
+    body.dock-compact .plat-android .tabbar,
+    .plat-android body.dock-compact .tabbar {
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+    body.dock-compact .toast:not(.auth):not(.chat) {
+      bottom: calc(64px + env(safe-area-inset-bottom));
     }
     body.light .tabbar {
       background: rgba(255, 255, 255, 0.90);
@@ -911,12 +968,12 @@
     .tab {
       min-height: 48px;
       border-radius: 22px;
-      transition: transform .18s var(--spring), color .18s ease;
+      transition: transform .18s var(--spring), color .18s ease, min-height .24s var(--spring), gap .2s ease;
     }
     .tab:active { transform: scale(0.92); }
     .tab-i {
       width: 44px; height: 29px;
-      transition: width .22s var(--spring), background .22s ease, color .22s ease, transform .22s var(--spring);
+      transition: width .22s var(--spring), height .22s var(--spring), background .22s ease, color .22s ease, transform .22s var(--spring);
     }
     .tab.on .tab-i {
       width: 52px;
@@ -998,7 +1055,7 @@
     }
     @media (prefers-reduced-motion: reduce) {
       .vp { scroll-behavior: auto; }
-      .tab, .tab-i, .chip, .act, .btn, .ico-btn { transition-duration: .01ms !important; }
+      .tabbar, .tab, .tab > span:not(.tab-i), .tab-i, .chip, .act, .btn, .ico-btn { transition-duration: .01ms !important; }
     }
     body.in-chat .pad { padding-bottom: 12px; }
     /* v3.1.1 Live Room Focus Mode — hide main bottom dock & keep composer clearly visible */
@@ -1122,7 +1179,7 @@
   <div class="stage">
     <div id="frame" class="frame" role="application" aria-label="Sparzi Mobile 2.0">
       <header id="topbar" class="topbar" hidden></header>
-      <div id="demobar" class="demo-bar" hidden>v3.1.1 · Live Room Chat Fix</div>
+      <div id="demobar" class="demo-bar" hidden>v3.1.2 · Smart Shrinking Dock</div>
       <div id="ptr" class="ptr" aria-live="polite" hidden><span id="ptrIco" class="ptr-ico">↓</span><span id="ptrTxt">Pull down to refresh…</span></div>
       <main id="vp" class="vp"></main>
       <nav id="tabbar" class="tabbar" aria-label="Primary tabs" hidden></nav>
@@ -3391,7 +3448,7 @@
         draft.aud = 'friends';
       }
 
-      const APP_VERSION = '3.1.1';
+      const APP_VERSION = '3.1.2';
       // ---- v2.3.4 Share Demo Link, QR Code & Invite Onboarding ----
       const SHARE_SIGNUP_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html?start=signup';
       const SHARE_DUAL_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/side-by-side.html';
@@ -4000,11 +4057,13 @@
         toastEl.classList.toggle('chat', (state.screen === 'messages' && Boolean(state.selConv)) || state.screen === 'ai' || (state.screen === 'live' && Boolean(state.selLive)));
         save(); render();
         document.getElementById('vp').scrollTop = 0;
+        if (typeof resetDockCompact === 'function') resetDockCompact();
       }
 
       function openChangelog() {
         const h = document.getElementById('modalHost'); h.hidden = false;
         const items = [
+          ['v3.1.2 Scroll-Shrinking Bottom Bar', 'The floating main bottom bar now smoothly shrinks into a sleek compact icon pill when you scroll down / swipe up through feeds, Watch, Circles, or My Space, and smoothly expands back to full size with labels when you scroll back up / swipe down or return near the top!'],
           ['v3.1.1 Live Room Chat Focus Fix', 'Hidden the main bottom navigation bar while watching or hosting a Live Room so you have a clear, unobstructed chat input bar above the iPhone/Android home indicator (with 16px no-zoom text, safe-area padding, and reduced duplicate bot chat lines).'],
           ['v3.1.0 Post Activity on Feed & My Space', 'See exactly who liked, shared/reposted, or commented on your posts right on the Home Feed, in a new dedicated My Space → Activity tab, inside every My Space post card, and in Notifications — always paired with a preview of what you posted! Tap any activity row or engagement strip to open the full activity sheet.'],
           ['v3.0.0 Liquid Glass & Material 3 Expressive Update', 'Major layout & OS integration refresh for the latest iOS and Android! Floating frosted-glass bottom navigation dock, specular rim highlights, ambient atmospheric glow, native drag-handle modal sheets, Auto System Theme (follows iPhone/Android Dark & Light live), dynamic status-bar theme-color syncing, refined tablet max-width reading column, and subtle haptic feedback!'],
@@ -8924,6 +8983,45 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           setTimeout(scrollChatBottom, 90);
         }
       };
+      // ---- v3.1.2 Scroll-Shrinking Main Bottom Bar (Swipe up -> compact, Swipe down -> normal) ----
+      let lastDockScrollY = 0;
+      let dockScrollAcc = 0;
+      let dockScrollRaf = 0;
+      const resetDockCompact = () => {
+        lastDockScrollY = 0;
+        dockScrollAcc = 0;
+        document.body.classList.remove('dock-compact');
+      };
+      const vpScrollEl = document.getElementById('vp');
+      if (vpScrollEl) {
+        vpScrollEl.addEventListener('scroll', () => {
+          if (dockScrollRaf) return;
+          dockScrollRaf = requestAnimationFrame(() => {
+            dockScrollRaf = 0;
+            if (!state.auth || !state.user || document.body.classList.contains('in-chat') || document.body.classList.contains('in-live')) {
+              resetDockCompact();
+              return;
+            }
+            const y = Math.max(0, vpScrollEl.scrollTop);
+            const delta = y - lastDockScrollY;
+            lastDockScrollY = y;
+            if (y <= 32) {
+              dockScrollAcc = 0;
+              document.body.classList.remove('dock-compact');
+              return;
+            }
+            if ((delta > 0 && dockScrollAcc < 0) || (delta < 0 && dockScrollAcc > 0)) dockScrollAcc = 0;
+            dockScrollAcc += delta;
+            if (dockScrollAcc > 18 && y > 56) {
+              document.body.classList.add('dock-compact');
+              dockScrollAcc = 0;
+            } else if (dockScrollAcc < -14) {
+              document.body.classList.remove('dock-compact');
+              dockScrollAcc = 0;
+            }
+          });
+        }, { passive: true });
+      }
       if (window.visualViewport) {
         syncViewport();
         window.visualViewport.addEventListener('resize', syncViewport);
