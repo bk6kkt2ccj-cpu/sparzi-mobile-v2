@@ -1,7 +1,7 @@
 {
   "app": "Sparzi Mobile 2.0 Live Demo",
   "url": "https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html",
-  "currentVersion": "2.7.0",
+  "currentVersion": "2.7.1",
   "cadence": {
     "miniBugFixUpdates": {
       "frequency": "every_2_weeks",
@@ -50,16 +50,16 @@
     "Verified main repo TypeScript + 25/25 unit tests green, zero duplicate IDs/functions/timers, and zero console/page/network errors across WebKit and Chromium"
   ],
   "latestNotes": {
-    "version": "2.7.0",
+    "version": "2.7.1",
     "date": "2026-12-27",
-    "type": "major-feature",
-    "title": "Spark Lens \u2014 Live Algorithm Mixer & Borrowable Feed Recipes",
+    "type": "bugfix-firmware",
+    "title": "Bug Fixes & Spark Lens Firmware Update",
     "highlights": [
-      "Interactive 6-signal algorithm mixer (Interest, Social, Quality, Engage, Fresh, Discover) auto-normalized to 100%",
-      "5 instant mood presets including Calm Chrono (0% anti-ragebait), Friends First, Smart & Deep, and Wild Discovery",
-      "Borrow any friend or bot's exact ALGO-XXXX algorithm via Try This Lens on their profile",
-      "Save up to 4 custom mixes locally and copy shareable lens recipes",
-      "Live re-ranking across Home Feed, Watch, and Full-Screen Reels in Dark & Light mode"
+      "Kept active and borrowed Spark Lens recipes applied during Endless Reels appending and Watch session shuffles",
+      "Updated Reels Shuffle toast to show the active Spark Lens ALGO code instead of reverting to default",
+      "Persisted savedLenses and active sparkLens in custom account snapshots across Sign Out and Log In",
+      "Cleared stale preset highlights when dragging sliders into custom mode inside Spark Lens",
+      "Fixed Save Mix + Apply Lens so newly saved custom mixes activate immediately"
     ]
   }
 }

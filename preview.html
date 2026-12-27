@@ -661,7 +661,7 @@
   <div class="stage">
     <div id="frame" class="frame" role="application" aria-label="Sparzi Mobile 2.0">
       <header id="topbar" class="topbar" hidden></header>
-      <div id="demobar" class="demo-bar" hidden>v2.7.0 · Spark Lens Algorithm Mixer</div>
+      <div id="demobar" class="demo-bar" hidden>v2.7.1 · Bug Fixes &amp; Lens Polish</div>
       <div id="ptr" class="ptr" aria-live="polite" hidden><span id="ptrIco" class="ptr-ico">↓</span><span id="ptrTxt">Pull down to refresh…</span></div>
       <main id="vp" class="vp"></main>
       <nav id="tabbar" class="tabbar" aria-label="Primary tabs" hidden></nav>
@@ -769,7 +769,9 @@
           botMemory: JSON.parse(JSON.stringify(state.botMemory || {})),
           sparkMl: JSON.parse(JSON.stringify(state.sparkMl || defaultSparkMl())),
           myPosts,
-          myWatch
+          myWatch,
+          savedLenses: Array.isArray(state.savedLenses) ? JSON.parse(JSON.stringify(state.savedLenses)) : [],
+          sparkLens: state.sparkLens ? JSON.parse(JSON.stringify(state.sparkLens)) : null
         };
       }
       function persistActiveAccountSnapshot() {
@@ -816,6 +818,8 @@
         }
         state.botMemory = (snap.botMemory && typeof snap.botMemory === 'object') ? JSON.parse(JSON.stringify(snap.botMemory)) : {};
         state.sparkMl = (snap.sparkMl && typeof snap.sparkMl === 'object') ? normalizeSparkMl(snap.sparkMl) : defaultSparkMl();
+        state.savedLenses = Array.isArray(snap.savedLenses) ? JSON.parse(JSON.stringify(snap.savedLenses)) : [];
+        state.sparkLens = (snap.sparkLens && snap.sparkLens.weights) ? JSON.parse(JSON.stringify(snap.sparkLens)) : null;
       }
       async function cloudSignup({ handle, password, displayName, initials, ageBand, bio }) {
         const res = await fetch(`${CLOUD_CFG.url}/auth/v1/signup`, {
@@ -1870,7 +1874,7 @@
         draft.aud = 'friends';
       }
 
-      const APP_VERSION = '2.7.0';
+      const APP_VERSION = '2.7.1';
       // ---- v2.3.4 Share Demo Link, QR Code & Invite Onboarding ----
       const SHARE_SIGNUP_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html?start=signup';
       const SHARE_DUAL_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/side-by-side.html';
@@ -2046,7 +2050,7 @@
         const vPacks = ENDLESS_PACKS.filter(pk => Boolean(pk.videoKey));
         if (!vPacks.length || !all.length) return [];
         const ml = typeof ensureSparkMl === 'function' ? ensureSparkMl() : { tags: {}, authors: {} };
-        const algo = (typeof getUserCustomAlgorithm === 'function') ? getUserCustomAlgorithm(state.user) : { code: 'ALGO-0000', exploreRate: 0.2, biasTags: [], name: 'Spark Algo' };
+        const algo = (typeof getEffectiveAlgorithm === 'function') ? getEffectiveAlgorithm(state.user) : ((typeof getUserCustomAlgorithm === 'function') ? getUserCustomAlgorithm(state.user) : { code: 'ALGO-0000', exploreRate: 0.2, biasTags: [], name: 'Spark Algo' });
         const recentVids = new Set(typeof loadRecentVideoKeys === 'function' ? loadRecentVideoKeys() : []);
         const slides = [];
         for (let i = 0; i < count; i++) {
@@ -2311,7 +2315,7 @@
         if (shufBtn) shufBtn.onclick = () => {
           sessionAlgoSeed = (Date.now() ^ Math.floor(Math.random() * 0x7fffffff)) >>> 0;
           openFullScreenReels(null);
-          toast(`🎲 Fresh random order · ${getUserCustomAlgorithm(state.user).code}`);
+          toast(`🎲 Fresh random order · ${((typeof getEffectiveAlgorithm === 'function') ? getEffectiveAlgorithm(state.user) : getUserCustomAlgorithm(state.user)).code}`);
         };
         host.querySelector('#fsAutoBtn').onclick = () => {
           state.settings.autoPlayNext = state.settings.autoPlayNext === false ? true : false;
@@ -2482,6 +2486,7 @@
       function openChangelog() {
         const h = document.getElementById('modalHost'); h.hidden = false;
         const items = [
+          ['v2.7.1 Bug Fixes & Spark Lens Firmware Update', 'Kept active and borrowed Spark Lens recipes applied when scrolling deeper into Endless Reels and when shuffling videos, persisted saved custom Spark Lens mixes across custom-account Sign Out / Log In, cleared stale preset highlights when dragging sliders into custom mode, and ensured Save Mix + Apply Lens applies your saved mix immediately.'],
           ['v2.7.0 Spark Lens — Live Algorithm Mixer & Borrowable Recipes', 'NEW signature Sparzi feature! Open ◈ Spark Lens on Home or Watch to switch between 5 mood presets (Friends First, Smart & Deep, Wild Discovery, Calm Chrono with 0% rage-bait), drag 6 live signal sliders summing to 100%, save up to 4 custom mixes, copy shareable recipes, OR tap 🔭 Try This Lens on any friend or bot profile to view the feed through their algorithm!'],
           ['v2.6.1 Bug Fixes & Stability Firmware Update', 'Fixed custom-account video persistence so posted 30s–2:00 videos stay in Feed, Watch & Reels after signing out and back in, cached the IndexedDB connection for smoother iOS Safari playback, freed orphaned unpublished draft videos when cleared or replaced, fixed pre-hydration loading placeholders, synced Watch video URIs across tabs, hardened localStorage quota fallback, and normalized draft/feedback resets.'],
           ['v2.6.0 Longer Videos (30s–2:00) for Posts & Reels', 'Upload and post videos between 30 seconds and 2 minutes (up to 150 MB) with automatic duration detection, a Post to Reels toggle, persistent on-device IndexedDB storage, real duration & REEL badges across Home, Watch, and Full-Screen Reels, and clear trim messages for clips over 2:00.'],
@@ -2785,7 +2790,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
 
       function rWelcome(vp) {
         vp.innerHTML = `<div style="flex:1;width:100%;min-height:100%;display:flex;flex-direction:column;justify-content:space-between;align-items:center;text-align:center;padding:calc(28px + env(safe-area-inset-top)) 22px calc(24px + env(safe-area-inset-bottom));background:linear-gradient(180deg, var(--elev) 0%, var(--base) 100%);gap:20px;">
-          <span class="pill p-em">NEW v2.7.0 · SPARK LENS MIXER</span>
+          <span class="pill p-em">UPDATE v2.7.1 · STABILITY &amp; LENS</span>
           <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;flex:1;max-width:460px;">
             <div style="padding:16px 20px;border-radius:28px;background:var(--card);border:1px solid var(--b-sub);box-shadow:0 12px 32px rgba(0,0,0,0.28);">${logo(104)}</div>
             <h1 style="font-size:50px;font-weight:900;font-style:italic;letter-spacing:-.05em;line-height:1;margin:0;">sparzi<span class="brand-dot">.</span></h1>
@@ -4386,6 +4391,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
             activeId = 'custom';
             activeMode = 'custom';
             activeCode = 'CUSTOM';
+            h.querySelectorAll('.lens-preset.on').forEach(p => p.classList.remove('on'));
             updateLiveVisuals();
           });
           const nameIn = h.querySelector('#lensNameIn');
@@ -4395,6 +4401,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
             if (!Array.isArray(state.savedLenses)) state.savedLenses = [];
             state.savedLenses.unshift({ id: 'sv-' + Date.now(), label: nm, weights: normalizeLensWeights(rawVals), exploreRate: activeExplore });
             state.savedLenses = state.savedLenses.slice(0, 4);
+            customLabel = nm; activeId = 'custom'; activeMode = 'custom'; activeCode = 'MIX';
             save(); draw(); toast(`Saved Spark Lens “${nm}”!`);
           };
           h.querySelector('#lensCopyBtn').onclick = () => {
@@ -4452,7 +4459,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         if (typeof resetEndlessSession === 'function') resetEndlessSession();
         // Pre-populate a brand-new randomized batch of Watch videos tailored to THIS user's custom algorithm!
         if (typeof ENDLESS_PACKS !== 'undefined' && typeof getEndlessAuthors === 'function') {
-          const algo = getUserCustomAlgorithm(userObj || state.user);
+          const algo = (typeof getEffectiveAlgorithm === 'function') ? getEffectiveAlgorithm(userObj || state.user) : getUserCustomAlgorithm(userObj || state.user);
           const recent = new Set(loadRecentVideoKeys());
           const hide = new Set([...(state.blocked || []), ...(state.muted || [])]);
           const { all } = getEndlessAuthors(hide);
