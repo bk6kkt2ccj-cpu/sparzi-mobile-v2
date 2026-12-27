@@ -492,7 +492,7 @@
   <div class="stage">
     <div id="frame" class="frame" role="application" aria-label="Sparzi Mobile 2.0">
       <header id="topbar" class="topbar" hidden></header>
-      <div id="demobar" class="demo-bar" hidden>v2.3.5 · Stability &amp; Bug Fix Update</div>
+      <div id="demobar" class="demo-bar" hidden>v2.3.6 · Clean Auth Pages</div>
       <div id="ptr" class="ptr" aria-live="polite" hidden><span id="ptrIco" class="ptr-ico">↓</span><span id="ptrTxt">Pull down to refresh…</span></div>
       <main id="vp" class="vp"></main>
       <nav id="tabbar" class="tabbar" aria-label="Primary tabs" hidden></nav>
@@ -1478,7 +1478,7 @@
         draft.aud = 'friends';
       }
 
-      const APP_VERSION = '2.3.5';
+      const APP_VERSION = '2.3.6';
       // ---- v2.3.4 Share Demo Link, QR Code & Invite Onboarding ----
       const SHARE_SIGNUP_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html?start=signup';
       const SHARE_DUAL_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/side-by-side.html';
@@ -1582,6 +1582,7 @@
       function openChangelog() {
         const h = document.getElementById('modalHost'); h.hidden = false;
         const items = [
+          ['v2.3.6 Clean Create Account & Log In Pages', 'Removed profile pictures and the avatar picker from Create Account and Log In for a cleaner, faster start. You can still add a profile picture anytime from My Space → Edit Profile.'],
           ['v2.3.5 Stability & Firmware Fixes', 'Isolated localStorage quota protection (never wipes media on vault errors), tracked & canceled delayed bot/DM timers on Sign Out/Reset/Block, cleaned in-chat/draft state on Reset & Sign Out, fixed Light Mode contrast in Spark AI & Live Room chat, and added global runtime error guards.'],
           ['v2.3.4 Easy Sharing & Feedback Hub', 'Added Share Sparzi Demo modal with inline scannable QR code, ?start=signup invite link, and dedicated Settings feedback form with ratings & Copy/Send.'],
           ['v2.3.3 Bot Memory & Learning', 'Bots remember your preferred name, favorites, goals, and mood with PII protection, recall, and one-tap Forget All.'],
@@ -1873,7 +1874,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           ['user-kai','KN','Kai','#3B82F6']
         ];
         vp.innerHTML = `<div style="flex:1;width:100%;min-height:100%;display:flex;flex-direction:column;justify-content:space-between;align-items:center;text-align:center;padding:calc(28px + env(safe-area-inset-top)) 22px calc(24px + env(safe-area-inset-bottom));background:linear-gradient(180deg, var(--elev) 0%, var(--base) 100%);gap:20px;">
-          <span class="pill p-em">UPDATE v2.3.5 · STABILITY UPDATE</span>
+          <span class="pill p-em">UPDATE v2.3.6 · CLEAN AUTH PAGES</span>
           <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;flex:1;max-width:460px;">
             <div style="padding:16px 20px;border-radius:28px;background:var(--card);border:1px solid var(--b-sub);box-shadow:0 12px 32px rgba(0,0,0,0.28);">${logo(104)}</div>
             <h1 style="font-size:50px;font-weight:900;font-style:italic;letter-spacing:-.05em;line-height:1;margin:0;">sparzi<span class="brand-dot">.</span></h1>
@@ -1908,31 +1909,10 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
       }
 
       function rReg(vp) {
-        let age = 'adult_18_plus', pledge = true, chosenAv = null;
-        const avKeys = Object.keys(MEDIA_AVATARS);
-        const updateAvPrev = () => {
-          const pv = vp.querySelector('#rAvPrev');
-          if (!pv) return;
-          const nm = clean(vp.querySelector('#rn')?.value || 'JL', 40) || 'JL';
-          const ini = nm.split(/\s+/).map(x=>x[0]).join('').slice(0,2).toUpperCase() || 'SP';
-          const okAv = safeImgSrc(chosenAv); pv.innerHTML = okAv ? `<img class="av-img" src="${esc(okAv)}" alt="Selected profile picture"/>` : esc(ini);
-          vp.querySelectorAll('[data-rav]').forEach(btn => btn.classList.toggle('on', MEDIA_AVATARS[btn.getAttribute('data-rav')] === chosenAv));
-        };
+        let age = 'adult_18_plus', pledge = true;
         vp.innerHTML = `<div class="pad" style="padding-top:calc(14px + env(safe-area-inset-top));padding-bottom:calc(24px + env(safe-area-inset-bottom));"><button id="rb" class="btn btn-g" style="align-self:flex-start;padding-left:0;" type="button">← Back</button>
           <div style="text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px;">${logo(54)}${invitedSignup?'<span class="pill p-em">🎉 You’re invited to try Sparzi!</span>':''}<h1 class="t-h">Create Account</h1><span class="pill ${hasCloudAuth()?'p-em':'p-w'}">${hasCloudAuth()?'CLOUD ACCOUNT · ALL DEVICES':'DEVICE ACCOUNT · ENCRYPTED'}</span></div>
           <div class="card">
-            <div style="display:flex;flex-direction:column;align-items:center;gap:9px;padding-bottom:6px;border-bottom:1px solid var(--b-sub);">
-              <div id="rAvPrev" class="av av-lg" style="background:#16A34A;width:72px;height:72px;border-color:var(--em-hi);">${safeImgSrc(chosenAv) ? `<img class="av-img" src="${esc(safeImgSrc(chosenAv))}" alt="Selected profile picture"/>` : 'JL'}</div>
-              <div class="row" style="gap:8px;justify-content:center;">
-                <button id="rAvUp" class="btn btn-s btn-sm" type="button">Upload Photo</button>
-                <button id="rAvClr" class="btn btn-g btn-sm" type="button" style="color:var(--muted);min-height:36px;">Use Initials</button>
-                <input id="rAvFile" type="file" accept="image/*" hidden/>
-              </div>
-              <span class="lbl" style="margin:0;align-self:flex-start;">Or choose a demo profile picture</span>
-              <div class="av-pick-grid" style="width:100%;">
-                ${avKeys.map(k => `<button type="button" class="av-pick-btn ${MEDIA_AVATARS[k]===chosenAv?'on':''}" data-rav="${k}" aria-label="Choose ${k} avatar"><img src="${MEDIA_AVATARS[k]}" alt="${k} avatar"/></button>`).join('')}
-              </div>
-            </div>
             <div><label class="lbl" for="rn">Fictional Display Name</label><input id="rn" class="inp" value="Jordan Lee" maxlength="40"/></div>
             <div><label class="lbl" for="rh">Username / Handle</label><input id="rh" class="inp" value="jordanlee.demo" maxlength="24" autocomplete="username" autocapitalize="none" spellcheck="false"/></div>
             <div><label class="lbl" for="rpw">Password (8+ characters)</label><div class="pw-wrap"><input id="rpw" class="inp" type="password" placeholder="Create a password" autocomplete="new-password" minlength="8"/><button id="rpwEye" class="pw-eye" type="button" aria-label="Show password">Show</button></div><div class="pw-meter"><span id="rpwBar" style="width:0%;background:#F87171;"></span></div><span id="rpwLbl" class="t-m" style="font-size:11px;display:block;margin-top:3px;">${hasCloudAuth()?'Hashed securely by Supabase Auth for cross-device login.':'Hashed locally with PBKDF2-SHA256 (never stored in plain text). Connect Supabase key for cross-device login.'}</span></div>
@@ -1948,20 +1928,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
             <button id="rsub" class="btn btn-p btn-w" type="button">Create &amp; Enter Sparzi</button>
           </div></div>`;
         vp.querySelector('#rb').onclick = () => go('welcome');
-        vp.querySelector('#rn').oninput = () => { if (!chosenAv) updateAvPrev(); };
-        vp.querySelector('#rAvUp').onclick = () => vp.querySelector('#rAvFile').click();
-        vp.querySelector('#rAvClr').onclick = () => { chosenAv = null; updateAvPrev(); };
-        vp.querySelector('#rAvFile').onchange = async (ev) => {
-          const f = ev.target.files && ev.target.files[0]; if (!f) return;
-          const res = await processAvatarFile(f);
-          ev.target.value = '';
-          if (res.error) { const e = vp.querySelector('#rerr'); e.hidden = false; e.textContent = res.error; return; }
-          chosenAv = res.url; updateAvPrev(); toast('Profile picture ready');
-        };
-        vp.querySelectorAll('[data-rav]').forEach(btn => btn.onclick = () => {
-          chosenAv = MEDIA_AVATARS[btn.getAttribute('data-rav')] || null;
-          updateAvPrev();
-        });
+
         vp.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{age=b.getAttribute('data-a');vp.querySelectorAll('[data-a]').forEach(x=>x.classList.toggle('on',x===b));});
         const ps = vp.querySelector('#ps');
         ps.onclick = () => { pledge=!pledge; ps.classList.toggle('on',pledge); ps.setAttribute('aria-checked',String(pledge)); };
@@ -2013,7 +1980,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
             const hash = await derivePwHash(pw, salt);
             state.user = {
               id: uid, displayName: n, handle: h, initials,
-              avatarColor: '#16A34A', avatarUrl: chosenAv || null,
+              avatarColor: '#16A34A', avatarUrl: null,
               bio, interests: ['Design', 'Community'], ageBand: age,
               followersCount: 1, followingCount: 3, sparksCount: 0,
               isCustomAccount: true, cloudBacked
@@ -2048,7 +2015,6 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           </div>
           <div class="auth-div">Or try a demo persona</div>
           ${PERSONAS.map(p=>`<button class="card" data-p="${p.id}" type="button" style="text-align:left;cursor:pointer;width:100%;"><div class="row" style="gap:12px;">
-            <div class="av" style="background:${p.avatarColor};width:50px;height:50px;border-color:rgba(78,255,133,0.45);">${avInner(p.id, p.initials, p.displayName)}</div>
             <div class="grow col" style="gap:2px;"><strong style="font-size:15px;color:var(--txt);">${esc(p.displayName)}</strong><span class="t-m">@${esc(p.handle)}</span><span class="pill ${p.ageBand==='adult_18_plus'?'p-em':'p-i'}" style="align-self:flex-start;margin-top:2px;">${p.ageBand==='adult_18_plus'?'Adult Demo':'Teen Safety Defaults'}</span></div>
             <span style="color:var(--em-hi);font-weight:900;font-size:20px;">→</span>
           </div></button>`).join('')}

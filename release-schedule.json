@@ -1,7 +1,7 @@
 {
   "app": "Sparzi Mobile 2.0 Live Demo",
   "url": "https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html",
-  "currentVersion": "2.3.5",
+  "currentVersion": "2.3.6",
   "cadence": {
     "miniBugFixUpdates": {
       "frequency": "every_2_weeks",
@@ -43,11 +43,8 @@
   },
   "lastUpdated": "2026-12-27",
   "latestReleaseNotes": [
-    "Isolated localStorage quota handling so vault errors never strip active photo/video media from posts, plus safe boolean return in saveVault()",
-    "Tracked and canceled all delayed DM & bot reply timers (dmReplyTimer + botReplyTimers) on Sign Out, Reset Demo Data, and Block with auth/block/conversation guards",
-    "Completed full in-memory cleanup on Reset Demo Data and Sign Out (chat drafts, keyboard focus flags, feedback drafts, invite state, lightbox ID, composer drafts, and in-chat/kb-open body classes)",
-    "Fixed Light Mode contrast bugs on Spark AI header and Live Room chat bubbles by replacing hardcoded dark-navy colors with CSS theme tokens",
-    "Added lightweight global runtime error & unhandledrejection resilience guards, defensive state.feedback array guards, botMemory cross-tab sync, and offline invite-qr.png caching in sw-demo.js (v28)",
-    "Refreshed What's New modal, Update Center roadmap, and Side-by-Side page title to match v2.3.5"
+    "Removed profile pictures, preview circle, Upload Photo button, and avatar picker grid from the Create Account page",
+    "Removed profile pictures from the demo persona cards on the Log In page",
+    "New accounts start with clean initials; users can still add or change a profile picture anytime in My Space -> Edit Profile"
   ]
 }
