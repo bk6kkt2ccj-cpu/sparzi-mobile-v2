@@ -1,7 +1,7 @@
 {
   "app": "Sparzi Mobile 2.0 Live Demo",
   "url": "https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html",
-  "currentVersion": "2.8.0",
+  "currentVersion": "2.9.0",
   "cadence": {
     "miniBugFixUpdates": {
       "frequency": "every_2_weeks",
@@ -50,15 +50,16 @@
     "Verified main repo TypeScript + 25/25 unit tests green, zero duplicate IDs/functions/timers, and zero console/page/network errors across WebKit and Chromium"
   ],
   "latestNotes": {
-    "version": "2.8.0",
+    "version": "2.9.0",
     "date": "2026-12-27",
     "type": "major-feature",
-    "title": "Pro Media Studio (Photo & Video Editor) & Instant Post",
+    "title": "Ask AI \u2014 Pre-Post Photo, Video & Edit Reviewer",
     "highlights": [
-      "Photo Studio: 8 filters, brightness/contrast/saturation/warmth sliders, rotate, flip, 1:1/4:5/16:9 crop & baked text stamps",
-      "Video Studio: 7 live filters, start/end trim, 0.75x-2x playback speed, mute toggle, cover frame grabber & on-video text overlays",
-      "Instant Post: live camera viewfinder + Camera Roll + Quick Moment card to capture and publish straight to Profile, Feed & Reels",
-      "Diagnostic fixes: preserved videoEdits & custom poster when launching Reels from Watch, displayed trimmed durLabel across Watch/Reels, and fixed kb-open hiding tab bar during resize/rotation"
+      "100% on-device Ask AI review available across Create, Photo Studio, Video Studio, and Instant Post",
+      "Real Canvas pixel inspection for photos (brightness/exposure, contrast, resolution, extreme edit warnings, alt text)",
+      "Video edit health checks (duration/Reels fit, trim window, playback speed, filter safety, muted-without-caption, cover frame, IndexedDB storage)",
+      "Privacy & PII safety scan across captions, alt text, and on-media text overlays",
+      "Readiness score (/100) with 1-tap Auto Alt Text, Smart Tags, Friends Only, and Open Studio fixes"
     ]
   }
 }

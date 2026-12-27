@@ -655,6 +655,55 @@
     .studio-modal-box { max-height: 91%; gap: 9px; padding-bottom: 18px; }
     .studio-modal-box > * { flex-shrink: 0; }
     .fb-comp-row-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    /* v2.9.0 Ask AI — Pre-Post Photo, Video & Edit Reviewer */
+    .askai-btn {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.22), rgba(168, 85, 247, 0.22)) !important;
+      border-color: rgba(125, 211, 252, 0.62) !important;
+      color: #E0F2FE !important;
+    }
+    body.light .askai-btn {
+      background: linear-gradient(135deg, rgba(2, 132, 199, 0.14), rgba(126, 34, 206, 0.14)) !important;
+      border-color: rgba(2, 132, 199, 0.5) !important;
+      color: #0C4A6E !important;
+    }
+    .askai-score-card {
+      flex-shrink: 0; display: flex; align-items: center; gap: 12px;
+      padding: 11px 13px; border-radius: 15px;
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.14), rgba(168, 85, 247, 0.14));
+      border: 1px solid rgba(125, 211, 252, 0.38);
+    }
+    .askai-ring {
+      width: 56px; height: 56px; border-radius: 999px; flex-shrink: 0;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      font-weight: 900; font-size: 18px; line-height: 1;
+      border: 3px solid #22C55E; background: rgba(22, 163, 74, 0.14); color: #86EFAC;
+    }
+    .askai-ring.warn { border-color: #F59E0B; background: rgba(245, 158, 11, 0.16); color: #FDE047; }
+    .askai-ring.issue { border-color: #F43F5E; background: rgba(244, 63, 94, 0.16); color: #FDA4AF; }
+    .askai-row {
+      flex-shrink: 0; display: flex; align-items: flex-start; gap: 9px;
+      padding: 8px 10px; border-radius: 12px; background: var(--deep); border: 1px solid var(--b-sub);
+      font-size: 12px; line-height: 1.38;
+    }
+    .askai-ico {
+      width: 22px; height: 22px; border-radius: 999px; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 900;
+      margin-top: 1px;
+    }
+    .askai-row.pass .askai-ico { background: rgba(34, 197, 94, 0.18); color: #86EFAC; }
+    .askai-row.warn .askai-ico { background: rgba(245, 158, 11, 0.20); color: #FDE047; }
+    .askai-row.issue .askai-ico { background: rgba(244, 63, 94, 0.20); color: #FDA4AF; }
+    .askai-row.pass { border-color: rgba(34, 197, 94, 0.22); }
+    .askai-row.warn { border-color: rgba(245, 158, 11, 0.34); }
+    .askai-row.issue { border-color: rgba(244, 63, 94, 0.42); }
+    .askai-fixes { flex-shrink: 0; display: flex; gap: 6px; flex-wrap: wrap; }
+    body.light .askai-score-card { background: linear-gradient(135deg, rgba(2, 132, 199, 0.10), rgba(126, 34, 206, 0.08)); border-color: rgba(2, 132, 199, 0.34); }
+    body.light .askai-ring { color: #166534; }
+    body.light .askai-ring.warn { color: #92400E; }
+    body.light .askai-ring.issue { color: #BE123C; }
+    body.light .askai-row.pass .askai-ico { color: #166534; }
+    body.light .askai-row.warn .askai-ico { color: #92400E; }
+    body.light .askai-row.issue .askai-ico { color: #BE123C; }
     .algo-card {
       background: var(--deep); border: 1px solid var(--em-brd); border-radius: 14px;
       padding: 10px 12px; display: flex; flex-direction: column; gap: 7px;
@@ -745,7 +794,7 @@
   <div class="stage">
     <div id="frame" class="frame" role="application" aria-label="Sparzi Mobile 2.0">
       <header id="topbar" class="topbar" hidden></header>
-      <div id="demobar" class="demo-bar" hidden>v2.8.0 · Media Studio &amp; Instant Post</div>
+      <div id="demobar" class="demo-bar" hidden>v2.9.0 · Ask AI Pre-Post Review</div>
       <div id="ptr" class="ptr" aria-live="polite" hidden><span id="ptrIco" class="ptr-ico">↓</span><span id="ptrTxt">Pull down to refresh…</span></div>
       <main id="vp" class="vp"></main>
       <nav id="tabbar" class="tabbar" aria-label="Primary tabs" hidden></nav>
@@ -1798,6 +1847,303 @@
         }
       }
 
+      // ---- v2.9.0 Ask AI — On-Device Pre-Post Photo, Video & Edit Reviewer ----
+      function inspectImagePixels(uri) {
+        return new Promise((resolve) => {
+          if (!uri || !safeImgSrc(uri)) { resolve(null); return; }
+          const im = new Image();
+          let done = false;
+          const finish = (v) => { if (!done) { done = true; clearTimeout(t); resolve(v); } };
+          const t = setTimeout(() => finish(null), 2000);
+          im.onload = () => {
+            try {
+              const nw = im.naturalWidth || im.width || 0;
+              const nh = im.naturalHeight || im.height || 0;
+              const cv = document.createElement('canvas');
+              cv.width = 64; cv.height = 64;
+              const ctx = cv.getContext('2d');
+              ctx.drawImage(im, 0, 0, 64, 64);
+              const d = ctx.getImageData(0, 0, 64, 64).data;
+              let sum = 0, sumSq = 0;
+              const px = d.length / 4;
+              for (let i = 0; i < d.length; i += 4) {
+                const l = 0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2];
+                sum += l; sumSq += l * l;
+              }
+              const mean = sum / px;
+              const std = Math.sqrt(Math.max(0, sumSq / px - mean * mean));
+              finish({ width: nw, height: nh, luma: Math.round(mean), contrast: Math.round(std) });
+            } catch { finish(null); }
+          };
+          im.onerror = () => finish(null);
+          im.src = uri;
+        });
+      }
+
+      function suggestSmartAlt(media, caption) {
+        const cap = clean(caption || '', 80);
+        if (media?.type === 'video') {
+          const fl = media.videoEdits?.filterId && media.videoEdits.filterId !== 'orig' ? ` with ${media.videoEdits.filterId} look` : '';
+          return cap ? `${cap.slice(0, 72)} (${media.durLabel || 'clip'}${fl})` : `Short video clip (${media.durLabel || 'moment'}${fl})`;
+        }
+        const pe = media?.photoEdits;
+        const style = pe?.filterId && pe.filterId !== 'orig' ? `${pe.filterId} filter, ` : '';
+        const crop = pe?.aspect && pe.aspect !== 'orig' ? `${pe.aspect} crop` : 'original framing';
+        return cap ? `${cap.slice(0, 72)} (${style}${crop})` : `Photo shared on Sparzi (${style}${crop})`;
+      }
+
+      function suggestSmartTags(media, caption) {
+        const hay = `${caption || ''} ${media?.alt || ''} ${media?.editSummary || ''}`.toLowerCase();
+        const found = [];
+        const add = (t) => { if (!found.includes(t) && found.length < 4) found.push(t); };
+        if (/(coffee|latte|matcha|tea|cafe|café)/.test(hay)) add('coffee');
+        if (/(sunset|sunrise|sky|golden|cloud)/.test(hay)) add('goldenhour');
+        if (/(music|beat|song|synth|lofi|audio)/.test(hay)) add('music');
+        if (/(garden|plant|flower|nature|trail|park)/.test(hay)) add('nature');
+        if (/(food|dinner|lunch|pizza|recipe|bake)/.test(hay)) add('food');
+        if (/(code|design|app|tech|ui|phone)/.test(hay)) add('tech');
+        if (media?.type === 'video') { add(media.isReel ? 'reels' : 'video'); }
+        else if (media?.type === 'image') { add('photo'); }
+        add('sparzi');
+        return found;
+      }
+
+      async function analyzeDraftWithAskAI(ctx) {
+        const checks = [];
+        let score = 100;
+        const add = (level, title, detail, penalty = 0) => {
+          checks.push({ level, title, detail });
+          score = Math.max(0, Math.min(100, score - penalty));
+        };
+        const media = ctx.media || null;
+        const caption = String(ctx.caption || '').trim();
+        const alt = String(ctx.alt || media?.alt || '').trim();
+        const tagsStr = String(ctx.tags || '');
+        const tags = tagsStr.split(/[\s,]+/).map(t => t.toLowerCase().replace(/[^a-z0-9_]/g, '')).filter(t => t.length >= 2);
+        const aud = ctx.aud || draft.aud || 'circles';
+
+        // 1) Privacy & PII Safety Scan (caption, alt text, overlay text)
+        const ovTxt = media?.videoEdits?.overlayText || media?.photoEdits?.overlayText || '';
+        const piiWarn = (typeof checkMessageSafety === 'function')
+          ? (checkMessageSafety(caption) || checkMessageSafety(alt) || checkMessageSafety(ovTxt))
+          : '';
+        if (piiWarn) {
+          add('issue', 'Privacy check flagged sensitive info', piiWarn, 28);
+        } else {
+          add('pass', 'Privacy & PII scan clean', 'No phone numbers, emails, or unsafe text detected.');
+        }
+
+        // 2) Photo Analysis (real Canvas pixels + edit sanity)
+        if (media && media.type === 'image') {
+          const stats = await inspectImagePixels(ctx.previewUri || media.uri);
+          if (stats) {
+            if (stats.width > 0 && stats.height > 0 && Math.min(stats.width, stats.height) < 240) {
+              add('warn', 'Low photo resolution', `Image is ${stats.width}×${stats.height}px — may look soft on large screens.`, 10);
+            } else if (stats.width > 0) {
+              add('pass', 'Sharp photo resolution', `${stats.width}×${stats.height}px looks crisp on iPhone & Android.`);
+            }
+            if (stats.luma < 52) {
+              add('warn', 'Photo looks very dark', `Avg brightness ${stats.luma}/255 — try raising Brightness in Photo Studio.`, 10);
+            } else if (stats.luma > 222) {
+              add('warn', 'Photo may be overexposed', `Avg brightness ${stats.luma}/255 — try lowering Brightness slightly.`, 10);
+            } else {
+              add('pass', 'Balanced exposure', `Exposure looks good (${stats.luma}/255 avg brightness).`);
+            }
+            if (stats.contrast < 20) {
+              add('warn', 'Flat contrast', 'Image looks slightly washed out — a small Contrast boost or Vivid filter helps.', 6);
+            } else {
+              add('pass', 'Good contrast', 'Colors and shadows separate cleanly.');
+            }
+          }
+          const pe = ctx.photoEdits || media.photoEdits;
+          if (pe) {
+            if (pe.brightness >= 135 || pe.brightness <= 68 || pe.saturation >= 165) {
+              add('warn', 'Strong photo slider adjustment', 'High brightness/saturation edits may look harsh on OLED displays.', 6);
+            } else if (pe.filterId !== 'orig' || pe.aspect !== 'orig' || pe.rotate || pe.flipH || (pe.overlayText && pe.overlayPos !== 'off')) {
+              add('pass', 'Photo edits look clean', media.editSummary || 'Custom crop, transform, or filter applied cleanly.');
+            }
+            if (pe.overlayText && pe.overlayPos !== 'off' && pe.overlayText.length > 34) {
+              add('warn', 'Long stamp text', 'Shortening stamp text under 34 characters prevents tight edges on small phones.', 4);
+            }
+          } else {
+            add('pass', 'Original photo ready', 'No destructive edits applied — tap Edit Photo anytime to crop or filter.');
+          }
+          if (!alt) {
+            add('warn', 'Missing alt text', 'Adding alt text helps screen readers and search discovery.', 6);
+          } else {
+            add('pass', 'Alt text included', `“${alt.slice(0, 48)}${alt.length > 48 ? '…' : ''}”`);
+          }
+        }
+
+        // 3) Video Analysis (duration, trim, speed, filter, mute/captions, cover, storage)
+        if (media && media.type === 'video') {
+          const ve = ctx.videoEdits || media.videoEdits || null;
+          const rawDur = Number.isFinite(media.dur) && media.dur > 0 ? media.dur : null;
+          const ts = ve && Number.isFinite(ve.trimStart) ? ve.trimStart : 0;
+          const te = ve && Number.isFinite(ve.trimEnd) && ve.trimEnd > 0 ? ve.trimEnd : (rawDur || 12);
+          const sp = ve && Number.isFinite(ve.speed) && ve.speed > 0 ? ve.speed : 1;
+          const effDur = rawDur ? Math.max(1, Math.round((Math.max(1, te - ts)) / sp)) : null;
+
+          if (rawDur && rawDur > 125) {
+            add('issue', 'Video exceeds 2:00 limit', `Source clip is ${fmtDur(rawDur)}. Trim to 2:00 or shorter before posting.`, 30);
+          } else if (effDur !== null && effDur < 3) {
+            add('warn', 'Very short final clip', `Trimmed length is ${fmtDur(effDur)} — under 3 seconds may feel too quick.`, 8);
+          } else if (effDur !== null && effDur >= 30 && effDur <= 125) {
+            add('pass', 'Full Reel length (30s–2:00)', `Final playback length is ${fmtDur(effDur)} (${sp}×) — ideal for Reels!`);
+          } else if (effDur !== null) {
+            add('pass', 'Video length looks good', `Final playback length is ${fmtDur(effDur)} (${sp}×).`);
+          } else {
+            add('pass', 'Video attached & ready', 'Duration will show automatically once playback metadata loads.');
+          }
+          if (ve) {
+            if (te <= ts) {
+              add('issue', 'Invalid trim range', 'Trim End must be greater than Trim Start.', 25);
+            } else if (ts > 0 || (rawDur && te < Math.round(rawDur))) {
+              add('pass', 'Trim window verified', `Plays ${fmtDur(ts)} → ${fmtDur(te)} cleanly.`);
+            }
+            if (sp >= 2) {
+              add('warn', 'Fast 2× speed', 'Check that dialogue or on-screen text is still easy to follow at 2×.', 5);
+            } else if (sp < 1) {
+              add('pass', 'Slow-motion speed set', `Smooth ${sp}× playback rate applied.`);
+            }
+            if (ve.filterCss && ve.filterCss !== 'none') {
+              if (safeCssFilter(ve.filterCss)) {
+                add('pass', 'Video filter verified', `Filter “${ve.filterId}” applies smoothly across Home, Watch & Reels.`);
+              } else {
+                add('issue', 'Unsupported video filter', 'Reset the filter in Video Studio before posting.', 18);
+              }
+            }
+            const hasCap = Boolean(alt || (ve.overlayText && ve.overlayPos !== 'off') || caption.length >= 12);
+            if (ve.muted && !hasCap) {
+              add('warn', 'Muted video has no caption', 'Add overlay text or a caption so viewers know what’s happening.', 8);
+            } else {
+              add('pass', ve.muted ? 'Muted clip with caption' : 'Audio track enabled', ve.muted ? 'Viewers can still follow via your caption.' : 'Original sound preserved.');
+            }
+          } else {
+            add('pass', 'Original video ready', 'No trim or speed edits applied yet.');
+          }
+          if (ctx.poster || media.poster) {
+            add('pass', 'Custom cover frame set', 'Thumbnail preview is ready for Feed & Watch.');
+          } else {
+            add('warn', 'No custom cover frame', 'Optional: pause on your best frame in Video Studio → Set Cover.', 4);
+          }
+          if (media.idbKey) {
+            add('pass', 'Saved on device (IndexedDB)', 'Persists across reloads & custom-account logins on this device.');
+          } else if (media.ephemeral) {
+            add('warn', 'Session-only video storage', 'This large clip is active for this session only.', 5);
+          }
+        }
+
+        // 4) Caption, Spelling Spacing, Hashtags & Audience
+        if (!media && caption.length < 2) {
+          add('issue', 'Post is empty', 'Write a short message or attach a photo/video before posting.', 35);
+        } else if (caption.length === 0) {
+          add('warn', 'No caption written', 'Adding a 1-line caption boosts replies and Spark ranking.', 6);
+        } else if (caption.length > 480) {
+          add('warn', 'Close to 500-char limit', `${caption.length}/500 characters used — double-check nothing gets cut off.`, 4);
+        } else {
+          if (/\s{2,}/.test(caption)) {
+            add('warn', 'Extra spaces spotted', 'There are double spaces in your caption.', 3);
+          }
+          const alpha = caption.replace(/[^A-Za-z]/g, '');
+          if (alpha.length >= 12 && alpha === alpha.toUpperCase()) {
+            add('warn', 'ALL-CAPS caption', 'Mixed case is easier to read for most people.', 5);
+          } else {
+            add('pass', 'Caption reads clearly', `${caption.length} characters · friendly length for mobile.`);
+          }
+        }
+        if (tags.length === 0) {
+          add('warn', 'No hashtags added', 'Adding 2–3 #tags helps Spark Engine match the right Circle.', 4);
+        } else if (tags.length > 4) {
+          add('warn', 'More than 4 hashtags', 'Sparzi displays up to 4 tags per post — extra tags are trimmed.', 3);
+        } else {
+          add('pass', `${tags.length} hashtag${tags.length === 1 ? '' : 's'} ready`, tags.slice(0, 4).map(t => '#' + t).join(' '));
+        }
+        if (aud === 'public' && (state.settings.youthSafetyMode || state.settings.privatePostsAndMedia)) {
+          add('warn', 'Public audience selected', 'Your privacy settings normally default to Friends Only.', 6);
+        } else {
+          add('pass', `Audience: ${aud === 'friends' ? 'Friends Only' : aud === 'public' ? 'Public' : 'Circle'}`, 'Matches your current sharing choice.');
+        }
+
+        const issues = checks.filter(c => c.level === 'issue').length;
+        const warns = checks.filter(c => c.level === 'warn').length;
+        const status = issues > 0 ? 'Fix Before Posting' : warns >= 2 ? 'Minor Suggestions' : 'Ready to Post ✓';
+        const tone = issues > 0 ? 'issue' : warns >= 2 ? 'warn' : 'pass';
+        return { score, status, tone, checks, issues, warns, suggestedAlt: suggestSmartAlt(media, caption), suggestedTags: suggestSmartTags(media, caption), hasPii: Boolean(piiWarn), missingAlt: Boolean(media && !alt), missingTags: tags.length === 0 };
+      }
+
+      async function openAskAIReviewModal(ctx = {}) {
+        const h = document.getElementById('modalHost');
+        h.hidden = false;
+        h.innerHTML = `<div class="modal-bg" id="mbg"><div class="modal studio-modal-box" role="dialog" aria-modal="true" aria-label="Ask AI Pre-Post Review">
+          <div class="rb"><div><h3 class="t-s">✦ Ask AI Review</h3><span class="t-m" style="font-size:11px;">Checking edits, media &amp; safety on-device…</span></div><button class="ico-btn" id="mclose" type="button" aria-label="Close">✕</button></div>
+          <div class="askai-score-card"><span class="askai-ring">…</span><div class="col"><strong style="font-size:14px;">Inspecting your post</strong><span class="t-m" style="font-size:11.5px;">Checking exposure, trim, speed, filters, captions &amp; privacy</span></div></div>
+        </div></div>`;
+        h.querySelector('#mclose').onclick = () => { if (typeof ctx.onCancel === 'function') ctx.onCancel(); else closeModal(); };
+
+        const report = await analyzeDraftWithAskAI(ctx);
+        const rowsHtml = report.checks.map(c => {
+          const ic = c.level === 'pass' ? '✓' : c.level === 'warn' ? '!' : '✕';
+          return `<div class="askai-row ${c.level}"><span class="askai-ico">${ic}</span><div class="col grow" style="gap:1px;"><strong style="font-size:12.5px;">${esc(c.title)}</strong><span class="t-m" style="font-size:11px;">${esc(c.detail)}</span></div></div>`;
+        }).join('');
+        const fixBtns = [];
+        if (ctx.canFixAlt && report.missingAlt) fixBtns.push(`<button type="button" class="btn btn-s btn-sm" id="aiFixAlt">+ Auto Alt Text</button>`);
+        if (ctx.canFixTags && report.missingTags) fixBtns.push(`<button type="button" class="btn btn-s btn-sm" id="aiFixTags">+ Add Smart Tags</button>`);
+        if (ctx.canFixPrivacy && (report.hasPii || ctx.aud === 'public')) fixBtns.push(`<button type="button" class="btn btn-s btn-sm" id="aiFixPriv">🔒 Friends Only</button>`);
+        if (ctx.onOpenEditor && ctx.media) fixBtns.push(`<button type="button" class="btn btn-s btn-sm" id="aiOpenEd">${ctx.media.type === 'video' ? '🎬 Open Video Studio' : '✨ Open Photo Studio'}</button>`);
+
+        const primaryLbl = ctx.postLabel || (typeof ctx.onPost === 'function' ? 'Post Now' : 'Back to Editor');
+        h.innerHTML = `<div class="modal-bg" id="mbg"><div class="modal studio-modal-box" role="dialog" aria-modal="true" aria-label="Ask AI Pre-Post Review">
+          <div class="rb"><div><h3 class="t-s">✦ Ask AI Review</h3><span class="t-m" style="font-size:11px;">${report.checks.length} checks completed · 100% on-device</span></div><button class="ico-btn" id="mclose" type="button" aria-label="Close">✕</button></div>
+          <div class="askai-score-card">
+            <div class="askai-ring ${report.tone}">${report.score}<span style="font-size:9px;font-weight:700;opacity:.85;">/100</span></div>
+            <div class="col grow" style="gap:2px;">
+              <strong style="font-size:14.5px;">${esc(report.status)}</strong>
+              <span class="t-m" style="font-size:11.5px;">${report.issues ? `${report.issues} issue${report.issues>1?'s':''} to fix · ` : ''}${report.warns ? `${report.warns} tip${report.warns>1?'s':''}` : 'Zero warnings found!'}</span>
+            </div>
+          </div>
+          ${fixBtns.length ? `<div class="askai-fixes">${fixBtns.join('')}</div>` : ''}
+          <div class="col" style="gap:6px;overflow-y:auto;max-height:310px;padding-right:2px;">${rowsHtml}</div>
+          <div class="row" style="gap:8px;margin-top:2px;">
+            <button id="aiCloseBtn" class="btn btn-s grow" type="button">Close</button>
+            <button id="aiPrimaryBtn" class="btn btn-p grow" type="button">${esc(primaryLbl)}</button>
+          </div>
+          <p class="t-m" style="font-size:10px;text-align:center;">On-device Ask AI heuristic check · Photos &amp; videos never leave your device.</p>
+        </div></div>`;
+
+        const doneClose = () => { if (typeof ctx.onCancel === 'function') ctx.onCancel(); else closeModal(); };
+        h.querySelector('#mclose').onclick = doneClose;
+        h.querySelector('#aiCloseBtn').onclick = doneClose;
+        h.querySelector('#mbg').onclick = (e) => { if (e.target.id === 'mbg') doneClose(); };
+        const fa = h.querySelector('#aiFixAlt');
+        if (fa) fa.onclick = () => {
+          draft.alt = report.suggestedAlt;
+          if (typeof ctx.onAppliedFix === 'function') ctx.onAppliedFix({ alt: draft.alt });
+          toast('Auto alt text added!');
+          openAskAIReviewModal(Object.assign({}, ctx, { alt: draft.alt }));
+        };
+        const ft = h.querySelector('#aiFixTags');
+        if (ft) ft.onclick = () => {
+          draft.tags = report.suggestedTags.join(', ');
+          if (typeof ctx.onAppliedFix === 'function') ctx.onAppliedFix({ tags: draft.tags });
+          toast('Smart hashtags added!');
+          openAskAIReviewModal(Object.assign({}, ctx, { tags: draft.tags }));
+        };
+        const fp = h.querySelector('#aiFixPriv');
+        if (fp) fp.onclick = () => {
+          draft.aud = 'friends';
+          if (typeof ctx.onAppliedFix === 'function') ctx.onAppliedFix({ aud: 'friends' });
+          toast('Switched audience to Friends Only 🔒');
+          openAskAIReviewModal(Object.assign({}, ctx, { aud: 'friends' }));
+        };
+        const oe = h.querySelector('#aiOpenEd');
+        if (oe) oe.onclick = () => { closeModal(); ctx.onOpenEditor(); };
+        h.querySelector('#aiPrimaryBtn').onclick = () => {
+          if (typeof ctx.onPost === 'function') { closeModal(); ctx.onPost(); }
+          else doneClose();
+        };
+      }
+
       function openPhotoEditorModal(onDone = null) {
         if (!draft.media || draft.media.type !== 'image') return;
         const origUri = draft.media.origUri || draft.media.uri;
@@ -1858,9 +2204,10 @@
               <button type="button" class="studio-filter-btn ${activeTab === 'text' ? 'on' : ''}" data-ptab="text">Stamp Text</button>
             </div>
             ${tabHtml}
-            <div class="row" style="gap:8px;margin-top:2px;">
-              <button id="phResetBtn" class="btn btn-s grow" type="button">Reset</button>
-              <button id="phApplyBtn" class="btn btn-p grow" type="button">Apply Edits</button>
+            <div class="row" style="gap:6px;margin-top:2px;">
+              <button id="phResetBtn" class="btn btn-s btn-sm" type="button">Reset</button>
+              <button id="phAskAiBtn" class="btn btn-s btn-sm askai-btn" type="button">✦ Ask AI</button>
+              <button id="phApplyBtn" class="btn btn-p btn-sm grow" type="button">Apply Edits</button>
             </div>
           </div></div>`;
 
@@ -1889,6 +2236,18 @@
           const ovIn = h.querySelector('#phOvTxt'); if (ovIn) ovIn.oninput = () => { ed.overlayText = ovIn.value; paint(); };
           h.querySelectorAll('[data-vst]').forEach(b => b.onclick = () => { ed.overlayText = b.getAttribute('data-vst'); if (ed.overlayPos === 'off') ed.overlayPos = 'bottom'; draw(); });
           h.querySelectorAll('[data-pos]').forEach(b => b.onclick = () => { ed.overlayPos = b.getAttribute('data-pos'); draw(); });
+          const phAi = h.querySelector('#phAskAiBtn');
+          if (phAi) phAi.onclick = () => {
+            const cv = h.querySelector('#phEdCanvas');
+            let prevData = draft.media?.uri;
+            if (cv && imgReady) { try { prevData = cv.toDataURL('image/jpeg', 0.8); } catch {} }
+            openAskAIReviewModal({
+              media: Object.assign({}, draft.media, { uri: prevData, photoEdits: ed }),
+              photoEdits: ed, previewUri: prevData, caption: draft.body, alt: draft.alt, tags: draft.tags, aud: draft.aud,
+              postLabel: 'Back to Editor',
+              onCancel: () => { h.hidden = false; draw(); }
+            });
+          };
           h.querySelector('#phResetBtn').onclick = () => {
             ed = { filterId: 'orig', brightness: 100, contrast: 100, saturation: 100, warmth: 0, rotate: 0, flipH: false, aspect: 'orig', overlayText: '', overlayPos: 'bottom' };
             draw();
@@ -1973,9 +2332,10 @@
               <button type="button" class="studio-filter-btn ${activeTab === 'text' ? 'on' : ''}" data-vtab="text">Overlay Text</button>
             </div>
             ${tabHtml}
-            <div class="row" style="gap:8px;margin-top:2px;">
-              <button id="vtResetBtn" class="btn btn-s grow" type="button">Reset</button>
-              <button id="vtApplyBtn" class="btn btn-p grow" type="button">Apply Edits</button>
+            <div class="row" style="gap:6px;margin-top:2px;">
+              <button id="vtResetBtn" class="btn btn-s btn-sm" type="button">Reset</button>
+              <button id="vtAskAiBtn" class="btn btn-s btn-sm askai-btn" type="button">✦ Ask AI</button>
+              <button id="vtApplyBtn" class="btn btn-p btn-sm grow" type="button">Apply Edits</button>
             </div>
           </div></div>`;
 
@@ -2033,6 +2393,15 @@
           };
           h.querySelectorAll('[data-vst]').forEach(b => b.onclick = () => { ed.overlayText = b.getAttribute('data-vst'); if (ed.overlayPos === 'off') ed.overlayPos = 'bottom'; draw(); });
           h.querySelectorAll('[data-vpos]').forEach(b => b.onclick = () => { ed.overlayPos = b.getAttribute('data-vpos'); draw(); });
+          const vtAi = h.querySelector('#vtAskAiBtn');
+          if (vtAi) vtAi.onclick = () => {
+            openAskAIReviewModal({
+              media: Object.assign({}, draft.media, { videoEdits: ed, poster: posterData }),
+              videoEdits: ed, poster: posterData, caption: draft.body, alt: draft.alt, tags: draft.tags, aud: draft.aud,
+              postLabel: 'Back to Editor',
+              onCancel: () => { h.hidden = false; draw(); }
+            });
+          };
           h.querySelector('#vtResetBtn').onclick = () => {
             ed = { filterId: 'orig', filterCss: 'none', speed: 1, trimStart: 0, trimEnd: maxDur, muted: false, overlayText: '', overlayPos: 'bottom' };
             posterData = null; draw();
@@ -2205,8 +2574,9 @@
               </div>
               <div class="row" style="gap:6px;">
                 <button type="button" id="instRetake" class="btn btn-s btn-sm">Retake</button>
-                <button type="button" id="instEditFirst" class="btn btn-s btn-sm">✨ Edit First</button>
-                <button type="button" id="instPostNow" class="btn btn-p btn-sm grow">⚡ Post Instantly</button>
+                <button type="button" id="instEditFirst" class="btn btn-s btn-sm">✨ Edit</button>
+                <button type="button" id="instAskAi" class="btn btn-s btn-sm askai-btn">✦ Ask AI</button>
+                <button type="button" id="instPostNow" class="btn btn-p btn-sm grow">⚡ Post</button>
               </div>
             `}
           </div></div>`;
@@ -2304,6 +2674,21 @@
               if (draft.media?.type === 'image') openPhotoEditorModal(() => render());
               else if (draft.media?.type === 'video') openVideoEditorModal(() => render());
             }, 80);
+          };
+          const iai = h.querySelector('#instAskAi');
+          if (iai) iai.onclick = () => {
+            if (!captured) return;
+            openAskAIReviewModal({
+              media: captured, previewUri: captured.type === 'image' ? captured.uri : null,
+              caption: note, alt: note, tags: 'instant, live', aud,
+              canFixPrivacy: true, postLabel: '⚡ Post Now',
+              onAppliedFix: (fx) => { if (fx.aud) aud = fx.aud; },
+              onCancel: () => { h.hidden = false; draw(); },
+              onPost: () => {
+                const m = captured; captured = null; stopInstantCamera();
+                publishInstantPost({ media: m, note, aud, toReels });
+              }
+            });
           };
           const pn = h.querySelector('#instPostNow'); if (pn) pn.onclick = () => {
             if (!captured) return;
@@ -2668,7 +3053,7 @@
         draft.aud = 'friends';
       }
 
-      const APP_VERSION = '2.8.0';
+      const APP_VERSION = '2.9.0';
       // ---- v2.3.4 Share Demo Link, QR Code & Invite Onboarding ----
       const SHARE_SIGNUP_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html?start=signup';
       const SHARE_DUAL_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/side-by-side.html';
@@ -3282,6 +3667,7 @@
       function openChangelog() {
         const h = document.getElementById('modalHost'); h.hidden = false;
         const items = [
+          ['v2.9.0 Ask AI — Pre-Post Photo, Video & Edit Review', 'NEW ✦ Ask AI checks your photos, videos, edits, captions & privacy BEFORE you post! Inspects real photo exposure/contrast/resolution, video length/trim/speed/filter/captions/cover, PII safety & alt text — gives a /100 readiness score plus 1-tap Auto Alt Text, Smart Tags & Friends Only fixes. 100% on-device!'],
           ['v2.8.0 Pro Media Studio & Instant Post', 'Full Photo Studio (8 filters, brightness/contrast/saturation/warmth sliders, rotate, flip, 1:1/4:5/16:9 crop & baked text stamps) and Video Studio (7 live filters, start/end trim, 0.75×–2× playback speed, audio mute, cover frame grabber & caption overlays) plus ⚡ Instant Post to capture a moment via photo, video, or Quick Moment card and publish straight to your Profile, Feed & Reels!'],
           ['v2.7.1 Bug Fixes & Spark Lens Firmware Update', 'Kept active and borrowed Spark Lens recipes applied when scrolling deeper into Endless Reels and when shuffling videos, persisted saved custom Spark Lens mixes across custom-account Sign Out / Log In, cleared stale preset highlights when dragging sliders into custom mode, and ensured Save Mix + Apply Lens applies your saved mix immediately.'],
           ['v2.7.0 Spark Lens — Live Algorithm Mixer & Borrowable Recipes', 'NEW signature Sparzi feature! Open ◈ Spark Lens on Home or Watch to switch between 5 mood presets (Friends First, Smart & Deep, Wild Discovery, Calm Chrono with 0% rage-bait), drag 6 live signal sliders summing to 100%, save up to 4 custom mixes, copy shareable recipes, OR tap 🔭 Try This Lens on any friend or bot profile to view the feed through their algorithm!'],
@@ -3587,7 +3973,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
 
       function rWelcome(vp) {
         vp.innerHTML = `<div style="flex:1;width:100%;min-height:100%;display:flex;flex-direction:column;justify-content:space-between;align-items:center;text-align:center;padding:calc(28px + env(safe-area-inset-top)) 22px calc(24px + env(safe-area-inset-bottom));background:linear-gradient(180deg, var(--elev) 0%, var(--base) 100%);gap:20px;">
-          <span class="pill p-em">NEW v2.8.0 · EDITOR &amp; INSTANT POST</span>
+          <span class="pill p-em">NEW v2.9.0 · ASK AI REVIEW</span>
           <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;flex:1;max-width:460px;">
             <div style="padding:16px 20px;border-radius:28px;background:var(--card);border:1px solid var(--b-sub);box-shadow:0 12px 32px rgba(0,0,0,0.28);">${logo(104)}</div>
             <h1 style="font-size:50px;font-weight:900;font-style:italic;letter-spacing:-.05em;line-height:1;margin:0;">sparzi<span class="brand-dot">.</span></h1>
@@ -6348,7 +6734,8 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
               <input id="pAlt" class="inp" maxlength="140" value="${esc(draft.alt)}" placeholder="Optional alt text / caption…" style="min-height:40px;padding:7px 11px;"/>
               <div class="row" style="gap:7px;flex-wrap:wrap;">
                 <button id="editMed" class="btn btn-p btn-sm" type="button">${draft.media.type === 'video' ? '🎬 Edit Video' : '✨ Edit Photo'}</button>
-                <button id="rmMed" class="btn btn-s btn-sm" type="button">Remove Media</button>
+                <button id="askAiMed" class="btn btn-s btn-sm askai-btn" type="button">✦ Ask AI</button>
+                <button id="rmMed" class="btn btn-s btn-sm" type="button">Remove</button>
               </div>
             </div>` : `<p class="t-m" style="font-size:11px;text-align:center;margin:-4px 0 0;">Videos up to <strong>2:00 (150 MB)</strong> · Best for <strong>30s–2:00 Reels</strong> · Saved locally on this device</p>`}
             <div><div class="rb" style="margin-bottom:5px;"><span class="lbl" style="margin:0;">Audience</span>${state.settings.privatePostsAndMedia?'<span class="priv-tag">🔒 Private by default</span>':''}</div><div class="rail">${[['friends','🔒 Friends Only'],['circles','Circle'],['public','Public']].map(([k,l])=>`<button class="chip ${draft.aud===k?'on':''}" data-aud="${k}" type="button">${l}</button>`).join('')}</div></div>
@@ -6359,7 +6746,10 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
             <div class="tg-row"><span class="lbl" style="margin:0;">Attach Interactive Poll</span><button id="ptgl" class="sw ${draft.pollOn?'on':''}" type="button" role="switch" aria-checked="${draft.pollOn}"></button></div>
             ${draft.pollOn?`<div class="col" style="gap:7px;"><input id="pq" class="inp" value="${esc(draft.pq)}" placeholder="Poll question…"/><input id="po1" class="inp" value="${esc(draft.po1)}" placeholder="Option 1"/><input id="po2" class="inp" value="${esc(draft.po2)}" placeholder="Option 2"/></div>`:''}
             <div id="cerr" class="err" hidden></div>
-            <button id="pub" class="btn btn-p btn-w" type="button">Share</button>
+            <div class="row" style="gap:8px;">
+              <button id="askAiPub" class="btn btn-s askai-btn" type="button" style="flex-shrink:0;">✦ Ask AI</button>
+              <button id="pub" class="btn btn-p grow" type="button">Share</button>
+            </div>
           </div></div>`;
         const clearDraft = vp.querySelector('#clearDraft');
         if (clearDraft) clearDraft.onclick = () => { cleanupDraftMedia(draft.media); draft = { body: '', aud: 'circles', cid: 'c-build', tone: 'none', tags: '', pollOn: false, pq: '', po1: '', po2: '', media: null, alt: '', postToReels: true }; rCreate(vp); toast('Draft cleared'); };
@@ -6378,6 +6768,16 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         const pubTop = vp.querySelector('#pubTop'); if (pubTop) pubTop.onclick=()=>vp.querySelector('#pub').click();
         const addInst = vp.querySelector('#addInstant'); if (addInst) addInst.onclick = () => openInstantPostModal('photo');
         const editMed = vp.querySelector('#editMed'); if (editMed) editMed.onclick = () => { if (draft.media?.type === 'image') openPhotoEditorModal(() => rCreate(vp)); else if (draft.media?.type === 'video') openVideoEditorModal(() => rCreate(vp)); };
+        const runCreateAskAi = () => openAskAIReviewModal({
+          media: draft.media, previewUri: draft.media?.type === 'image' ? draft.media.uri : null,
+          caption: draft.body, alt: draft.alt, tags: draft.tags, aud: draft.aud,
+          canFixAlt: true, canFixTags: true, canFixPrivacy: true, postLabel: 'Share Now',
+          onOpenEditor: () => { if (draft.media?.type === 'image') openPhotoEditorModal(() => rCreate(vp)); else if (draft.media?.type === 'video') openVideoEditorModal(() => rCreate(vp)); },
+          onAppliedFix: () => rCreate(vp),
+          onPost: () => { const p = vp.querySelector('#pub'); if (p) p.click(); }
+        });
+        const askAiMed = vp.querySelector('#askAiMed'); if (askAiMed) askAiMed.onclick = runCreateAskAi;
+        const askAiPub = vp.querySelector('#askAiPub'); if (askAiPub) askAiPub.onclick = runCreateAskAi;
         vp.querySelector('#addImg').onclick=()=>vp.querySelector('#pImgIn').click();
         vp.querySelector('#addVid').onclick=()=>vp.querySelector('#pVidIn').click();
         vp.querySelector('#qPoll').onclick=()=>{draft.pollOn=!draft.pollOn;render();};
