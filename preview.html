@@ -504,6 +504,9 @@
       background: rgba(76, 201, 255, 0.14); border: 1px solid rgba(76, 201, 255, 0.36); color: var(--info);
       max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
     }
+    body.light .rec-pill { background: rgba(2, 132, 199, 0.10); border-color: rgba(2, 132, 199, 0.34); color: #0369A1; }
+    body.light .algo-card { background: rgba(18, 179, 75, 0.06); border-color: rgba(10, 122, 50, 0.28); }
+    body.light .algo-w { background: #FFFFFF; border-color: rgba(15, 23, 42, 0.12); }
     .algo-card {
       background: var(--deep); border: 1px solid var(--em-brd); border-radius: 14px;
       padding: 10px 12px; display: flex; flex-direction: column; gap: 7px;
@@ -594,7 +597,7 @@
   <div class="stage">
     <div id="frame" class="frame" role="application" aria-label="Sparzi Mobile 2.0">
       <header id="topbar" class="topbar" hidden></header>
-      <div id="demobar" class="demo-bar" hidden>v2.5.0 · Custom User Algos &amp; Fresh Reels</div>
+      <div id="demobar" class="demo-bar" hidden>v2.5.1 · Stability &amp; Polish Update</div>
       <div id="ptr" class="ptr" aria-live="polite" hidden><span id="ptrIco" class="ptr-ico">↓</span><span id="ptrTxt">Pull down to refresh…</span></div>
       <main id="vp" class="vp"></main>
       <nav id="tabbar" class="tabbar" aria-label="Primary tabs" hidden></nav>
@@ -982,7 +985,8 @@
         if (!vids.length) return emptyHtml;
         return vids.map(v => `<article class="card" style="padding:0;overflow:hidden;gap:0;">
           <div class="video-shell">
-            <video class="bot-video" data-wid="${esc(v.watchId || v.id)}" src="${esc(v.src)}" ${v.poster ? `poster="${esc(v.poster)}"` : ''} controls playsinline ${state.settings.autoPlayNext !== false ? '' : 'loop'} ${state.settings.audioMutedByDefault ? 'muted' : ''} preload="metadata" aria-label="${esc(v.title)}"></video>
+            <video class="bot-video" data-wid="${esc(v.watchId || v.id)}" data-vid-title="${esc(v.title)}" src="${esc(v.src)}" ${v.poster ? `poster="${esc(v.poster)}"` : ''} controls playsinline ${state.settings.autoPlayNext !== false ? '' : 'loop'} ${state.settings.audioMutedByDefault ? 'muted' : ''} preload="metadata" aria-label="${esc(v.title)}"></video>
+            <button type="button" class="video-tap-fs" data-fs-vid="${esc(v.watchId || v.id)}" aria-label="Open ${esc(v.title)} full screen"></button>
           </div>
           <div style="padding:11px 13px;display:flex;flex-direction:column;gap:4px;">
             <div class="rb" style="gap:8px;">
@@ -1409,7 +1413,7 @@
         const safeSrc = m.type === 'video' ? safeVideoSrc(m.uri) : safeImgSrc(m.uri);
         if (!safeSrc) return '';
         const inner = m.type === 'video'
-          ? `<video class="bot-video" src="${esc(safeSrc)}" controls playsinline ${state.settings.autoPlayNext !== false ? '' : 'loop'} ${state.settings.audioMutedByDefault ? 'muted' : ''} preload="metadata" aria-label="${cap}" style="width:100%;max-height:260px;display:block;background:#020714;cursor:pointer;"></video>`
+          ? `<div class="video-shell"><video class="bot-video" data-vid-title="${cap}" src="${esc(safeSrc)}" controls playsinline ${state.settings.autoPlayNext !== false ? '' : 'loop'} ${state.settings.audioMutedByDefault ? 'muted' : ''} preload="metadata" aria-label="${cap}" style="width:100%;max-height:260px;display:block;background:#020714;cursor:pointer;"></video><button type="button" class="video-tap-fs" data-fs-vid="media-inline" aria-label="Open ${cap} full screen"></button></div>`
           : `<img src="${esc(safeSrc)}" alt="${cap}" style="width:100%;max-height:260px;object-fit:cover;display:block;background:#020714;"/>`;
         return `<div style="border:1px solid var(--b-sub);border-radius:14px;overflow:hidden;background:var(--deep);">${inner}<div class="rb" style="padding:6px 10px;font-size:11px;color:var(--txt2);"><span>${cap}</span><strong style="color:var(--em-hi);">${badge}</strong></div></div>`;
       }
@@ -1589,7 +1593,7 @@
         draft.aud = 'friends';
       }
 
-      const APP_VERSION = '2.5.0';
+      const APP_VERSION = '2.5.1';
       // ---- v2.3.4 Share Demo Link, QR Code & Invite Onboarding ----
       const SHARE_SIGNUP_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html?start=signup';
       const SHARE_DUAL_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/side-by-side.html';
@@ -1972,7 +1976,7 @@
         const refreshUpcomingReels = (curIdx) => {
           if (!sc || host.hidden || !state.settings.sparkMlEnabled) return;
           // Re-rank and refresh unseen slides strictly after curIdx + 1 so active playback never interrupts!
-          const keepFrom = curIdx + 2;
+          const keepFrom = Math.max(curIdx, fsActiveIdx) + 2;
           if (keepFrom >= fsReelItems.length) { appendMoreReelSlides(); return; }
           const fresh = generateEndlessReelSlides(Math.max(4, fsReelItems.length - keepFrom));
           if (!fresh.length) return;
@@ -2170,6 +2174,7 @@
       function openChangelog() {
         const h = document.getElementById('modalHost'); h.hidden = false;
         const items = [
+          ['v2.5.1 Stability & Polish Firmware Update', 'Added tap-to-fullscreen overlay to Profile & user-uploaded videos, fixed My Space Stranger View button wrapping on compact phones, polished Light Mode contrast for recommendation pills & custom algo cards, cleared recent-video history on Reset Demo Data, and hardened Reels slide re-ranking while scrolling.'],
           ['v2.5.0 Per-User Custom Algorithms & Fresh Videos Every Login', 'Every user and demo bot now has a unique custom 6-signal algorithm (name, ALGO code, weights summing to 100%, discovery %, and focus tags) visible on My Space, Settings, and every profile. Videos shuffle freshly on every login with varied titles, a recent-video anti-repeat tracker, and a 🎲 Shuffle button inside Full-Screen Auto-Scroll Reels.'],
           ['v2.4.3 Smart Video Recommendations (Like, Post & Share)', 'Added built-in Spark Engine + Spark ML v2 video recommendations across Watch and Full-Screen Reels. Trains automatically on what you like, post, share, save, and watch — citing honest reasons like "Because you posted #coffee" and live re-ranking upcoming videos as you scroll!'],
           ['v2.4.2 Auto-Play Next & Full-Screen Vertical Reels', 'Videos now auto-advance to the next one when finished (with a Settings toggle). Tap any video or Full Screen to open the vertical infinite-scrolling Reels viewer with a dedicated top-right Exit button above the video so nothing covers playback.'],
@@ -2469,7 +2474,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
 
       function rWelcome(vp) {
         vp.innerHTML = `<div style="flex:1;width:100%;min-height:100%;display:flex;flex-direction:column;justify-content:space-between;align-items:center;text-align:center;padding:calc(28px + env(safe-area-inset-top)) 22px calc(24px + env(safe-area-inset-bottom));background:linear-gradient(180deg, var(--elev) 0%, var(--base) 100%);gap:20px;">
-          <span class="pill p-em">UPDATE v2.5.0 · CUSTOM ALGORITHMS</span>
+          <span class="pill p-em">UPDATE v2.5.1 · POLISHED &amp; VERIFIED</span>
           <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;flex:1;max-width:460px;">
             <div style="padding:16px 20px;border-radius:28px;background:var(--card);border:1px solid var(--b-sub);box-shadow:0 12px 32px rgba(0,0,0,0.28);">${logo(104)}</div>
             <h1 style="font-size:50px;font-weight:900;font-style:italic;letter-spacing:-.05em;line-height:1;margin:0;">sparzi<span class="brand-dot">.</span></h1>
@@ -5135,7 +5140,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
               <p class="t-2">${esc(u.bio)}</p>
               ${renderAlgoCardHtml(u, true)}
               <div class="row"><button id="ep" class="btn btn-s btn-sm grow" type="button">Edit Profile</button><button id="opSet" class="btn btn-p btn-sm grow" type="button">Settings</button></div>
-              <div class="row" style="gap:6px;"><button id="spFind" class="btn btn-s btn-sm grow" type="button">${state.incomingFriendIds.length?`Find Friends (${state.incomingFriendIds.length})`:'Find Friends'}</button><button id="spPrev" class="btn ${state.previewAsStranger?'btn-p':'btn-s'} btn-sm grow" type="button">${state.previewAsStranger?'Exit Stranger View':'👁 View as Stranger'}</button></div>
+              <div class="row" style="gap:6px;"><button id="spFind" class="btn btn-s btn-sm grow" type="button">${state.incomingFriendIds.length?`Find Friends (${state.incomingFriendIds.length})`:'Find Friends'}</button><button id="spPrev" class="btn ${state.previewAsStranger?'btn-p':'btn-s'} btn-sm grow" type="button" style="white-space:nowrap;font-size:12px;">${state.previewAsStranger?'Exit Preview':'👁 Stranger View'}</button></div>
             </div>
           </div>
           ${state.previewAsStranger ? `<div class="priv-banner">👁 <strong>Stranger View:</strong> This is what someone who is <strong>not</strong> your approved friend sees.</div>` : ''}
@@ -5564,7 +5569,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           invitedSignup=false; activeLightboxPostId=null; openSparks={}; infLoading=false; quotaWarned=false;
           draft={ body:'', aud:'circles', cid:'c-build', tone:'none', tags:'', pollOn:false, pq:'', po1:'', po2:'', media:null, alt:'' };
           liveDraft={ title:'', cid:'c-build', tone:'cafe', aud:'circles', caps:true, shield:true };
-          try{localStorage.removeItem(KEY);}catch{}
+          try{localStorage.removeItem(KEY);localStorage.removeItem(RECENT_VIDS_KEY);}catch{}
           state=freshState(); render(); vp.scrollTop=0; toast('Demo data reset');
         };
         vp.querySelector('#out').onclick=()=>{

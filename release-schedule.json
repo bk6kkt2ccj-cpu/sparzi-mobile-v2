@@ -1,7 +1,7 @@
 {
   "app": "Sparzi Mobile 2.0 Live Demo",
   "url": "https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html",
-  "currentVersion": "2.5.0",
+  "currentVersion": "2.5.1",
   "cadence": {
     "miniBugFixUpdates": {
       "frequency": "every_2_weeks",
@@ -43,8 +43,10 @@
   },
   "lastUpdated": "2026-12-27",
   "latestReleaseNotes": [
-    "Every user and every Demo Bot now has a unique custom 6-signal algorithm (distinct ALGO code, algorithm name, weights summing to 100%, discovery randomness %, and focus hashtags) visible on My Space, Settings, and every profile",
-    "Fresh random video order, newly varied titles/captions, and anti-repeat recent-video tracking every time you log in, sign up, or open the app",
-    "Added \u26f6 Reels launcher in Watch header, \ud83c\udfb2 Shuffle button in Full-Screen Auto-Scroll Reels & Settings, and active ALGO badge on every reel"
+    "Added WebKit-safe tap-to-fullscreen overlay (.video-tap-fs) to Profile video cards and user-uploaded mediaHtml() videos so every video in Sparzi opens Full-Screen Reels cleanly",
+    "Fixed My Space Stranger View button wrapping onto two lines on 375px/390px phones",
+    "Improved Light Mode WCAG contrast on recommendation pills (.rec-pill) and custom algorithm cards (.algo-card / .algo-w)",
+    "Cleared recent-video anti-repeat history on Reset Demo Data and guarded Reels slide re-ranking with Math.max(curIdx, fsActiveIdx) + 2 so active playback is never interrupted",
+    "Verified main repo TypeScript + 25/25 unit tests green, zero duplicate IDs/functions/timers, and zero console/page/network errors across WebKit and Chromium"
   ]
 }
