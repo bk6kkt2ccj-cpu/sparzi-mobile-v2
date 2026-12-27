@@ -1,7 +1,7 @@
 {
   "app": "Sparzi Mobile 2.0 Live Demo",
   "url": "https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html",
-  "currentVersion": "2.2.3",
+  "currentVersion": "2.2.4",
   "cadence": {
     "miniBugFixUpdates": {
       "frequency": "every_2_weeks",
@@ -45,10 +45,11 @@
   },
   "lastUpdated": "2026-12-26",
   "latestReleaseNotes": [
-    "Enhanced swipe-down refresh on Home to deliver a fresh rotated batch of 3 recent bot items (photo, playable video preview card, and text/poll post)",
-    "Added Watch tab swipe-down refresh to load new bot video clips with real thumbnails",
-    "Pinned refreshed bot drops to the top of Home (newest-first) with New and Demo bot pills and full Spark Engine score breakdowns",
-    "Tapping a refreshed bot video card opens and auto-plays it directly in Watch",
-    "Preserved new demo friend requests, bot profile search/responses, and Dark/Light Mode from v2.2.1\u2013v2.2.2"
+    "Replaced still-image bot video previews with 5 real animated H.264/AAC stereo MP4 videos with sound (640x360, 8s loop)",
+    "Enabled native inline HTML5 video playback on both Home refresh drops and the Watch tab with poster thumbnails and captions below controls",
+    "Added automatic pause-other-videos handling on play and when switching tabs or signing out",
+    "Updated Audio/Muted toggle in Watch to live-toggle sound on all visible videos without interrupting playback",
+    "Defaulted bot videos to unmuted-on-tap (no autoplay) with automatic migration for existing v2.2.3 local demo sessions",
+    "Added Music category filter in Watch for Kai Novak's animated synth beat & equalizer loop"
   ]
 }

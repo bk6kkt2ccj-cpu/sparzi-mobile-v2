@@ -252,6 +252,9 @@
     .fb-comp-act:active { background: var(--elev); }
     .yt-thumb { position: relative; width: 100%; aspect-ratio: 16 / 9; background: #090D14; overflow: hidden; cursor: pointer; }
     .yt-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .video-shell { position: relative; width: 100%; aspect-ratio: 16 / 9; background: #090D14; overflow: hidden; }
+    .bot-video { width: 100%; height: 100%; aspect-ratio: 16 / 9; display: block; background: #090D14; object-fit: cover; }
+    .video-meta-badge { display: inline-flex; align-items: center; gap: 4px; font-size: 10px; font-weight: 800; color: var(--em-hi); background: rgba(24,216,87,0.12); border: 1px solid rgba(78,255,133,0.34); border-radius: 999px; padding: 1px 7px; white-space: nowrap; }
     .yt-dur { position: absolute; right: 8px; bottom: 8px; padding: 2px 6px; border-radius: 6px; background: rgba(0, 0, 0, 0.84); color: #FFF; font-size: 11px; font-weight: 800; letter-spacing: 0.2px; }
     .yt-sub { min-height: 34px; padding: 0 13px; border-radius: 999px; font-size: 12px; font-weight: 800; border: 1px solid transparent; cursor: pointer; flex-shrink: 0; }
     .yt-sub.on { background: var(--elev); border-color: var(--b-sub); color: var(--txt2); }
@@ -394,7 +397,7 @@
   <div class="stage">
     <div id="frame" class="frame" role="application" aria-label="Sparzi Mobile 2.0">
       <header id="topbar" class="topbar" hidden></header>
-      <div id="demobar" class="demo-bar" hidden>v2.2.3 · Fresh Bot Posts, Photos &amp; Videos</div>
+      <div id="demobar" class="demo-bar" hidden>v2.2.4 · Real Bot Videos with Sound</div>
       <div id="ptr" class="ptr" aria-live="polite" hidden><span id="ptrIco" class="ptr-ico">↓</span><span id="ptrTxt">Pull down to refresh…</span></div>
       <main id="vp" class="vp"></main>
       <nav id="tabbar" class="tabbar" aria-label="Primary tabs" hidden></nav>
@@ -427,6 +430,17 @@
         'post-205': { key: 'kai_synth', cap: 'Rain on the window + glowing synth pads = instant 72 BPM study beat.' }
       };
       const WATCH_THUMBS = { 'w-1': 'w1', 'w-2': 'w2', 'w-3': 'w3', 'w-4': 'w4' };
+      const BOT_VIDEO_URLS = {
+        'w-1': './videos/coastal_drive.mp4', 'w1': './videos/coastal_drive.mp4',
+        'w-2': './videos/morning_coffee.mp4', 'w2': './videos/morning_coffee.mp4',
+        'w-3': './videos/ui_demo.mp4', 'w3': './videos/ui_demo.mp4',
+        'w-4': './videos/balcony_garden.mp4', 'w4': './videos/balcony_garden.mp4',
+        'kai_synth': './videos/synth_loop.mp4'
+      };
+      function getBotVideoUrl(keyOrId) {
+        if (!keyOrId) return null;
+        return safeVideoSrc(BOT_VIDEO_URLS[keyOrId] || null);
+      }
       const LIVE_THUMBS = { 'lv-1': 'w1', 'lv-2': 'tariq_setup', 'lv-3': 'kai_synth' };
       const CIRCLE_COVERS = { 'c-build': 'tariq_setup', 'c-sky': 'elena_scenic', 'c-sound': 'kai_synth', 'c-green': 'hana_garden', 'c-calm': 'w2' };
       function getPhotoByKey(key) {
@@ -500,7 +514,22 @@
           const vpInfo = p.videoPreview;
           const vSrc = getPhotoByKey(vpInfo.thumbKey);
           const vSafe = safeImgSrc(vSrc);
+          const vUrl = safeVideoSrc(vpInfo.videoUrl) || getBotVideoUrl(vpInfo.thumbKey || vpInfo.watchId);
           const cap = esc(vpInfo.title || p.mediaLbl || 'Recent Bot Video');
+          if (vUrl) {
+            return `<figure class="post-photo-card">
+              <div class="video-shell">
+                <video class="bot-video" src="${esc(vUrl)}" ${vSafe ? `poster="${esc(vSafe)}"` : ''} controls playsinline loop ${state.settings.audioMutedByDefault ? 'muted' : ''} preload="metadata" aria-label="${cap}"></video>
+              </div>
+              <figcaption class="post-photo-cap" style="flex-direction:column;align-items:stretch;gap:4px;">
+                <div style="display:flex;align-items:center;gap:6px;min-width:0;"><span>🎬</span><span style="font-weight:700;color:var(--txt);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${cap}</span></div>
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+                  <span class="video-meta-badge">Video · ${esc(vpInfo.durLabel || '0:08')} · Sound</span>
+                  <button type="button" class="btn btn-g" style="min-height:26px;padding:0 4px;font-size:11.5px;font-weight:800;color:var(--em-hi);" data-open-watch="${esc(vpInfo.watchId || '')}">Watch →</button>
+                </div>
+              </figcaption>
+            </figure>`;
+          }
           return `<figure class="post-photo-card" style="cursor:pointer;" data-open-watch="${esc(vpInfo.watchId || '')}">
             <div style="position:relative;aspect-ratio:16/9;background:#090D14;overflow:hidden;">
               ${vSafe ? `<img src="${esc(vSafe)}" alt="${cap}" style="width:100%;height:100%;object-fit:cover;display:block;"/>` : art(p.tone || 'studio', 190)}
@@ -508,7 +537,7 @@
                 <div style="width:54px;height:54px;border-radius:999px;background:rgba(15,20,30,0.82);border:2px solid rgba(255,255,255,0.92);color:#FFFFFF;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:900;padding-left:3px;box-shadow:0 6px 20px rgba(0,0,0,0.45);">▶</div>
               </div>
               <span class="pill" style="position:absolute;top:10px;left:10px;background:rgba(15,20,30,0.84);color:#4EFF85;border-color:rgba(78,255,133,0.42);">VIDEO</span>
-              <span style="position:absolute;right:10px;bottom:10px;background:rgba(0,0,0,0.82);color:#FFFFFF;font-size:11.5px;font-weight:800;padding:2px 7px;border-radius:6px;">${esc(vpInfo.durLabel || '0:42')}</span>
+              <span style="position:absolute;right:10px;bottom:10px;background:rgba(0,0,0,0.82);color:#FFFFFF;font-size:11.5px;font-weight:800;padding:2px 7px;border-radius:6px;">${esc(vpInfo.durLabel || '0:08')}</span>
             </div>
             <figcaption class="post-photo-cap" style="justify-content:space-between;"><span style="display:flex;align-items:center;gap:6px;"><span>🎬</span><span>${cap}</span></span><span style="color:var(--em-hi);font-weight:800;font-size:11px;">Watch →</span></figcaption>
           </figure>`;
@@ -569,13 +598,13 @@
           msgQuery: '', notifFilter: 'all', profileTab: 'posts',
           selConv: null, selCircle: null, openCmts: {},
           playingId: null, watchProg: {}, watchFilter: 'all', typingConv: null,
-          themeVersion: '2.1-social',
+          themeVersion: '2.1-social', videoVersion: '2.2.4',
           blocked: [], muted: [], reports: [],
           settings: {
             privateProfile: true, dmPolicy: 'circles_and_friends', contentFilter: 'standard',
             restrictUnknownMentions: true, hideOnlineStatus: false, screenTimeReminderMins: 60,
             reducedMotion: false, highContrastBoost: false, captionsAlwaysOn: true,
-            youthSafetyMode: false, audioMutedByDefault: true, autoBotReplies: true, theme: 'dark'
+            youthSafetyMode: false, audioMutedByDefault: false, autoBotReplies: true, theme: 'dark'
           },
           stories: [
             { id: 'st-1', name: 'Elena', initials: 'EO', color: '#0EA5E9', title: 'Road Trip Stop', body: 'Pulled over at the green ridge lookout — best morning coffee view of the trip!', tone: 'sunset', photoKey: 'elena_scenic', time: '8m ago', seen: false },
@@ -599,10 +628,10 @@
             { id: 'post-205', authorId: 'user-kai', name: 'Kai Novak', handle: 'kai.demo', initials: 'KN', color: '#3B82F6', cid: 'c-sound', cname: 'Beat Makers & Music', body: 'Put together a 60-second lo-fi chord progression while rain tapped against the window. Perfect for studying.', tags: ['music', 'lofi', 'audio'], tone: 'music', mediaLbl: 'Rainy Day Beat · 1:00', time: '3h ago', likes: 78, liked: false, resparks: 9, resparked: false, saved: false, comments: [] }
           ],
           watch: [
-            { id: 'w-1', creatorId: 'user-elena', title: 'Weekend Coastal Road Trip & Photo Tips', creator: 'Elena Ortiz', handle: 'elena.demo', dur: 58, cat: 'Photography', views: '14.2K views · 2d ago', cap: '“Find elevated overlooks early in the morning for crisp natural light.”', likes: 1640, liked: false, saved: true, follow: true, tone: 'sunset' },
-            { id: 'w-2', creatorId: 'persona-priya', title: 'Cozy Café Aesthetic & Color Breakdown', creator: 'Priya Nair', handle: 'priya.demo', dur: 44, cat: 'Lifestyle', views: '8.4K views · 5d ago', cap: '“Warm wood tones and morning coffee make simple lifestyle clips pop.”', likes: 980, liked: true, saved: false, follow: false, tone: 'cafe' },
-            { id: 'w-3', creatorId: 'user-tariq', title: 'Build Cleaner Mobile UI in 60 Seconds', creator: 'Tariq Hassan', handle: 'tariq.demo', dur: 60, cat: 'Tech', views: '11.0K views · 1w ago', cap: '“Readable contrast, 44pt buttons & simple nav keep people coming back.”', likes: 1210, liked: false, saved: false, follow: true, tone: 'studio' },
-            { id: 'w-4', creatorId: 'user-hana', title: 'Balcony Herb Garden & Spring Bloom Tour', creator: 'Hana Sato', handle: 'hana.demo', dur: 48, cat: 'Lifestyle', views: '10.6K views · 1w ago', cap: '“Two sunlit crates keep fresh herbs growing all season long.”', likes: 1320, liked: false, saved: false, follow: false, tone: 'nature' }
+            { id: 'w-1', creatorId: 'user-elena', title: 'Weekend Coastal Road Trip & Photo Tips', creator: 'Elena Ortiz', handle: 'elena.demo', dur: 8, videoUrl: './videos/coastal_drive.mp4', cat: 'Photography', views: '14.2K views · 2d ago', cap: '“Find elevated overlooks early in the morning for crisp natural light.”', likes: 1640, liked: false, saved: true, follow: true, tone: 'sunset' },
+            { id: 'w-2', creatorId: 'persona-priya', title: 'Cozy Café Aesthetic & Color Breakdown', creator: 'Priya Nair', handle: 'priya.demo', dur: 8, videoUrl: './videos/morning_coffee.mp4', cat: 'Lifestyle', views: '8.4K views · 5d ago', cap: '“Warm wood tones and morning coffee make simple lifestyle clips pop.”', likes: 980, liked: true, saved: false, follow: false, tone: 'cafe' },
+            { id: 'w-3', creatorId: 'user-tariq', title: 'Clean Dark & Light UI Comparison', creator: 'Tariq Hassan', handle: 'tariq.demo', dur: 8, videoUrl: './videos/ui_demo.mp4', cat: 'Tech', views: '11.0K views · 1w ago', cap: '“Readable contrast, 44pt buttons & simple nav keep people coming back.”', likes: 1210, liked: false, saved: false, follow: true, tone: 'studio' },
+            { id: 'w-4', creatorId: 'user-hana', title: 'Balcony Herb Garden & Spring Bloom Tour', creator: 'Hana Sato', handle: 'hana.demo', dur: 8, videoUrl: './videos/balcony_garden.mp4', cat: 'Lifestyle', views: '10.6K views · 1w ago', cap: '“Two sunlit crates keep fresh herbs growing all season long.”', likes: 1320, liked: false, saved: false, follow: false, tone: 'nature' }
           ],
           convs: [
             { id: 'cv-1', pid: 'user-elena', name: 'Elena Ortiz', handle: 'elena.demo', initials: 'EO', color: '#0EA5E9', rel: 'Friend', unread: 2, prev: 'Are you coming on Saturday’s photo walk?', time: '4m ago', msgs: [
@@ -696,6 +725,23 @@
           }
           if (merged.user && merged.user.id === 'persona-devon' && merged.user.ageBand === 'teen_16_17') {
             merged.user = Object.assign({}, merged.user, { ageBand: 'adult_18_plus', bio: PERSONAS[1].bio });
+            try { localStorage.setItem(KEY, JSON.stringify(merged)); } catch {}
+          }
+          merged.settings = Object.assign({}, base.settings, merged.settings || {});
+          if (parsed.videoVersion !== '2.2.4') {
+            merged.watch = (Array.isArray(merged.watch) ? merged.watch : base.watch).map(w => {
+              const vUrl = getBotVideoUrl(w.videoUrl ? w.thumbKey || w.id : (w.thumbKey || w.id));
+              return vUrl ? Object.assign({}, w, { videoUrl: vUrl, dur: 8 }) : w;
+            });
+            merged.posts = (Array.isArray(merged.posts) ? merged.posts : base.posts).map(p => {
+              if (p && p.videoPreview) {
+                const vUrl = getBotVideoUrl(p.videoPreview.thumbKey || p.videoPreview.watchId);
+                return vUrl ? Object.assign({}, p, { videoPreview: Object.assign({}, p.videoPreview, { videoUrl: vUrl, durLabel: '0:08' }) }) : p;
+              }
+              return p;
+            });
+            merged.settings.audioMutedByDefault = false;
+            merged.videoVersion = '2.2.4';
             try { localStorage.setItem(KEY, JSON.stringify(merged)); } catch {}
           }
           return merged;
@@ -842,6 +888,7 @@
       function safeVideoSrc(u) {
         if (typeof u !== 'string') return null;
         const s = u.trim();
+        if (/^\.\/videos\/[a-z0-9_-]+\.mp4$/i.test(s)) return s;
         if (/^data:video\/(?:mp4|webm|ogg|quicktime|x-m4v);base64,[A-Za-z0-9+/=]+$/i.test(s)) return s;
         if (/^blob:(?:https?:\/\/[^\s"'<>]+|null\/[^\s"'<>]+)/i.test(s)) return s;
         return null;
@@ -919,8 +966,19 @@
         state.settings.screenTimeReminderMins = minor ? 45 : 60;
       }
 
-      const APP_VERSION = '2.2.3';
+      const APP_VERSION = '2.2.4';
+      function pauseAllVideos(exceptEl = null) {
+        document.querySelectorAll('video').forEach(v => {
+          if (v !== exceptEl && !v.paused) {
+            try { v.pause(); } catch {}
+          }
+        });
+      }
+      document.addEventListener('play', (e) => {
+        if (e.target && e.target.tagName === 'VIDEO') pauseAllVideos(e.target);
+      }, true);
       function go(next) {
+        pauseAllVideos();
         if (['home','watch','create','circles','my_space'].includes(next)) state.tab = next;
         if (next !== 'messages') state.selConv = null;
         if (next !== 'circles') state.selCircle = null;
@@ -1232,7 +1290,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           ['user-kai','KN','Kai','#3B82F6']
         ];
         vp.innerHTML = `<div style="flex:1;width:100%;min-height:100%;display:flex;flex-direction:column;justify-content:space-between;align-items:center;text-align:center;padding:calc(28px + env(safe-area-inset-top)) 22px calc(24px + env(safe-area-inset-bottom));background:linear-gradient(180deg, var(--elev) 0%, var(--base) 100%);gap:20px;">
-          <span class="pill p-em">UPDATE v2.2.3 · LIVE BOT REFRESH</span>
+          <span class="pill p-em">UPDATE v2.2.4 · REAL VIDEOS &amp; SOUND</span>
           <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;flex:1;max-width:460px;">
             <div style="padding:16px 20px;border-radius:28px;background:var(--card);border:1px solid var(--b-sub);box-shadow:0 12px 32px rgba(0,0,0,0.28);">${logo(104)}</div>
             <h1 style="font-size:50px;font-weight:900;font-style:italic;letter-spacing:-.05em;line-height:1;margin:0;">sparzi<span class="brand-dot">.</span></h1>
@@ -1921,7 +1979,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         vp.querySelectorAll('[data-lv]').forEach(b=>b.onclick=()=>{ state.selLive=b.getAttribute('data-lv'); state.liveTab='rooms'; go('live'); });
         const hPpl = vp.querySelector('#hPpl'); if (hPpl) hPpl.onclick = () => go('people');
         const hRef = vp.querySelector('#hRef'); if (hRef) hRef.onclick = () => triggerDemoRefresh();
-        vp.querySelectorAll('[data-open-watch]').forEach(el => el.onclick = () => { const wid = el.getAttribute('data-open-watch'); go('watch'); if (wid) { setTimeout(() => { const pbtn = document.querySelector(`[data-pl="${wid}"]`); if (pbtn) pbtn.click(); }, 80); } });
+        vp.querySelectorAll('[data-open-watch]').forEach(el => el.onclick = () => { const wid = el.getAttribute('data-open-watch'); go('watch'); if (wid) { setTimeout(() => { const vid = document.querySelector(`video[data-wid="${wid}"]`); if (vid) { vid.scrollIntoView({ behavior: 'smooth', block: 'center' }); vid.play().catch(() => {}); } else { const pbtn = document.querySelector(`[data-pl="${wid}"]`); if (pbtn) pbtn.click(); } }, 90); } });
         const mpAll = vp.querySelector('#mpAll'); if (mpAll) mpAll.onclick = () => { state.peopleQuery = state.feedQuery; state.peopleTab = 'all'; go('people'); };
         vp.querySelectorAll('[data-up]').forEach(b=>b.onclick=()=>openUserProfile(b.getAttribute('data-up')));
         vp.querySelectorAll('[data-tf]').forEach(b=>b.onclick=()=>toggleFriend(b.getAttribute('data-tf')));
@@ -1964,7 +2022,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
       }
 
       function rWatch(vp) {
-        const cats = ['all', 'Photography', 'Lifestyle', 'Tech'];
+        const cats = ['all', 'Photography', 'Lifestyle', 'Tech', 'Music'];
         const wf = state.watchFilter || 'all';
         const list = wf === 'all' ? state.watch : state.watch.filter(w => w.cat === wf);
         vp.innerHTML = `<div class="pad">
@@ -1982,27 +2040,34 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
             const pl = state.playingId===w.id; const pr = state.watchProg[w.id]||0;
             const tKey = w.thumbKey || WATCH_THUMBS[w.id];
             const tSrc = getPhotoByKey(tKey);
+            const tSafe = safeImgSrc(tSrc);
+            const vUrl = safeVideoSrc(w.videoUrl) || getBotVideoUrl(tKey || w.id);
             const cIn = w.creator.split(/\s+/).map(x=>x[0]).join('').slice(0,2).toUpperCase();
             return `<article class="card" style="padding:0;overflow:hidden;gap:0;">
-              <div class="yt-thumb" data-pl="${w.id}" role="button" tabindex="0" aria-label="Play ${esc(w.title)}">
-                ${safeImgSrc(tSrc) ? `<img src="${esc(safeImgSrc(tSrc))}" alt="${esc(w.title)}"/>` : art(w.tone, 200)}
+              ${vUrl ? `<div class="video-shell">
+                <video class="bot-video" data-wid="${esc(w.id)}" src="${esc(vUrl)}" ${tSafe ? `poster="${esc(tSafe)}"` : ''} controls playsinline loop ${state.settings.audioMutedByDefault ? 'muted' : ''} preload="metadata" aria-label="${esc(w.title)}"></video>
+              </div>` : `<div class="yt-thumb" data-pl="${w.id}" role="button" tabindex="0" aria-label="Play ${esc(w.title)}">
+                ${tSafe ? `<img src="${esc(tSafe)}" alt="${esc(w.title)}"/>` : art(w.tone, 200)}
                 <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:${pl?'rgba(0,0,0,0.45)':'rgba(0,0,0,0.18)'};padding:12px;">
                   <div style="width:56px;height:56px;border-radius:999px;background:rgba(15,20,30,0.78);border:2px solid ${pl?'var(--em-hi)':'rgba(255,255,255,0.92)'};color:${pl?'var(--em-hi)':'#FFFFFF'};display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:900;box-shadow:0 6px 20px rgba(0,0,0,0.45);${pl?'':'padding-left:3px;'}">${pl?'❚❚':'▶'}</div>
                   ${pl?`<div style="width:78%;height:4px;border-radius:99px;background:rgba(255,255,255,.32);overflow:hidden;"><div id="wp-${w.id}" style="height:100%;background:var(--em-hi);width:${pr}%;"></div></div>`:''}
                 </div>
                 <span class="yt-dur">${fmtDur(pl?Math.round((pr/100)*w.dur):w.dur)}</span>
                 ${state.settings.captionsAlwaysOn && pl ? `<div style="position:absolute;left:10px;right:56px;bottom:8px;padding:5px 9px;border-radius:8px;background:rgba(0,0,0,.84);font-size:12px;color:#FFF;">${esc(w.cap)}</div>`:''}
-              </div>
+              </div>`}
               <div style="padding:12px 13px;display:flex;flex-direction:column;gap:9px;">
                 <div class="row" style="align-items:flex-start;gap:10px;">
                   <div class="av" style="width:38px;height:38px;background:#2563EB;">${avInner(w.creatorId || null, cIn, w.creator)}</div>
                   <div class="col grow" style="gap:2px;min-width:0;">
-                    <h2 style="font-size:14.5px;font-weight:800;line-height:1.28;">${esc(w.title)}</h2>
+                    <div class="row" style="gap:6px;flex-wrap:wrap;align-items:center;">
+                      <h2 style="font-size:14.5px;font-weight:800;line-height:1.28;">${esc(w.title)}</h2>
+                      ${vUrl ? `<span class="video-meta-badge">0:08 · Sound</span>` : ''}
+                    </div>
                     <span class="t-m" style="font-size:11.5px;line-height:1.35;">${esc(w.creator)} · ${esc(w.views)}</span>
                   </div>
                   <button class="yt-sub ${w.follow?'on':'off'}" data-wf="${w.id}" type="button">${w.follow?'Subscribed':'Subscribe'}</button>
                 </div>
-                ${state.settings.captionsAlwaysOn && !pl ? `<p class="t-m" style="font-size:12px;color:var(--txt2);">CC: ${esc(w.cap)}</p>` : ''}
+                ${state.settings.captionsAlwaysOn ? `<p class="t-m" style="font-size:12px;color:var(--txt2);">CC: ${esc(w.cap)}</p>` : ''}
                 <div class="acts" style="grid-template-columns:repeat(3,1fr);">
                   <button class="act ${w.liked?'on':''}" data-wl="${w.id}" type="button">👍 ${w.likes.toLocaleString()}</button>
                   <button class="act ${w.saved?'on':''}" data-ws="${w.id}" type="button">${w.saved?'★ Saved':'☆ Save'}</button>
@@ -2014,7 +2079,15 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         </div>`;
         vp.querySelector('#wGoLive').onclick=()=>{ state.liveTab='rooms'; state.selLive=null; go('live'); };
         vp.querySelector('#ccT').onclick=()=>{state.settings.captionsAlwaysOn=!state.settings.captionsAlwaysOn;save();render();};
-        vp.querySelector('#auT').onclick=()=>{state.settings.audioMutedByDefault=!state.settings.audioMutedByDefault;save();render();};
+        vp.querySelector('#auT').onclick=()=>{
+          state.settings.audioMutedByDefault=!state.settings.audioMutedByDefault;
+          const m = state.settings.audioMutedByDefault;
+          document.querySelectorAll('video').forEach(v => { v.muted = m; });
+          const btn = vp.querySelector('#auT');
+          if (btn) { btn.classList.toggle('on', !m); btn.textContent = m ? 'Muted' : 'Audio'; }
+          save();
+          toast(m ? 'Videos muted' : 'Sound enabled');
+        };
         vp.querySelectorAll('[data-wcat]').forEach(b=>b.onclick=()=>{state.watchFilter=b.getAttribute('data-wcat');rWatch(vp);});
         vp.querySelectorAll('[data-pl]').forEach(el=>el.onclick=()=>{
           const id=el.getAttribute('data-pl'); clearInterval(playTimer);
@@ -2347,7 +2420,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
             ${tg('highContrastBoost','High-contrast boost','Elevated borders & text legibility.')}
             ${tg('reducedMotion','Reduced motion','Minimize UI animations.')}
             ${tg('captionsAlwaysOn','Captions always on','Display Watch captions by default.')}
-            ${tg('audioMutedByDefault','Mute Watch by default','Start video previews muted.')}
+            ${tg('audioMutedByDefault','Mute videos by default','Start bot videos muted until unmuted.')}
             ${tg('autoBotReplies','Demo bot replies','Simulated friends reply to your photos, posts & comments.')}
           </section>
           <section class="card"><h2 class="t-s" style="color:var(--em-hi);">Safety Log (Demo)</h2>
@@ -2401,8 +2474,8 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         };
         const instSet = vp.querySelector('#instSet'); if (instSet) instSet.onclick = openInstall;
         vp.querySelector('#exp').onclick=openExport;
-        vp.querySelector('#rst').onclick=()=>{clearInterval(playTimer);clearInterval(liveTimer);liveTimer=null;clearFriendTimers();closeModal();toastEl.classList.remove('chat');try{localStorage.removeItem(KEY);}catch{}state=freshState();render();toast('Demo data reset');};
-        vp.querySelector('#out').onclick=()=>{
+        vp.querySelector('#rst').onclick=()=>{pauseAllVideos();clearInterval(playTimer);clearInterval(liveTimer);liveTimer=null;clearFriendTimers();closeModal();toastEl.classList.remove('chat');try{localStorage.removeItem(KEY);}catch{}state=freshState();render();toast('Demo data reset');};
+        vp.querySelector('#out').onclick=()=>{pauseAllVideos();
           clearInterval(playTimer); clearInterval(liveTimer); liveTimer=null; clearFriendTimers();
           closeModal(); toastEl.classList.remove('chat');
           state.auth=false; state.user=null;
@@ -2818,11 +2891,11 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         { authorId:'user-elena', name:'Elena Ortiz', handle:'elena.demo', initials:'EO', color:'#0EA5E9', cid:'c-cos', cname:'Golden Hour Photos', body:'Quick phone snapshot from the coastal drive before clouds rolled in. Zero heavy edits needed.', tags:['travel','photography','roadtrip'], photoKey:'w1', photoCaption:'Coastal Drive View · Bot Photo', tone:'sunset', likes:73, resparks:13 }
       ];
       const REFRESH_VIDEO_POOL = [
-        { authorId:'user-kai', name:'Kai Novak', handle:'kai.demo', initials:'KN', color:'#3B82F6', cid:'c-snd', cname:'Beat Makers & Music', title:'60s Warm Synth Chord Loop', body:'Just dropped a quick 45-second studio clip layering warm keys over soft rain.', tags:['music','beats','video'], thumbKey:'kai_synth', dur:45, durLabel:'0:45', cat:'Music', cap:'“Keep the chords sparse and let the room reverb breathe.”', tone:'music', likes:67, resparks:12 },
-        { authorId:'user-elena', name:'Elena Ortiz', handle:'elena.demo', initials:'EO', color:'#0EA5E9', cid:'c-cos', cname:'Golden Hour Photos', title:'Coastal Overlook Walk-Through', body:'Short video from our golden-hour stop — showing how I frame vertical & 16:9 shots fast.', tags:['photography','travel','video'], thumbKey:'w1', dur:52, durLabel:'0:52', cat:'Photography', cap:'“Pause 3 seconds on each shot before tapping record for steadier clips.”', tone:'sunset', likes:89, resparks:15 },
-        { authorId:'persona-priya', name:'Priya Nair', handle:'priya.demo', initials:'PN', color:'#0D9488', cid:'c-cal', cname:'Daily Creatives', title:'Morning Pour-Over in 40 Seconds', body:'Quick weekend coffee routine video — warm light, calm pacing, zero rush.', tags:['coffee','lifestyle','video'], thumbKey:'w2', dur:40, durLabel:'0:40', cat:'Lifestyle', cap:'“Bloom the grounds for 30 seconds before the steady pour.”', tone:'cafe', likes:74, resparks:10 },
-        { authorId:'user-tariq', name:'Tariq Hassan', handle:'tariq.demo', initials:'TH', color:'#10B981', cid:'c-bld', cname:'Indie Builders', title:'Clean Dark & Light UI Comparison', body:'Recorded a quick clip testing contrast and 44pt buttons across both Light and Dark mode.', tags:['design','ui','video'], thumbKey:'w3', dur:56, durLabel:'0:56', cat:'Tech', cap:'“Good contrast makes both Light and Dark modes feel effortless.”', tone:'studio', likes:95, resparks:18 },
-        { authorId:'user-hana', name:'Hana Sato', handle:'hana.demo', initials:'HS', color:'#14B8A6', cid:'c-grn', cname:'Home & Garden', title:'Tiny Balcony Herb Harvest Clip', body:'Trimming fresh basil & mint for tonight’s pasta — full tour in under a minute!', tags:['garden','food','video'], thumbKey:'w4', dur:48, durLabel:'0:48', cat:'Lifestyle', cap:'“Pinch right above a leaf node so the plant grows back twice as full.”', tone:'nature', likes:81, resparks:14 }
+        { authorId:'user-kai', name:'Kai Novak', handle:'kai.demo', initials:'KN', color:'#3B82F6', cid:'c-snd', cname:'Beat Makers & Music', title:'Warm Synth Beat & Equalizer Loop', body:'Just dropped an animated lo-fi studio clip with real beat audio layered over soft rain — turn sound up!', tags:['music','beats','video'], thumbKey:'kai_synth', videoUrl:'./videos/synth_loop.mp4', dur:8, durLabel:'0:08', cat:'Music', cap:'“Keep the chords sparse and let the room reverb breathe.”', tone:'music', likes:67, resparks:12 },
+        { authorId:'user-elena', name:'Elena Ortiz', handle:'elena.demo', initials:'EO', color:'#0EA5E9', cid:'c-cos', cname:'Golden Hour Photos', title:'Coastal Overlook Walk-Through', body:'Short video from our golden-hour stop with coastal ocean audio — showing how I frame 16:9 shots fast.', tags:['photography','travel','video'], thumbKey:'w1', videoUrl:'./videos/coastal_drive.mp4', dur:8, durLabel:'0:08', cat:'Photography', cap:'“Pause 3 seconds on each shot before tapping record for steadier clips.”', tone:'sunset', likes:89, resparks:15 },
+        { authorId:'persona-priya', name:'Priya Nair', handle:'priya.demo', initials:'PN', color:'#0D9488', cid:'c-cal', cname:'Daily Creatives', title:'Morning Pour-Over Coffee Clip', body:'Quick weekend coffee routine video with warm chords and rising steam — zero rush.', tags:['coffee','lifestyle','video'], thumbKey:'w2', videoUrl:'./videos/morning_coffee.mp4', dur:8, durLabel:'0:08', cat:'Lifestyle', cap:'“Bloom the grounds for 30 seconds before the steady pour.”', tone:'cafe', likes:74, resparks:10 },
+        { authorId:'user-tariq', name:'Tariq Hassan', handle:'tariq.demo', initials:'TH', color:'#10B981', cid:'c-bld', cname:'Indie Builders', title:'Clean Dark & Light UI Comparison', body:'Live animated split-wipe comparing Light and Dark mode contrast with an upbeat audio chime!', tags:['design','ui','video'], thumbKey:'w3', videoUrl:'./videos/ui_demo.mp4', dur:8, durLabel:'0:08', cat:'Tech', cap:'“Good contrast makes both Light and Dark modes feel effortless.”', tone:'studio', likes:95, resparks:18 },
+        { authorId:'user-hana', name:'Hana Sato', handle:'hana.demo', initials:'HS', color:'#14B8A6', cid:'c-grn', cname:'Home & Garden', title:'Tiny Balcony Herb Harvest Clip', body:'Animated balcony tour with wind chimes and sunlit basil & mint leaves!', tags:['garden','food','video'], thumbKey:'w4', videoUrl:'./videos/balcony_garden.mp4', dur:8, durLabel:'0:08', cat:'Lifestyle', cap:'“Pinch right above a leaf node so the plant grows back twice as full.”', tone:'nature', likes:81, resparks:14 }
       ];
       const REFRESH_TEXT_POOL = [
         { authorId:'persona-devon', name:'Devon Brooks', handle:'devonb.demo', initials:'DB', color:'#2563EB', cid:'c-bld', cname:'Indie Builders', body:'Quick update from our weekend makers meetup — which project should we film next?', tags:['robotics','tech','poll'], poll:{ q:'Next demo video topic?', opts:[{id:'p1',l:'Mini camera gimbal',v:18},{id:'p2',l:'Desk cable makeover',v:29},{id:'p3',l:'Pocket synth jam',v:24}] }, likes:38, resparks:6 },
@@ -2874,6 +2947,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           follow: state.friendIds.includes(tpl.authorId),
           tone: tpl.tone,
           thumbKey: tpl.thumbKey,
+          videoUrl: tpl.videoUrl || getBotVideoUrl(tpl.thumbKey),
           isBot: true
         };
         state.watch.unshift(watchItem);
@@ -2902,7 +2976,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           authorId: vidTpl.authorId, name: vidTpl.name, handle: vidTpl.handle, initials: findUser(vidTpl.authorId)?.initials || 'SP', color: findUser(vidTpl.authorId)?.color || '#3B82F6',
           cid: vidTpl.cid, cname: vidTpl.cname,
           body: vidTpl.body, tags: [...vidTpl.tags],
-          videoPreview: { watchId, thumbKey: vidTpl.thumbKey, durLabel: vidTpl.durLabel, title: vidTpl.title },
+          videoPreview: { watchId, thumbKey: vidTpl.thumbKey, videoUrl: vidTpl.videoUrl || getBotVideoUrl(vidTpl.thumbKey), durLabel: vidTpl.durLabel, title: vidTpl.title },
           tone: vidTpl.tone, mediaLbl: vidTpl.title,
           time: '1m ago', likes: vidTpl.likes + Math.floor(Math.random() * 9), liked: false, resparks: vidTpl.resparks, resparked: false, saved: false, comments: [],
           isRefreshed: true
