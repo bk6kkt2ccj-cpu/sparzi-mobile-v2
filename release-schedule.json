@@ -1,7 +1,7 @@
 {
   "app": "Sparzi Mobile 2.0 Live Demo",
   "url": "https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html",
-  "currentVersion": "2.2.2",
+  "currentVersion": "2.2.3",
   "cadence": {
     "miniBugFixUpdates": {
       "frequency": "every_2_weeks",
@@ -45,9 +45,10 @@
   },
   "lastUpdated": "2026-12-26",
   "latestReleaseNotes": [
-    "Added Demo bot profile badges, Bots & Sent filter chips, and keyword search (\"bot\" / name / @handle / interest)",
-    "Enabled outgoing friend request submission (Pending / Cancel) with automatic Demo bot acceptance, notification, and welcome DM",
-    "Added Dark Mode and Light Mode selector under Appearance in Settings & Privacy (WCAG-friendly, synced side-by-side)",
-    "Kept swipe-down pull-to-refresh and new demo friend requests from v2.2.1"
+    "Enhanced swipe-down refresh on Home to deliver a fresh rotated batch of 3 recent bot items (photo, playable video preview card, and text/poll post)",
+    "Added Watch tab swipe-down refresh to load new bot video clips with real thumbnails",
+    "Pinned refreshed bot drops to the top of Home (newest-first) with New and Demo bot pills and full Spark Engine score breakdowns",
+    "Tapping a refreshed bot video card opens and auto-plays it directly in Watch",
+    "Preserved new demo friend requests, bot profile search/responses, and Dark/Light Mode from v2.2.1\u2013v2.2.2"
   ]
 }

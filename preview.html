@@ -394,7 +394,7 @@
   <div class="stage">
     <div id="frame" class="frame" role="application" aria-label="Sparzi Mobile 2.0">
       <header id="topbar" class="topbar" hidden></header>
-      <div id="demobar" class="demo-bar" hidden>v2.2.2 · Bot Friends · Dark/Light Mode</div>
+      <div id="demobar" class="demo-bar" hidden>v2.2.3 · Fresh Bot Posts, Photos &amp; Videos</div>
       <div id="ptr" class="ptr" aria-live="polite" hidden><span id="ptrIco" class="ptr-ico">↓</span><span id="ptrTxt">Pull down to refresh…</span></div>
       <main id="vp" class="vp"></main>
       <nav id="tabbar" class="tabbar" aria-label="Primary tabs" hidden></nav>
@@ -440,8 +440,8 @@
       }
       function getPostPhotoSrc(p) {
         if (p.media && p.media.type === 'image' && p.media.uri) return safeImgSrc(p.media.uri);
-        const m = POST_PHOTOS[p.id];
-        return (m && MEDIA_POSTS[m.key]) ? MEDIA_POSTS[m.key] : null;
+        const m = POST_PHOTOS[p.id] || (p.photoKey ? { key: p.photoKey } : null);
+        return m ? getPhotoByKey(m.key) : null;
       }
       function openPhotoLightbox(p) {
         const src = getPostPhotoSrc(p);
@@ -496,10 +496,28 @@
       }
       function postPhotoHtml(p) {
         if (p.media) return mediaHtml(p.media);
+        if (p.videoPreview) {
+          const vpInfo = p.videoPreview;
+          const vSrc = getPhotoByKey(vpInfo.thumbKey);
+          const vSafe = safeImgSrc(vSrc);
+          const cap = esc(vpInfo.title || p.mediaLbl || 'Recent Bot Video');
+          return `<figure class="post-photo-card" style="cursor:pointer;" data-open-watch="${esc(vpInfo.watchId || '')}">
+            <div style="position:relative;aspect-ratio:16/9;background:#090D14;overflow:hidden;">
+              ${vSafe ? `<img src="${esc(vSafe)}" alt="${cap}" style="width:100%;height:100%;object-fit:cover;display:block;"/>` : art(p.tone || 'studio', 190)}
+              <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,0.22);">
+                <div style="width:54px;height:54px;border-radius:999px;background:rgba(15,20,30,0.82);border:2px solid rgba(255,255,255,0.92);color:#FFFFFF;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:900;padding-left:3px;box-shadow:0 6px 20px rgba(0,0,0,0.45);">▶</div>
+              </div>
+              <span class="pill" style="position:absolute;top:10px;left:10px;background:rgba(15,20,30,0.84);color:#4EFF85;border-color:rgba(78,255,133,0.42);">VIDEO</span>
+              <span style="position:absolute;right:10px;bottom:10px;background:rgba(0,0,0,0.82);color:#FFFFFF;font-size:11.5px;font-weight:800;padding:2px 7px;border-radius:6px;">${esc(vpInfo.durLabel || '0:42')}</span>
+            </div>
+            <figcaption class="post-photo-cap" style="justify-content:space-between;"><span style="display:flex;align-items:center;gap:6px;"><span>🎬</span><span>${cap}</span></span><span style="color:var(--em-hi);font-weight:800;font-size:11px;">Watch →</span></figcaption>
+          </figure>`;
+        }
         const mapped = POST_PHOTOS[p.id] || (p.photoKey ? { key: p.photoKey, cap: p.photoCaption || p.mediaLbl || "Fresh Demo Photo" } : null);
-        if (mapped && MEDIA_POSTS[mapped.key]) {
+        const pSrc = mapped ? getPhotoByKey(mapped.key) : null;
+        if (mapped && safeImgSrc(pSrc)) {
           const cap = esc(p.photoCaption || mapped.cap);
-          return `<figure class="post-photo-card"><img class="post-photo-img" src="${MEDIA_POSTS[mapped.key]}" alt="${cap}"/><figcaption class="post-photo-cap"><span>📸</span><span>${cap}</span></figcaption></figure>`;
+          return `<figure class="post-photo-card"><img class="post-photo-img" src="${esc(safeImgSrc(pSrc))}" alt="${cap}"/><figcaption class="post-photo-cap"><span>📸</span><span>${cap}</span></figcaption></figure>`;
         }
         if (p.tone) {
           return `<div class="art">${art(p.tone,156)}<span class="art-lbl">${esc(p.mediaLbl||'Demo Artwork')}</span></div>`;
@@ -725,6 +743,8 @@
           if (Array.isArray(inc.friendIds)) state.friendIds = inc.friendIds;
           if (Array.isArray(inc.incomingFriendIds)) state.incomingFriendIds = inc.incomingFriendIds;
           if (Array.isArray(inc.outgoingFriendIds)) state.outgoingFriendIds = inc.outgoingFriendIds;
+          if (typeof inc.refreshCount === 'number') state.refreshCount = inc.refreshCount;
+          if (typeof inc.refreshVidCount === 'number') state.refreshVidCount = inc.refreshVidCount;
           if (Array.isArray(inc.circles)) state.circles = inc.circles;
           if (Array.isArray(inc.watch)) state.watch = inc.watch;
           if (Array.isArray(inc.liveRooms)) state.liveRooms = inc.liveRooms;
@@ -899,7 +919,7 @@
         state.settings.screenTimeReminderMins = minor ? 45 : 60;
       }
 
-      const APP_VERSION = '2.2.2';
+      const APP_VERSION = '2.2.3';
       function go(next) {
         if (['home','watch','create','circles','my_space'].includes(next)) state.tab = next;
         if (next !== 'messages') state.selConv = null;
@@ -1212,7 +1232,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           ['user-kai','KN','Kai','#3B82F6']
         ];
         vp.innerHTML = `<div style="flex:1;width:100%;min-height:100%;display:flex;flex-direction:column;justify-content:space-between;align-items:center;text-align:center;padding:calc(28px + env(safe-area-inset-top)) 22px calc(24px + env(safe-area-inset-bottom));background:linear-gradient(180deg, var(--elev) 0%, var(--base) 100%);gap:20px;">
-          <span class="pill p-em">UPDATE v2.2.2 · BOT FRIENDS &amp; LIGHT MODE</span>
+          <span class="pill p-em">UPDATE v2.2.3 · LIVE BOT REFRESH</span>
           <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;flex:1;max-width:460px;">
             <div style="padding:16px 20px;border-radius:28px;background:var(--card);border:1px solid var(--b-sub);box-shadow:0 12px 32px rgba(0,0,0,0.28);">${logo(104)}</div>
             <h1 style="font-size:50px;font-weight:900;font-style:italic;letter-spacing:-.05em;line-height:1;margin:0;">sparzi<span class="brand-dot">.</span></h1>
@@ -1737,13 +1757,14 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         if (state.feedFilter === 'saved' || q.length > 0) {
           ranked = rankList(filtered, joined, hide, userInterests);
         } else {
-          const primary = rankList(filtered.filter(p => !p.id.startsWith('demo-inf-')), joined, hide, userInterests);
+          const freshDrops = filtered.filter(p => p.id.startsWith('refresh-') && !hide.has(p.authorId)).map(p => { const signals = { interest: 88, connection: state.friendIds.includes(p.authorId) ? 94 : 74, quality: (p.photoKey || p.videoPreview) ? 95 : 82, engagement: Math.min(100, 40 + (p.likes || 0)), freshness: 99, discovery: 82 }; const score = calculateSparkScore(signals, { safetyApproved: true, privacyAllowed: true, ageAppropriate: true, blocked: false }); return score === null ? null : { p, score, signals }; }).filter(Boolean);
+          const primary = rankList(filtered.filter(p => !p.id.startsWith('demo-inf-') && !p.id.startsWith('refresh-')), joined, hide, userInterests);
           const infRaw = filtered.filter(p => p.id.startsWith('demo-inf-'));
           const infBatches = [];
           for (let i = 0; i < infRaw.length; i += 4) {
             infBatches.push(...rankList(infRaw.slice(i, i + 4), joined, hide, userInterests));
           }
-          ranked = [...primary, ...infBatches];
+          ranked = [...freshDrops, ...primary, ...infBatches];
         }
         const canInf = state.feedFilter !== 'saved' && q.length === 0;
         const showBreak = canInf && ranked.length >= 21 && (ranked.length - infBreakDismissedAt) >= 16;
@@ -1818,7 +1839,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
                 Interest (30%): ${signals.interest} · Connection (25%): ${signals.connection} · Quality (15%): ${signals.quality}<br/>
                 Engagement (10%): ${signals.engagement} · Freshness (10%): ${signals.freshness} · Discovery (10%): ${signals.discovery}
               </div>`:''}
-              <button data-up="${p.authorId}" type="button" style="display:flex;align-items:center;gap:10px;background:none;border:none;color:inherit;text-align:left;cursor:pointer;padding:0;width:100%;" aria-label="View profile for ${esc(p.name)}"><div class="av" style="background:${esc(p.color)};${state.friendIds.includes(p.authorId)?'box-shadow:0 0 0 2px var(--em-hi);':''}">${avInner(p.authorId, p.initials, p.name)}</div><div class="grow col" style="gap:1px;"><strong>${esc(p.name)}${state.friendIds.includes(p.authorId)?' · Friend':''}</strong><span class="t-m">@${esc(p.handle)} · ${esc(p.time)}${pinned?' · Pinned':''}</span></div></button>
+              <button data-up="${p.authorId}" type="button" style="display:flex;align-items:center;gap:10px;background:none;border:none;color:inherit;text-align:left;cursor:pointer;padding:0;width:100%;" aria-label="View profile for ${esc(p.name)}"><div class="av" style="background:${esc(p.color)};${state.friendIds.includes(p.authorId)?'box-shadow:0 0 0 2px var(--em-hi);':''}">${avInner(p.authorId, p.initials, p.name)}</div><div class="grow col" style="gap:1px;"><strong style="display:inline-flex;align-items:center;gap:5px;flex-wrap:wrap;">${esc(p.name)}${state.friendIds.includes(p.authorId)?' · Friend':''}${p.isRefreshed?'<span class="pill p-em" style="padding:1px 7px;font-size:10px;">New</span><span class="pill p-i" style="padding:1px 7px;font-size:10px;">Demo bot</span>':''}</strong><span class="t-m">@${esc(p.handle)} · ${esc(p.time)}${pinned?' · Pinned':''}</span></div></button>
               <p class="t-2" style="color:var(--txt);font-size:14.5px;">${esc(p.body)}</p>
               ${p.tags?.length?`<div class="row wrap" style="gap:5px;">${p.tags.map(t=>`<button class="pill tag-btn" data-htag="${esc(t)}" type="button" aria-label="Filter by hashtag ${esc(t)}">#${esc(t)}</button>`).join('')}</div>`:''}
               ${postPhotoHtml(p)}
@@ -1900,6 +1921,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         vp.querySelectorAll('[data-lv]').forEach(b=>b.onclick=()=>{ state.selLive=b.getAttribute('data-lv'); state.liveTab='rooms'; go('live'); });
         const hPpl = vp.querySelector('#hPpl'); if (hPpl) hPpl.onclick = () => go('people');
         const hRef = vp.querySelector('#hRef'); if (hRef) hRef.onclick = () => triggerDemoRefresh();
+        vp.querySelectorAll('[data-open-watch]').forEach(el => el.onclick = () => { const wid = el.getAttribute('data-open-watch'); go('watch'); if (wid) { setTimeout(() => { const pbtn = document.querySelector(`[data-pl="${wid}"]`); if (pbtn) pbtn.click(); }, 80); } });
         const mpAll = vp.querySelector('#mpAll'); if (mpAll) mpAll.onclick = () => { state.peopleQuery = state.feedQuery; state.peopleTab = 'all'; go('people'); };
         vp.querySelectorAll('[data-up]').forEach(b=>b.onclick=()=>openUserProfile(b.getAttribute('data-up')));
         vp.querySelectorAll('[data-tf]').forEach(b=>b.onclick=()=>toggleFriend(b.getAttribute('data-tf')));
@@ -1958,7 +1980,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           </div>
           ${list.map(w=>{
             const pl = state.playingId===w.id; const pr = state.watchProg[w.id]||0;
-            const tKey = WATCH_THUMBS[w.id];
+            const tKey = w.thumbKey || WATCH_THUMBS[w.id];
             const tSrc = getPhotoByKey(tKey);
             const cIn = w.creator.split(/\s+/).map(x=>x[0]).join('').slice(0,2).toUpperCase();
             return `<article class="card" style="padding:0;overflow:hidden;gap:0;">
@@ -2788,12 +2810,25 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
       }
 
 
-      const REFRESH_POST_POOL = [
-        { authorId:'user-samira', name:'Samira Patel', handle:'samira.demo', initials:'SP', color:'#6366F1', cid:'c-cos', cname:'Golden Hour Photos', body:'Picked up a new paperback and snapped the window light at my favorite café table. Best afternoon reset.', tags:['books','coffee','photography'], photoKey:'maya_desk', photoCaption:'Afternoon Café Light · Demo Photo', tone:'cafe', likes:44, resparks:7 },
-        { authorId:'user-leo', name:'Leo Martinez', handle:'leo.demo', initials:'LM', color:'#059669', cid:'c-grn', cname:'Home & Garden', body:'Morning trail run hit every green park on the east loop! Who else is getting outside this weekend?', tags:['fitness','nature','community'], photoKey:'elena_scenic', photoCaption:'Morning Trail Overlook · Demo Photo', tone:'sunset', likes:62, resparks:11 },
-        { authorId:'user-nora', name:'Nora Kim', handle:'nora.demo', initials:'NK', color:'#22C55E', cid:'c-cal', cname:'Daily Creatives', body:'Testing a cozy warm-slate UI palette and fresh desk setup for my weekend illustration sprint.', tags:['design','art','lifestyle'], photoKey:'tariq_setup', photoCaption:'Weekend Desk Setup · Demo Photo', tone:'studio', likes:51, resparks:9 },
-        { authorId:'user-kai', name:'Kai Novak', handle:'kai.demo', initials:'KN', color:'#3B82F6', cid:'c-snd', cname:'Beat Makers & Music', body:'Dropped a quick warm-pad chord loop between coffee breaks — headphones recommended.', tags:['music','beats','lofi'], photoKey:'kai_synth', photoCaption:'Afternoon Synth Loop · Demo Photo', tone:'music', likes:39, resparks:6 },
-        { authorId:'user-hana', name:'Hana Sato', handle:'hana.demo', initials:'HS', color:'#14B8A6', cid:'c-grn', cname:'Home & Garden', body:'Sun finally hit the balcony herb crate — mint and rosemary are thriving this week!', tags:['garden','nature','home'], photoKey:'hana_garden', photoCaption:'Fresh Balcony Herbs · Demo Photo', tone:'nature', likes:58, resparks:8 }
+      const REFRESH_PHOTO_POOL = [
+        { authorId:'user-samira', name:'Samira Patel', handle:'samira.demo', initials:'SP', color:'#6366F1', cid:'c-cos', cname:'Golden Hour Photos', body:'Picked up a new paperback and snapped the warm afternoon light at my favorite corner café table.', tags:['books','coffee','photography'], photoKey:'maya_desk', photoCaption:'Afternoon Café Light · Bot Photo', tone:'cafe', likes:44, resparks:7 },
+        { authorId:'user-leo', name:'Leo Martinez', handle:'leo.demo', initials:'LM', color:'#059669', cid:'c-grn', cname:'Home & Garden', body:'Morning trail run hit every overlook on the east ridge — crisp air and unbeatable views today.', tags:['fitness','outdoors','photography'], photoKey:'elena_scenic', photoCaption:'East Ridge Overlook · Bot Photo', tone:'sunset', likes:62, resparks:11 },
+        { authorId:'user-nora', name:'Nora Kim', handle:'nora.demo', initials:'NK', color:'#22C55E', cid:'c-cal', cname:'Daily Creatives', body:'Refreshed my weekend illustration desk setup — dark matte accessories keep the colors super accurate.', tags:['design','art','setup'], photoKey:'tariq_setup', photoCaption:'Weekend Desk Setup · Bot Photo', tone:'studio', likes:51, resparks:9 },
+        { authorId:'user-hana', name:'Hana Sato', handle:'hana.demo', initials:'HS', color:'#14B8A6', cid:'c-grn', cname:'Home & Garden', body:'Sun finally hit the balcony herb crate — mint, basil, and rosemary are all popping off this week!', tags:['garden','nature','home'], photoKey:'hana_garden', photoCaption:'Balcony Herb Crate · Bot Photo', tone:'nature', likes:58, resparks:8 },
+        { authorId:'user-elena', name:'Elena Ortiz', handle:'elena.demo', initials:'EO', color:'#0EA5E9', cid:'c-cos', cname:'Golden Hour Photos', body:'Quick phone snapshot from the coastal drive before clouds rolled in. Zero heavy edits needed.', tags:['travel','photography','roadtrip'], photoKey:'w1', photoCaption:'Coastal Drive View · Bot Photo', tone:'sunset', likes:73, resparks:13 }
+      ];
+      const REFRESH_VIDEO_POOL = [
+        { authorId:'user-kai', name:'Kai Novak', handle:'kai.demo', initials:'KN', color:'#3B82F6', cid:'c-snd', cname:'Beat Makers & Music', title:'60s Warm Synth Chord Loop', body:'Just dropped a quick 45-second studio clip layering warm keys over soft rain.', tags:['music','beats','video'], thumbKey:'kai_synth', dur:45, durLabel:'0:45', cat:'Music', cap:'“Keep the chords sparse and let the room reverb breathe.”', tone:'music', likes:67, resparks:12 },
+        { authorId:'user-elena', name:'Elena Ortiz', handle:'elena.demo', initials:'EO', color:'#0EA5E9', cid:'c-cos', cname:'Golden Hour Photos', title:'Coastal Overlook Walk-Through', body:'Short video from our golden-hour stop — showing how I frame vertical & 16:9 shots fast.', tags:['photography','travel','video'], thumbKey:'w1', dur:52, durLabel:'0:52', cat:'Photography', cap:'“Pause 3 seconds on each shot before tapping record for steadier clips.”', tone:'sunset', likes:89, resparks:15 },
+        { authorId:'persona-priya', name:'Priya Nair', handle:'priya.demo', initials:'PN', color:'#0D9488', cid:'c-cal', cname:'Daily Creatives', title:'Morning Pour-Over in 40 Seconds', body:'Quick weekend coffee routine video — warm light, calm pacing, zero rush.', tags:['coffee','lifestyle','video'], thumbKey:'w2', dur:40, durLabel:'0:40', cat:'Lifestyle', cap:'“Bloom the grounds for 30 seconds before the steady pour.”', tone:'cafe', likes:74, resparks:10 },
+        { authorId:'user-tariq', name:'Tariq Hassan', handle:'tariq.demo', initials:'TH', color:'#10B981', cid:'c-bld', cname:'Indie Builders', title:'Clean Dark & Light UI Comparison', body:'Recorded a quick clip testing contrast and 44pt buttons across both Light and Dark mode.', tags:['design','ui','video'], thumbKey:'w3', dur:56, durLabel:'0:56', cat:'Tech', cap:'“Good contrast makes both Light and Dark modes feel effortless.”', tone:'studio', likes:95, resparks:18 },
+        { authorId:'user-hana', name:'Hana Sato', handle:'hana.demo', initials:'HS', color:'#14B8A6', cid:'c-grn', cname:'Home & Garden', title:'Tiny Balcony Herb Harvest Clip', body:'Trimming fresh basil & mint for tonight’s pasta — full tour in under a minute!', tags:['garden','food','video'], thumbKey:'w4', dur:48, durLabel:'0:48', cat:'Lifestyle', cap:'“Pinch right above a leaf node so the plant grows back twice as full.”', tone:'nature', likes:81, resparks:14 }
+      ];
+      const REFRESH_TEXT_POOL = [
+        { authorId:'persona-devon', name:'Devon Brooks', handle:'devonb.demo', initials:'DB', color:'#2563EB', cid:'c-bld', cname:'Indie Builders', body:'Quick update from our weekend makers meetup — which project should we film next?', tags:['robotics','tech','poll'], poll:{ q:'Next demo video topic?', opts:[{id:'p1',l:'Mini camera gimbal',v:18},{id:'p2',l:'Desk cable makeover',v:29},{id:'p3',l:'Pocket synth jam',v:24}] }, likes:38, resparks:6 },
+        { authorId:'user-samira', name:'Samira Patel', handle:'samira.demo', initials:'SP', color:'#6366F1', cid:'c-cal', cname:'Daily Creatives', body:'Drop your current favorite rainy-day song or podcast in the comments — building a shared weekend playlist!', tags:['music','community','lifestyle'], likes:42, resparks:8 },
+        { authorId:'user-nora', name:'Nora Kim', handle:'nora.demo', initials:'NK', color:'#22C55E', cid:'c-bld', cname:'Indie Builders', body:'Switched to Light Mode for daytime reading and back to Dark Mode after sunset — honestly loving having both right in Settings!', tags:['design','sparzi','poll'], poll:{ q:'Which theme are you rocking right now?', opts:[{id:'t1',l:'Dark Mode',v:51},{id:'t2',l:'Light Mode',v:37},{id:'t3',l:'Switch day & night',v:44}] }, likes:64, resparks:11 },
+        { authorId:'user-leo', name:'Leo Martinez', handle:'leo.demo', initials:'LM', color:'#059669', cid:'c-grn', cname:'Home & Garden', body:'Friendly tip: a 10-minute walk right after lunch resets focus way better than scrolling. Glad to be connected with everyone here!', tags:['wellbeing','fitness','community'], likes:53, resparks:9 }
       ];
       let ptrBusy = false;
       function spawnDemoFriendRequest() {
@@ -2818,35 +2853,73 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         });
         return pick;
       }
-      function spawnRefreshedPost() {
-        const cursor = (state.refreshCount || 0);
-        const tpl = REFRESH_POST_POOL[cursor % REFRESH_POST_POOL.length];
-        state.refreshCount = cursor + 1;
-        const post = {
-          id: 'refresh-' + Date.now() + '-' + cursor,
-          authorId: tpl.authorId,
-          name: tpl.name,
+      function spawnBotVideoDrop(ageLabel = 'Just now') {
+        const vc = (state.refreshVidCount || 0);
+        const tpl = REFRESH_VIDEO_POOL[vc % REFRESH_VIDEO_POOL.length];
+        state.refreshVidCount = vc + 1;
+        const watchId = 'w-bot-' + Date.now() + '-' + vc;
+        const watchItem = {
+          id: watchId,
+          creatorId: tpl.authorId,
+          title: tpl.title,
+          creator: tpl.name,
           handle: tpl.handle,
-          initials: tpl.initials,
-          color: tpl.color,
-          cid: tpl.cid,
-          cname: tpl.cname,
-          body: tpl.body,
-          tags: [...tpl.tags],
-          photoKey: tpl.photoKey,
-          photoCaption: tpl.photoCaption,
-          tone: tpl.tone,
-          mediaLbl: tpl.photoCaption,
-          time: 'Just now',
-          likes: tpl.likes + Math.floor(Math.random() * 12),
+          dur: tpl.dur,
+          cat: tpl.cat,
+          views: (1.2 + ((vc * 7) % 9) * 0.4).toFixed(1) + 'K views · ' + ageLabel,
+          cap: tpl.cap,
+          likes: tpl.likes,
           liked: false,
-          resparks: tpl.resparks,
-          resparked: false,
           saved: false,
-          comments: []
+          follow: state.friendIds.includes(tpl.authorId),
+          tone: tpl.tone,
+          thumbKey: tpl.thumbKey,
+          isBot: true
         };
-        state.posts.unshift(post);
-        return post;
+        state.watch.unshift(watchItem);
+        return { tpl, watchId, watchItem };
+      }
+      function spawnRefreshBatch() {
+        const c = (state.refreshCount || 0);
+        state.refreshCount = c + 1;
+        const now = Date.now();
+        const photoTpl = REFRESH_PHOTO_POOL[c % REFRESH_PHOTO_POOL.length];
+        const textTpl = REFRESH_TEXT_POOL[c % REFRESH_TEXT_POOL.length];
+        const { tpl: vidTpl, watchId } = spawnBotVideoDrop('1m ago');
+        const created = [];
+        // Newest-first order: Photo, Video, Post/Poll (rotated each refresh for variety!)
+        const photoPost = {
+          id: 'refresh-ph-' + now + '-' + c,
+          authorId: photoTpl.authorId, name: photoTpl.name, handle: photoTpl.handle, initials: photoTpl.initials, color: photoTpl.color,
+          cid: photoTpl.cid, cname: photoTpl.cname,
+          body: photoTpl.body, tags: [...photoTpl.tags],
+          photoKey: photoTpl.photoKey, photoCaption: photoTpl.photoCaption, tone: photoTpl.tone, mediaLbl: photoTpl.photoCaption,
+          time: 'Just now', likes: photoTpl.likes + Math.floor(Math.random() * 9), liked: false, resparks: photoTpl.resparks, resparked: false, saved: false, comments: [],
+          isRefreshed: true
+        };
+        const videoPost = {
+          id: 'refresh-vd-' + now + '-' + c,
+          authorId: vidTpl.authorId, name: vidTpl.name, handle: vidTpl.handle, initials: findUser(vidTpl.authorId)?.initials || 'SP', color: findUser(vidTpl.authorId)?.color || '#3B82F6',
+          cid: vidTpl.cid, cname: vidTpl.cname,
+          body: vidTpl.body, tags: [...vidTpl.tags],
+          videoPreview: { watchId, thumbKey: vidTpl.thumbKey, durLabel: vidTpl.durLabel, title: vidTpl.title },
+          tone: vidTpl.tone, mediaLbl: vidTpl.title,
+          time: '1m ago', likes: vidTpl.likes + Math.floor(Math.random() * 9), liked: false, resparks: vidTpl.resparks, resparked: false, saved: false, comments: [],
+          isRefreshed: true
+        };
+        const textPost = {
+          id: 'refresh-tx-' + now + '-' + c,
+          authorId: textTpl.authorId, name: textTpl.name, handle: textTpl.handle, initials: textTpl.initials, color: textTpl.color,
+          cid: textTpl.cid, cname: textTpl.cname,
+          body: textTpl.body, tags: [...textTpl.tags],
+          poll: textTpl.poll ? { q: textTpl.poll.q, voted: null, opts: textTpl.poll.opts.map(o => ({ id: 'rp-' + now + '-' + o.id, l: o.l, v: o.v })) } : undefined,
+          time: '2m ago', likes: textTpl.likes + Math.floor(Math.random() * 9), liked: false, resparks: textTpl.resparks, resparked: false, saved: false, comments: [],
+          isRefreshed: true
+        };
+        const order = (c % 3 === 0) ? [photoPost, videoPost, textPost] : (c % 3 === 1) ? [videoPost, photoPost, textPost] : [textPost, photoPost, videoPost];
+        state.posts.unshift(...order);
+        created.push(...order);
+        return created;
       }
       function triggerDemoRefresh() {
         if (ptrBusy) return;
@@ -2862,12 +2935,17 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           ptrEl.classList.add('loading');
           ptrEl.style.height = '48px';
           if (ptrIco) ptrIco.textContent = '↻';
-          if (ptrTxt) ptrTxt.textContent = 'Refreshing feed & checking friend requests…';
+          if (ptrTxt) ptrTxt.textContent = state.screen === 'watch' ? 'Loading fresh bot video & requests…' : 'Refreshing new bot posts, photos & videos…';
         }
         setTimeout(() => {
           const reqUser = spawnDemoFriendRequest();
-          const newPost = state.screen === 'home' ? spawnRefreshedPost() : null;
-          if (state.screen === 'home' && !newPost) spawnRefreshedPost();
+          let batch = [];
+          let watchAdded = null;
+          if (state.screen === 'home') {
+            batch = spawnRefreshBatch();
+          } else if (state.screen === 'watch') {
+            watchAdded = spawnBotVideoDrop('Just now');
+          }
           if (reqUser && state.screen === 'people') {
             state.peopleTab = 'requests';
           }
@@ -2875,12 +2953,16 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           render();
           const vpNow = document.getElementById('vp');
           if (vpNow) vpNow.scrollTop = 0;
-          if (reqUser && newPost) {
-            toast('Refreshed! +1 post & friend request from ' + reqUser.displayName + ' 👋');
+          if (batch.length && reqUser) {
+            toast('Refreshed! New photo, video & post from bots + request from ' + reqUser.displayName + ' 👋');
+          } else if (batch.length) {
+            toast('Refreshed! New photo, video & post from demo bots ✨');
+          } else if (watchAdded && reqUser) {
+            toast('New video: “' + watchAdded.tpl.title + '” + request from ' + reqUser.displayName + ' 👋');
+          } else if (watchAdded) {
+            toast('New bot video added: “' + watchAdded.tpl.title + '” 🎬');
           } else if (reqUser) {
             toast('New friend request from ' + reqUser.displayName + ' 👋');
-          } else if (newPost) {
-            toast('Feed refreshed with a new demo post ✨');
           } else {
             toast('All caught up! Every demo member is connected.');
           }
