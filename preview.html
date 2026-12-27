@@ -49,6 +49,66 @@
       --b-sub: rgba(203, 213, 225, 0.48); --b-str: rgba(110, 242, 136, 0.88);
       --em: #22C55E; --em-hi: #86EFAC; --txt2: #F1F5F9; --muted: #CBD5E1;
     }
+    body.light {
+      --void: #E5EAF2;
+      --base: #F3F5F9;
+      --deep: #E8EDF5;
+      --card: #FFFFFF;
+      --elev: #EBF0F7;
+      --input: #F1F5F9;
+      --b-sub: rgba(15, 23, 42, 0.12);
+      --b-str: rgba(14, 159, 66, 0.55);
+      --em-dark: #0A7A32;
+      --em: #12B34B;
+      --em-hi: #0A7A32;
+      --em-soft: rgba(18, 179, 75, 0.12);
+      --em-brd: rgba(10, 122, 50, 0.38);
+      --txt: #0B1220;
+      --txt2: #28354B;
+      --muted: #52627A;
+      --on-em: #FFFFFF;
+      --warn: #B45309;
+      --warn-s: rgba(217, 119, 6, 0.12);
+      --info: #0369A1;
+      --info-s: rgba(2, 132, 199, 0.12);
+      --dng: #BE123C;
+      --dng-s: rgba(225, 29, 72, 0.10);
+      background: #F3F5F9;
+      color: var(--txt);
+    }
+    body.light.hc {
+      --base: #FFFFFF; --deep: #E2E8F0; --card: #FFFFFF; --elev: #DDE5F0;
+      --b-sub: rgba(15, 23, 42, 0.38); --b-str: rgba(6, 95, 42, 0.85);
+      --txt: #020617; --txt2: #0F172A; --muted: #334155;
+      --em: #0A7A32; --em-hi: #065F2A;
+    }
+    body.light .topbar { background: rgba(255, 255, 255, 0.96); border-bottom-color: rgba(15, 23, 42, 0.12); box-shadow: 0 2px 10px rgba(15, 23, 42, 0.06); }
+    body.light .tabbar { background: rgba(255, 255, 255, 0.98); border-top-color: rgba(15, 23, 42, 0.12); box-shadow: 0 -2px 10px rgba(15, 23, 42, 0.05); }
+    body.light .demo-bar { background: rgba(18, 179, 75, 0.10); color: #0A7A32; border-bottom-color: rgba(10, 122, 50, 0.20); }
+    body.light .ptr { background: linear-gradient(180deg, rgba(18, 179, 75, 0.14), rgba(243, 245, 249, 0.96)); color: #0A7A32; }
+    body.light .ptr.ready { background: linear-gradient(180deg, rgba(18, 179, 75, 0.24), rgba(255, 255, 255, 0.98)); color: #065F2A; }
+    body.light .card, body.light .fb-comp-card { box-shadow: 0 2px 10px rgba(15, 23, 42, 0.06); }
+    body.light .fb-comp-pill { border-color: rgba(15, 23, 42, 0.10); color: var(--muted); }
+    body.light .btn-p { background: linear-gradient(135deg, #16C653 0%, #0A8E39 100%); border-color: #0A7A32; color: #FFFFFF; box-shadow: 0 4px 14px rgba(18, 179, 75, 0.24); }
+    body.light .btn-s { background: #EBF0F7; border-color: rgba(15, 23, 42, 0.16); color: #0B1220; }
+    body.light .btn-d { background: rgba(225, 29, 72, 0.10); border-color: rgba(225, 29, 72, 0.36); color: #9F1239; }
+    body.light .ico-btn { border-color: rgba(15, 23, 42, 0.14); background: #EBF0F7; color: #0B1220; }
+    body.light .dot { border-color: #FFFFFF; background: #12B34B; color: #FFFFFF; }
+    body.light .tab { color: #52627A; }
+    body.light .brand-dot { color: #0E9F42; }
+    body.light .tab.on { color: #0A7A32; }
+    body.light .tab.on .tab-i { background: rgba(18, 179, 75, 0.14); color: #0A7A32; }
+    body.light .tab-i.plus { background: #0B1220; border-color: #0B1220; color: #FFFFFF; }
+    body.light .tab.on .tab-i.plus { background: linear-gradient(135deg, #16C653, #0A8E39); border-color: #0A7A32; color: #FFFFFF; }
+    body.light .toast { background: rgba(10, 122, 50, 0.96); border-color: #4ADE80; color: #FFFFFF; }
+    body.light .modal-bg { background: rgba(15, 23, 42, 0.48); }
+    body.light .av { border-color: rgba(15, 23, 42, 0.14); }
+    body.light .inp, body.light .ta { border-color: rgba(15, 23, 42, 0.18); }
+    body.light .chip.on { color: #FFFFFF; }
+    body.light .sw { background: #CBD5E1; border-color: rgba(15, 23, 42, 0.22); }
+    body.light .sw.on { background: #12B34B; border-color: #0A7A32; }
+    body.light .pill.p-d { background: var(--dng-s); border-color: rgba(225,29,72,0.32); color: #BE123C; }
+    .pill.p-d { background: var(--dng-s); border-color: rgba(251,113,133,0.42); color: var(--dng); }
     .rm *, .rm *::before, .rm *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
     [hidden] { display: none !important; }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -334,7 +394,7 @@
   <div class="stage">
     <div id="frame" class="frame" role="application" aria-label="Sparzi Mobile 2.0">
       <header id="topbar" class="topbar" hidden></header>
-      <div id="demobar" class="demo-bar" hidden>v2.2.1 · Pull-to-Refresh · Friend Requests</div>
+      <div id="demobar" class="demo-bar" hidden>v2.2.2 · Bot Friends · Dark/Light Mode</div>
       <div id="ptr" class="ptr" aria-live="polite" hidden><span id="ptrIco" class="ptr-ico">↓</span><span id="ptrTxt">Pull down to refresh…</span></div>
       <main id="vp" class="vp"></main>
       <nav id="tabbar" class="tabbar" aria-label="Primary tabs" hidden></nav>
@@ -497,7 +557,7 @@
             privateProfile: true, dmPolicy: 'circles_and_friends', contentFilter: 'standard',
             restrictUnknownMentions: true, hideOnlineStatus: false, screenTimeReminderMins: 60,
             reducedMotion: false, highContrastBoost: false, captionsAlwaysOn: true,
-            youthSafetyMode: false, audioMutedByDefault: true, autoBotReplies: true
+            youthSafetyMode: false, audioMutedByDefault: true, autoBotReplies: true, theme: 'dark'
           },
           stories: [
             { id: 'st-1', name: 'Elena', initials: 'EO', color: '#0EA5E9', title: 'Road Trip Stop', body: 'Pulled over at the green ridge lookout — best morning coffee view of the trip!', tone: 'sunset', photoKey: 'elena_scenic', time: '8m ago', seen: false },
@@ -547,6 +607,7 @@
           ],
           friendIds: ['user-elena', 'user-tariq'],
           incomingFriendIds: ['user-hana'],
+          outgoingFriendIds: [],
           selProfile: null,
           peopleQuery: '',
           peopleTab: 'all',
@@ -583,6 +644,7 @@
           const merged = Object.assign({}, base, parsed, {
             friendIds: Array.isArray(parsed.friendIds) ? parsed.friendIds : base.friendIds,
             incomingFriendIds: Array.isArray(parsed.incomingFriendIds) ? parsed.incomingFriendIds : base.incomingFriendIds,
+            outgoingFriendIds: Array.isArray(parsed.outgoingFriendIds) ? parsed.outgoingFriendIds : [],
             aiMsgs: Array.isArray(parsed.aiMsgs) && parsed.aiMsgs.length ? parsed.aiMsgs : base.aiMsgs,
             liveRooms: Array.isArray(parsed.liveRooms) && parsed.liveRooms.length ? parsed.liveRooms : base.liveRooms,
             feedback: Array.isArray(parsed.feedback) ? parsed.feedback : [],
@@ -662,6 +724,7 @@
           if (Array.isArray(inc.convs)) state.convs = inc.convs;
           if (Array.isArray(inc.friendIds)) state.friendIds = inc.friendIds;
           if (Array.isArray(inc.incomingFriendIds)) state.incomingFriendIds = inc.incomingFriendIds;
+          if (Array.isArray(inc.outgoingFriendIds)) state.outgoingFriendIds = inc.outgoingFriendIds;
           if (Array.isArray(inc.circles)) state.circles = inc.circles;
           if (Array.isArray(inc.watch)) state.watch = inc.watch;
           if (Array.isArray(inc.liveRooms)) state.liveRooms = inc.liveRooms;
@@ -836,7 +899,7 @@
         state.settings.screenTimeReminderMins = minor ? 45 : 60;
       }
 
-      const APP_VERSION = '2.2.0';
+      const APP_VERSION = '2.2.2';
       function go(next) {
         if (['home','watch','create','circles','my_space'].includes(next)) state.tab = next;
         if (next !== 'messages') state.selConv = null;
@@ -1148,12 +1211,12 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           ['user-hana','HS','Hana','#14B8A6'],
           ['user-kai','KN','Kai','#3B82F6']
         ];
-        vp.innerHTML = `<div style="flex:1;width:100%;min-height:100%;display:flex;flex-direction:column;justify-content:space-between;align-items:center;text-align:center;padding:calc(28px + env(safe-area-inset-top)) 22px calc(24px + env(safe-area-inset-bottom));background:linear-gradient(180deg, #111827 0%, #0F141E 100%);gap:20px;">
-          <span class="pill p-em">UPDATE v2.2.1 · PULL-TO-REFRESH</span>
+        vp.innerHTML = `<div style="flex:1;width:100%;min-height:100%;display:flex;flex-direction:column;justify-content:space-between;align-items:center;text-align:center;padding:calc(28px + env(safe-area-inset-top)) 22px calc(24px + env(safe-area-inset-bottom));background:linear-gradient(180deg, var(--elev) 0%, var(--base) 100%);gap:20px;">
+          <span class="pill p-em">UPDATE v2.2.2 · BOT FRIENDS &amp; LIGHT MODE</span>
           <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;flex:1;max-width:460px;">
             <div style="padding:16px 20px;border-radius:28px;background:var(--card);border:1px solid var(--b-sub);box-shadow:0 12px 32px rgba(0,0,0,0.28);">${logo(104)}</div>
             <h1 style="font-size:50px;font-weight:900;font-style:italic;letter-spacing:-.05em;line-height:1;margin:0;">sparzi<span class="brand-dot">.</span></h1>
-            <p style="color:#F8FAFC;font-weight:700;font-size:17px;line-height:1.35;">Your World. Your People. Your Spark.</p>
+            <p style="color:var(--txt);font-weight:700;font-size:17px;line-height:1.35;">Your World. Your People. Your Spark.</p>
             <p class="t-2" style="max-width:340px;">Connect with friends, share photos, watch videos, and join communities — all in one place.</p>
             <div class="wel-stack" style="margin-top:4px;" aria-label="Demo community members">
               ${faces.map(([id,init,nm,bg])=>`<div class="av" style="background:${bg};">${avInner(id,init,nm)}</div>`).join('')}
@@ -1467,12 +1530,14 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         { id:'user-nora', displayName:'Nora Kim', handle:'nora.demo', initials:'NK', color:'#22C55E', bio:'Indie game artist exploring warm palettes, safe teen communities, and digital illustration.', loc:'Daily Creatives · Demo', interests:['Design','Art','Gaming','Lifestyle'], followers:605, sparks:33, tone:'cafe', coverKey:'w3', verified:true, joined:'Joined Jun 2026' }
       ];
       function findUser(id) { return DIRECTORY.find(u => u.id === id) || null; }
+      DIRECTORY.forEach(u => { u.isBot = true; });
       function searchUsers(q) {
         const cleanQ = String(q || '').trim().toLowerCase().replace(/^@+/, '');
         return DIRECTORY.filter(u => {
           if (state.user && u.id === state.user.id) return false;
           if (!cleanQ) return true;
-          return `${u.displayName} ${u.handle} ${u.bio} ${u.loc} ${u.interests.join(' ')}`.toLowerCase().includes(cleanQ);
+          const botWords = u.isBot ? 'bot demo bot ai automated friend' : '';
+          return `${u.displayName} ${u.handle} ${u.bio} ${u.loc} ${u.interests.join(' ')} ${botWords}`.toLowerCase().includes(cleanQ);
         });
       }
       function openUserProfile(uid) {
@@ -1480,18 +1545,87 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         state.selProfile = uid;
         go('user_profile');
       }
+      let friendTimers = [];
+      function clearFriendTimers() { friendTimers.forEach(t => clearTimeout(t)); friendTimers = []; }
+      function pushBotFriendDm(u, msgText) {
+        if (!u || state.settings.dmPolicy === 'off' || state.blocked.includes(u.id)) return;
+        let cv = state.convs.find(c => c.pid === u.id);
+        if (!cv) {
+          cv = { id: 'cv-' + u.id, pid: u.id, name: u.displayName, handle: u.handle, initials: u.initials, color: u.color, rel: 'Friend', unread: 0, prev: msgText, time: 'Just now', msgs: [] };
+          state.convs.unshift(cv);
+        } else {
+          cv.rel = 'Friend';
+        }
+        cv.msgs.push({ id: 'mf-' + Date.now() + '-' + Math.floor(Math.random()*999), sid: u.id, body: msgText, time: 'Just now', rx: [], bot: true });
+        cv.prev = msgText;
+        cv.time = 'Just now';
+        if (state.selConv !== cv.id) cv.unread = (cv.unread || 0) + 1;
+      }
+      function scheduleBotFriendResponse(u) {
+        if (!u || !u.isBot || state.settings.autoBotReplies === false || state.blocked.includes(u.id)) return;
+        const t = setTimeout(() => {
+          if (!state.auth || !state.user) return;
+          if (!state.outgoingFriendIds.includes(u.id) || state.blocked.includes(u.id)) return;
+          state.outgoingFriendIds = state.outgoingFriendIds.filter(x => x !== u.id);
+          if (!state.friendIds.includes(u.id)) state.friendIds.push(u.id);
+          const interest = (u.interests && u.interests[0]) ? u.interests[0].toLowerCase() : 'new posts';
+          const note = `Hey! Accepted your friend request — excited to share ${interest} updates with you on Sparzi! (Demo bot)`;
+          state.notifs.unshift({
+            id: 'nf-acc-' + Date.now() + '-' + Math.floor(Math.random()*999),
+            cat: 'friend',
+            grp: 'Today',
+            title: `${u.displayName} (Demo bot) accepted your request`,
+            body: `“${note}”`,
+            time: 'Just now',
+            read: false,
+            go: 'user_profile',
+            uid: u.id
+          });
+          pushBotFriendDm(u, note);
+          save(); render();
+          toast(`${u.displayName} (Demo bot) accepted your friend request! 👋`);
+        }, 1500 + Math.floor(Math.random() * 900));
+        friendTimers.push(t);
+      }
       function toggleFriend(uid) {
         const u = findUser(uid); const nm = u ? u.displayName : 'this member';
         const isFr = state.friendIds.includes(uid);
         const wasIn = state.incomingFriendIds.includes(uid);
+        const wasOut = state.outgoingFriendIds.includes(uid);
         if (isFr) {
           state.friendIds = state.friendIds.filter(x => x !== uid);
           toast(`Removed ${nm} from friends (demo)`);
-        } else {
+        } else if (wasIn) {
           state.friendIds.push(uid);
           state.incomingFriendIds = state.incomingFriendIds.filter(x => x !== uid);
+          state.outgoingFriendIds = state.outgoingFriendIds.filter(x => x !== uid);
           state.blocked = state.blocked.filter(x => x !== uid);
-          toast(wasIn ? `Accepted ${nm}'s friend request (demo)!` : `Added ${nm} as a friend (demo)!`);
+          toast(`Accepted ${nm}'s friend request!`);
+          if (u && u.isBot && state.settings.autoBotReplies !== false) {
+            const t = setTimeout(() => {
+              if (!state.auth || !state.user || state.blocked.includes(u.id)) return;
+              const hi = `Thanks for accepting! Awesome to be friends on Sparzi. (Demo bot)`;
+              pushBotFriendDm(u, hi);
+              state.notifs.unshift({
+                id: 'nf-hi-' + Date.now(),
+                cat: 'friend', grp: 'Today',
+                title: `${u.displayName} (Demo bot) sent a welcome`,
+                body: `“${hi}”`, time: 'Just now', read: false, go: 'messages'
+              });
+              save(); render();
+            }, 1100);
+            friendTimers.push(t);
+          }
+        } else if (wasOut) {
+          state.outgoingFriendIds = state.outgoingFriendIds.filter(x => x !== uid);
+          toast(`Cancelled friend request to ${nm}`);
+        } else {
+          state.outgoingFriendIds = [uid, ...state.outgoingFriendIds];
+          state.blocked = state.blocked.filter(x => x !== uid);
+          toast(state.settings.autoBotReplies !== false
+            ? `Friend request sent to ${nm} (Demo bot) — awaiting reply…`
+            : `Friend request sent to ${nm} (pending)`);
+          scheduleBotFriendResponse(u);
         }
         save(); render();
       }
@@ -2168,13 +2302,16 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         </div>`;
         vp.querySelector('#mall').onclick=()=>{state.notifs.forEach(n=>n.read=true);save();render();toast('All marked read');};
         vp.querySelectorAll('[data-nf]').forEach(b=>b.onclick=()=>{state.notifFilter=b.getAttribute('data-nf');render();});
-        vp.querySelectorAll('[data-ni]').forEach(b=>b.onclick=()=>{const n=state.notifs.find(x=>x.id===b.getAttribute('data-ni'));if(n){n.read=true;if(n.tab==='requests')state.peopleTab='requests';save();if(n.go)go(n.go);else render();}});
+        vp.querySelectorAll('[data-ni]').forEach(b=>b.onclick=()=>{const n=state.notifs.find(x=>x.id===b.getAttribute('data-ni'));if(n){n.read=true;if(n.tab==='requests')state.peopleTab='requests';if(n.uid)state.selProfile=n.uid;save();if(n.go)go(n.go);else render();}});
       }
 
       function rSettings(vp) {
         const s=state.settings;
         const tg=(k,t,d)=>`<div class="tg-row"><div class="col grow" style="gap:1px;"><strong style="font-size:13.5px;">${t}</strong><span class="t-m" style="font-size:11.5px;">${d}</span></div><button class="sw ${s[k]?'on':''}" data-tg="${k}" type="button" role="switch" aria-checked="${Boolean(s[k])}" aria-label="${t}"></button></div>`;
         vp.innerHTML = `<div class="pad"><div class="rb"><h1 class="t-h">Settings &amp; Privacy</h1><span class="pill p-i">RLS Ready</span></div>
+          <section class="card"><h2 class="t-s" style="color:var(--em-hi);">Appearance</h2>
+            <div><span class="lbl">Theme Mode</span><div class="rail"><button class="chip ${(s.theme||'dark')==='dark'?'on':''}" data-theme="dark" type="button" aria-pressed="${(s.theme||'dark')==='dark'}">🌙 Dark Mode</button><button class="chip ${s.theme==='light'?'on':''}" data-theme="light" type="button" aria-pressed="${s.theme==='light'}">☀️ Light Mode</button></div></div>
+          </section>
           <section class="card"><h2 class="t-s" style="color:var(--em-hi);">Privacy &amp; Youth Safety</h2>
             ${tg('privateProfile','Private profile','Approved connections only.')}
             ${tg('youthSafetyMode','Youth Safety Mode','Stricter filters & protected interactions.')}
@@ -2198,7 +2335,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           </section>
           <section class="card" style="align-items:center;text-align:center;gap:6px;border-color:rgba(78,255,133,0.22);">
             <span class="brand-word" style="font-size:26px;">sparzi<span class="brand-dot">.</span></span>
-            <p class="t-2" style="font-style:italic;font-weight:700;color:#F1F5FF;">Your World. Your People. Your Spark.</p>
+            <p class="t-2" style="font-style:italic;font-weight:700;color:var(--txt);">Your World. Your People. Your Spark.</p>
             <span class="t-m">Sparzi Mobile 2.0 · Update v${APP_VERSION} · Spark Engine v1.0</span>
             ${(() => { const rd = getNextReleaseDates(); return `<span class="t-m" style="font-size:11px;color:var(--info);">Mini fixes: Tue biweekly (${esc(rd.miniStr)})</span><span class="t-m" style="font-size:11px;color:var(--em-hi);">Major update: End of month (${esc(rd.majorStr)})</span>`; })()}
             <div class="row wrap" style="justify-content:center;gap:8px;margin-top:4px;">
@@ -2216,6 +2353,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           </div>
         </div>`;
         vp.querySelectorAll('[data-tg]').forEach(b=>b.onclick=()=>{const k=b.getAttribute('data-tg');s[k]=!s[k];save();render();toast('Preference updated');});
+        vp.querySelectorAll('[data-theme]').forEach(b=>b.onclick=()=>{s.theme=b.getAttribute('data-theme');save();render();toast(s.theme==='light'?'Switched to Light Mode ☀️':'Switched to Dark Mode 🌙');});
         vp.querySelectorAll('[data-dm]').forEach(b=>b.onclick=()=>{s.dmPolicy=b.getAttribute('data-dm');save();render();});
         vp.querySelectorAll('[data-cf]').forEach(b=>b.onclick=()=>{s.contentFilter=b.getAttribute('data-cf');save();render();});
         vp.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{const v=b.getAttribute('data-st');s.screenTimeReminderMins=v?Number(v):null;save();render();});
@@ -2241,9 +2379,9 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         };
         const instSet = vp.querySelector('#instSet'); if (instSet) instSet.onclick = openInstall;
         vp.querySelector('#exp').onclick=openExport;
-        vp.querySelector('#rst').onclick=()=>{clearInterval(playTimer);clearInterval(liveTimer);liveTimer=null;closeModal();toastEl.classList.remove('chat');try{localStorage.removeItem(KEY);}catch{}state=freshState();render();toast('Demo data reset');};
+        vp.querySelector('#rst').onclick=()=>{clearInterval(playTimer);clearInterval(liveTimer);liveTimer=null;clearFriendTimers();closeModal();toastEl.classList.remove('chat');try{localStorage.removeItem(KEY);}catch{}state=freshState();render();toast('Demo data reset');};
         vp.querySelector('#out').onclick=()=>{
-          clearInterval(playTimer); clearInterval(liveTimer); liveTimer=null;
+          clearInterval(playTimer); clearInterval(liveTimer); liveTimer=null; clearFriendTimers();
           closeModal(); toastEl.classList.remove('chat');
           state.auth=false; state.user=null;
           state.playingId=null; state.selConv=null; state.selCircle=null; state.selProfile=null; state.selLive=null;
@@ -2256,33 +2394,37 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         const bl = new Set(state.blocked);
         const fr = new Set(state.friendIds);
         const inc = new Set(state.incomingFriendIds);
+        const out = new Set(state.outgoingFriendIds || []);
         const base = searchUsers(state.peopleQuery);
-        const list = state.peopleTab === 'friends' ? base.filter(u => fr.has(u.id)) : state.peopleTab === 'requests' ? base.filter(u => inc.has(u.id)) : base;
+        const list = state.peopleTab === 'friends' ? base.filter(u => fr.has(u.id)) : state.peopleTab === 'requests' ? base.filter(u => inc.has(u.id)) : state.peopleTab === 'sent' ? base.filter(u => out.has(u.id)) : state.peopleTab === 'bots' ? base.filter(u => u.isBot) : base;
+        const botCount = searchUsers('').filter(u => u.isBot).length;
         vp.innerHTML = `<div class="pad">
           <div class="card">
-            <div class="rb"><h1 class="t-s">Find Friends &amp; Profiles</h1><button id="pRef" class="btn btn-s btn-sm" type="button" aria-label="Refresh friend requests">↻ Refresh</button></div>
-            <p class="t-m">Search fictional demo members by name, @handle, or interest.</p>
-            <input id="pq" class="inp" placeholder="Search name, @handle, or interest…" value="${esc(state.peopleQuery)}" style="min-height:42px;border-radius:999px;padding:8px 15px;"/>
+            <div class="rb"><h1 class="t-s">Find Friends &amp; Bots</h1><button id="pRef" class="btn btn-s btn-sm" type="button" aria-label="Refresh friend requests">↻ Refresh</button></div>
+            <p class="t-m">Search demo bot profiles by name, @handle, “bot”, or interest. Send requests &amp; get instant replies.</p>
+            <input id="pq" class="inp" placeholder="Search bots, friends, @handle, or interest…" value="${esc(state.peopleQuery)}" style="min-height:42px;border-radius:999px;padding:8px 15px;"/>
             <div class="rail">
               <button class="chip ${state.peopleTab==='all'?'on':''}" data-ptab="all" type="button">Discover</button>
+              <button class="chip ${state.peopleTab==='bots'?'on':''}" data-ptab="bots" type="button">Bots (${botCount})</button>
               <button class="chip ${state.peopleTab==='friends'?'on':''}" data-ptab="friends" type="button">Friends (${state.friendIds.filter(id=>!bl.has(id)).length})</button>
               <button class="chip ${state.peopleTab==='requests'?'on':''}" data-ptab="requests" type="button">Requests (${state.incomingFriendIds.filter(id=>!bl.has(id)).length})</button>
+              <button class="chip ${state.peopleTab==='sent'?'on':''}" data-ptab="sent" type="button">Sent (${(state.outgoingFriendIds||[]).filter(id=>!bl.has(id)).length})</button>
             </div>
           </div>
           ${list.length===0 ? '<div class="card" style="text-align:center;"><p class="t-m">No people match this view yet.</p></div>' : list.map(u => {
-            const isF = fr.has(u.id), isIn = inc.has(u.id), isB = bl.has(u.id);
+            const isF = fr.has(u.id), isIn = inc.has(u.id), isOut = out.has(u.id), isB = bl.has(u.id);
             return `<article class="card">
               <button data-up="${u.id}" type="button" style="display:flex;align-items:center;gap:10px;background:none;border:none;color:inherit;text-align:left;cursor:pointer;padding:0;width:100%;">
-                <div class="av" style="background:${esc(u.color)};width:48px;height:48px;${isF||isIn?'box-shadow:0 0 0 2px var(--em-hi);':''}">${avInner(u.id, u.initials, u.displayName)}</div>
+                <div class="av" style="background:${esc(u.color)};width:48px;height:48px;${isF||isIn||isOut?'box-shadow:0 0 0 2px var(--em-hi);':''}">${avInner(u.id, u.initials, u.displayName)}</div>
                 <div class="grow col" style="gap:2px;">
-                  <div class="row wrap" style="gap:5px;"><strong>${esc(u.displayName)}</strong>${isF?'<span class="pill p-em">Friend</span>':''}${isIn?'<span class="pill p-i">Requested You</span>':''}${isB?'<span class="pill p-d">Blocked</span>':''}</div>
+                  <div class="row wrap" style="gap:5px;"><strong>${esc(u.displayName)}</strong>${u.isBot?'<span class="pill p-i">Demo bot</span>':''}${isF?'<span class="pill p-em">Friend</span>':''}${isIn?'<span class="pill p-em">Requested You</span>':''}${isOut?'<span class="pill p-w">Pending…</span>':''}${isB?'<span class="pill p-d">Blocked</span>':''}</div>
                   <span class="t-m">@${esc(u.handle)} · ${esc(u.loc)}</span>
                 </div>
               </button>
               <p class="t-2">${esc(u.bio)}</p>
               <div class="row wrap" style="gap:5px;">${u.interests.slice(0,3).map(t=>`<span class="pill p-n">${esc(t)}</span>`).join('')}</div>
               <div class="row">
-                ${isB ? `<button class="btn btn-s btn-sm grow" data-ubp="${u.id}" type="button">Unblock</button>` : isIn ? `<button class="btn btn-p btn-sm grow" data-tf="${u.id}" type="button">Accept</button><button class="btn btn-s btn-sm grow" data-dec="${u.id}" type="button">Decline</button>` : `<button class="btn ${isF?'btn-s':'btn-p'} btn-sm grow" data-tf="${u.id}" type="button">${isF?'Friends ✓':'+ Add Friend'}</button><button class="btn btn-s btn-sm grow" data-up="${u.id}" type="button">View Profile</button>`}
+                ${isB ? `<button class="btn btn-s btn-sm grow" data-ubp="${u.id}" type="button">Unblock</button>` : isIn ? `<button class="btn btn-p btn-sm grow" data-tf="${u.id}" type="button">Accept</button><button class="btn btn-s btn-sm grow" data-dec="${u.id}" type="button">Decline</button>` : `<button class="btn ${isF||isOut?'btn-s':'btn-p'} btn-sm grow" data-tf="${u.id}" type="button">${isF?'Friends ✓':isOut?'Pending… (Cancel)':'+ Send Request'}</button><button class="btn btn-s btn-sm grow" data-up="${u.id}" type="button">View Profile</button>`}
               </div>
             </article>`;
           }).join('')}
@@ -2302,6 +2444,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         if (!u) { vp.innerHTML = `<div class="pad"><div class="card" style="text-align:center;"><p class="t-m">Profile not found.</p><button id="gf" class="btn btn-p btn-sm" type="button">Find Friends</button></div></div>`; vp.querySelector('#gf').onclick=()=>go('people'); return; }
         const isF = state.friendIds.includes(u.id);
         const isIn = state.incomingFriendIds.includes(u.id);
+        const isOut = (state.outgoingFriendIds || []).includes(u.id);
         const isB = state.blocked.includes(u.id);
         const isM = state.muted.includes(u.id);
         const posts = state.posts.filter(p => p.authorId === u.id);
@@ -2316,10 +2459,10 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
                 </div>
               </div>
               <div><h1 class="t-h">${esc(u.displayName)}</h1><span class="t-m">@${esc(u.handle)} · ${esc(u.joined)}</span></div>
-              <div class="row wrap" style="gap:5px;">${u.verified?'<span class="pill p-em">Verified Demo</span>':''}${isF?'<span class="pill p-em">Friend ✓</span>':''}${isIn?'<span class="pill p-i">Requested You</span>':''}${u.interests.map(i=>`<span class="pill p-n">${esc(i)}</span>`).join('')}</div>
+              <div class="row wrap" style="gap:5px;">${u.isBot?'<span class="pill p-i">Demo bot</span>':''}${u.verified?'<span class="pill p-em">Verified Demo</span>':''}${isF?'<span class="pill p-em">Friend ✓</span>':''}${isIn?'<span class="pill p-em">Requested You</span>':''}${isOut?'<span class="pill p-w">Pending…</span>':''}${u.interests.map(i=>`<span class="pill p-n">${esc(i)}</span>`).join('')}</div>
               <p class="t-2">${esc(u.bio)}</p>
               ${isB ? `<div class="card" style="border-color:var(--warn);"><p class="t-2">You blocked ${esc(u.displayName)}.</p><button id="uUnb" class="btn btn-s btn-sm" type="button">Unblock</button></div>` : `
-              <div class="row"><button id="uFr" class="btn ${isF?'btn-s':'btn-p'} btn-sm grow" type="button">${isIn?'Accept Request':isF?'Friends ✓':'+ Add Friend'}</button><button id="uMsg" class="btn btn-s btn-sm grow" type="button">Message</button></div>
+              <div class="row"><button id="uFr" class="btn ${isF||isOut?'btn-s':'btn-p'} btn-sm grow" type="button">${isIn?'Accept Request':isF?'Friends ✓':isOut?'Pending… (Cancel)':'+ Send Request'}</button><button id="uMsg" class="btn btn-s btn-sm grow" type="button">Message</button></div>${isOut?`<p class="t-m" style="color:var(--em-hi);">Waiting for ${esc(u.displayName)} (Demo bot) to respond…</p>`:''}
               <div class="row"><button id="uMute" class="btn btn-s btn-sm grow" type="button">${isM?'Unmute':'Mute'}</button><button id="uBlk" class="btn btn-s btn-sm grow" type="button">Block</button><button id="uRep" class="btn btn-s btn-sm grow" style="color:var(--warn);" type="button">Report</button></div>`}
             </div>
           </div>
@@ -2656,7 +2799,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
       function spawnDemoFriendRequest() {
         const bl = new Set(state.blocked);
         const fr = new Set(state.friendIds);
-        const inc = new Set(state.incomingFriendIds);
+        const inc = new Set([...state.incomingFriendIds, ...(state.outgoingFriendIds || [])]);
         const meId = state.user ? state.user.id : '';
         const candidates = DIRECTORY.filter(u => u.id !== meId && !bl.has(u.id) && !fr.has(u.id) && !inc.has(u.id));
         if (!candidates.length) return null;
@@ -2830,6 +2973,9 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         if ((!state.auth || !state.user) && !['welcome','registration','login'].includes(state.screen)) {
           state.screen = 'welcome';
         }
+        const isLight = state.settings.theme === 'light';
+        document.body.classList.toggle('light', isLight);
+        const tcMeta = document.querySelector('meta[name="theme-color"]'); if (tcMeta) tcMeta.setAttribute('content', isLight ? '#FFFFFF' : '#0F141E');
         document.body.classList.toggle('hc', Boolean(state.settings.highContrastBoost));
         document.body.classList.toggle('rm', Boolean(state.settings.reducedMotion));
         renderChrome();
