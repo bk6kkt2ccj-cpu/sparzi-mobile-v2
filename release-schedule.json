@@ -1,7 +1,7 @@
 {
   "app": "Sparzi Mobile 2.0 Live Demo",
   "url": "https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html",
-  "currentVersion": "2.9.0",
+  "currentVersion": "2.9.1",
   "cadence": {
     "miniBugFixUpdates": {
       "frequency": "every_2_weeks",
@@ -50,16 +50,16 @@
     "Verified main repo TypeScript + 25/25 unit tests green, zero duplicate IDs/functions/timers, and zero console/page/network errors across WebKit and Chromium"
   ],
   "latestNotes": {
-    "version": "2.9.0",
+    "version": "2.9.1",
     "date": "2026-12-27",
-    "type": "major-feature",
-    "title": "Ask AI \u2014 Pre-Post Photo, Video & Edit Reviewer",
+    "type": "bugfix-firmware",
+    "title": "Bug Fixes & Ask AI Firmware Update",
     "highlights": [
-      "100% on-device Ask AI review available across Create, Photo Studio, Video Studio, and Instant Post",
-      "Real Canvas pixel inspection for photos (brightness/exposure, contrast, resolution, extreme edit warnings, alt text)",
-      "Video edit health checks (duration/Reels fit, trim window, playback speed, filter safety, muted-without-caption, cover frame, IndexedDB storage)",
-      "Privacy & PII safety scan across captions, alt text, and on-media text overlays",
-      "Readiness score (/100) with 1-tap Auto Alt Text, Smart Tags, Friends Only, and Open Studio fixes"
+      "Stopped live camera tracks safely whenever closing Instant Post via Escape or modal close",
+      "Prevented stale async Ask AI pixel scans from reopening a closed modal via request token guard",
+      "Stripped duplicate origUri backups from saved/published photos (cutting edited photo localStorage usage in half)",
+      "Fixed post-context privacy wording in Ask AI ('in posts or captions.')",
+      "Cleared pending mlSaveTimer on Sign Out & Reset Demo Data"
     ]
   }
 }

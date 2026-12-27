@@ -794,7 +794,7 @@
   <div class="stage">
     <div id="frame" class="frame" role="application" aria-label="Sparzi Mobile 2.0">
       <header id="topbar" class="topbar" hidden></header>
-      <div id="demobar" class="demo-bar" hidden>v2.9.0 · Ask AI Pre-Post Review</div>
+      <div id="demobar" class="demo-bar" hidden>v2.9.1 · Stability &amp; Ask AI Fixes</div>
       <div id="ptr" class="ptr" aria-live="polite" hidden><span id="ptrIco" class="ptr-ico">↓</span><span id="ptrTxt">Pull down to refresh…</span></div>
       <main id="vp" class="vp"></main>
       <nav id="tabbar" class="tabbar" aria-label="Primary tabs" hidden></nav>
@@ -883,8 +883,9 @@
           .filter(p => p && p.authorId === state.user.id)
           .map(p => {
             if (!p.media) return p;
-            if (p.media.idbKey) return Object.assign({}, p, { media: Object.assign({}, p.media, { uri: '', ephemeral: false }) });
+            if (p.media.idbKey) return Object.assign({}, p, { media: Object.assign({}, p.media, { uri: '', origUri: undefined, ephemeral: false }) });
             if (p.media.ephemeral || String(p.media.uri || '').startsWith('blob:')) return Object.assign({}, p, { media: null });
+            if (p.media.origUri) { const cm = Object.assign({}, p.media); delete cm.origUri; return Object.assign({}, p, { media: cm }); }
             return p;
           });
         const myWatch = (state.watch || [])
@@ -1561,6 +1562,11 @@
             if (p.media.ephemeral || String(p.media.uri || '').startsWith('blob:')) {
               return Object.assign({}, p, { media: null });
             }
+            if (p.media.origUri) {
+              const cm = Object.assign({}, p.media);
+              delete cm.origUri;
+              return Object.assign({}, p, { media: cm });
+            }
             return p;
           });
           const cleanWatch = (state.watch || []).map(w => (w && w.idbKey && String(w.videoUrl || '').startsWith('blob:')) ? Object.assign({}, w, { videoUrl: '' }) : w);
@@ -1928,7 +1934,7 @@
           ? (checkMessageSafety(caption) || checkMessageSafety(alt) || checkMessageSafety(ovTxt))
           : '';
         if (piiWarn) {
-          add('issue', 'Privacy check flagged sensitive info', piiWarn, 28);
+          add('issue', 'Privacy check flagged sensitive info', String(piiWarn).replace('in demo chats.', 'in posts or captions.'), 28);
         } else {
           add('pass', 'Privacy & PII scan clean', 'No phone numbers, emails, or unsafe text detected.');
         }
@@ -2072,7 +2078,9 @@
         return { score, status, tone, checks, issues, warns, suggestedAlt: suggestSmartAlt(media, caption), suggestedTags: suggestSmartTags(media, caption), hasPii: Boolean(piiWarn), missingAlt: Boolean(media && !alt), missingTags: tags.length === 0 };
       }
 
+      let askAiReqId = 0;
       async function openAskAIReviewModal(ctx = {}) {
+        const myReqId = ++askAiReqId;
         const h = document.getElementById('modalHost');
         h.hidden = false;
         h.innerHTML = `<div class="modal-bg" id="mbg"><div class="modal studio-modal-box" role="dialog" aria-modal="true" aria-label="Ask AI Pre-Post Review">
@@ -2082,6 +2090,7 @@
         h.querySelector('#mclose').onclick = () => { if (typeof ctx.onCancel === 'function') ctx.onCancel(); else closeModal(); };
 
         const report = await analyzeDraftWithAskAI(ctx);
+        if (myReqId !== askAiReqId || h.hidden) return;
         const rowsHtml = report.checks.map(c => {
           const ic = c.level === 'pass' ? '✓' : c.level === 'warn' ? '!' : '✕';
           return `<div class="askai-row ${c.level}"><span class="askai-ico">${ic}</span><div class="col grow" style="gap:1px;"><strong style="font-size:12.5px;">${esc(c.title)}</strong><span class="t-m" style="font-size:11px;">${esc(c.detail)}</span></div></div>`;
@@ -2462,7 +2471,7 @@
         const c = state.circles.find(x => x.id === (draft.cid || 'c-build'));
         const text = clean(note || '', 300) || (media?.type === 'video' ? '⚡ Captured this moment live!' : '⚡ Right now on Sparzi!');
         const newPostId = `post-inst-${Date.now()}`;
-        const med = media ? Object.assign({}, media, { alt: media.alt || text.slice(0, 90) }) : null;
+        const med = media ? Object.assign({}, media, { alt: media.alt || text.slice(0, 90), origUri: undefined }) : null;
         const vis = state.settings.privatePostsAndMedia ? 'friends' : (aud || 'circles');
         state.posts.unshift({
           id: newPostId, authorId: state.user.id, name: state.user.displayName, handle: state.user.handle,
@@ -3053,7 +3062,7 @@
         draft.aud = 'friends';
       }
 
-      const APP_VERSION = '2.9.0';
+      const APP_VERSION = '2.9.1';
       // ---- v2.3.4 Share Demo Link, QR Code & Invite Onboarding ----
       const SHARE_SIGNUP_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html?start=signup';
       const SHARE_DUAL_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/side-by-side.html';
@@ -3667,6 +3676,7 @@
       function openChangelog() {
         const h = document.getElementById('modalHost'); h.hidden = false;
         const items = [
+          ['v2.9.1 Bug Fixes & Ask AI Firmware Update', 'Stopped live camera tracks safely whenever closing Instant Post via Escape or modal close, prevented stale async Ask AI pixel scans from reopening a closed modal, stripped duplicate origUri backups from saved/published photos (cutting edited photo storage in half!), fixed post-context privacy wording in Ask AI, and cleared pending ML save timers on Sign Out & Reset.'],
           ['v2.9.0 Ask AI — Pre-Post Photo, Video & Edit Review', 'NEW ✦ Ask AI checks your photos, videos, edits, captions & privacy BEFORE you post! Inspects real photo exposure/contrast/resolution, video length/trim/speed/filter/captions/cover, PII safety & alt text — gives a /100 readiness score plus 1-tap Auto Alt Text, Smart Tags & Friends Only fixes. 100% on-device!'],
           ['v2.8.0 Pro Media Studio & Instant Post', 'Full Photo Studio (8 filters, brightness/contrast/saturation/warmth sliders, rotate, flip, 1:1/4:5/16:9 crop & baked text stamps) and Video Studio (7 live filters, start/end trim, 0.75×–2× playback speed, audio mute, cover frame grabber & caption overlays) plus ⚡ Instant Post to capture a moment via photo, video, or Quick Moment card and publish straight to your Profile, Feed & Reels!'],
           ['v2.7.1 Bug Fixes & Spark Lens Firmware Update', 'Kept active and borrowed Spark Lens recipes applied when scrolling deeper into Endless Reels and when shuffling videos, persisted saved custom Spark Lens mixes across custom-account Sign Out / Log In, cleared stale preset highlights when dragging sliders into custom mode, and ensured Save Mix + Apply Lens applies your saved mix immediately.'],
@@ -3786,6 +3796,8 @@
       }
 
       function closeModal() {
+        askAiReqId++;
+        if (typeof stopInstantCamera === 'function') stopInstantCamera();
         activeLightboxPostId = null;
         const h = document.getElementById('modalHost');
         h.hidden = true; h.innerHTML = '';
@@ -3973,7 +3985,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
 
       function rWelcome(vp) {
         vp.innerHTML = `<div style="flex:1;width:100%;min-height:100%;display:flex;flex-direction:column;justify-content:space-between;align-items:center;text-align:center;padding:calc(28px + env(safe-area-inset-top)) 22px calc(24px + env(safe-area-inset-bottom));background:linear-gradient(180deg, var(--elev) 0%, var(--base) 100%);gap:20px;">
-          <span class="pill p-em">NEW v2.9.0 · ASK AI REVIEW</span>
+          <span class="pill p-em">UPDATE v2.9.1 · STABILITY &amp; AI</span>
           <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;flex:1;max-width:460px;">
             <div style="padding:16px 20px;border-radius:28px;background:var(--card);border:1px solid var(--b-sub);box-shadow:0 12px 32px rgba(0,0,0,0.28);">${logo(104)}</div>
             <h1 style="font-size:50px;font-weight:900;font-style:italic;letter-spacing:-.05em;line-height:1;margin:0;">sparzi<span class="brand-dot">.</span></h1>
@@ -6816,7 +6828,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           }
           const c=state.circles.find(x=>x.id===draft.cid);
           const tags=draft.tags.split(/[\s,]+/).map(t=>t.toLowerCase().replace(/[^a-z0-9_]/g,'')).filter(t=>t.length>=2).slice(0,4);
-          const med = draft.media ? Object.assign({}, draft.media, { alt: clean(draft.alt, 140) || undefined }) : null;
+          const med = draft.media ? Object.assign({}, draft.media, { alt: clean(draft.alt, 140) || undefined, origUri: undefined }) : null;
           const body = rawBody || (med?.type === 'video' ? 'Shared a demo video.' : 'Shared a demo photo.');
           const newPostId = `post-${Date.now()}`;
           state.posts.unshift({id:newPostId,authorId:state.user.id,name:state.user.displayName,handle:state.user.handle,initials:state.user.initials,color:state.user.avatarColor,cid:c?.id,cname:c?.name,body,tags,tone:med?null:(draft.tone==='none'?null:draft.tone),media:med,mediaLbl:'Demo Spark Attachment',time:'Just now',likes:0,liked:false,resparks:0,resparked:false,saved:false,poll,comments:[],mine:true,visibility:(state.settings.privatePostsAndMedia?'friends':draft.aud),isPrivateMedia:Boolean(state.settings.privatePostsAndMedia||draft.aud==='friends')});
@@ -7375,6 +7387,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         vp.querySelector('#exp').onclick=openExport;
         vp.querySelector('#rst').onclick=()=>{
           stopInstantCamera(); pauseAllVideos(); cloudLogout();
+          if (typeof mlSaveTimer !== 'undefined' && mlSaveTimer) { clearTimeout(mlSaveTimer); mlSaveTimer = null; }
           closeFullScreenReels(); clearInterval(playTimer); clearInterval(liveTimer); liveTimer=null; clearFriendTimers(); clearBotTimers(); clearTimeout(toastTimer); resetEndlessSession();
           closeModal(); toastEl.classList.remove('chat'); document.body.classList.remove('in-chat','kb-open');
           chatDraftText=''; keepChatFocus=false; fbDraftText=''; fbDraftRating=0; fbDraftCat='Feature';
@@ -7388,6 +7401,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         };
         vp.querySelector('#out').onclick=()=>{
           stopInstantCamera(); pauseAllVideos(); persistActiveAccountSnapshot(); cloudLogout();
+          if (typeof mlSaveTimer !== 'undefined' && mlSaveTimer) { clearTimeout(mlSaveTimer); mlSaveTimer = null; }
           closeFullScreenReels(); clearInterval(playTimer); clearInterval(liveTimer); liveTimer=null; clearFriendTimers(); clearBotTimers(); resetEndlessSession();
           closeModal(); toastEl.classList.remove('chat'); document.body.classList.remove('in-chat','kb-open');
           cleanupDraftMedia(draft.media);
