@@ -440,7 +440,7 @@
   <div class="stage">
     <div id="frame" class="frame" role="application" aria-label="Sparzi Mobile 2.0">
       <header id="topbar" class="topbar" hidden></header>
-      <div id="demobar" class="demo-bar" hidden>v2.2.8 · Private Page, Posts &amp; Media</div>
+      <div id="demobar" class="demo-bar" hidden>v2.2.9 · Find Friends, Members &amp; Bots</div>
       <div id="ptr" class="ptr" aria-live="polite" hidden><span id="ptrIco" class="ptr-ico">↓</span><span id="ptrTxt">Pull down to refresh…</span></div>
       <main id="vp" class="vp"></main>
       <nav id="tabbar" class="tabbar" aria-label="Primary tabs" hidden></nav>
@@ -527,6 +527,8 @@
           settings: Object.assign({}, state.settings),
           joinedCircleIds: state.circles.filter(c => c.joined).map(c => c.id),
           friendIds: [...(state.friendIds || [])],
+          incomingFriendIds: [...(state.incomingFriendIds || [])],
+          outgoingFriendIds: [...(state.outgoingFriendIds || [])],
           savedPostIds: (state.posts || []).filter(p => p.saved).map(p => p.id),
           myPosts
         };
@@ -551,6 +553,8 @@
           state.circles = state.circles.map(c => Object.assign({}, c, { joined: jset.has(c.id) }));
         }
         if (Array.isArray(snap.friendIds)) state.friendIds = [...snap.friendIds];
+        if (Array.isArray(snap.incomingFriendIds)) state.incomingFriendIds = [...snap.incomingFriendIds];
+        if (Array.isArray(snap.outgoingFriendIds)) state.outgoingFriendIds = [...snap.outgoingFriendIds];
         if (Array.isArray(snap.myPosts) && snap.myPosts.length) {
           const ids = new Set(state.posts.map(p => p.id));
           const toAdd = snap.myPosts.filter(p => p && !ids.has(p.id));
@@ -805,6 +809,12 @@
       }
       function getAvatarSrc(id, nameHint) {
         if (state && state.user && id === state.user.id && state.user.avatarUrl) { const ok = safeImgSrc(state.user.avatarUrl); if (ok) return ok; }
+        try {
+          if (typeof getVaultMemberById === 'function' && id) {
+            const mv = getVaultMemberById(id);
+            if (mv && mv.avatarUrl) { const ok = safeImgSrc(mv.avatarUrl); if (ok) return ok; }
+          }
+        } catch {}
         const k1 = id && AVATAR_BY_ID[id];
         if (k1 && MEDIA_AVATARS[k1]) return MEDIA_AVATARS[k1];
         if (nameHint) {
@@ -1327,7 +1337,7 @@
         draft.aud = 'friends';
       }
 
-      const APP_VERSION = '2.2.8';
+      const APP_VERSION = '2.2.9';
       function pauseAllVideos(exceptEl = null) {
         document.querySelectorAll('video').forEach(v => {
           if (v !== exceptEl && !v.paused) {
@@ -1347,6 +1357,7 @@
         if (next !== 'live') { clearInterval(liveTimer); liveTimer = null; state.selLive = null; }
         if (next !== 'home') document.getElementById('vp').onscroll = null;
         if (next !== 'my_space') state.previewAsStranger = false;
+        if (next === 'people') refreshCloudProfiles();
         if (next === 'ai' || (next === 'live' && state.selLive) || (next === 'messages' && state.selConv)) {
           toastEl.hidden = true;
           clearTimeout(toastTimer);
@@ -1652,7 +1663,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           ['user-kai','KN','Kai','#3B82F6']
         ];
         vp.innerHTML = `<div style="flex:1;width:100%;min-height:100%;display:flex;flex-direction:column;justify-content:space-between;align-items:center;text-align:center;padding:calc(28px + env(safe-area-inset-top)) 22px calc(24px + env(safe-area-inset-bottom));background:linear-gradient(180deg, var(--elev) 0%, var(--base) 100%);gap:20px;">
-          <span class="pill p-em">UPDATE v2.2.8 · PRIVACY CONTROLS</span>
+          <span class="pill p-em">UPDATE v2.2.9 · DISCOVER &amp; SEARCH</span>
           <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;flex:1;max-width:460px;">
             <div style="padding:16px 20px;border-radius:28px;background:var(--card);border:1px solid var(--b-sub);box-shadow:0 12px 32px rgba(0,0,0,0.28);">${logo(104)}</div>
             <h1 style="font-size:50px;font-weight:900;font-style:italic;letter-spacing:-.05em;line-height:1;margin:0;">sparzi<span class="brand-dot">.</span></h1>
@@ -1798,6 +1809,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
             };
             state.auth = true;
             applyAge(age);
+            state.friendIds = []; state.incomingFriendIds = []; state.outgoingFriendIds = [];
             const vault = loadVault();
             vault[h] = { handle: h, salt: bufToB64(salt), hash: bufToB64(hash), cloudBacked, createdAt: new Date().toISOString(), snapshot: captureCurrentSnapshot() };
             saveVault(vault);
@@ -2106,16 +2118,118 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         { id:'user-leo', displayName:'Leo Martinez', handle:'leo.demo', initials:'LM', color:'#059669', bio:'Trail runner & community compost coordinator mapping green bike paths across the city.', loc:'Home & Garden · Demo', interests:['Fitness','Nature','Community','Photography'], followers:412, sparks:24, tone:'nature', coverKey:'w4', verified:false, joined:'Joined May 2026' },
         { id:'user-nora', displayName:'Nora Kim', handle:'nora.demo', initials:'NK', color:'#22C55E', bio:'Indie game artist exploring warm palettes, safe teen communities, and digital illustration.', loc:'Daily Creatives · Demo', interests:['Design','Art','Gaming','Lifestyle'], followers:605, sparks:33, tone:'cafe', coverKey:'w3', verified:true, joined:'Joined Jun 2026' }
       ];
-      function findUser(id) { return DIRECTORY.find(u => u.id === id) || null; }
       DIRECTORY.forEach(u => { u.isBot = true; });
+      let cloudProfilesCache = [];
+      function mapVaultRecord(rec) {
+        const snap = rec && rec.snapshot;
+        const u = snap && snap.user;
+        if (!u || !u.id) return null;
+        const postsCount = Array.isArray(snap.myPosts) ? snap.myPosts.length : 0;
+        const st = snap.settings || {};
+        return {
+          id: u.id,
+          displayName: u.displayName || rec.handle,
+          handle: u.handle || rec.handle,
+          initials: u.initials || String(u.displayName || rec.handle).slice(0,2).toUpperCase(),
+          color: u.avatarColor || '#16A34A',
+          avatarUrl: u.avatarUrl || null,
+          bio: u.bio || 'Sparzi member.',
+          loc: u.cloudBacked ? 'Sparzi Member · Cloud' : 'Sparzi Member · On This Device',
+          interests: Array.isArray(u.interests) && u.interests.length ? u.interests : ['Community'],
+          followers: Array.isArray(snap.friendIds) ? snap.friendIds.length : 0,
+          sparks: postsCount,
+          tone: 'studio',
+          coverKey: null,
+          verified: false,
+          isBot: false,
+          isMemberAccount: true,
+          privateProfile: st.privateProfile !== false,
+          privatePostsAndMedia: st.privatePostsAndMedia !== false,
+          joined: rec.createdAt ? ('Joined ' + new Date(rec.createdAt).toLocaleDateString('en-US', { month:'short', year:'numeric' })) : 'Member'
+        };
+      }
+      function getVaultMemberById(id) {
+        const v = loadVault();
+        for (const h of Object.keys(v)) {
+          const m = mapVaultRecord(v[h]);
+          if (m && m.id === id) return m;
+        }
+        return null;
+      }
+      function getAllDirectoryUsers() {
+        const seenIds = new Set();
+        const seenHandles = new Set();
+        const out = [];
+        const add = (u) => {
+          if (!u || !u.id) return;
+          const h = String(u.handle || '').toLowerCase();
+          if (seenIds.has(u.id) || (h && seenHandles.has(h))) return;
+          seenIds.add(u.id);
+          if (h) seenHandles.add(h);
+          out.push(u);
+        };
+        // 1. Registered Member accounts from encrypted vault
+        const v = loadVault();
+        Object.keys(v).forEach(h => add(mapVaultRecord(v[h])));
+        // 2. Cached Supabase cloud profiles (when cloud auth connected)
+        (cloudProfilesCache || []).forEach(add);
+        // 3. Built-in Demo Bots
+        DIRECTORY.forEach(add);
+        return out;
+      }
+      function findUser(id) {
+        if (!id) return null;
+        return getAllDirectoryUsers().find(u => u.id === id || String(u.handle || '').toLowerCase() === String(id).toLowerCase()) || null;
+      }
+      function updateVaultMemberLists(targetId, mutator) {
+        const v = loadVault();
+        for (const h of Object.keys(v)) {
+          const rec = v[h];
+          if (rec && rec.snapshot && rec.snapshot.user && rec.snapshot.user.id === targetId) {
+            const sn = rec.snapshot;
+            sn.friendIds = Array.isArray(sn.friendIds) ? sn.friendIds : [];
+            sn.incomingFriendIds = Array.isArray(sn.incomingFriendIds) ? sn.incomingFriendIds : [];
+            sn.outgoingFriendIds = Array.isArray(sn.outgoingFriendIds) ? sn.outgoingFriendIds : [];
+            mutator(sn);
+            rec.updatedAt = new Date().toISOString();
+            saveVault(v);
+            return true;
+          }
+        }
+        return false;
+      }
       function searchUsers(q) {
         const cleanQ = String(q || '').trim().toLowerCase().replace(/^@+/, '');
-        return DIRECTORY.filter(u => {
-          if (state.user && u.id === state.user.id) return false;
+        const meId = state.user?.id;
+        const meHandle = String(state.user?.handle || '').toLowerCase();
+        return getAllDirectoryUsers().filter(u => {
+          if (meId && u.id === meId) return false;
+          if (meHandle && String(u.handle || '').toLowerCase() === meHandle) return false;
           if (!cleanQ) return true;
-          const botWords = u.isBot ? 'bot demo bot ai automated friend' : '';
-          return `${u.displayName} ${u.handle} ${u.bio} ${u.loc} ${u.interests.join(' ')} ${botWords}`.toLowerCase().includes(cleanQ);
+          const kindWords = u.isBot ? 'bot demo bot ai automated friend' : 'member user account person real friend';
+          return `${u.displayName} ${u.handle} ${u.bio} ${u.loc} ${(u.interests||[]).join(' ')} ${kindWords}`.toLowerCase().includes(cleanQ);
         });
+      }
+      async function refreshCloudProfiles() {
+        if (!hasCloudAuth()) return;
+        try {
+          const res = await fetch(`${CLOUD_CFG.url}/rest/v1/profiles?select=id,display_name,handle,bio,initials,avatar_color,interests,created_at&limit=100`, {
+            headers: { apikey: CLOUD_CFG.anonKey }
+          });
+          if (!res.ok) return;
+          const rows = await res.json();
+          if (Array.isArray(rows)) {
+            cloudProfilesCache = rows.map(r => ({
+              id: r.id, displayName: r.display_name || r.handle, handle: r.handle,
+              initials: r.initials || String(r.display_name || r.handle).slice(0,2).toUpperCase(),
+              color: r.avatar_color || '#16A34A', bio: r.bio || 'Sparzi Cloud member.',
+              loc: 'Sparzi Member · Cloud', interests: Array.isArray(r.interests) ? r.interests : ['Community'],
+              followers: 0, sparks: 0, tone: 'studio', coverKey: null, verified: false,
+              isBot: false, isMemberAccount: true, privateProfile: true, privatePostsAndMedia: true,
+              joined: r.created_at ? ('Joined ' + new Date(r.created_at).toLocaleDateString('en-US', { month:'short', year:'numeric' })) : 'Cloud Member'
+            }));
+          }
+        } catch {}
       }
       function openUserProfile(uid) {
         if (state.user && uid === state.user.id) { go('my_space'); return; }
@@ -2172,12 +2286,22 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         const wasOut = state.outgoingFriendIds.includes(uid);
         if (isFr) {
           state.friendIds = state.friendIds.filter(x => x !== uid);
-          toast(`Removed ${nm} from friends (demo)`);
+          if (u && !u.isBot && state.user) {
+            updateVaultMemberLists(uid, sn => { sn.friendIds = sn.friendIds.filter(x => x !== state.user.id); });
+          }
+          toast(`Removed ${nm} from friends`);
         } else if (wasIn) {
-          state.friendIds.push(uid);
+          if (!state.friendIds.includes(uid)) state.friendIds.push(uid);
           state.incomingFriendIds = state.incomingFriendIds.filter(x => x !== uid);
           state.outgoingFriendIds = state.outgoingFriendIds.filter(x => x !== uid);
           state.blocked = state.blocked.filter(x => x !== uid);
+          if (u && !u.isBot && state.user) {
+            updateVaultMemberLists(uid, sn => {
+              if (!sn.friendIds.includes(state.user.id)) sn.friendIds.push(state.user.id);
+              sn.outgoingFriendIds = sn.outgoingFriendIds.filter(x => x !== state.user.id);
+              sn.incomingFriendIds = sn.incomingFriendIds.filter(x => x !== state.user.id);
+            });
+          }
           toast(`Accepted ${nm}'s friend request!`);
           if (u && u.isBot && state.settings.autoBotReplies !== false) {
             const t = setTimeout(() => {
@@ -2196,14 +2320,26 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           }
         } else if (wasOut) {
           state.outgoingFriendIds = state.outgoingFriendIds.filter(x => x !== uid);
+          if (u && !u.isBot && state.user) {
+            updateVaultMemberLists(uid, sn => { sn.incomingFriendIds = sn.incomingFriendIds.filter(x => x !== state.user.id); });
+          }
           toast(`Cancelled friend request to ${nm}`);
         } else {
-          state.outgoingFriendIds = [uid, ...state.outgoingFriendIds];
+          if (!state.outgoingFriendIds.includes(uid)) state.outgoingFriendIds = [uid, ...state.outgoingFriendIds];
           state.blocked = state.blocked.filter(x => x !== uid);
-          toast(state.settings.autoBotReplies !== false
-            ? `Friend request sent to ${nm} (Demo bot) — awaiting reply…`
-            : `Friend request sent to ${nm} (pending)`);
-          scheduleBotFriendResponse(u);
+          if (u && !u.isBot && state.user) {
+            updateVaultMemberLists(uid, sn => {
+              if (!sn.incomingFriendIds.includes(state.user.id) && !sn.friendIds.includes(state.user.id)) {
+                sn.incomingFriendIds = [state.user.id, ...sn.incomingFriendIds];
+              }
+            });
+            toast(`Friend request sent to ${nm}!`);
+          } else {
+            toast(state.settings.autoBotReplies !== false
+              ? `Friend request sent to ${nm} (Demo bot) — awaiting reply…`
+              : `Friend request sent to ${nm} (pending)`);
+            scheduleBotFriendResponse(u);
+          }
         }
         save(); render();
       }
@@ -3043,7 +3179,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           closeModal(); toastEl.classList.remove('chat');
           state.auth=false; state.user=null;
           state.playingId=null; state.selConv=null; state.selCircle=null; state.selProfile=null; state.selLive=null;
-          state.tab='home';
+          state.tab='home'; state.peopleQuery=''; state.peopleTab='all';
           go('welcome'); toast('Signed out');
         };
       }
@@ -3053,47 +3189,83 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         const fr = new Set(state.friendIds);
         const inc = new Set(state.incomingFriendIds);
         const out = new Set(state.outgoingFriendIds || []);
-        const base = searchUsers(state.peopleQuery);
-        const list = state.peopleTab === 'friends' ? base.filter(u => fr.has(u.id)) : state.peopleTab === 'requests' ? base.filter(u => inc.has(u.id)) : state.peopleTab === 'sent' ? base.filter(u => out.has(u.id)) : state.peopleTab === 'bots' ? base.filter(u => u.isBot) : base;
-        const botCount = searchUsers('').filter(u => u.isBot).length;
+        const allUsers = searchUsers('');
+        const qTrim = String(state.peopleQuery || '').trim();
+        const searched = searchUsers(qTrim);
+        const discoverAll = allUsers.filter(u => !bl.has(u.id) && !fr.has(u.id));
+        const botsAll = allUsers.filter(u => u.isBot && !bl.has(u.id));
+        const friendsAll = allUsers.filter(u => fr.has(u.id) && !bl.has(u.id));
+        const reqsAll = allUsers.filter(u => inc.has(u.id) && !bl.has(u.id));
+        const sentAll = allUsers.filter(u => out.has(u.id) && !bl.has(u.id));
+        const memberCount = allUsers.filter(u => u.isMemberAccount && !bl.has(u.id)).length;
+        const tab = state.peopleTab || 'all';
+        const list = tab === 'friends' ? searched.filter(u => fr.has(u.id) && !bl.has(u.id))
+          : tab === 'requests' ? searched.filter(u => inc.has(u.id) && !bl.has(u.id))
+          : tab === 'sent' ? searched.filter(u => out.has(u.id) && !bl.has(u.id))
+          : tab === 'bots' ? searched.filter(u => u.isBot && !bl.has(u.id))
+          : (qTrim ? searched : discoverAll);
+        const emptyMsgs = {
+          all: qTrim ? `No accounts or bots match “${esc(qTrim)}”.` : 'You’re connected with everyone here! Check Friends or tap ↻ Refresh.',
+          bots: qTrim ? `No bots match “${esc(qTrim)}”.` : 'No bot accounts available right now.',
+          friends: qTrim ? `No friends match “${esc(qTrim)}”.` : 'No friends yet — browse Discover to add members or bots!',
+          requests: qTrim ? `No incoming requests match “${esc(qTrim)}”.` : 'No incoming requests right now — tap ↻ Refresh for a new demo request.',
+          sent: qTrim ? `No sent requests match “${esc(qTrim)}”.` : 'No pending sent requests — browse Discover to send a friend request.'
+        };
         vp.innerHTML = `<div class="pad">
-          <div class="card">
-            <div class="rb"><h1 class="t-s">Find Friends &amp; Bots</h1><button id="pRef" class="btn btn-s btn-sm" type="button" aria-label="Refresh friend requests">↻ Refresh</button></div>
-            <p class="t-m">Search demo bot profiles by name, @handle, “bot”, or interest. Send requests &amp; get instant replies.</p>
-            <input id="pq" class="inp" placeholder="Search bots, friends, @handle, or interest…" value="${esc(state.peopleQuery)}" style="min-height:42px;border-radius:999px;padding:8px 15px;"/>
-            <div class="rail">
-              <button class="chip ${state.peopleTab==='all'?'on':''}" data-ptab="all" type="button">Discover</button>
-              <button class="chip ${state.peopleTab==='bots'?'on':''}" data-ptab="bots" type="button">Bots (${botCount})</button>
-              <button class="chip ${state.peopleTab==='friends'?'on':''}" data-ptab="friends" type="button">Friends (${state.friendIds.filter(id=>!bl.has(id)).length})</button>
-              <button class="chip ${state.peopleTab==='requests'?'on':''}" data-ptab="requests" type="button">Requests (${state.incomingFriendIds.filter(id=>!bl.has(id)).length})</button>
-              <button class="chip ${state.peopleTab==='sent'?'on':''}" data-ptab="sent" type="button">Sent (${(state.outgoingFriendIds||[]).filter(id=>!bl.has(id)).length})</button>
+          <div class="card" style="gap:10px;">
+            <div class="rb"><h1 class="t-s">Find Friends &amp; Bots</h1><button id="pRef" class="btn btn-s btn-sm" type="button" aria-label="Refresh accounts and requests">↻ Refresh</button></div>
+            <p class="t-m" style="line-height:1.38;">Search registered <strong>Members (${memberCount})</strong> and <strong>Demo Bots (${botsAll.length})</strong> by name, @handle, or interest.${hasCloudAuth()?' Cloud directory synced.':''}</p>
+            <div class="search-wrap">
+              <input id="pq" class="inp" placeholder="Search members, bots, or @handle…" value="${esc(state.peopleQuery)}" style="min-height:42px;border-radius:999px;padding:8px 42px 8px 15px;"/>
+              ${qTrim ? `<button id="pqClr" class="search-clr" type="button" aria-label="Clear search">×</button>` : ''}
+            </div>
+            ${qTrim ? `<div class="t-m" style="font-size:11.5px;color:var(--em-hi);">Showing ${list.length} ${list.length===1?'result':'results'} for “${esc(qTrim)}”</div>` : ''}
+            <div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;" aria-label="People tabs">
+              ${[['all','Discover',discoverAll.length],['bots','Bots',botsAll.length],['friends','Friends',friendsAll.length],['requests','Requests',reqsAll.length],['sent','Sent',sentAll.length]].map(([k,l,c])=>`<button class="chip ${tab===k?'on':''}" data-ptab="${k}" type="button" style="min-height:44px;padding:4px 2px;border-radius:12px;flex-direction:column;justify-content:center;gap:1px;font-size:10px;line-height:1.15;white-space:nowrap;"><span>${l}</span><strong style="font-size:11.5px;">${c}</strong></button>`).join('')}
             </div>
           </div>
-          ${list.length===0 ? '<div class="card" style="text-align:center;"><p class="t-m">No people match this view yet.</p></div>' : list.map(u => {
+          ${list.length===0 ? `<div class="card" style="text-align:center;align-items:center;gap:10px;padding:20px 14px;"><p class="t-m">${emptyMsgs[tab] || 'No people match this view yet.'}</p>${tab!=='all'?`<button id="pGoDisc" class="btn btn-s btn-sm" type="button">Browse Discover</button>`:''}</div>` : list.map(u => {
             const isF = fr.has(u.id), isIn = inc.has(u.id), isOut = out.has(u.id), isB = bl.has(u.id);
             return `<article class="card">
               <button data-up="${u.id}" type="button" style="display:flex;align-items:center;gap:10px;background:none;border:none;color:inherit;text-align:left;cursor:pointer;padding:0;width:100%;">
                 <div class="av" style="background:${esc(u.color)};width:48px;height:48px;${isF||isIn||isOut?'box-shadow:0 0 0 2px var(--em-hi);':''}">${avInner(u.id, u.initials, u.displayName)}</div>
-                <div class="grow col" style="gap:2px;">
-                  <div class="row wrap" style="gap:5px;"><strong>${esc(u.displayName)}</strong>${u.isBot?'<span class="pill p-i">Demo bot</span>':''}${isF?'<span class="pill p-em">Friend</span>':''}${isIn?'<span class="pill p-em">Requested You</span>':''}${isOut?'<span class="pill p-w">Pending…</span>':''}${isB?'<span class="pill p-d">Blocked</span>':''}</div>
+                <div class="grow col" style="gap:2px;min-width:0;">
+                  <div class="row wrap" style="gap:5px;"><strong>${esc(u.displayName)}</strong>${u.isMemberAccount?'<span class="pill p-em">Member</span>':''}${u.isBot?'<span class="pill p-i">Demo bot</span>':''}${u.privateProfile?'<span class="priv-tag">🔒 Private</span>':''}${isF?'<span class="pill p-em">Friend</span>':''}${isIn?'<span class="pill p-em">Requested You</span>':''}${isOut?'<span class="pill p-w">Sent</span>':''}${isB?'<span class="pill p-d">Blocked</span>':''}</div>
                   <span class="t-m">@${esc(u.handle)} · ${esc(u.loc)}</span>
                 </div>
               </button>
               <p class="t-2">${esc(u.bio)}</p>
-              <div class="row wrap" style="gap:5px;">${u.interests.slice(0,3).map(t=>`<span class="pill p-n">${esc(t)}</span>`).join('')}</div>
-              <div class="row">
-                ${isB ? `<button class="btn btn-s btn-sm grow" data-ubp="${u.id}" type="button">Unblock</button>` : isIn ? `<button class="btn btn-p btn-sm grow" data-tf="${u.id}" type="button">Accept</button><button class="btn btn-s btn-sm grow" data-dec="${u.id}" type="button">Decline</button>` : `<button class="btn ${isF||isOut?'btn-s':'btn-p'} btn-sm grow" data-tf="${u.id}" type="button">${isF?'Friends ✓':isOut?'Pending… (Cancel)':'+ Send Request'}</button><button class="btn btn-s btn-sm grow" data-up="${u.id}" type="button">View Profile</button>`}
+              <div class="row wrap" style="gap:5px;">${(u.interests||[]).slice(0,3).map(t=>`<span class="pill p-n">${esc(t)}</span>`).join('')}</div>
+              <div class="row" style="gap:6px;">
+                ${isB ? `<button class="btn btn-s btn-sm grow" data-ubp="${u.id}" type="button">Unblock</button>` : isIn ? `<button class="btn btn-p btn-sm grow" data-tf="${u.id}" type="button">Accept</button><button class="btn btn-s btn-sm grow" data-dec="${u.id}" type="button">Decline</button>` : isF ? `<button class="btn btn-p btn-sm grow" data-dm="${u.id}" type="button">Message</button><button class="btn btn-s btn-sm grow" data-tf="${u.id}" type="button">Friends ✓</button>` : `<button class="btn ${isOut?'btn-s':'btn-p'} btn-sm grow" data-tf="${u.id}" type="button">${isOut?'Cancel Request':'+ Add Friend'}</button><button class="btn btn-s btn-sm grow" data-up="${u.id}" type="button">View Profile</button>`}
               </div>
             </article>`;
           }).join('')}
         </div>`;
-        const pRef = vp.querySelector('#pRef'); if (pRef) pRef.onclick = () => triggerDemoRefresh();
+        const pRef = vp.querySelector('#pRef'); if (pRef) pRef.onclick = () => { refreshCloudProfiles(); triggerDemoRefresh(); };
+        const pGoDisc = vp.querySelector('#pGoDisc'); if (pGoDisc) pGoDisc.onclick = () => { state.peopleTab = 'all'; state.peopleQuery = ''; rPeople(vp); };
         const pq = vp.querySelector('#pq');
-        pq.oninput = (e) => { state.peopleQuery = e.target.value; rPeople(vp); const el = vp.querySelector('#pq'); el.focus(); el.setSelectionRange(el.value.length, el.value.length); };
+        pq.oninput = (e) => {
+          const pos = e.target.selectionStart || e.target.value.length;
+          state.peopleQuery = e.target.value;
+          rPeople(vp);
+          const el = vp.querySelector('#pq');
+          if (el) { el.focus(); try { el.setSelectionRange(pos, pos); } catch {} }
+        };
+        const pqClr = vp.querySelector('#pqClr'); if (pqClr) pqClr.onclick = () => { state.peopleQuery = ''; rPeople(vp); vp.querySelector('#pq')?.focus(); };
         vp.querySelectorAll('[data-ptab]').forEach(b=>b.onclick=()=>{ state.peopleTab = b.getAttribute('data-ptab'); rPeople(vp); });
         vp.querySelectorAll('[data-up]').forEach(b=>b.onclick=()=>openUserProfile(b.getAttribute('data-up')));
+        vp.querySelectorAll('[data-dm]').forEach(b=>b.onclick=()=>startDmWith(b.getAttribute('data-dm')));
         vp.querySelectorAll('[data-tf]').forEach(b=>b.onclick=()=>toggleFriend(b.getAttribute('data-tf')));
-        vp.querySelectorAll('[data-dec]').forEach(b=>b.onclick=()=>{ const id=b.getAttribute('data-dec'); state.incomingFriendIds=state.incomingFriendIds.filter(x=>x!==id); save(); rPeople(vp); toast('Request declined (demo)'); });
+        vp.querySelectorAll('[data-dec]').forEach(b=>b.onclick=()=>{
+          const id=b.getAttribute('data-dec');
+          state.incomingFriendIds=state.incomingFriendIds.filter(x=>x!==id);
+          const other = findUser(id);
+          if (other && !other.isBot && state.user) {
+            updateVaultMemberLists(id, sn => { sn.outgoingFriendIds = sn.outgoingFriendIds.filter(x => x !== state.user.id); });
+          }
+          save(); rPeople(vp); toast('Request declined');
+        });
         vp.querySelectorAll('[data-ubp]').forEach(b=>b.onclick=()=>{ const id=b.getAttribute('data-ubp'); state.blocked=state.blocked.filter(x=>x!==id); save(); rPeople(vp); toast('Account unblocked'); });
       }
 
@@ -3105,13 +3277,18 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         const isOut = (state.outgoingFriendIds || []).includes(u.id);
         const isB = state.blocked.includes(u.id);
         const isM = state.muted.includes(u.id);
-        const posts = getUserPosts(u.id);
+        let posts = getUserPosts(u.id);
+        if (u.isMemberAccount && !posts.length) {
+          const v = loadVault();
+          const rec = v[String(u.handle || '').toLowerCase()];
+          if (rec && rec.snapshot && Array.isArray(rec.snapshot.myPosts)) posts = rec.snapshot.myPosts;
+        }
         const photos = getUserPhotos(u.id);
         const videos = getUserVideos(u.id);
         const upTab = state.userProfileTab || 'posts';
         const uTabBtn = (k, lbl) => `<button data-upt="${k}" type="button" style="background:none;border:none;border-bottom:3px solid ${upTab===k?'var(--em-hi)':'transparent'};color:${upTab===k?'var(--em-hi)':'var(--txt2)'};font-size:12.5px;font-weight:${upTab===k?'800':'600'};padding:10px 2px;cursor:pointer;white-space:nowrap;">${lbl}</button>`;
         vp.innerHTML = `<div class="pad">
-          <div class="card" style="padding:0;overflow:hidden;">${u.coverKey ? coverPhotoHtml(u.coverKey, u.displayName + ' cover photo', 124) : art(u.tone, 108)}
+          <div class="card" style="padding:0;overflow:hidden;">${u.coverKey ? coverPhotoHtml(u.coverKey, u.displayName + ' cover photo', 124) : (u.isMemberAccount ? '<div style="height:108px;width:100%;background:linear-gradient(135deg,#0B1A33 0%,#0E3F38 55%,#14532D 100%);"></div>' : art(u.tone, 108))}
             <div style="padding:14px;display:flex;flex-direction:column;gap:10px;margin-top:-36px;">
               <div class="row" style="align-items:flex-end;gap:14px;"><div class="av av-lg" style="background:${esc(u.color)};">${avInner(u.id, u.initials, u.displayName)}</div>
                 <div class="grow" style="display:grid;grid-template-columns:repeat(3,1fr);text-align:center;">
@@ -3128,13 +3305,17 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
               <div class="row"><button id="uMute" class="btn btn-s btn-sm grow" type="button">${isM?'Unmute':'Mute'}</button><button id="uBlk" class="btn btn-s btn-sm grow" type="button">Block</button><button id="uRep" class="btn btn-s btn-sm grow" style="color:var(--warn);" type="button">Report</button></div>`}
             </div>
           </div>
-          ${isB ? '' : `
+          ${isB ? '' : (u.isMemberAccount && u.privateProfile && !isF)
+            ? `<div class="card priv-lock-card"><div style="font-size:32px;">🔒</div><strong style="font-size:16px;">This Account is Private</strong><p class="t-2" style="max-width:280px;">Send a friend request and wait for ${esc(u.displayName)} to approve before viewing their posts, photos, and videos.</p></div>`
+            : `
           <div style="display:grid;grid-template-columns:repeat(3,1fr);border-bottom:1px solid var(--b-sub);gap:2px;">
             ${uTabBtn('posts', `Posts (${posts.length})`)}
             ${uTabBtn('photos', `Photos (${photos.length})`)}
             ${uTabBtn('videos', `Videos (${videos.length})`)}
           </div>
-          ${upTab === 'photos'
+          ${(u.isMemberAccount && u.privatePostsAndMedia && !isF)
+            ? `<div class="card priv-lock-card"><div style="font-size:28px;">🔒</div><strong>${upTab==='photos'?'Photos':upTab==='videos'?'Videos':'Posts'} Are Private</strong><p class="t-2">Only approved friends can view ${esc(u.displayName)}’s ${upTab}.</p></div>`
+            : upTab === 'photos'
             ? (photos.length
                 ? `<div class="ig-grid">${photos.map(p=>`<button class="ig-cell" data-uph="${p.id}" type="button" aria-label="View photo by ${esc(u.displayName)}"><img src="${esc(getPostPhotoSrc(p) || '')}" alt="${esc(u.displayName)} photo"/></button>`).join('')}</div>`
                 : `<div class="card" style="text-align:center;"><p class="t-m">${esc(u.displayName)} hasn’t posted any photos yet.</p></div>`)

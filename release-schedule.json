@@ -1,7 +1,7 @@
 {
   "app": "Sparzi Mobile 2.0 Live Demo",
   "url": "https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html",
-  "currentVersion": "2.2.8",
+  "currentVersion": "2.2.9",
   "cadence": {
     "miniBugFixUpdates": {
       "frequency": "every_2_weeks",
@@ -45,10 +45,10 @@
   },
   "lastUpdated": "2026-12-26",
   "latestReleaseNotes": [
-    "Added independent, user-controllable Privacy toggles in Settings: Private page (profile) and Private posts, photos & videos (both default ON, including for users under 18)",
-    "Added Under-18 Privacy Protection banner and Under-18 Safety Check confirmation dialog (Keep Private vs Turn Off Anyway) when minors toggle privacy off",
-    "Enforced real privacy flags on posts, photos, and videos in Create, Home, My Space, and Watch (private videos stay out of public Watch discovery)",
-    "Added View as Stranger preview button on My Space to verify exactly what non-friends see (locked account or locked posts/photos/videos)",
-    "Added crisp Private pills on user posts, photos, videos, and profile headers"
+    "Upgraded Find Friends & Bots with a unified directory searching both registered Member accounts and Demo Bots by name, @handle, bio, or interest",
+    "Redesigned Discover, Bots, Friends, Requests, and Sent tabs into a clean 5-column zero-clipping tab bar with live counts and tailored empty states",
+    "Enabled real member-to-member friend requests across saved accounts (Send -> Sent / Requests -> Accept -> Friends / Cancel / Decline / Unfriend)",
+    "Enforced real member privacy settings when non-friends view another registered member's profile (locked account or locked posts/photos/videos)",
+    "Added search clear button (x), result counter, Member/Private badges, and fixed stale search query carryover on Sign Out"
   ]
 }
