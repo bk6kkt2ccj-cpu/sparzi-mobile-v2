@@ -1,7 +1,7 @@
 {
   "app": "Sparzi Mobile 2.0 Live Demo",
   "url": "https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html",
-  "currentVersion": "3.1.0",
+  "currentVersion": "3.1.1",
   "cadence": {
     "miniBugFixUpdates": {
       "frequency": "every_2_weeks",
@@ -50,16 +50,15 @@
     "Added live bot share/repost events + postId & postSnippet links inside Notifications with new Shares & Comments filter chips"
   ],
   "latestNotes": {
-    "version": "3.1.0",
+    "version": "3.1.1",
     "date": "2026-12-27",
-    "type": "feature-update",
-    "title": "Post Activity on Feed & My Space",
+    "type": "bugfix-firmware",
+    "title": "Live Room Chat Focus Fix",
     "highlights": [
-      "Added Activity on Your Posts card to the Home Feed showing recent likes, shares/reposts, and comments alongside a thumbnail & quote of what you posted",
-      "Added full-width Your post activity strips (overlapping avatars + readable like/share/comment lines) to Feed and My Space post cards",
-      "Added dedicated My Space -> Activity tab with All / Likes / Shares / Comments filters and upgraded My Space -> Posts cards with interactive buttons & inline replies",
-      "Added Activity on Your Post bottom sheet displaying what you posted, stat pills, full actor lists, and inline reply box",
-      "Added live bot share/repost events + postId & postSnippet links inside Notifications with new Shares & Comments filter chips"
+      "Hidden the main bottom navigation bar while viewing or hosting a Live Room so the live chat input box & Send button are completely unobstructed",
+      "Added safe-area bottom/side padding and 16px no-zoom text on the Live Room chat input bar",
+      "Locked Live Room scrolling to the chat list so video, reactions, and composer stay pinned cleanly on screen",
+      "Deduplicated consecutive bot chat messages inside active Live Rooms"
     ]
   }
 }

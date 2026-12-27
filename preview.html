@@ -1001,6 +1001,18 @@
       .tab, .tab-i, .chip, .act, .btn, .ico-btn { transition-duration: .01ms !important; }
     }
     body.in-chat .pad { padding-bottom: 12px; }
+    /* v3.1.1 Live Room Focus Mode — hide main bottom dock & keep composer clearly visible */
+    body.in-live .vp { overflow: hidden; }
+    body.in-live .tabbar { display: none !important; }
+    body.in-live .toast.chat { bottom: calc(116px + env(safe-area-inset-bottom)); }
+    body.kb-open.in-live .toast.chat { bottom: 68px; }
+    .lv-dock {
+      display: flex; align-items: center; gap: 8px; flex-shrink: 0;
+      padding: 8px max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+      background: var(--void); border-top: 1px solid var(--b-sub);
+    }
+    body.kb-open .lv-dock { padding-bottom: 8px; }
+    body.light .lv-dock { background: #FFFFFF; border-top-color: rgba(15, 23, 42, 0.10); }
     /* v3.1.0 Post Activity (Likes, Shares, Comments + What You Posted) */
     .act-strip {
       display: flex; flex-direction: column; align-items: stretch; gap: 6px; width: 100%;
@@ -1110,7 +1122,7 @@
   <div class="stage">
     <div id="frame" class="frame" role="application" aria-label="Sparzi Mobile 2.0">
       <header id="topbar" class="topbar" hidden></header>
-      <div id="demobar" class="demo-bar" hidden>v3.1.0 · Post Activity &amp; Liquid Glass</div>
+      <div id="demobar" class="demo-bar" hidden>v3.1.1 · Live Room Chat Fix</div>
       <div id="ptr" class="ptr" aria-live="polite" hidden><span id="ptrIco" class="ptr-ico">↓</span><span id="ptrTxt">Pull down to refresh…</span></div>
       <main id="vp" class="vp"></main>
       <nav id="tabbar" class="tabbar" aria-label="Primary tabs" hidden></nav>
@@ -3379,7 +3391,7 @@
         draft.aud = 'friends';
       }
 
-      const APP_VERSION = '3.1.0';
+      const APP_VERSION = '3.1.1';
       // ---- v2.3.4 Share Demo Link, QR Code & Invite Onboarding ----
       const SHARE_SIGNUP_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html?start=signup';
       const SHARE_DUAL_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/side-by-side.html';
@@ -3976,7 +3988,7 @@
         if (next !== 'messages') { state.selConv = null; chatDraftText = ''; keepChatFocus = false; document.body.classList.remove('in-chat', 'kb-open'); }
         if (next !== 'circles') state.selCircle = null;
         if (next !== 'watch') { clearInterval(playTimer); state.playingId = null; disconnectWatchObserver(); }
-        if (next !== 'live') { clearInterval(liveTimer); liveTimer = null; state.selLive = null; }
+        if (next !== 'live') { clearInterval(liveTimer); liveTimer = null; state.selLive = null; document.body.classList.remove('in-live'); }
         if (next !== 'home') { document.getElementById('vp').onscroll = null; disconnectFeedObservers(); }
         if (next !== 'my_space') state.previewAsStranger = false;
         if (next === 'people') refreshCloudProfiles();
@@ -3993,6 +4005,7 @@
       function openChangelog() {
         const h = document.getElementById('modalHost'); h.hidden = false;
         const items = [
+          ['v3.1.1 Live Room Chat Focus Fix', 'Hidden the main bottom navigation bar while watching or hosting a Live Room so you have a clear, unobstructed chat input bar above the iPhone/Android home indicator (with 16px no-zoom text, safe-area padding, and reduced duplicate bot chat lines).'],
           ['v3.1.0 Post Activity on Feed & My Space', 'See exactly who liked, shared/reposted, or commented on your posts right on the Home Feed, in a new dedicated My Space → Activity tab, inside every My Space post card, and in Notifications — always paired with a preview of what you posted! Tap any activity row or engagement strip to open the full activity sheet.'],
           ['v3.0.0 Liquid Glass & Material 3 Expressive Update', 'Major layout & OS integration refresh for the latest iOS and Android! Floating frosted-glass bottom navigation dock, specular rim highlights, ambient atmospheric glow, native drag-handle modal sheets, Auto System Theme (follows iPhone/Android Dark & Light live), dynamic status-bar theme-color syncing, refined tablet max-width reading column, and subtle haptic feedback!'],
           ['v2.9.1 Bug Fixes & Ask AI Firmware Update', 'Stopped live camera tracks safely whenever closing Instant Post via Escape or modal close, prevented stale async Ask AI pixel scans from reopening a closed modal, stripped duplicate origUri backups from saved/published photos (cutting edited photo storage in half!), fixed post-context privacy wording in Ask AI, and cleared pending ML save timers on Sign Out & Reset.'],
@@ -4545,12 +4558,14 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
       function renderChrome() {
         const isAuth = !state.auth || !state.user || ['welcome','registration','login'].includes(state.screen);
         const inActiveChat = !isAuth && state.screen === 'messages' && Boolean(state.selConv);
+        const inActiveLive = !isAuth && state.screen === 'live' && Boolean(state.selLive);
         document.body.classList.toggle('in-chat', inActiveChat);
+        document.body.classList.toggle('in-live', inActiveLive);
         const tb = document.getElementById('topbar'), db = document.getElementById('demobar'), nav = document.getElementById('tabbar');
-        tb.hidden = isAuth || inActiveChat; db.hidden = isAuth || inActiveChat; nav.hidden = isAuth || inActiveChat;
+        tb.hidden = isAuth || inActiveChat; db.hidden = isAuth || inActiveChat || inActiveLive; nav.hidden = isAuth || inActiveChat || inActiveLive;
         tb.style.display = (isAuth || inActiveChat) ? 'none' : '';
-        db.style.display = (isAuth || inActiveChat) ? 'none' : '';
-        nav.style.display = (isAuth || inActiveChat) ? 'none' : '';
+        db.style.display = (isAuth || inActiveChat || inActiveLive) ? 'none' : '';
+        nav.style.display = (isAuth || inActiveChat || inActiveLive) ? 'none' : '';
         if (isAuth) { tb.innerHTML = ''; nav.innerHTML = ''; const pt = document.getElementById('ptr'); if (pt) { pt.hidden = true; pt.style.height = '0px'; pt.classList.remove('pulling','ready','loading'); } return; }
         const bl = new Set(state.blocked);
         const mc = state.convs.reduce((s,c)=>s+(bl.has(c.pid)?0:c.unread),0);
@@ -7775,10 +7790,10 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
               setTimeout(() => { try { minpEl.focus({ preventScroll: true }); } catch {} }, 0);
             }
           }
-          vp.querySelector('#cbk').onclick=()=>{chatDraftText='';keepChatFocus=false;state.selConv=null;document.body.classList.remove('in-chat','kb-open');toastEl.classList.remove('chat');render();};
+          vp.querySelector('#cbk').onclick=()=>{chatDraftText='';keepChatFocus=false;state.selConv=null;document.body.classList.remove('in-chat','in-live','kb-open');toastEl.classList.remove('chat');render();};
           const cMemBtn = vp.querySelector('#cMem'); if (cMemBtn) cMemBtn.onclick = () => openBotMemoryModal(act);
           vp.querySelector('#crp').onclick=()=>openReport('message',act.id,`${act.name} DM`);
-          vp.querySelector('#cbl').onclick=()=>{if(!state.blocked.includes(act.pid))state.blocked.push(act.pid);if(dmReplyTimer){clearTimeout(dmReplyTimer);dmReplyTimer=null;}if(state.typingConv===act.id)state.typingConv=null;chatDraftText='';keepChatFocus=false;state.selConv=null;document.body.classList.remove('in-chat','kb-open');toastEl.classList.remove('chat');save();render();toast(`Blocked ${act.name}`);};
+          vp.querySelector('#cbl').onclick=()=>{if(!state.blocked.includes(act.pid))state.blocked.push(act.pid);if(dmReplyTimer){clearTimeout(dmReplyTimer);dmReplyTimer=null;}if(state.typingConv===act.id)state.typingConv=null;chatDraftText='';keepChatFocus=false;state.selConv=null;document.body.classList.remove('in-chat','in-live','kb-open');toastEl.classList.remove('chat');save();render();toast(`Blocked ${act.name}`);};
           vp.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{
             const m=act.msgs.find(x=>x.id===b.getAttribute('data-rm')); const e=b.getAttribute('data-re');
             if(!m)return; const ex=m.rx.find(r=>r.e===e);
@@ -8105,7 +8120,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           stopInstantCamera(); pauseAllVideos(); cloudLogout();
           if (typeof mlSaveTimer !== 'undefined' && mlSaveTimer) { clearTimeout(mlSaveTimer); mlSaveTimer = null; }
           closeFullScreenReels(); clearInterval(playTimer); clearInterval(liveTimer); liveTimer=null; clearFriendTimers(); clearBotTimers(); clearTimeout(toastTimer); resetEndlessSession();
-          closeModal(); toastEl.classList.remove('chat'); document.body.classList.remove('in-chat','kb-open');
+          closeModal(); toastEl.classList.remove('chat'); document.body.classList.remove('in-chat','in-live','kb-open');
           chatDraftText=''; keepChatFocus=false; fbDraftText=''; fbDraftRating=0; fbDraftCat='Feature';
           invitedSignup=false; activeLightboxPostId=null; openSparks={}; infLoading=false; quotaWarned=false;
           cleanupDraftMedia(draft.media);
@@ -8119,7 +8134,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           stopInstantCamera(); pauseAllVideos(); persistActiveAccountSnapshot(); cloudLogout();
           if (typeof mlSaveTimer !== 'undefined' && mlSaveTimer) { clearTimeout(mlSaveTimer); mlSaveTimer = null; }
           closeFullScreenReels(); clearInterval(playTimer); clearInterval(liveTimer); liveTimer=null; clearFriendTimers(); clearBotTimers(); resetEndlessSession();
-          closeModal(); toastEl.classList.remove('chat'); document.body.classList.remove('in-chat','kb-open');
+          closeModal(); toastEl.classList.remove('chat'); document.body.classList.remove('in-chat','in-live','kb-open');
           cleanupDraftMedia(draft.media);
           chatDraftText=''; keepChatFocus=false; fbDraftText=''; fbDraftRating=0; fbDraftCat='Feature';
           invitedSignup=false; activeLightboxPostId=null; openSparks={}; infLoading=false;
@@ -8418,6 +8433,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
       function rLive(vp) {
         clearInterval(liveTimer); liveTimer = null;
         const active = state.selLive ? state.liveRooms.find(r => r.id === state.selLive) : null;
+        if (Boolean(active) !== document.body.classList.contains('in-live')) renderChrome();
         if (active) {
           toastEl.classList.add('chat');
           vp.innerHTML = `<div class="chat-wrap">
@@ -8461,9 +8477,9 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
               </div>
               <span class="t-m" id="lvRxCnt" style="font-size:11.5px;">${active.rxCount} ${active.rxCount === 1 ? 'reaction' : 'reactions'}</span>
             </div>
-            <div style="display:flex;gap:7px;padding:8px 12px;background:var(--void);border-top:1px solid var(--b-sub);flex-shrink:0;">
-              <input id="lvInp" class="inp" placeholder="Say something in live chat…" style="min-height:44px;border-radius:999px;"/>
-              <button id="lvSend" class="btn btn-p btn-sm" style="min-height:44px;" type="button">Send</button>
+            <div id="lvDock" class="lv-dock">
+              <input id="lvInp" class="inp" placeholder="Say something in live chat…" autocomplete="off" style="min-height:44px;border-radius:999px;font-size:16px;padding:10px 14px;flex:1;min-width:0;"/>
+              <button id="lvSend" class="btn btn-p btn-sm" style="min-height:44px;padding:0 16px;flex-shrink:0;" type="button">Send</button>
             </div>
           </div>`;
           const chatEl = vp.querySelector('#lvChat'); chatEl.scrollTop = chatEl.scrollHeight;
@@ -8486,7 +8502,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
               state.liveRooms = state.liveRooms.filter(r => r.id !== active.id);
               toast('Ended your simulated live room');
             }
-            state.selLive = null; toastEl.classList.remove('chat'); save(); rLive(vp);
+            state.selLive = null; document.body.classList.remove('in-live'); toastEl.classList.remove('chat'); save(); renderChrome(); rLive(vp);
           };
           vp.querySelectorAll('[data-lvrx]').forEach(b => b.onclick = () => {
             active.rxCount++;
@@ -8521,7 +8537,10 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
               const vEl = document.getElementById('lvViewers'); if (vEl) vEl.textContent = `👁 ${active.viewers}`;
             }
             if (ticks % 5 === 0 && !state.liveChatMuted) {
-              const [u, line] = LIVE_BOT_LINES[Math.floor(Math.random() * LIVE_BOT_LINES.length)];
+              const recentTxt = new Set((active.msgs || []).slice(-4).map(m => m.text));
+              const freshBotPool = LIVE_BOT_LINES.filter(([, l]) => !recentTxt.has(l));
+              const usePool = freshBotPool.length ? freshBotPool : LIVE_BOT_LINES;
+              const [u, line] = usePool[Math.floor(Math.random() * usePool.length)];
               active.msgs.push({ id: `lmb-${Date.now()}`, user: u, text: line });
               if (active.msgs.length > 40) active.msgs = active.msgs.slice(-40);
               const row = document.createElement('div');
@@ -8569,7 +8588,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           </div>`}
         </div>`;
         vp.querySelectorAll('[data-lt]').forEach(b => b.onclick = () => { state.liveTab = b.getAttribute('data-lt'); rLive(vp); });
-        vp.querySelectorAll('[data-openlv]').forEach(b => b.onclick = () => { state.selLive = b.getAttribute('data-openlv'); rLive(vp); });
+        vp.querySelectorAll('[data-openlv]').forEach(b => b.onclick = () => { state.selLive = b.getAttribute('data-openlv'); renderChrome(); rLive(vp); });
         const lvTitle = vp.querySelector('#lvTitle'); if (lvTitle) lvTitle.oninput = (e) => { liveDraft.title = e.target.value; };
         vp.querySelectorAll('[data-lvc]').forEach(b => b.onclick = () => { liveDraft.cid = b.getAttribute('data-lvc'); rLive(vp); });
         vp.querySelectorAll('[data-lvtn]').forEach(b => b.onclick = () => { liveDraft.tone = b.getAttribute('data-lvtn'); rLive(vp); });
@@ -8589,7 +8608,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           state.liveRooms.unshift(room);
           liveDraft = { title: '', cid: c.id, tone: liveDraft.tone, aud: 'circles', caps: true, shield: true };
           state.selLive = room.id; state.liveTab = 'rooms';
-          save(); rLive(vp); toast('You’re live (simulated demo)!');
+          save(); renderChrome(); rLive(vp); toast('You’re live (simulated demo)!');
         };
       }
 
