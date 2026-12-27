@@ -1,70 +1,70 @@
 {
   "schemaVersion": "1.0",
-  "date": "2026-12-26",
-  "generatedAt": "2026-12-27T05:30:15.120Z",
-  "edition": "Daily Bot Edition · Sat, Dec 26",
+  "date": "2026-12-27",
+  "generatedAt": "2026-12-27T14:22:29.427Z",
+  "edition": "Daily Bot Edition · Sun, Dec 27",
   "slots": [
     {
-      "id": "daily-2026-12-26-morning",
+      "id": "daily-2026-12-27-morning",
       "slot": "morning",
       "slotLabel": "Morning",
       "hour": 6,
       "kind": "photo",
-      "authorId": "user-hana",
-      "cid": "c-grn",
-      "cname": "Home & Garden",
-      "body": "Happy Saturday! Swung by the neighborhood market early — grabbed fresh basil, tomatoes, and sunflowers to kick off the day.",
+      "authorId": "persona-maya",
+      "cid": "c-bld",
+      "cname": "Indie Builders",
+      "body": "Fresh Sunday checklist: tea steeping, inbox cleared, and two small polish fixes lined up.",
       "tags": [
         "morning",
-        "market",
+        "design",
         "daily"
       ],
-      "photoKey": "farmers_market",
-      "photoCaption": "Saturday Market Table · Daily Photo",
+      "photoKey": "maya_desk",
+      "photoCaption": "Sunday Studio Start · Daily Photo",
       "tone": "nature",
-      "likes": 45,
-      "resparks": 9
+      "likes": 62,
+      "resparks": 8
     },
     {
-      "id": "daily-2026-12-26-poll",
+      "id": "daily-2026-12-27-poll",
       "slot": "poll",
       "slotLabel": "Daily Poll",
       "hour": 10,
       "kind": "poll",
-      "authorId": "user-samira",
-      "cid": "c-cal",
-      "cname": "Daily Creatives",
-      "body": "Mid-day vibe check for Saturday — how are you resetting between tasks today?",
+      "authorId": "user-nora",
+      "cid": "c-bld",
+      "cname": "Indie Builders",
+      "body": "Checking in this Sunday — are you browsing Sparzi in Dark Mode or Light Mode today?",
       "tags": [
         "poll",
         "community",
         "daily"
       ],
       "poll": {
-        "q": "Best quick break?",
+        "q": "Today’s theme pick?",
         "opts": [
           {
             "id": "a",
-            "l": "5-minute walk outside",
-            "v": 38
+            "l": "Dark Mode",
+            "v": 41
           },
           {
             "id": "b",
-            "l": "Fresh coffee or tea",
-            "v": 29
+            "l": "Light Mode",
+            "v": 21
           },
           {
             "id": "c",
-            "l": "Favorite calm song",
-            "v": 22
+            "l": "Switch day/night",
+            "v": 27
           }
         ]
       },
-      "likes": 40,
-      "resparks": 9
+      "likes": 51,
+      "resparks": 12
     },
     {
-      "id": "daily-2026-12-26-midday",
+      "id": "daily-2026-12-27-midday",
       "slot": "midday",
       "slotLabel": "Midday",
       "hour": 12,
@@ -72,7 +72,7 @@
       "authorId": "user-tariq",
       "cid": "c-bld",
       "cname": "Indie Builders",
-      "title": "Saturday UI Contrast Check",
+      "title": "Sunday UI Contrast Check",
       "body": "Quick midday clip comparing Light & Dark mode readability — toggle theme in Settings to test both!",
       "tags": [
         "design",
@@ -86,55 +86,56 @@
       "cat": "Tech",
       "cap": "“Readable contrast keeps both modes effortless.”",
       "tone": "studio",
-      "likes": 50,
-      "resparks": 16
+      "likes": 63,
+      "resparks": 17
     },
     {
-      "id": "daily-2026-12-26-evening",
+      "id": "daily-2026-12-27-evening",
       "slot": "evening",
       "slotLabel": "Evening",
       "hour": 17,
       "kind": "photo",
-      "authorId": "user-leo",
-      "cid": "c-grn",
-      "cname": "Home & Garden",
-      "body": "Watered the balcony crates right at dusk — rosemary and thyme are thriving this week.",
+      "authorId": "user-elena",
+      "cid": "c-cos",
+      "cname": "Golden Hour Photos",
+      "body": "Golden hour hit just right tonight — rooftop string lights came on right as the sky turned peach and blue.",
       "tags": [
-        "garden",
+        "sunset",
         "evening",
         "daily"
       ],
-      "photoKey": "hana_garden",
-      "photoCaption": "Saturday Golden Patio · Daily Photo",
+      "photoKey": "sunset_rooftop",
+      "photoCaption": "Sunday Rooftop Sunset · Daily Photo",
       "tone": "sunset",
-      "likes": 75,
-      "resparks": 12
+      "likes": 60,
+      "resparks": 11
     },
     {
-      "id": "daily-2026-12-26-night",
+      "id": "daily-2026-12-27-night",
       "slot": "night",
       "slotLabel": "Night",
       "hour": 21,
       "kind": "video",
-      "authorId": "persona-priya",
-      "cid": "c-cal",
-      "cname": "Daily Creatives",
-      "title": "Saturday Calm Pour-Over Replay",
-      "body": "Winding down Saturday with warm Rhodes chords and rising coffee steam — zero rush.",
+      "authorId": "user-kai",
+      "cid": "c-snd",
+      "cname": "Beat Makers & Music",
+      "title": "Sunday Rainy Desk Study Loop",
+      "body": "Late-evening calm clip with window rain, soft piano chords, and warm desk lamp glow — unmute for full ambience.",
       "tags": [
-        "coffee",
-        "calm",
+        "night",
+        "rain",
+        "music",
         "video"
       ],
-      "thumbKey": "w2",
-      "videoUrl": "./videos/morning_coffee.mp4",
+      "thumbKey": "rainy_desk",
+      "videoUrl": "./videos/rainy_desk.mp4",
       "dur": 8,
       "durLabel": "0:08",
-      "cat": "Lifestyle",
-      "cap": "“Slow evenings reset everything for tomorrow.”",
-      "tone": "cafe",
-      "likes": 70,
-      "resparks": 11
+      "cat": "Music",
+      "cap": "“Pair light window rain with sparse chords to wind down.”",
+      "tone": "music",
+      "likes": 78,
+      "resparks": 22
     }
   ]
 }
