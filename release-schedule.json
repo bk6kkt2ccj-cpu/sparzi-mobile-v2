@@ -1,7 +1,7 @@
 {
   "app": "Sparzi Mobile 2.0 Live Demo",
   "url": "https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html",
-  "currentVersion": "2.3.0",
+  "currentVersion": "2.3.1",
   "cadence": {
     "miniBugFixUpdates": {
       "frequency": "every_2_weeks",
@@ -45,9 +45,9 @@
   },
   "lastUpdated": "2026-12-26",
   "latestReleaseNotes": [
-    "Added My Space Cover Photo picker inside Settings -> Appearance so users can add, change, preview, or remove the banner picture behind their profile photo",
-    "Supports custom photo uploads (auto-cropped safely to 960x360 JPEG, SVG blocked) plus 6 photorealistic cover presets",
-    "Live avatar-over-cover preview inside Settings and instant sync to My Space and member profile views",
-    "Persists chosen or uploaded cover photos across Sign Out and Log In inside the encrypted account vault"
+    "Rebuilt bot DM conversations with 10 distinct bot voices (BOT_VOICES), multi-turn history awareness, anti-repeat selection, empathetic check-ins, and topic-specific replies",
+    "Added animated 3-dot typing indicator and natural length-proportional reply timing",
+    "Added real bidirectional member-to-member DMs between registered accounts with unread counts and zero fake bot hijacking",
+    "Upgraded Inbox with + New button, Member/Bot pills, conversation starter chips, and cleaner chat headers"
   ]
 }

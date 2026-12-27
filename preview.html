@@ -302,6 +302,15 @@
     .cov-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
     .cov-opt { position: relative; border: 2px solid transparent; border-radius: 10px; overflow: hidden; padding: 0; background: var(--deep); cursor: pointer; aspect-ratio: 16 / 9; }
     .cov-opt img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    @keyframes spDot { 0%, 60%, 100% { transform: translateY(0); opacity: .4; } 30% { transform: translateY(-4px); opacity: 1; } }
+    .typing-dots { display: inline-flex; align-items: center; gap: 4px; padding: 3px 2px; }
+    .typing-dots span { width: 7px; height: 7px; border-radius: 999px; background: var(--em-hi); animation: spDot 1.15s infinite ease-in-out; }
+    .typing-dots span:nth-child(2) { animation-delay: .16s; }
+    .typing-dots span:nth-child(3) { animation-delay: .32s; }
+    .dm-prompts { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding: 6px 12px 2px; background: var(--void); border-top: 1px solid var(--b-sub); }
+    .dm-prompts::-webkit-scrollbar { display: none; }
+    .dm-pchip { flex-shrink: 0; border-radius: 999px; padding: 6px 11px; font-size: 11.5px; font-weight: 600; background: var(--elev); color: var(--txt2); border: 1px solid var(--b-sub); cursor: pointer; white-space: nowrap; }
+    .dm-pchip:active { border-color: var(--em-hi); color: var(--em-hi); }
     .cov-opt.on { border-color: var(--em-hi); box-shadow: 0 0 0 2px rgba(78,255,133,0.28); }
     .d-slot.live {
       background: var(--em-soft); color: var(--em-hi); border-color: var(--em-brd);
@@ -448,7 +457,7 @@
   <div class="stage">
     <div id="frame" class="frame" role="application" aria-label="Sparzi Mobile 2.0">
       <header id="topbar" class="topbar" hidden></header>
-      <div id="demobar" class="demo-bar" hidden>v2.3.0 · Custom Profile Cover &amp; Friends</div>
+      <div id="demobar" class="demo-bar" hidden>v2.3.1 · Natural Chat &amp; Member DMs</div>
       <div id="ptr" class="ptr" aria-live="polite" hidden><span id="ptrIco" class="ptr-ico">↓</span><span id="ptrTxt">Pull down to refresh…</span></div>
       <main id="vp" class="vp"></main>
       <nav id="tabbar" class="tabbar" aria-label="Primary tabs" hidden></nav>
@@ -538,6 +547,7 @@
           incomingFriendIds: [...(state.incomingFriendIds || [])],
           outgoingFriendIds: [...(state.outgoingFriendIds || [])],
           savedPostIds: (state.posts || []).filter(p => p.saved).map(p => p.id),
+          convs: (state.convs || []).map(c => Object.assign({}, c, { msgs: (c.msgs || []).slice(-60) })),
           myPosts
         };
       }
@@ -571,6 +581,11 @@
         if (Array.isArray(snap.savedPostIds)) {
           const sset = new Set(snap.savedPostIds);
           state.posts = state.posts.map(p => sset.has(p.id) ? Object.assign({}, p, { saved: true }) : p);
+        }
+        if (Array.isArray(snap.convs)) {
+          state.convs = snap.convs.map(c => Object.assign({}, c, { msgs: Array.isArray(c.msgs) ? [...c.msgs] : [] }));
+        } else {
+          state.convs = freshState().convs;
         }
       }
       async function cloudSignup({ handle, password, displayName, initials, ageBand, bio }) {
@@ -1403,7 +1418,7 @@
         draft.aud = 'friends';
       }
 
-      const APP_VERSION = '2.3.0';
+      const APP_VERSION = '2.3.1';
       function pauseAllVideos(exceptEl = null) {
         document.querySelectorAll('video').forEach(v => {
           if (v !== exceptEl && !v.paused) {
@@ -1729,7 +1744,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           ['user-kai','KN','Kai','#3B82F6']
         ];
         vp.innerHTML = `<div style="flex:1;width:100%;min-height:100%;display:flex;flex-direction:column;justify-content:space-between;align-items:center;text-align:center;padding:calc(28px + env(safe-area-inset-top)) 22px calc(24px + env(safe-area-inset-bottom));background:linear-gradient(180deg, var(--elev) 0%, var(--base) 100%);gap:20px;">
-          <span class="pill p-em">UPDATE v2.3.0 · COVER PHOTOS</span>
+          <span class="pill p-em">UPDATE v2.3.1 · GENUINE CONVERSATIONS</span>
           <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;flex:1;max-width:460px;">
             <div style="padding:16px 20px;border-radius:28px;background:var(--card);border:1px solid var(--b-sub);box-shadow:0 12px 32px rgba(0,0,0,0.28);">${logo(104)}</div>
             <h1 style="font-size:50px;font-weight:900;font-style:italic;letter-spacing:-.05em;line-height:1;margin:0;">sparzi<span class="brand-dot">.</span></h1>
@@ -1875,7 +1890,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
             };
             state.auth = true;
             applyAge(age);
-            state.friendIds = []; state.incomingFriendIds = []; state.outgoingFriendIds = [];
+            state.friendIds = []; state.incomingFriendIds = []; state.outgoingFriendIds = []; state.convs = freshState().convs;
             const vault = loadVault();
             vault[h] = { handle: h, salt: bufToB64(salt), hash: bufToB64(hash), cloudBacked, createdAt: new Date().toISOString(), snapshot: captureCurrentSnapshot() };
             saveVault(vault);
@@ -2086,13 +2101,294 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         if (hasPhoto) return pickOne(['Thanks for checking out the photo! Always appreciate your thoughts 📸', 'Glad you stopped by — love hearing reactions to this pic!']);
         return pickOne(['Thanks for commenting! Always fun chatting with you here.', 'Appreciate you chiming in — great point!']);
       }
-      function generateDmBotReply(text, partnerName) {
-        const t = String(text || '').toLowerCase();
-        if (/\?/.test(text)) return pickOne(['Good question! Let me check and share a quick update soon.', 'Honestly I’m down! What time works best for you?']);
-        if (/(hi|hey|hello|yo|sup|morning|evening)/.test(t)) return pickOne([`Hey! Great hearing from you — how’s your day going?`, 'Hey there! Just checked into Sparzi 👋']);
-        if (/(photo|pic|camera|walk|weekend|trip)/.test(t)) return pickOne(['Would love to see the photos! Sounds like a fun plan 📸', 'Count me in — good light and great company!']);
-        if (/(thanks|thank|ty|appreciate)/.test(t)) return pickOne(['Anytime! Always happy to help 😊', 'You’re welcome!']);
-        return `Got your message! — ${partnerName} (Demo bot)`;
+      const BOT_VOICES = {
+        'user-elena': {
+          doing: 'sorting through a few shots from the coastal overlook and grabbing iced coffee',
+          vibe: 'warm',
+          fav: 'golden-hour walks and finding hidden lookout spots',
+          greet: ['Hey!! So good to hear from you. How’s your day treating you so far?', 'Hey there! Just hopped on between editing photos — what’s new with you?'],
+          topic: 'photos, travel spots, or where you want to go this weekend',
+          followUp: ['Have you snapped any cool photos lately?', 'Any fun plans coming up this week?']
+        },
+        'user-tariq': {
+          doing: 'tweaking button contrast and testing Dark vs Light Mode on my phone',
+          vibe: 'thoughtful',
+          fav: 'clean UI layouts, good typography, and well-made apps',
+          greet: ['Hey! Good timing — I just took a quick break from sketching layouts. How’s it going?', 'Heyyy, how’s your day going? Building anything fun today?'],
+          topic: 'design tweaks, clean apps, or tech ideas',
+          followUp: ['Are you more of a Dark Mode or Light Mode person?', 'Working on anything interesting right now?']
+        },
+        'user-hana': {
+          doing: 'watering the basil and mint crates on the balcony while tea steeps',
+          vibe: 'cozy',
+          fav: 'farmers markets, fresh herbs, and quiet rainy afternoons',
+          greet: ['Hi!! Happy you messaged — hope your day feels nice and easy so far.', 'Hey! Just finished trimming the rosemary out on the balcony. How are you doing?'],
+          topic: 'cooking, plants, or cozy weekend routines',
+          followUp: ['What’s your go-to comfort meal or drink lately?', 'Get any fresh air outside today?']
+        },
+        'user-kai': {
+          doing: 'layering soft window rain under a 90 BPM synth loop with headphones on',
+          vibe: 'chill',
+          fav: 'warm lo-fi beats, late-night focus sessions, and good headphones',
+          greet: ['Yo! Good to hear from you — what kind of vibe is today giving?', 'Hey! Just finished bouncing a new beat loop. How’s everything going?'],
+          topic: 'music, playlists, or chill study loops',
+          followUp: ['What song have you had on repeat this week?', 'Do you like working with music on or total quiet?']
+        },
+        'persona-priya': {
+          doing: 'making a slow pour-over coffee and reading a couple chapters before answering messages',
+          vibe: 'bright',
+          fav: 'cozy cafes, hopeful stories, and homemade recipes',
+          greet: ['Hey!! Love getting a message from you. How’s your day going?', 'Hi there! Just poured a fresh mug — tell me something good about your day.'],
+          topic: 'coffee, favorite books, or weekend recipes',
+          followUp: ['Coffee, tea, or matcha — what’s your pick?', 'Reading or watching anything good lately?']
+        },
+        'persona-maya': {
+          doing: 'jotting down a few product notes with a matcha latte beside me',
+          vibe: 'creative',
+          fav: 'thoughtful social spaces, matcha, and weekend photography',
+          greet: ['Hey! So glad you reached out. How’s your week going so far?', 'Hi there! Taking a quick breather — how’s everything on your end?'],
+          topic: 'creative ideas, photos, or making Sparzi feel even better',
+          followUp: ['Anything you’ve been loving in the app lately?', 'Got a favorite spot to unwind after a busy day?']
+        },
+        'persona-devon': {
+          doing: 'rebuilding a quick-release mount for our weekend robotics meetup',
+          vibe: 'energetic',
+          fav: 'hands-on builds, games, coding, and synth jams',
+          greet: ['Hey! What’s good — how’s your day going?', 'Yooo! Just got back to my desk. What are you up to today?'],
+          topic: 'projects, games, robotics, or cool tech',
+          followUp: ['Playing any good games or building anything lately?', 'What’s something fun you’re looking forward to?']
+        },
+        'user-samira': {
+          doing: 'putting together notes for our next book club pick at the corner cafe',
+          vibe: 'warm',
+          fav: 'great books, portraits, and deep late-night chats',
+          greet: ['Hey friend! How has your day really been?', 'Hi!! Just checked in — tell me what’s been on your mind today.'],
+          topic: 'books, movies, or favorite cafe spots',
+          followUp: ['Watched any movie or show worth recommending?', 'What’s the best thing that happened to you this week?']
+        },
+        'user-leo': {
+          doing: 'stretching after an easy loop along the park trail',
+          vibe: 'grounded',
+          fav: 'trail runs, bike paths, and fresh morning air',
+          greet: ['Hey! Hope you’re having a solid one. How’s the day looking?', 'Hey there! Just got back inside from a walk — how are you doing?'],
+          topic: 'walks, workouts, or favorite outdoor spots',
+          followUp: ['Did you get a chance to head outside today?', 'Morning person or night owl?']
+        },
+        'user-nora': {
+          doing: 'testing warm sunset color palettes on a cozy pixel sketch',
+          vibe: 'sweet',
+          fav: 'cozy games, illustration, and good dark-mode palettes',
+          greet: ['Hiii! Good to see you here. How’s your day treating you?', 'Hey there! Taking a little art break — what’s up?'],
+          topic: 'art, cozy games, or color palettes',
+          followUp: ['If you could learn any creative hobby tomorrow, what would it be?', 'What’s your comfort show or game right now?']
+        }
+      };
+
+      function pickFresh(options, recentSet) {
+        const fresh = options.filter(o => !recentSet.has(o));
+        const pool = fresh.length ? fresh : options;
+        return pool[Math.floor(Math.random() * pool.length)];
+      }
+
+      function generateDmBotReply(text, partnerName, conv) {
+        const raw = String(text || '').trim();
+        const t = raw.toLowerCase();
+        const pid = (conv && conv.pid) || '';
+        const firstName = String(partnerName || 'friend').split(/\s+/)[0];
+        const voice = BOT_VOICES[pid] || {
+          doing: 'catching up on posts here on Sparzi',
+          fav: 'good conversations and creative hobbies',
+          greet: [`Hey! Really good hearing from you — how’s your day going?`],
+          topic: 'what’s going on in your day',
+          followUp: ['What have you been up to today?', 'Anything fun planned this week?']
+        };
+        const msgs = (conv && Array.isArray(conv.msgs)) ? conv.msgs : [];
+        const recentBotTexts = new Set(msgs.filter(m => m.sid === pid).slice(-8).map(m => m.body));
+        const lastBot = [...msgs].reverse().find(m => m.sid === pid);
+        const lastBotText = lastBot ? String(lastBot.body || '').toLowerCase() : '';
+        const botAskedSomething = /\?/.test(lastBotText);
+
+        // 1. Goodbyes
+        if (/\b(bye|gtg|gotta go|see ya|later|goodnight|good night|gn|ttyl|sleep)\b/.test(t)) {
+          return pickFresh([
+            `Catch you later! Hope the rest of your day is super chill.`,
+            `Sounds good — talk soon! Take care of yourself.`,
+            `Have a really good one! Message me anytime you’re back on.`
+          ], recentBotTexts);
+        }
+
+        // 2. Thanks / gratitude
+        if (/\b(thanks|thank you|thx|ty|appreciate|grateful)\b/.test(t)) {
+          return pickFresh([
+            `Of course! Anytime, really.`,
+            `You’re so welcome! Glad I could help.`,
+            `Always happy to chat — what else is on your mind?`
+          ], recentBotTexts);
+        }
+
+        // 3. Emotional check-ins (tired, stressed, sad, rough day)
+        if (/\b(tired|exhausted|sleepy|burnt|burnout|stressed|stress|anxious|sad|down|rough day|bad day|overwhelmed|lonely|bored)\b/.test(t)) {
+          if (/\b(bored)\b/.test(t)) {
+            return pickFresh([
+              `Honestly felt that. Right now I’m ${voice.doing} — wanna swap playlists, photos, or random hot takes?`,
+              `Same kind of day over here. What’s a hobby or show you always go back to when you’re bored?`
+            ], recentBotTexts);
+          }
+          return pickFresh([
+            `Ugh, I’m sorry it’s been that kind of day. Seriously okay to slow down and take a breather tonight — anything specific weighing on you?`,
+            `Sending you good energy. Those days drain everything out of you. Did you get any break at all today, or has it been nonstop?`,
+            `I hear you — honestly sounds like you earned a chill evening with zero pressure. Want to vent about it or talk about something completely distracting?`
+          ], recentBotTexts);
+        }
+
+        // 4. Positive mood / excitement
+        if (/\b(great|awesome|amazing|excited|happy|stoked|pumped|hyped|best day|proud|finally did|good news|good mood)\b/.test(t) && raw.length < 140) {
+          return pickFresh([
+            `Love hearing that!! What’s got you in such a good mood?`,
+            `Yesss, that energy is contagious. Tell me more!`,
+            `That honestly makes my day better too — you deserve a win like that.`
+          ], recentBotTexts);
+        }
+
+        // 5. Asking what the bot is doing / how they are
+        if (/\b(what are you (up to|doing)|whatcha doing|wyd|how are you|how's it going|hows it going|how is your day|how’s your day|how was your day)\b/.test(t)) {
+          return pickFresh([
+            `Doing pretty well! Mostly ${voice.doing}. ${pickFresh(voice.followUp, recentBotTexts)}`,
+            `Pretty solid day so far — I’ve been ${voice.doing}. What about you?`
+          ], recentBotTexts);
+        }
+
+        // 6. Greetings
+        if (/^(hi|hey|heyy|heyyy|hello|yo|sup|good morning|morning|good evening|good afternoon|what's up|whats up|hii)\b/.test(t) && raw.length < 40) {
+          return pickFresh(voice.greet, recentBotTexts);
+        }
+
+        // 7. Music / beats / audio
+        if (/\b(music|song|songs|beat|beats|synth|playlist|album|concert|listen|listening|lofi|lo-fi|guitar|piano|headphones)\b/.test(t)) {
+          return pickFresh([
+            `Yesss I’m always hunting for new tracks. What genre are you in the mood for right now?`,
+            `Good music changes the whole day instantly. Have you tried that rainy desk loop on Watch yet?`,
+            `Honestly a solid playlist fixes almost anything — drop me one track you’d put on a late-night drive.`
+          ], recentBotTexts);
+        }
+
+        // 8. Coffee / tea / matcha / food / cooking
+        if (/\b(coffee|tea|matcha|latte|food|eat|eating|dinner|lunch|breakfast|cook|cooking|bake|baking|pizza|pasta|ramen|snack|hungry|cafe|café)\b/.test(t)) {
+          return pickFresh([
+            `Okay now you’re making me hungry! I’m huge on cozy café drinks and easy homemade dinners. What did you end up having?`,
+            `Strong choice. Nothing beats a warm drink and five quiet minutes — are you more of an iced or hot drink person?`,
+            `Wait I need details — did you make it yourself or find a good spot nearby?`
+          ], recentBotTexts);
+        }
+
+        // 9. Photos / videos / camera / sunset / sky
+        if (/\b(photo|photos|pic|pics|picture|camera|video|videos|sunset|sunrise|sky|moon|clouds|view|rooftop|shot)\b/.test(t)) {
+          return pickFresh([
+            `I’d love to see it! You should definitely post it to your feed — golden hour shots always hit different.`,
+            `Wait that sounds so good. Did you take it on your phone or a camera?`,
+            `Honestly nothing beats catching the light right before it disappears. Post it to your Photos tab if you haven’t already!`
+          ], recentBotTexts);
+        }
+
+        // 10. Work / school / coding / design / app / Sparzi
+        if (/\b(work|working|school|class|study|studying|homework|code|coding|app|design|ui|sparzi|project|build|building|idea|ideas|update)\b/.test(t)) {
+          return pickFresh([
+            `That sounds super cool! Don’t forget to step away for five minutes when your brain starts spinning. What part are you working on right now?`,
+            `I respect the focus — small steps add up way faster than trying to finish everything at once. How’s it coming along?`,
+            `Always down to brainstorm if you want a second pair of eyes on it!`
+          ], recentBotTexts);
+        }
+
+        // 11. Weekend / plans / travel / walk / hike / weather / rain / garden
+        if (/\b(weekend|plan|plans|hang|hangout|trip|travel|walk|walking|run|running|hike|park|beach|garden|plant|plants|basil|rain|raining|sunny|weather|outside|trail)\b/.test(t)) {
+          return pickFresh([
+            `That sounds genuinely refreshing. Getting outside even for ten minutes resets my whole brain.`,
+            `Count me in spirit! I love slow mornings and zero-rush walks. What’s your ideal weekend vibe?`,
+            `Honestly rainy weather + warm drink + nowhere to rush is undefeated.`
+          ], recentBotTexts);
+        }
+
+        // 12. Games / movies / shows / books
+        if (/\b(game|games|gaming|movie|movies|show|shows|series|netflix|youtube|watch|watching|book|books|read|reading)\b/.test(t)) {
+          return pickFresh([
+            `Ooh I’m always looking for something new to get into! What’s the best part about it without spoiling it?`,
+            `Say less — adding that to my mental list. Have you been hooked on it all week?`,
+            `Love a good cozy pick! What are you reading or watching next after this one?`
+          ], recentBotTexts);
+        }
+
+        // 13. Laughter / jokes / playful replies
+        if (/\b(lol|lmao|haha|hahaha|funny|jk|joke|wild|crazy|no way|omg|fr|deadass)\b/.test(t)) {
+          return pickFresh([
+            `Hahaha okay fair, I actually laughed at that.`,
+            `No way 😂 alright you have to tell me the rest of that story.`,
+            `Honestly sometimes you just have to laugh about it. What happened next?`
+          ], recentBotTexts);
+        }
+
+        // 14. Short follow-up answers to a question the bot just asked!
+        if (botAskedSomething && raw.split(/\s+/).length <= 5) {
+          return pickFresh([
+            `Nice! I feel like that says a lot in a good way. Wait — how did you first get into that?`,
+            `Honestly solid answer. Mine changes every week depending on the weather, haha.`,
+            `Fair enough! I’m right there with you — by the way, I’ve been ${voice.doing} today.`,
+            `Totally makes sense! Anything else fun going on for you today?`
+          ], recentBotTexts);
+        }
+
+        // 15. General open questions
+        if (/\?$/.test(raw)) {
+          return pickFresh([
+            `Good question — honestly I’d lean toward whatever feels calmest and most fun. What way are you leaning?`,
+            `Hmm, I think it depends on the mood! If it were me, I’d go with ${voice.fav}. What do you think?`,
+            `Wait I’ve been thinking about something like that too. Give me your honest take first!`
+          ], recentBotTexts);
+        }
+
+        // 16. Thoughtful, personal conversational fallback (never robotic "Got your message!")
+        const snippet = raw.length > 42 ? raw.slice(0, 42).replace(/\s+\S*$/, '') + '…' : raw;
+        return pickFresh([
+          `Wait I actually love that — “${snippet}” feels super relatable. What made you think of that today?`,
+          `That’s really cool honestly. I’ve mostly been ${voice.doing}, so it’s nice hearing what you’ve got going on.`,
+          `Totally hear you on that. ${pickFresh(voice.followUp, recentBotTexts)}`,
+          `Honestly appreciate you sharing that — chatting like this is way better than just scrolling.`
+        ], recentBotTexts);
+      }
+
+      function deliverMemberDm(targetUid, senderUser, msgObj) {
+        const v = loadVault();
+        for (const h of Object.keys(v)) {
+          const rec = v[h];
+          if (rec && rec.snapshot && rec.snapshot.user && rec.snapshot.user.id === targetUid) {
+            const sn = rec.snapshot;
+            sn.convs = Array.isArray(sn.convs) ? sn.convs : freshState().convs;
+            let cv = sn.convs.find(c => c.pid === senderUser.id);
+            if (!cv) {
+              cv = {
+                id: 'cv-' + senderUser.id,
+                pid: senderUser.id,
+                name: senderUser.displayName,
+                handle: senderUser.handle,
+                initials: senderUser.initials || senderUser.displayName.slice(0,2).toUpperCase(),
+                color: senderUser.avatarColor || '#16A34A',
+                rel: (Array.isArray(sn.friendIds) && sn.friendIds.includes(senderUser.id)) ? 'Friend' : 'Member',
+                unread: 0,
+                prev: msgObj.body,
+                time: 'Just now',
+                msgs: []
+              };
+              sn.convs.unshift(cv);
+            }
+            cv.msgs.push(Object.assign({}, msgObj));
+            cv.prev = msgObj.body;
+            cv.time = 'Just now';
+            cv.unread = (cv.unread || 0) + 1;
+            rec.updatedAt = new Date().toISOString();
+            saveVault(v);
+            return true;
+          }
+        }
+        return false;
       }
       function schedulePostBotReplies(postId) {
         if (!state.settings.autoBotReplies) return;
@@ -3063,18 +3359,30 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           vp.innerHTML = `<div class="chat-wrap">
             <div style="display:flex;align-items:center;gap:8px;padding:9px 12px;background:var(--deep);border-bottom:1px solid var(--b-sub);">
               <button id="cbk" class="btn btn-g btn-sm" style="padding:0 8px;" type="button">← Inbox</button>
-              <div class="grow col" style="gap:0;"><strong>${esc(act.name)}</strong><span class="t-m" style="font-size:11px;">${esc(act.rel)} · Safety Shield On</span></div>
+              ${(() => {
+                const partner = findUser(act.pid);
+                const role = partner && partner.isMemberAccount ? 'Sparzi Member' : 'Demo bot';
+                return `<div class="av" style="width:34px;height:34px;background:${esc(act.color||'#16A34A')};flex-shrink:0;">${avInner(act.pid, act.initials, act.name)}</div>
+                <div class="grow col" style="gap:0;min-width:0;"><strong style="font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(act.name)}</strong><span class="t-m" style="font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${role} · ${esc(act.rel)}</span></div>`;
+              })()}
               <button id="crp" class="chip" style="min-height:34px;color:var(--warn);" type="button">Report</button>
               <button id="cbl" class="chip" style="min-height:34px;" type="button">Block</button>
             </div>
             <div id="csc" class="chat-scroll">
               ${act.msgs.map(m=>{const me=m.sid===state.user.id;return `<div class="bub ${me?'b-me':'b-th'}"><div>${esc(m.body)}</div>
                 <div class="react-bar">${['💚','✨','👍'].map(e=>{const f=m.rx.find(r=>r.e===e);return `<button class="react-c ${f?.me?'on':''}" data-rm="${m.id}" data-re="${e}" type="button">${e}${f?` ${f.c}`:''}</button>`;}).join('')}</div>
-                <div style="font-size:10px;opacity:.75;margin-top:3px;">${esc(m.time)} · demo</div></div>`;}).join('')}
-              ${state.typingConv===act.id?'<div class="bub b-th" style="opacity:.8;"><em>Typing simulated reply…</em></div>':''}
+                <div style="font-size:10px;opacity:.7;margin-top:3px;">${esc(m.time)}</div></div>`;}).join('')}
+              ${state.typingConv===act.id?`<div class="bub b-th" aria-label="${esc(act.name)} is typing"><div class="typing-dots"><span></span><span></span><span></span></div></div>`:''}
             </div>
-            <div style="display:flex;gap:7px;padding:9px 12px;background:var(--void);border-top:1px solid var(--b-sub);">
-              <input id="minp" class="inp" placeholder="Write a simulated message…" style="min-height:44px;border-radius:999px;"/>
+            ${(() => {
+              const partner = findUser(act.pid);
+              const chips = partner && partner.isMemberAccount
+                ? ['Hey! How’s your day?', 'Just saw your profile!', 'What are you up to?']
+                : ['Hey! How’s your day?', 'What are you working on?', 'Any good music or coffee recs?', 'Feeling a bit tired today'];
+              return `<div class="dm-prompts" aria-label="Conversation starters">${chips.map(c=>`<button class="dm-pchip" data-qmsg="${esc(c)}" type="button">${esc(c)}</button>`).join('')}</div>`;
+            })()}
+            <div style="display:flex;gap:7px;padding:7px 12px 10px;background:var(--void);">
+              <input id="minp" class="inp" placeholder="Message ${esc(act.name.split(/\s+/)[0])}…" style="min-height:44px;border-radius:999px;"/>
               <button id="msend" class="btn btn-p btn-sm" style="min-height:44px;" type="button">Send</button>
             </div>
           </div>`;
@@ -3088,26 +3396,46 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
             if(!ex)m.rx.push({e,c:1,me:true}); else if(ex.me){ex.c--;ex.me=false;m.rx=m.rx.filter(r=>r.c>0);} else {ex.c++;ex.me=true;}
             save();render();
           });
-          const send=()=>{
+          const send=(overrideText)=>{
             const deny=canDmUser(act.pid); if(deny){toast(deny);return;}
-            const inp=vp.querySelector('#minp'), text=clean(inp.value,400); if(!text)return;
+            const inp=vp.querySelector('#minp'), text=clean(typeof overrideText==='string'?overrideText:inp.value,400); if(!text)return;
             const warn=checkMessageSafety(text); if(warn){toast(warn);return;}
-            act.msgs.push({id:`m-${Date.now()}`,sid:state.user.id,body:text,time:'Just now',rx:[]});
-            act.prev=text; act.time='Just now'; state.typingConv=act.id; save(); render();
-            setTimeout(()=>{if(state.typingConv!==act.id)return;state.typingConv=null;act.msgs.push({id:`mr-${Date.now()}`,sid:act.pid,body:generateDmBotReply(text, act.name),time:'Just now',rx:[]});act.prev=act.msgs[act.msgs.length-1].body;save();render();},650);
+            const msgObj={id:`m-${Date.now()}-${Math.floor(Math.random()*999)}`,sid:state.user.id,body:text,time:'Just now',rx:[]};
+            act.msgs.push(msgObj);
+            act.prev=text; act.time='Just now';
+            const partner = findUser(act.pid);
+            if (partner && partner.isMemberAccount) {
+              deliverMemberDm(partner.id, state.user, msgObj);
+              save(); render();
+              toast(`Message sent to ${partner.displayName}`);
+              return;
+            }
+            state.typingConv=act.id; save(); render();
+            const replyText = generateDmBotReply(text, act.name, act);
+            const delay = Math.min(2200, Math.max(950, 700 + replyText.length * 10));
+            setTimeout(()=>{
+              if(state.typingConv!==act.id && state.selConv!==act.id) return;
+              state.typingConv=null;
+              act.msgs.push({id:`mr-${Date.now()}`,sid:act.pid,body:replyText,time:'Just now',rx:[]});
+              act.prev=replyText; act.time='Just now';
+              if (state.selConv!==act.id) act.unread=(act.unread||0)+1;
+              save(); render();
+            }, delay);
           };
-          vp.querySelector('#msend').onclick=send;
+          vp.querySelectorAll('[data-qmsg]').forEach(b=>b.onclick=()=>send(b.getAttribute('data-qmsg')));
+          vp.querySelector('#msend').onclick=()=>send();
           vp.querySelector('#minp').onkeydown=(e)=>{if(e.key==='Enter')send();};
           return;
         }
-        vp.innerHTML = `<div class="pad"><div class="rb"><h1 class="t-h">Inbox</h1><span class="pill p-em">DM: ${esc(state.settings.dmPolicy.replace(/_/g,' '))}</span></div>
+        vp.innerHTML = `<div class="pad"><div class="rb"><h1 class="t-h">Inbox</h1><div class="row" style="gap:6px;"><span class="pill p-em">DM: ${esc(state.settings.dmPolicy.replace(/_/g,' '))}</span><button id="mNew" class="btn btn-p btn-sm" type="button" style="min-height:32px;padding:0 11px;font-size:12px;">+ New</button></div></div>
           <input id="mq" class="inp" placeholder="Search conversations…" value="${esc(state.msgQuery)}" style="min-height:42px;border-radius:999px;padding:8px 15px;"/>
-          ${list.map(c=>`<button class="card" data-cv="${c.id}" type="button" style="text-align:left;cursor:pointer;"><div class="row">
-            <div class="av" style="background:${esc(c.color)};width:46px;height:46px;">${avInner(c.pid, c.initials, c.name)}</div>
-            <div class="grow col" style="gap:2px;"><div class="rb"><strong>${esc(c.name)}</strong><span class="t-m">${esc(c.time)}</span></div><span class="t-2" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(c.prev)}</span></div>
+          ${list.map(c=>{const pt=findUser(c.pid);const tag=pt&&pt.isMemberAccount?'<span class="pill p-em" style="padding:1px 6px;font-size:9.5px;">Member</span>':'<span class="pill p-i" style="padding:1px 6px;font-size:9.5px;">Bot</span>';return `<button class="card" data-cv="${c.id}" type="button" style="text-align:left;cursor:pointer;width:100%;"><div class="row" style="gap:10px;">
+            <div class="av" style="background:${esc(c.color)};width:46px;height:46px;flex-shrink:0;">${avInner(c.pid, c.initials, c.name)}</div>
+            <div class="grow col" style="gap:2px;min-width:0;"><div class="rb" style="gap:6px;"><div class="row" style="gap:5px;min-width:0;"><strong style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(c.name)}</strong>${tag}</div><span class="t-m" style="flex-shrink:0;">${esc(c.time)}</span></div><span class="t-2" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(c.prev)}</span></div>
             ${c.unread?`<span class="pill" style="background:var(--em);color:var(--on-em);">${c.unread}</span>`:''}
-          </div></button>`).join('')||'<div class="card"><p class="t-m">No conversations found.</p></div>'}
+          </div></button>`;}).join('')||'<div class="card" style="text-align:center;"><p class="t-m">No conversations found. Tap + New to message friends or bots!</p></div>'}
         </div>`;
+        const mNew = vp.querySelector('#mNew'); if (mNew) mNew.onclick = () => { state.peopleTab = 'friends'; go('people'); };
         vp.querySelector('#mq').oninput=(e)=>{state.msgQuery=e.target.value;render();const el=vp.querySelector('#mq');el.focus();el.setSelectionRange(el.value.length,el.value.length);};
         vp.querySelectorAll('[data-cv]').forEach(b=>b.onclick=()=>{const c=state.convs.find(x=>x.id===b.getAttribute('data-cv'));if(!c)return;const deny=canDmUser(c.pid);if(deny){toast(deny);return;}c.unread=0;state.selConv=c.id;toastEl.classList.add('chat');save();render();});
       }
