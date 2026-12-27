@@ -1,7 +1,7 @@
 {
   "app": "Sparzi Mobile 2.0 Live Demo",
   "url": "https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html",
-  "currentVersion": "2.4.0",
+  "currentVersion": "2.4.1",
   "cadence": {
     "miniBugFixUpdates": {
       "frequency": "every_2_weeks",
@@ -43,8 +43,8 @@
   },
   "lastUpdated": "2026-12-27",
   "latestReleaseNotes": [
-    "Added Spark Engine ML v2 on-device personalization (learns from likes, comments, reposts, saves, polls, shares, video plays, hashtag taps, and dwell time with 15% fresh discovery and Settings toggle/reset)",
-    "Upgraded Home & Watch to true zero-lag endless mixed-media scrolling mixing 12 real photos, 8 real MP4 videos with sound, interactive polls, and text posts from both Demo Bots and public Member accounts",
-    "Kept marathon scrolling silky smooth and localStorage tiny via memory-safe session pools, promote-on-interact persistence, incremental DOM appending, IntersectionObserver 900px pre-fetching, and rolling DOM window cap (180 cards)"
+    "Spark Engine ML v2 on-device personalization (learns from likes, comments, reposts, saves, polls, shares, video plays, hashtag taps, and dwell time with 15% fresh discovery and Settings toggle/reset)",
+    "True endless mixed-media Home & Watch streams mixing 12 real photos, 8 real MP4 videos with sound, polls, and posts from both Demo Bots and public Member accounts",
+    "Zero-lag incremental DOM appending on both Home (#feedStream) and Watch (#watchStream) \u2014 keeps playing videos uninterrupted, keeps localStorage tiny, and never detaches buttons during scroll"
   ]
 }

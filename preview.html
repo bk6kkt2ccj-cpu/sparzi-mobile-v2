@@ -506,7 +506,7 @@
   <div class="stage">
     <div id="frame" class="frame" role="application" aria-label="Sparzi Mobile 2.0">
       <header id="topbar" class="topbar" hidden></header>
-      <div id="demobar" class="demo-bar" hidden>v2.4.0 · Endless Scroll &amp; Spark ML v2</div>
+      <div id="demobar" class="demo-bar" hidden>v2.4.1 · Endless Scroll &amp; Spark ML v2</div>
       <div id="ptr" class="ptr" aria-live="polite" hidden><span id="ptrIco" class="ptr-ico">↓</span><span id="ptrTxt">Pull down to refresh…</span></div>
       <main id="vp" class="vp"></main>
       <nav id="tabbar" class="tabbar" aria-label="Primary tabs" hidden></nav>
@@ -1496,7 +1496,7 @@
         draft.aud = 'friends';
       }
 
-      const APP_VERSION = '2.4.0';
+      const APP_VERSION = '2.4.1';
       // ---- v2.3.4 Share Demo Link, QR Code & Invite Onboarding ----
       const SHARE_SIGNUP_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html?start=signup';
       const SHARE_DUAL_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/side-by-side.html';
@@ -1899,7 +1899,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
 
       function rWelcome(vp) {
         vp.innerHTML = `<div style="flex:1;width:100%;min-height:100%;display:flex;flex-direction:column;justify-content:space-between;align-items:center;text-align:center;padding:calc(28px + env(safe-area-inset-top)) 22px calc(24px + env(safe-area-inset-bottom));background:linear-gradient(180deg, var(--elev) 0%, var(--base) 100%);gap:20px;">
-          <span class="pill p-em">UPDATE v2.4.0 · ENDLESS ML FEED</span>
+          <span class="pill p-em">UPDATE v2.4.1 · ENDLESS ML FEED</span>
           <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;flex:1;max-width:460px;">
             <div style="padding:16px 20px;border-radius:28px;background:var(--card);border:1px solid var(--b-sub);box-shadow:0 12px 32px rgba(0,0,0,0.28);">${logo(104)}</div>
             <h1 style="font-size:50px;font-weight:900;font-style:italic;letter-spacing:-.05em;line-height:1;margin:0;">sparzi<span class="brand-dot">.</span></h1>
@@ -3898,6 +3898,46 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         }
       }
 
+      function renderWatchCardHtml(w) {
+        const pl = state.playingId===w.id; const pr = state.watchProg[w.id]||0;
+        const tKey = w.thumbKey || WATCH_THUMBS[w.id];
+        const tSrc = getPhotoByKey(tKey);
+        const tSafe = safeImgSrc(tSrc);
+        const vUrl = safeVideoSrc(w.videoUrl) || getBotVideoUrl(tKey || w.id);
+        const cIn = w.creator.split(/\s+/).map(x=>x[0]).join('').slice(0,2).toUpperCase();
+        return `<article class="card" data-watch-id="${esc(w.id)}" style="padding:0;overflow:hidden;gap:0;">
+          ${vUrl ? `<div class="video-shell">
+            <video class="bot-video" data-wid="${esc(w.id)}" src="${esc(vUrl)}" ${tSafe ? `poster="${esc(tSafe)}"` : ''} controls playsinline loop ${state.settings.audioMutedByDefault ? 'muted' : ''} preload="metadata" aria-label="${esc(w.title)}"></video>
+          </div>` : `<div class="yt-thumb" data-pl="${w.id}" role="button" tabindex="0" aria-label="Play ${esc(w.title)}">
+            ${tSafe ? `<img src="${esc(tSafe)}" alt="${esc(w.title)}"/>` : art(w.tone, 200)}
+            <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:${pl?'rgba(0,0,0,0.45)':'rgba(0,0,0,0.18)'};padding:12px;">
+              <div style="width:56px;height:56px;border-radius:999px;background:rgba(15,20,30,0.78);border:2px solid ${pl?'var(--em-hi)':'rgba(255,255,255,0.92)'};color:${pl?'var(--em-hi)':'#FFFFFF'};display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:900;box-shadow:0 6px 20px rgba(0,0,0,0.45);${pl?'':'padding-left:3px;'}">${pl?'❚❚':'▶'}</div>
+              ${pl?`<div style="width:78%;height:4px;border-radius:99px;background:rgba(255,255,255,.32);overflow:hidden;"><div id="wp-${w.id}" style="height:100%;background:var(--em-hi);width:${pr}%;"></div></div>`:''}
+            </div>
+            <span class="yt-dur">${fmtDur(pl?Math.round((pr/100)*w.dur):w.dur)}</span>
+            ${state.settings.captionsAlwaysOn && pl ? `<div style="position:absolute;left:10px;right:56px;bottom:8px;padding:5px 9px;border-radius:8px;background:rgba(0,0,0,.84);font-size:12px;color:#FFF;">${esc(w.cap)}</div>`:''}
+          </div>`}
+          <div style="padding:12px 13px;display:flex;flex-direction:column;gap:9px;">
+            <div class="row" style="align-items:flex-start;gap:10px;">
+              <div class="av" style="width:38px;height:38px;background:#2563EB;">${avInner(w.creatorId || null, cIn, w.creator)}</div>
+              <div class="col grow" style="gap:2px;min-width:0;">
+                <div class="row" style="gap:6px;flex-wrap:wrap;align-items:center;">
+                  <h2 style="font-size:14.5px;font-weight:800;line-height:1.28;">${esc(w.title)}</h2>
+                  ${vUrl ? `<span class="video-meta-badge">0:08 · Sound</span>` : ''}
+                </div>
+                <span class="t-m" style="font-size:11.5px;line-height:1.35;">${esc(w.creator)} · ${esc(w.views)}</span>
+              </div>
+              <button class="yt-sub ${w.follow?'on':'off'}" data-wf="${w.id}" type="button">${w.follow?'Subscribed':'Subscribe'}</button>
+            </div>
+            ${state.settings.captionsAlwaysOn ? `<p class="t-m" style="font-size:12px;color:var(--txt2);">CC: ${esc(w.cap)}</p>` : ''}
+            <div class="acts" style="grid-template-columns:repeat(3,1fr);">
+              <button class="act ${w.liked?'on':''}" data-wl="${w.id}" type="button">👍 ${w.likes.toLocaleString()}</button>
+              <button class="act ${w.saved?'on':''}" data-ws="${w.id}" type="button">${w.saved?'★ Saved':'☆ Save'}</button>
+              <button class="act" style="color:var(--warn);" data-wr="${w.id}" data-wrl="${esc(w.title)}" type="button">Report</button>
+            </div>
+          </div>
+        </article>`;
+      }
       function rWatch(vp) {
         const cats = ['all', 'Photography', 'Lifestyle', 'Tech', 'Music'];
         const wf = state.watchFilter || 'all';
@@ -3914,69 +3954,45 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
             ${cats.map(c => `<button class="chip ${wf===c?'on':''}" data-wcat="${c}" type="button">${c==='all'?'All':c}</button>`).join('')}
             <button id="wGoLive" class="chip" type="button" style="border-color:rgba(248,113,113,0.48);color:#FCA5A5;"><span class="live-dot" style="background:#F87171;"></span>Live Now (${state.liveRooms.length})</button>
           </div>
-          ${list.map(w=>{
-            const pl = state.playingId===w.id; const pr = state.watchProg[w.id]||0;
-            const tKey = w.thumbKey || WATCH_THUMBS[w.id];
-            const tSrc = getPhotoByKey(tKey);
-            const tSafe = safeImgSrc(tSrc);
-            const vUrl = safeVideoSrc(w.videoUrl) || getBotVideoUrl(tKey || w.id);
-            const cIn = w.creator.split(/\s+/).map(x=>x[0]).join('').slice(0,2).toUpperCase();
-            return `<article class="card" style="padding:0;overflow:hidden;gap:0;">
-              ${vUrl ? `<div class="video-shell">
-                <video class="bot-video" data-wid="${esc(w.id)}" src="${esc(vUrl)}" ${tSafe ? `poster="${esc(tSafe)}"` : ''} controls playsinline loop ${state.settings.audioMutedByDefault ? 'muted' : ''} preload="metadata" aria-label="${esc(w.title)}"></video>
-              </div>` : `<div class="yt-thumb" data-pl="${w.id}" role="button" tabindex="0" aria-label="Play ${esc(w.title)}">
-                ${tSafe ? `<img src="${esc(tSafe)}" alt="${esc(w.title)}"/>` : art(w.tone, 200)}
-                <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:${pl?'rgba(0,0,0,0.45)':'rgba(0,0,0,0.18)'};padding:12px;">
-                  <div style="width:56px;height:56px;border-radius:999px;background:rgba(15,20,30,0.78);border:2px solid ${pl?'var(--em-hi)':'rgba(255,255,255,0.92)'};color:${pl?'var(--em-hi)':'#FFFFFF'};display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:900;box-shadow:0 6px 20px rgba(0,0,0,0.45);${pl?'':'padding-left:3px;'}">${pl?'❚❚':'▶'}</div>
-                  ${pl?`<div style="width:78%;height:4px;border-radius:99px;background:rgba(255,255,255,.32);overflow:hidden;"><div id="wp-${w.id}" style="height:100%;background:var(--em-hi);width:${pr}%;"></div></div>`:''}
-                </div>
-                <span class="yt-dur">${fmtDur(pl?Math.round((pr/100)*w.dur):w.dur)}</span>
-                ${state.settings.captionsAlwaysOn && pl ? `<div style="position:absolute;left:10px;right:56px;bottom:8px;padding:5px 9px;border-radius:8px;background:rgba(0,0,0,.84);font-size:12px;color:#FFF;">${esc(w.cap)}</div>`:''}
-              </div>`}
-              <div style="padding:12px 13px;display:flex;flex-direction:column;gap:9px;">
-                <div class="row" style="align-items:flex-start;gap:10px;">
-                  <div class="av" style="width:38px;height:38px;background:#2563EB;">${avInner(w.creatorId || null, cIn, w.creator)}</div>
-                  <div class="col grow" style="gap:2px;min-width:0;">
-                    <div class="row" style="gap:6px;flex-wrap:wrap;align-items:center;">
-                      <h2 style="font-size:14.5px;font-weight:800;line-height:1.28;">${esc(w.title)}</h2>
-                      ${vUrl ? `<span class="video-meta-badge">0:08 · Sound</span>` : ''}
-                    </div>
-                    <span class="t-m" style="font-size:11.5px;line-height:1.35;">${esc(w.creator)} · ${esc(w.views)}</span>
-                  </div>
-                  <button class="yt-sub ${w.follow?'on':'off'}" data-wf="${w.id}" type="button">${w.follow?'Subscribed':'Subscribe'}</button>
-                </div>
-                ${state.settings.captionsAlwaysOn ? `<p class="t-m" style="font-size:12px;color:var(--txt2);">CC: ${esc(w.cap)}</p>` : ''}
-                <div class="acts" style="grid-template-columns:repeat(3,1fr);">
-                  <button class="act ${w.liked?'on':''}" data-wl="${w.id}" type="button">👍 ${w.likes.toLocaleString()}</button>
-                  <button class="act ${w.saved?'on':''}" data-ws="${w.id}" type="button">${w.saved?'★ Saved':'☆ Save'}</button>
-                  <button class="act" style="color:var(--warn);" data-wr="${w.id}" data-wrl="${esc(w.title)}" type="button">Report</button>
-                </div>
-              </div>
-            </article>`;
-          }).join('')}
+          <div id="watchStream" class="col" style="gap:12px;">
+            ${list.map(w => renderWatchCardHtml(w)).join('')}
+          </div>
           <div id="watchSentinel" class="endless-sentinel" aria-hidden="true"></div>
           <div class="card" style="align-items:center;text-align:center;gap:8px;padding:13px;">
             <p class="t-m" id="watchInfStatus">Endless Watch · ${list.length} real videos with sound · Scroll for more</p>
             <button class="btn btn-s btn-sm" id="watchInfMore" type="button">Load more videos</button>
           </div>
         </div>`;
+        const wStreamEl = vp.querySelector('#watchStream');
+        const bindWatchCards = (root) => {
+          root.querySelectorAll('[data-pl]').forEach(el=>el.onclick=()=>{
+            const id=el.getAttribute('data-pl'); clearInterval(playTimer);
+            if(state.playingId===id){state.playingId=null;render();return;}
+            state.playingId=id; state.watchProg[id]=state.watchProg[id]>=98?0:(state.watchProg[id]||0); render();
+            playTimer=setInterval(()=>{state.watchProg[id]=(state.watchProg[id]||0)+5;const b=document.getElementById(`wp-${id}`);if(b)b.style.width=Math.min(100,state.watchProg[id])+'%';if(state.watchProg[id]>=100){clearInterval(playTimer);state.playingId=null;state.watchProg[id]=0;render();}},220);
+          });
+          root.querySelectorAll('[data-wf]').forEach(b=>b.onclick=()=>{const wid=b.getAttribute('data-wf');const w=state.watch.find(x=>x.id===wid)||sessionWatchExtras.find(x=>x.id===wid);if(w){w.follow=!w.follow;recordSparkMl(w,w.follow?'like':'unlike',w.follow?3.0:-1.0);b.classList.toggle('on',w.follow);b.classList.toggle('off',!w.follow);b.textContent=w.follow?'Subscribed':'Subscribe';save();toast(w.follow?`Subscribed to ${w.creator}`:`Unsubscribed from ${w.creator}`);}});
+          root.querySelectorAll('[data-wl]').forEach(b=>b.onclick=()=>{const wid=b.getAttribute('data-wl');const w=state.watch.find(x=>x.id===wid)||sessionWatchExtras.find(x=>x.id===wid);if(w){w.liked=!w.liked;w.likes+=w.liked?1:-1;recordSparkMl(w,w.liked?'like':'unlike',w.liked?2.2:-1.2);b.classList.toggle('on',w.liked);b.textContent=`👍 ${w.likes.toLocaleString()}`;save();}});
+          root.querySelectorAll('[data-ws]').forEach(b=>b.onclick=()=>{const wid=b.getAttribute('data-ws');const w=state.watch.find(x=>x.id===wid)||sessionWatchExtras.find(x=>x.id===wid);if(w){w.saved=!w.saved;recordSparkMl(w,w.saved?'save':'unsave',w.saved?3.5:-1.5);b.classList.toggle('on',w.saved);b.textContent=w.saved?'★ Saved':'☆ Save';save();}});
+          root.querySelectorAll('[data-wr]').forEach(b=>b.onclick=()=>openReport('video',b.getAttribute('data-wr'),b.getAttribute('data-wrl')));
+        };
+        if (wStreamEl) bindWatchCards(wStreamEl);
         disconnectWatchObserver();
         const addMoreWatch = () => {
-          if (watchInfLoading || state.screen !== 'watch' || !state.auth || !state.user) return;
+          if (watchInfLoading || state.screen !== 'watch' || !state.auth || !state.user || !wStreamEl) return;
           watchInfLoading = true;
-          const prevWScroll = vp.scrollTop;
           const hide = new Set([...state.blocked, ...state.muted]);
           const { all } = getEndlessAuthors(hide);
           const vPacks = ENDLESS_PACKS.filter(pk => Boolean(pk.videoKey));
           const ml = ensureSparkMl();
-          const newItems = [];
+          const catMap = { 'c-sky':'Photography', 'c-calm':'Lifestyle', 'c-build':'Tech', 'c-green':'Lifestyle', 'c-sound':'Music' };
+          const appended = [];
           for (let i = 0; i < 4; i++) {
             watchInfCursor++;
             const pk = pickWeighted(vPacks, x => 1 + x.tags.reduce((s,t)=>s+Math.max(0,ml.tags[t]||0),0)*0.4) || vPacks[watchInfCursor % vPacks.length];
             const cr = all.length ? all[watchInfCursor % all.length] : { id:'user-elena', displayName:'Elena Ortiz', handle:'elena.demo' };
             const vUrl = getBotVideoUrl(pk.videoKey);
             if (!vUrl) continue;
-            const catMap = { 'c-sky':'Photography', 'c-calm':'Lifestyle', 'c-build':'Tech', 'c-green':'Lifestyle', 'c-sound':'Music' };
             const viewsNum = (1.2 + ((watchInfCursor * 37) % 180) / 10).toFixed(1);
             const item = {
               id: `w-inf-${watchInfCursor}-${Date.now().toString(36)}`,
@@ -3988,12 +4004,18 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
               tags: [...pk.tags]
             };
             sessionWatchExtras.push(item);
-            newItems.push(item);
+            if (wf === 'all' || item.cat === wf) appended.push(item);
           }
-          if (sessionWatchExtras.length > 80) sessionWatchExtras = sessionWatchExtras.slice(-80);
+          if (sessionWatchExtras.length > 120) sessionWatchExtras = sessionWatchExtras.slice(-120);
+          if (appended.length) {
+            const frag = document.createElement('div');
+            frag.innerHTML = appended.map(w => renderWatchCardHtml(w)).join('');
+            Array.from(frag.children).forEach(node => wStreamEl.appendChild(node));
+            bindWatchCards(wStreamEl);
+          }
+          const stEl = vp.querySelector('#watchInfStatus');
+          if (stEl) stEl.textContent = `Endless Watch · ${wStreamEl.querySelectorAll('article.card').length} real videos with sound · Scroll for more`;
           watchInfLoading = false;
-          rWatch(vp);
-          vp.scrollTop = prevWScroll;
         };
         const wMore = vp.querySelector('#watchInfMore');
         if (wMore) wMore.onclick = addMoreWatch;
@@ -4001,8 +4023,8 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           const wSent = vp.querySelector('#watchSentinel');
           if (wSent) {
             watchInfObserver = new IntersectionObserver((entries) => {
-              if (entries.some(e => e.isIntersecting) && vp.scrollHeight > vp.clientHeight + 40 && sessionWatchExtras.length < 80) addMoreWatch();
-            }, { root: vp, rootMargin: '280px 0px' });
+              if (entries.some(e => e.isIntersecting) && vp.scrollHeight > vp.clientHeight + 60) addMoreWatch();
+            }, { root: vp, rootMargin: '360px 0px' });
             watchInfObserver.observe(wSent);
           }
         }
@@ -4018,16 +4040,6 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           toast(m ? 'Videos muted' : 'Sound enabled');
         };
         vp.querySelectorAll('[data-wcat]').forEach(b=>b.onclick=()=>{state.watchFilter=b.getAttribute('data-wcat');rWatch(vp);});
-        vp.querySelectorAll('[data-pl]').forEach(el=>el.onclick=()=>{
-          const id=el.getAttribute('data-pl'); clearInterval(playTimer);
-          if(state.playingId===id){state.playingId=null;render();return;}
-          state.playingId=id; state.watchProg[id]=state.watchProg[id]>=98?0:(state.watchProg[id]||0); render();
-          playTimer=setInterval(()=>{state.watchProg[id]=(state.watchProg[id]||0)+5;const b=document.getElementById(`wp-${id}`);if(b)b.style.width=Math.min(100,state.watchProg[id])+'%';if(state.watchProg[id]>=100){clearInterval(playTimer);state.playingId=null;state.watchProg[id]=0;render();}},220);
-        });
-        vp.querySelectorAll('[data-wf]').forEach(b=>b.onclick=()=>{const wid=b.getAttribute('data-wf');const w=state.watch.find(x=>x.id===wid)||sessionWatchExtras.find(x=>x.id===wid);if(w){w.follow=!w.follow;recordSparkMl(w,w.follow?'like':'unlike',w.follow?3.0:-1.0);save();render();toast(w.follow?`Subscribed to ${w.creator}`:`Unsubscribed from ${w.creator}`);}});
-        vp.querySelectorAll('[data-wl]').forEach(b=>b.onclick=()=>{const wid=b.getAttribute('data-wl');const w=state.watch.find(x=>x.id===wid)||sessionWatchExtras.find(x=>x.id===wid);if(w){w.liked=!w.liked;w.likes+=w.liked?1:-1;recordSparkMl(w,w.liked?'like':'unlike',w.liked?2.2:-1.2);save();render();}});
-        vp.querySelectorAll('[data-ws]').forEach(b=>b.onclick=()=>{const wid=b.getAttribute('data-ws');const w=state.watch.find(x=>x.id===wid)||sessionWatchExtras.find(x=>x.id===wid);if(w){w.saved=!w.saved;recordSparkMl(w,w.saved?'save':'unsave',w.saved?3.5:-1.5);save();render();}});
-        vp.querySelectorAll('[data-wr]').forEach(b=>b.onclick=()=>openReport('video',b.getAttribute('data-wr'),b.getAttribute('data-wrl')));
       }
 
       function rCreate(vp) {
