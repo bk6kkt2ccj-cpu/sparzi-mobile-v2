@@ -1,7 +1,7 @@
 {
   "app": "Sparzi Mobile 2.0 Live Demo",
   "url": "https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html",
-  "currentVersion": "2.3.7",
+  "currentVersion": "2.4.0",
   "cadence": {
     "miniBugFixUpdates": {
       "frequency": "every_2_weeks",
@@ -43,7 +43,8 @@
   },
   "lastUpdated": "2026-12-27",
   "latestReleaseNotes": [
-    "Removed the overlapping profile picture strip from the Welcome screen for a cleaner launch screen",
-    "Paired with v2.3.6, all three entry screens (Welcome, Create Account, and Log In) now display zero profile pictures"
+    "Added Spark Engine ML v2 on-device personalization (learns from likes, comments, reposts, saves, polls, shares, video plays, hashtag taps, and dwell time with 15% fresh discovery and Settings toggle/reset)",
+    "Upgraded Home & Watch to true zero-lag endless mixed-media scrolling mixing 12 real photos, 8 real MP4 videos with sound, interactive polls, and text posts from both Demo Bots and public Member accounts",
+    "Kept marathon scrolling silky smooth and localStorage tiny via memory-safe session pools, promote-on-interact persistence, incremental DOM appending, IntersectionObserver 900px pre-fetching, and rolling DOM window cap (180 cards)"
   ]
 }

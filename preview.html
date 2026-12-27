@@ -435,6 +435,20 @@
     .react-bar { display: flex; gap: 5px; margin-top: 6px; flex-wrap: wrap; }
     .react-c { border: 1px solid var(--b-sub); background: var(--deep); color: var(--txt); border-radius: 999px; font-size: 12px; min-height: 30px; padding: 3px 10px; cursor: pointer; display: inline-flex; align-items: center; }
     .react-c.on { border-color: var(--em-hi); background: var(--em-soft); }
+    .ml-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 8px 12px; border-radius: 14px;
+      background: var(--em-soft); border: 1px solid var(--em-brd);
+      font-size: 11.5px; color: var(--txt2);
+    }
+    .ml-bar strong { color: var(--em-hi); }
+    .inf-spin {
+      width: 14px; height: 14px; border-radius: 999px;
+      border: 2px solid rgba(78,255,133,0.28); border-top-color: var(--em-hi);
+      display: inline-block; animation: spSpin .75s linear infinite; flex-shrink: 0;
+    }
+    @keyframes spSpin { to { transform: rotate(360deg); } }
+    .endless-sentinel { min-height: 2px; width: 100%; }
     .toast {
       position: absolute; left: 50%; transform: translateX(-50%); bottom: 78px;
       width: max-content; max-width: calc(100% - 28px);
@@ -492,7 +506,7 @@
   <div class="stage">
     <div id="frame" class="frame" role="application" aria-label="Sparzi Mobile 2.0">
       <header id="topbar" class="topbar" hidden></header>
-      <div id="demobar" class="demo-bar" hidden>v2.3.7 · Clean Welcome Screen</div>
+      <div id="demobar" class="demo-bar" hidden>v2.4.0 · Endless Scroll &amp; Spark ML v2</div>
       <div id="ptr" class="ptr" aria-live="polite" hidden><span id="ptrIco" class="ptr-ico">↓</span><span id="ptrTxt">Pull down to refresh…</span></div>
       <main id="vp" class="vp"></main>
       <nav id="tabbar" class="tabbar" aria-label="Primary tabs" hidden></nav>
@@ -589,6 +603,7 @@
           savedPostIds: (state.posts || []).filter(p => p.saved).map(p => p.id),
           convs: (state.convs || []).map(c => Object.assign({}, c, { msgs: (c.msgs || []).slice(-60) })),
           botMemory: JSON.parse(JSON.stringify(state.botMemory || {})),
+          sparkMl: JSON.parse(JSON.stringify(state.sparkMl || defaultSparkMl())),
           myPosts
         };
       }
@@ -629,6 +644,7 @@
           state.convs = freshState().convs;
         }
         state.botMemory = (snap.botMemory && typeof snap.botMemory === 'object') ? JSON.parse(JSON.stringify(snap.botMemory)) : {};
+        state.sparkMl = (snap.sparkMl && typeof snap.sparkMl === 'object') ? normalizeSparkMl(snap.sparkMl) : defaultSparkMl();
       }
       async function cloudSignup({ handle, password, displayName, initials, ageBand, bio }) {
         const res = await fetch(`${CLOUD_CFG.url}/auth/v1/signup`, {
@@ -1047,7 +1063,7 @@
             privateProfile: true, privatePostsAndMedia: true, dmPolicy: 'circles_and_friends', contentFilter: 'standard',
             restrictUnknownMentions: true, hideOnlineStatus: false, screenTimeReminderMins: 60,
             reducedMotion: false, highContrastBoost: false, captionsAlwaysOn: true,
-            youthSafetyMode: false, audioMutedByDefault: false, autoBotReplies: true, autoDailyUpdates: true, botMemoryEnabled: true, theme: 'dark'
+            youthSafetyMode: false, audioMutedByDefault: false, autoBotReplies: true, autoDailyUpdates: true, botMemoryEnabled: true, sparkMlEnabled: true, theme: 'dark'
           },
           stories: [
             { id: 'st-1', name: 'Elena', initials: 'EO', color: '#0EA5E9', title: 'Road Trip Stop', body: 'Pulled over at the green ridge lookout — best morning coffee view of the trip!', tone: 'sunset', photoKey: 'elena_scenic', time: '8m ago', seen: false },
@@ -1106,6 +1122,7 @@
           liveMuted: true,
           liveChatMuted: false,
           feedback: [],
+          sparkMl: defaultSparkMl(),
           aiMsgs: [
             { id: 'ai-0', role: 'ai', text: 'Hey! I’m Spark AI — your creative, youth-safe helper running 100% locally in this demo. Ask me for post ideas, hashtags, Circle picks, alt text, or how your Spark Score works!', time: 'Now' }
           ],
@@ -1268,6 +1285,7 @@
           if (Array.isArray(inc.reports)) state.reports = inc.reports;
           if (Array.isArray(inc.feedback)) state.feedback = inc.feedback;
           if (inc.botMemory && typeof inc.botMemory === 'object') state.botMemory = inc.botMemory;
+          if (inc.sparkMl && typeof inc.sparkMl === 'object') state.sparkMl = normalizeSparkMl(inc.sparkMl);
           if (inc.settings && typeof inc.settings === 'object') state.settings = Object.assign({}, state.settings, inc.settings);
           if (isTyping && curDraftId && ['home','create','messages','ai','live'].includes(state.screen)) {
             // Avoid interrupting active typing; update topbar badges cleanly
@@ -1478,7 +1496,7 @@
         draft.aud = 'friends';
       }
 
-      const APP_VERSION = '2.3.7';
+      const APP_VERSION = '2.4.0';
       // ---- v2.3.4 Share Demo Link, QR Code & Invite Onboarding ----
       const SHARE_SIGNUP_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html?start=signup';
       const SHARE_DUAL_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/side-by-side.html';
@@ -1557,16 +1575,28 @@
         });
       }
       document.addEventListener('play', (e) => {
-        if (e.target && e.target.tagName === 'VIDEO') pauseAllVideos(e.target);
+        if (e.target && e.target.tagName === 'VIDEO') {
+          pauseAllVideos(e.target);
+          try {
+            const artEl = e.target.closest('article.card');
+            const pid = artEl?.querySelector('[data-lk]')?.getAttribute('data-lk') || artEl?.querySelector('[data-wl]')?.getAttribute('data-wl');
+            if (pid && typeof findAnyPostOrWatch === 'function') {
+              const target = findAnyPostOrWatch(pid);
+              if (target && typeof recordSparkMl === 'function') {
+                recordSparkMl(target, 'videoPlay', 2.8);
+              }
+            }
+          } catch {}
+        }
       }, true);
       function go(next) {
         pauseAllVideos();
         if (['home','watch','create','circles','my_space'].includes(next)) state.tab = next;
         if (next !== 'messages') { state.selConv = null; chatDraftText = ''; keepChatFocus = false; document.body.classList.remove('in-chat', 'kb-open'); }
         if (next !== 'circles') state.selCircle = null;
-        if (next !== 'watch') { clearInterval(playTimer); state.playingId = null; }
+        if (next !== 'watch') { clearInterval(playTimer); state.playingId = null; disconnectWatchObserver(); }
         if (next !== 'live') { clearInterval(liveTimer); liveTimer = null; state.selLive = null; }
-        if (next !== 'home') document.getElementById('vp').onscroll = null;
+        if (next !== 'home') { document.getElementById('vp').onscroll = null; disconnectFeedObservers(); }
         if (next !== 'my_space') state.previewAsStranger = false;
         if (next === 'people') refreshCloudProfiles();
         if (next === 'ai' || (next === 'live' && state.selLive) || (next === 'messages' && state.selConv)) {
@@ -1582,6 +1612,7 @@
       function openChangelog() {
         const h = document.getElementById('modalHost'); h.hidden = false;
         const items = [
+          ['v2.4.0 Endless Mixed-Media Scrolling & Spark ML v2', 'Added on-device machine learning ranking (learns from likes, comments, reposts, saves, polls, shares, video plays, hashtags & dwell time with 15% discovery) plus a zero-lag endless Home & Watch feed mixing real photos, MP4 videos with sound, polls & posts from both bots and public users.'],
           ['v2.3.7 Clean Welcome Screen', 'Removed the overlapping profile picture strip from the Welcome screen for a cleaner, distraction-free launch view.'],
           ['v2.3.6 Clean Create Account & Log In Pages', 'Removed profile pictures and the avatar picker from Create Account and Log In for a cleaner, faster start. You can still add a profile picture anytime from My Space → Edit Profile.'],
           ['v2.3.5 Stability & Firmware Fixes', 'Isolated localStorage quota protection (never wipes media on vault errors), tracked & canceled delayed bot/DM timers on Sign Out/Reset/Block, cleaned in-chat/draft state on Reset & Sign Out, fixed Light Mode contrast in Spark AI & Live Room chat, and added global runtime error guards.'],
@@ -1868,7 +1899,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
 
       function rWelcome(vp) {
         vp.innerHTML = `<div style="flex:1;width:100%;min-height:100%;display:flex;flex-direction:column;justify-content:space-between;align-items:center;text-align:center;padding:calc(28px + env(safe-area-inset-top)) 22px calc(24px + env(safe-area-inset-bottom));background:linear-gradient(180deg, var(--elev) 0%, var(--base) 100%);gap:20px;">
-          <span class="pill p-em">UPDATE v2.3.7 · CLEAN WELCOME</span>
+          <span class="pill p-em">UPDATE v2.4.0 · ENDLESS ML FEED</span>
           <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;flex:1;max-width:460px;">
             <div style="padding:16px 20px;border-radius:28px;background:var(--card);border:1px solid var(--b-sub);box-shadow:0 12px 32px rgba(0,0,0,0.28);">${logo(104)}</div>
             <h1 style="font-size:50px;font-weight:900;font-style:italic;letter-spacing:-.05em;line-height:1;margin:0;">sparzi<span class="brand-dot">.</span></h1>
@@ -2812,6 +2843,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
       }
       let openSparks = {};
       let infLoading = false;
+      let watchInfLoading = false;
       let infBreakDismissedAt = 0;
       const DIRECTORY = [
         { id:'persona-maya', displayName:'Maya Lin', handle:'mayalin.demo', initials:'ML', color:'#16A34A', bio:'Mobile designer, weekend travel photographer & matcha fan. Connecting friends and creators.', loc:'Indie Builders · Demo', interests:['Design','Photography','Travel','Tech'], followers:1412, sparks:68, tone:'cafe', coverKey:'maya_desk', verified:true, joined:'Founding Demo Member' },
@@ -3071,6 +3103,406 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         }
         cv.unread = 0; state.selConv = cv.id; go('messages');
       }
+      // ---- Spark Engine ML v2 (On-Device Online Learning & Endless Mixed-Media Feed) ----
+      function defaultSparkMl() {
+        return {
+          tags: {},
+          authors: {},
+          formats: { photo: 0, video: 0, poll: 0, text: 0 },
+          interactions: 0,
+          seenCount: 0,
+          watchPlays: 0,
+          dwellHits: 0,
+          lastUpdated: 0
+        };
+      }
+      function normalizeSparkMl(obj) {
+        const base = defaultSparkMl();
+        if (!obj || typeof obj !== 'object') return base;
+        base.tags = (obj.tags && typeof obj.tags === 'object') ? Object.assign({}, obj.tags) : {};
+        base.authors = (obj.authors && typeof obj.authors === 'object') ? Object.assign({}, obj.authors) : {};
+        base.formats = Object.assign({ photo: 0, video: 0, poll: 0, text: 0 }, (obj.formats && typeof obj.formats === 'object') ? obj.formats : {});
+        base.interactions = Number.isFinite(obj.interactions) ? obj.interactions : 0;
+        base.seenCount = Number.isFinite(obj.seenCount) ? obj.seenCount : 0;
+        base.watchPlays = Number.isFinite(obj.watchPlays) ? obj.watchPlays : 0;
+        base.dwellHits = Number.isFinite(obj.dwellHits) ? obj.dwellHits : 0;
+        base.lastUpdated = Number.isFinite(obj.lastUpdated) ? obj.lastUpdated : 0;
+        return base;
+      }
+      function ensureSparkMl() {
+        if (!state.sparkMl || typeof state.sparkMl !== 'object') state.sparkMl = defaultSparkMl();
+        if (!state.sparkMl.tags) state.sparkMl.tags = {};
+        if (!state.sparkMl.authors) state.sparkMl.authors = {};
+        if (!state.sparkMl.formats) state.sparkMl.formats = { photo: 0, video: 0, poll: 0, text: 0 };
+        return state.sparkMl;
+      }
+      let sessionInfPosts = [];
+      let sessionWatchExtras = [];
+      let infCursor = 0;
+      let watchInfCursor = 0;
+      let infFingerprints = [];
+      let infObserver = null;
+      let dwellObserver = null;
+      let watchInfObserver = null;
+      let dwellTimers = new Map();
+      let dwellRecorded = new Set();
+      let mlSaveTimer = null;
+      const ENDLESS_DOM_CAP = 180;
+      const ENDLESS_MEM_CAP = 260;
+
+      function disconnectFeedObservers() {
+        if (infObserver) { try { infObserver.disconnect(); } catch {} infObserver = null; }
+        if (dwellObserver) { try { dwellObserver.disconnect(); } catch {} dwellObserver = null; }
+        dwellTimers.forEach(t => clearTimeout(t));
+        dwellTimers.clear();
+      }
+      function disconnectWatchObserver() {
+        if (watchInfObserver) { try { watchInfObserver.disconnect(); } catch {} watchInfObserver = null; }
+      }
+      function resetEndlessSession() {
+        disconnectFeedObservers();
+        disconnectWatchObserver();
+        sessionInfPosts = [];
+        sessionWatchExtras = [];
+        infCursor = 0;
+        watchInfCursor = 0;
+        infFingerprints = [];
+        dwellRecorded.clear();
+        infLoading = false;
+        watchInfLoading = false;
+        if (mlSaveTimer) { clearTimeout(mlSaveTimer); mlSaveTimer = null; }
+      }
+      function getPostFormat(p) {
+        if (!p) return 'text';
+        if (p.videoPreview || (p.media && p.media.type === 'video') || p.videoUrl) return 'video';
+        if (p.photoKey || (p.media && p.media.type === 'image') || (typeof POST_PHOTOS !== 'undefined' && POST_PHOTOS[p.id])) return 'photo';
+        if (p.poll) return 'poll';
+        return 'text';
+      }
+      function findAnyPost(id) {
+        return state.posts.find(x => x.id === id) || sessionInfPosts.find(x => x.id === id) || null;
+      }
+      function findAnyPostOrWatch(id) {
+        return findAnyPost(id) || state.watch.find(x => x.id === id) || sessionWatchExtras.find(x => x.id === id) || null;
+      }
+      function ensurePersistedPost(id) {
+        const existing = state.posts.find(x => x.id === id);
+        if (existing) return existing;
+        const idx = sessionInfPosts.findIndex(x => x.id === id);
+        if (idx === -1) return null;
+        const post = sessionInfPosts[idx];
+        post.isPromotedInf = true;
+        state.posts.push(post);
+        sessionInfPosts.splice(idx, 1);
+        // Keep persisted demo-inf posts bounded so localStorage stays lean forever
+        if (state.posts.length > 140) {
+          const rmIdx = state.posts.findIndex(p => p && p.isPromotedInf && !p.saved && !p.liked && !p.resparked && !(p.comments && p.comments.length) && (!state.user || p.authorId !== state.user.id));
+          if (rmIdx >= 0) state.posts.splice(rmIdx, 1);
+        }
+        return post;
+      }
+      function pruneMlMap(map, maxKeys = 44) {
+        const entries = Object.entries(map);
+        if (entries.length <= maxKeys) return;
+        entries.sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]));
+        const keep = entries.slice(0, maxKeys);
+        Object.keys(map).forEach(k => delete map[k]);
+        keep.forEach(([k, v]) => { map[k] = Math.round(v * 100) / 100; });
+      }
+      function scheduleMlSave() {
+        if (mlSaveTimer) return;
+        mlSaveTimer = setTimeout(() => { mlSaveTimer = null; if (state.auth && state.user) save(); }, 1800);
+      }
+      function recordSparkMl(item, eventType = 'like', weight = 1.0) {
+        if (!item || !state.settings.sparkMlEnabled) return;
+        const ml = ensureSparkMl();
+        const isNeg = weight < 0;
+        const decay = 0.992;
+        if (ml.interactions > 0 && ml.interactions % 18 === 0) {
+          Object.keys(ml.tags).forEach(k => { ml.tags[k] = Math.round(ml.tags[k] * decay * 100) / 100; });
+          Object.keys(ml.authors).forEach(k => { ml.authors[k] = Math.round(ml.authors[k] * decay * 100) / 100; });
+        }
+        const tags = Array.isArray(item.tags) ? item.tags : (item.cat ? [String(item.cat).toLowerCase()] : []);
+        tags.forEach(rawTag => {
+          const t = String(rawTag || '').toLowerCase().replace(/^#/, '').trim();
+          if (!t) return;
+          ml.tags[t] = Math.max(-12, Math.min(40, Math.round(((ml.tags[t] || 0) + weight) * 100) / 100));
+        });
+        const aid = item.authorId || item.creatorId;
+        if (aid && (!state.user || aid !== state.user.id)) {
+          const aw = isNeg ? weight * 1.4 : weight * 0.85;
+          ml.authors[aid] = Math.max(-18, Math.min(36, Math.round(((ml.authors[aid] || 0) + aw) * 100) / 100));
+        }
+        const fmt = getPostFormat(item);
+        if (!isNeg || eventType === 'unlike' || eventType === 'unsave') {
+          ml.formats[fmt] = Math.max(-8, Math.min(40, Math.round(((ml.formats[fmt] || 0) + weight * 0.7) * 100) / 100));
+        }
+        if (eventType === 'dwell') ml.dwellHits = (ml.dwellHits || 0) + 1;
+        else if (eventType === 'videoPlay') { ml.watchPlays = (ml.watchPlays || 0) + 1; ml.interactions++; }
+        else if (!isNeg) ml.interactions = (ml.interactions || 0) + 1;
+        ml.lastUpdated = Date.now();
+        pruneMlMap(ml.tags, 44);
+        pruneMlMap(ml.authors, 32);
+        if (eventType === 'dwell') scheduleMlSave();
+        else save();
+      }
+      function getSparkMlSummary() {
+        const ml = ensureSparkMl();
+        const sigs = (ml.interactions || 0) + Math.floor((ml.dwellHits || 0) / 3);
+        const stage = sigs < 2 ? 'Ready' : sigs < 8 ? 'Warming Up' : sigs < 20 ? 'Learning' : sigs < 45 ? 'Personalized' : 'Finely Tuned';
+        const topTags = Object.entries(ml.tags).filter(([,v]) => v > 0.3).sort((a,b) => b[1] - a[1]).slice(0, 4).map(([k]) => k);
+        const fmtEntries = Object.entries(ml.formats).sort((a,b) => b[1] - a[1]);
+        const topFmt = fmtEntries[0] && fmtEntries[0][1] > 0.5 ? fmtEntries[0][0] : 'balanced';
+        const fmtLabel = { video: 'Videos', photo: 'Photos', poll: 'Polls', text: 'Posts', balanced: 'Mixed' }[topFmt] || 'Mixed';
+        return { sigs, stage, topTags, topFmt, fmtLabel, seenCount: ml.seenCount || 0, watchPlays: ml.watchPlays || 0 };
+      }
+      function getSparkMlBoost(p) {
+        if (!state.settings.sparkMlEnabled) return { boost: 0, matchedTags: [], format: getPostFormat(p), stage: 'Paused' };
+        const ml = ensureSparkMl();
+        const summary = getSparkMlSummary();
+        const tags = Array.isArray(p.tags) ? p.tags.map(t => String(t).toLowerCase()) : [];
+        let tagSum = 0;
+        const matchedTags = [];
+        tags.forEach(t => {
+          const w = ml.tags[t] || 0;
+          if (w !== 0) {
+            tagSum += w;
+            if (w > 0.35) matchedTags.push(t);
+          }
+        });
+        const authorW = ml.authors[p.authorId] || 0;
+        const fmt = getPostFormat(p);
+        const fmtW = ml.formats[fmt] || 0;
+        const raw = Math.min(10, Math.max(-6, tagSum * 0.65)) + Math.min(6, Math.max(-8, authorW * 0.55)) + Math.min(4, Math.max(-2, fmtW * 0.3));
+        return { boost: Math.round(raw * 100) / 100, matchedTags: matchedTags.slice(0, 3), format: fmt, stage: summary.stage };
+      }
+      function resetSparkMl() {
+        state.sparkMl = defaultSparkMl();
+        save();
+        toast('Spark ML model reset — starting fresh!');
+      }
+
+      // Rich endless mixed-media topic packs (12 real photos + 8 real MP4 videos with sound + polls + text)
+      const ENDLESS_PACKS = [
+        { cid:'c-sky', cname:'Golden Hour Photos', tags:['photography','sunset','goldenhour','travel'], photoKey:'sunset_rooftop', videoKey:'sunset_rooftop', videoTitle:'Golden Hour Rooftop Skyline', captions:[
+          'Caught the skyline shifting from gold to deep blue in about ninety seconds.',
+          'Golden hour makes even a familiar rooftop feel like a brand-new trip.',
+          'Pro tip: drop exposure just a touch before snapping sunset clouds for richer color.',
+          'Taking five quiet minutes to watch the sun go down resets my whole evening.'
+        ]},
+        { cid:'c-sky', cname:'Golden Hour Photos', tags:['travel','photography','coast','nature'], photoKey:'w1', videoKey:'w1', videoTitle:'Coastal Drive Horizon Clip', captions:[
+          'Windows down, ocean breeze, and zero rush to get to the next turn.',
+          'That stretch of coastal road still gets me every single weekend.',
+          'Stopped at the scenic overlook for a quick horizon clip before dusk.',
+          'Weekend road trip reminder: the unscheduled stops always turn out best.'
+        ]},
+        { cid:'c-calm', cname:'Daily Creatives', tags:['coffee','morning','cafe','lifestyle'], photoKey:'w2', videoKey:'w2', videoTitle:'Morning Pour-Over & Cafe Mood', captions:[
+          'Starting slow with a warm pour-over and a fresh page of notes.',
+          'Nothing beats morning light hitting the café table right before the rush.',
+          'Rating today’s iced latte a strong 9.5/10 — smooth roast and great playlist.',
+          'What’s your go-to morning drink when you need to lock in?'
+        ]},
+        { cid:'c-build', cname:'Indie Builders', tags:['design','tech','ui','coding'], photoKey:'tariq_setup', videoKey:'w3', videoTitle:'Clean Mobile UI Walkthrough', captions:[
+          'Tweaked spacing and contrast ratios today — small details make apps feel effortless.',
+          'Desk refresh complete! Cleaner cables honestly double my focus.',
+          'Building software that respects people’s time and eyes never goes out of style.',
+          'Quick dev check-in: one tiny polish fix shipped beats ten half-finished ideas.'
+        ]},
+        { cid:'c-green', cname:'Home & Garden', tags:['garden','plants','nature','wellbeing'], photoKey:'hana_garden', videoKey:'w4', videoTitle:'Balcony Herb Garden Tour', captions:[
+          'Fresh basil and mint grew twice as fast after moving the crates to morning sun.',
+          'Two tiny planters can turn a plain balcony into the calmest corner at home.',
+          'Watered the herbs, trimmed the rosemary, and spotted two happy bees already.',
+          'Homegrown herbs make even a 10-minute pasta dinner taste restaurant-level.'
+        ]},
+        { cid:'c-sound', cname:'Beat Makers & Music', tags:['music','beats','ambient','studio'], photoKey:'kai_synth', videoKey:'kai_synth', videoTitle:'72 BPM Ambient Synth Loop', captions:[
+          'Layered a soft analog chord pad for studying, late drives, or unwinding.',
+          'Dialed in a cozy 72 BPM loop — headphones recommended if you like warm reverb.',
+          'Sometimes three simple chords hit way harder than a complicated track.',
+          'Testing a new pocket synth patch before turning it into a full weekend beat.'
+        ]},
+        { cid:'c-calm', cname:'Daily Creatives', tags:['focus','rain','study','cozy'], photoKey:'rainy_desk', videoKey:'rainy_desk', videoTitle:'Rainy Desk Study Ambience', captions:[
+          'Rain tapping against the window makes this the ultimate deep-focus setup.',
+          'Warm lamp on, rain outside, playlist running — getting real work done today.',
+          'Best weather to catch up on reading, sketching, or editing weekend photos.',
+          'Who else gets twice as creative the second it starts drizzling?'
+        ]},
+        { cid:'c-green', cname:'Home & Garden', tags:['food','market','fresh','community'], photoKey:'farmers_market', videoKey:'farmers_market', videoTitle:'Saturday Farmers Market Stroll', captions:[
+          'Picked up peaches, fresh sourdough, and flowers from the neighborhood stand.',
+          'Love seeing local growers and neighbors trading recipes every weekend morning.',
+          'Nothing beats fresh produce still warm from the morning sun.',
+          'Simple weekend win: grab something fresh locally and try a new recipe tonight.'
+        ]},
+        { cid:'c-build', cname:'Indie Builders', tags:['workspace','design','productivity','creator'], photoKey:'maya_desk', videoKey:null, videoTitle:null, captions:[
+          'Sketching out the next round of ideas with coffee and a fresh notebook.',
+          'A calm workspace makes brainstorming way more fun than staring at blank tabs.',
+          'Keeping a sticky note for one main goal each day saved my whole week.',
+          'Show your creative setup — do you go ultra-minimal or cozy clutter?'
+        ]},
+        { cid:'c-sky', cname:'Golden Hour Photos', tags:['nature','hiking','photography','outdoors'], photoKey:'elena_scenic', videoKey:null, videoTitle:null, captions:[
+          'That overlook view hits differently after a quiet morning trail walk.',
+          'No filter needed when the clouds line up like this right before sunset.',
+          'Saved this spot for the next weekend photo walk — the ridge light is unreal.',
+          'Fresh air, clear sky, and miles of trail ahead.'
+        ]}
+      ];
+      const ENDLESS_TEXT_EXTRAS = [
+        { cid:'c-calm', cname:'Daily Creatives', tags:['books','reading','wellbeing'], body:'Halfway through a great book recommendation — drop the best thing you’ve read or watched this month!' },
+        { cid:'c-sound', cname:'Beat Makers & Music', tags:['music','playlist','film'], body:'Building a late-night drive playlist. What single song belongs right at the top?' },
+        { cid:'c-build', cname:'Indie Builders', tags:['coding','gaming','tech'], body:'Tried turning a weekend side-project into something friends can actually use on their phones — best learning curve ever.' },
+        { cid:'c-green', cname:'Home & Garden', tags:['food','diy','community'], body:'Made homemade flatbread with rosemary and sea salt in 20 minutes. Way easier than I expected!' },
+        { cid:'c-sky', cname:'Golden Hour Photos', tags:['travel','art','photography'], body:'If you could teleport anywhere for one sunny Saturday afternoon, where are you heading first?' },
+        { cid:'c-calm', cname:'Daily Creatives', tags:['fitness','wellbeing','morning'], body:'A quick 15-minute walk outside beats doomscrolling every single morning.' },
+        { cid:'c-build', cname:'Indie Builders', tags:['design','art','creator'], body:'What app or tool sparked your creativity the most this year?' },
+        { cid:'c-sound', cname:'Beat Makers & Music', tags:['film','music','cozy'], body:'Hot take: a movie’s soundtrack is half the reason we remember its best scenes.' }
+      ];
+      const ENDLESS_POLLS = [
+        { q:'What do you want more of in your feed?', tags:['community','sparzi','poll'], opts:['Short videos with sound','Photography & travel','Music & lo-fi beats'] },
+        { q:'Ideal Sunday vibe?', tags:['lifestyle','cozy','poll'], opts:['Outdoor hike & sunset','Café + creative project','Cooking & movie night'] },
+        { q:'Best creative fuel?', tags:['coffee','morning','poll'], opts:['Iced coffee','Matcha or tea','Sparkling water + snack'] },
+        { q:'When do you post most?', tags:['creator','community','poll'], opts:['Morning check-ins','Afternoon breaks','Late-night sparks'] },
+        { q:'Favorite camera angle?', tags:['photography','travel','poll'], opts:['Wide scenic landscape','Close-up detail shot','Candid friend moments'] }
+      ];
+
+      function getEndlessAuthors(hide) {
+        const all = getAllDirectoryUsers().filter(u => u && !hide.has(u.id));
+        const safeMembers = all.filter(u => {
+          if (!u.isMemberAccount) return false;
+          if (state.user && u.id === state.user.id) return false;
+          // Never leak private member accounts into the public endless stream
+          const isFriend = state.friendIds.includes(u.id);
+          if (u.isPrivatePage && !isFriend) return false;
+          if (u.isPrivateMedia && !isFriend) return false;
+          return true;
+        });
+        const bots = all.filter(u => !u.isMemberAccount);
+        return { bots, safeMembers, all: [...safeMembers, ...bots] };
+      }
+
+      function endlessAgeLabel(step) {
+        const mins = 18 + step * 7;
+        if (mins < 60) return `${mins}m ago`;
+        const hrs = Math.floor(mins / 60);
+        if (hrs < 24) return `${hrs}h ago`;
+        const days = Math.floor(hrs / 24);
+        if (days === 1) return 'Yesterday';
+        return days < 7 ? `${days}d ago` : `${Math.floor(days / 7)}w ago`;
+      }
+
+      function pickWeighted(items, scoreFn) {
+        if (!items.length) return null;
+        // 15% pure exploration so the user never enters a stale filter bubble
+        if (Math.random() < 0.15 || !state.settings.sparkMlEnabled) {
+          return items[Math.floor(Math.random() * items.length)];
+        }
+        const scored = items.map(it => ({ it, w: Math.max(0.25, scoreFn(it)) }));
+        const total = scored.reduce((s, x) => s + x.w, 0);
+        let r = Math.random() * total;
+        for (let i = 0; i < scored.length; i++) {
+          r -= scored[i].w;
+          if (r <= 0) return scored[i].it;
+        }
+        return scored[0].it;
+      }
+
+      function generateEndlessBatch(batchSize = 6) {
+        const hide = new Set([...state.blocked, ...state.muted]);
+        const ml = ensureSparkMl();
+        const { bots, safeMembers, all } = getEndlessAuthors(hide);
+        if (!all.length) return [];
+        const created = [];
+        const recentSet = new Set(infFingerprints);
+        const preferredFilter = state.feedFilter || 'all';
+        const joined = new Set(state.circles.filter(c => c.joined).map(c => c.id));
+
+        for (let i = 0; i < batchSize; i++) {
+          infCursor++;
+          const seq = infCursor;
+          // Choose media format via learned ML weights + natural variety (always lots of real photos & videos!)
+          let fmt;
+          if (preferredFilter === 'polls') {
+            fmt = 'poll';
+          } else {
+            const fmts = ['photo', 'video', 'photo', 'video', 'text', 'poll'];
+            fmt = pickWeighted(fmts, f => 1 + Math.max(0, (ml.formats[f] || 0) * 0.25));
+          }
+
+          // Mix bots and public registered users seamlessly (~25% real public users when available!)
+          const pool = (safeMembers.length && Math.random() < 0.28) ? safeMembers : (bots.length ? bots : all);
+          const author = pickWeighted(pool, u => 1 + Math.max(0, (ml.authors[u.id] || 0) * 0.3) + (state.friendIds.includes(u.id) ? 1.5 : 0)) || all[0];
+
+          // Pick topic pack (or poll / text) weighted by learned tag affinities
+          let candidatePacks = ENDLESS_PACKS;
+          if (fmt === 'video') candidatePacks = ENDLESS_PACKS.filter(pk => Boolean(pk.videoKey));
+          if (preferredFilter === 'circles') {
+            const cMatch = candidatePacks.filter(pk => joined.has(pk.cid));
+            if (cMatch.length) candidatePacks = cMatch;
+          }
+
+          const id = `ml-inf-${Date.now().toString(36)}-${seq}-${Math.floor(Math.random() * 999)}`;
+          let post = null;
+
+          if (fmt === 'poll') {
+            const pl = pickWeighted(ENDLESS_POLLS, x => 1 + x.tags.reduce((s, t) => s + Math.max(0, ml.tags[t] || 0), 0) * 0.35);
+            const cid = joined.size && preferredFilter === 'circles' ? [...joined][seq % joined.size] : 'c-build';
+            const circ = state.circles.find(c => c.id === cid) || state.circles[0];
+            post = {
+              id, authorId: author.id, name: author.displayName, handle: author.handle, initials: author.initials, color: author.color,
+              cid: circ.id, cname: circ.name,
+              body: pl.q, tags: [...pl.tags],
+              poll: { q: pl.q, voted: null, opts: pl.opts.map((l, oi) => ({ id: `${id}-o${oi}`, l, v: 12 + ((seq * 11 + oi * 7) % 48) })) },
+              time: endlessAgeLabel(seq), likes: 24 + (seq * 13) % 140, liked: false, resparks: 4 + (seq * 5) % 28, resparked: false, saved: false, comments: [],
+              isEndless: true, isBotAuthor: !author.isMemberAccount
+            };
+          } else if (fmt === 'text') {
+            const tx = pickWeighted(ENDLESS_TEXT_EXTRAS, x => 1 + x.tags.reduce((s, t) => s + Math.max(0, ml.tags[t] || 0), 0) * 0.35);
+            post = {
+              id, authorId: author.id, name: author.displayName, handle: author.handle, initials: author.initials, color: author.color,
+              cid: tx.cid, cname: tx.cname,
+              body: tx.body, tags: [...tx.tags],
+              time: endlessAgeLabel(seq), likes: 19 + (seq * 17) % 185, liked: false, resparks: 3 + (seq * 7) % 34, resparked: false, saved: false, comments: [],
+              isEndless: true, isBotAuthor: !author.isMemberAccount
+            };
+          } else {
+            // Try up to 4 times to avoid repeating a recent (media + caption + author) combo
+            let chosen = null, caption = '', fp = '';
+            for (let attempt = 0; attempt < 4; attempt++) {
+              const pk = pickWeighted(candidatePacks, x => 1 + x.tags.reduce((s, t) => s + Math.max(0, ml.tags[t] || 0), 0) * 0.45);
+              const cap = pk.captions[(seq + attempt + Math.floor(Math.random() * pk.captions.length)) % pk.captions.length];
+              const tryFp = `${fmt}:${pk.photoKey}:${cap.slice(0, 20)}:${author.id}`;
+              chosen = pk; caption = cap; fp = tryFp;
+              if (!recentSet.has(tryFp)) break;
+            }
+            infFingerprints.push(fp);
+            if (infFingerprints.length > 150) infFingerprints.shift();
+            const isVid = fmt === 'video' && Boolean(chosen.videoKey);
+            const vUrl = isVid ? getBotVideoUrl(chosen.videoKey) : null;
+            post = {
+              id, authorId: author.id, name: author.displayName, handle: author.handle, initials: author.initials, color: author.color,
+              cid: chosen.cid, cname: chosen.cname,
+              body: caption, tags: [...chosen.tags],
+              ...(isVid && vUrl ? {
+                videoPreview: { thumbKey: chosen.photoKey, videoUrl: vUrl, title: chosen.videoTitle, durLabel: '0:08', watchId: chosen.videoKey }
+              } : {
+                photoKey: chosen.photoKey, photoCaption: chosen.videoTitle || chosen.cname
+              }),
+              time: endlessAgeLabel(seq), likes: 38 + (seq * 19) % 260, liked: false, resparks: 6 + (seq * 7) % 44, resparked: false, saved: false, comments: [],
+              isEndless: true, isBotAuthor: !author.isMemberAccount
+            };
+          }
+
+          sessionInfPosts.push(post);
+          created.push(post);
+        }
+
+        // Cap in-memory endless pool so hours of scrolling stays ultra-light
+        if (sessionInfPosts.length > ENDLESS_MEM_CAP) {
+          sessionInfPosts = sessionInfPosts.slice(-ENDLESS_MEM_CAP);
+        }
+        ml.seenCount = (ml.seenCount || 0) + created.length;
+        scheduleMlSave();
+        return created;
+      }
+
       const INF_TEMPLATES = [
         { authorId:'user-elena', name:'Elena Ortiz', handle:'elena.demo', initials:'EO', color:'#0EA5E9', cid:'c-sky', cname:'Golden Hour Photos', body:'Quick phone camera tip: tap to lock focus on the brightest spot, then slide exposure down slightly for richer sunset colors.', tags:['photography','tips','travel'], tone:'sunset', mediaLbl:'Golden Hour Photo Tip', likes:132, resparks:18 },
         { authorId:'user-tariq', name:'Tariq Hassan', handle:'tariq.demo', initials:'TH', color:'#10B981', cid:'c-build', cname:'Indie Builders', body:'Tested Sparzi with VoiceOver on iOS today. Clear focus order and 44pt buttons turn every screen into a breeze.', tags:['accessibility','design','mobile'], tone:'studio', mediaLbl:'VoiceOver Checklist · Demo', likes:94, resparks:14 },
@@ -3092,28 +3524,8 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         if (d === 1) return 'Yesterday';
         return d < 7 ? `${d}d ago` : `${Math.floor(d/7)}w ago`;
       }
-      function appendDemoInfBatch(batchSize = 4) {
-        const ids = new Set(state.posts.map(p => p.id));
-        let cursor = Math.max(0, state.posts.length - 5);
-        let added = 0;
-        while (added < batchSize) {
-          const tIdx = cursor % INF_TEMPLATES.length;
-          const cyc = Math.floor(cursor / INF_TEMPLATES.length);
-          const id = `demo-inf-${cyc}-${tIdx}`;
-          cursor++;
-          if (ids.has(id)) continue;
-          const t = INF_TEMPLATES[tIdx];
-          const v = (cyc * 7 + tIdx * 3) % 29;
-          state.posts.push({
-            id, authorId: t.authorId, name: t.name, handle: t.handle, initials: t.initials, color: t.color,
-            cid: t.cid, cname: t.cname,
-            body: t.body + (cyc > 0 ? ` (Demo Archive #${cyc + 1})` : ''),
-            tags: [...t.tags], tone: t.tone, mediaLbl: t.mediaLbl,
-            poll: t.poll ? { q: t.poll.q, voted: null, opts: t.poll.opts.map(o => ({ id: `${id}-${o.id}`, l: o.l, v: o.v + cyc * 4 })) } : undefined,
-            time: infAgeLabel(cursor - 1), likes: t.likes + v, liked: false, resparks: t.resparks + ((cyc*2+tIdx)%9), resparked: false, saved: false, comments: []
-          });
-          added++;
-        }
+      function appendDemoInfBatch(batchSize = 6) {
+        return generateEndlessBatch(batchSize);
       }
       function rankList(list, joined, hide, userInterests) {
         return list.map(p => {
@@ -3137,11 +3549,66 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
             ageAppropriate: !state.settings.youthSafetyMode || !(p.tags || []).includes('mature'),
             blocked: hide.has(p.authorId)
           };
-          const score = calculateSparkScore(signals, eligibility);
-          return score === null ? null : { p, score, signals };
+          const baseScore = calculateSparkScore(signals, eligibility);
+          if (baseScore === null) return null;
+          const mlInfo = getSparkMlBoost(p);
+          const score = Math.round(Math.max(0, Math.min(100, baseScore + mlInfo.boost)) * 100) / 100;
+          return { p, score, baseScore, signals, mlInfo };
         }).filter(Boolean).sort((a, b) => b.score - a.score);
       }
 
+      function renderPostCardHtml({ p, score, baseScore, signals, mlInfo }) {
+        const tot = p.poll ? p.poll.opts.reduce((s,o)=>s+o.v,0) : 0;
+        const cOpen = Boolean(state.openCmts[p.id]);
+        const spOpen = Boolean(openSparks[p.id]);
+        const pinned = state.user?.pinnedPostId === p.id;
+        const ml = mlInfo || getSparkMlBoost(p);
+        const boostLabel = ml.boost > 0 ? `+${ml.boost.toFixed(1)}` : ml.boost < 0 ? `${ml.boost.toFixed(1)}` : '0.0';
+        const badgeHtml = p.isDaily
+          ? `<span class="pill p-em" style="padding:1px 7px;font-size:10px;">Daily · ${esc(p.slotLabel||'Today')}</span><span class="pill p-i" style="padding:1px 7px;font-size:10px;">Demo bot</span>`
+          : (p.isRefreshed ? `<span class="pill p-em" style="padding:1px 7px;font-size:10px;">New</span><span class="pill p-i" style="padding:1px 7px;font-size:10px;">Demo bot</span>`
+          : (p.isEndless ? (p.isBotAuthor ? '<span class="pill p-i" style="padding:1px 7px;font-size:10px;">Demo bot</span>' : '<span class="pill p-em" style="padding:1px 7px;font-size:10px;">Member</span>') : ''));
+        return `<article class="card" data-pid="${esc(p.id)}">
+          <div class="rb" style="gap:6px;flex-wrap:wrap;">
+            <div class="row wrap" style="gap:6px;">${pinned?'<span class="pill p-em">Pinned</span>':''}${p.resparked?'<span class="pill p-em">↻ Reposted</span>':''}${p.cname?`<span class="pill p-i">${esc(p.cname)}</span>`:''}</div>
+            <button class="pill p-em" data-sp="${p.id}" type="button" style="cursor:pointer;" aria-label="Spark score ${score.toFixed(2)}. Tap for breakdown">Spark ${score.toFixed(1)}</button>
+          </div>
+          ${spOpen?`<div style="background:var(--deep);border:1px solid var(--em-brd);border-radius:12px;padding:9px 11px;font-size:11.5px;color:var(--txt2);line-height:1.45;">
+            <strong style="color:var(--em-hi);display:block;margin-bottom:2px;">Spark Engine v1.0 + ML v2 · Shield Verified (${score.toFixed(2)} / 100)</strong>
+            Interest (30%): ${signals.interest} · Connection (25%): ${signals.connection} · Quality (15%): ${signals.quality}<br/>
+            Engagement (10%): ${signals.engagement} · Freshness (10%): ${signals.freshness} · Discovery (10%): ${signals.discovery}<br/>
+            <strong style="color:var(--info);">ML Boost: ${boostLabel}</strong> · Format: ${esc(ml.format)}${ml.matchedTags?.length ? ` · Matched: ${esc(ml.matchedTags.map(t=>'#'+t).join(', '))}` : ' · Exploring new topics'}
+          </div>`:''}
+          <button data-up="${p.authorId}" type="button" style="display:flex;align-items:center;gap:10px;background:none;border:none;color:inherit;text-align:left;cursor:pointer;padding:0;width:100%;" aria-label="View profile for ${esc(p.name)}"><div class="av" style="background:${esc(p.color)};${state.friendIds.includes(p.authorId)?'box-shadow:0 0 0 2px var(--em-hi);':''}">${avInner(p.authorId, p.initials, p.name)}</div><div class="grow col" style="gap:1px;"><strong style="display:inline-flex;align-items:center;gap:5px;flex-wrap:wrap;">${esc(p.name)}${state.friendIds.includes(p.authorId)?' · Friend':''}${badgeHtml}${(p.isPrivateMedia || p.visibility === 'friends') ? '<span class="priv-tag">🔒 Private</span>' : ''}</strong><span class="t-m">@${esc(p.handle)} · ${esc(p.time)}${pinned?' · Pinned':''}</span></div></button>
+          <p class="t-2" style="color:var(--txt);font-size:14.5px;">${esc(p.body)}</p>
+          ${p.tags?.length?`<div class="row wrap" style="gap:5px;">${p.tags.map(t=>`<button class="pill tag-btn" data-htag="${esc(t)}" type="button" aria-label="Filter by hashtag ${esc(t)}">#${esc(t)}</button>`).join('')}</div>`:''}
+          ${postPhotoHtml(p)}
+          ${p.poll?`<div style="display:flex;flex-direction:column;gap:6px;background:var(--base);padding:11px;border-radius:14px;border:1px solid var(--b-sub);">
+            <strong style="font-size:13.5px;">${esc(p.poll.q)}</strong>
+            ${p.poll.opts.map(o=>{const pct=tot?Math.round((o.v/tot)*100):0;return `<button class="poll-opt ${p.poll.voted===o.id?'voted':''}" data-vp-p="${p.id}" data-vp-o="${o.id}" type="button"><span class="poll-fill" style="width:${pct}%;"></span><span>${esc(o.l)}</span><span>${pct}%</span></button>`;}).join('')}
+            <span class="t-m">${tot} simulated votes</span>
+          </div>`:''}
+          <div class="acts-5">
+            <button class="act ${p.liked?'on':''}" data-lk="${p.id}" type="button" aria-label="Like (${p.likes})">${p.liked?'♥':'♡'} ${p.likes}</button>
+            <button class="act ${cOpen?'on':''}" data-cm="${p.id}" type="button" aria-label="Comment (${p.comments.length})">💬 ${p.comments.length}</button>
+            <button class="act ${p.resparked?'on':''}" data-rs="${p.id}" type="button" aria-label="Repost (${p.resparks})">↻ ${p.resparks}</button>
+            <button class="act" data-sh="${p.id}" type="button" aria-label="Share post">↗ Share</button>
+            <button class="act ${p.saved?'on':''}" data-sv="${p.id}" type="button" aria-label="Save post">${p.saved?'★':'☆'}</button>
+          </div>
+          <div class="rb">
+            <button class="btn-g" style="min-height:36px;font-size:12px;padding:0 4px;border:none;cursor:pointer;" data-pin="${p.id}" type="button">${pinned?'★ Unpin':'Pin to My Space'}</button>
+            <div class="row" style="gap:10px;">
+              <button class="btn-g" style="min-height:36px;font-size:12px;color:var(--muted);padding:0 4px;border:none;cursor:pointer;" data-mt="${p.authorId}" type="button">Mute</button>
+              <button class="btn-g" style="min-height:36px;font-size:12px;color:var(--muted);padding:0 4px;border:none;cursor:pointer;" data-bl="${p.authorId}" type="button">Block</button>
+              <button class="btn-g" style="min-height:36px;font-size:12px;color:var(--warn);padding:0 4px;border:none;cursor:pointer;" data-rp="${p.id}" data-rpl="${esc(p.name)}'s post" type="button">Report</button>
+            </div>
+          </div>
+          ${cOpen?`<div style="background:var(--base);border-radius:13px;padding:11px;display:flex;flex-direction:column;gap:7px;">
+            ${p.comments.map(c=>`<div class="row" style="align-items:flex-start;gap:8px;"><div class="av" style="width:28px;height:28px;font-size:10px;background:#1D4ED8;">${avInner(c.authorId || null, String(c.name||'SP').split(/\s+/).map(x=>x[0]).join('').slice(0,2).toUpperCase(), c.name)}</div><div class="grow"><strong style="font-size:13px;">${esc(c.name)}</strong>${c.isBot?'<span class="bot-pill">Demo bot</span>':''} <span class="t-m">· ${esc(c.time)}</span><p class="t-2">${esc(c.body)}</p></div></div>`).join('')||'<p class="t-m">No replies yet.</p>'}
+            <div class="row"><input class="inp" data-ci="${p.id}" placeholder="Write a simulated reply…" style="min-height:40px;padding:7px 11px;"/><button class="btn btn-p btn-sm" data-cs="${p.id}" type="button">Reply</button></div>
+          </div>`:''}
+        </article>`;
+      }
       function rHome(vp) {
         const prevScroll = vp.scrollTop;
         const joined = new Set(state.circles.filter(c=>c.joined).map(c=>c.id));
@@ -3159,17 +3626,20 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         if (state.feedFilter === 'saved' || q.length > 0) {
           ranked = rankList(filtered, joined, hide, userInterests);
         } else {
-          const freshDrops = filtered.filter(p => (p.id.startsWith('refresh-') || p.id.startsWith('daily-')) && !hide.has(p.authorId)).sort((a, b) => (b.sortTs || 0) - (a.sortTs || 0)).map(p => { const signals = { interest: 88, connection: state.friendIds.includes(p.authorId) ? 94 : 74, quality: (p.photoKey || p.videoPreview) ? 95 : 82, engagement: Math.min(100, 40 + (p.likes || 0)), freshness: p.isDaily ? 98 : 99, discovery: 84 }; const score = calculateSparkScore(signals, { safetyApproved: true, privacyAllowed: true, ageAppropriate: true, blocked: false }); return score === null ? null : { p, score, signals }; }).filter(Boolean);
-          const primary = rankList(filtered.filter(p => !p.id.startsWith('demo-inf-') && !p.id.startsWith('refresh-') && !p.id.startsWith('daily-')), joined, hide, userInterests);
-          const infRaw = filtered.filter(p => p.id.startsWith('demo-inf-'));
+          const freshDrops = filtered.filter(p => (p.id.startsWith('refresh-') || p.id.startsWith('daily-')) && !hide.has(p.authorId)).sort((a, b) => (b.sortTs || 0) - (a.sortTs || 0)).map(p => { const signals = { interest: 88, connection: state.friendIds.includes(p.authorId) ? 94 : 74, quality: (p.photoKey || p.videoPreview) ? 95 : 82, engagement: Math.min(100, 40 + (p.likes || 0)), freshness: p.isDaily ? 98 : 99, discovery: 84 }; const baseScore = calculateSparkScore(signals, { safetyApproved: true, privacyAllowed: true, ageAppropriate: true, blocked: false }); if (baseScore === null) return null; const mlInfo = getSparkMlBoost(p); const score = Math.round(Math.max(0, Math.min(100, baseScore + mlInfo.boost)) * 100) / 100; return { p, score, baseScore, signals, mlInfo }; }).filter(Boolean);
+          const primary = rankList(filtered.filter(p => !p.id.startsWith('demo-inf-') && !p.id.startsWith('ml-inf-') && !p.id.startsWith('refresh-') && !p.id.startsWith('daily-')), joined, hide, userInterests);
+          const infRaw = [...filtered.filter(p => p.id.startsWith('demo-inf-') || p.id.startsWith('ml-inf-')), ...sessionInfPosts.filter(p => !hide.has(p.authorId) && (state.feedFilter !== 'circles' || (p.cid && joined.has(p.cid))) && (state.feedFilter !== 'polls' || p.poll))];
+          const seenIds = new Set([...freshDrops.map(x=>x.p.id), ...primary.map(x=>x.p.id)]);
+          const uniqInf = infRaw.filter(p => { if (seenIds.has(p.id)) return false; seenIds.add(p.id); return true; });
           const infBatches = [];
-          for (let i = 0; i < infRaw.length; i += 4) {
-            infBatches.push(...rankList(infRaw.slice(i, i + 4), joined, hide, userInterests));
+          for (let i = 0; i < uniqInf.length; i += 6) {
+            infBatches.push(...rankList(uniqInf.slice(i, i + 6), joined, hide, userInterests));
           }
           ranked = [...freshDrops, ...primary, ...infBatches];
         }
         const canInf = state.feedFilter !== 'saved' && q.length === 0;
-        const showBreak = canInf && ranked.length >= 21 && (ranked.length - infBreakDismissedAt) >= 16;
+        const mlSum = getSparkMlSummary();
+        const showBreak = false;
 
         const meU = state.user || PERSONAS[0];
         vp.innerHTML = `<div class="pad">
@@ -3196,6 +3666,10 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
             ${state.feedQuery ? `<button id="fqClr" class="search-clr" type="button" aria-label="Clear search">×</button>` : ''}
           </div>
           ${renderDailyBarHtml()}
+          <div class="ml-bar" id="mlHomeBar">
+            <span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">🧠 <strong>Spark ML v2</strong> · ${state.settings.sparkMlEnabled ? `${esc(mlSum.stage)} (${mlSum.sigs} signals)${mlSum.topTags.length ? ' · #' + esc(mlSum.topTags[0]) : ''}` : 'Paused'}</span>
+            <button id="mlTuneBtn" class="btn-g" type="button" style="min-height:24px;padding:0 4px;font-size:11px;font-weight:800;border:none;cursor:pointer;flex-shrink:0;">Tune</button>
+          </div>
           <div class="rail" aria-label="Spark stories">
             ${state.stories.map(st=>`<button class="st-btn" data-st="${st.id}" type="button"><div class="st-ring ${st.seen?'seen':''}"><div class="av" style="background:${st.color};width:44px;height:44px;font-size:12.5px;">${avInner(st.id, st.initials, st.name)}</div></div><span>${esc(st.name)}</span></button>`).join('')}
           </div>
@@ -3227,94 +3701,179 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
             </div>`;
           })()}
           ${state.settings.youthSafetyMode ? `<div class="pill p-i" style="justify-content:center;padding:6px;">Youth Safety Mode Active · Filter: ${esc(state.settings.contentFilter)}</div>` : ''}
-          ${ranked.length===0 ? '<div class="card" style="text-align:center;"><p class="t-m">No sparks match this filter.</p></div>' : ranked.map(({p, score, signals})=>{
-            const tot = p.poll ? p.poll.opts.reduce((s,o)=>s+o.v,0) : 0;
-            const cOpen = Boolean(state.openCmts[p.id]);
-            const spOpen = Boolean(openSparks[p.id]);
-            const pinned = state.user?.pinnedPostId === p.id;
-            return `<article class="card">
-              <div class="rb" style="gap:6px;flex-wrap:wrap;">
-                <div class="row wrap" style="gap:6px;">${pinned?'<span class="pill p-em">Pinned</span>':''}${p.resparked?'<span class="pill p-em">↻ Reposted</span>':''}${p.cname?`<span class="pill p-i">${esc(p.cname)}</span>`:''}</div>
-                <button class="pill p-em" data-sp="${p.id}" type="button" style="cursor:pointer;" aria-label="Spark score ${score.toFixed(2)}. Tap for breakdown">Spark ${score.toFixed(1)}</button>
-              </div>
-              ${spOpen?`<div style="background:var(--deep);border:1px solid var(--em-brd);border-radius:12px;padding:9px 11px;font-size:11.5px;color:var(--txt2);line-height:1.45;">
-                <strong style="color:var(--em-hi);display:block;margin-bottom:2px;">Spark Engine v1.0 · Shield Verified (${score.toFixed(2)} / 100)</strong>
-                Interest (30%): ${signals.interest} · Connection (25%): ${signals.connection} · Quality (15%): ${signals.quality}<br/>
-                Engagement (10%): ${signals.engagement} · Freshness (10%): ${signals.freshness} · Discovery (10%): ${signals.discovery}
-              </div>`:''}
-              <button data-up="${p.authorId}" type="button" style="display:flex;align-items:center;gap:10px;background:none;border:none;color:inherit;text-align:left;cursor:pointer;padding:0;width:100%;" aria-label="View profile for ${esc(p.name)}"><div class="av" style="background:${esc(p.color)};${state.friendIds.includes(p.authorId)?'box-shadow:0 0 0 2px var(--em-hi);':''}">${avInner(p.authorId, p.initials, p.name)}</div><div class="grow col" style="gap:1px;"><strong style="display:inline-flex;align-items:center;gap:5px;flex-wrap:wrap;">${esc(p.name)}${state.friendIds.includes(p.authorId)?' · Friend':''}${p.isDaily?`<span class="pill p-em" style="padding:1px 7px;font-size:10px;">Daily · ${esc(p.slotLabel||'Today')}</span><span class="pill p-i" style="padding:1px 7px;font-size:10px;">Demo bot</span>`:(p.isRefreshed?'<span class="pill p-em" style="padding:1px 7px;font-size:10px;">New</span><span class="pill p-i" style="padding:1px 7px;font-size:10px;">Demo bot</span>':'')}${(p.isPrivateMedia || p.visibility === 'friends') ? '<span class="priv-tag">🔒 Private</span>' : ''}</strong><span class="t-m">@${esc(p.handle)} · ${esc(p.time)}${pinned?' · Pinned':''}</span></div></button>
-              <p class="t-2" style="color:var(--txt);font-size:14.5px;">${esc(p.body)}</p>
-              ${p.tags?.length?`<div class="row wrap" style="gap:5px;">${p.tags.map(t=>`<button class="pill tag-btn" data-htag="${esc(t)}" type="button" aria-label="Filter by hashtag ${esc(t)}">#${esc(t)}</button>`).join('')}</div>`:''}
-              ${postPhotoHtml(p)}
-              ${p.poll?`<div style="display:flex;flex-direction:column;gap:6px;background:var(--base);padding:11px;border-radius:14px;border:1px solid var(--b-sub);">
-                <strong style="font-size:13.5px;">${esc(p.poll.q)}</strong>
-                ${p.poll.opts.map(o=>{const pct=tot?Math.round((o.v/tot)*100):0;return `<button class="poll-opt ${p.poll.voted===o.id?'voted':''}" data-vp-p="${p.id}" data-vp-o="${o.id}" type="button"><span class="poll-fill" style="width:${pct}%;"></span><span>${esc(o.l)}</span><span>${pct}%</span></button>`;}).join('')}
-                <span class="t-m">${tot} simulated votes</span>
-              </div>`:''}
-              <div class="acts-5">
-                <button class="act ${p.liked?'on':''}" data-lk="${p.id}" type="button" aria-label="Like (${p.likes})">${p.liked?'♥':'♡'} ${p.likes}</button>
-                <button class="act ${cOpen?'on':''}" data-cm="${p.id}" type="button" aria-label="Comment (${p.comments.length})">💬 ${p.comments.length}</button>
-                <button class="act ${p.resparked?'on':''}" data-rs="${p.id}" type="button" aria-label="Repost (${p.resparks})">↻ ${p.resparks}</button>
-                <button class="act" data-sh="${p.id}" type="button" aria-label="Share post">↗ Share</button>
-                <button class="act ${p.saved?'on':''}" data-sv="${p.id}" type="button" aria-label="Save post">${p.saved?'★':'☆'}</button>
-              </div>
-              <div class="rb">
-                <button class="btn-g" style="min-height:36px;font-size:12px;padding:0 4px;border:none;cursor:pointer;" data-pin="${p.id}" type="button">${pinned?'★ Unpin':'Pin to My Space'}</button>
-                <div class="row" style="gap:10px;">
-                  <button class="btn-g" style="min-height:36px;font-size:12px;color:var(--muted);padding:0 4px;border:none;cursor:pointer;" data-mt="${p.authorId}" type="button">Mute</button>
-                  <button class="btn-g" style="min-height:36px;font-size:12px;color:var(--muted);padding:0 4px;border:none;cursor:pointer;" data-bl="${p.authorId}" type="button">Block</button>
-                  <button class="btn-g" style="min-height:36px;font-size:12px;color:var(--warn);padding:0 4px;border:none;cursor:pointer;" data-rp="${p.id}" data-rpl="${esc(p.name)}'s post" type="button">Report</button>
-                </div>
-              </div>
-              ${cOpen?`<div style="background:var(--base);border-radius:13px;padding:11px;display:flex;flex-direction:column;gap:7px;">
-                ${p.comments.map(c=>`<div class="row" style="align-items:flex-start;gap:8px;"><div class="av" style="width:28px;height:28px;font-size:10px;background:#1D4ED8;">${avInner(c.authorId || null, String(c.name||'SP').split(/\s+/).map(x=>x[0]).join('').slice(0,2).toUpperCase(), c.name)}</div><div class="grow"><strong style="font-size:13px;">${esc(c.name)}</strong>${c.isBot?'<span class="bot-pill">Demo bot</span>':''} <span class="t-m">· ${esc(c.time)}</span><p class="t-2">${esc(c.body)}</p></div></div>`).join('')||'<p class="t-m">No replies yet.</p>'}
-                <div class="row"><input class="inp" data-ci="${p.id}" placeholder="Write a simulated reply…" style="min-height:40px;padding:7px 11px;"/><button class="btn btn-p btn-sm" data-cs="${p.id}" type="button">Reply</button></div>
-              </div>`:''}
-            </article>`;
-          }).join('')}
+          <div id="feedStream" class="col" style="gap:12px;">
+            ${ranked.length===0 ? '<div class="card" style="text-align:center;"><p class="t-m">No sparks match this filter.</p></div>' : ranked.map(item => renderPostCardHtml(item)).join('')}
+          </div>
           ${canInf ? `
-            ${showBreak ? `<div class="card" style="background:var(--em-soft);border-color:var(--em-brd);gap:6px;">
-              <strong style="color:var(--em-hi);font-size:13px;">Mindful Spark Break</strong>
-              <p class="t-2">You've explored ${ranked.length} demo sparks. Take a quick stretch anytime — or keep scrolling.</p>
-              <button class="btn btn-s btn-sm" id="infBreakOk" type="button" style="align-self:flex-start;">Got it</button>
-            </div>` : ''}
-            <div class="card" style="align-items:center;text-align:center;gap:8px;padding:14px;">
-              <p class="t-m" id="infStatus">${infLoading ? 'Loading more demo sparks…' : `Showing ${ranked.length} demo sparks · Scroll for more`}</p>
-              <button class="btn btn-s btn-sm" id="infMore" type="button" ${infLoading ? 'disabled' : ''}>${infLoading ? 'Loading…' : 'Load more sparks'}</button>
+            <div id="infSentinel" class="endless-sentinel" aria-hidden="true"></div>
+            <div class="card" style="align-items:center;text-align:center;gap:8px;padding:13px;">
+              <div class="row" style="gap:7px;justify-content:center;"><span id="infSpin" class="inf-spin" ${infLoading?'':'hidden'}></span><p class="t-m" id="infStatus">${infLoading ? 'Loading personalized posts, photos & videos…' : `Endless Feed · ${ranked.length} shown · ${mlSum.stage}`}</p></div>
+              <button class="btn btn-s btn-sm" id="infMore" type="button" ${infLoading ? 'disabled' : ''}>${infLoading ? 'Loading…' : 'Load more now'}</button>
             </div>
           ` : ''}
         </div>`;
 
         vp.scrollTop = prevScroll;
-        function triggerInf() {
-          if (!canInf || infLoading) return;
-          infLoading = true;
+        const streamEl = vp.querySelector('#feedStream');
+        const bindCardHandlers = (root) => {
+          root.querySelectorAll('[data-sp]').forEach(b=>b.onclick=()=>{const id=b.getAttribute('data-sp');openSparks[id]=!openSparks[id];render();});
+          root.querySelectorAll('[data-htag]').forEach(b=>b.onclick=()=>{const tg=b.getAttribute('data-htag');recordSparkMl({tags:[tg]},'hashtag',2.0);state.feedQuery=tg;state.feedFilter='all';rHome(vp);vp.scrollTop=0;toast(`Filtered #${tg} · ML tuned`);});
+          root.querySelectorAll('[data-up]').forEach(b=>b.onclick=()=>openUserProfile(b.getAttribute('data-up')));
+          root.querySelectorAll('[data-vp-p]').forEach(b=>b.onclick=()=>{
+            const pid=b.getAttribute('data-vp-p'); const p=ensurePersistedPost(pid)||findAnyPost(pid); const oid=b.getAttribute('data-vp-o');
+            if(!p?.poll||p.poll.voted===oid)return;
+            p.poll.opts.forEach(o=>{if(o.id===oid)o.v++;if(o.id===p.poll.voted)o.v=Math.max(0,o.v-1);});
+            p.poll.voted=oid; recordSparkMl(p,'poll',2.2); save(); render(); toast('Poll vote recorded · ML tuned');
+          });
+          root.querySelectorAll('[data-lk]').forEach(b=>b.onclick=()=>{
+            const pid=b.getAttribute('data-lk'); const p=ensurePersistedPost(pid)||findAnyPost(pid); if(!p)return;
+            p.liked=!p.liked; p.likes+=p.liked?1:-1;
+            recordSparkMl(p, p.liked?'like':'unlike', p.liked?2.0:-1.2);
+            save(); render();
+          });
+          root.querySelectorAll('[data-rs]').forEach(b=>b.onclick=()=>{
+            const pid=b.getAttribute('data-rs'); const p=ensurePersistedPost(pid)||findAnyPost(pid); if(!p)return;
+            p.resparked=!p.resparked; p.resparks+=p.resparked?1:-1;
+            recordSparkMl(p, p.resparked?'repost':'unlike', p.resparked?3.2:-1.5);
+            save(); render(); toast(p.resparked?'Reposted · ML tuned':'Removed repost');
+          });
+          root.querySelectorAll('[data-sh]').forEach(b=>b.onclick=()=>{const pid=b.getAttribute('data-sh');const p=findAnyPost(pid);if(p){recordSparkMl(p,'share',3.5);openShareSheet(p);}});
+          root.querySelectorAll('[data-sv]').forEach(b=>b.onclick=()=>{
+            const pid=b.getAttribute('data-sv'); const p=ensurePersistedPost(pid)||findAnyPost(pid); if(!p)return;
+            p.saved=!p.saved;
+            recordSparkMl(p, p.saved?'save':'unsave', p.saved?4.0:-1.5);
+            save(); render(); toast(p.saved?'Saved to My Space · ML tuned':'Removed from Saved');
+          });
+          root.querySelectorAll('[data-pin]').forEach(b=>b.onclick=()=>{
+            const pid=b.getAttribute('data-pin'); const p=ensurePersistedPost(pid);
+            if(state.user.pinnedPostId===pid){state.user.pinnedPostId=null;toast('Unpinned from My Space');}
+            else if(p){state.user.pinnedPostId=pid;toast('Pinned to My Space');}
+            save(); render();
+          });
+          root.querySelectorAll('[data-cm]').forEach(b=>b.onclick=()=>{const id=b.getAttribute('data-cm');state.openCmts[id]=!state.openCmts[id];render();});
+          root.querySelectorAll('[data-cs]').forEach(b=>b.onclick=()=>{
+            const id=b.getAttribute('data-cs'); const inp=vp.querySelector(`[data-ci="${id}"]`); const val=clean(inp?.value||'',280);
+            if(!val)return;
+            const warn=checkMessageSafety(val); if(warn){toast(warn);return;}
+            const p=ensurePersistedPost(id)||findAnyPost(id);
+            if(p){p.comments.push({authorId:state.user.id,name:state.user.displayName,time:'Just now',body:val});recordSparkMl(p,'comment',3.0);save();render();toast('Comment posted · ML tuned');scheduleCommentBotReply(id,val);}
+          });
+          root.querySelectorAll('[data-ci]').forEach(inp=>inp.onkeydown=(e)=>{ if(e.key==='Enter'){ const id=inp.getAttribute('data-ci'); const btn=vp.querySelector(`[data-cs="${id}"]`); if(btn) btn.click(); } });
+          root.querySelectorAll('.post-photo-card').forEach(el=>{
+            if (el.querySelector('video')) return;
+            const card = el.closest('article.card');
+            const id = card?.querySelector('[data-lk]')?.getAttribute('data-lk');
+            if(!id) return;
+            el.style.cursor='pointer';
+            el.onclick=()=>{ const p=findAnyPost(id); if(p) { recordSparkMl(p,'like',1.0); openPhotoLightbox(p); } };
+          });
+          root.querySelectorAll('[data-open-watch]').forEach(el=>el.onclick=()=>{
+            const wid=el.getAttribute('data-open-watch');
+            go('watch');
+            if(wid){ setTimeout(()=>{ const t=document.querySelector(`[data-watch-id="${wid}"]`); if(t) t.scrollIntoView({behavior:'smooth',block:'center'}); }, 120); }
+          });
+          root.querySelectorAll('[data-mt]').forEach(b=>b.onclick=()=>{const id=b.getAttribute('data-mt');if(!state.muted.includes(id))state.muted.push(id);recordSparkMl({authorId:id,tags:[]},'mute',-2.5);save();render();toast('Account muted · ML updated');});
+          root.querySelectorAll('[data-bl]').forEach(b=>b.onclick=()=>{const id=b.getAttribute('data-bl');if(!state.blocked.includes(id))state.blocked.push(id);recordSparkMl({authorId:id,tags:[]},'block',-5.0);save();render();toast('Account blocked · ML updated');});
+          root.querySelectorAll('[data-rp]').forEach(b=>b.onclick=()=>openReport('post',b.getAttribute('data-rp'),b.getAttribute('data-rpl')));
+          if (dwellObserver) {
+            root.querySelectorAll('article[data-pid]').forEach(card => dwellObserver.observe(card));
+          }
+        };
+
+        disconnectFeedObservers();
+        if (typeof IntersectionObserver !== 'undefined' && state.settings.sparkMlEnabled) {
+          dwellObserver = new IntersectionObserver((entries) => {
+            entries.forEach(en => {
+              const pid = en.target.getAttribute('data-pid');
+              if (!pid || dwellRecorded.has(pid)) return;
+              if (en.isIntersecting) {
+                if (!dwellTimers.has(pid)) {
+                  const tm = setTimeout(() => {
+                    dwellTimers.delete(pid);
+                    if (!state.auth || !state.user || state.screen !== 'home' || dwellRecorded.has(pid)) return;
+                    const p = findAnyPost(pid);
+                    if (p) {
+                      dwellRecorded.add(pid);
+                      recordSparkMl(p, 'dwell', 0.35);
+                    }
+                  }, 2500);
+                  dwellTimers.set(pid, tm);
+                }
+              } else if (dwellTimers.has(pid)) {
+                clearTimeout(dwellTimers.get(pid));
+                dwellTimers.delete(pid);
+              }
+            });
+          }, { root: vp, threshold: 0.5 });
+        }
+
+        function updateInfFooter() {
           const stEl = vp.querySelector('#infStatus');
-          if (stEl) stEl.textContent = 'Loading more demo sparks…';
+          const spEl = vp.querySelector('#infSpin');
           const btnEl = vp.querySelector('#infMore');
-          if (btnEl) { btnEl.disabled = true; btnEl.textContent = 'Loading…'; }
+          const count = streamEl ? streamEl.querySelectorAll('article.card').length : ranked.length;
+          const ms = getSparkMlSummary();
+          if (stEl) stEl.textContent = infLoading ? 'Loading personalized posts, photos & videos…' : `Endless Feed · ${count} shown · ${ms.stage}`;
+          if (spEl) spEl.hidden = !infLoading;
+          if (btnEl) { btnEl.disabled = infLoading; btnEl.textContent = infLoading ? 'Loading…' : 'Load more now'; }
+          const mlBarEl = vp.querySelector('#mlHomeBar > span');
+          if (mlBarEl) mlBarEl.innerHTML = `🧠 <strong>Spark ML v2</strong> · ${state.settings.sparkMlEnabled ? `${esc(ms.stage)} (${ms.sigs} signals)${ms.topTags.length ? ' · #' + esc(ms.topTags[0]) : ''}` : 'Paused'}`;
+        }
+
+        function triggerInf() {
+          if (!canInf || infLoading || !state.auth || !state.user || state.screen !== 'home') return;
+          infLoading = true;
+          updateInfFooter();
           setTimeout(() => {
-            if (!state.auth || !state.user) { infLoading = false; return; }
-            appendDemoInfBatch(4);
+            if (!state.auth || !state.user || state.screen !== 'home' || !streamEl) { infLoading = false; return; }
+            const freshBatch = generateEndlessBatch(6);
+            const rankedBatch = rankList(freshBatch, joined, hide, userInterests);
+            const frag = document.createElement('div');
+            frag.innerHTML = rankedBatch.map(item => renderPostCardHtml(item)).join('');
+            const addedNodes = Array.from(frag.children);
+            addedNodes.forEach(node => streamEl.appendChild(node));
+            bindCardHandlers(streamEl);
+            // Rolling DOM window cap so marathon scrolling stays 60fps forever
+            const allCards = streamEl.querySelectorAll('article[data-pid]');
+            if (allCards.length > ENDLESS_DOM_CAP) {
+              const removeCnt = allCards.length - ENDLESS_DOM_CAP;
+              let freed = 0;
+              for (let k = 0; k < removeCnt; k++) {
+                const c = allCards[k];
+                if (c && !c.querySelector('video:not([paused])')) {
+                  freed += c.getBoundingClientRect().height + 12;
+                  c.remove();
+                }
+              }
+              if (freed > 0 && vp.scrollTop > freed) vp.scrollTop -= freed;
+            }
             infLoading = false;
-            if (state.screen === 'home') rHome(vp);
-          }, state.settings.reducedMotion ? 60 : 220);
+            updateInfFooter();
+          }, state.settings.reducedMotion ? 30 : 120);
+        }
+
+        if (canInf && typeof IntersectionObserver !== 'undefined') {
+          const sent = vp.querySelector('#infSentinel');
+          if (sent) {
+            infObserver = new IntersectionObserver((entries) => {
+              if (entries.some(e => e.isIntersecting)) triggerInf();
+            }, { root: vp, rootMargin: '900px 0px' });
+            infObserver.observe(sent);
+          }
         }
         vp.onscroll = canInf ? () => {
           if (state.screen !== 'home' || infLoading) return;
           if (vp.scrollHeight <= vp.clientHeight + 40) return;
-          if (vp.scrollHeight - (vp.scrollTop + vp.clientHeight) <= 240) triggerInf();
+          if (vp.scrollHeight - (vp.scrollTop + vp.clientHeight) <= 750) triggerInf();
         } : null;
         const infMoreBtn = vp.querySelector('#infMore');
         if (infMoreBtn) infMoreBtn.onclick = triggerInf;
-        const infBreakBtn = vp.querySelector('#infBreakOk');
-        if (infBreakBtn) infBreakBtn.onclick = () => { infBreakDismissedAt = ranked.length; rHome(vp); };
+        const mlTuneBtn = vp.querySelector('#mlTuneBtn');
+        if (mlTuneBtn) mlTuneBtn.onclick = () => go('settings');
 
-        vp.querySelectorAll('[data-sp]').forEach(b=>b.onclick=()=>{const id=b.getAttribute('data-sp');openSparks[id]=!openSparks[id];render();});
         vp.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{const st=state.stories.find(x=>x.id===b.getAttribute('data-st'));if(st)openStory(st);});
         vp.querySelector('#fq').oninput=(e)=>{state.feedQuery=e.target.value;render();const el=vp.querySelector('#fq');el.focus();el.setSelectionRange(el.value.length,el.value.length);};
         const fqClr = vp.querySelector('#fqClr'); if (fqClr) fqClr.onclick = () => { state.feedQuery = ''; rHome(vp); };
-        vp.querySelectorAll('[data-htag]').forEach(b=>b.onclick=()=>{ state.feedQuery = b.getAttribute('data-htag'); state.feedFilter = 'all'; rHome(vp); vp.scrollTop = 0; toast(`Filtered by #${b.getAttribute('data-htag')}`); });
         const hQuick = vp.querySelector('#hQuick'); if (hQuick) hQuick.onclick=()=>go('create');
         const hQPhoto = vp.querySelector('#hQPhoto'); if (hQPhoto) hQPhoto.onclick=()=>{ go('create'); setTimeout(()=>{ const el=document.getElementById('pImgIn'); if(el) el.click(); }, 80); };
         const hQVid = vp.querySelector('#hQVid'); if (hQVid) hQVid.onclick=()=>{ go('create'); setTimeout(()=>{ const el=document.getElementById('pVidIn'); if(el) el.click(); }, 80); };
@@ -3328,50 +3887,22 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         const dSync = vp.querySelector('#dSyncBtn'); if (dSync) dSync.onclick = () => syncDailyBotFeed(true);
         vp.querySelectorAll('[data-open-watch]').forEach(el => el.onclick = () => { const wid = el.getAttribute('data-open-watch'); go('watch'); if (wid) { setTimeout(() => { const vid = document.querySelector(`video[data-wid="${wid}"]`); if (vid) { vid.scrollIntoView({ behavior: 'smooth', block: 'center' }); vid.play().catch(() => {}); } else { const pbtn = document.querySelector(`[data-pl="${wid}"]`); if (pbtn) pbtn.click(); } }, 90); } });
         const mpAll = vp.querySelector('#mpAll'); if (mpAll) mpAll.onclick = () => { state.peopleQuery = state.feedQuery; state.peopleTab = 'all'; go('people'); };
-        vp.querySelectorAll('[data-up]').forEach(b=>b.onclick=()=>openUserProfile(b.getAttribute('data-up')));
         vp.querySelectorAll('[data-tf]').forEach(b=>b.onclick=()=>toggleFriend(b.getAttribute('data-tf')));
         vp.querySelectorAll('[data-ff]').forEach(b=>b.onclick=()=>{state.feedFilter=b.getAttribute('data-ff');render();});
-        vp.querySelectorAll('[data-vp-p]').forEach(b=>b.onclick=()=>{
-          const p=state.posts.find(x=>x.id===b.getAttribute('data-vp-p')); const oid=b.getAttribute('data-vp-o');
-          if(!p?.poll||p.poll.voted===oid)return;
-          p.poll.opts.forEach(o=>{if(o.id===oid)o.v++;if(o.id===p.poll.voted)o.v=Math.max(0,o.v-1);});
-          p.poll.voted=oid; save(); render(); toast('Poll vote recorded (demo)');
-        });
-        vp.querySelectorAll('[data-lk]').forEach(b=>b.onclick=()=>{const p=state.posts.find(x=>x.id===b.getAttribute('data-lk'));if(p){p.liked=!p.liked;p.likes+=p.liked?1:-1;save();render();}});
-        vp.querySelectorAll('[data-rs]').forEach(b=>b.onclick=()=>{const p=state.posts.find(x=>x.id===b.getAttribute('data-rs'));if(p){p.resparked=!p.resparked;p.resparks+=p.resparked?1:-1;save();render();toast(p.resparked?'Reposted to your feed!':'Removed repost');}});
-        vp.querySelectorAll('[data-sh]').forEach(b=>b.onclick=()=>{const p=state.posts.find(x=>x.id===b.getAttribute('data-sh'));if(p)openShareSheet(p);});
-        vp.querySelectorAll('[data-sv]').forEach(b=>b.onclick=()=>{const p=state.posts.find(x=>x.id===b.getAttribute('data-sv'));if(p){p.saved=!p.saved;save();render();toast(p.saved?'Saved to My Space':'Removed bookmark');}});
-        vp.querySelectorAll('[data-pin]').forEach(b=>b.onclick=()=>{
-          const pid = b.getAttribute('data-pin');
-          if (state.user.pinnedPostId === pid) { state.user.pinnedPostId = null; toast('Unpinned from My Space'); }
-          else { state.user.pinnedPostId = pid; toast('Pinned to My Space'); }
-          save(); render();
-        });
-        vp.querySelectorAll('[data-cm]').forEach(b=>b.onclick=()=>{const id=b.getAttribute('data-cm');state.openCmts[id]=!state.openCmts[id];render();});
-        vp.querySelectorAll('[data-cs]').forEach(b=>b.onclick=()=>{
-          const id=b.getAttribute('data-cs'); const inp=vp.querySelector(`[data-ci="${id}"]`); const val=clean(inp.value,280);
-          if(!val)return;
-          const warn=checkMessageSafety(val); if(warn){toast(warn);return;}
-          const p=state.posts.find(x=>x.id===id);
-          if(p){p.comments.push({authorId:state.user.id,name:state.user.displayName,time:'Just now',body:val});save();render();toast('Comment posted!');scheduleCommentBotReply(id, val);}
-        });
-        vp.querySelectorAll('[data-ci]').forEach(inp=>inp.onkeydown=(e)=>{ if(e.key==='Enter'){ const id=inp.getAttribute('data-ci'); const btn=vp.querySelector(`[data-cs="${id}"]`); if(btn) btn.click(); } });
-        vp.querySelectorAll('.post-photo-card').forEach(el=>{
-          const card = el.closest('article.card');
-          const id = card?.querySelector('[data-lk]')?.getAttribute('data-lk');
-          if(!id) return;
-          el.style.cursor='pointer';
-          el.onclick=()=>{ const p=state.posts.find(x=>x.id===id); if(p) openPhotoLightbox(p); };
-        });
-        vp.querySelectorAll('[data-mt]').forEach(b=>b.onclick=()=>{const id=b.getAttribute('data-mt');if(!state.muted.includes(id))state.muted.push(id);save();render();toast('Account muted (demo)');});
-        vp.querySelectorAll('[data-bl]').forEach(b=>b.onclick=()=>{const id=b.getAttribute('data-bl');if(!state.blocked.includes(id))state.blocked.push(id);save();render();toast('Account blocked (demo)');});
-        vp.querySelectorAll('[data-rp]').forEach(b=>b.onclick=()=>openReport('post',b.getAttribute('data-rp'),b.getAttribute('data-rpl')));
+        if (streamEl) bindCardHandlers(streamEl);
+        // Bind non-card profile links (e.g., search people matches)
+        vp.querySelectorAll('.card [data-up]').forEach(b=>{ if(!b.closest('#feedStream')) b.onclick=()=>openUserProfile(b.getAttribute('data-up')); });
+        // Pre-warm endless batch on first load so scrolling never pauses
+        if (canInf && sessionInfPosts.length < 4 && vp.scrollHeight <= vp.clientHeight + 260) {
+          triggerInf();
+        }
       }
 
       function rWatch(vp) {
         const cats = ['all', 'Photography', 'Lifestyle', 'Tech', 'Music'];
         const wf = state.watchFilter || 'all';
-        const list = (wf === 'all' ? state.watch : state.watch.filter(w => w.cat === wf)).filter(w => !w.isPrivate || (state.user && w.creatorId === state.user.id));
+        const combinedWatch = [...state.watch, ...sessionWatchExtras];
+        const list = (wf === 'all' ? combinedWatch : combinedWatch.filter(w => w.cat === wf)).filter(w => !w.isPrivate || (state.user && w.creatorId === state.user.id));
         vp.innerHTML = `<div class="pad">
           <div class="rb"><div><h1 class="t-h">Watch</h1><p class="t-m">Videos &amp; Live · Zero ad trackers</p></div>
             <div class="row" style="gap:5px;">
@@ -3423,7 +3954,58 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
               </div>
             </article>`;
           }).join('')}
+          <div id="watchSentinel" class="endless-sentinel" aria-hidden="true"></div>
+          <div class="card" style="align-items:center;text-align:center;gap:8px;padding:13px;">
+            <p class="t-m" id="watchInfStatus">Endless Watch · ${list.length} real videos with sound · Scroll for more</p>
+            <button class="btn btn-s btn-sm" id="watchInfMore" type="button">Load more videos</button>
+          </div>
         </div>`;
+        disconnectWatchObserver();
+        const addMoreWatch = () => {
+          if (watchInfLoading || state.screen !== 'watch' || !state.auth || !state.user) return;
+          watchInfLoading = true;
+          const prevWScroll = vp.scrollTop;
+          const hide = new Set([...state.blocked, ...state.muted]);
+          const { all } = getEndlessAuthors(hide);
+          const vPacks = ENDLESS_PACKS.filter(pk => Boolean(pk.videoKey));
+          const ml = ensureSparkMl();
+          const newItems = [];
+          for (let i = 0; i < 4; i++) {
+            watchInfCursor++;
+            const pk = pickWeighted(vPacks, x => 1 + x.tags.reduce((s,t)=>s+Math.max(0,ml.tags[t]||0),0)*0.4) || vPacks[watchInfCursor % vPacks.length];
+            const cr = all.length ? all[watchInfCursor % all.length] : { id:'user-elena', displayName:'Elena Ortiz', handle:'elena.demo' };
+            const vUrl = getBotVideoUrl(pk.videoKey);
+            if (!vUrl) continue;
+            const catMap = { 'c-sky':'Photography', 'c-calm':'Lifestyle', 'c-build':'Tech', 'c-green':'Lifestyle', 'c-sound':'Music' };
+            const viewsNum = (1.2 + ((watchInfCursor * 37) % 180) / 10).toFixed(1);
+            const item = {
+              id: `w-inf-${watchInfCursor}-${Date.now().toString(36)}`,
+              creatorId: cr.id, title: pk.videoTitle, creator: cr.displayName, handle: cr.handle,
+              dur: 8, videoUrl: vUrl, thumbKey: pk.photoKey,
+              cat: catMap[pk.cid] || 'Lifestyle', views: `${viewsNum}K views`,
+              cap: pk.captions[watchInfCursor % pk.captions.length],
+              likes: 120 + (watchInfCursor * 43) % 1900, liked: false, saved: false, follow: false, tone: 'studio',
+              tags: [...pk.tags]
+            };
+            sessionWatchExtras.push(item);
+            newItems.push(item);
+          }
+          if (sessionWatchExtras.length > 80) sessionWatchExtras = sessionWatchExtras.slice(-80);
+          watchInfLoading = false;
+          rWatch(vp);
+          vp.scrollTop = prevWScroll;
+        };
+        const wMore = vp.querySelector('#watchInfMore');
+        if (wMore) wMore.onclick = addMoreWatch;
+        if (typeof IntersectionObserver !== 'undefined') {
+          const wSent = vp.querySelector('#watchSentinel');
+          if (wSent) {
+            watchInfObserver = new IntersectionObserver((entries) => {
+              if (entries.some(e => e.isIntersecting) && vp.scrollHeight > vp.clientHeight + 40 && sessionWatchExtras.length < 80) addMoreWatch();
+            }, { root: vp, rootMargin: '280px 0px' });
+            watchInfObserver.observe(wSent);
+          }
+        }
         vp.querySelector('#wGoLive').onclick=()=>{ state.liveTab='rooms'; state.selLive=null; go('live'); };
         vp.querySelector('#ccT').onclick=()=>{state.settings.captionsAlwaysOn=!state.settings.captionsAlwaysOn;save();render();};
         vp.querySelector('#auT').onclick=()=>{
@@ -3442,9 +4024,9 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           state.playingId=id; state.watchProg[id]=state.watchProg[id]>=98?0:(state.watchProg[id]||0); render();
           playTimer=setInterval(()=>{state.watchProg[id]=(state.watchProg[id]||0)+5;const b=document.getElementById(`wp-${id}`);if(b)b.style.width=Math.min(100,state.watchProg[id])+'%';if(state.watchProg[id]>=100){clearInterval(playTimer);state.playingId=null;state.watchProg[id]=0;render();}},220);
         });
-        vp.querySelectorAll('[data-wf]').forEach(b=>b.onclick=()=>{const w=state.watch.find(x=>x.id===b.getAttribute('data-wf'));if(w){w.follow=!w.follow;save();render();toast(w.follow?`Subscribed to ${w.creator}`:`Unsubscribed from ${w.creator}`);}});
-        vp.querySelectorAll('[data-wl]').forEach(b=>b.onclick=()=>{const w=state.watch.find(x=>x.id===b.getAttribute('data-wl'));if(w){w.liked=!w.liked;w.likes+=w.liked?1:-1;save();render();}});
-        vp.querySelectorAll('[data-ws]').forEach(b=>b.onclick=()=>{const w=state.watch.find(x=>x.id===b.getAttribute('data-ws'));if(w){w.saved=!w.saved;save();render();}});
+        vp.querySelectorAll('[data-wf]').forEach(b=>b.onclick=()=>{const wid=b.getAttribute('data-wf');const w=state.watch.find(x=>x.id===wid)||sessionWatchExtras.find(x=>x.id===wid);if(w){w.follow=!w.follow;recordSparkMl(w,w.follow?'like':'unlike',w.follow?3.0:-1.0);save();render();toast(w.follow?`Subscribed to ${w.creator}`:`Unsubscribed from ${w.creator}`);}});
+        vp.querySelectorAll('[data-wl]').forEach(b=>b.onclick=()=>{const wid=b.getAttribute('data-wl');const w=state.watch.find(x=>x.id===wid)||sessionWatchExtras.find(x=>x.id===wid);if(w){w.liked=!w.liked;w.likes+=w.liked?1:-1;recordSparkMl(w,w.liked?'like':'unlike',w.liked?2.2:-1.2);save();render();}});
+        vp.querySelectorAll('[data-ws]').forEach(b=>b.onclick=()=>{const wid=b.getAttribute('data-ws');const w=state.watch.find(x=>x.id===wid)||sessionWatchExtras.find(x=>x.id===wid);if(w){w.saved=!w.saved;recordSparkMl(w,w.saved?'save':'unsave',w.saved?3.5:-1.5);save();render();}});
         vp.querySelectorAll('[data-wr]').forEach(b=>b.onclick=()=>openReport('video',b.getAttribute('data-wr'),b.getAttribute('data-wrl')));
       }
 
@@ -3914,6 +4496,16 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
             ${tg('autoDailyUpdates','Daily bot feed updates','Automatically post fresh bot photos, videos & updates throughout the day.')}
             ${tg('botMemoryEnabled','Bot conversation memory','Let demo bots remember your preferences & past chats locally on this device.')}
           </section>
+          <section class="card">
+            ${(() => {
+              const ms = getSparkMlSummary();
+              return `<div class="rb"><h2 class="t-s" style="color:var(--em-hi);">Spark ML v2 · Endless Feed</h2><span class="pill p-em">${esc(ms.stage)}</span></div>
+                ${tg('sparkMlEnabled','On-device ML personalization','Learn from your likes, saves, comments, video plays, and reading time to tune your endless feed.')}
+                <p class="t-m" style="font-size:12px;">Signals learned: <strong style="color:var(--txt);">${ms.sigs}</strong> · Posts scrolled: <strong style="color:var(--txt);">${ms.seenCount}</strong> · Videos played: <strong style="color:var(--txt);">${ms.watchPlays}</strong> · Fav format: <strong style="color:var(--txt);">${esc(ms.fmtLabel)}</strong></p>
+                ${ms.topTags.length ? `<div class="row wrap" style="gap:5px;">${ms.topTags.map(t=>`<span class="pill p-i">#${esc(t)}</span>`).join('')}</div>` : '<p class="t-m" style="font-size:11.5px;">Scroll, like, save, or watch videos to teach Spark ML what you love.</p>'}
+                <button id="mlResetBtn" class="btn btn-s btn-sm" type="button" style="align-self:flex-start;">Reset ML Model</button>`;
+            })()}
+          </section>
           <section class="card"><h2 class="t-s" style="color:var(--em-hi);">Account Storage Status</h2>
             <p class="t-2" style="font-size:12.5px;">${state.user?.cloudBacked ? '<strong>Cloud Synced (Supabase):</strong> Log in from any iPhone, iPad, or Android with your username &amp; password.' : (state.user?.isCustomAccount ? '<strong>Saved on this device (PBKDF2 encrypted):</strong> Your account, bio, avatar, posts &amp; settings survive Sign Out here. Cross-device login turns on once the Supabase anon key is connected.' : '<strong>Demo Persona:</strong> Create an account with a username &amp; password to save your profile across sign-outs.')}</p>
           </section>
@@ -4037,6 +4629,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         vp.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{const v=b.getAttribute('data-st');s.screenTimeReminderMins=v?Number(v):null;save();render();});
         vp.querySelectorAll('[data-ub]').forEach(b=>b.onclick=()=>{state.blocked=state.blocked.filter(x=>x!==b.getAttribute('data-ub'));save();render();});
         vp.querySelectorAll('[data-um]').forEach(b=>b.onclick=()=>{state.muted=state.muted.filter(x=>x!==b.getAttribute('data-um'));save();render();});
+        const mlResetBtn = vp.querySelector('#mlResetBtn'); if (mlResetBtn) mlResetBtn.onclick = () => { resetSparkMl(); render(); };
         const updCtr = vp.querySelector('#updCtr'); if (updCtr) updCtr.onclick = openUpdateCenter;
         const whatsNew = vp.querySelector('#whatsNew'); if (whatsNew) whatsNew.onclick = openChangelog;
         const chkUpd = vp.querySelector('#chkUpd'); if (chkUpd) chkUpd.onclick = async () => {
@@ -4059,7 +4652,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         vp.querySelector('#exp').onclick=openExport;
         vp.querySelector('#rst').onclick=()=>{
           pauseAllVideos(); cloudLogout();
-          clearInterval(playTimer); clearInterval(liveTimer); liveTimer=null; clearFriendTimers(); clearBotTimers(); clearTimeout(toastTimer);
+          clearInterval(playTimer); clearInterval(liveTimer); liveTimer=null; clearFriendTimers(); clearBotTimers(); clearTimeout(toastTimer); resetEndlessSession();
           closeModal(); toastEl.classList.remove('chat'); document.body.classList.remove('in-chat','kb-open');
           chatDraftText=''; keepChatFocus=false; fbDraftText=''; fbDraftRating=0; fbDraftCat='Feature';
           invitedSignup=false; activeLightboxPostId=null; openSparks={}; infLoading=false; quotaWarned=false;
@@ -4070,7 +4663,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         };
         vp.querySelector('#out').onclick=()=>{
           pauseAllVideos(); persistActiveAccountSnapshot(); cloudLogout();
-          clearInterval(playTimer); clearInterval(liveTimer); liveTimer=null; clearFriendTimers(); clearBotTimers();
+          clearInterval(playTimer); clearInterval(liveTimer); liveTimer=null; clearFriendTimers(); clearBotTimers(); resetEndlessSession();
           closeModal(); toastEl.classList.remove('chat'); document.body.classList.remove('in-chat','kb-open');
           chatDraftText=''; keepChatFocus=false; fbDraftText=''; fbDraftRating=0;
           invitedSignup=false; activeLightboxPostId=null; openSparks={}; infLoading=false;
