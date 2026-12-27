@@ -3325,20 +3325,21 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         const now = new Date();
         const curDate = localDateKey(now);
         const curHour = now.getHours();
-        const isToday = edition.date === curDate || Math.abs(now.getTime() - new Date(edition.date + 'T12:00:00').getTime()) < 36 * 3600 * 1000;
+        const isToday = edition.date === curDate;
         const existingIds = new Set(state.posts.map(p => p.id));
         const existingWatchIds = new Set(state.watch.map(w => w.id));
         let added = 0;
         const liveSlotIds = [];
         for (const sl of edition.slots) {
           if (!sl || !sl.id) continue;
-          const unlocked = !isToday || curHour >= (Number(sl.hour) || 0);
+          const unlocked = (edition.date < curDate) || (isToday && curHour >= (Number(sl.hour) || 0));
           if (!unlocked) continue;
           liveSlotIds.push(sl.slot);
           if (existingIds.has(sl.id)) continue;
           const u = findUser(sl.authorId) || DIRECTORY[0];
-          const sortTs = new Date(now.getFullYear(), now.getMonth(), now.getDate(), Number(sl.hour) || 0, 5, 0).getTime() + (sl.kind === 'video' ? 1 : 0);
-          const timeLbl = isToday ? relativeFromHour(Number(sl.hour) || 0) : 'Today';
+          const [ey, em, ed] = String(edition.date || curDate).split('-').map(Number);
+          const sortTs = new Date(ey || now.getFullYear(), (em || (now.getMonth()+1)) - 1, ed || now.getDate(), Number(sl.hour) || 0, 5, 0).getTime() + (sl.kind === 'video' ? 1 : 0);
+          const timeLbl = isToday ? relativeFromHour(Number(sl.hour) || 0) : 'Recent';
           if (sl.kind === 'video') {
             const safeVid = safeVideoSrc(sl.videoUrl) || getBotVideoUrl(sl.thumbKey);
             const watchId = 'w-' + sl.id;
@@ -3418,7 +3419,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           </div>
           <div class="daily-slots">
             ${DAILY_SLOT_DEFS.map(d => {
-              const live = curHour >= d.hour;
+              const live = curHour >= d.hour || liveSet.has(d.slot);
               return `<span class="d-slot ${live ? 'live' : ''}" title="${d.label} (${live ? 'Live' : 'Opens ' + d.timeText})">${d.icon} ${d.label}${live ? ' ✓' : ''}</span>`;
             }).join('')}
           </div>
@@ -3429,8 +3430,14 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         if (dailySyncBusy) return;
         if (!state.settings.autoDailyUpdates && !manual) return;
         dailySyncBusy = true;
-        // 1. Apply deterministic local edition immediately for zero-lag daily updates (even offline!)
-        const localAdded = applyDailyEdition(buildLocalDailyEdition(new Date()), { force: manual });
+        // 1. Apply deterministic local edition immediately (and yesterday's latest if before 6am so feed is always fresh!)
+        const nowLocal = new Date();
+        let localAdded = 0;
+        if (nowLocal.getHours() < 6) {
+          const yday = new Date(nowLocal.getTime() - 24 * 3600 * 1000);
+          localAdded += applyDailyEdition(buildLocalDailyEdition(yday), { force: manual });
+        }
+        localAdded += applyDailyEdition(buildLocalDailyEdition(nowLocal), { force: manual });
         if (localAdded > 0 && state.screen === 'home') render();
         // 2. Also fetch ./daily-feed.json (updated 4x daily by GitHub Actions on gh-pages)
         if (location.protocol === 'http:' || location.protocol === 'https:') {
