@@ -498,6 +498,18 @@
       width: 100%; height: 100%; max-width: 100%; max-height: 100%;
       object-fit: contain; display: block; background: #000000;
     }
+    .rec-pill {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 2px 8px; border-radius: 999px; font-size: 10.5px; font-weight: 700;
+      background: rgba(76, 201, 255, 0.14); border: 1px solid rgba(76, 201, 255, 0.36); color: var(--info);
+      max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+    .fs-rec-pill {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 2px 8px; border-radius: 999px; font-size: 10px; font-weight: 700;
+      background: rgba(78, 255, 133, 0.16); border: 1px solid rgba(78, 255, 133, 0.42); color: #4EFF85;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%;
+    }
     .fs-reel-footer {
       flex-shrink: 0;
       display: flex; flex-direction: column; gap: 7px;
@@ -569,7 +581,7 @@
   <div class="stage">
     <div id="frame" class="frame" role="application" aria-label="Sparzi Mobile 2.0">
       <header id="topbar" class="topbar" hidden></header>
-      <div id="demobar" class="demo-bar" hidden>v2.4.2 · Auto-Next &amp; Full-Screen Reels</div>
+      <div id="demobar" class="demo-bar" hidden>v2.4.3 · Smart Video Recommendations</div>
       <div id="ptr" class="ptr" aria-live="polite" hidden><span id="ptrIco" class="ptr-ico">↓</span><span id="ptrTxt">Pull down to refresh…</span></div>
       <main id="vp" class="vp"></main>
       <nav id="tabbar" class="tabbar" aria-label="Primary tabs" hidden></nav>
@@ -1564,7 +1576,7 @@
         draft.aud = 'friends';
       }
 
-      const APP_VERSION = '2.4.2';
+      const APP_VERSION = '2.4.3';
       // ---- v2.3.4 Share Demo Link, QR Code & Invite Onboarding ----
       const SHARE_SIGNUP_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html?start=signup';
       const SHARE_DUAL_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/side-by-side.html';
@@ -1733,12 +1745,12 @@
         const { all } = getEndlessAuthors(hide);
         const vPacks = ENDLESS_PACKS.filter(pk => Boolean(pk.videoKey));
         if (!vPacks.length || !all.length) return [];
-        const ml = typeof ensureSparkMl === 'function' ? ensureSparkMl() : { tags: {} };
+        const ml = typeof ensureSparkMl === 'function' ? ensureSparkMl() : { tags: {}, authors: {} };
         const slides = [];
         for (let i = 0; i < count; i++) {
           fsReelCursor++;
-          const pk = pickWeighted(vPacks, x => 1 + x.tags.reduce((s, t) => s + Math.max(0, ml.tags[t] || 0), 0) * 0.45) || vPacks[fsReelCursor % vPacks.length];
-          const cr = all[fsReelCursor % all.length];
+          const pk = pickWeighted(vPacks, x => 1 + x.tags.reduce((s, t) => s + Math.max(0, ml.tags[t] || 0), 0) * 0.65) || vPacks[fsReelCursor % vPacks.length];
+          const cr = pickWeighted(all, u => 1 + Math.max(0, (ml.authors[u.id] || 0) * 0.4) + (state.friendIds.includes(u.id) ? 1.5 : 0)) || all[fsReelCursor % all.length];
           const vUrl = getBotVideoUrl(pk.videoKey);
           if (!vUrl) continue;
           const postId = `fs-reel-${fsReelCursor}-${Date.now().toString(36)}`;
@@ -1754,6 +1766,7 @@
             isEndless: true, isBotAuthor: !cr.isMemberAccount
           };
           if (typeof sessionInfPosts !== 'undefined') sessionInfPosts.push(newObj);
+          const recMeta = (typeof rankVideoRecommendations === 'function') ? rankVideoRecommendations([Object.assign({}, newObj, { title: pk.videoTitle, videoUrl: vUrl, cap: newObj.body })])[0] : null;
           slides.push({
             id: postId,
             src: vUrl,
@@ -1768,6 +1781,8 @@
             liked: false,
             saved: false,
             startAt: 0,
+            score: recMeta ? recMeta.score : 82.0,
+            reason: recMeta ? recMeta.reason : 'Recommended for you',
             isRefObj: true
           });
         }
@@ -1787,11 +1802,15 @@
               <div class="col grow" style="gap:1px;min-width:0;">
                 <strong style="font-size:13.5px;color:#FFFFFF;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(item.creator)} <span style="color:rgba(255,255,255,0.62);font-weight:600;font-size:11.5px;">@${esc(item.handle)}</span></strong>
                 <span style="font-size:12px;color:rgba(255,255,255,0.85);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(item.title)}</span>
+                <div class="row" style="gap:5px;margin-top:2px;min-width:0;">
+                  <span class="fs-rec-pill">Spark ${Number(item.score || 82).toFixed(1)} · ${esc(item.reason || 'Recommended for you')}</span>
+                </div>
               </div>
-              <div class="row" style="gap:6px;flex-shrink:0;">
+              <div class="row" style="gap:5px;flex-shrink:0;">
                 <button class="fs-reel-btn ${item.liked ? 'on' : ''}" type="button" data-r-lk="${idx}" aria-label="Like reel">${item.liked ? '♥' : '♡'} ${item.likes}</button>
                 <button class="fs-reel-btn ${item.saved ? 'on' : ''}" type="button" data-r-sv="${idx}" aria-label="Save reel">${item.saved ? '★' : '☆'}</button>
-                <button class="fs-reel-btn" type="button" data-r-nxt="${idx}" aria-label="Next video">↓ Next</button>
+                <button class="fs-reel-btn" type="button" data-r-sh="${idx}" aria-label="Share reel">↗</button>
+                <button class="fs-reel-btn" type="button" data-r-nxt="${idx}" aria-label="Next video">↓</button>
               </div>
             </div>
             ${item.caption ? `<p style="font-size:11.5px;color:rgba(255,255,255,0.72);margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(item.caption)}</p>` : ''}
@@ -1881,6 +1900,7 @@
             if (real) { real.liked = it.liked; real.likes = it.likes; if (typeof recordSparkMl === 'function') recordSparkMl(real, it.liked ? 'like' : 'unlike', it.liked ? 2.2 : -1.2); save(); }
             btn.classList.toggle('on', it.liked);
             btn.textContent = `${it.liked ? '♥' : '♡'} ${it.likes}`;
+            if (it.liked) refreshUpcomingReels(i);
           });
           root.querySelectorAll('[data-r-sv]').forEach(btn => btn.onclick = () => {
             const i = Number(btn.getAttribute('data-r-sv'));
@@ -1890,13 +1910,50 @@
             if (real) { real.saved = it.saved; if (typeof recordSparkMl === 'function') recordSparkMl(real, it.saved ? 'save' : 'unsave', it.saved ? 3.8 : -1.5); save(); }
             btn.classList.toggle('on', it.saved);
             btn.textContent = it.saved ? '★' : '☆';
-            toast(it.saved ? 'Saved video!' : 'Removed from Saved');
+            toast(it.saved ? 'Saved! Updating upcoming recs…' : 'Removed from Saved');
+            if (it.saved) refreshUpcomingReels(i);
+          });
+          root.querySelectorAll('[data-r-sh]').forEach(btn => btn.onclick = () => {
+            const i = Number(btn.getAttribute('data-r-sh'));
+            const it = fsReelItems[i]; if (!it) return;
+            const real = (typeof findAnyPostOrWatch === 'function' ? findAnyPostOrWatch(it.id) : null) || it;
+            if (typeof recordSparkMl === 'function') recordSparkMl(real, 'share', 3.6);
+            if (typeof shareOrCopy === 'function') {
+              shareOrCopy(it.title || 'Sparzi Video', `${it.creator} (@${it.handle}): "${it.caption || it.title}"`, SHARE_BASE_URL, 'Video link copied! Upcoming recs tuned.');
+            } else {
+              toast('Video shared! Tuning upcoming videos…');
+            }
+            refreshUpcomingReels(i);
           });
           root.querySelectorAll('[data-r-nxt]').forEach(btn => btn.onclick = () => {
             const i = Number(btn.getAttribute('data-r-nxt'));
             if (i + 1 >= fsReelItems.length - 1) appendMoreReelSlides();
             scrollToReelIdx(i + 1);
           });
+        };
+
+        const refreshUpcomingReels = (curIdx) => {
+          if (!sc || host.hidden || !state.settings.sparkMlEnabled) return;
+          // Re-rank and refresh unseen slides strictly after curIdx + 1 so active playback never interrupts!
+          const keepFrom = curIdx + 2;
+          if (keepFrom >= fsReelItems.length) { appendMoreReelSlides(); return; }
+          const fresh = generateEndlessReelSlides(Math.max(4, fsReelItems.length - keepFrom));
+          if (!fresh.length) return;
+          fsReelItems = [...fsReelItems.slice(0, keepFrom), ...fresh];
+          sc.querySelectorAll('.fs-reel-slide').forEach(node => {
+            const nIdx = Number(node.getAttribute('data-reel-idx'));
+            if (nIdx >= keepFrom) {
+              if (fsReelObserver) { try { fsReelObserver.unobserve(node); } catch {} }
+              node.remove();
+            }
+          });
+          const frag = document.createElement('div');
+          frag.innerHTML = fresh.map((it, k) => renderReelSlideHtml(it, keepFrom + k)).join('');
+          Array.from(frag.children).forEach(node => {
+            sc.appendChild(node);
+            if (fsReelObserver) fsReelObserver.observe(node);
+          });
+          bindSlideButtons(sc);
         };
 
         const appendMoreReelSlides = () => {
@@ -2064,6 +2121,7 @@
       function openChangelog() {
         const h = document.getElementById('modalHost'); h.hidden = false;
         const items = [
+          ['v2.4.3 Smart Video Recommendations (Like, Post & Share)', 'Added built-in Spark Engine + Spark ML v2 video recommendations across Watch and Full-Screen Reels. Trains automatically on what you like, post, share, save, and watch — citing honest reasons like "Because you posted #coffee" and live re-ranking upcoming videos as you scroll!'],
           ['v2.4.2 Auto-Play Next & Full-Screen Vertical Reels', 'Videos now auto-advance to the next one when finished (with a Settings toggle). Tap any video or Full Screen to open the vertical infinite-scrolling Reels viewer with a dedicated top-right Exit button above the video so nothing covers playback.'],
           ['v2.4.0 Endless Mixed-Media Scrolling & Spark ML v2', 'Added on-device machine learning ranking (learns from likes, comments, reposts, saves, polls, shares, video plays, hashtags & dwell time with 15% discovery) plus a zero-lag endless Home & Watch feed mixing real photos, MP4 videos with sound, polls & posts from both bots and public users.'],
           ['v2.3.7 Clean Welcome Screen', 'Removed the overlapping profile picture strip from the Welcome screen for a cleaner, distraction-free launch view.'],
@@ -2270,6 +2328,7 @@
       }
 
       function openShareSheet(p) {
+        if (typeof recordSparkMl === 'function' && p) recordSparkMl(p, 'share', 3.6);
         const h = document.getElementById('modalHost'); h.hidden = false;
         const shareText = `${p.name} (@${p.handle}) on Sparzi:
 "${p.body}"
@@ -2360,7 +2419,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
 
       function rWelcome(vp) {
         vp.innerHTML = `<div style="flex:1;width:100%;min-height:100%;display:flex;flex-direction:column;justify-content:space-between;align-items:center;text-align:center;padding:calc(28px + env(safe-area-inset-top)) 22px calc(24px + env(safe-area-inset-bottom));background:linear-gradient(180deg, var(--elev) 0%, var(--base) 100%);gap:20px;">
-          <span class="pill p-em">UPDATE v2.4.2 · FULL-SCREEN REELS</span>
+          <span class="pill p-em">UPDATE v2.4.3 · SMART VIDEO RECS</span>
           <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;flex:1;max-width:460px;">
             <div style="padding:16px 20px;border-radius:28px;background:var(--card);border:1px solid var(--b-sub);box-shadow:0 12px 32px rgba(0,0,0,0.28);">${logo(104)}</div>
             <h1 style="font-size:50px;font-weight:900;font-style:italic;letter-spacing:-.05em;line-height:1;margin:0;">sparzi<span class="brand-dot">.</span></h1>
@@ -3569,6 +3628,8 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         return {
           tags: {},
           authors: {},
+          sources: {},
+          counts: { liked: 0, posted: 0, shared: 0, saved: 0, played: 0 },
           formats: { photo: 0, video: 0, poll: 0, text: 0 },
           interactions: 0,
           seenCount: 0,
@@ -3582,6 +3643,8 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         if (!obj || typeof obj !== 'object') return base;
         base.tags = (obj.tags && typeof obj.tags === 'object') ? Object.assign({}, obj.tags) : {};
         base.authors = (obj.authors && typeof obj.authors === 'object') ? Object.assign({}, obj.authors) : {};
+        base.sources = (obj.sources && typeof obj.sources === 'object') ? JSON.parse(JSON.stringify(obj.sources)) : {};
+        base.counts = Object.assign({ liked: 0, posted: 0, shared: 0, saved: 0, played: 0 }, (obj.counts && typeof obj.counts === 'object') ? obj.counts : {});
         base.formats = Object.assign({ photo: 0, video: 0, poll: 0, text: 0 }, (obj.formats && typeof obj.formats === 'object') ? obj.formats : {});
         base.interactions = Number.isFinite(obj.interactions) ? obj.interactions : 0;
         base.seenCount = Number.isFinite(obj.seenCount) ? obj.seenCount : 0;
@@ -3594,8 +3657,24 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         if (!state.sparkMl || typeof state.sparkMl !== 'object') state.sparkMl = defaultSparkMl();
         if (!state.sparkMl.tags) state.sparkMl.tags = {};
         if (!state.sparkMl.authors) state.sparkMl.authors = {};
+        if (!state.sparkMl.sources) state.sparkMl.sources = {};
+        if (!state.sparkMl.counts) state.sparkMl.counts = { liked: 0, posted: 0, shared: 0, saved: 0, played: 0 };
         if (!state.sparkMl.formats) state.sparkMl.formats = { photo: 0, video: 0, poll: 0, text: 0 };
         return state.sparkMl;
+      }
+      const ML_KEYWORDS = ['coffee','sunset','golden','coast','coastal','travel','music','beats','synth','ambient','design','coding','tech','ui','garden','herbs','plants','nature','rain','study','focus','food','market','fresh','photography','photo','camera','hiking','trail','workout','fitness','books','film','movie','gaming','art','cafe','morning'];
+      function extractTopicTags(item) {
+        const out = new Set();
+        const raw = Array.isArray(item.tags) ? item.tags : (item.cat ? [String(item.cat).toLowerCase()] : []);
+        raw.forEach(r => {
+          const t = String(r || '').toLowerCase().replace(/^#/, '').trim();
+          if (t && t.length >= 2) out.add(t);
+        });
+        const text = `${item.title || ''} ${item.body || ''} ${item.cap || ''} ${item.cat || ''}`.toLowerCase();
+        ML_KEYWORDS.forEach(kw => {
+          if (text.includes(kw)) out.add(kw === 'golden' ? 'goldenhour' : kw === 'coastal' ? 'coast' : kw === 'herbs' ? 'garden' : kw === 'movie' ? 'film' : kw === 'photo' || kw === 'camera' ? 'photography' : kw);
+        });
+        return Array.from(out).slice(0, 6);
       }
       let sessionInfPosts = [];
       let sessionWatchExtras = [];
@@ -3683,11 +3762,14 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           Object.keys(ml.tags).forEach(k => { ml.tags[k] = Math.round(ml.tags[k] * decay * 100) / 100; });
           Object.keys(ml.authors).forEach(k => { ml.authors[k] = Math.round(ml.authors[k] * decay * 100) / 100; });
         }
-        const tags = Array.isArray(item.tags) ? item.tags : (item.cat ? [String(item.cat).toLowerCase()] : []);
-        tags.forEach(rawTag => {
-          const t = String(rawTag || '').toLowerCase().replace(/^#/, '').trim();
-          if (!t) return;
+        const tags = extractTopicTags(item);
+        const srcKey = eventType === 'post' ? 'posted' : (eventType === 'share' || eventType === 'repost') ? 'shared' : eventType === 'save' ? 'saved' : eventType === 'videoPlay' ? 'played' : (eventType === 'like' || eventType === 'comment' || eventType === 'poll' || eventType === 'hashtag') ? 'liked' : null;
+        tags.forEach(t => {
           ml.tags[t] = Math.max(-12, Math.min(40, Math.round(((ml.tags[t] || 0) + weight) * 100) / 100));
+          if (srcKey && !isNeg) {
+            if (!ml.sources[t]) ml.sources[t] = {};
+            ml.sources[t][srcKey] = (ml.sources[t][srcKey] || 0) + 1;
+          }
         });
         const aid = item.authorId || item.creatorId;
         if (aid && (!state.user || aid !== state.user.id)) {
@@ -3699,13 +3781,73 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           ml.formats[fmt] = Math.max(-8, Math.min(40, Math.round(((ml.formats[fmt] || 0) + weight * 0.7) * 100) / 100));
         }
         if (eventType === 'dwell') ml.dwellHits = (ml.dwellHits || 0) + 1;
-        else if (eventType === 'videoPlay') { ml.watchPlays = (ml.watchPlays || 0) + 1; ml.interactions++; }
-        else if (!isNeg) ml.interactions = (ml.interactions || 0) + 1;
+        else if (eventType === 'videoPlay') { ml.watchPlays = (ml.watchPlays || 0) + 1; ml.counts.played = (ml.counts.played || 0) + 1; ml.interactions++; }
+        else if (!isNeg) {
+          ml.interactions = (ml.interactions || 0) + 1;
+          if (srcKey && ml.counts) ml.counts[srcKey] = (ml.counts[srcKey] || 0) + 1;
+        }
         ml.lastUpdated = Date.now();
         pruneMlMap(ml.tags, 44);
         pruneMlMap(ml.authors, 32);
+        // Prune source map in lockstep with top tags
+        Object.keys(ml.sources).forEach(k => { if (!(k in ml.tags)) delete ml.sources[k]; });
         if (eventType === 'dwell') scheduleMlSave();
         else save();
+      }
+      function getVideoRecReason(item, mlInfo) {
+        if (!state.settings.sparkMlEnabled) return 'Recommended in Watch';
+        const ml = ensureSparkMl();
+        const tags = extractTopicTags(item);
+        let bestTag = null, bestW = 0;
+        tags.forEach(t => {
+          const w = ml.tags[t] || 0;
+          if (w > bestW) { bestW = w; bestTag = t; }
+        });
+        if (bestTag && bestW >= 0.6) {
+          const src = ml.sources[bestTag] || {};
+          if (src.posted) return `Because you posted #${bestTag}`;
+          if (src.shared) return `Because you shared #${bestTag}`;
+          if (src.liked) return `Because you liked #${bestTag}`;
+          if (src.saved) return `Because you saved #${bestTag}`;
+          if (src.played) return `Because you watched #${bestTag}`;
+          return `Matches your interest #${bestTag}`;
+        }
+        if (item.follow) return `From ${item.creator || 'a creator you follow'}`;
+        if ((ml.authors[item.creatorId || item.authorId] || 0) >= 1.5) return `More from ${item.creator || item.name || 'this creator'}`;
+        if ((ml.interactions || 0) >= 2) return 'Fresh discovery pick';
+        return 'Trending in Watch';
+      }
+      function rankVideoRecommendations(videos) {
+        const joined = new Set(state.circles.filter(c => c.joined).map(c => c.id));
+        const hide = new Set([...state.blocked, ...state.muted]);
+        const userInterests = (state.user?.interests || []).map(i => i.toLowerCase());
+        return videos.map(w => {
+          const tags = extractTopicTags(w);
+          const hay = `${w.title || ''} ${w.cap || ''} ${w.cat || ''} ${tags.join(' ')}`.toLowerCase();
+          const iMatches = userInterests.filter(t => hay.includes(t)).length;
+          const isOwn = Boolean(state.user && w.creatorId === state.user.id);
+          const isFriend = Boolean(w.creatorId && state.friendIds.includes(w.creatorId));
+          const signals = {
+            interest: sparkNormalize(Math.min(100, 40 + iMatches * 22 + (w.follow ? 12 : 0))),
+            connection: sparkNormalize(isOwn ? 98 : isFriend ? 88 : w.follow ? 82 : 48),
+            quality: sparkNormalize(w.videoUrl ? 92 : 70),
+            engagement: sparkNormalize(Math.min(100, Math.round((w.likes || 0) * 0.04 + (w.saved ? 20 : 0)))),
+            freshness: sparkNormalize(w.isUserVideo ? 98 : (w.id && w.id.startsWith('w-inf-') ? 82 : 90)),
+            discovery: sparkNormalize(w.follow ? 46 : 86)
+          };
+          const baseScore = calculateSparkScore(signals, {
+            safetyApproved: true,
+            privacyAllowed: !w.isPrivate || isOwn,
+            ageAppropriate: true,
+            blocked: hide.has(w.creatorId)
+          });
+          if (baseScore === null) return null;
+          const mlProxy = Object.assign({}, w, { tags, authorId: w.creatorId });
+          const mlInfo = getSparkMlBoost(mlProxy);
+          const score = Math.round(Math.max(0, Math.min(100, baseScore + mlInfo.boost)) * 100) / 100;
+          const reason = getVideoRecReason(mlProxy, mlInfo);
+          return { w, score, signals, mlInfo, reason };
+        }).filter(Boolean).sort((a, b) => b.score - a.score);
       }
       function getSparkMlSummary() {
         const ml = ensureSparkMl();
@@ -3715,7 +3857,12 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         const fmtEntries = Object.entries(ml.formats).sort((a,b) => b[1] - a[1]);
         const topFmt = fmtEntries[0] && fmtEntries[0][1] > 0.5 ? fmtEntries[0][0] : 'balanced';
         const fmtLabel = { video: 'Videos', photo: 'Photos', poll: 'Polls', text: 'Posts', balanced: 'Mixed' }[topFmt] || 'Mixed';
-        return { sigs, stage, topTags, topFmt, fmtLabel, seenCount: ml.seenCount || 0, watchPlays: ml.watchPlays || 0 };
+        const c = ml.counts || {};
+        return {
+          sigs, stage, topTags, topFmt, fmtLabel,
+          seenCount: ml.seenCount || 0, watchPlays: ml.watchPlays || 0,
+          liked: c.liked || 0, posted: c.posted || 0, shared: c.shared || 0, saved: c.saved || 0
+        };
       }
       function getSparkMlBoost(p) {
         if (!state.settings.sparkMlEnabled) return { boost: 0, matchedTags: [], format: getPostFormat(p), stage: 'Paused' };
@@ -4198,7 +4345,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
             recordSparkMl(p, p.resparked?'repost':'unlike', p.resparked?3.2:-1.5);
             save(); render(); toast(p.resparked?'Reposted · ML tuned':'Removed repost');
           });
-          root.querySelectorAll('[data-sh]').forEach(b=>b.onclick=()=>{const pid=b.getAttribute('data-sh');const p=findAnyPost(pid);if(p){recordSparkMl(p,'share',3.5);openShareSheet(p);}});
+          root.querySelectorAll('[data-sh]').forEach(b=>b.onclick=()=>{const pid=b.getAttribute('data-sh');const p=findAnyPost(pid);if(p)openShareSheet(p);});
           root.querySelectorAll('[data-sv]').forEach(b=>b.onclick=()=>{
             const pid=b.getAttribute('data-sv'); const p=ensurePersistedPost(pid)||findAnyPost(pid); if(!p)return;
             p.saved=!p.saved;
@@ -4359,8 +4506,11 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         }
       }
 
-      function renderWatchCardHtml(w) {
+      function renderWatchCardHtml(w, recMeta = null) {
         const pl = state.playingId===w.id; const pr = state.watchProg[w.id]||0;
+        const meta = recMeta || (typeof rankVideoRecommendations === 'function' ? rankVideoRecommendations([w])[0] : null);
+        const recScore = meta ? meta.score : null;
+        const recReason = meta ? meta.reason : null;
         const tKey = w.thumbKey || WATCH_THUMBS[w.id];
         const tSrc = getPhotoByKey(tKey);
         const tSafe = safeImgSrc(tSrc);
@@ -4386,8 +4536,10 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
                 <div class="row" style="gap:6px;flex-wrap:wrap;align-items:center;">
                   <h2 style="font-size:14.5px;font-weight:800;line-height:1.28;">${esc(w.title)}</h2>
                   ${vUrl ? `<span class="video-meta-badge">0:08 · Sound</span>` : ''}
+                  ${recScore !== null ? `<span class="pill p-em" style="padding:1px 6px;font-size:9.5px;">Spark ${recScore.toFixed(1)}</span>` : ''}
                 </div>
                 <span class="t-m" style="font-size:11.5px;line-height:1.35;">${esc(w.creator)} · ${esc(w.views)}</span>
+                ${recReason ? `<span class="rec-pill" style="align-self:flex-start;margin-top:2px;">🧠 ${esc(recReason)}</span>` : ''}
               </div>
               <button class="yt-sub ${w.follow?'on':'off'}" data-wf="${w.id}" type="button">${w.follow?'Subscribed':'Subscribe'}</button>
             </div>
@@ -4404,7 +4556,10 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         const cats = ['all', 'Photography', 'Lifestyle', 'Tech', 'Music'];
         const wf = state.watchFilter || 'all';
         const combinedWatch = [...state.watch, ...sessionWatchExtras];
-        const list = (wf === 'all' ? combinedWatch : combinedWatch.filter(w => w.cat === wf)).filter(w => !w.isPrivate || (state.user && w.creatorId === state.user.id));
+        const filteredWatch = (wf === 'all' ? combinedWatch : combinedWatch.filter(w => w.cat === wf)).filter(w => !w.isPrivate || (state.user && w.creatorId === state.user.id));
+        const rankedWatch = rankVideoRecommendations(filteredWatch);
+        const list = rankedWatch.map(r => r.w);
+        const wMlSum = getSparkMlSummary();
         vp.innerHTML = `<div class="pad">
           <div class="rb"><div><h1 class="t-h">Watch</h1><p class="t-m">Videos &amp; Live · Zero ad trackers</p></div>
             <div class="row" style="gap:5px;">
@@ -4416,8 +4571,11 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
             ${cats.map(c => `<button class="chip ${wf===c?'on':''}" data-wcat="${c}" type="button">${c==='all'?'All':c}</button>`).join('')}
             <button id="wGoLive" class="chip" type="button" style="border-color:rgba(248,113,113,0.48);color:#FCA5A5;"><span class="live-dot" style="background:#F87171;"></span>Live Now (${state.liveRooms.length})</button>
           </div>
+          <div class="ml-bar">
+            <span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">🎯 <strong>Video Recs</strong> · ${state.settings.sparkMlEnabled ? `Liked ${wMlSum.liked} · Posted ${wMlSum.posted} · Shared ${wMlSum.shared}${wMlSum.topTags.length ? ' · #' + esc(wMlSum.topTags[0]) : ''}` : 'Paused'}</span>
+          </div>
           <div id="watchStream" class="col" style="gap:12px;">
-            ${list.map(w => renderWatchCardHtml(w)).join('')}
+            ${rankedWatch.map(r => renderWatchCardHtml(r.w, r)).join('')}
           </div>
           <div id="watchSentinel" class="endless-sentinel" aria-hidden="true"></div>
           <div class="card" style="align-items:center;text-align:center;gap:8px;padding:13px;">
@@ -4594,6 +4752,10 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           const newPostId = `post-${Date.now()}`;
           state.posts.unshift({id:newPostId,authorId:state.user.id,name:state.user.displayName,handle:state.user.handle,initials:state.user.initials,color:state.user.avatarColor,cid:c?.id,cname:c?.name,body,tags,tone:med?null:(draft.tone==='none'?null:draft.tone),media:med,mediaLbl:'Demo Spark Attachment',time:'Just now',likes:0,liked:false,resparks:0,resparked:false,saved:false,poll,comments:[],mine:true,visibility:(state.settings.privatePostsAndMedia?'friends':draft.aud),isPrivateMedia:Boolean(state.settings.privatePostsAndMedia||draft.aud==='friends')});
           state.user.sparksCount++;
+          const createdPostRef = state.posts[0];
+          if (createdPostRef && typeof recordSparkMl === 'function') {
+            recordSparkMl(createdPostRef, 'post', med?.type === 'video' ? 4.2 : 3.6);
+          }
           if (med && med.type === 'video' && safeVideoSrc(med.uri)) {
             state.watch.unshift({
               id: 'w-' + newPostId,
@@ -4976,7 +5138,8 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
               return `<div class="rb"><h2 class="t-s" style="color:var(--em-hi);">Spark ML v2 · Endless Feed</h2><span class="pill p-em">${esc(ms.stage)}</span></div>
                 ${tg('autoPlayNext','Auto-play next video','Automatically scroll and play the next video when one finishes.')}
                 ${tg('sparkMlEnabled','On-device ML personalization','Learn from your likes, saves, comments, video plays, and reading time to tune your endless feed.')}
-                <p class="t-m" style="font-size:12px;">Signals learned: <strong style="color:var(--txt);">${ms.sigs}</strong> · Posts scrolled: <strong style="color:var(--txt);">${ms.seenCount}</strong> · Videos played: <strong style="color:var(--txt);">${ms.watchPlays}</strong> · Fav format: <strong style="color:var(--txt);">${esc(ms.fmtLabel)}</strong></p>
+                <p class="t-m" style="font-size:12px;">Liked: <strong style="color:var(--txt);">${ms.liked}</strong> · Posted: <strong style="color:var(--txt);">${ms.posted}</strong> · Shared: <strong style="color:var(--txt);">${ms.shared}</strong> · Played: <strong style="color:var(--txt);">${ms.watchPlays}</strong></p>
+                <p class="t-m" style="font-size:11.5px;">Signals learned: <strong style="color:var(--txt);">${ms.sigs}</strong> · Posts scrolled: <strong style="color:var(--txt);">${ms.seenCount}</strong> · Fav format: <strong style="color:var(--txt);">${esc(ms.fmtLabel)}</strong></p>
                 ${ms.topTags.length ? `<div class="row wrap" style="gap:5px;">${ms.topTags.map(t=>`<span class="pill p-i">#${esc(t)}</span>`).join('')}</div>` : '<p class="t-m" style="font-size:11.5px;">Scroll, like, save, or watch videos to teach Spark ML what you love.</p>'}
                 <button id="mlResetBtn" class="btn btn-s btn-sm" type="button" style="align-self:flex-start;">Reset ML Model</button>`;
             })()}

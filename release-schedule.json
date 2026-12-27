@@ -1,7 +1,7 @@
 {
   "app": "Sparzi Mobile 2.0 Live Demo",
   "url": "https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html",
-  "currentVersion": "2.4.2",
+  "currentVersion": "2.4.3",
   "cadence": {
     "miniBugFixUpdates": {
       "frequency": "every_2_weeks",
@@ -43,8 +43,9 @@
   },
   "lastUpdated": "2026-12-27",
   "latestReleaseNotes": [
-    "Enabled automatic advance & playback to the next video when any video ends (inline Home, Watch, and full-screen Reels, with an Auto-play next video toggle in Settings and Reels top bar)",
-    "Added tap-to-open Full-Screen Vertical Reels viewer (with WebKit-safe upper tap overlay leaving native bottom controls usable, plus Full Screen button)",
-    "Placed Exit button in a dedicated top-right safe-area bar strictly above the playing video stage (zero overlap / never overshadows playback) with infinite vertical scrolling powered by Spark ML v2"
+    "Added Spark Engine + Spark ML v2 video recommendations driven by what you like, post (with auto keyword extraction), share, save, and watch",
+    "Added live recommendation scores and transparent reason chips (e.g. 'Because you posted #coffee', 'Because you shared #sunset', 'Because you liked #music') across Watch and Full-Screen Reels",
+    "Added Share button and real-time upcoming-slide re-ranking inside Full-Screen Reels so liking, saving, or sharing immediately adapts the next videos you swipe into",
+    "Fixed double-counting of share signals and added Liked / Posted / Shared / Played breakdown in Settings -> Spark ML v2"
   ]
 }
