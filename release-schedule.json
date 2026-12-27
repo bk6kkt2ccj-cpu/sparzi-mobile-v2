@@ -1,7 +1,7 @@
 {
   "app": "Sparzi Mobile 2.0 Live Demo",
   "url": "https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html",
-  "currentVersion": "2.2.0",
+  "currentVersion": "2.2.1",
   "cadence": {
     "miniBugFixUpdates": {
       "frequency": "every_2_weeks",
@@ -42,5 +42,13 @@
       "Spark AI smart post rewriter & tone selector",
       "Full-screen vertical swipe mode in Watch"
     ]
-  }
+  },
+  "lastUpdated": "2026-12-26",
+  "latestReleaseNotes": [
+    "Added swipe-down pull-to-refresh gesture on Home, Find Friends, Notifications, Circles, and Watch",
+    "Pulling to refresh loads a fresh photo post on Home and triggers a new demo friend request",
+    "Added unread friend request badge on the Find Friends top-bar icon and Friends notification filter",
+    "Tapping a friend request notification opens Find Friends directly to the Requests tab",
+    "Added Refresh buttons on Home and Find Friends for desktop/side-by-side testing"
+  ]
 }

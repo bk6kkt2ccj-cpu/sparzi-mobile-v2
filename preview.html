@@ -78,6 +78,19 @@
       text-align: center; padding: 3px calc(10px + env(safe-area-inset-right)) 3px calc(10px + env(safe-area-inset-left)); font-size: 10px; font-weight: 700; letter-spacing: 0.25px;
       color: #4EFF85; background: rgba(24, 216, 87, 0.08); border-bottom: 1px solid rgba(78, 255, 133, 0.16); flex-shrink: 0;
     }
+    .ptr {
+      height: 0; overflow: hidden; flex-shrink: 0; display: flex; align-items: center; justify-content: center; gap: 8px;
+      background: linear-gradient(180deg, rgba(24,216,87,0.14), rgba(11,15,23,0.92));
+      color: var(--em-hi); font-size: 12px; font-weight: 800; letter-spacing: 0.2px;
+      border-bottom: 1px solid transparent; transition: height .18s ease, opacity .18s ease; opacity: 0;
+    }
+    .ptr.pulling { transition: none; opacity: 1; border-bottom-color: rgba(78,255,133,0.28); }
+    .ptr.ready { color: #FFFFFF; background: linear-gradient(180deg, rgba(24,216,87,0.28), rgba(11,15,23,0.96)); border-bottom-color: var(--em-brd); }
+    .ptr.loading { height: 48px; opacity: 1; border-bottom-color: var(--em-brd); }
+    .ptr-ico { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; font-size: 14px; font-weight: 900; transition: transform .16s ease; }
+    .ptr.ready .ptr-ico { transform: rotate(180deg); }
+    .ptr.loading .ptr-ico { animation: ptrSpin .75s linear infinite; }
+    @keyframes ptrSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
     .vp {
       flex: 1; min-height: 0; width: 100%; overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; display: flex; flex-direction: column;
       background: var(--base);
@@ -321,7 +334,8 @@
   <div class="stage">
     <div id="frame" class="frame" role="application" aria-label="Sparzi Mobile 2.0">
       <header id="topbar" class="topbar" hidden></header>
-      <div id="demobar" class="demo-bar" hidden>v2.2.0 · Android + iPhone Sync · Demo Bots</div>
+      <div id="demobar" class="demo-bar" hidden>v2.2.1 · Pull-to-Refresh · Friend Requests</div>
+      <div id="ptr" class="ptr" aria-live="polite" hidden><span id="ptrIco" class="ptr-ico">↓</span><span id="ptrTxt">Pull down to refresh…</span></div>
       <main id="vp" class="vp"></main>
       <nav id="tabbar" class="tabbar" aria-label="Primary tabs" hidden></nav>
       <div id="toast" class="toast" role="alert" hidden></div>
@@ -422,7 +436,7 @@
       }
       function postPhotoHtml(p) {
         if (p.media) return mediaHtml(p.media);
-        const mapped = POST_PHOTOS[p.id];
+        const mapped = POST_PHOTOS[p.id] || (p.photoKey ? { key: p.photoKey, cap: p.photoCaption || p.mediaLbl || "Fresh Demo Photo" } : null);
         if (mapped && MEDIA_POSTS[mapped.key]) {
           const cap = esc(p.photoCaption || mapped.cap);
           return `<figure class="post-photo-card"><img class="post-photo-img" src="${MEDIA_POSTS[mapped.key]}" alt="${cap}"/><figcaption class="post-photo-cap"><span>📸</span><span>${cap}</span></figcaption></figure>`;
@@ -1103,14 +1117,15 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         tb.style.display = isAuth ? 'none' : '';
         db.style.display = isAuth ? 'none' : '';
         nav.style.display = isAuth ? 'none' : '';
-        if (isAuth) { tb.innerHTML = ''; nav.innerHTML = ''; return; }
+        if (isAuth) { tb.innerHTML = ''; nav.innerHTML = ''; const pt = document.getElementById('ptr'); if (pt) { pt.hidden = true; pt.style.height = '0px'; pt.classList.remove('pulling','ready','loading'); } return; }
         const bl = new Set(state.blocked);
         const mc = state.convs.reduce((s,c)=>s+(bl.has(c.pid)?0:c.unread),0);
         const nc = state.notifs.filter(n=>!n.read).length;
+        const frc = state.incomingFriendIds.filter(id=>!bl.has(id)).length;
         const ttl = { messages: 'Messages', notifications: 'Notifications', settings: 'Settings & Privacy', people: 'Find Friends', user_profile: 'Profile', ai: 'Spark AI', live: 'Sparzi Live' }[state.screen];
         const bk = Boolean(ttl);
         tb.innerHTML = `<div class="row">${bk ? `<button class="ico-btn" id="bk" type="button" aria-label="Back">${ico.back}</button><span style="font-size:18px;font-weight:800;">${esc(ttl)}</span>` : `<span class="brand-word">sparzi<span class="brand-dot">.</span></span>`}</div>
-          <div class="row">${!bk ? `<button class="ico-btn ai" id="goAI" type="button" aria-label="Spark AI assistant">${ico.spark}</button><button class="ico-btn" id="goP" type="button" aria-label="Search people">${ico.search || '🔍'}</button>` : ''}<button class="ico-btn ${state.screen==='messages'?'on':''}" id="goM" type="button" aria-label="Messages">${ico.msg}${mc?`<span class="dot">${mc}</span>`:''}</button>
+          <div class="row">${!bk ? `<button class="ico-btn ai" id="goAI" type="button" aria-label="Spark AI assistant">${ico.spark}</button><button class="ico-btn" id="goP" type="button" aria-label="${frc?`Find Friends, ${frc} requests`:`Search people`}">${ico.search || '🔍'}${frc?`<span class="dot">${frc}</span>`:""}</button>` : ''}<button class="ico-btn ${state.screen==='messages'?'on':''}" id="goM" type="button" aria-label="Messages">${ico.msg}${mc?`<span class="dot">${mc}</span>`:''}</button>
           <button class="ico-btn ${state.screen==='notifications'?'on':''}" id="goN" type="button" aria-label="Notifications">${ico.bell}${nc?`<span class="dot">${nc}</span>`:''}</button></div>`;
         if (bk) tb.querySelector('#bk').onclick = () => go(state.screen==='settings'?'my_space':state.screen==='user_profile'?'people':state.tab);
         const goAI = tb.querySelector('#goAI'); if (goAI) goAI.onclick = () => go('ai');
@@ -1134,7 +1149,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           ['user-kai','KN','Kai','#3B82F6']
         ];
         vp.innerHTML = `<div style="flex:1;width:100%;min-height:100%;display:flex;flex-direction:column;justify-content:space-between;align-items:center;text-align:center;padding:calc(28px + env(safe-area-inset-top)) 22px calc(24px + env(safe-area-inset-bottom));background:linear-gradient(180deg, #111827 0%, #0F141E 100%);gap:20px;">
-          <span class="pill p-em">UPDATE v2.2.0 · ANDROID &amp; iPHONE</span>
+          <span class="pill p-em">UPDATE v2.2.1 · PULL-TO-REFRESH</span>
           <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;flex:1;max-width:460px;">
             <div style="padding:16px 20px;border-radius:28px;background:var(--card);border:1px solid var(--b-sub);box-shadow:0 12px 32px rgba(0,0,0,0.28);">${logo(104)}</div>
             <h1 style="font-size:50px;font-weight:900;font-style:italic;letter-spacing:-.05em;line-height:1;margin:0;">sparzi<span class="brand-dot">.</span></h1>
@@ -1617,6 +1632,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
             <button id="hLive" class="chip" type="button" style="border-color:rgba(248,113,113,0.48);color:#FCA5A5;"><span class="live-dot" style="background:#F87171;"></span>Live (${state.liveRooms.length})</button>
             <button id="hAI" class="chip ai-chip" type="button">✦ Spark AI</button>
             <button id="hPpl" class="chip" type="button">${state.incomingFriendIds.length?`Friends (${state.incomingFriendIds.length})`:'Friends'}</button>
+            <button id="hRef" class="chip" type="button" aria-label="Refresh feed and check friend requests">↻ Refresh</button>
           </div>
           <div class="search-wrap">
             <input id="fq" class="inp" placeholder="Search sparks, people, or #tags…" value="${esc(state.feedQuery)}" style="min-height:42px;border-radius:999px;padding:7px 42px 7px 14px;"/>
@@ -1749,6 +1765,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         const hAI = vp.querySelector('#hAI'); if (hAI) hAI.onclick=()=>go('ai');
         vp.querySelectorAll('[data-lv]').forEach(b=>b.onclick=()=>{ state.selLive=b.getAttribute('data-lv'); state.liveTab='rooms'; go('live'); });
         const hPpl = vp.querySelector('#hPpl'); if (hPpl) hPpl.onclick = () => go('people');
+        const hRef = vp.querySelector('#hRef'); if (hRef) hRef.onclick = () => triggerDemoRefresh();
         const mpAll = vp.querySelector('#mpAll'); if (mpAll) mpAll.onclick = () => { state.peopleQuery = state.feedQuery; state.peopleTab = 'all'; go('people'); };
         vp.querySelectorAll('[data-up]').forEach(b=>b.onclick=()=>openUserProfile(b.getAttribute('data-up')));
         vp.querySelectorAll('[data-tf]').forEach(b=>b.onclick=()=>toggleFriend(b.getAttribute('data-tf')));
@@ -2130,10 +2147,11 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           circle: ['◎', '#4EFF85', 'rgba(78,255,133,0.14)'],
           message: ['✉', '#38BDF8', 'rgba(56,189,248,0.15)'],
           comment: ['💬', '#E2E8F0', 'rgba(226,232,240,0.12)'],
-          safety: ['🛡', '#FBBF24', 'rgba(251,191,36,0.16)']
+          safety: ['🛡', '#FBBF24', 'rgba(251,191,36,0.16)'],
+          friend: ['👋', '#4EFF85', 'rgba(24,216,87,0.16)']
         };
         vp.innerHTML = `<div class="pad"><div class="rb"><h1 class="t-h">Notifications</h1><button id="mall" class="btn btn-s btn-sm" type="button">Mark all read</button></div>
-          <div class="rail">${[['all','All'],['like','Likes'],['circle','Circles'],['message','Messages'],['safety','Safety']].map(([k,l])=>`<button class="chip ${state.notifFilter===k?'on':''}" data-nf="${k}" type="button">${l}</button>`).join('')}</div>
+          <div class="rail">${[['all','All'],['friend','Friends'],['like','Likes'],['circle','Circles'],['message','Messages'],['safety','Safety']].map(([k,l])=>`<button class="chip ${state.notifFilter===k?'on':''}" data-nf="${k}" type="button">${l}</button>`).join('')}</div>
           ${groups.map(([g,arr])=>`<span class="lbl" style="color:var(--em-hi);margin:2px 0 -4px;">${g}</span>${arr.map(n=>{
             const [gChar,gCol,gBg] = nMeta[n.cat] || ['◎','#4EFF85','rgba(78,255,133,0.14)'];
             return `<button class="card" data-ni="${n.id}" type="button" style="text-align:left;cursor:pointer;color:var(--txt);${n.read?'':'border-color:var(--em-brd);background:rgba(24,216,87,0.08);'}">
@@ -2150,7 +2168,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         </div>`;
         vp.querySelector('#mall').onclick=()=>{state.notifs.forEach(n=>n.read=true);save();render();toast('All marked read');};
         vp.querySelectorAll('[data-nf]').forEach(b=>b.onclick=()=>{state.notifFilter=b.getAttribute('data-nf');render();});
-        vp.querySelectorAll('[data-ni]').forEach(b=>b.onclick=()=>{const n=state.notifs.find(x=>x.id===b.getAttribute('data-ni'));if(n){n.read=true;save();if(n.go)go(n.go);else render();}});
+        vp.querySelectorAll('[data-ni]').forEach(b=>b.onclick=()=>{const n=state.notifs.find(x=>x.id===b.getAttribute('data-ni'));if(n){n.read=true;if(n.tab==='requests')state.peopleTab='requests';save();if(n.go)go(n.go);else render();}});
       }
 
       function rSettings(vp) {
@@ -2242,7 +2260,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         const list = state.peopleTab === 'friends' ? base.filter(u => fr.has(u.id)) : state.peopleTab === 'requests' ? base.filter(u => inc.has(u.id)) : base;
         vp.innerHTML = `<div class="pad">
           <div class="card">
-            <h1 class="t-s">Find Friends &amp; Profiles</h1>
+            <div class="rb"><h1 class="t-s">Find Friends &amp; Profiles</h1><button id="pRef" class="btn btn-s btn-sm" type="button" aria-label="Refresh friend requests">↻ Refresh</button></div>
             <p class="t-m">Search fictional demo members by name, @handle, or interest.</p>
             <input id="pq" class="inp" placeholder="Search name, @handle, or interest…" value="${esc(state.peopleQuery)}" style="min-height:42px;border-radius:999px;padding:8px 15px;"/>
             <div class="rail">
@@ -2269,6 +2287,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
             </article>`;
           }).join('')}
         </div>`;
+        const pRef = vp.querySelector('#pRef'); if (pRef) pRef.onclick = () => triggerDemoRefresh();
         const pq = vp.querySelector('#pq');
         pq.oninput = (e) => { state.peopleQuery = e.target.value; rPeople(vp); const el = vp.querySelector('#pq'); el.focus(); el.setSelectionRange(el.value.length, el.value.length); };
         vp.querySelectorAll('[data-ptab]').forEach(b=>b.onclick=()=>{ state.peopleTab = b.getAttribute('data-ptab'); rPeople(vp); });
@@ -2624,6 +2643,188 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           save(); rLive(vp); toast('You’re live (simulated demo)!');
         };
       }
+
+
+      const REFRESH_POST_POOL = [
+        { authorId:'user-samira', name:'Samira Patel', handle:'samira.demo', initials:'SP', color:'#6366F1', cid:'c-cos', cname:'Golden Hour Photos', body:'Picked up a new paperback and snapped the window light at my favorite café table. Best afternoon reset.', tags:['books','coffee','photography'], photoKey:'maya_desk', photoCaption:'Afternoon Café Light · Demo Photo', tone:'cafe', likes:44, resparks:7 },
+        { authorId:'user-leo', name:'Leo Martinez', handle:'leo.demo', initials:'LM', color:'#059669', cid:'c-grn', cname:'Home & Garden', body:'Morning trail run hit every green park on the east loop! Who else is getting outside this weekend?', tags:['fitness','nature','community'], photoKey:'elena_scenic', photoCaption:'Morning Trail Overlook · Demo Photo', tone:'sunset', likes:62, resparks:11 },
+        { authorId:'user-nora', name:'Nora Kim', handle:'nora.demo', initials:'NK', color:'#22C55E', cid:'c-cal', cname:'Daily Creatives', body:'Testing a cozy warm-slate UI palette and fresh desk setup for my weekend illustration sprint.', tags:['design','art','lifestyle'], photoKey:'tariq_setup', photoCaption:'Weekend Desk Setup · Demo Photo', tone:'studio', likes:51, resparks:9 },
+        { authorId:'user-kai', name:'Kai Novak', handle:'kai.demo', initials:'KN', color:'#3B82F6', cid:'c-snd', cname:'Beat Makers & Music', body:'Dropped a quick warm-pad chord loop between coffee breaks — headphones recommended.', tags:['music','beats','lofi'], photoKey:'kai_synth', photoCaption:'Afternoon Synth Loop · Demo Photo', tone:'music', likes:39, resparks:6 },
+        { authorId:'user-hana', name:'Hana Sato', handle:'hana.demo', initials:'HS', color:'#14B8A6', cid:'c-grn', cname:'Home & Garden', body:'Sun finally hit the balcony herb crate — mint and rosemary are thriving this week!', tags:['garden','nature','home'], photoKey:'hana_garden', photoCaption:'Fresh Balcony Herbs · Demo Photo', tone:'nature', likes:58, resparks:8 }
+      ];
+      let ptrBusy = false;
+      function spawnDemoFriendRequest() {
+        const bl = new Set(state.blocked);
+        const fr = new Set(state.friendIds);
+        const inc = new Set(state.incomingFriendIds);
+        const meId = state.user ? state.user.id : '';
+        const candidates = DIRECTORY.filter(u => u.id !== meId && !bl.has(u.id) && !fr.has(u.id) && !inc.has(u.id));
+        if (!candidates.length) return null;
+        const pick = candidates[Math.floor(Math.random() * candidates.length)];
+        state.incomingFriendIds = [pick.id, ...state.incomingFriendIds];
+        state.notifs.unshift({
+          id: 'nf-' + Date.now() + '-' + Math.floor(Math.random() * 999),
+          cat: 'friend',
+          grp: 'Today',
+          title: pick.displayName + ' sent a friend request',
+          body: '@' + pick.handle + ' wants to connect with you on Sparzi (Demo).',
+          time: 'Just now',
+          read: false,
+          go: 'people',
+          tab: 'requests'
+        });
+        return pick;
+      }
+      function spawnRefreshedPost() {
+        const cursor = (state.refreshCount || 0);
+        const tpl = REFRESH_POST_POOL[cursor % REFRESH_POST_POOL.length];
+        state.refreshCount = cursor + 1;
+        const post = {
+          id: 'refresh-' + Date.now() + '-' + cursor,
+          authorId: tpl.authorId,
+          name: tpl.name,
+          handle: tpl.handle,
+          initials: tpl.initials,
+          color: tpl.color,
+          cid: tpl.cid,
+          cname: tpl.cname,
+          body: tpl.body,
+          tags: [...tpl.tags],
+          photoKey: tpl.photoKey,
+          photoCaption: tpl.photoCaption,
+          tone: tpl.tone,
+          mediaLbl: tpl.photoCaption,
+          time: 'Just now',
+          likes: tpl.likes + Math.floor(Math.random() * 12),
+          liked: false,
+          resparks: tpl.resparks,
+          resparked: false,
+          saved: false,
+          comments: []
+        };
+        state.posts.unshift(post);
+        return post;
+      }
+      function triggerDemoRefresh() {
+        if (ptrBusy) return;
+        const isAuth = state.auth && state.user && !['welcome','registration','login'].includes(state.screen);
+        if (!isAuth) return;
+        const ptrEl = document.getElementById('ptr');
+        const ptrIco = document.getElementById('ptrIco');
+        const ptrTxt = document.getElementById('ptrTxt');
+        ptrBusy = true;
+        if (ptrEl) {
+          ptrEl.hidden = false;
+          ptrEl.classList.remove('pulling', 'ready');
+          ptrEl.classList.add('loading');
+          ptrEl.style.height = '48px';
+          if (ptrIco) ptrIco.textContent = '↻';
+          if (ptrTxt) ptrTxt.textContent = 'Refreshing feed & checking friend requests…';
+        }
+        setTimeout(() => {
+          const reqUser = spawnDemoFriendRequest();
+          const newPost = state.screen === 'home' ? spawnRefreshedPost() : null;
+          if (state.screen === 'home' && !newPost) spawnRefreshedPost();
+          if (reqUser && state.screen === 'people') {
+            state.peopleTab = 'requests';
+          }
+          save();
+          render();
+          const vpNow = document.getElementById('vp');
+          if (vpNow) vpNow.scrollTop = 0;
+          if (reqUser && newPost) {
+            toast('Refreshed! +1 post & friend request from ' + reqUser.displayName + ' 👋');
+          } else if (reqUser) {
+            toast('New friend request from ' + reqUser.displayName + ' 👋');
+          } else if (newPost) {
+            toast('Feed refreshed with a new demo post ✨');
+          } else {
+            toast('All caught up! Every demo member is connected.');
+          }
+          setTimeout(() => {
+            if (ptrEl) {
+              ptrEl.classList.remove('loading', 'ready', 'pulling');
+              ptrEl.style.height = '0px';
+              setTimeout(() => { if (!ptrBusy) ptrEl.hidden = true; }, 190);
+            }
+            ptrBusy = false;
+          }, 260);
+        }, 420);
+      }
+      // Swipe-down Pull-to-Refresh (Touch + Pointer drag) on top-level scrollable feeds
+      (function initPullToRefresh() {
+        const PTR_SCREENS = new Set(['home', 'people', 'notifications', 'circles', 'watch']);
+        const THRESH = 68;
+        let startY = null, pullDist = 0, activeDrag = false;
+        const vpEl = document.getElementById('vp');
+        const ptrEl = document.getElementById('ptr');
+        const ptrIco = document.getElementById('ptrIco');
+        const ptrTxt = document.getElementById('ptrTxt');
+        function canPull() {
+          return !ptrBusy && state.auth && state.user && PTR_SCREENS.has(state.screen) && vpEl.scrollTop <= 1;
+        }
+        function showPull(dist) {
+          const clamped = Math.min(92, Math.max(0, dist));
+          const h = Math.round(clamped * 0.65);
+          ptrEl.hidden = false;
+          ptrEl.classList.add('pulling');
+          ptrEl.classList.toggle('ready', clamped >= THRESH);
+          ptrEl.style.height = h + 'px';
+          if (ptrIco) ptrIco.textContent = '↓';
+          if (ptrTxt) ptrTxt.textContent = clamped >= THRESH ? 'Release to refresh & get friend request' : 'Pull down to refresh…';
+        }
+        function resetPull() {
+          if (!ptrBusy) {
+            ptrEl.classList.remove('pulling', 'ready');
+            ptrEl.style.height = '0px';
+            setTimeout(() => { if (!ptrBusy && !activeDrag) ptrEl.hidden = true; }, 190);
+          }
+          startY = null; pullDist = 0; activeDrag = false;
+        }
+        vpEl.addEventListener('touchstart', (e) => {
+          if (!canPull() || e.touches.length !== 1) return;
+          startY = e.touches[0].clientY;
+          pullDist = 0;
+          activeDrag = true;
+        }, { passive: true });
+        vpEl.addEventListener('touchmove', (e) => {
+          if (!activeDrag || startY === null || !canPull()) { resetPull(); return; }
+          const dy = e.touches[0].clientY - startY;
+          if (dy <= 0) { resetPull(); return; }
+          pullDist = dy;
+          if (dy > 8) {
+            showPull(dy);
+            if (e.cancelable) e.preventDefault();
+          }
+        }, { passive: false });
+        vpEl.addEventListener('touchend', () => {
+          const triggered = activeDrag && pullDist >= THRESH && canPull();
+          resetPull();
+          if (triggered) triggerDemoRefresh();
+        }, { passive: true });
+        vpEl.addEventListener('touchcancel', resetPull, { passive: true });
+        // Pointer drag fallback for desktop / side-by-side mouse testing
+        vpEl.addEventListener('pointerdown', (e) => {
+          if (e.pointerType !== 'mouse' || e.button !== 0 || !canPull()) return;
+          if (e.target && e.target.closest && e.target.closest('button,input,textarea,a,select,video')) return;
+          startY = e.clientY;
+          pullDist = 0;
+          activeDrag = true;
+        });
+        vpEl.addEventListener('pointermove', (e) => {
+          if (!activeDrag || e.pointerType !== 'mouse' || startY === null || !canPull()) return;
+          const dy = e.clientY - startY;
+          if (dy <= 0) return;
+          pullDist = dy;
+          if (dy > 10) showPull(dy);
+        });
+        window.addEventListener('pointerup', () => {
+          if (!activeDrag) return;
+          const triggered = pullDist >= THRESH && canPull();
+          resetPull();
+          if (triggered) triggerDemoRefresh();
+        });
+      })();
 
       function render() {
         if ((!state.auth || !state.user) && !['welcome','registration','login'].includes(state.screen)) {
