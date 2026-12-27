@@ -255,6 +255,26 @@
     .video-shell { position: relative; width: 100%; aspect-ratio: 16 / 9; background: #090D14; overflow: hidden; }
     .bot-video { width: 100%; height: 100%; aspect-ratio: 16 / 9; display: block; background: #090D14; object-fit: cover; }
     .video-meta-badge { display: inline-flex; align-items: center; gap: 4px; font-size: 10px; font-weight: 800; color: var(--em-hi); background: rgba(24,216,87,0.12); border: 1px solid rgba(78,255,133,0.34); border-radius: 999px; padding: 1px 7px; white-space: nowrap; }
+    .daily-bar {
+      display: flex; flex-direction: column; gap: 7px;
+      padding: 10px 12px; border-radius: 16px;
+      background: linear-gradient(135deg, rgba(24,216,87,0.09), rgba(56,189,248,0.07));
+      border: 1px solid rgba(78,255,133,0.26);
+    }
+    body.light .daily-bar {
+      background: linear-gradient(135deg, rgba(22,163,74,0.08), rgba(14,165,233,0.07));
+      border-color: rgba(22,163,74,0.26);
+    }
+    .daily-slots { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; align-items: center; }
+    .d-slot {
+      display: inline-flex; align-items: center; justify-content: center; gap: 3px;
+      padding: 4px 4px; border-radius: 999px;
+      font-size: 10px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      background: var(--elev); color: var(--muted); border: 1px solid var(--b-sub);
+    }
+    .d-slot.live {
+      background: var(--em-soft); color: var(--em-hi); border-color: var(--em-brd);
+    }
     .yt-dur { position: absolute; right: 8px; bottom: 8px; padding: 2px 6px; border-radius: 6px; background: rgba(0, 0, 0, 0.84); color: #FFF; font-size: 11px; font-weight: 800; letter-spacing: 0.2px; }
     .yt-sub { min-height: 34px; padding: 0 13px; border-radius: 999px; font-size: 12px; font-weight: 800; border: 1px solid transparent; cursor: pointer; flex-shrink: 0; }
     .yt-sub.on { background: var(--elev); border-color: var(--b-sub); color: var(--txt2); }
@@ -397,7 +417,7 @@
   <div class="stage">
     <div id="frame" class="frame" role="application" aria-label="Sparzi Mobile 2.0">
       <header id="topbar" class="topbar" hidden></header>
-      <div id="demobar" class="demo-bar" hidden>v2.2.4 · Real Bot Videos with Sound</div>
+      <div id="demobar" class="demo-bar" hidden>v2.2.5 · Daily Bot Feed &amp; Real Videos</div>
       <div id="ptr" class="ptr" aria-live="polite" hidden><span id="ptrIco" class="ptr-ico">↓</span><span id="ptrTxt">Pull down to refresh…</span></div>
       <main id="vp" class="vp"></main>
       <nav id="tabbar" class="tabbar" aria-label="Primary tabs" hidden></nav>
@@ -430,12 +450,20 @@
         'post-205': { key: 'kai_synth', cap: 'Rain on the window + glowing synth pads = instant 72 BPM study beat.' }
       };
       const WATCH_THUMBS = { 'w-1': 'w1', 'w-2': 'w2', 'w-3': 'w3', 'w-4': 'w4' };
+      const SELF_PHOTOS = {
+        'sunset_rooftop': './photos/sunset_rooftop.jpg',
+        'rainy_desk': './photos/rainy_desk.jpg',
+        'farmers_market': './photos/farmers_market.jpg'
+      };
       const BOT_VIDEO_URLS = {
         'w-1': './videos/coastal_drive.mp4', 'w1': './videos/coastal_drive.mp4',
         'w-2': './videos/morning_coffee.mp4', 'w2': './videos/morning_coffee.mp4',
         'w-3': './videos/ui_demo.mp4', 'w3': './videos/ui_demo.mp4',
         'w-4': './videos/balcony_garden.mp4', 'w4': './videos/balcony_garden.mp4',
-        'kai_synth': './videos/synth_loop.mp4'
+        'kai_synth': './videos/synth_loop.mp4',
+        'sunset_rooftop': './videos/sunset_skyline.mp4',
+        'rainy_desk': './videos/rainy_desk.mp4',
+        'farmers_market': './videos/farmers_market.mp4'
       };
       function getBotVideoUrl(keyOrId) {
         if (!keyOrId) return null;
@@ -445,7 +473,7 @@
       const CIRCLE_COVERS = { 'c-build': 'tariq_setup', 'c-sky': 'elena_scenic', 'c-sound': 'kai_synth', 'c-green': 'hana_garden', 'c-calm': 'w2' };
       function getPhotoByKey(key) {
         if (!key) return null;
-        return MEDIA_POSTS[key] || MEDIA_WATCH[key] || null;
+        return SELF_PHOTOS[key] || MEDIA_POSTS[key] || MEDIA_WATCH[key] || null;
       }
       function coverPhotoHtml(key, alt, h = 112) {
         const src = getPhotoByKey(key);
@@ -598,13 +626,13 @@
           msgQuery: '', notifFilter: 'all', profileTab: 'posts',
           selConv: null, selCircle: null, openCmts: {},
           playingId: null, watchProg: {}, watchFilter: 'all', typingConv: null,
-          themeVersion: '2.1-social', videoVersion: '2.2.4',
+          themeVersion: '2.1-social', videoVersion: '2.2.4', dailyDate: '', dailySlotsLive: [], dailyEdition: '', dailyFetchedAt: 0,
           blocked: [], muted: [], reports: [],
           settings: {
             privateProfile: true, dmPolicy: 'circles_and_friends', contentFilter: 'standard',
             restrictUnknownMentions: true, hideOnlineStatus: false, screenTimeReminderMins: 60,
             reducedMotion: false, highContrastBoost: false, captionsAlwaysOn: true,
-            youthSafetyMode: false, audioMutedByDefault: false, autoBotReplies: true, theme: 'dark'
+            youthSafetyMode: false, audioMutedByDefault: false, autoBotReplies: true, autoDailyUpdates: true, theme: 'dark'
           },
           stories: [
             { id: 'st-1', name: 'Elena', initials: 'EO', color: '#0EA5E9', title: 'Road Trip Stop', body: 'Pulled over at the green ridge lookout — best morning coffee view of the trip!', tone: 'sunset', photoKey: 'elena_scenic', time: '8m ago', seen: false },
@@ -881,6 +909,7 @@
       function safeImgSrc(u) {
         if (typeof u !== 'string') return null;
         const s = u.trim();
+        if (/^\.\/photos\/[a-z0-9_-]+\.(?:jpg|jpeg|png|webp)$/i.test(s)) return s;
         if (/^data:image\/(?:jpeg|jpg|png|webp|gif);base64,[A-Za-z0-9+/=]+$/i.test(s)) return s;
         if (/^blob:(?:https?:\/\/[^\s"'<>]+|null\/[^\s"'<>]+)/i.test(s)) return s;
         return null;
@@ -966,7 +995,7 @@
         state.settings.screenTimeReminderMins = minor ? 45 : 60;
       }
 
-      const APP_VERSION = '2.2.4';
+      const APP_VERSION = '2.2.5';
       function pauseAllVideos(exceptEl = null) {
         document.querySelectorAll('video').forEach(v => {
           if (v !== exceptEl && !v.paused) {
@@ -1290,7 +1319,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           ['user-kai','KN','Kai','#3B82F6']
         ];
         vp.innerHTML = `<div style="flex:1;width:100%;min-height:100%;display:flex;flex-direction:column;justify-content:space-between;align-items:center;text-align:center;padding:calc(28px + env(safe-area-inset-top)) 22px calc(24px + env(safe-area-inset-bottom));background:linear-gradient(180deg, var(--elev) 0%, var(--base) 100%);gap:20px;">
-          <span class="pill p-em">UPDATE v2.2.4 · REAL VIDEOS &amp; SOUND</span>
+          <span class="pill p-em">UPDATE v2.2.5 · DAILY BOT DROPS</span>
           <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;flex:1;max-width:460px;">
             <div style="padding:16px 20px;border-radius:28px;background:var(--card);border:1px solid var(--b-sub);box-shadow:0 12px 32px rgba(0,0,0,0.28);">${logo(104)}</div>
             <h1 style="font-size:50px;font-weight:900;font-style:italic;letter-spacing:-.05em;line-height:1;margin:0;">sparzi<span class="brand-dot">.</span></h1>
@@ -1815,8 +1844,8 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         if (state.feedFilter === 'saved' || q.length > 0) {
           ranked = rankList(filtered, joined, hide, userInterests);
         } else {
-          const freshDrops = filtered.filter(p => p.id.startsWith('refresh-') && !hide.has(p.authorId)).map(p => { const signals = { interest: 88, connection: state.friendIds.includes(p.authorId) ? 94 : 74, quality: (p.photoKey || p.videoPreview) ? 95 : 82, engagement: Math.min(100, 40 + (p.likes || 0)), freshness: 99, discovery: 82 }; const score = calculateSparkScore(signals, { safetyApproved: true, privacyAllowed: true, ageAppropriate: true, blocked: false }); return score === null ? null : { p, score, signals }; }).filter(Boolean);
-          const primary = rankList(filtered.filter(p => !p.id.startsWith('demo-inf-') && !p.id.startsWith('refresh-')), joined, hide, userInterests);
+          const freshDrops = filtered.filter(p => (p.id.startsWith('refresh-') || p.id.startsWith('daily-')) && !hide.has(p.authorId)).sort((a, b) => (b.sortTs || 0) - (a.sortTs || 0)).map(p => { const signals = { interest: 88, connection: state.friendIds.includes(p.authorId) ? 94 : 74, quality: (p.photoKey || p.videoPreview) ? 95 : 82, engagement: Math.min(100, 40 + (p.likes || 0)), freshness: p.isDaily ? 98 : 99, discovery: 84 }; const score = calculateSparkScore(signals, { safetyApproved: true, privacyAllowed: true, ageAppropriate: true, blocked: false }); return score === null ? null : { p, score, signals }; }).filter(Boolean);
+          const primary = rankList(filtered.filter(p => !p.id.startsWith('demo-inf-') && !p.id.startsWith('refresh-') && !p.id.startsWith('daily-')), joined, hide, userInterests);
           const infRaw = filtered.filter(p => p.id.startsWith('demo-inf-'));
           const infBatches = [];
           for (let i = 0; i < infRaw.length; i += 4) {
@@ -1851,6 +1880,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
             <input id="fq" class="inp" placeholder="Search sparks, people, or #tags…" value="${esc(state.feedQuery)}" style="min-height:42px;border-radius:999px;padding:7px 42px 7px 14px;"/>
             ${state.feedQuery ? `<button id="fqClr" class="search-clr" type="button" aria-label="Clear search">×</button>` : ''}
           </div>
+          ${renderDailyBarHtml()}
           <div class="rail" aria-label="Spark stories">
             ${state.stories.map(st=>`<button class="st-btn" data-st="${st.id}" type="button"><div class="st-ring ${st.seen?'seen':''}"><div class="av" style="background:${st.color};width:44px;height:44px;font-size:12.5px;">${avInner(st.id, st.initials, st.name)}</div></div><span>${esc(st.name)}</span></button>`).join('')}
           </div>
@@ -1897,7 +1927,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
                 Interest (30%): ${signals.interest} · Connection (25%): ${signals.connection} · Quality (15%): ${signals.quality}<br/>
                 Engagement (10%): ${signals.engagement} · Freshness (10%): ${signals.freshness} · Discovery (10%): ${signals.discovery}
               </div>`:''}
-              <button data-up="${p.authorId}" type="button" style="display:flex;align-items:center;gap:10px;background:none;border:none;color:inherit;text-align:left;cursor:pointer;padding:0;width:100%;" aria-label="View profile for ${esc(p.name)}"><div class="av" style="background:${esc(p.color)};${state.friendIds.includes(p.authorId)?'box-shadow:0 0 0 2px var(--em-hi);':''}">${avInner(p.authorId, p.initials, p.name)}</div><div class="grow col" style="gap:1px;"><strong style="display:inline-flex;align-items:center;gap:5px;flex-wrap:wrap;">${esc(p.name)}${state.friendIds.includes(p.authorId)?' · Friend':''}${p.isRefreshed?'<span class="pill p-em" style="padding:1px 7px;font-size:10px;">New</span><span class="pill p-i" style="padding:1px 7px;font-size:10px;">Demo bot</span>':''}</strong><span class="t-m">@${esc(p.handle)} · ${esc(p.time)}${pinned?' · Pinned':''}</span></div></button>
+              <button data-up="${p.authorId}" type="button" style="display:flex;align-items:center;gap:10px;background:none;border:none;color:inherit;text-align:left;cursor:pointer;padding:0;width:100%;" aria-label="View profile for ${esc(p.name)}"><div class="av" style="background:${esc(p.color)};${state.friendIds.includes(p.authorId)?'box-shadow:0 0 0 2px var(--em-hi);':''}">${avInner(p.authorId, p.initials, p.name)}</div><div class="grow col" style="gap:1px;"><strong style="display:inline-flex;align-items:center;gap:5px;flex-wrap:wrap;">${esc(p.name)}${state.friendIds.includes(p.authorId)?' · Friend':''}${p.isDaily?`<span class="pill p-em" style="padding:1px 7px;font-size:10px;">Daily · ${esc(p.slotLabel||'Today')}</span><span class="pill p-i" style="padding:1px 7px;font-size:10px;">Demo bot</span>`:(p.isRefreshed?'<span class="pill p-em" style="padding:1px 7px;font-size:10px;">New</span><span class="pill p-i" style="padding:1px 7px;font-size:10px;">Demo bot</span>':'')}</strong><span class="t-m">@${esc(p.handle)} · ${esc(p.time)}${pinned?' · Pinned':''}</span></div></button>
               <p class="t-2" style="color:var(--txt);font-size:14.5px;">${esc(p.body)}</p>
               ${p.tags?.length?`<div class="row wrap" style="gap:5px;">${p.tags.map(t=>`<button class="pill tag-btn" data-htag="${esc(t)}" type="button" aria-label="Filter by hashtag ${esc(t)}">#${esc(t)}</button>`).join('')}</div>`:''}
               ${postPhotoHtml(p)}
@@ -1979,6 +2009,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         vp.querySelectorAll('[data-lv]').forEach(b=>b.onclick=()=>{ state.selLive=b.getAttribute('data-lv'); state.liveTab='rooms'; go('live'); });
         const hPpl = vp.querySelector('#hPpl'); if (hPpl) hPpl.onclick = () => go('people');
         const hRef = vp.querySelector('#hRef'); if (hRef) hRef.onclick = () => triggerDemoRefresh();
+        const dSync = vp.querySelector('#dSyncBtn'); if (dSync) dSync.onclick = () => syncDailyBotFeed(true);
         vp.querySelectorAll('[data-open-watch]').forEach(el => el.onclick = () => { const wid = el.getAttribute('data-open-watch'); go('watch'); if (wid) { setTimeout(() => { const vid = document.querySelector(`video[data-wid="${wid}"]`); if (vid) { vid.scrollIntoView({ behavior: 'smooth', block: 'center' }); vid.play().catch(() => {}); } else { const pbtn = document.querySelector(`[data-pl="${wid}"]`); if (pbtn) pbtn.click(); } }, 90); } });
         const mpAll = vp.querySelector('#mpAll'); if (mpAll) mpAll.onclick = () => { state.peopleQuery = state.feedQuery; state.peopleTab = 'all'; go('people'); };
         vp.querySelectorAll('[data-up]').forEach(b=>b.onclick=()=>openUserProfile(b.getAttribute('data-up')));
@@ -2422,6 +2453,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
             ${tg('captionsAlwaysOn','Captions always on','Display Watch captions by default.')}
             ${tg('audioMutedByDefault','Mute videos by default','Start bot videos muted until unmuted.')}
             ${tg('autoBotReplies','Demo bot replies','Simulated friends reply to your photos, posts & comments.')}
+            ${tg('autoDailyUpdates','Daily bot feed updates','Automatically post fresh bot photos, videos & updates throughout the day.')}
           </section>
           <section class="card"><h2 class="t-s" style="color:var(--em-hi);">Safety Log (Demo)</h2>
             <p class="t-2">Blocked: <strong>${state.blocked.length}</strong> · Muted: <strong>${state.muted.length}</strong> · Reports: <strong>${state.reports.length}</strong></p>
@@ -2886,6 +2918,9 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
       const REFRESH_PHOTO_POOL = [
         { authorId:'user-samira', name:'Samira Patel', handle:'samira.demo', initials:'SP', color:'#6366F1', cid:'c-cos', cname:'Golden Hour Photos', body:'Picked up a new paperback and snapped the warm afternoon light at my favorite corner café table.', tags:['books','coffee','photography'], photoKey:'maya_desk', photoCaption:'Afternoon Café Light · Bot Photo', tone:'cafe', likes:44, resparks:7 },
         { authorId:'user-leo', name:'Leo Martinez', handle:'leo.demo', initials:'LM', color:'#059669', cid:'c-grn', cname:'Home & Garden', body:'Morning trail run hit every overlook on the east ridge — crisp air and unbeatable views today.', tags:['fitness','outdoors','photography'], photoKey:'elena_scenic', photoCaption:'East Ridge Overlook · Bot Photo', tone:'sunset', likes:62, resparks:11 },
+        { authorId:'user-elena', name:'Elena Ortiz', handle:'elena.demo', initials:'EO', color:'#0EA5E9', cid:'c-cos', cname:'Golden Hour Photos', body:'String lights just clicked on above the terrace — one of those sunsets you wish lasted an extra hour.', tags:['sunset','rooftop','photography'], photoKey:'sunset_rooftop', photoCaption:'Rooftop Golden Hour · Bot Photo', tone:'sunset', likes:88, resparks:14 },
+        { authorId:'user-kai', name:'Kai Novak', handle:'kai.demo', initials:'KN', color:'#3B82F6', cid:'c-cal', cname:'Daily Creatives', body:'Rain outside, warm desk lamp on, fresh tea beside the sketchbook. Peak focus atmosphere tonight.', tags:['desk','rain','cozy'], photoKey:'rainy_desk', photoCaption:'Rainy Evening Desk · Bot Photo', tone:'studio', likes:79, resparks:12 },
+        { authorId:'user-hana', name:'Hana Sato', handle:'hana.demo', initials:'HS', color:'#14B8A6', cid:'c-grn', cname:'Home & Garden', body:'Heirloom tomatoes, sunflowers, and fresh herb bunches at the market this morning — grabbed extra basil for everyone!', tags:['market','food','morning'], photoKey:'farmers_market', photoCaption:'Morning Market Table · Bot Photo', tone:'nature', likes:94, resparks:17 },
         { authorId:'user-nora', name:'Nora Kim', handle:'nora.demo', initials:'NK', color:'#22C55E', cid:'c-cal', cname:'Daily Creatives', body:'Refreshed my weekend illustration desk setup — dark matte accessories keep the colors super accurate.', tags:['design','art','setup'], photoKey:'tariq_setup', photoCaption:'Weekend Desk Setup · Bot Photo', tone:'studio', likes:51, resparks:9 },
         { authorId:'user-hana', name:'Hana Sato', handle:'hana.demo', initials:'HS', color:'#14B8A6', cid:'c-grn', cname:'Home & Garden', body:'Sun finally hit the balcony herb crate — mint, basil, and rosemary are all popping off this week!', tags:['garden','nature','home'], photoKey:'hana_garden', photoCaption:'Balcony Herb Crate · Bot Photo', tone:'nature', likes:58, resparks:8 },
         { authorId:'user-elena', name:'Elena Ortiz', handle:'elena.demo', initials:'EO', color:'#0EA5E9', cid:'c-cos', cname:'Golden Hour Photos', body:'Quick phone snapshot from the coastal drive before clouds rolled in. Zero heavy edits needed.', tags:['travel','photography','roadtrip'], photoKey:'w1', photoCaption:'Coastal Drive View · Bot Photo', tone:'sunset', likes:73, resparks:13 }
@@ -2895,7 +2930,10 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         { authorId:'user-elena', name:'Elena Ortiz', handle:'elena.demo', initials:'EO', color:'#0EA5E9', cid:'c-cos', cname:'Golden Hour Photos', title:'Coastal Overlook Walk-Through', body:'Short video from our golden-hour stop with coastal ocean audio — showing how I frame 16:9 shots fast.', tags:['photography','travel','video'], thumbKey:'w1', videoUrl:'./videos/coastal_drive.mp4', dur:8, durLabel:'0:08', cat:'Photography', cap:'“Pause 3 seconds on each shot before tapping record for steadier clips.”', tone:'sunset', likes:89, resparks:15 },
         { authorId:'persona-priya', name:'Priya Nair', handle:'priya.demo', initials:'PN', color:'#0D9488', cid:'c-cal', cname:'Daily Creatives', title:'Morning Pour-Over Coffee Clip', body:'Quick weekend coffee routine video with warm chords and rising steam — zero rush.', tags:['coffee','lifestyle','video'], thumbKey:'w2', videoUrl:'./videos/morning_coffee.mp4', dur:8, durLabel:'0:08', cat:'Lifestyle', cap:'“Bloom the grounds for 30 seconds before the steady pour.”', tone:'cafe', likes:74, resparks:10 },
         { authorId:'user-tariq', name:'Tariq Hassan', handle:'tariq.demo', initials:'TH', color:'#10B981', cid:'c-bld', cname:'Indie Builders', title:'Clean Dark & Light UI Comparison', body:'Live animated split-wipe comparing Light and Dark mode contrast with an upbeat audio chime!', tags:['design','ui','video'], thumbKey:'w3', videoUrl:'./videos/ui_demo.mp4', dur:8, durLabel:'0:08', cat:'Tech', cap:'“Good contrast makes both Light and Dark modes feel effortless.”', tone:'studio', likes:95, resparks:18 },
-        { authorId:'user-hana', name:'Hana Sato', handle:'hana.demo', initials:'HS', color:'#14B8A6', cid:'c-grn', cname:'Home & Garden', title:'Tiny Balcony Herb Harvest Clip', body:'Animated balcony tour with wind chimes and sunlit basil & mint leaves!', tags:['garden','food','video'], thumbKey:'w4', videoUrl:'./videos/balcony_garden.mp4', dur:8, durLabel:'0:08', cat:'Lifestyle', cap:'“Pinch right above a leaf node so the plant grows back twice as full.”', tone:'nature', likes:81, resparks:14 }
+        { authorId:'user-hana', name:'Hana Sato', handle:'hana.demo', initials:'HS', color:'#14B8A6', cid:'c-grn', cname:'Home & Garden', title:'Tiny Balcony Herb Harvest Clip', body:'Animated balcony tour with wind chimes and sunlit basil & mint leaves!', tags:['garden','food','video'], thumbKey:'w4', videoUrl:'./videos/balcony_garden.mp4', dur:8, durLabel:'0:08', cat:'Lifestyle', cap:'“Pinch right above a leaf node so the plant grows back twice as full.”', tone:'nature', likes:81, resparks:14 },
+        { authorId:'user-elena', name:'Elena Ortiz', handle:'elena.demo', initials:'EO', color:'#0EA5E9', cid:'c-cos', cname:'Golden Hour Photos', title:'Rooftop Golden Hour Skyline', body:'Caught those twinkling string lights right as twilight rolled over the city — warm ambient sound on!', tags:['sunset','skyline','video'], thumbKey:'sunset_rooftop', videoUrl:'./videos/sunset_skyline.mp4', dur:8, durLabel:'0:08', cat:'Photography', cap:'“Stay 10 minutes past sunset — that’s when the city lights soften the sky.”', tone:'sunset', likes:104, resparks:19 },
+        { authorId:'user-kai', name:'Kai Novak', handle:'kai.demo', initials:'KN', color:'#3B82F6', cid:'c-snd', cname:'Beat Makers & Music', title:'Rainy Desk Study Ambience', body:'Rain tapping on the window with soft piano chords and steaming tea — perfect evening focus loop.', tags:['rain','study','music','video'], thumbKey:'rainy_desk', videoUrl:'./videos/rainy_desk.mp4', dur:8, durLabel:'0:08', cat:'Music', cap:'“Pair light window rain with sparse notes to keep your head clear.”', tone:'music', likes:112, resparks:22 },
+        { authorId:'persona-priya', name:'Priya Nair', handle:'priya.demo', initials:'PN', color:'#0D9488', cid:'c-grn', cname:'Home & Garden', title:'Saturday Farmers Market Walk', body:'Heirloom tomatoes, sunflowers, and fresh basil under morning sunbeams — turn sound up for the morning breeze!', tags:['market','morning','lifestyle','video'], thumbKey:'farmers_market', videoUrl:'./videos/farmers_market.mp4', dur:8, durLabel:'0:08', cat:'Lifestyle', cap:'“Go early for the crispest herbs and best morning sunlight.”', tone:'nature', likes:91, resparks:16 }
       ];
       const REFRESH_TEXT_POOL = [
         { authorId:'persona-devon', name:'Devon Brooks', handle:'devonb.demo', initials:'DB', color:'#2563EB', cid:'c-bld', cname:'Indie Builders', body:'Quick update from our weekend makers meetup — which project should we film next?', tags:['robotics','tech','poll'], poll:{ q:'Next demo video topic?', opts:[{id:'p1',l:'Mini camera gimbal',v:18},{id:'p2',l:'Desk cable makeover',v:29},{id:'p3',l:'Pocket synth jam',v:24}] }, likes:38, resparks:6 },
@@ -3012,6 +3050,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           if (ptrTxt) ptrTxt.textContent = state.screen === 'watch' ? 'Loading fresh bot video & requests…' : 'Refreshing new bot posts, photos & videos…';
         }
         setTimeout(() => {
+          if (state.settings.autoDailyUpdates) applyDailyEdition(buildLocalDailyEdition(new Date()), { force: false });
           const reqUser = spawnDemoFriendRequest();
           let batch = [];
           let watchAdded = null;
@@ -3205,6 +3244,238 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           close();
         };
       }
+
+      // ---- v2.2.5 Daily & Throughout-the-Day Bot Feed Engine ----
+      const DAILY_SLOT_DEFS = [
+        { slot: 'morning', label: 'Morning', hour: 6, timeText: '6am', icon: '🌅' },
+        { slot: 'midday',  label: 'Midday',  hour: 12, timeText: '12pm', icon: '☀️' },
+        { slot: 'evening', label: 'Evening', hour: 17, timeText: '5pm', icon: '🌆' },
+        { slot: 'night',   label: 'Night',   hour: 21, timeText: '9pm', icon: '🌙' }
+      ];
+      function localDateKey(d = new Date()) {
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return `${y}-${m}-${day}`;
+      }
+      function daySeed(dateKey) {
+        let h = 2166136261;
+        for (let i = 0; i < dateKey.length; i++) {
+          h ^= dateKey.charCodeAt(i);
+          h = Math.imul(h, 16777619);
+        }
+        return Math.abs(h);
+      }
+      function niceDateLabel(d = new Date()) {
+        try { return d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }); }
+        catch { return localDateKey(d); }
+      }
+      function relativeFromHour(slotHour) {
+        const now = new Date();
+        const slotTime = new Date(now.getFullYear(), now.getMonth(), now.getDate(), slotHour, 5, 0);
+        const mins = Math.max(1, Math.round((now.getTime() - slotTime.getTime()) / 60000));
+        if (mins < 5) return 'Just now';
+        if (mins < 60) return `${mins}m ago`;
+        const hrs = Math.floor(mins / 60);
+        return hrs === 1 ? '1h ago' : `${hrs}h ago`;
+      }
+      function buildLocalDailyEdition(d = new Date()) {
+        const dk = localDateKey(d);
+        const seed = daySeed(dk);
+        const wd = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][d.getDay()];
+        const mPhotos = [
+          { authorId:'user-hana', cid:'c-grn', cname:'Home & Garden', photoKey:'farmers_market', cap:`${wd} Market Table · Daily Photo`, body:`Happy ${wd}! Swung by the neighborhood market early — grabbed fresh basil, tomatoes, and sunflowers to kick off the day.`, tags:['morning','market','daily'] },
+          { authorId:'persona-priya', cid:'c-cal', cname:'Daily Creatives', photoKey:'w2', cap:`${wd} Morning Coffee · Daily Photo`, body:`Starting ${wd} slow with a warm pour-over and my notebook before messages pile up. What’s your first win today?`, tags:['coffee','morning','daily'] },
+          { authorId:'user-elena', cid:'c-cos', cname:'Golden Hour Photos', photoKey:'elena_scenic', cap:`Crisp ${wd} Horizon · Daily Photo`, body:`Step outside for five minutes if you can this ${wd} morning — the light is super clear right now!`, tags:['morning','outdoors','daily'] }
+        ];
+        const midVids = [
+          { authorId:'persona-priya', cid:'c-grn', cname:'Home & Garden', title:`${wd} Farmers Market Walk`, body:`Quick midday video clip from the market aisle — heirloom tomatoes, sunflowers, and crisp breeze audio!`, tags:['midday','market','video'], thumbKey:'farmers_market', videoUrl:'./videos/farmers_market.mp4', cat:'Lifestyle', cap:'“Go early for the crispest herbs and best morning sunlight.”' },
+          { authorId:'user-tariq', cid:'c-bld', cname:'Indie Builders', title:`${wd} UI Contrast Check`, body:`Quick midday clip comparing Light & Dark mode readability — toggle theme in Settings to test both!`, tags:['design','ui','video'], thumbKey:'w3', videoUrl:'./videos/ui_demo.mp4', cat:'Tech', cap:'“Readable contrast keeps both modes effortless.”' },
+          { authorId:'user-hana', cid:'c-grn', cname:'Home & Garden', title:`Balcony Herb Check-In`, body:`Fresh midday trim on the basil and mint crates — turn sound up for the breeze and wind chimes.`, tags:['garden','lifestyle','video'], thumbKey:'w4', videoUrl:'./videos/balcony_garden.mp4', cat:'Lifestyle', cap:'“Pinch right above a leaf node so herbs grow back fuller.”' }
+        ];
+        const evePhotos = [
+          { authorId:'user-elena', cid:'c-cos', cname:'Golden Hour Photos', photoKey:'sunset_rooftop', cap:`${wd} Rooftop Sunset · Daily Photo`, body:`Golden hour hit just right tonight — rooftop string lights came on right as the sky turned peach and blue.`, tags:['sunset','evening','daily'] },
+          { authorId:'user-tariq', cid:'c-bld', cname:'Indie Builders', photoKey:'tariq_setup', cap:`${wd} Evening Build Desk · Daily Photo`, body:`Wrapping up today’s ${wd} mobile checklist before dinner. Tiny improvements add up fast!`, tags:['tech','evening','daily'] },
+          { authorId:'user-leo', cid:'c-grn', cname:'Home & Garden', photoKey:'hana_garden', cap:`${wd} Golden Patio · Daily Photo`, body:`Watered the balcony crates right at dusk — rosemary and thyme are thriving this week.`, tags:['garden','evening','daily'] }
+        ];
+        const niteVids = [
+          { authorId:'user-kai', cid:'c-snd', cname:'Beat Makers & Music', title:`${wd} Rainy Desk Study Loop`, body:`Late-evening calm clip with window rain, soft piano chords, and warm desk lamp glow — unmute for full ambience.`, tags:['night','rain','music','video'], thumbKey:'rainy_desk', videoUrl:'./videos/rainy_desk.mp4', cat:'Music', cap:'“Pair light window rain with sparse chords to wind down.”' },
+          { authorId:'user-kai', cid:'c-snd', cname:'Beat Makers & Music', title:`${wd} Night Synth Equalizer`, body:`Built a fresh 90 BPM beat loop to close out ${wd} — watch the bars bounce and turn sound up!`, tags:['beats','synth','video'], thumbKey:'kai_synth', videoUrl:'./videos/synth_loop.mp4', cat:'Music', cap:'“Keep the drums warm and let the chords breathe.”' },
+          { authorId:'user-elena', cid:'c-cos', cname:'Golden Hour Photos', title:`${wd} Twilight Rooftop View`, body:`One last 8-second look over the twinkling skyline tonight — ambient sunset pad audio on.`, tags:['skyline','night','video'], thumbKey:'sunset_rooftop', videoUrl:'./videos/sunset_skyline.mp4', cat:'Photography', cap:'“Ten minutes past sunset is peak skyline glow.”' }
+        ];
+        const mp = mPhotos[seed % mPhotos.length];
+        const mv = midVids[(seed >> 2) % midVids.length];
+        const ep = evePhotos[(seed >> 3) % evePhotos.length];
+        const nv = niteVids[(seed >> 4) % niteVids.length];
+        return {
+          schemaVersion: '1.0',
+          date: dk,
+          edition: `Daily Bot Edition · ${niceDateLabel(d)}`,
+          slots: [
+            { id:`daily-${dk}-morning`, slot:'morning', slotLabel:'Morning', hour:6, kind:'photo', authorId:mp.authorId, cid:mp.cid, cname:mp.cname, body:mp.body, tags:mp.tags, photoKey:mp.photoKey, photoCaption:mp.cap, tone:'nature', likes:36 + (seed % 29), resparks:6 + (seed % 9) },
+            { id:`daily-${dk}-midday`, slot:'midday', slotLabel:'Midday', hour:12, kind:'video', authorId:mv.authorId, cid:mv.cid, cname:mv.cname, title:mv.title, body:mv.body, tags:mv.tags, thumbKey:mv.thumbKey, videoUrl:mv.videoUrl, dur:8, durLabel:'0:08', cat:mv.cat, cap:mv.cap, tone:'studio', likes:48 + (seed % 34), resparks:9 + (seed % 11) },
+            { id:`daily-${dk}-evening`, slot:'evening', slotLabel:'Evening', hour:17, kind:'photo', authorId:ep.authorId, cid:ep.cid, cname:ep.cname, body:ep.body, tags:ep.tags, photoKey:ep.photoKey, photoCaption:ep.cap, tone:'sunset', likes:52 + (seed % 31), resparks:10 + (seed % 10) },
+            { id:`daily-${dk}-night`, slot:'night', slotLabel:'Night', hour:21, kind:'video', authorId:nv.authorId, cid:nv.cid, cname:nv.cname, title:nv.title, body:nv.body, tags:nv.tags, thumbKey:nv.thumbKey, videoUrl:nv.videoUrl, dur:8, durLabel:'0:08', cat:nv.cat, cap:nv.cap, tone:'music', likes:58 + (seed % 27), resparks:11 + (seed % 12) }
+          ]
+        };
+      }
+      function applyDailyEdition(edition, opts = {}) {
+        if (!edition || !Array.isArray(edition.slots)) return 0;
+        if (!state.settings.autoDailyUpdates && !opts.force) return 0;
+        const now = new Date();
+        const curDate = localDateKey(now);
+        const curHour = now.getHours();
+        const isToday = edition.date === curDate || Math.abs(now.getTime() - new Date(edition.date + 'T12:00:00').getTime()) < 36 * 3600 * 1000;
+        const existingIds = new Set(state.posts.map(p => p.id));
+        const existingWatchIds = new Set(state.watch.map(w => w.id));
+        let added = 0;
+        const liveSlotIds = [];
+        for (const sl of edition.slots) {
+          if (!sl || !sl.id) continue;
+          const unlocked = !isToday || curHour >= (Number(sl.hour) || 0);
+          if (!unlocked) continue;
+          liveSlotIds.push(sl.slot);
+          if (existingIds.has(sl.id)) continue;
+          const u = findUser(sl.authorId) || DIRECTORY[0];
+          const sortTs = new Date(now.getFullYear(), now.getMonth(), now.getDate(), Number(sl.hour) || 0, 5, 0).getTime() + (sl.kind === 'video' ? 1 : 0);
+          const timeLbl = isToday ? relativeFromHour(Number(sl.hour) || 0) : 'Today';
+          if (sl.kind === 'video') {
+            const safeVid = safeVideoSrc(sl.videoUrl) || getBotVideoUrl(sl.thumbKey);
+            const watchId = 'w-' + sl.id;
+            if (!existingWatchIds.has(watchId)) {
+              state.watch.unshift({
+                id: watchId,
+                creatorId: u.id,
+                title: clean(sl.title || 'Daily Bot Video', 80),
+                creator: u.displayName,
+                handle: u.handle,
+                dur: Number(sl.dur) || 8,
+                cat: sl.cat || 'Lifestyle',
+                views: (1.4 + (added * 0.5)).toFixed(1) + 'K views · ' + timeLbl,
+                cap: clean(sl.cap || '', 160),
+                likes: Number(sl.likes) || 54,
+                liked: false,
+                saved: false,
+                follow: state.friendIds.includes(u.id),
+                tone: sl.tone || 'studio',
+                thumbKey: sl.thumbKey,
+                videoUrl: safeVid,
+                isBot: true,
+                isDaily: true
+              });
+              existingWatchIds.add(watchId);
+            }
+            state.posts.unshift({
+              id: sl.id,
+              authorId: u.id, name: u.displayName, handle: u.handle, initials: u.initials, color: u.color,
+              cid: sl.cid || 'c-cal', cname: sl.cname || 'Daily Creatives',
+              body: clean(sl.body || '', 320),
+              tags: Array.isArray(sl.tags) ? sl.tags.slice(0, 5) : ['daily', 'video'],
+              videoPreview: { watchId, thumbKey: sl.thumbKey, videoUrl: safeVid, durLabel: sl.durLabel || '0:08', title: clean(sl.title || 'Daily Bot Video', 80) },
+              tone: sl.tone || 'studio', mediaLbl: clean(sl.title || 'Daily Bot Video', 80),
+              time: timeLbl, sortTs,
+              likes: Number(sl.likes) || 54, liked: false, resparks: Number(sl.resparks) || 9, resparked: false, saved: false, comments: [],
+              isDaily: true, isRefreshed: true, slotLabel: sl.slotLabel || sl.slot
+            });
+          } else {
+            state.posts.unshift({
+              id: sl.id,
+              authorId: u.id, name: u.displayName, handle: u.handle, initials: u.initials, color: u.color,
+              cid: sl.cid || 'c-cal', cname: sl.cname || 'Daily Creatives',
+              body: clean(sl.body || '', 320),
+              tags: Array.isArray(sl.tags) ? sl.tags.slice(0, 5) : ['daily'],
+              photoKey: sl.photoKey || undefined,
+              photoCaption: sl.photoCaption ? clean(sl.photoCaption, 80) : undefined,
+              poll: sl.poll && Array.isArray(sl.poll.opts) ? { q: clean(sl.poll.q, 80), voted: null, opts: sl.poll.opts.slice(0, 4).map(o => ({ id: sl.id + '-' + o.id, l: clean(o.l, 50), v: Number(o.v) || 12 })) } : undefined,
+              tone: sl.tone || 'nature', mediaLbl: sl.photoCaption || 'Daily Bot Post',
+              time: timeLbl, sortTs,
+              likes: Number(sl.likes) || 40, liked: false, resparks: Number(sl.resparks) || 8, resparked: false, saved: false, comments: [],
+              isDaily: true, isRefreshed: true, slotLabel: sl.slotLabel || sl.slot
+            });
+          }
+          existingIds.add(sl.id);
+          added++;
+        }
+        state.dailyDate = curDate;
+        state.dailySlotsLive = liveSlotIds;
+        state.dailyEdition = edition.edition || `Daily Bot Edition · ${niceDateLabel(now)}`;
+        state.dailyFetchedAt = Date.now();
+        if (added > 0) save();
+        return added;
+      }
+      function renderDailyBarHtml() {
+        const now = new Date();
+        const curHour = now.getHours();
+        const liveSet = new Set(state.dailySlotsLive || []);
+        const label = state.dailyEdition ? esc(state.dailyEdition.replace('Daily Bot Edition · ', '')) : esc(niceDateLabel(now));
+        return `<section class="daily-bar" aria-label="Daily bot feed status">
+          <div class="rb" style="gap:8px;">
+            <div style="display:flex;align-items:center;gap:6px;min-width:0;flex-wrap:wrap;">
+              <strong style="font-size:12px;color:var(--txt);">Daily Bot Feed</strong>
+              <span class="t-m" style="font-size:11px;">${label}</span>
+            </div>
+            <button id="dSyncBtn" class="chip" type="button" style="min-height:28px;padding:0 10px;font-size:11px;">↻ Check</button>
+          </div>
+          <div class="daily-slots">
+            ${DAILY_SLOT_DEFS.map(d => {
+              const live = curHour >= d.hour;
+              return `<span class="d-slot ${live ? 'live' : ''}" title="${d.label} (${live ? 'Live' : 'Opens ' + d.timeText})">${d.icon} ${d.label}${live ? ' ✓' : ''}</span>`;
+            }).join('')}
+          </div>
+        </section>`;
+      }
+      let dailySyncBusy = false;
+      function syncDailyBotFeed(manual = false) {
+        if (dailySyncBusy) return;
+        if (!state.settings.autoDailyUpdates && !manual) return;
+        dailySyncBusy = true;
+        // 1. Apply deterministic local edition immediately for zero-lag daily updates (even offline!)
+        const localAdded = applyDailyEdition(buildLocalDailyEdition(new Date()), { force: manual });
+        if (localAdded > 0 && state.screen === 'home') render();
+        // 2. Also fetch ./daily-feed.json (updated 4x daily by GitHub Actions on gh-pages)
+        if (location.protocol === 'http:' || location.protocol === 'https:') {
+          fetch('./daily-feed.json?t=' + Math.floor(Date.now() / 60000), { cache: 'no-store' })
+            .then(r => r.ok ? r.json() : null)
+            .then(data => {
+              dailySyncBusy = false;
+              let remoteAdded = 0;
+              if (data && data.schemaVersion === '1.0' && Array.isArray(data.slots)) {
+                remoteAdded = applyDailyEdition(data, { force: manual });
+              }
+              const total = localAdded + remoteAdded;
+              if (total > 0) {
+                if (state.screen === 'home' || state.screen === 'watch') render();
+                toast(`Added ${total} new daily bot ${total === 1 ? 'update' : 'updates'}!`);
+              } else if (manual) {
+                toast('Today’s bot feed is up to date! Next drop arrives on schedule.');
+              }
+            })
+            .catch(() => {
+              dailySyncBusy = false;
+              if (manual) toast(localAdded > 0 ? `Added ${localAdded} daily bot updates!` : 'Today’s local bot feed is up to date.');
+            });
+        } else {
+          dailySyncBusy = false;
+          if (manual) toast(localAdded > 0 ? `Added ${localAdded} daily bot updates!` : 'Today’s local bot feed is up to date.');
+        }
+      }
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible' && state.auth && state.user) {
+          syncDailyBotFeed(false);
+        }
+      });
+      setInterval(() => {
+        if (state.auth && state.user) syncDailyBotFeed(false);
+      }, 5 * 60 * 1000);
+      // Run daily sync right after sign-in / Explore Demo too
+      const _origGoDaily = go;
+      go = function(next) {
+        _origGoDaily(next);
+        if (next === 'home' && state.auth && state.user && (localDateKey(new Date()) !== state.dailyDate || Date.now() - (state.dailyFetchedAt || 0) > 10 * 60 * 1000)) {
+          syncDailyBotFeed(false);
+        }
+      };
+
       if ('serviceWorker' in navigator && location.protocol === 'https:' && /\/(preview|android)\.html$/.test(location.pathname)) {
         window.addEventListener('load', () => {
           navigator.serviceWorker.register('./sw-demo.js', { scope: './preview.html' }).then((reg) => {
@@ -3221,6 +3492,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         });
       }
       render();
+      if (state.auth && state.user) syncDailyBotFeed(false);
     })();
   </script>
 </body>

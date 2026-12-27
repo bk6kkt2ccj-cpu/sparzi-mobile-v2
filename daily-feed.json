@@ -1,0 +1,140 @@
+{
+  "schemaVersion": "1.0",
+  "date": "2026-12-26",
+  "generatedAt": "2026-12-27T02:39:59.796Z",
+  "edition": "Daily Bot Edition · Sat, Dec 26",
+  "slots": [
+    {
+      "id": "daily-2026-12-26-morning",
+      "slot": "morning",
+      "slotLabel": "Morning",
+      "hour": 6,
+      "kind": "photo",
+      "authorId": "user-hana",
+      "cid": "c-grn",
+      "cname": "Home & Garden",
+      "body": "Happy Saturday! Swung by the neighborhood market early — grabbed fresh basil, tomatoes, and sunflowers to kick off the day.",
+      "tags": [
+        "morning",
+        "market",
+        "daily"
+      ],
+      "photoKey": "farmers_market",
+      "photoCaption": "Saturday Market Table · Daily Photo",
+      "tone": "nature",
+      "likes": 45,
+      "resparks": 9
+    },
+    {
+      "id": "daily-2026-12-26-poll",
+      "slot": "poll",
+      "slotLabel": "Daily Poll",
+      "hour": 10,
+      "kind": "poll",
+      "authorId": "user-samira",
+      "cid": "c-cal",
+      "cname": "Daily Creatives",
+      "body": "Mid-day vibe check for Saturday — how are you resetting between tasks today?",
+      "tags": [
+        "poll",
+        "community",
+        "daily"
+      ],
+      "poll": {
+        "q": "Best quick break?",
+        "opts": [
+          {
+            "id": "a",
+            "l": "5-minute walk outside",
+            "v": 38
+          },
+          {
+            "id": "b",
+            "l": "Fresh coffee or tea",
+            "v": 29
+          },
+          {
+            "id": "c",
+            "l": "Favorite calm song",
+            "v": 22
+          }
+        ]
+      },
+      "likes": 40,
+      "resparks": 9
+    },
+    {
+      "id": "daily-2026-12-26-midday",
+      "slot": "midday",
+      "slotLabel": "Midday",
+      "hour": 12,
+      "kind": "video",
+      "authorId": "user-tariq",
+      "cid": "c-bld",
+      "cname": "Indie Builders",
+      "title": "Saturday UI Contrast Check",
+      "body": "Quick midday clip comparing Light & Dark mode readability — toggle theme in Settings to test both!",
+      "tags": [
+        "design",
+        "ui",
+        "video"
+      ],
+      "thumbKey": "w3",
+      "videoUrl": "./videos/ui_demo.mp4",
+      "dur": 8,
+      "durLabel": "0:08",
+      "cat": "Tech",
+      "cap": "“Readable contrast keeps both modes effortless.”",
+      "tone": "studio",
+      "likes": 50,
+      "resparks": 16
+    },
+    {
+      "id": "daily-2026-12-26-evening",
+      "slot": "evening",
+      "slotLabel": "Evening",
+      "hour": 17,
+      "kind": "photo",
+      "authorId": "user-leo",
+      "cid": "c-grn",
+      "cname": "Home & Garden",
+      "body": "Watered the balcony crates right at dusk — rosemary and thyme are thriving this week.",
+      "tags": [
+        "garden",
+        "evening",
+        "daily"
+      ],
+      "photoKey": "hana_garden",
+      "photoCaption": "Saturday Golden Patio · Daily Photo",
+      "tone": "sunset",
+      "likes": 75,
+      "resparks": 12
+    },
+    {
+      "id": "daily-2026-12-26-night",
+      "slot": "night",
+      "slotLabel": "Night",
+      "hour": 21,
+      "kind": "video",
+      "authorId": "persona-priya",
+      "cid": "c-cal",
+      "cname": "Daily Creatives",
+      "title": "Saturday Calm Pour-Over Replay",
+      "body": "Winding down Saturday with warm Rhodes chords and rising coffee steam — zero rush.",
+      "tags": [
+        "coffee",
+        "calm",
+        "video"
+      ],
+      "thumbKey": "w2",
+      "videoUrl": "./videos/morning_coffee.mp4",
+      "dur": 8,
+      "durLabel": "0:08",
+      "cat": "Lifestyle",
+      "cap": "“Slow evenings reset everything for tomorrow.”",
+      "tone": "cafe",
+      "likes": 70,
+      "resparks": 11
+    }
+  ]
+}

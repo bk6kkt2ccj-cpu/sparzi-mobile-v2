@@ -1,7 +1,7 @@
 {
   "app": "Sparzi Mobile 2.0 Live Demo",
   "url": "https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html",
-  "currentVersion": "2.2.4",
+  "currentVersion": "2.2.5",
   "cadence": {
     "miniBugFixUpdates": {
       "frequency": "every_2_weeks",
@@ -45,11 +45,10 @@
   },
   "lastUpdated": "2026-12-26",
   "latestReleaseNotes": [
-    "Replaced still-image bot video previews with 5 real animated H.264/AAC stereo MP4 videos with sound (640x360, 8s loop)",
-    "Enabled native inline HTML5 video playback on both Home refresh drops and the Watch tab with poster thumbnails and captions below controls",
-    "Added automatic pause-other-videos handling on play and when switching tabs or signing out",
-    "Updated Audio/Muted toggle in Watch to live-toggle sound on all visible videos without interrupting playback",
-    "Defaulted bot videos to unmuted-on-tap (no autoplay) with automatic migration for existing v2.2.3 local demo sessions",
-    "Added Music category filter in Watch for Kai Novak's animated synth beat & equalizer loop"
+    "Added Daily Bot Feed engine: fresh date-aware bot photos, videos, polls & posts unlock throughout the day (Morning, Midday, Evening, Night)",
+    "Added automated GitHub Actions schedule (daily-bot-feed.yml) updating daily-feed.json 4x daily with zero duplicates",
+    "Added 3 new real animated H.264/AAC MP4 bot videos with sound (sunset_skyline, rainy_desk, farmers_market) \u2014 8 total real videos",
+    "Added 3 new photorealistic bot photos under ./photos/ (sunset_rooftop.jpg, rainy_desk.jpg, farmers_market.jpg)",
+    "Added compact 4-slot Daily Bot Feed bar with Check button on Home and Daily bot feed updates toggle in Settings"
   ]
 }
