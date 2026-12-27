@@ -1,18 +1,10 @@
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BrandMark, SparziWordmark } from '../components/BrandMark.tsx';
-import { Avatar, Pill } from '../components/Primitives.tsx';
+import { Pill } from '../components/Primitives.tsx';
 import { DEMO_PERSONAS } from '../data/seed.ts';
 import { radii, spacing, touchTargetMin } from '../design/tokens.ts';
 import { useSparziStore } from '../state/SparziStore.tsx';
-
-const WELCOME_MEMBERS = [
-  { initials: 'ML', color: '#16A34A' },
-  { initials: 'EO', color: '#0EA5E9' },
-  { initials: 'TH', color: '#10B981' },
-  { initials: 'DB', color: '#2563EB' },
-  { initials: 'PN', color: '#0D9488' },
-];
 
 export function WelcomeScreen() {
   const { palette, dispatch, navigate } = useSparziStore();
@@ -30,24 +22,13 @@ export function WelcomeScreen() {
         ]}
       >
         <View style={styles.topBadge}>
-          <Pill label="LIVE DEMO · v2.2.0 SOCIAL" tone="emerald" />
+          <Pill label="SPARZI MOBILE 3.0 · LIQUID GLASS" tone="emerald" />
         </View>
 
         <View style={styles.heroCenter}>
           <BrandMark size={136} />
           <SparziWordmark fontSize={54} />
           <Text style={styles.slogan}>Your World. Your People. Your Spark.</Text>
-
-          <View style={styles.avatarStrip} accessible accessibilityLabel="Sample demo members">
-            {WELCOME_MEMBERS.map((member, idx) => (
-              <View
-                key={member.initials}
-                style={[styles.avatarWrap, idx > 0 ? { marginLeft: -10 } : null]}
-              >
-                <Avatar initials={member.initials} color={member.color} size={42} ring />
-              </View>
-            ))}
-          </View>
 
           <View style={styles.featurePills}>
             <Pill label="Friends & Feed" tone="neutral" />

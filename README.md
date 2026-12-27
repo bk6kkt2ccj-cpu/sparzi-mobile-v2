@@ -1,8 +1,8 @@
-# Sparzi Mobile 2.0 — README
+# Sparzi Mobile 3.0
 
 **Slogan:** Your World. Your People. Your Spark.
 
-Ground-up rebuild in React Native + TypeScript (Expo SDK 52 Web ready) built with parallel background agents.
+React Native + TypeScript (Expo SDK 52 Web & mobile) with Liquid Glass & Material 3 Expressive styling and Spark Engine v1.1 ranking.
 
 > **Demo Mode Notice:** All accounts, stories, posts, polls, circles, videos, messages, and notifications are 100% fictional and stored locally in memory. Zero real customer data is collected. Zero paid services are connected.
 

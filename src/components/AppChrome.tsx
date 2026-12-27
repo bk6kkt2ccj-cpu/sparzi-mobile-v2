@@ -229,10 +229,10 @@ export function DemoNoticeBar() {
   const isLive = backendMode === 'supabase' || backendMode === 'live_api';
   const label =
     backendMode === 'supabase'
-      ? 'Live Supabase cloud · Multi-user shared feed & Spark Engine v1.0'
+      ? 'Live Supabase cloud · Sparzi 3.0 · Spark Engine v1.1'
       : backendMode === 'live_api'
-        ? 'Live SQLite backend · Persistent sessions & Spark Engine v1.0'
-        : 'Saved on this device · Spark Engine v1.0 · Local demo data';
+        ? 'Live SQLite backend · Sparzi 3.0 · Spark Engine v1.1'
+        : 'Sparzi 3.0 · Spark Engine v1.1 · Saved on this device';
 
   return (
     <View
@@ -360,7 +360,15 @@ export function BottomTabBar() {
   const insets = useSafeAreaInsets();
 
   return (
-    <View style={[styles.tabDockOuter, { backgroundColor: palette.cardSurface }]}>
+    <View
+      style={[
+        styles.tabDockOuter,
+        {
+          backgroundColor: palette.baseBg,
+          paddingBottom: Math.max(10, insets.bottom),
+        },
+      ]}
+    >
       <View
         accessibilityRole="tablist"
         style={[
@@ -368,9 +376,8 @@ export function BottomTabBar() {
           {
             backgroundColor: palette.cardSurface,
             borderColor: palette.borderSubtle,
-            paddingBottom: Math.max(6, insets.bottom),
-            paddingLeft: Math.max(6, insets.left),
-            paddingRight: Math.max(6, insets.right),
+            paddingLeft: Math.max(8, insets.left),
+            paddingRight: Math.max(8, insets.right),
           },
         ]}
       >
@@ -540,21 +547,28 @@ const styles = StyleSheet.create({
   tabDockOuter: {
     flexShrink: 0,
     width: '100%',
-    paddingHorizontal: 0,
-    paddingTop: 0,
+    alignItems: 'center',
+    paddingHorizontal: 10,
+    paddingTop: 4,
     paddingBottom: 0,
+    backgroundColor: 'transparent',
   },
   tabBar: {
     width: '100%',
+    maxWidth: 560,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-around',
-    paddingHorizontal: 6,
+    paddingHorizontal: 8,
     paddingTop: 6,
     paddingBottom: 6,
-    borderRadius: 0,
-    borderWidth: 0,
-    borderTopWidth: 1,
+    borderRadius: 30,
+    borderWidth: 1,
+    shadowColor: '#000000',
+    shadowOffset: { width: 0, height: 10 },
+    shadowOpacity: 0.36,
+    shadowRadius: 20,
+    elevation: 12,
   },
   tabItem: {
     flex: 1,

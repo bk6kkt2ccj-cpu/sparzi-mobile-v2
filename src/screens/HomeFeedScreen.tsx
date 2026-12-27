@@ -687,7 +687,7 @@ export function HomeFeedScreen() {
                     ]}
                   >
                     <Text style={[styles.sparkHeading, { color: palette.emeraldBright }]}>
-                      Spark Engine v1.0 · Shield Verified ({score.toFixed(2)} / 100)
+                      Spark Engine v1.1 · Shield Verified ({score.toFixed(2)} / 100)
                     </Text>
                     <Text style={[styles.sparkFormula, { color: palette.textSecondary }]}>
                       Interest (30%): {signals.interest} · Connection (25%): {signals.connection} · Quality (15%): {signals.quality}

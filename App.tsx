@@ -64,6 +64,7 @@ function SparziShell() {
   const { state, palette, goBackFromOverlay, navigate, showToast } = useSparziStore();
   const screen = state.activeScreen;
   const isAuth = screen === 'welcome' || screen === 'registration' || screen === 'login';
+  const inActiveChat = !isAuth && screen === 'messages' && Boolean(state.selectedConversationId);
 
   const renderScreen = () => {
     switch (screen) {
@@ -131,7 +132,7 @@ function SparziShell() {
         {!isAuth && (
           <>
             <TopBar title={overlayTitle} onBack={handleBack} />
-            <DemoNoticeBar />
+            {!inActiveChat && <DemoNoticeBar />}
           </>
         )}
 
@@ -154,7 +155,7 @@ function SparziShell() {
           </Pressable>
         )}
 
-        {!isAuth && <BottomTabBar />}
+        {!isAuth && !inActiveChat && <BottomTabBar />}
       </KeyboardAvoidingView>
     </SafeAreaView>
   );
@@ -208,7 +209,7 @@ const styles = StyleSheet.create({
   },
   errorScreen: {
     flex: 1,
-    backgroundColor: '#0B0F17',
+    backgroundColor: '#080D18',
     alignItems: 'center',
     justifyContent: 'center',
     padding: 24,

@@ -1,7 +1,7 @@
 {
   "name": "sparzi-mobile-v2",
-  "version": "2.0.0-alpha.1",
-  "description": "Project RPL-001 — Sparzi Mobile 2.0 ground-up rebuild (React Native + TypeScript + Expo Web)",
+  "version": "3.0.0",
+  "description": "Sparzi Mobile 3.0 — Liquid Glass & Material 3 Expressive (React Native + TypeScript + Expo Web)",
   "main": "node_modules/expo/AppEntry.js",
   "private": true,
   "scripts": {

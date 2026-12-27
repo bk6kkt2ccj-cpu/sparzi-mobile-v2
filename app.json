@@ -2,21 +2,21 @@
   "expo": {
     "name": "Sparzi",
     "slug": "sparzi-mobile-v2",
-    "version": "2.2.0",
+    "version": "3.0.0",
     "orientation": "default",
     "userInterfaceStyle": "dark",
-    "backgroundColor": "#0B0F17",
+    "backgroundColor": "#080D18",
     "primaryColor": "#18D857",
     "icon": "./assets/icon.png",
     "splash": {
       "image": "./assets/icon.png",
       "resizeMode": "contain",
-      "backgroundColor": "#0B0F17"
+      "backgroundColor": "#080D18"
     },
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.sparzi.mobile.v2",
-      "buildNumber": "1",
+      "buildNumber": "2",
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false
       },
@@ -31,7 +31,7 @@
       "package": "com.sparzi.mobile.v2",
       "adaptiveIcon": {
         "foregroundImage": "./assets/icon.png",
-        "backgroundColor": "#0B0F17"
+        "backgroundColor": "#080D18"
       }
     },
     "web": {
@@ -39,9 +39,9 @@
       "favicon": "./public/favicon-32.png",
       "name": "Sparzi — Your World. Your People. Your Spark.",
       "shortName": "Sparzi",
-      "themeColor": "#0B0F17",
-      "backgroundColor": "#0B0F17",
-      "description": "Project RPL-001 Sparzi Mobile 2.2 interactive prototype (fictional local demo data only)."
+      "themeColor": "#080D18",
+      "backgroundColor": "#080D18",
+      "description": "Sparzi Mobile 3.0 — Liquid Glass & Material 3 Expressive social app powered by Spark Engine v1.1."
     }
   }
 }

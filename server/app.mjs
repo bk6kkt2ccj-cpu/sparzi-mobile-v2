@@ -141,7 +141,7 @@ export function createSparziServer({
           return sendJson(res, 200, {
             ok: true,
             service: 'sparzi-api',
-            version: '2.0.0',
+            version: '3.0.0',
             storage: 'sqlite',
             demoLoginEnabled: allowDemoLogin,
             usersCount,

@@ -462,7 +462,7 @@ export function SettingsPrivacyScreen() {
             Your World. Your People. Your Spark.
           </Text>
           <Text style={[typeScale.micro, { color: palette.textMuted, textAlign: 'center' }]}>
-            Sparzi Mobile 2.2 · Spark Engine v1.0 · Fictional Local Demo
+            Sparzi Mobile 3.0 · Spark Engine v1.1 · Fictional Local Demo
           </Text>
         </View>
       </ScrollView>

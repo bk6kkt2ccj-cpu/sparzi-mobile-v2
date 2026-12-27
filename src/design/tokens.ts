@@ -34,14 +34,14 @@ export interface SparziPalette {
 }
 
 export const basePalette: SparziPalette = {
-  voidBg: '#070A10',
-  baseBg: '#0B0F17',
-  deepSurface: '#0F141E',
-  cardSurface: '#161D2B',
-  elevatedSurface: '#1E2738',
-  inputSurface: '#0F141E',
-  borderSubtle: 'rgba(255, 255, 255, 0.10)',
-  borderStrong: 'rgba(62, 230, 89, 0.45)',
+  voidBg: '#050811',
+  baseBg: '#080D18',
+  deepSurface: '#0B1222',
+  cardSurface: '#111A2E',
+  elevatedSurface: '#192642',
+  inputSurface: '#0A1020',
+  borderSubtle: 'rgba(255, 255, 255, 0.12)',
+  borderStrong: 'rgba(62, 230, 89, 0.48)',
   emeraldDark: '#0C7A26',
   emerald: '#18D857',
   emeraldBright: '#4EFF85',
