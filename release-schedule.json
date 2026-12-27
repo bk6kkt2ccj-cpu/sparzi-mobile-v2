@@ -1,7 +1,7 @@
 {
   "app": "Sparzi Mobile 2.0 Live Demo",
   "url": "https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html",
-  "currentVersion": "2.2.7",
+  "currentVersion": "2.2.8",
   "cadence": {
     "miniBugFixUpdates": {
       "frequency": "every_2_weeks",
@@ -45,10 +45,10 @@
   },
   "lastUpdated": "2026-12-26",
   "latestReleaseNotes": [
-    "Scoped every user's Posts, Photos, and Videos sections strictly to media and posts that exact user took, uploaded, or posted",
-    "Added a dedicated Videos tab on both My Space (5-tab single row) and other users' profiles with real playable HTML5 video players",
-    "Stopped new users from showing other users' photos, fake post counts, or borrowed cover photos \u2014 clean empty states with + Post a Photo / + Post a Video buttons",
-    "Fixed cross-account isolation by enforcing strict authorId matching in profiles and account vault snapshots",
-    "Auto-publishes user-posted videos to both their Videos tab and Watch"
+    "Added independent, user-controllable Privacy toggles in Settings: Private page (profile) and Private posts, photos & videos (both default ON, including for users under 18)",
+    "Added Under-18 Privacy Protection banner and Under-18 Safety Check confirmation dialog (Keep Private vs Turn Off Anyway) when minors toggle privacy off",
+    "Enforced real privacy flags on posts, photos, and videos in Create, Home, My Space, and Watch (private videos stay out of public Watch discovery)",
+    "Added View as Stranger preview button on My Space to verify exactly what non-friends see (locked account or locked posts/photos/videos)",
+    "Added crisp Private pills on user posts, photos, videos, and profile headers"
   ]
 }

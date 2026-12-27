@@ -280,6 +280,21 @@
     .pw-meter > span { display: block; height: 100%; border-radius: 99px; transition: width .18s ease, background .18s ease; }
     .auth-div { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; margin: 4px 0; }
     .auth-div::before, .auth-div::after { content: ""; flex: 1; height: 1px; background: var(--b-sub); }
+    .priv-banner {
+      padding: 10px 12px; border-radius: 14px; font-size: 12px; line-height: 1.42;
+      background: rgba(24,216,87,0.10); border: 1px solid rgba(78,255,133,0.34); color: var(--txt2);
+    }
+    .priv-lock-card {
+      text-align: center; align-items: center; gap: 8px; padding: 24px 16px;
+      border: 1px dashed rgba(78,255,133,0.42);
+    }
+    .priv-tag {
+      display: inline-flex; align-items: center; gap: 3px;
+      padding: 1px 7px; border-radius: 999px; font-size: 10px; font-weight: 800;
+      background: rgba(252,211,77,0.14); color: var(--warn); border: 1px solid rgba(252,211,77,0.38);
+      white-space: nowrap;
+    }
+    body.light .priv-tag { color: #92400E; background: rgba(217,119,6,0.12); border-color: rgba(217,119,6,0.36); }
     .d-slot.live {
       background: var(--em-soft); color: var(--em-hi); border-color: var(--em-brd);
     }
@@ -425,7 +440,7 @@
   <div class="stage">
     <div id="frame" class="frame" role="application" aria-label="Sparzi Mobile 2.0">
       <header id="topbar" class="topbar" hidden></header>
-      <div id="demobar" class="demo-bar" hidden>v2.2.7 · Your Own Posts, Photos &amp; Videos</div>
+      <div id="demobar" class="demo-bar" hidden>v2.2.8 · Private Page, Posts &amp; Media</div>
       <div id="ptr" class="ptr" aria-live="polite" hidden><span id="ptrIco" class="ptr-ico">↓</span><span id="ptrTxt">Pull down to refresh…</span></div>
       <main id="vp" class="vp"></main>
       <nav id="tabbar" class="tabbar" aria-label="Primary tabs" hidden></nav>
@@ -705,6 +720,7 @@
             time: p.time || 'Just now',
             caption: p.body || '',
             watchId: p.videoPreview?.watchId || null,
+            isPrivate: Boolean(p.isPrivateMedia || p.visibility === 'friends'),
             ephemeral: Boolean(p.media?.ephemeral)
           }))
           .filter(v => Boolean(v.src));
@@ -723,6 +739,7 @@
               time: w.views || 'Posted clip',
               caption: w.cap || '',
               watchId: w.id,
+              isPrivate: Boolean(w.isPrivate),
               ephemeral: false
             };
           })
@@ -738,7 +755,7 @@
           <div style="padding:11px 13px;display:flex;flex-direction:column;gap:4px;">
             <div class="rb" style="gap:8px;">
               <strong style="font-size:14px;color:var(--txt);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(v.title)}</strong>
-              <span class="video-meta-badge">${v.ephemeral ? 'Session' : 'Saved'} · Video</span>
+              <div class="row" style="gap:4px;flex-shrink:0;">${v.isPrivate ? '<span class="priv-tag">🔒 Private</span>' : ''}<span class="video-meta-badge">${v.ephemeral ? 'Session' : 'Saved'} · Video</span></div>
             </div>
             <span class="t-m" style="font-size:11.5px;">${esc(v.time)}</span>
             ${v.caption ? `<p class="t-2" style="font-size:12.5px;margin-top:2px;">${esc(v.caption)}</p>` : ''}
@@ -891,10 +908,10 @@
           msgQuery: '', notifFilter: 'all', profileTab: 'posts',
           selConv: null, selCircle: null, openCmts: {},
           playingId: null, watchProg: {}, watchFilter: 'all', typingConv: null,
-          themeVersion: '2.1-social', videoVersion: '2.2.4', dailyDate: '', dailySlotsLive: [], dailyEdition: '', dailyFetchedAt: 0,
+          themeVersion: '2.1-social', videoVersion: '2.2.4', privacyVersion: '2.2.8', previewAsStranger: false, dailyDate: '', dailySlotsLive: [], dailyEdition: '', dailyFetchedAt: 0,
           blocked: [], muted: [], reports: [],
           settings: {
-            privateProfile: true, dmPolicy: 'circles_and_friends', contentFilter: 'standard',
+            privateProfile: true, privatePostsAndMedia: true, dmPolicy: 'circles_and_friends', contentFilter: 'standard',
             restrictUnknownMentions: true, hideOnlineStatus: false, screenTimeReminderMins: 60,
             reducedMotion: false, highContrastBoost: false, captionsAlwaysOn: true,
             youthSafetyMode: false, audioMutedByDefault: false, autoBotReplies: true, autoDailyUpdates: true, theme: 'dark'
@@ -1021,6 +1038,14 @@
             try { localStorage.setItem(KEY, JSON.stringify(merged)); } catch {}
           }
           merged.settings = Object.assign({}, base.settings, merged.settings || {});
+          merged.previewAsStranger = false;
+          if (parsed.privacyVersion !== '2.2.8') {
+            if (typeof merged.settings.privatePostsAndMedia !== 'boolean') {
+              merged.settings.privatePostsAndMedia = true;
+            }
+            merged.privacyVersion = '2.2.8';
+            try { localStorage.setItem(KEY, JSON.stringify(merged)); } catch {}
+          }
           if (parsed.videoVersion !== '2.2.4') {
             merged.watch = (Array.isArray(merged.watch) ? merged.watch : base.watch).map(w => {
               const vUrl = getBotVideoUrl(w.videoUrl ? w.thumbKey || w.id : (w.thumbKey || w.id));
@@ -1251,17 +1276,58 @@
       }
       toastEl.onclick = () => { toastEl.hidden = true; };
 
+      function isMinorUser() {
+        const band = state.user?.ageBand;
+        return band === 'teen_13_15' || band === 'teen_16_17';
+      }
+      function syncUserMediaPrivacy() {
+        if (!state.user) return;
+        const priv = Boolean(state.settings.privatePostsAndMedia);
+        state.posts = state.posts.map(p => {
+          if (p && p.authorId === state.user.id) {
+            return Object.assign({}, p, {
+              isPrivateMedia: priv,
+              visibility: priv ? 'friends' : (p.visibility === 'friends' ? 'public' : (p.visibility || 'public'))
+            });
+          }
+          return p;
+        });
+        state.watch = state.watch.map(w => {
+          if (w && w.creatorId === state.user.id && w.isUserVideo) {
+            return Object.assign({}, w, { isPrivate: priv });
+          }
+          return w;
+        });
+        if (priv) draft.aud = 'friends';
+      }
+      function openMinorPrivacyConfirm(settingKey, label, onConfirm) {
+        const h = document.getElementById('modalHost'); h.hidden = false;
+        h.innerHTML = `<div class="modal-bg" id="mbg"><div class="modal" role="dialog" aria-modal="true" aria-label="Privacy safety check">
+          <div class="rb"><h3 class="t-s">🔒 Under-18 Safety Check</h3><span class="pill p-w">Youth Safety</span></div>
+          <p class="t-2">Because this account is set to <strong>Under 18</strong>, turning off <strong>${esc(label)}</strong> lets people outside your approved friends see your content.</p>
+          <p class="t-m" style="font-size:12px;">You’re still in control — you can turn this back on anytime in Settings.</p>
+          <div class="row" style="gap:8px;">
+            <button id="mkeep" class="btn btn-p grow" type="button">Keep Private</button>
+            <button id="moff" class="btn btn-s grow" type="button">Turn Off Anyway</button>
+          </div>
+        </div></div>`;
+        h.querySelector('#mkeep').onclick = closeModal;
+        h.querySelector('#mbg').onclick = (e) => { if (e.target.id === 'mbg') closeModal(); };
+        h.querySelector('#moff').onclick = () => { closeModal(); onConfirm(); };
+      }
       function applyAge(age) {
         const minor = age === 'teen_13_15' || age === 'teen_16_17';
         state.settings.privateProfile = true;
+        state.settings.privatePostsAndMedia = true;
         state.settings.youthSafetyMode = minor;
         state.settings.dmPolicy = minor ? 'friends_only' : 'circles_and_friends';
         state.settings.contentFilter = minor ? 'strict' : 'standard';
         state.settings.hideOnlineStatus = minor;
         state.settings.screenTimeReminderMins = minor ? 45 : 60;
+        draft.aud = 'friends';
       }
 
-      const APP_VERSION = '2.2.7';
+      const APP_VERSION = '2.2.8';
       function pauseAllVideos(exceptEl = null) {
         document.querySelectorAll('video').forEach(v => {
           if (v !== exceptEl && !v.paused) {
@@ -1280,6 +1346,7 @@
         if (next !== 'watch') { clearInterval(playTimer); state.playingId = null; }
         if (next !== 'live') { clearInterval(liveTimer); liveTimer = null; state.selLive = null; }
         if (next !== 'home') document.getElementById('vp').onscroll = null;
+        if (next !== 'my_space') state.previewAsStranger = false;
         if (next === 'ai' || (next === 'live' && state.selLive) || (next === 'messages' && state.selConv)) {
           toastEl.hidden = true;
           clearTimeout(toastTimer);
@@ -1585,7 +1652,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           ['user-kai','KN','Kai','#3B82F6']
         ];
         vp.innerHTML = `<div style="flex:1;width:100%;min-height:100%;display:flex;flex-direction:column;justify-content:space-between;align-items:center;text-align:center;padding:calc(28px + env(safe-area-inset-top)) 22px calc(24px + env(safe-area-inset-bottom));background:linear-gradient(180deg, var(--elev) 0%, var(--base) 100%);gap:20px;">
-          <span class="pill p-em">UPDATE v2.2.7 · USER MEDIA GALLERIES</span>
+          <span class="pill p-em">UPDATE v2.2.8 · PRIVACY CONTROLS</span>
           <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;flex:1;max-width:460px;">
             <div style="padding:16px 20px;border-radius:28px;background:var(--card);border:1px solid var(--b-sub);box-shadow:0 12px 32px rgba(0,0,0,0.28);">${logo(104)}</div>
             <h1 style="font-size:50px;font-weight:900;font-style:italic;letter-spacing:-.05em;line-height:1;margin:0;">sparzi<span class="brand-dot">.</span></h1>
@@ -2331,7 +2398,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
                 Interest (30%): ${signals.interest} · Connection (25%): ${signals.connection} · Quality (15%): ${signals.quality}<br/>
                 Engagement (10%): ${signals.engagement} · Freshness (10%): ${signals.freshness} · Discovery (10%): ${signals.discovery}
               </div>`:''}
-              <button data-up="${p.authorId}" type="button" style="display:flex;align-items:center;gap:10px;background:none;border:none;color:inherit;text-align:left;cursor:pointer;padding:0;width:100%;" aria-label="View profile for ${esc(p.name)}"><div class="av" style="background:${esc(p.color)};${state.friendIds.includes(p.authorId)?'box-shadow:0 0 0 2px var(--em-hi);':''}">${avInner(p.authorId, p.initials, p.name)}</div><div class="grow col" style="gap:1px;"><strong style="display:inline-flex;align-items:center;gap:5px;flex-wrap:wrap;">${esc(p.name)}${state.friendIds.includes(p.authorId)?' · Friend':''}${p.isDaily?`<span class="pill p-em" style="padding:1px 7px;font-size:10px;">Daily · ${esc(p.slotLabel||'Today')}</span><span class="pill p-i" style="padding:1px 7px;font-size:10px;">Demo bot</span>`:(p.isRefreshed?'<span class="pill p-em" style="padding:1px 7px;font-size:10px;">New</span><span class="pill p-i" style="padding:1px 7px;font-size:10px;">Demo bot</span>':'')}</strong><span class="t-m">@${esc(p.handle)} · ${esc(p.time)}${pinned?' · Pinned':''}</span></div></button>
+              <button data-up="${p.authorId}" type="button" style="display:flex;align-items:center;gap:10px;background:none;border:none;color:inherit;text-align:left;cursor:pointer;padding:0;width:100%;" aria-label="View profile for ${esc(p.name)}"><div class="av" style="background:${esc(p.color)};${state.friendIds.includes(p.authorId)?'box-shadow:0 0 0 2px var(--em-hi);':''}">${avInner(p.authorId, p.initials, p.name)}</div><div class="grow col" style="gap:1px;"><strong style="display:inline-flex;align-items:center;gap:5px;flex-wrap:wrap;">${esc(p.name)}${state.friendIds.includes(p.authorId)?' · Friend':''}${p.isDaily?`<span class="pill p-em" style="padding:1px 7px;font-size:10px;">Daily · ${esc(p.slotLabel||'Today')}</span><span class="pill p-i" style="padding:1px 7px;font-size:10px;">Demo bot</span>`:(p.isRefreshed?'<span class="pill p-em" style="padding:1px 7px;font-size:10px;">New</span><span class="pill p-i" style="padding:1px 7px;font-size:10px;">Demo bot</span>':'')}${(p.isPrivateMedia || p.visibility === 'friends') ? '<span class="priv-tag">🔒 Private</span>' : ''}</strong><span class="t-m">@${esc(p.handle)} · ${esc(p.time)}${pinned?' · Pinned':''}</span></div></button>
               <p class="t-2" style="color:var(--txt);font-size:14.5px;">${esc(p.body)}</p>
               ${p.tags?.length?`<div class="row wrap" style="gap:5px;">${p.tags.map(t=>`<button class="pill tag-btn" data-htag="${esc(t)}" type="button" aria-label="Filter by hashtag ${esc(t)}">#${esc(t)}</button>`).join('')}</div>`:''}
               ${postPhotoHtml(p)}
@@ -2459,7 +2526,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
       function rWatch(vp) {
         const cats = ['all', 'Photography', 'Lifestyle', 'Tech', 'Music'];
         const wf = state.watchFilter || 'all';
-        const list = wf === 'all' ? state.watch : state.watch.filter(w => w.cat === wf);
+        const list = (wf === 'all' ? state.watch : state.watch.filter(w => w.cat === wf)).filter(w => !w.isPrivate || (state.user && w.creatorId === state.user.id));
         vp.innerHTML = `<div class="pad">
           <div class="rb"><div><h1 class="t-h">Watch</h1><p class="t-m">Videos &amp; Live · Zero ad trackers</p></div>
             <div class="row" style="gap:5px;">
@@ -2564,7 +2631,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
               <input id="pAlt" class="inp" maxlength="140" value="${esc(draft.alt)}" placeholder="Optional alt text / caption…" style="min-height:40px;padding:7px 11px;"/>
               <button id="rmMed" class="btn btn-s btn-sm" type="button" style="align-self:flex-start;">Remove Media</button>
             </div>` : ''}
-            <div><span class="lbl">Audience</span><div class="rail">${[['friends','Friends'],['circles','Circle'],['public','Public Demo']].map(([k,l])=>`<button class="chip ${draft.aud===k?'on':''}" data-aud="${k}" type="button">${l}</button>`).join('')}</div></div>
+            <div><div class="rb" style="margin-bottom:5px;"><span class="lbl" style="margin:0;">Audience</span>${state.settings.privatePostsAndMedia?'<span class="priv-tag">🔒 Private by default</span>':''}</div><div class="rail">${[['friends','🔒 Friends Only'],['circles','Circle'],['public','Public']].map(([k,l])=>`<button class="chip ${draft.aud===k?'on':''}" data-aud="${k}" type="button">${l}</button>`).join('')}</div></div>
             <div><span class="lbl">Add to Circle</span><div class="rail">${state.circles.map(c=>`<button class="chip ${draft.cid===c.id?'on':''}" data-cid="${c.id}" type="button">${esc(c.name)}</button>`).join('')}</div></div>
             <div><span class="lbl">Background Card</span><div class="rail">${[['none','None'],['cafe','Café'],['sunset','Sunset'],['studio','Studio'],['nature','Garden'],['music','Music']].map(([k,l])=>`<button class="chip ${draft.tone===k?'on':''}" data-tn="${k}" type="button">${l}</button>`).join('')}</div></div>
             ${!draft.media && draft.tone!=='none'?`<div class="art">${art(draft.tone,112)}<span class="art-lbl">Preview Attachment</span></div>`:''}
@@ -2624,7 +2691,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           const med = draft.media ? Object.assign({}, draft.media, { alt: clean(draft.alt, 140) || undefined }) : null;
           const body = rawBody || (med?.type === 'video' ? 'Shared a demo video.' : 'Shared a demo photo.');
           const newPostId = `post-${Date.now()}`;
-          state.posts.unshift({id:newPostId,authorId:state.user.id,name:state.user.displayName,handle:state.user.handle,initials:state.user.initials,color:state.user.avatarColor,cid:c?.id,cname:c?.name,body,tags,tone:med?null:(draft.tone==='none'?null:draft.tone),media:med,mediaLbl:'Demo Spark Attachment',time:'Just now',likes:0,liked:false,resparks:0,resparked:false,saved:false,poll,comments:[],mine:true});
+          state.posts.unshift({id:newPostId,authorId:state.user.id,name:state.user.displayName,handle:state.user.handle,initials:state.user.initials,color:state.user.avatarColor,cid:c?.id,cname:c?.name,body,tags,tone:med?null:(draft.tone==='none'?null:draft.tone),media:med,mediaLbl:'Demo Spark Attachment',time:'Just now',likes:0,liked:false,resparks:0,resparked:false,saved:false,poll,comments:[],mine:true,visibility:(state.settings.privatePostsAndMedia?'friends':draft.aud),isPrivateMedia:Boolean(state.settings.privatePostsAndMedia||draft.aud==='friends')});
           state.user.sparksCount++;
           if (med && med.type === 'video' && safeVideoSrc(med.uri)) {
             state.watch.unshift({
@@ -2640,6 +2707,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
               likes: 0, liked: false, saved: false, follow: true,
               tone: 'studio',
               videoUrl: safeVideoSrc(med.uri),
+              isPrivate: Boolean(state.settings.privatePostsAndMedia || draft.aud === 'friends'),
               isUserVideo: true
             });
           }
@@ -2738,35 +2806,41 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
                 </div>
               </div>
               <div><h1 class="t-h">${esc(u.displayName)}</h1><span class="t-m">@${esc(u.handle)}</span></div>
-              <div class="row wrap" style="gap:5px;"><span class="pill p-em">${state.settings.privateProfile?'Private Profile':'Public Demo'}</span><span class="pill ${u.cloudBacked?'p-em':'p-w'}">${u.cloudBacked?'Cloud Synced':u.isCustomAccount?'Device Account':'Demo Persona'}</span>${u.interests.map(i=>`<span class="pill p-n">${esc(i)}</span>`).join('')}</div>
+              <div class="row wrap" style="gap:5px;"><span class="pill ${state.settings.privateProfile?'p-em':'p-n'}">${state.settings.privateProfile?'🔒 Private Page':'Public Page'}</span><span class="pill ${state.settings.privatePostsAndMedia?'p-em':'p-n'}">${state.settings.privatePostsAndMedia?'🔒 Media Private':'Public Media'}</span><span class="pill ${u.cloudBacked?'p-em':'p-w'}">${u.cloudBacked?'Cloud Synced':u.isCustomAccount?'Device Account':'Demo Persona'}</span>${isMinorUser()?'<span class="pill p-i">Under-18 Protected</span>':''}${u.interests.map(i=>`<span class="pill p-n">${esc(i)}</span>`).join('')}</div>
               <p class="t-2">${esc(u.bio)}</p>
               <div class="row"><button id="ep" class="btn btn-s btn-sm grow" type="button">Edit Profile</button><button id="opSet" class="btn btn-p btn-sm grow" type="button">Settings</button></div>
-              <button id="spFind" class="btn btn-s btn-sm btn-w" type="button">${state.incomingFriendIds.length?`Find Friends (${state.incomingFriendIds.length} request)`:'Find Friends &amp; Profiles'}</button>
+              <div class="row" style="gap:6px;"><button id="spFind" class="btn btn-s btn-sm grow" type="button">${state.incomingFriendIds.length?`Find Friends (${state.incomingFriendIds.length})`:'Find Friends'}</button><button id="spPrev" class="btn ${state.previewAsStranger?'btn-p':'btn-s'} btn-sm grow" type="button">${state.previewAsStranger?'Exit Stranger View':'👁 View as Stranger'}</button></div>
             </div>
           </div>
-          ${pinned?`<div class="card" style="border-color:var(--em-brd);"><span class="pill p-em" style="align-self:flex-start;">★ Pinned Post</span><p class="t-2" style="color:var(--txt);">${esc(pinned.body)}</p>${postPhotoHtml(pinned)}</div>`:''}
-          <div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-bottom:1px solid var(--b-sub);gap:1px;">
+          ${state.previewAsStranger ? `<div class="priv-banner">👁 <strong>Stranger View:</strong> This is what someone who is <strong>not</strong> your approved friend sees.</div>` : ''}
+          ${(state.previewAsStranger && state.settings.privateProfile)
+            ? `<div class="card priv-lock-card"><div style="font-size:32px;">🔒</div><strong style="font-size:16px;">This Account is Private</strong><p class="t-2" style="max-width:280px;">Only approved friends can view ${esc(u.displayName)}’s posts, photos, and videos.</p><span class="pill p-em">Protected · ${isMinorUser()?'Under-18 Defaults':'Private Page On'}</span></div>`
+            : `${pinned && !(state.previewAsStranger && (pinned.isPrivateMedia || state.settings.privatePostsAndMedia))?`<div class="card" style="border-color:var(--em-brd);"><span class="pill p-em" style="align-self:flex-start;">★ Pinned Post</span><p class="t-2" style="color:var(--txt);">${esc(pinned.body)}</p>${postPhotoHtml(pinned)}</div>`:''}`}
+          ${(state.previewAsStranger && state.settings.privateProfile) ? '' : `<div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-bottom:1px solid var(--b-sub);gap:1px;">
             ${tabBtn('posts', `Posts (${myP.length})`)}
             ${tabBtn('photos', `Photos (${photoP.length})`)}
             ${tabBtn('videos', `Videos (${videoP.length})`)}
             ${tabBtn('saved', `Saved (${svP.length})`)}
             ${tabBtn('circles', `Groups (${jC.length})`)}
           </div>
-          ${state.profileTab==='photos'
-            ? (photoP.length
-                ? `<div class="ig-grid">${photoP.map(p=>`<button class="ig-cell" data-ph="${p.id}" type="button" aria-label="View your photo"><img src="${esc(getPostPhotoSrc(p) || '')}" alt="${esc(p.name)} photo"/></button>`).join('')}</div>`
-                : emptyMedia('photo', 'Only photos you take or post appear here. You haven’t posted any photos yet.', '+ Post a Photo'))
-            : state.profileTab==='videos'
-              ? renderUserVideoCards(videoP, emptyMedia('video', 'Only videos you record or post appear here. You haven’t posted any videos yet.', '+ Post a Video'))
-              : state.profileTab==='circles'
-                ? (jC.map(c=>`<div class="card"><strong>${esc(c.name)}</strong><span class="t-m">${esc(c.cat)} · ${c.members.toLocaleString()} members</span></div>`).join('') || '<div class="card"><p class="t-m">You haven’t joined any groups yet.</p></div>')
-                : (state.profileTab==='posts'
-                    ? (myP.map(p=>`<div class="card"><div class="row" style="gap:8px;"><div class="av" style="width:30px;height:30px;background:${esc(p.color)};">${avInner(p.authorId, p.initials, p.name)}</div><strong style="font-size:13px;color:var(--em-hi);">${esc(p.name)} · ${esc(p.time)}</strong></div><p class="t-2" style="color:var(--txt);">${esc(p.body)}</p>${postPhotoHtml(p)}</div>`).join('') || emptyMedia('post', 'Only posts you share appear here. Create your first post!', '+ Create a Post'))
-                    : (svP.map(p=>`<div class="card"><div class="row" style="gap:8px;"><div class="av" style="width:30px;height:30px;background:${esc(p.color)};">${avInner(p.authorId, p.initials, p.name)}</div><strong style="font-size:13px;color:var(--em-hi);">${esc(p.name)} · ${esc(p.time)}</strong></div><p class="t-2" style="color:var(--txt);">${esc(p.body)}</p>${postPhotoHtml(p)}</div>`).join('') || '<div class="card"><p class="t-m">No saved posts yet.</p></div>'))}
+          ${(state.previewAsStranger && state.settings.privatePostsAndMedia && ['posts','photos','videos'].includes(state.profileTab))
+            ? `<div class="card priv-lock-card"><div style="font-size:28px;">🔒</div><strong>${state.profileTab==='photos'?'Photos':state.profileTab==='videos'?'Videos':'Posts'} Are Private</strong><p class="t-2">Only approved friends can view these ${state.profileTab}.</p></div>`
+            : (state.profileTab==='photos'
+              ? (photoP.length
+                  ? `<div class="ig-grid">${photoP.map(p=>`<button class="ig-cell" data-ph="${p.id}" type="button" aria-label="View your photo"><img src="${esc(getPostPhotoSrc(p) || '')}" alt="${esc(p.name)} photo"/>${(p.isPrivateMedia||state.settings.privatePostsAndMedia)?'<span class="priv-tag" style="position:absolute;top:4px;left:4px;padding:1px 5px;">🔒</span>':''}</button>`).join('')}</div>`
+                  : emptyMedia('photo', 'Only photos you take or post appear here. You haven’t posted any photos yet.', '+ Post a Photo'))
+              : state.profileTab==='videos'
+                ? renderUserVideoCards(videoP, emptyMedia('video', 'Only videos you record or post appear here. You haven’t posted any videos yet.', '+ Post a Video'))
+                : state.profileTab==='circles'
+                  ? (jC.map(c=>`<div class="card"><strong>${esc(c.name)}</strong><span class="t-m">${esc(c.cat)} · ${c.members.toLocaleString()} members</span></div>`).join('') || '<div class="card"><p class="t-m">You haven’t joined any groups yet.</p></div>')
+                  : (state.profileTab==='posts'
+                      ? (myP.map(p=>`<div class="card"><div class="rb" style="gap:8px;"><div class="row" style="gap:8px;"><div class="av" style="width:30px;height:30px;background:${esc(p.color)};">${avInner(p.authorId, p.initials, p.name)}</div><strong style="font-size:13px;color:var(--em-hi);">${esc(p.name)} · ${esc(p.time)}</strong></div>${(p.isPrivateMedia||p.visibility==='friends')?'<span class="priv-tag">🔒 Private</span>':''}</div><p class="t-2" style="color:var(--txt);">${esc(p.body)}</p>${postPhotoHtml(p)}</div>`).join('') || emptyMedia('post', 'Only posts you share appear here. Create your first post!', '+ Create a Post'))
+                    : (svP.map(p=>`<div class="card"><div class="row" style="gap:8px;"><div class="av" style="width:30px;height:30px;background:${esc(p.color)};">${avInner(p.authorId, p.initials, p.name)}</div><strong style="font-size:13px;color:var(--em-hi);">${esc(p.name)} · ${esc(p.time)}</strong></div><p class="t-2" style="color:var(--txt);">${esc(p.body)}</p>${postPhotoHtml(p)}</div>`).join('') || '<div class="card"><p class="t-m">No saved posts yet.</p></div>')))}`}
         </div>`;
         vp.querySelector('#ep').onclick=openProfileEdit;
         const spFr = vp.querySelector('#spFr'); if (spFr) spFr.onclick = () => { state.peopleTab = 'friends'; go('people'); };
         const spFind = vp.querySelector('#spFind'); if (spFind) spFind.onclick = () => { state.peopleTab = 'all'; go('people'); };
+        const spPrev = vp.querySelector('#spPrev'); if (spPrev) spPrev.onclick = () => { state.previewAsStranger = !state.previewAsStranger; render(); };
         vp.querySelector('#opSet').onclick=()=>go('settings');
         vp.querySelectorAll('[data-pt]').forEach(b=>b.onclick=()=>{state.profileTab=b.getAttribute('data-pt');render();});
         vp.querySelectorAll('[data-ph]').forEach(b=>b.onclick=()=>{const p=state.posts.find(x=>x.id===b.getAttribute('data-ph'));if(p)openPhotoLightbox(p);});
@@ -2875,7 +2949,9 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
             <div><span class="lbl">Theme Mode</span><div class="rail"><button class="chip ${(s.theme||'dark')==='dark'?'on':''}" data-theme="dark" type="button" aria-pressed="${(s.theme||'dark')==='dark'}">🌙 Dark Mode</button><button class="chip ${s.theme==='light'?'on':''}" data-theme="light" type="button" aria-pressed="${s.theme==='light'}">☀️ Light Mode</button></div></div>
           </section>
           <section class="card"><h2 class="t-s" style="color:var(--em-hi);">Privacy &amp; Youth Safety</h2>
-            ${tg('privateProfile','Private profile','Approved connections only.')}
+            ${(isMinorUser() || s.youthSafetyMode) ? `<div class="priv-banner">🔒 <strong>Under-18 Privacy Protection:</strong> Keeping your page, posts, photos, and videos set to <strong>Private</strong> is recommended for users under 18. You can switch these on or off anytime below.</div>` : ''}
+            ${tg('privateProfile','Private page (profile)','Only approved friends can view your full profile page.')}
+            ${tg('privatePostsAndMedia','Private posts, photos &amp; videos','Keep all your posts, pictures, and videos visible to approved friends only.')}
             ${tg('youthSafetyMode','Youth Safety Mode','Stricter filters & protected interactions.')}
             ${tg('restrictUnknownMentions','Restrict unknown mentions','Block tags outside your Circles.')}
             ${tg('hideOnlineStatus','Hide online status','Keep active status private.')}
@@ -2918,7 +2994,23 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
             <button id="out" class="btn btn-d btn-w" type="button">Sign Out of Demo</button>
           </div>
         </div>`;
-        vp.querySelectorAll('[data-tg]').forEach(b=>b.onclick=()=>{const k=b.getAttribute('data-tg');s[k]=!s[k];save();render();toast('Preference updated');});
+        vp.querySelectorAll('[data-tg]').forEach(b=>b.onclick=()=>{
+          const k=b.getAttribute('data-tg');
+          const turningOff = Boolean(s[k]);
+          const applyTg = () => {
+            s[k] = !s[k];
+            if (k === 'privatePostsAndMedia') syncUserMediaPrivacy();
+            save(); render();
+            if (k === 'privateProfile') toast(s[k] ? '🔒 Your page is now Private' : 'Your page is now Public');
+            else if (k === 'privatePostsAndMedia') toast(s[k] ? '🔒 Posts, photos & videos set to Private' : 'Posts, photos & videos set to Public');
+            else toast('Preference updated');
+          };
+          if (turningOff && isMinorUser() && (k === 'privateProfile' || k === 'privatePostsAndMedia')) {
+            openMinorPrivacyConfirm(k, k === 'privateProfile' ? 'Private page (profile)' : 'Private posts, photos & videos', applyTg);
+            return;
+          }
+          applyTg();
+        });
         vp.querySelectorAll('[data-theme]').forEach(b=>b.onclick=()=>{s.theme=b.getAttribute('data-theme');save();render();toast(s.theme==='light'?'Switched to Light Mode ☀️':'Switched to Dark Mode 🌙');});
         vp.querySelectorAll('[data-dm]').forEach(b=>b.onclick=()=>{s.dmPolicy=b.getAttribute('data-dm');save();render();});
         vp.querySelectorAll('[data-cf]').forEach(b=>b.onclick=()=>{s.contentFilter=b.getAttribute('data-cf');save();render();});
