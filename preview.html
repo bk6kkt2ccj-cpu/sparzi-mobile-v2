@@ -1082,6 +1082,22 @@
     }
     body.kb-open .ai-dock { padding-bottom: 8px; }
     body.light .ai-dock { background: #FFFFFF; border-top-color: rgba(15, 23, 42, 0.10); }
+    /* v3.2.0 Pre-Public 3M Virtual Bot Network */
+    .vb-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
+    .vb-stat {
+      background: var(--deep); border: 1px solid var(--b-sub); border-radius: 12px;
+      padding: 8px 6px; text-align: center; display: flex; flex-direction: column; gap: 1px;
+    }
+    .vb-stat strong { font-size: 14px; color: var(--em-hi); font-variant-numeric: tabular-nums; }
+    .vb-stat span { font-size: 10px; color: var(--muted); font-weight: 700; }
+    .vb-pub-card {
+      border-color: rgba(56, 189, 248, 0.34);
+      background: linear-gradient(180deg, rgba(16, 32, 54, 0.72), rgba(11, 18, 34, 0.94));
+    }
+    body.light .vb-pub-card {
+      border-color: rgba(2, 132, 199, 0.28);
+      background: linear-gradient(180deg, rgba(224, 242, 254, 0.92), rgba(255, 255, 255, 0.98));
+    }
     /* v3.1.0 Post Activity (Likes, Shares, Comments + What You Posted) */
     .act-strip {
       display: flex; flex-direction: column; align-items: stretch; gap: 6px; width: 100%;
@@ -1191,7 +1207,7 @@
   <div class="stage">
     <div id="frame" class="frame" role="application" aria-label="Sparzi Mobile 2.0">
       <header id="topbar" class="topbar" hidden></header>
-      <div id="demobar" class="demo-bar" hidden>v3.1.4 · Spark Engine v1.1 Firmware</div>
+      <div id="demobar" class="demo-bar" hidden>v3.2.0 · 3M Pre-Public Bot Network</div>
       <div id="ptr" class="ptr" aria-live="polite" hidden><span id="ptrIco" class="ptr-ico">↓</span><span id="ptrTxt">Pull down to refresh…</span></div>
       <main id="vp" class="vp"></main>
       <nav id="tabbar" class="tabbar" aria-label="Primary tabs" hidden></nav>
@@ -1777,7 +1793,7 @@
             privateProfile: true, privatePostsAndMedia: true, dmPolicy: 'circles_and_friends', contentFilter: 'standard',
             restrictUnknownMentions: true, hideOnlineStatus: false, screenTimeReminderMins: 60,
             reducedMotion: false, highContrastBoost: false, captionsAlwaysOn: true,
-            youthSafetyMode: false, audioMutedByDefault: false, autoBotReplies: true, autoDailyUpdates: true, botMemoryEnabled: true, sparkMlEnabled: true, autoPlayNext: true, theme: 'dark'
+            youthSafetyMode: false, audioMutedByDefault: false, autoBotReplies: true, autoDailyUpdates: true, botMemoryEnabled: true, botNetworkEnabled: true, sparkMlEnabled: true, autoPlayNext: true, theme: 'dark'
           },
           stories: [
             { id: 'st-1', name: 'Elena', initials: 'EO', color: '#0EA5E9', title: 'Road Trip Stop', body: 'Pulled over at the green ridge lookout — best morning coffee view of the trip!', tone: 'sunset', photoKey: 'elena_scenic', time: '8m ago', seen: false },
@@ -3460,7 +3476,7 @@
         draft.aud = 'friends';
       }
 
-      const APP_VERSION = '3.1.4';
+      const APP_VERSION = '3.2.0';
       // ---- v2.3.4 Share Demo Link, QR Code & Invite Onboarding ----
       const SHARE_SIGNUP_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html?start=signup';
       const SHARE_DUAL_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/side-by-side.html';
@@ -4076,6 +4092,7 @@
       function openChangelog() {
         const h = document.getElementById('modalHost'); h.hidden = false;
         const items = [
+          ['v3.2.0 Pre-Public 3M Virtual Bot Network', 'Added a zero-bloat, deterministically simulated 3,000,000 virtual bot population to keep Sparzi active daily until public human launch! Bots generate daily posts, incoming friend requests, likes, shares, comments on your posts, and welcome DMs once you add them as a friend. Search any name, topic, or bot #1–#3,000,000 in Find Friends, inspect live simulated daily stats, trigger an instant Activity Wave, or tap Go Public in Settings to turn off all virtual bot activity when real human users launch.'],
           ['v3.1.4 Spark Engine v1.1 Firmware & Bug Fixes', 'Upgraded Spark Engine ranking with safe normalized custom weights, fail-closed Spark Shield guards, monotonic freshness scoring (fixes old d/w-ago posts outranking newer posts!), friend & real photo/video signals in rankList(), live active weight percentages in every Spark Score breakdown card & Spark AI answer, youth-safety checks on fresh daily drops, prototype-safe ML tag guards, and faster single-pass ML stage computation.'],
           ['v3.1.3 Bug Fixes & Firmware Update', 'Fixed Spark AI chat input being covered by the floating bottom bar (now uses full-focus composer with safe-area padding & 16px no-zoom text), filtered blocked accounts out of Home & My Space Post Activity, auto-scrolled active Live Room & Spark AI chats on keyboard resize, and cleared compact-dock & activity filter state cleanly on navigation, Reset, and Sign Out.'],
           ['v3.1.2 Scroll-Shrinking Bottom Bar', 'The floating main bottom bar now smoothly shrinks into a sleek compact icon pill when you scroll down / swipe up through feeds, Watch, Circles, or My Space, and smoothly expands back to full size with labels when you scroll back up / swipe down or return near the top!'],
@@ -4940,6 +4957,326 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         return 30;
       }
       let activeLightboxPostId = null;
+      // ---- v3.2.0 Pre-Public 3,000,000 Virtual Bot Network Engine (Deterministic O(1), Zero RAM Bloat) ----
+      const VIRTUAL_BOT_TOTAL = 3000000;
+      const VB_FIRST = ['Alex','Maya','Liam','Sofia','Noah','Zoe','Ethan','Aria','Lucas','Chloe','Mason','Layla','Logan','Mia','Caleb','Nora','Owen','Ruby','Eli','Luna','Aiden','Ava','Mateo','Hannah','Leo','Grace','Julian','Ella','Gabriel','Isla','Ryan','Mila','Isaac','Lila','Jayden','Hazel','Aaron','Clara','Dylan','Ivy','Adrian','Amara','Nathan','Freya','Sam','Naomi','Ben','Eva','Zane','Tessa','Devon','Kira','Marcus','Elena','Tariq','Priya','Kai','Sora','Omar','Nina'];
+      const VB_LAST = ['Rivera','Chen','Patel','Kim','Brooks','Garcia','Nguyen','Foster','Santos','Bennett','Hayes','Morales','Price','Reed','Cooper','Morgan','Diaz','Ross','Cole','Ortiz','Sato','Novak','Lin','Nair','Hassan','Park','Silva','Wright','Bell','Turner','Ward','Cruz','Reyes','Flores','Torres','Gray','James','Kelly','Long','Perry','Baker','Cox','Dunn','Ford','Grant','Hall','Hunt','Lane','Shaw','Webb'];
+      const VB_COLORS = ['#16A34A','#0EA5E9','#10B981','#2563EB','#0D9488','#6366F1','#059669','#14B8A6','#3B82F6','#22C55E','#8B5CF6','#0284C7','#15803D','#D97706'];
+      const VB_INTERESTS = ['Photography','Music','Design','Travel','Gaming','Cooking','Fitness','Tech','Art','Books','Nature','Coding','Coffee','Movies','Sports','Writing','DIY','Science','Fashion','Pets'];
+      const VB_TONES = ['cafe','sunset','studio','nature','music'];
+      const VB_POST_TEMPLATES = [
+        { cid:'c-sky', cname:'Golden Hour Photos', tags:['photography','sunset','travel'], body:'Caught the sky turning deep orange on my evening walk — had to pause and snap it.', photoKey:'sunset_rooftop', tone:'sunset' },
+        { cid:'c-build', cname:'Indie Builders', tags:['tech','design','coding'], body:'Shipped a tiny weekend side-project cleanup — feels so good deleting old cluttered screens.', photoKey:'tariq_setup', tone:'studio' },
+        { cid:'c-sound', cname:'Beat Makers & Music', tags:['music','lofi','audio'], body:'Looping warm electric piano chords with light rain ambience while catching up on homework.', photoKey:'kai_synth', tone:'music' },
+        { cid:'c-green', cname:'Home & Garden', tags:['nature','garden','food'], body:'Morning market had fresh strawberries, herbs, and sunflowers — grabbed enough for the whole week!', photoKey:'farmers_market', tone:'nature' },
+        { cid:'c-calm', cname:'Daily Creatives', tags:['coffee','lifestyle','books'], body:'Starting the afternoon slow with iced coffee, a fresh notebook, and zero rush.', photoKey:'maya_desk', tone:'cafe' },
+        { cid:'c-sky', cname:'Golden Hour Photos', tags:['travel','outdoors','nature'], body:'Nothing beats crisp air and an open overlook trail before the crowds show up.', photoKey:'elena_scenic', tone:'sunset' },
+        { cid:'c-calm', cname:'Daily Creatives', tags:['study','desk','cozy'], body:'Rain hitting the window, warm lamp on, lo-fi playing — peak focus energy tonight.', photoKey:'rainy_desk', tone:'studio' },
+        { cid:'c-green', cname:'Home & Garden', tags:['garden','home','plants'], body:'Balcony herbs finally sprouted fresh leaves after moving the crate into morning sun!', photoKey:'hana_garden', tone:'nature' }
+      ];
+      let botNetworkTimer = null;
+      let botNetworkStep = 0;
+
+      function isBotNetworkActive() {
+        return state?.settings?.botNetworkEnabled !== false;
+      }
+      function vbHash(n) {
+        let x = (Math.abs(Math.floor(Number(n) || 1)) * 2654435761) >>> 0;
+        x ^= x >>> 15;
+        x = Math.imul(x, 2246822519) >>> 0;
+        x ^= x >>> 13;
+        return x >>> 0;
+      }
+      function parseVirtualBotNum(id) {
+        const m = String(id || '').match(/^vbot-(\d+)$/);
+        if (!m) return null;
+        const num = Number(m[1]);
+        return (Number.isInteger(num) && num >= 1 && num <= VIRTUAL_BOT_TOTAL) ? num : null;
+      }
+      function getVirtualBot(num) {
+        const n = Math.max(1, Math.min(VIRTUAL_BOT_TOTAL, Math.floor(Number(num) || 1)));
+        const h1 = vbHash(n);
+        const h2 = vbHash(n + 9187);
+        const h3 = vbHash(n + 47293);
+        const fn = VB_FIRST[h1 % VB_FIRST.length];
+        const ln = VB_LAST[h2 % VB_LAST.length];
+        const i1 = VB_INTERESTS[h1 % VB_INTERESTS.length];
+        const i2 = VB_INTERESTS[(h2 + 3) % VB_INTERESTS.length];
+        const i3 = VB_INTERESTS[(h3 + 7) % VB_INTERESTS.length];
+        const interests = [...new Set([i1, i2, i3])];
+        const handle = `${fn.toLowerCase()}.${ln.toLowerCase()}.${n}`;
+        return {
+          id: `vbot-${n}`,
+          botNumber: n,
+          displayName: `${fn} ${ln}`,
+          handle,
+          initials: `${fn[0]}${ln[0]}`.toUpperCase(),
+          color: VB_COLORS[h3 % VB_COLORS.length],
+          bio: `Pre-public demo bot #${n.toLocaleString()} · Into ${interests.join(', ')}. Add me as a friend to chat!`,
+          loc: `Bot Network #${n.toLocaleString()}`,
+          interests,
+          followers: 40 + (h2 % 4800),
+          sparks: 5 + (h3 % 180),
+          tone: VB_TONES[h1 % VB_TONES.length],
+          coverKey: null,
+          verified: false,
+          isBot: true,
+          isVirtualBot: true,
+          isMemberAccount: false,
+          privateProfile: false,
+          privatePostsAndMedia: false,
+          joined: 'Pre-Public Bot Pool'
+        };
+      }
+      function pickRandomVirtualBot(excludeIds = []) {
+        if (!isBotNetworkActive()) return null;
+        const skip = new Set([...(state.blocked || []), ...(state.muted || []), ...excludeIds, state.user?.id]);
+        for (let attempt = 0; attempt < 8; attempt++) {
+          const num = 1 + Math.floor(Math.random() * VIRTUAL_BOT_TOTAL);
+          if (!skip.has(`vbot-${num}`)) return getVirtualBot(num);
+        }
+        return null;
+      }
+      function fmtCompact(n) {
+        if (n >= 1000000) return `${(n / 1000000).toFixed(2)}M`;
+        if (n >= 1000) return `${(n / 1000).toFixed(1)}K`;
+        return String(n);
+      }
+      function getVirtualBotDailyStats() {
+        if (!isBotNetworkActive()) {
+          return { active: false, total: VIRTUAL_BOT_TOTAL, activeToday: 0, posts: 0, likes: 0, comments: 0, friendReqs: 0, dms: 0 };
+        }
+        const now = new Date();
+        const daySeed = now.getFullYear() * 10000 + (now.getMonth() + 1) * 100 + now.getDate();
+        const h = vbHash(daySeed);
+        const dayFrac = Math.max(0.12, Math.min(1, (now.getHours() * 60 + now.getMinutes()) / 1440));
+        const activeTarget = Math.round(VIRTUAL_BOT_TOTAL * (0.68 + (h % 14) * 0.01));
+        const activeToday = Math.round(activeTarget * dayFrac);
+        return {
+          active: true,
+          total: VIRTUAL_BOT_TOTAL,
+          activeToday,
+          posts: Math.round(activeToday * 0.42),
+          likes: Math.round(activeToday * 6.4),
+          comments: Math.round(activeToday * 1.15),
+          friendReqs: Math.round(activeToday * 0.28),
+          dms: Math.round(activeToday * 1.9)
+        };
+      }
+      function searchVirtualBots(qTrim, limit = 10) {
+        if (!isBotNetworkActive()) return [];
+        const q = String(qTrim || '').trim().toLowerCase().replace(/^@+/, '');
+        const out = [];
+        const seen = new Set();
+        const pushUnique = (u) => {
+          if (!u || seen.has(u.id) || (state.blocked || []).includes(u.id)) return;
+          seen.add(u.id); out.push(u);
+        };
+        // Exact #number or vbot-number lookup
+        const exactMatch = q.match(/^(?:#|vbot-?)(\d{1,7})$/);
+        if (exactMatch) {
+          const num = Number(exactMatch[1]);
+          if (num >= 1 && num <= VIRTUAL_BOT_TOTAL) pushUnique(getVirtualBot(num));
+          return out;
+        }
+        // Day-seeded sample when query is empty (fast, rotating daily)
+        const now = new Date();
+        const baseSeed = vbHash(now.getFullYear() * 1000 + now.getMonth() * 40 + now.getDate());
+        if (!q) {
+          for (let i = 0; i < limit; i++) {
+            const num = 1 + ((baseSeed + i * 371993) % VIRTUAL_BOT_TOTAL);
+            pushUnique(getVirtualBot(num));
+          }
+          return out;
+        }
+        // Deterministic scan across virtual bots matching name / handle / interest / "bot"
+        const stride = 7919;
+        const start = baseSeed % VIRTUAL_BOT_TOTAL;
+        const wantAny = q === 'bot' || q === 'bots' || q === 'virtual' || q === 'pre-public';
+        for (let i = 0; i < 1800 && out.length < limit; i++) {
+          const num = 1 + ((start + i * stride) % VIRTUAL_BOT_TOTAL);
+          const u = getVirtualBot(num);
+          if (wantAny || `${u.displayName} ${u.handle} ${u.interests.join(' ')}`.toLowerCase().includes(q)) {
+            pushUnique(u);
+          }
+        }
+        return out;
+      }
+      function spawnVirtualBotPost(silent = true) {
+        if (!isBotNetworkActive() || !state.auth || !state.user) return null;
+        const bot = pickRandomVirtualBot();
+        if (!bot) return null;
+        const tpl = VB_POST_TEMPLATES[Math.floor(Math.random() * VB_POST_TEMPLATES.length)];
+        const postId = `vpost-${Date.now()}-${Math.floor(Math.random() * 999)}`;
+        const post = {
+          id: postId,
+          authorId: bot.id,
+          name: bot.displayName,
+          handle: bot.handle,
+          initials: bot.initials,
+          color: bot.color,
+          cid: tpl.cid,
+          cname: tpl.cname,
+          body: tpl.body,
+          tags: tpl.tags.slice(),
+          photoKey: tpl.photoKey,
+          photoCaption: `${bot.displayName} · Pre-Public Bot #${bot.botNumber.toLocaleString()}`,
+          tone: tpl.tone,
+          time: 'Just now',
+          sortTs: Date.now(),
+          likes: 3 + Math.floor(Math.random() * 28),
+          liked: false,
+          likedBy: [],
+          resparks: Math.floor(Math.random() * 6),
+          resparked: false,
+          sharedBy: [],
+          saved: false,
+          comments: [],
+          isBotAuthor: true,
+          isVirtualBotPost: true
+        };
+        state.posts.unshift(post);
+        // Cap stored virtual bot posts so localStorage stays super lean
+        let vCnt = 0;
+        state.posts = state.posts.filter(p => {
+          if (p && String(p.id).startsWith('vpost-')) {
+            vCnt++;
+            return vCnt <= 14 || (p.comments && p.comments.length > 0) || p.liked || p.saved || p.resparked;
+          }
+          return true;
+        });
+        if (!silent) toast(`New post from ${bot.displayName} (Bot #${bot.botNumber.toLocaleString()})`);
+        return post;
+      }
+      function spawnVirtualBotFriendRequest(silent = true) {
+        if (!isBotNetworkActive() || !state.auth || !state.user) return null;
+        const pendingVbots = (state.incomingFriendIds || []).filter(id => parseVirtualBotNum(id) !== null);
+        if (pendingVbots.length >= 8) return null;
+        const bot = pickRandomVirtualBot([...(state.friendIds || []), ...(state.incomingFriendIds || []), ...(state.outgoingFriendIds || [])]);
+        if (!bot) return null;
+        state.incomingFriendIds = [bot.id, ...(state.incomingFriendIds || [])];
+        state.notifs.unshift({
+          id: `nf-vreq-${Date.now()}-${Math.floor(Math.random() * 999)}`,
+          cat: 'friend',
+          grp: 'Today',
+          title: `${bot.displayName} sent you a friend request`,
+          body: `Pre-public Bot #${bot.botNumber.toLocaleString()} · Into ${bot.interests.slice(0, 2).join(' & ')}. Accept to chat!`,
+          time: 'Just now',
+          read: false,
+          go: 'user_profile',
+          uid: bot.id,
+          tab: 'requests'
+        });
+        if (state.notifs.length > 55) state.notifs = state.notifs.slice(0, 55);
+        if (!silent) toast(`${bot.displayName} sent a friend request (Bot #${bot.botNumber.toLocaleString()})`);
+        return bot;
+      }
+      function spawnVirtualBotEngagementOnMyPost(silent = true) {
+        if (!isBotNetworkActive() || !state.auth || !state.user) return null;
+        const myPosts = getUserPosts(state.user.id);
+        if (!myPosts.length) return null;
+        const target = myPosts[Math.floor(Math.random() * Math.min(myPosts.length, 4))];
+        const bot = pickRandomVirtualBot();
+        if (!bot || !target) return null;
+        ensurePostActors(target);
+        const roll = Math.random();
+        const snippet = String(target.body || '').slice(0, 96);
+        let action = 'like';
+        if (roll < 0.42) {
+          action = 'like';
+          target.likes = (target.likes || 0) + 1;
+          recordPostActor(target, 'likedBy', buildActorObj(bot, 'like', true));
+          state.notifs.unshift({
+            id: `nf-vlk-${Date.now()}-${Math.floor(Math.random() * 999)}`,
+            cat: 'like', grp: 'Today',
+            title: `${bot.displayName} liked your post`,
+            body: `Pre-public Bot #${bot.botNumber.toLocaleString()} · Tap to view activity.`,
+            time: 'Just now', read: false, go: 'my_space', postId: target.id, postSnippet: snippet
+          });
+        } else if (roll < 0.72) {
+          action = 'share';
+          const kind = Math.random() < 0.5 ? 'repost' : 'share';
+          target.resparks = (target.resparks || 0) + 1;
+          recordPostActor(target, 'sharedBy', buildActorObj(bot, kind, true));
+          state.notifs.unshift({
+            id: `nf-vsh-${Date.now()}-${Math.floor(Math.random() * 999)}`,
+            cat: 'share', grp: 'Today',
+            title: `${bot.displayName} ${kind === 'repost' ? 'reposted' : 'shared'} your post`,
+            body: `Pre-public Bot #${bot.botNumber.toLocaleString()} shared it to the feed.`,
+            time: 'Just now', read: false, go: 'my_space', postId: target.id, postSnippet: snippet
+          });
+        } else {
+          action = 'comment';
+          const body = generatePostBotReply(target, bot, 0);
+          target.comments.push({ authorId: bot.id, name: bot.displayName, time: 'Just now', body, isBot: true });
+          state.notifs.unshift({
+            id: `nf-vcm-${Date.now()}-${Math.floor(Math.random() * 999)}`,
+            cat: 'comment', grp: 'Today',
+            title: `${bot.displayName} commented on your post`,
+            body: `“${body}”`,
+            time: 'Just now', read: false, go: 'my_space', postId: target.id, postSnippet: snippet
+          });
+        }
+        if (state.notifs.length > 55) state.notifs = state.notifs.slice(0, 55);
+        if (!silent) toast(`${bot.displayName} ${action === 'like' ? 'liked' : action === 'share' ? 'shared' : 'commented on'} your post!`);
+        return { bot, target, action };
+      }
+      function triggerVirtualBotWave() {
+        if (!isBotNetworkActive()) { toast('Bot network is paused (Public Mode).'); return; }
+        spawnVirtualBotPost(true);
+        const reqBot = spawnVirtualBotFriendRequest(true);
+        spawnVirtualBotEngagementOnMyPost(true);
+        save();
+        if (state.screen === 'home' || state.screen === 'my_space' || state.screen === 'people' || state.screen === 'notifications' || state.screen === 'settings') render();
+        else renderChrome();
+        toast(reqBot ? `Activity wave: new post, like/comment & friend request from ${reqBot.displayName}!` : 'Activity wave: fresh bot post & engagement added!');
+      }
+      function clearBotNetworkTimer() {
+        if (botNetworkTimer) { clearInterval(botNetworkTimer); botNetworkTimer = null; }
+      }
+      function startBotNetworkPulse() {
+        clearBotNetworkTimer();
+        if (!isBotNetworkActive()) return;
+        botNetworkTimer = setInterval(() => {
+          if (!state.auth || !state.user || !isBotNetworkActive()) return;
+          if (document.visibilityState !== 'visible') return;
+          if (document.body.classList.contains('in-chat') || document.body.classList.contains('in-live') || document.body.classList.contains('in-ai')) return;
+          botNetworkStep++;
+          let didUpdate = false;
+          if (botNetworkStep % 3 === 1) didUpdate = Boolean(spawnVirtualBotEngagementOnMyPost(true));
+          else if (botNetworkStep % 3 === 2) didUpdate = Boolean(spawnVirtualBotFriendRequest(true));
+          else didUpdate = Boolean(spawnVirtualBotPost(true));
+          if (didUpdate) {
+            save();
+            renderChrome();
+          }
+        }, 45000);
+      }
+      function openGoPublicConfirmModal() {
+        const h = document.getElementById('modalHost'); h.hidden = false;
+        h.innerHTML = `<div class="modal-bg" id="mbg"><div class="modal" role="dialog" aria-modal="true" aria-label="Go Public confirmation">
+          <h3 class="t-s">🚀 Switch to Public Mode?</h3>
+          <p class="t-2">Turning off the <strong>3,000,000 pre-public virtual bot network</strong> immediately stops simulated bot posts, friend requests, likes, comments, and auto-DMs so only real human accounts stay active. You can re-enable it anytime in Settings while testing.</p>
+          <div class="row" style="gap:8px;">
+            <button id="gpCancel" class="btn btn-s grow" type="button">Cancel</button>
+            <button id="gpConfirm" class="btn btn-p grow" type="button">Go Public</button>
+          </div>
+        </div></div>`;
+        h.querySelector('#gpCancel').onclick = closeModal;
+        h.querySelector('#mbg').onclick = (e) => { if (e.target.id === 'mbg') closeModal(); };
+        h.querySelector('#gpConfirm').onclick = () => {
+          state.settings.botNetworkEnabled = false;
+          state.settings.autoBotReplies = false;
+          clearBotNetworkTimer();
+          clearBotTimers();
+          clearFriendTimers();
+          save();
+          closeModal();
+          render();
+          toast('Public Mode active — virtual bot activity stopped!');
+        };
+      }
+
       const BOT_POOL_FALLBACK = [
         { id: 'user-elena', displayName: 'Elena Ortiz', initials: 'EO', color: '#0EA5E9' },
         { id: 'user-tariq', displayName: 'Tariq Hassan', initials: 'TH', color: '#10B981' },
@@ -4953,6 +5290,10 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         { id: 'persona-maya', displayName: 'Maya Lin', initials: 'ML', color: '#16A34A' }
       ];
       function pickDemoBot(excludeIds = []) {
+        if (typeof isBotNetworkActive === 'function' && isBotNetworkActive() && Math.random() < 0.55) {
+          const vb = pickRandomVirtualBot(excludeIds);
+          if (vb) return vb;
+        }
         const blocked = new Set([...(state.blocked || []), ...(state.muted || []), ...excludeIds, state.user?.id]);
         const pool = BOT_POOL_FALLBACK.filter(b => !blocked.has(b.id));
         if (!pool.length) return null;
@@ -5736,6 +6077,16 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
       }
       function findUser(id) {
         if (!id) return null;
+        const vNum = parseVirtualBotNum(id);
+        if (vNum !== null) return getVirtualBot(vNum);
+        const hMatch = String(id).match(/^([a-z]+)\.([a-z]+)\.(\d{1,7})$/i);
+        if (hMatch) {
+          const n = Number(hMatch[3]);
+          if (n >= 1 && n <= VIRTUAL_BOT_TOTAL) {
+            const vb = getVirtualBot(n);
+            if (vb.handle.toLowerCase() === String(id).toLowerCase()) return vb;
+          }
+        }
         return getAllDirectoryUsers().find(u => u.id === id || String(u.handle || '').toLowerCase() === String(id).toLowerCase()) || null;
       }
       function updateVaultMemberLists(targetId, mutator) {
@@ -5759,13 +6110,30 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         const cleanQ = String(q || '').trim().toLowerCase().replace(/^@+/, '');
         const meId = state.user?.id;
         const meHandle = String(state.user?.handle || '').toLowerCase();
-        return getAllDirectoryUsers().filter(u => {
+        const base = getAllDirectoryUsers().filter(u => {
           if (meId && u.id === meId) return false;
           if (meHandle && String(u.handle || '').toLowerCase() === meHandle) return false;
           if (!cleanQ) return true;
           const kindWords = u.isBot ? 'bot demo bot ai automated friend' : 'member user account person real friend';
           return `${u.displayName} ${u.handle} ${u.bio} ${u.loc} ${(u.interests||[]).join(' ')} ${kindWords}`.toLowerCase().includes(cleanQ);
         });
+        const seen = new Set(base.map(u => u.id));
+        const extra = [];
+        // Always include connected/requested/sent virtual bots so Friends/Requests/Sent tabs show them!
+        [...(state.friendIds || []), ...(state.incomingFriendIds || []), ...(state.outgoingFriendIds || [])].forEach(id => {
+          const vn = parseVirtualBotNum(id);
+          if (vn === null || seen.has(id)) return;
+          const u = getVirtualBot(vn);
+          if (!cleanQ || `${u.displayName} ${u.handle} ${u.bio} ${u.interests.join(' ')} bot`.toLowerCase().includes(cleanQ)) {
+            seen.add(u.id); extra.push(u);
+          }
+        });
+        if (isBotNetworkActive()) {
+          searchVirtualBots(cleanQ, cleanQ ? 12 : 8).forEach(u => {
+            if (!seen.has(u.id)) { seen.add(u.id); extra.push(u); }
+          });
+        }
+        return [...base, ...extra];
       }
       async function refreshCloudProfiles() {
         if (!hasCloudAuth()) return;
@@ -8082,6 +8450,26 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
                 </div>`;
             })()}
           </section>
+          <section class="card vb-pub-card" id="vbNetworkCard">
+            ${(() => {
+              const vs = getVirtualBotDailyStats();
+              return `<div class="rb"><h2 class="t-s" style="color:var(--em-hi);">Pre-Public Bot Network</h2><span class="pill ${vs.active ? 'p-i' : 'p-em'}">${vs.active ? '3M SIMULATED' : 'PUBLIC MODE'}</span></div>
+                <p class="t-2" style="font-size:12px;">${vs.active ? 'Keeps Sparzi active daily with <strong>3,000,000 virtual demo bots</strong> posting, liking, commenting, sending friend requests, and messaging once added — until you go public for human users.' : '<strong>Public Mode is ON.</strong> All simulated virtual bot activity is paused so only real human accounts stay active.'}</p>
+                ${tg('botNetworkEnabled','Daily 3M bot activity','Run simulated posts, likes, comments, friend requests & DMs from the virtual 3M bot pool.')}
+                <div class="vb-grid" aria-label="Simulated daily bot activity metrics">
+                  <div class="vb-stat"><strong>${fmtCompact(vs.activeToday)}</strong><span>Active Today</span></div>
+                  <div class="vb-stat"><strong>${fmtCompact(vs.posts)}</strong><span>Daily Posts</span></div>
+                  <div class="vb-stat"><strong>${fmtCompact(vs.likes)}</strong><span>Daily Likes</span></div>
+                  <div class="vb-stat"><strong>${fmtCompact(vs.comments)}</strong><span>Comments</span></div>
+                  <div class="vb-stat"><strong>${fmtCompact(vs.friendReqs)}</strong><span>Friend Reqs</span></div>
+                  <div class="vb-stat"><strong>${fmtCompact(vs.dms)}</strong><span>Bot DMs</span></div>
+                </div>
+                <p class="t-m" style="font-size:10.5px;">Counters above are deterministic daily simulations (0 MB memory bloat, no fake cloud accounts).</p>
+                <div class="row" style="gap:6px;flex-wrap:wrap;">
+                  ${vs.active ? `<button id="vbWaveBtn" class="btn btn-s btn-sm grow" type="button">⚡ Trigger Activity Wave</button><button id="vbGoPubBtn" class="btn btn-p btn-sm grow" type="button">🚀 Go Public</button>` : `<button id="vbResumeBtn" class="btn btn-p btn-sm btn-w" type="button">Resume Pre-Public 3M Bots</button>`}
+                </div>`;
+            })()}
+          </section>
           <section class="card"><h2 class="t-s" style="color:var(--em-hi);">Account Storage Status</h2>
             <p class="t-2" style="font-size:12.5px;">${state.user?.cloudBacked ? '<strong>Cloud Synced (Supabase):</strong> Log in from any iPhone, iPad, or Android with your username &amp; password.' : (state.user?.isCustomAccount ? '<strong>Saved on this device (PBKDF2 encrypted):</strong> Your account, bio, avatar, posts &amp; settings survive Sign Out here. Cross-device login turns on once the Supabase anon key is connected.' : '<strong>Demo Persona:</strong> Create an account with a username &amp; password to save your profile across sign-outs.')}</p>
           </section>
@@ -8147,6 +8535,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           const applyTg = () => {
             s[k] = !s[k];
             if (k === 'privatePostsAndMedia') syncUserMediaPrivacy();
+            if (k === 'botNetworkEnabled') { if (s[k]) startBotNetworkPulse(); else clearBotNetworkTimer(); }
             save(); render();
             if (k === 'privateProfile') toast(s[k] ? '🔒 Your page is now Private' : 'Your page is now Public');
             else if (k === 'privatePostsAndMedia') toast(s[k] ? '🔒 Posts, photos & videos set to Private' : 'Posts, photos & videos set to Public');
@@ -8207,6 +8596,9 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         vp.querySelectorAll('[data-um]').forEach(b=>b.onclick=()=>{state.muted=state.muted.filter(x=>x!==b.getAttribute('data-um'));save();render();});
         const mlShuffleBtn = vp.querySelector('#mlShuffleBtn'); if (mlShuffleBtn) mlShuffleBtn.onclick = () => { startFreshVideoSession(state.user); toast(`🎲 New video order · ${getUserCustomAlgorithm(state.user).code}`); go('watch'); };
         const mlResetBtn = vp.querySelector('#mlResetBtn'); if (mlResetBtn) mlResetBtn.onclick = () => { resetSparkMl(); render(); };
+        const vbWaveBtn = vp.querySelector('#vbWaveBtn'); if (vbWaveBtn) vbWaveBtn.onclick = () => triggerVirtualBotWave();
+        const vbGoPubBtn = vp.querySelector('#vbGoPubBtn'); if (vbGoPubBtn) vbGoPubBtn.onclick = () => openGoPublicConfirmModal();
+        const vbResumeBtn = vp.querySelector('#vbResumeBtn'); if (vbResumeBtn) vbResumeBtn.onclick = () => { s.botNetworkEnabled = true; s.autoBotReplies = true; startBotNetworkPulse(); save(); render(); toast('Pre-Public 3M virtual bot network resumed!'); };
         const updCtr = vp.querySelector('#updCtr'); if (updCtr) updCtr.onclick = openUpdateCenter;
         const whatsNew = vp.querySelector('#whatsNew'); if (whatsNew) whatsNew.onclick = openChangelog;
         const chkUpd = vp.querySelector('#chkUpd'); if (chkUpd) chkUpd.onclick = async () => {
@@ -8230,7 +8622,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         vp.querySelector('#rst').onclick=()=>{
           stopInstantCamera(); pauseAllVideos(); cloudLogout();
           if (typeof mlSaveTimer !== 'undefined' && mlSaveTimer) { clearTimeout(mlSaveTimer); mlSaveTimer = null; }
-          closeFullScreenReels(); clearInterval(playTimer); clearInterval(liveTimer); liveTimer=null; clearFriendTimers(); clearBotTimers(); clearTimeout(toastTimer); resetEndlessSession();
+          closeFullScreenReels(); clearInterval(playTimer); clearInterval(liveTimer); liveTimer=null; clearFriendTimers(); clearBotTimers(); clearBotNetworkTimer(); clearTimeout(toastTimer); resetEndlessSession();
           closeModal(); toastEl.classList.remove('chat'); document.body.classList.remove('in-chat','in-live','in-ai','kb-open'); if (typeof resetDockCompact === 'function') resetDockCompact();
           chatDraftText=''; keepChatFocus=false; fbDraftText=''; fbDraftRating=0; fbDraftCat='Feature'; actFeedCollapsed=false;
           invitedSignup=false; activeLightboxPostId=null; openSparks={}; infLoading=false; quotaWarned=false;
@@ -8244,7 +8636,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         vp.querySelector('#out').onclick=()=>{
           stopInstantCamera(); pauseAllVideos(); persistActiveAccountSnapshot(); cloudLogout();
           if (typeof mlSaveTimer !== 'undefined' && mlSaveTimer) { clearTimeout(mlSaveTimer); mlSaveTimer = null; }
-          closeFullScreenReels(); clearInterval(playTimer); clearInterval(liveTimer); liveTimer=null; clearFriendTimers(); clearBotTimers(); resetEndlessSession();
+          closeFullScreenReels(); clearInterval(playTimer); clearInterval(liveTimer); liveTimer=null; clearFriendTimers(); clearBotTimers(); clearBotNetworkTimer(); resetEndlessSession();
           closeModal(); toastEl.classList.remove('chat'); document.body.classList.remove('in-chat','in-live','in-ai','kb-open'); if (typeof resetDockCompact === 'function') resetDockCompact();
           cleanupDraftMedia(draft.media);
           chatDraftText=''; keepChatFocus=false; fbDraftText=''; fbDraftRating=0; fbDraftCat='Feature'; actFeedCollapsed=false;
@@ -8288,14 +8680,14 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         vp.innerHTML = `<div class="pad">
           <div class="card" style="gap:10px;">
             <div class="rb"><h1 class="t-s">Find Friends &amp; Bots</h1><button id="pRef" class="btn btn-s btn-sm" type="button" aria-label="Refresh accounts and requests">↻ Refresh</button></div>
-            <p class="t-m" style="line-height:1.38;">Search registered <strong>Members (${memberCount})</strong> and <strong>Demo Bots (${botsAll.length})</strong> by name, @handle, or interest.${hasCloudAuth()?' Cloud directory synced.':''}</p>
+            <p class="t-m" style="line-height:1.38;">Search <strong>Members (${memberCount})</strong> and ${isBotNetworkActive() ? `<strong>3,000,000 Pre-Public Bots</strong> <span class="pill p-i" style="padding:0 6px;font-size:9.5px;">Simulated</span>` : `<strong>Public Mode · Bots Off</strong>`} by name, @handle, interest, or <code>#123456</code>.${hasCloudAuth()?' Cloud directory synced.':''}</p>
             <div class="search-wrap">
-              <input id="pq" class="inp" placeholder="Search members, bots, or @handle…" value="${esc(state.peopleQuery)}" style="min-height:42px;border-radius:999px;padding:8px 42px 8px 15px;"/>
+              <input id="pq" class="inp" placeholder="Search members, bots, @handle, or #123456…" value="${esc(state.peopleQuery)}" style="min-height:42px;border-radius:999px;padding:8px 42px 8px 15px;"/>
               ${qTrim ? `<button id="pqClr" class="search-clr" type="button" aria-label="Clear search">×</button>` : ''}
             </div>
             ${qTrim ? `<div class="t-m" style="font-size:11.5px;color:var(--em-hi);">Showing ${list.length} ${list.length===1?'result':'results'} for “${esc(qTrim)}”</div>` : ''}
             <div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;" aria-label="People tabs">
-              ${[['all','Discover',discoverAll.length],['bots','Bots',botsAll.length],['friends','Friends',friendsAll.length],['requests','Requests',reqsAll.length],['sent','Sent',sentAll.length]].map(([k,l,c])=>`<button class="chip ${tab===k?'on':''}" data-ptab="${k}" type="button" style="min-height:44px;padding:4px 2px;border-radius:12px;flex-direction:column;justify-content:center;gap:1px;font-size:10px;line-height:1.15;white-space:nowrap;"><span>${l}</span><strong style="font-size:11.5px;">${c}</strong></button>`).join('')}
+              ${[['all','Discover',discoverAll.length],['bots','Bots',isBotNetworkActive() ? '3M' : botsAll.length],['friends','Friends',friendsAll.length],['requests','Requests',reqsAll.length],['sent','Sent',sentAll.length]].map(([k,l,c])=>`<button class="chip ${tab===k?'on':''}" data-ptab="${k}" type="button" style="min-height:44px;padding:4px 2px;border-radius:12px;flex-direction:column;justify-content:center;gap:1px;font-size:10px;line-height:1.15;white-space:nowrap;"><span>${l}</span><strong style="font-size:11.5px;">${c}</strong></button>`).join('')}
             </div>
           </div>
           ${list.length===0 ? `<div class="card" style="text-align:center;align-items:center;gap:10px;padding:20px 14px;"><p class="t-m">${emptyMsgs[tab] || 'No people match this view yet.'}</p>${tab!=='all'?`<button id="pGoDisc" class="btn btn-s btn-sm" type="button">Browse Discover</button>`:''}</div>` : list.map(u => {
@@ -8844,6 +9236,10 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         return created;
       }
       function triggerDemoRefresh() {
+        if (typeof isBotNetworkActive === 'function' && isBotNetworkActive()) {
+          spawnVirtualBotPost(true);
+          spawnVirtualBotFriendRequest(true);
+        }
         if (ptrBusy) return;
         const isAuth = state.auth && state.user && !['welcome','registration','login'].includes(state.screen);
         if (!isAuth) return;
@@ -9323,7 +9719,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         return `<section class="daily-bar" aria-label="Daily bot feed status">
           <div class="rb" style="gap:8px;">
             <div style="display:flex;align-items:center;gap:6px;min-width:0;flex-wrap:wrap;">
-              <strong style="font-size:12px;color:var(--txt);">Daily Bot Feed</strong>
+              <strong style="font-size:12px;color:var(--txt);">Daily Bot Feed</strong>${isBotNetworkActive() ? `<span class="pill p-i" style="padding:1px 6px;font-size:9.5px;">3M Bots · Sim</span>` : `<span class="pill p-em" style="padding:1px 6px;font-size:9.5px;">Public Mode</span>`}
               <span class="t-m" style="font-size:11px;">${label}</span>
             </div>
             <button id="dSyncBtn" class="chip" type="button" style="min-height:28px;padding:0 10px;font-size:11px;">↻ Check</button>
@@ -9389,8 +9785,9 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
       const _origGoDaily = go;
       go = function(next) {
         _origGoDaily(next);
-        if (next === 'home' && state.auth && state.user && (localDateKey(new Date()) !== state.dailyDate || Date.now() - (state.dailyFetchedAt || 0) > 10 * 60 * 1000)) {
-          syncDailyBotFeed(false);
+        if (next === 'home' && state.auth && state.user) {
+          startBotNetworkPulse();
+          if (localDateKey(new Date()) !== state.dailyDate || Date.now() - (state.dailyFetchedAt || 0) > 10 * 60 * 1000) syncDailyBotFeed(false);
         }
       };
 

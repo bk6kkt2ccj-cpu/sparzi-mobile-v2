@@ -1,7 +1,7 @@
 {
   "app": "Sparzi Mobile 2.0 Live Demo",
   "url": "https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html",
-  "currentVersion": "3.1.4",
+  "currentVersion": "3.2.0",
   "cadence": {
     "miniBugFixUpdates": {
       "frequency": "every_2_weeks",
@@ -43,23 +43,23 @@
   },
   "lastUpdated": "2026-12-27",
   "latestReleaseNotes": [
-    "Added Activity on Your Posts card to the Home Feed showing recent likes, shares/reposts, and comments alongside a thumbnail & quote of what you posted",
-    "Added full-width Your post activity strips (overlapping avatars + readable like/share/comment lines) to Feed and My Space post cards",
-    "Added dedicated My Space -> Activity tab with All / Likes / Shares / Comments filters and upgraded My Space -> Posts cards with interactive buttons & inline replies",
-    "Added Activity on Your Post bottom sheet displaying what you posted, stat pills, full actor lists, and inline reply box",
-    "Added live bot share/repost events + postId & postSnippet links inside Notifications with new Shares & Comments filter chips"
+    "Added zero-bloat deterministic 3,000,000 pre-public virtual bot network (vbot-1..vbot-3000000) labeled Simulated Pre-Public Activity",
+    "Bots generate daily feed posts, incoming friend requests, likes, shares, comments on your posts, and welcome DMs + live replies once added as a friend",
+    "Added #123456 bot lookup and 3M Bots badge in Find Friends & Bots",
+    "Added Settings -> Pre-Public Bot Network card with 6 simulated daily counters, Trigger Activity Wave button, and one-tap Go Public / Resume Pre-Public 3M Bots switch",
+    "Updated Home Daily Bot Feed indicator to show 3M Bots \u00b7 Sim or Public Mode cleanly"
   ],
   "latestNotes": {
-    "version": "3.1.4",
+    "version": "3.2.0",
     "date": "2026-12-27",
-    "type": "bugfix-firmware",
-    "title": "Spark Engine v1.1 Firmware & Bug Fixes",
+    "type": "feature",
+    "title": "Pre-Public 3M Virtual Bot Network",
     "highlights": [
-      "Normalized & clamped custom weights inside calculateSparkScore() with fail-closed Spark Shield guards",
-      "Fixed sparkFreshness() ranking inversion so old d/w-ago posts never outscore newer h-ago posts (strictly monotonic 100 -> 4)",
-      "Added friend connection bonus (92/95) and real photo/video/alt-text quality signals inside rankList()",
-      "Replaced hardcoded 30/25/15/10/10/10 breakdown text in feed cards & Spark AI with live active Spark Engine / Spark Lens weights",
-      "Added youth-safety checks on fresh daily drops, prototype-key & non-finite weight guards in recordSparkMl(), and single-pass ML stage computation"
+      "Added zero-bloat deterministic 3,000,000 pre-public virtual bot network (vbot-1..vbot-3000000) labeled Simulated Pre-Public Activity",
+      "Bots generate daily feed posts, incoming friend requests, likes, shares, comments on your posts, and welcome DMs + live replies once added as a friend",
+      "Added #123456 bot lookup and 3M Bots badge in Find Friends & Bots",
+      "Added Settings -> Pre-Public Bot Network card with 6 simulated daily counters, Trigger Activity Wave button, and one-tap Go Public / Resume Pre-Public 3M Bots switch",
+      "Updated Home Daily Bot Feed indicator to show 3M Bots \u00b7 Sim or Public Mode cleanly"
     ]
   }
 }
