@@ -1207,7 +1207,7 @@
   <div class="stage">
     <div id="frame" class="frame" role="application" aria-label="Sparzi Mobile 2.0">
       <header id="topbar" class="topbar" hidden></header>
-      <div id="demobar" class="demo-bar" hidden>v3.2.0 · 3M Pre-Public Bot Network</div>
+      <div id="demobar" class="demo-bar" hidden>v3.2.1 · 3M Pre-Public Bot Network (1 req/day)</div>
       <div id="ptr" class="ptr" aria-live="polite" hidden><span id="ptrIco" class="ptr-ico">↓</span><span id="ptrTxt">Pull down to refresh…</span></div>
       <main id="vp" class="vp"></main>
       <nav id="tabbar" class="tabbar" aria-label="Primary tabs" hidden></nav>
@@ -1311,6 +1311,8 @@
           friendIds: [...(state.friendIds || [])],
           incomingFriendIds: [...(state.incomingFriendIds || [])],
           outgoingFriendIds: [...(state.outgoingFriendIds || [])],
+          vbotFriendReqDate: state.vbotFriendReqDate || null,
+          vbotFriendReqToday: Math.max(0, Math.floor(Number(state.vbotFriendReqToday || 0))),
           savedPostIds: (state.posts || []).filter(p => p.saved).map(p => p.id),
           convs: (state.convs || []).map(c => Object.assign({}, c, { msgs: (c.msgs || []).slice(-60) })),
           botMemory: JSON.parse(JSON.stringify(state.botMemory || {})),
@@ -1343,6 +1345,8 @@
         if (Array.isArray(snap.friendIds)) state.friendIds = [...snap.friendIds];
         if (Array.isArray(snap.incomingFriendIds)) state.incomingFriendIds = [...snap.incomingFriendIds];
         if (Array.isArray(snap.outgoingFriendIds)) state.outgoingFriendIds = [...snap.outgoingFriendIds];
+        state.vbotFriendReqDate = typeof snap.vbotFriendReqDate === 'string' ? snap.vbotFriendReqDate : null;
+        state.vbotFriendReqToday = Number.isFinite(snap.vbotFriendReqToday) ? Math.max(0, Math.floor(snap.vbotFriendReqToday)) : 0;
         if (Array.isArray(snap.myPosts) && snap.myPosts.length) {
           const ids = new Set(state.posts.map(p => p.id));
           const toAdd = snap.myPosts.filter(p => p && !ids.has(p.id));
@@ -1845,6 +1849,8 @@
           friendIds: ['user-elena', 'user-tariq'],
           incomingFriendIds: ['user-hana'],
           outgoingFriendIds: [],
+          vbotFriendReqDate: null,
+          vbotFriendReqToday: 0,
           selProfile: null,
           peopleQuery: '',
           peopleTab: 'all',
@@ -1885,6 +1891,8 @@
             friendIds: Array.isArray(parsed.friendIds) ? parsed.friendIds : base.friendIds,
             incomingFriendIds: Array.isArray(parsed.incomingFriendIds) ? parsed.incomingFriendIds : base.incomingFriendIds,
             outgoingFriendIds: Array.isArray(parsed.outgoingFriendIds) ? parsed.outgoingFriendIds : [],
+            vbotFriendReqDate: typeof parsed.vbotFriendReqDate === 'string' ? parsed.vbotFriendReqDate : null,
+            vbotFriendReqToday: Number.isFinite(parsed.vbotFriendReqToday) ? Math.max(0, Math.floor(parsed.vbotFriendReqToday)) : 0,
             aiMsgs: Array.isArray(parsed.aiMsgs) && parsed.aiMsgs.length ? parsed.aiMsgs : base.aiMsgs,
             liveRooms: Array.isArray(parsed.liveRooms) && parsed.liveRooms.length ? parsed.liveRooms : base.liveRooms,
             feedback: Array.isArray(parsed.feedback) ? parsed.feedback : [],
@@ -3476,7 +3484,7 @@
         draft.aud = 'friends';
       }
 
-      const APP_VERSION = '3.2.0';
+      const APP_VERSION = '3.2.1';
       // ---- v2.3.4 Share Demo Link, QR Code & Invite Onboarding ----
       const SHARE_SIGNUP_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html?start=signup';
       const SHARE_DUAL_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/side-by-side.html';
@@ -4092,6 +4100,7 @@
       function openChangelog() {
         const h = document.getElementById('modalHost'); h.hidden = false;
         const items = [
+          ['v3.2.1 Daily Bot Friend Request Limit (1/day)', 'Limited the 3,000,000 pre-public virtual bot network to send at most 1 incoming friend request per user per calendar day (across Activity Waves, background pulses, and pull-to-refresh). Added a live 0/1 or 1/1 daily status indicator in Settings → Pre-Public Bot Network, isolated per-account daily tracking, and paused bot friend requests on refresh when Public Mode is enabled.'],
           ['v3.2.0 Pre-Public 3M Virtual Bot Network', 'Added a zero-bloat, deterministically simulated 3,000,000 virtual bot population to keep Sparzi active daily until public human launch! Bots generate daily posts, incoming friend requests, likes, shares, comments on your posts, and welcome DMs once you add them as a friend. Search any name, topic, or bot #1–#3,000,000 in Find Friends, inspect live simulated daily stats, trigger an instant Activity Wave, or tap Go Public in Settings to turn off all virtual bot activity when real human users launch.'],
           ['v3.1.4 Spark Engine v1.1 Firmware & Bug Fixes', 'Upgraded Spark Engine ranking with safe normalized custom weights, fail-closed Spark Shield guards, monotonic freshness scoring (fixes old d/w-ago posts outranking newer posts!), friend & real photo/video signals in rankList(), live active weight percentages in every Spark Score breakdown card & Spark AI answer, youth-safety checks on fresh daily drops, prototype-safe ML tag guards, and faster single-pass ML stage computation.'],
           ['v3.1.3 Bug Fixes & Firmware Update', 'Fixed Spark AI chat input being covered by the floating bottom bar (now uses full-focus composer with safe-area padding & 16px no-zoom text), filtered blocked accounts out of Home & My Space Post Activity, auto-scrolled active Live Room & Spark AI chats on keyboard resize, and cleared compact-dock & activity filter state cleanly on navigation, Reset, and Sign Out.'],
@@ -4797,7 +4806,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
             };
             state.auth = true;
             applyAge(age);
-            state.friendIds = []; state.incomingFriendIds = []; state.outgoingFriendIds = []; state.convs = freshState().convs; state.botMemory = {};
+            state.friendIds = []; state.incomingFriendIds = []; state.outgoingFriendIds = []; state.vbotFriendReqDate = null; state.vbotFriendReqToday = 0; state.convs = freshState().convs; state.botMemory = {};
             const vault = loadVault();
             vault[h] = { handle: h, salt: bufToB64(salt), hash: bufToB64(hash), cloudBacked, createdAt: new Date().toISOString(), snapshot: captureCurrentSnapshot() };
             saveVault(vault);
@@ -5148,19 +5157,42 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         if (!silent) toast(`New post from ${bot.displayName} (Bot #${bot.botNumber.toLocaleString()})`);
         return post;
       }
+      const MAX_DAILY_VBOT_FRIEND_REQS = 1;
+      function getDailyVbotFriendReqStatus(now = new Date()) {
+        const today = localDateKey(now);
+        const sentToday = state.vbotFriendReqDate === today ? Math.max(0, Math.floor(Number(state.vbotFriendReqToday || 0))) : 0;
+        return {
+          today,
+          sentToday,
+          limit: MAX_DAILY_VBOT_FRIEND_REQS,
+          remaining: Math.max(0, MAX_DAILY_VBOT_FRIEND_REQS - sentToday),
+          allowed: sentToday < MAX_DAILY_VBOT_FRIEND_REQS
+        };
+      }
+      function recordDailyVbotFriendReqSent(now = new Date()) {
+        const today = localDateKey(now);
+        if (state.vbotFriendReqDate !== today) {
+          state.vbotFriendReqDate = today;
+          state.vbotFriendReqToday = 1;
+        } else {
+          state.vbotFriendReqToday = Math.max(0, Math.floor(Number(state.vbotFriendReqToday || 0))) + 1;
+        }
+      }
       function spawnVirtualBotFriendRequest(silent = true) {
         if (!isBotNetworkActive() || !state.auth || !state.user) return null;
+        if (!getDailyVbotFriendReqStatus().allowed) return null;
         const pendingVbots = (state.incomingFriendIds || []).filter(id => parseVirtualBotNum(id) !== null);
         if (pendingVbots.length >= 8) return null;
         const bot = pickRandomVirtualBot([...(state.friendIds || []), ...(state.incomingFriendIds || []), ...(state.outgoingFriendIds || [])]);
         if (!bot) return null;
         state.incomingFriendIds = [bot.id, ...(state.incomingFriendIds || [])];
+        recordDailyVbotFriendReqSent();
         state.notifs.unshift({
           id: `nf-vreq-${Date.now()}-${Math.floor(Math.random() * 999)}`,
           cat: 'friend',
           grp: 'Today',
           title: `${bot.displayName} sent you a friend request`,
-          body: `Pre-public Bot #${bot.botNumber.toLocaleString()} · Into ${bot.interests.slice(0, 2).join(' & ')}. Accept to chat!`,
+          body: `Pre-public Bot #${bot.botNumber.toLocaleString()} · Daily request (1/1 today) · Into ${bot.interests.slice(0, 2).join(' & ')}. Accept to chat!`,
           time: 'Just now',
           read: false,
           go: 'user_profile',
@@ -5168,7 +5200,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           tab: 'requests'
         });
         if (state.notifs.length > 55) state.notifs = state.notifs.slice(0, 55);
-        if (!silent) toast(`${bot.displayName} sent a friend request (Bot #${bot.botNumber.toLocaleString()})`);
+        if (!silent) toast(`${bot.displayName} sent today's friend request (1/1 · Bot #${bot.botNumber.toLocaleString()})`);
         return bot;
       }
       function spawnVirtualBotEngagementOnMyPost(silent = true) {
@@ -5229,7 +5261,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         save();
         if (state.screen === 'home' || state.screen === 'my_space' || state.screen === 'people' || state.screen === 'notifications' || state.screen === 'settings') render();
         else renderChrome();
-        toast(reqBot ? `Activity wave: new post, like/comment & friend request from ${reqBot.displayName}!` : 'Activity wave: fresh bot post & engagement added!');
+        toast(reqBot ? `Activity wave: new post, like/comment & friend request from ${reqBot.displayName} (1/1 today)!` : 'Activity wave: fresh bot post & engagement added! (Daily bot friend request limit reached: 1/1 today)');
       }
       function clearBotNetworkTimer() {
         if (botNetworkTimer) { clearInterval(botNetworkTimer); botNetworkTimer = null; }
@@ -8453,9 +8485,14 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           <section class="card vb-pub-card" id="vbNetworkCard">
             ${(() => {
               const vs = getVirtualBotDailyStats();
+              const reqSt = getDailyVbotFriendReqStatus();
               return `<div class="rb"><h2 class="t-s" style="color:var(--em-hi);">Pre-Public Bot Network</h2><span class="pill ${vs.active ? 'p-i' : 'p-em'}">${vs.active ? '3M SIMULATED' : 'PUBLIC MODE'}</span></div>
-                <p class="t-2" style="font-size:12px;">${vs.active ? 'Keeps Sparzi active daily with <strong>3,000,000 virtual demo bots</strong> posting, liking, commenting, sending friend requests, and messaging once added — until you go public for human users.' : '<strong>Public Mode is ON.</strong> All simulated virtual bot activity is paused so only real human accounts stay active.'}</p>
-                ${tg('botNetworkEnabled','Daily 3M bot activity','Run simulated posts, likes, comments, friend requests & DMs from the virtual 3M bot pool.')}
+                <p class="t-2" style="font-size:12px;">${vs.active ? 'Keeps Sparzi active daily with <strong>3,000,000 virtual demo bots</strong> posting, liking, commenting, sending up to <strong>1 friend request per day</strong>, and messaging once added — until you go public for human users.' : '<strong>Public Mode is ON.</strong> All simulated virtual bot activity is paused so only real human accounts stay active.'}</p>
+                ${tg('botNetworkEnabled','Daily 3M bot activity','Run simulated posts, likes, comments, up to 1 friend request/day & DMs from the virtual 3M bot pool.')}
+                <div class="rb" id="vbDailyReqStatus" style="padding:8px 11px;border-radius:12px;background:rgba(78,255,133,0.08);border:1px solid rgba(78,255,133,0.24);font-size:11.5px;gap:8px;">
+                  <span style="color:var(--txt2);">Daily bot friend reqs</span>
+                  <strong style="white-space:nowrap;color:${vs.active && reqSt.allowed ? 'var(--em-hi)' : 'var(--txt)'};">${vs.active ? `${reqSt.sentToday}/${reqSt.limit} today${reqSt.allowed ? '' : ' · max reached'}` : 'Paused (Public Mode)'}</strong>
+                </div>
                 <div class="vb-grid" aria-label="Simulated daily bot activity metrics">
                   <div class="vb-stat"><strong>${fmtCompact(vs.activeToday)}</strong><span>Active Today</span></div>
                   <div class="vb-stat"><strong>${fmtCompact(vs.posts)}</strong><span>Daily Posts</span></div>
@@ -8464,7 +8501,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
                   <div class="vb-stat"><strong>${fmtCompact(vs.friendReqs)}</strong><span>Friend Reqs</span></div>
                   <div class="vb-stat"><strong>${fmtCompact(vs.dms)}</strong><span>Bot DMs</span></div>
                 </div>
-                <p class="t-m" style="font-size:10.5px;">Counters above are deterministic daily simulations (0 MB memory bloat, no fake cloud accounts).</p>
+                <p class="t-m" style="font-size:10.5px;">Network counters above are deterministic daily simulations across 3M bots (0 MB memory bloat, no fake cloud accounts). Each user receives at most <strong>1 bot friend request per day</strong>.</p>
                 <div class="row" style="gap:6px;flex-wrap:wrap;">
                   ${vs.active ? `<button id="vbWaveBtn" class="btn btn-s btn-sm grow" type="button">⚡ Trigger Activity Wave</button><button id="vbGoPubBtn" class="btn btn-p btn-sm grow" type="button">🚀 Go Public</button>` : `<button id="vbResumeBtn" class="btn btn-p btn-sm btn-w" type="button">Resume Pre-Public 3M Bots</button>`}
                 </div>`;
@@ -9236,9 +9273,10 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         return created;
       }
       function triggerDemoRefresh() {
+        let dailyRefreshReq = null;
         if (typeof isBotNetworkActive === 'function' && isBotNetworkActive()) {
           spawnVirtualBotPost(true);
-          spawnVirtualBotFriendRequest(true);
+          dailyRefreshReq = spawnVirtualBotFriendRequest(true);
         }
         if (ptrBusy) return;
         const isAuth = state.auth && state.user && !['welcome','registration','login'].includes(state.screen);
@@ -9257,7 +9295,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         }
         setTimeout(() => {
           if (state.settings.autoDailyUpdates) applyDailyEdition(buildLocalDailyEdition(new Date()), { force: false });
-          const reqUser = spawnDemoFriendRequest();
+          const reqUser = dailyRefreshReq;
           let batch = [];
           let watchAdded = null;
           if (state.screen === 'home') {
