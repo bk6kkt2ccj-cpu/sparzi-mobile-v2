@@ -1,7 +1,7 @@
 {
   "app": "Sparzi Mobile 2.0 Live Demo",
   "url": "https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html",
-  "currentVersion": "3.1.3",
+  "currentVersion": "3.1.4",
   "cadence": {
     "miniBugFixUpdates": {
       "frequency": "every_2_weeks",
@@ -50,16 +50,16 @@
     "Added live bot share/repost events + postId & postSnippet links inside Notifications with new Shares & Comments filter chips"
   ],
   "latestNotes": {
-    "version": "3.1.3",
+    "version": "3.1.4",
     "date": "2026-12-27",
     "type": "bugfix-firmware",
-    "title": "Bug Fixes & Firmware Update",
+    "title": "Spark Engine v1.1 Firmware & Bug Fixes",
     "highlights": [
-      "Fixed Spark AI chat composer being covered by the floating bottom bar (now uses full-focus composer with safe-area padding & 16px no-zoom text)",
-      "Filtered blocked accounts out of Home Feed & My Space Post Activity",
-      "Added automatic chat scroll-to-bottom on keyboard resize inside Live Rooms and Spark AI",
-      "Cleared compact-dock, in-ai, myActFilter & actFeedCollapsed state cleanly on navigation, Reset, and Sign Out",
-      "Verified main repo TypeScript check + 25/25 unit tests passing and zero duplicate IDs/functions"
+      "Normalized & clamped custom weights inside calculateSparkScore() with fail-closed Spark Shield guards",
+      "Fixed sparkFreshness() ranking inversion so old d/w-ago posts never outscore newer h-ago posts (strictly monotonic 100 -> 4)",
+      "Added friend connection bonus (92/95) and real photo/video/alt-text quality signals inside rankList()",
+      "Replaced hardcoded 30/25/15/10/10/10 breakdown text in feed cards & Spark AI with live active Spark Engine / Spark Lens weights",
+      "Added youth-safety checks on fresh daily drops, prototype-key & non-finite weight guards in recordSparkMl(), and single-pass ML stage computation"
     ]
   }
 }
