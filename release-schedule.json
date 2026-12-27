@@ -1,7 +1,7 @@
 {
   "app": "Sparzi Mobile 2.0 Live Demo",
   "url": "https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html",
-  "currentVersion": "2.6.0",
+  "currentVersion": "2.6.1",
   "cadence": {
     "miniBugFixUpdates": {
       "frequency": "every_2_weeks",
@@ -50,16 +50,16 @@
     "Verified main repo TypeScript + 25/25 unit tests green, zero duplicate IDs/functions/timers, and zero console/page/network errors across WebKit and Chromium"
   ],
   "latestNotes": {
-    "version": "2.6.0",
+    "version": "2.6.1",
     "date": "2026-12-27",
-    "type": "major-feature",
-    "title": "Longer Videos (30s\u20132:00) for Posts & Reels",
+    "type": "bugfix-firmware",
+    "title": "Bug Fixes & Stability Firmware Update",
     "highlights": [
-      "Support for uploading and posting videos between 30 seconds and 2 minutes (up to 150 MB)",
-      "Automatic duration detection with clear trim message for clips over 2:00",
-      "Also post to Reels toggle (default ON) with real duration and REEL badges across Home, Watch, and Full-Screen Reels",
-      "Persistent on-device IndexedDB video storage using WebKit/Safari-safe ArrayBuffer payloads",
-      "Full-width Reels footer metadata pill with zero clipping on 390px screens"
+      "Fixed custom-account video persistence so posted 30s\u20132:00 videos stay in Feed, Watch & Reels after signing out and logging back in",
+      "Cached IndexedDB connection to prevent connection exhaustion on iOS Safari",
+      "Freed orphaned unpublished draft videos on Remove Media, Clear, file replacement, Reset & Sign Out",
+      "Fixed pre-hydration loading placeholder in mediaHtml() and Watch URI preservation across tabs",
+      "Hardened localStorage quota fallback and normalized draft/feedback resets"
     ]
   }
 }

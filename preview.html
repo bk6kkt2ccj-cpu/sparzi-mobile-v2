@@ -604,7 +604,7 @@
   <div class="stage">
     <div id="frame" class="frame" role="application" aria-label="Sparzi Mobile 2.0">
       <header id="topbar" class="topbar" hidden></header>
-      <div id="demobar" class="demo-bar" hidden>v2.6.0 · 30s–2m Videos &amp; Reels</div>
+      <div id="demobar" class="demo-bar" hidden>v2.6.1 · Stability &amp; Video Fixes</div>
       <div id="ptr" class="ptr" aria-live="polite" hidden><span id="ptrIco" class="ptr-ico">↓</span><span id="ptrTxt">Pull down to refresh…</span></div>
       <main id="vp" class="vp"></main>
       <nav id="tabbar" class="tabbar" aria-label="Primary tabs" hidden></nav>
@@ -691,7 +691,15 @@
         if (!state.user) return null;
         const myPosts = (state.posts || [])
           .filter(p => p && p.authorId === state.user.id)
-          .map(p => (p.media && (p.media.ephemeral || String(p.media.uri).startsWith('blob:')) ? Object.assign({}, p, { media: null }) : p));
+          .map(p => {
+            if (!p.media) return p;
+            if (p.media.idbKey) return Object.assign({}, p, { media: Object.assign({}, p.media, { uri: '', ephemeral: false }) });
+            if (p.media.ephemeral || String(p.media.uri || '').startsWith('blob:')) return Object.assign({}, p, { media: null });
+            return p;
+          });
+        const myWatch = (state.watch || [])
+          .filter(w => w && w.isUserVideo && w.creatorId === state.user.id)
+          .map(w => (w.idbKey && String(w.videoUrl || '').startsWith('blob:')) ? Object.assign({}, w, { videoUrl: '' }) : w);
         return {
           user: Object.assign({}, state.user),
           settings: Object.assign({}, state.settings),
@@ -703,7 +711,8 @@
           convs: (state.convs || []).map(c => Object.assign({}, c, { msgs: (c.msgs || []).slice(-60) })),
           botMemory: JSON.parse(JSON.stringify(state.botMemory || {})),
           sparkMl: JSON.parse(JSON.stringify(state.sparkMl || defaultSparkMl())),
-          myPosts
+          myPosts,
+          myWatch
         };
       }
       function persistActiveAccountSnapshot() {
@@ -733,6 +742,12 @@
           const toAdd = snap.myPosts.filter(p => p && !ids.has(p.id));
           if (toAdd.length) state.posts = [...toAdd, ...state.posts];
         }
+        if (Array.isArray(snap.myWatch) && snap.myWatch.length) {
+          const wids = new Set((state.watch || []).map(w => w.id));
+          const wAdd = snap.myWatch.filter(w => w && !wids.has(w.id));
+          if (wAdd.length) state.watch = [...wAdd, ...state.watch];
+        }
+        if (typeof hydrateSavedIdbVideos === 'function') { try { hydrateSavedIdbVideos(); } catch {} }
         if (Array.isArray(snap.savedPostIds)) {
           const sset = new Set(snap.savedPostIds);
           state.posts = state.posts.map(p => sset.has(p.id) ? Object.assign({}, p, { saved: true }) : p);
@@ -1360,7 +1375,7 @@
             // Only strip embedded media from the persisted copy if KEY itself hit quota; never wipe active in-memory posts
             const textOnly = cleanPosts.map(p => (p.media ? Object.assign({}, p, { media: null }) : p));
             try {
-              localStorage.setItem(KEY, JSON.stringify(Object.assign({}, state, { posts: textOnly })));
+              localStorage.setItem(KEY, JSON.stringify(Object.assign({}, state, { posts: textOnly, watch: cleanWatch })));
               if (!quotaWarned && typeof toast === 'function') {
                 quotaWarned = true;
                 toast('Storage almost full — recent media kept for this session only.');
@@ -1395,7 +1410,11 @@
           if (typeof inc.refreshCount === 'number') state.refreshCount = inc.refreshCount;
           if (typeof inc.refreshVidCount === 'number') state.refreshVidCount = inc.refreshVidCount;
           if (Array.isArray(inc.circles)) state.circles = inc.circles;
-          if (Array.isArray(inc.watch)) state.watch = inc.watch;
+          if (Array.isArray(inc.watch)) {
+            const wBlobMap = {};
+            (state.watch || []).forEach(lw => { if (lw && lw.id && String(lw.videoUrl || '').startsWith('blob:')) wBlobMap[lw.id] = lw.videoUrl; });
+            state.watch = inc.watch.map(iw => (iw && wBlobMap[iw.id] && !iw.videoUrl) ? Object.assign({}, iw, { videoUrl: wBlobMap[iw.id] }) : iw);
+          }
           if (Array.isArray(inc.liveRooms)) state.liveRooms = inc.liveRooms;
           if (Array.isArray(inc.blocked)) state.blocked = inc.blocked;
           if (Array.isArray(inc.muted)) state.muted = inc.muted;
@@ -1410,6 +1429,7 @@
             return;
           }
           if (state.auth && state.user) {
+            if (typeof hydrateSavedIdbVideos === 'function') { try { hydrateSavedIdbVideos(); } catch {} }
             render();
             if (activeLightboxPostId) {
               const lp = state.posts.find(x => x.id === activeLightboxPostId);
@@ -1427,8 +1447,9 @@
         if (ev.key === KEY && ev.newValue) applyExternalSync();
       });
       function mediaHtml(m) {
-        if (!m || !m.uri) return '';
+        if (!m) return '';
         const cap = esc(m.alt || (m.type === 'video' ? 'Demo Video' : 'Demo Photo'));
+        if (!m.uri) return (m.type === 'video' && m.idbKey) ? `<div style="border:1px solid var(--b-sub);border-radius:14px;padding:12px;background:var(--deep);font-size:12px;color:var(--txt2);">Loading saved video ${esc(m.durLabel || '')}…</div>` : '';
         const badge = m.idbKey ? 'SAVED ON DEVICE' : (m.ephemeral ? 'SESSION ONLY' : 'LOCAL DEMO');
         const safeSrc = m.type === 'video' ? safeVideoSrc(m.uri) : safeImgSrc(m.uri);
         if (!safeSrc) return (m.type === 'video' && m.idbKey) ? `<div style="border:1px solid var(--b-sub);border-radius:14px;padding:12px;background:var(--deep);font-size:12px;color:var(--txt2);">Loading saved video ${esc(m.durLabel || '')}…</div>` : '';
@@ -1446,20 +1467,45 @@
       const IDB_NAME = 'sparzi_media_idb_v1';
       const IDB_STORE = 'videos';
       let idbMemUrls = new Map();
+      let _mediaIdbPromise = null;
 
       function openMediaIdb() {
-        return new Promise((resolve) => {
-          if (typeof indexedDB === 'undefined') { resolve(null); return; }
+        if (_mediaIdbPromise) return _mediaIdbPromise;
+        _mediaIdbPromise = new Promise((resolve) => {
+          if (typeof indexedDB === 'undefined') { _mediaIdbPromise = null; resolve(null); return; }
           try {
             const req = indexedDB.open(IDB_NAME, 1);
             req.onupgradeneeded = () => {
               const db = req.result;
               if (!db.objectStoreNames.contains(IDB_STORE)) db.createObjectStore(IDB_STORE);
             };
-            req.onsuccess = () => resolve(req.result);
-            req.onerror = () => resolve(null);
-          } catch { resolve(null); }
+            req.onsuccess = () => {
+              const db = req.result;
+              db.onclose = () => { _mediaIdbPromise = null; };
+              db.onversionchange = () => { try { db.close(); } catch {} _mediaIdbPromise = null; };
+              resolve(db);
+            };
+            req.onerror = () => { _mediaIdbPromise = null; resolve(null); };
+            req.onblocked = () => { _mediaIdbPromise = null; resolve(null); };
+          } catch { _mediaIdbPromise = null; resolve(null); }
         });
+        return _mediaIdbPromise;
+      }
+      async function idbDeleteVideo(key) {
+        if (!key) return;
+        const u = idbMemUrls.get(key);
+        if (u) { try { URL.revokeObjectURL(u); } catch {} idbMemUrls.delete(key); }
+        const db = await openMediaIdb();
+        if (!db) return;
+        try {
+          const tx = db.transaction(IDB_STORE, 'readwrite');
+          tx.objectStore(IDB_STORE).delete(key);
+        } catch {}
+      }
+      function cleanupDraftMedia(m) {
+        if (!m) return;
+        if (m.idbKey) { try { idbDeleteVideo(m.idbKey); } catch {} }
+        else if (m.uri && String(m.uri).startsWith('blob:')) { try { URL.revokeObjectURL(m.uri); } catch {} }
       }
       async function idbPutVideoBlob(key, blob) {
         const db = await openMediaIdb();
@@ -1763,7 +1809,7 @@
         draft.aud = 'friends';
       }
 
-      const APP_VERSION = '2.6.0';
+      const APP_VERSION = '2.6.1';
       // ---- v2.3.4 Share Demo Link, QR Code & Invite Onboarding ----
       const SHARE_SIGNUP_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html?start=signup';
       const SHARE_DUAL_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/side-by-side.html';
@@ -2356,6 +2402,7 @@
       function openChangelog() {
         const h = document.getElementById('modalHost'); h.hidden = false;
         const items = [
+          ['v2.6.1 Bug Fixes & Stability Firmware Update', 'Fixed custom-account video persistence so posted 30s–2:00 videos stay in Feed, Watch & Reels after signing out and back in, cached the IndexedDB connection for smoother iOS Safari playback, freed orphaned unpublished draft videos when cleared or replaced, fixed pre-hydration loading placeholders, synced Watch video URIs across tabs, hardened localStorage quota fallback, and normalized draft/feedback resets.'],
           ['v2.6.0 Longer Videos (30s–2:00) for Posts & Reels', 'Upload and post videos between 30 seconds and 2 minutes (up to 150 MB) with automatic duration detection, a Post to Reels toggle, persistent on-device IndexedDB storage, real duration & REEL badges across Home, Watch, and Full-Screen Reels, and clear trim messages for clips over 2:00.'],
           ['v2.5.1 Stability & Polish Firmware Update', 'Added tap-to-fullscreen overlay to Profile & user-uploaded videos, fixed My Space Stranger View button wrapping on compact phones, polished Light Mode contrast for recommendation pills & custom algo cards, cleared recent-video history on Reset Demo Data, and hardened Reels slide re-ranking while scrolling.'],
           ['v2.5.0 Per-User Custom Algorithms & Fresh Videos Every Login', 'Every user and demo bot now has a unique custom 6-signal algorithm (name, ALGO code, weights summing to 100%, discovery %, and focus tags) visible on My Space, Settings, and every profile. Videos shuffle freshly on every login with varied titles, a recent-video anti-repeat tracker, and a 🎲 Shuffle button inside Full-Screen Auto-Scroll Reels.'],
@@ -2657,7 +2704,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
 
       function rWelcome(vp) {
         vp.innerHTML = `<div style="flex:1;width:100%;min-height:100%;display:flex;flex-direction:column;justify-content:space-between;align-items:center;text-align:center;padding:calc(28px + env(safe-area-inset-top)) 22px calc(24px + env(safe-area-inset-bottom));background:linear-gradient(180deg, var(--elev) 0%, var(--base) 100%);gap:20px;">
-          <span class="pill p-em">UPDATE v2.6.0 · 30s–2m REELS</span>
+          <span class="pill p-em">UPDATE v2.6.1 · STABILITY &amp; REELS</span>
           <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;flex:1;max-width:460px;">
             <div style="padding:16px 20px;border-radius:28px;background:var(--card);border:1px solid var(--b-sub);box-shadow:0 12px 32px rgba(0,0,0,0.28);">${logo(104)}</div>
             <h1 style="font-size:50px;font-weight:900;font-style:italic;letter-spacing:-.05em;line-height:1;margin:0;">sparzi<span class="brand-dot">.</span></h1>
@@ -5156,7 +5203,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
             <button id="pub" class="btn btn-p btn-w" type="button">Share</button>
           </div></div>`;
         const clearDraft = vp.querySelector('#clearDraft');
-        if (clearDraft) clearDraft.onclick = () => { draft = { body: '', aud: 'circles', cid: 'c-build', tone: 'none', tags: '', pollOn: false, pq: '', po1: '', po2: '', media: null, alt: '', postToReels: true }; rCreate(vp); toast('Draft cleared'); };
+        if (clearDraft) clearDraft.onclick = () => { cleanupDraftMedia(draft.media); draft = { body: '', aud: 'circles', cid: 'c-build', tone: 'none', tags: '', pollOn: false, pq: '', po1: '', po2: '', media: null, alt: '', postToReels: true }; rCreate(vp); toast('Draft cleared'); };
         const pb=vp.querySelector('#pb'); pb.oninput=()=>{draft.body=pb.value;vp.querySelector('#pcc').textContent=`${pb.value.length} / 500`;};
         const aiDraft = vp.querySelector('#aiDraft'); if (aiDraft) aiDraft.onclick = () => {
           const ideas = [
@@ -5182,6 +5229,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           const res = await processPreviewFile(f);
           ev.target.value = '';
           if (res.error) { if (er) { er.hidden = false; er.textContent = res.error; } return; }
+          if (draft.media) cleanupDraftMedia(draft.media);
           draft.media = res.media; draft.tone = 'none'; if (res.media.type === 'video') draft.postToReels = true; rCreate(vp);
           if (res.media.type === 'video') toast(res.media.isReel ? `Reel ready (${res.media.durLabel})!` : `Video attached (${res.media.durLabel})!`);
         };
@@ -5189,7 +5237,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         vp.querySelector('#pVidIn').onchange = onPick;
         const pReelTgl = vp.querySelector('#pReelTgl'); if (pReelTgl) pReelTgl.onclick = () => { draft.postToReels = draft.postToReels === false ? true : false; pReelTgl.classList.toggle('on', draft.postToReels); pReelTgl.setAttribute('aria-checked', String(draft.postToReels)); };
         const pAlt = vp.querySelector('#pAlt'); if (pAlt) pAlt.oninput = (e) => { draft.alt = e.target.value; };
-        const rmMed = vp.querySelector('#rmMed'); if (rmMed) rmMed.onclick = () => { draft.media = null; draft.alt = ''; rCreate(vp); };
+        const rmMed = vp.querySelector('#rmMed'); if (rmMed) rmMed.onclick = () => { cleanupDraftMedia(draft.media); draft.media = null; draft.alt = ''; rCreate(vp); };
         vp.querySelector('#ptags').oninput=(e)=>draft.tags=e.target.value;
         if(draft.pollOn){vp.querySelector('#pq').oninput=(e)=>draft.pq=e.target.value;vp.querySelector('#po1').oninput=(e)=>draft.po1=e.target.value;vp.querySelector('#po2').oninput=(e)=>draft.po2=e.target.value;}
         vp.querySelector('#ptgl').onclick=()=>{draft.pollOn=!draft.pollOn;render();};
@@ -5767,7 +5815,8 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           closeModal(); toastEl.classList.remove('chat'); document.body.classList.remove('in-chat','kb-open');
           chatDraftText=''; keepChatFocus=false; fbDraftText=''; fbDraftRating=0; fbDraftCat='Feature';
           invitedSignup=false; activeLightboxPostId=null; openSparks={}; infLoading=false; quotaWarned=false;
-          draft={ body:'', aud:'circles', cid:'c-build', tone:'none', tags:'', pollOn:false, pq:'', po1:'', po2:'', media:null, alt:'' };
+          cleanupDraftMedia(draft.media);
+          draft={ body:'', aud:'circles', cid:'c-build', tone:'none', tags:'', pollOn:false, pq:'', po1:'', po2:'', media:null, alt:'', postToReels:true };
           liveDraft={ title:'', cid:'c-build', tone:'cafe', aud:'circles', caps:true, shield:true };
           try{localStorage.removeItem(KEY);localStorage.removeItem(RECENT_VIDS_KEY);}catch{}
           try{idbClearAllVideos();}catch{}
@@ -5777,9 +5826,10 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           pauseAllVideos(); persistActiveAccountSnapshot(); cloudLogout();
           closeFullScreenReels(); clearInterval(playTimer); clearInterval(liveTimer); liveTimer=null; clearFriendTimers(); clearBotTimers(); resetEndlessSession();
           closeModal(); toastEl.classList.remove('chat'); document.body.classList.remove('in-chat','kb-open');
-          chatDraftText=''; keepChatFocus=false; fbDraftText=''; fbDraftRating=0;
+          cleanupDraftMedia(draft.media);
+          chatDraftText=''; keepChatFocus=false; fbDraftText=''; fbDraftRating=0; fbDraftCat='Feature';
           invitedSignup=false; activeLightboxPostId=null; openSparks={}; infLoading=false;
-          draft={ body:'', aud:'circles', cid:'c-build', tone:'none', tags:'', pollOn:false, pq:'', po1:'', po2:'', media:null, alt:'' };
+          draft={ body:'', aud:'circles', cid:'c-build', tone:'none', tags:'', pollOn:false, pq:'', po1:'', po2:'', media:null, alt:'', postToReels:true };
           liveDraft={ title:'', cid:'c-build', tone:'cafe', aud:'circles', caps:true, shield:true };
           state.auth=false; state.user=null; state.typingConv=null;
           state.playingId=null; state.selConv=null; state.selCircle=null; state.selProfile=null; state.selLive=null;
