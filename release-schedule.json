@@ -1,7 +1,7 @@
 {
   "app": "Sparzi Mobile 2.0 Live Demo",
   "url": "https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html",
-  "currentVersion": "2.2.5",
+  "currentVersion": "2.2.6",
   "cadence": {
     "miniBugFixUpdates": {
       "frequency": "every_2_weeks",
@@ -45,10 +45,10 @@
   },
   "lastUpdated": "2026-12-26",
   "latestReleaseNotes": [
-    "Added Daily Bot Feed engine: fresh date-aware bot photos, videos, polls & posts unlock throughout the day (Morning, Midday, Evening, Night)",
-    "Added automated GitHub Actions schedule (daily-bot-feed.yml) updating daily-feed.json 4x daily with zero duplicates",
-    "Added 3 new real animated H.264/AAC MP4 bot videos with sound (sunset_skyline, rainy_desk, farmers_market) \u2014 8 total real videos",
-    "Added 3 new photorealistic bot photos under ./photos/ (sunset_rooftop.jpg, rainy_desk.jpg, farmers_market.jpg)",
-    "Added compact 4-slot Daily Bot Feed bar with Check button on Home and Daily bot feed updates toggle in Settings"
+    "Added username & password account creation and login (show/hide toggle, live password strength bar, rate-limit protection)",
+    "Added PBKDF2-SHA256 (120,000 iterations, random 16-byte salt) encrypted account vault that preserves user profiles, avatars, posts, friends, circles, saved items, and theme across Sign Out (never stores plaintext passwords)",
+    "Wired live Supabase Cloud Auth & profiles/user_settings sync directly into preview.html (activates automatically across all devices once EXPO_PUBLIC_SUPABASE_ANON_KEY is attached)",
+    "Added Saved Accounts quick-fill chips and Account Storage Status card in Settings",
+    "Fixed Light Mode error banner contrast on Login/Registration screens"
   ]
 }
