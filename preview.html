@@ -425,7 +425,7 @@
   <div class="stage">
     <div id="frame" class="frame" role="application" aria-label="Sparzi Mobile 2.0">
       <header id="topbar" class="topbar" hidden></header>
-      <div id="demobar" class="demo-bar" hidden>v2.2.6 · Saved Accounts &amp; Daily Bot Feed</div>
+      <div id="demobar" class="demo-bar" hidden>v2.2.7 · Your Own Posts, Photos &amp; Videos</div>
       <div id="ptr" class="ptr" aria-live="polite" hidden><span id="ptrIco" class="ptr-ico">↓</span><span id="ptrTxt">Pull down to refresh…</span></div>
       <main id="vp" class="vp"></main>
       <nav id="tabbar" class="tabbar" aria-label="Primary tabs" hidden></nav>
@@ -505,7 +505,7 @@
       function captureCurrentSnapshot() {
         if (!state.user) return null;
         const myPosts = (state.posts || [])
-          .filter(p => p && (p.mine || p.authorId === state.user.id))
+          .filter(p => p && p.authorId === state.user.id)
           .map(p => (p.media && (p.media.ephemeral || String(p.media.uri).startsWith('blob:')) ? Object.assign({}, p, { media: null }) : p));
         return {
           user: Object.assign({}, state.user),
@@ -679,6 +679,71 @@
         const src = getPhotoByKey(key);
         if (!src) return art('cafe', h);
         const ok = safeImgSrc(src); return ok ? `<img src="${esc(ok)}" alt="${esc(alt)}" style="width:100%;height:${h}px;object-fit:cover;display:block;background:#090D14;"/>` : art('cafe', h);
+      }
+      function isVideoPost(p) {
+        if (!p) return false;
+        if (p.media && p.media.type === 'video' && safeVideoSrc(p.media.uri)) return true;
+        if (p.videoPreview && (safeVideoSrc(p.videoPreview.videoUrl) || getBotVideoUrl(p.videoPreview.thumbKey || p.videoPreview.watchId))) return true;
+        return false;
+      }
+      function getUserPosts(userId) {
+        if (!userId) return [];
+        return state.posts.filter(p => p && p.authorId === userId);
+      }
+      function getUserPhotos(userId) {
+        return getUserPosts(userId).filter(p => !isVideoPost(p) && Boolean(getPostPhotoSrc(p)));
+      }
+      function getUserVideos(userId) {
+        if (!userId) return [];
+        const fromPosts = getUserPosts(userId)
+          .filter(p => isVideoPost(p))
+          .map(p => ({
+            id: p.id,
+            title: p.videoPreview?.title || p.media?.alt || (p.mediaLbl && p.mediaLbl !== 'Demo Spark Attachment' ? p.mediaLbl : '') || (p.body ? p.body.slice(0, 48) : 'Posted Video'),
+            src: p.media?.type === 'video' ? safeVideoSrc(p.media.uri) : (safeVideoSrc(p.videoPreview?.videoUrl) || getBotVideoUrl(p.videoPreview?.thumbKey || p.videoPreview?.watchId)),
+            poster: p.videoPreview?.thumbKey ? safeImgSrc(getPhotoByKey(p.videoPreview.thumbKey)) : null,
+            time: p.time || 'Just now',
+            caption: p.body || '',
+            watchId: p.videoPreview?.watchId || null,
+            ephemeral: Boolean(p.media?.ephemeral)
+          }))
+          .filter(v => Boolean(v.src));
+        const seenWatch = new Set(fromPosts.map(v => v.watchId).filter(Boolean));
+        const seenSrc = new Set(fromPosts.map(v => v.src).filter(Boolean));
+        const fromWatch = state.watch
+          .filter(w => w && w.creatorId === userId && !seenWatch.has(w.id))
+          .map(w => {
+            const src = safeVideoSrc(w.videoUrl) || getBotVideoUrl(w.thumbKey || w.id);
+            const tKey = w.thumbKey || WATCH_THUMBS[w.id];
+            return {
+              id: w.id,
+              title: w.title || 'Posted Video',
+              src,
+              poster: tKey ? safeImgSrc(getPhotoByKey(tKey)) : null,
+              time: w.views || 'Posted clip',
+              caption: w.cap || '',
+              watchId: w.id,
+              ephemeral: false
+            };
+          })
+          .filter(v => v.src && !seenSrc.has(v.src));
+        return [...fromPosts, ...fromWatch];
+      }
+      function renderUserVideoCards(vids, emptyHtml) {
+        if (!vids.length) return emptyHtml;
+        return vids.map(v => `<article class="card" style="padding:0;overflow:hidden;gap:0;">
+          <div class="video-shell">
+            <video class="bot-video" data-wid="${esc(v.watchId || v.id)}" src="${esc(v.src)}" ${v.poster ? `poster="${esc(v.poster)}"` : ''} controls playsinline loop ${state.settings.audioMutedByDefault ? 'muted' : ''} preload="metadata" aria-label="${esc(v.title)}"></video>
+          </div>
+          <div style="padding:11px 13px;display:flex;flex-direction:column;gap:4px;">
+            <div class="rb" style="gap:8px;">
+              <strong style="font-size:14px;color:var(--txt);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(v.title)}</strong>
+              <span class="video-meta-badge">${v.ephemeral ? 'Session' : 'Saved'} · Video</span>
+            </div>
+            <span class="t-m" style="font-size:11.5px;">${esc(v.time)}</span>
+            ${v.caption ? `<p class="t-2" style="font-size:12.5px;margin-top:2px;">${esc(v.caption)}</p>` : ''}
+          </div>
+        </article>`).join('');
       }
       function getPostPhotoSrc(p) {
         if (p.media && p.media.type === 'image' && p.media.uri) return safeImgSrc(p.media.uri);
@@ -1196,7 +1261,7 @@
         state.settings.screenTimeReminderMins = minor ? 45 : 60;
       }
 
-      const APP_VERSION = '2.2.6';
+      const APP_VERSION = '2.2.7';
       function pauseAllVideos(exceptEl = null) {
         document.querySelectorAll('video').forEach(v => {
           if (v !== exceptEl && !v.paused) {
@@ -1520,7 +1585,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           ['user-kai','KN','Kai','#3B82F6']
         ];
         vp.innerHTML = `<div style="flex:1;width:100%;min-height:100%;display:flex;flex-direction:column;justify-content:space-between;align-items:center;text-align:center;padding:calc(28px + env(safe-area-inset-top)) 22px calc(24px + env(safe-area-inset-bottom));background:linear-gradient(180deg, var(--elev) 0%, var(--base) 100%);gap:20px;">
-          <span class="pill p-em">UPDATE v2.2.6 · SAVED ACCOUNTS</span>
+          <span class="pill p-em">UPDATE v2.2.7 · USER MEDIA GALLERIES</span>
           <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;flex:1;max-width:460px;">
             <div style="padding:16px 20px;border-radius:28px;background:var(--card);border:1px solid var(--b-sub);box-shadow:0 12px 32px rgba(0,0,0,0.28);">${logo(104)}</div>
             <h1 style="font-size:50px;font-weight:900;font-style:italic;letter-spacing:-.05em;line-height:1;margin:0;">sparzi<span class="brand-dot">.</span></h1>
@@ -1988,6 +2053,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
       function openUserProfile(uid) {
         if (state.user && uid === state.user.id) { go('my_space'); return; }
         state.selProfile = uid;
+        state.userProfileTab = 'posts';
         go('user_profile');
       }
       let friendTimers = [];
@@ -2560,6 +2626,23 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           const newPostId = `post-${Date.now()}`;
           state.posts.unshift({id:newPostId,authorId:state.user.id,name:state.user.displayName,handle:state.user.handle,initials:state.user.initials,color:state.user.avatarColor,cid:c?.id,cname:c?.name,body,tags,tone:med?null:(draft.tone==='none'?null:draft.tone),media:med,mediaLbl:'Demo Spark Attachment',time:'Just now',likes:0,liked:false,resparks:0,resparked:false,saved:false,poll,comments:[],mine:true});
           state.user.sparksCount++;
+          if (med && med.type === 'video' && safeVideoSrc(med.uri)) {
+            state.watch.unshift({
+              id: 'w-' + newPostId,
+              creatorId: state.user.id,
+              title: clean(med.alt || (rawBody ? rawBody.slice(0, 60) : `${state.user.displayName}'s Video`), 80),
+              creator: state.user.displayName,
+              handle: state.user.handle,
+              dur: 8,
+              cat: 'Lifestyle',
+              views: 'Just posted',
+              cap: clean(body, 160),
+              likes: 0, liked: false, saved: false, follow: true,
+              tone: 'studio',
+              videoUrl: safeVideoSrc(med.uri),
+              isUserVideo: true
+            });
+          }
           draft={body:'',aud:'circles',cid:c?.id||'c-build',tone:'none',tags:'',pollOn:false,pq:'',po1:'',po2:'',media:null,alt:''};
           state.feedFilter='all'; save(); go('home'); toast(med?.type==='image' ? 'Photo published — demo bots are checking it out!' : med?.type==='video' ? 'Video published — demo bots are watching!' : 'Post published to demo feed');
           schedulePostBotReplies(newPostId);
@@ -2635,42 +2718,51 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
 
       function rProfile(vp) {
         const u=state.user;
-        const myP=state.posts.filter(p=>p.authorId===u.id||p.mine);
-        const photoP=state.posts.filter(p=>Boolean(getPostPhotoSrc(p)));
+        const myP=getUserPosts(u.id);
+        const photoP=getUserPhotos(u.id);
+        const videoP=getUserVideos(u.id);
         const svP=state.posts.filter(p=>p.saved);
         const jC=state.circles.filter(c=>c.joined);
-        const pinned=state.posts.find(p=>p.id===u.pinnedPostId);
-        const coverKey = (findUser(u.id)?.coverKey) || 'w1';
-        const tabBtn = (k, lbl) => `<button data-pt="${k}" type="button" style="background:none;border:none;border-bottom:3px solid ${state.profileTab===k?'var(--em-hi)':'transparent'};color:${state.profileTab===k?'var(--em-hi)':'var(--txt2)'};font-size:13px;font-weight:${state.profileTab===k?'800':'600'};padding:10px 2px;cursor:pointer;white-space:nowrap;">${lbl}</button>`;
+        const pinned=myP.find(p=>p.id===u.pinnedPostId) || null;
+        const coverKey = findUser(u.id)?.coverKey || null;
+        const tabBtn = (k, lbl) => `<button data-pt="${k}" type="button" style="background:none;border:none;border-bottom:3px solid ${state.profileTab===k?'var(--em-hi)':'transparent'};color:${state.profileTab===k?'var(--em-hi)':'var(--txt2)'};font-size:11px;font-weight:${state.profileTab===k?'800':'600'};padding:10px 1px;cursor:pointer;white-space:nowrap;">${lbl}</button>`;
+        const emptyMedia = (kind, msg, cta) => `<div class="card" style="text-align:center;align-items:center;gap:10px;padding:20px 14px;"><p class="t-2">${msg}</p><button class="btn btn-p btn-sm" data-go-create="${kind}" type="button">${cta}</button></div>`;
         vp.innerHTML = `<div class="pad">
-          <div class="card" style="padding:0;overflow:hidden;">${coverPhotoHtml(coverKey, u.displayName + ' cover photo', 124)}
+          <div class="card" style="padding:0;overflow:hidden;">${coverKey ? coverPhotoHtml(coverKey, u.displayName + ' cover photo', 124) : `<div style="height:108px;width:100%;background:linear-gradient(135deg,#0B1A33 0%,#0E3F38 55%,#14532D 100%);"></div>`}
             <div style="padding:14px;display:flex;flex-direction:column;gap:10px;margin-top:-38px;position:relative;z-index:1;">
               <div class="row" style="align-items:flex-end;gap:14px;"><div class="av av-lg" style="background:${esc(u.avatarColor)};border:3px solid var(--card);">${avInner(u.id, u.initials, u.displayName)}</div>
                 <div class="grow" style="display:grid;grid-template-columns:repeat(3,1fr);text-align:center;">
-                  <div><strong>${u.sparksCount}</strong><div class="t-m">Posts</div></div>
+                  <div><strong>${myP.length}</strong><div class="t-m">Posts</div></div>
                   <button id="spFr" type="button" style="background:none;border:none;color:inherit;cursor:pointer;padding:0;"><strong style="color:var(--em-hi);">${state.friendIds.length}</strong><div class="t-m">Friends</div></button>
-                  <div><strong>${u.followersCount.toLocaleString()}</strong><div class="t-m">Followers</div></div>
+                  <div><strong>${photoP.length + videoP.length}</strong><div class="t-m">Media</div></div>
                 </div>
               </div>
               <div><h1 class="t-h">${esc(u.displayName)}</h1><span class="t-m">@${esc(u.handle)}</span></div>
-              <div class="row wrap" style="gap:5px;"><span class="pill p-em">${state.settings.privateProfile?'Private Profile':'Public Demo'}</span><span class="pill p-w">Fictional</span>${u.interests.map(i=>`<span class="pill p-n">${esc(i)}</span>`).join('')}</div>
+              <div class="row wrap" style="gap:5px;"><span class="pill p-em">${state.settings.privateProfile?'Private Profile':'Public Demo'}</span><span class="pill ${u.cloudBacked?'p-em':'p-w'}">${u.cloudBacked?'Cloud Synced':u.isCustomAccount?'Device Account':'Demo Persona'}</span>${u.interests.map(i=>`<span class="pill p-n">${esc(i)}</span>`).join('')}</div>
               <p class="t-2">${esc(u.bio)}</p>
               <div class="row"><button id="ep" class="btn btn-s btn-sm grow" type="button">Edit Profile</button><button id="opSet" class="btn btn-p btn-sm grow" type="button">Settings</button></div>
               <button id="spFind" class="btn btn-s btn-sm btn-w" type="button">${state.incomingFriendIds.length?`Find Friends (${state.incomingFriendIds.length} request)`:'Find Friends &amp; Profiles'}</button>
             </div>
           </div>
           ${pinned?`<div class="card" style="border-color:var(--em-brd);"><span class="pill p-em" style="align-self:flex-start;">★ Pinned Post</span><p class="t-2" style="color:var(--txt);">${esc(pinned.body)}</p>${postPhotoHtml(pinned)}</div>`:''}
-          <div style="display:grid;grid-template-columns:repeat(4,1fr);border-bottom:1px solid var(--b-sub);gap:2px;">
+          <div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-bottom:1px solid var(--b-sub);gap:1px;">
             ${tabBtn('posts', `Posts (${myP.length})`)}
             ${tabBtn('photos', `Photos (${photoP.length})`)}
+            ${tabBtn('videos', `Videos (${videoP.length})`)}
             ${tabBtn('saved', `Saved (${svP.length})`)}
             ${tabBtn('circles', `Groups (${jC.length})`)}
           </div>
           ${state.profileTab==='photos'
-            ? `<div class="ig-grid">${photoP.map(p=>`<button class="ig-cell" data-ph="${p.id}" type="button" aria-label="View photo by ${esc(p.name)}"><img src="${esc(getPostPhotoSrc(p) || '')}" alt="${esc(p.name)} photo"/></button>`).join('')}</div>`
-            : state.profileTab==='circles'
-              ? jC.map(c=>`<div class="card"><strong>${esc(c.name)}</strong><span class="t-m">${esc(c.cat)} · ${c.members.toLocaleString()} members</span></div>`).join('')
-              : (state.profileTab==='posts'?myP:svP).map(p=>`<div class="card"><div class="row" style="gap:8px;"><div class="av" style="width:30px;height:30px;background:${esc(p.color)};">${avInner(p.authorId, p.initials, p.name)}</div><strong style="font-size:13px;color:var(--em-hi);">${esc(p.name)} · ${esc(p.time)}</strong></div><p class="t-2" style="color:var(--txt);">${esc(p.body)}</p>${postPhotoHtml(p)}</div>`).join('')||'<div class="card"><p class="t-m">Nothing here yet.</p></div>'}
+            ? (photoP.length
+                ? `<div class="ig-grid">${photoP.map(p=>`<button class="ig-cell" data-ph="${p.id}" type="button" aria-label="View your photo"><img src="${esc(getPostPhotoSrc(p) || '')}" alt="${esc(p.name)} photo"/></button>`).join('')}</div>`
+                : emptyMedia('photo', 'Only photos you take or post appear here. You haven’t posted any photos yet.', '+ Post a Photo'))
+            : state.profileTab==='videos'
+              ? renderUserVideoCards(videoP, emptyMedia('video', 'Only videos you record or post appear here. You haven’t posted any videos yet.', '+ Post a Video'))
+              : state.profileTab==='circles'
+                ? (jC.map(c=>`<div class="card"><strong>${esc(c.name)}</strong><span class="t-m">${esc(c.cat)} · ${c.members.toLocaleString()} members</span></div>`).join('') || '<div class="card"><p class="t-m">You haven’t joined any groups yet.</p></div>')
+                : (state.profileTab==='posts'
+                    ? (myP.map(p=>`<div class="card"><div class="row" style="gap:8px;"><div class="av" style="width:30px;height:30px;background:${esc(p.color)};">${avInner(p.authorId, p.initials, p.name)}</div><strong style="font-size:13px;color:var(--em-hi);">${esc(p.name)} · ${esc(p.time)}</strong></div><p class="t-2" style="color:var(--txt);">${esc(p.body)}</p>${postPhotoHtml(p)}</div>`).join('') || emptyMedia('post', 'Only posts you share appear here. Create your first post!', '+ Create a Post'))
+                    : (svP.map(p=>`<div class="card"><div class="row" style="gap:8px;"><div class="av" style="width:30px;height:30px;background:${esc(p.color)};">${avInner(p.authorId, p.initials, p.name)}</div><strong style="font-size:13px;color:var(--em-hi);">${esc(p.name)} · ${esc(p.time)}</strong></div><p class="t-2" style="color:var(--txt);">${esc(p.body)}</p>${postPhotoHtml(p)}</div>`).join('') || '<div class="card"><p class="t-m">No saved posts yet.</p></div>'))}
         </div>`;
         vp.querySelector('#ep').onclick=openProfileEdit;
         const spFr = vp.querySelector('#spFr'); if (spFr) spFr.onclick = () => { state.peopleTab = 'friends'; go('people'); };
@@ -2678,6 +2770,12 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         vp.querySelector('#opSet').onclick=()=>go('settings');
         vp.querySelectorAll('[data-pt]').forEach(b=>b.onclick=()=>{state.profileTab=b.getAttribute('data-pt');render();});
         vp.querySelectorAll('[data-ph]').forEach(b=>b.onclick=()=>{const p=state.posts.find(x=>x.id===b.getAttribute('data-ph'));if(p)openPhotoLightbox(p);});
+        vp.querySelectorAll('[data-go-create]').forEach(b=>b.onclick=()=>{
+          const k = b.getAttribute('data-go-create');
+          go('create');
+          if (k==='photo') setTimeout(()=>document.getElementById('pImgIn')?.click(), 90);
+          else if (k==='video') setTimeout(()=>document.getElementById('pVidIn')?.click(), 90);
+        });
       }
 
       function rMessages(vp) {
@@ -2915,15 +3013,19 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         const isOut = (state.outgoingFriendIds || []).includes(u.id);
         const isB = state.blocked.includes(u.id);
         const isM = state.muted.includes(u.id);
-        const posts = state.posts.filter(p => p.authorId === u.id);
+        const posts = getUserPosts(u.id);
+        const photos = getUserPhotos(u.id);
+        const videos = getUserVideos(u.id);
+        const upTab = state.userProfileTab || 'posts';
+        const uTabBtn = (k, lbl) => `<button data-upt="${k}" type="button" style="background:none;border:none;border-bottom:3px solid ${upTab===k?'var(--em-hi)':'transparent'};color:${upTab===k?'var(--em-hi)':'var(--txt2)'};font-size:12.5px;font-weight:${upTab===k?'800':'600'};padding:10px 2px;cursor:pointer;white-space:nowrap;">${lbl}</button>`;
         vp.innerHTML = `<div class="pad">
           <div class="card" style="padding:0;overflow:hidden;">${u.coverKey ? coverPhotoHtml(u.coverKey, u.displayName + ' cover photo', 124) : art(u.tone, 108)}
             <div style="padding:14px;display:flex;flex-direction:column;gap:10px;margin-top:-36px;">
               <div class="row" style="align-items:flex-end;gap:14px;"><div class="av av-lg" style="background:${esc(u.color)};">${avInner(u.id, u.initials, u.displayName)}</div>
                 <div class="grow" style="display:grid;grid-template-columns:repeat(3,1fr);text-align:center;">
-                  <div><strong>${Math.max(u.sparks, posts.length)}</strong><div class="t-m">Sparks</div></div>
-                  <div><strong>${(u.followers + (isF?1:0)).toLocaleString()}</strong><div class="t-m">Followers</div></div>
-                  <div><strong>${isF?'Yes':'—'}</strong><div class="t-m">Friend</div></div>
+                  <div><strong>${posts.length}</strong><div class="t-m">Posts</div></div>
+                  <div><strong>${photos.length}</strong><div class="t-m">Photos</div></div>
+                  <div><strong>${videos.length}</strong><div class="t-m">Videos</div></div>
                 </div>
               </div>
               <div><h1 class="t-h">${esc(u.displayName)}</h1><span class="t-m">@${esc(u.handle)} · ${esc(u.joined)}</span></div>
@@ -2934,7 +3036,19 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
               <div class="row"><button id="uMute" class="btn btn-s btn-sm grow" type="button">${isM?'Unmute':'Mute'}</button><button id="uBlk" class="btn btn-s btn-sm grow" type="button">Block</button><button id="uRep" class="btn btn-s btn-sm grow" style="color:var(--warn);" type="button">Report</button></div>`}
             </div>
           </div>
-          ${isB ? '' : (posts.map(p => `<div class="card"><div class="rb">${p.cname?`<span class="pill p-i">${esc(p.cname)}</span>`:'<span></span>'}<span class="t-m">${esc(p.time)}</span></div><p class="t-2" style="color:var(--txt);">${esc(p.body)}</p>${postPhotoHtml(p)}</div>`).join('') || '<div class="card"><p class="t-m">Scroll the Home feed to load more fictional sparks from this member.</p></div>')}
+          ${isB ? '' : `
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);border-bottom:1px solid var(--b-sub);gap:2px;">
+            ${uTabBtn('posts', `Posts (${posts.length})`)}
+            ${uTabBtn('photos', `Photos (${photos.length})`)}
+            ${uTabBtn('videos', `Videos (${videos.length})`)}
+          </div>
+          ${upTab === 'photos'
+            ? (photos.length
+                ? `<div class="ig-grid">${photos.map(p=>`<button class="ig-cell" data-uph="${p.id}" type="button" aria-label="View photo by ${esc(u.displayName)}"><img src="${esc(getPostPhotoSrc(p) || '')}" alt="${esc(u.displayName)} photo"/></button>`).join('')}</div>`
+                : `<div class="card" style="text-align:center;"><p class="t-m">${esc(u.displayName)} hasn’t posted any photos yet.</p></div>`)
+            : upTab === 'videos'
+              ? renderUserVideoCards(videos, `<div class="card" style="text-align:center;"><p class="t-m">${esc(u.displayName)} hasn’t posted any videos yet.</p></div>`)
+              : (posts.map(p => `<div class="card"><div class="rb">${p.cname?`<span class="pill p-i">${esc(p.cname)}</span>`:'<span></span>'}<span class="t-m">${esc(p.time)}</span></div><p class="t-2" style="color:var(--txt);">${esc(p.body)}</p>${postPhotoHtml(p)}</div>`).join('') || `<div class="card" style="text-align:center;"><p class="t-m">${esc(u.displayName)} hasn’t posted anything yet.</p></div>`)}`}
         </div>`;
         const uFr = vp.querySelector('#uFr'); if (uFr) uFr.onclick = () => toggleFriend(u.id);
         const uMsg = vp.querySelector('#uMsg'); if (uMsg) uMsg.onclick = () => startDmWith(u.id);
@@ -2942,6 +3056,8 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         const uBlk = vp.querySelector('#uBlk'); if (uBlk) uBlk.onclick = () => { if (!state.blocked.includes(u.id)) state.blocked.push(u.id); save(); rUserProfile(vp); toast('Blocked (demo)'); };
         const uUnb = vp.querySelector('#uUnb'); if (uUnb) uUnb.onclick = () => { state.blocked = state.blocked.filter(x=>x!==u.id); save(); rUserProfile(vp); toast('Unblocked'); };
         const uRep = vp.querySelector('#uRep'); if (uRep) uRep.onclick = () => openReport('user', u.id, u.displayName);
+        vp.querySelectorAll('[data-upt]').forEach(b => b.onclick = () => { state.userProfileTab = b.getAttribute('data-upt'); rUserProfile(vp); });
+        vp.querySelectorAll('[data-uph]').forEach(b => b.onclick = () => { const p = state.posts.find(x => x.id === b.getAttribute('data-uph')); if (p) openPhotoLightbox(p); });
       }
 
       function generateSparkAiReply(raw) {

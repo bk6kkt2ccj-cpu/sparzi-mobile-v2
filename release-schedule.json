@@ -1,7 +1,7 @@
 {
   "app": "Sparzi Mobile 2.0 Live Demo",
   "url": "https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html",
-  "currentVersion": "2.2.6",
+  "currentVersion": "2.2.7",
   "cadence": {
     "miniBugFixUpdates": {
       "frequency": "every_2_weeks",
@@ -45,10 +45,10 @@
   },
   "lastUpdated": "2026-12-26",
   "latestReleaseNotes": [
-    "Added username & password account creation and login (show/hide toggle, live password strength bar, rate-limit protection)",
-    "Added PBKDF2-SHA256 (120,000 iterations, random 16-byte salt) encrypted account vault that preserves user profiles, avatars, posts, friends, circles, saved items, and theme across Sign Out (never stores plaintext passwords)",
-    "Wired live Supabase Cloud Auth & profiles/user_settings sync directly into preview.html (activates automatically across all devices once EXPO_PUBLIC_SUPABASE_ANON_KEY is attached)",
-    "Added Saved Accounts quick-fill chips and Account Storage Status card in Settings",
-    "Fixed Light Mode error banner contrast on Login/Registration screens"
+    "Scoped every user's Posts, Photos, and Videos sections strictly to media and posts that exact user took, uploaded, or posted",
+    "Added a dedicated Videos tab on both My Space (5-tab single row) and other users' profiles with real playable HTML5 video players",
+    "Stopped new users from showing other users' photos, fake post counts, or borrowed cover photos \u2014 clean empty states with + Post a Photo / + Post a Video buttons",
+    "Fixed cross-account isolation by enforcing strict authorId matching in profiles and account vault snapshots",
+    "Auto-publishes user-posted videos to both their Videos tab and Watch"
   ]
 }
