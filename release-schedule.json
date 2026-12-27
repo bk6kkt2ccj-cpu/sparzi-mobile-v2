@@ -1,7 +1,7 @@
 {
   "app": "Sparzi Mobile 2.0 Live Demo",
   "url": "https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html",
-  "currentVersion": "2.7.1",
+  "currentVersion": "2.8.0",
   "cadence": {
     "miniBugFixUpdates": {
       "frequency": "every_2_weeks",
@@ -50,16 +50,15 @@
     "Verified main repo TypeScript + 25/25 unit tests green, zero duplicate IDs/functions/timers, and zero console/page/network errors across WebKit and Chromium"
   ],
   "latestNotes": {
-    "version": "2.7.1",
+    "version": "2.8.0",
     "date": "2026-12-27",
-    "type": "bugfix-firmware",
-    "title": "Bug Fixes & Spark Lens Firmware Update",
+    "type": "major-feature",
+    "title": "Pro Media Studio (Photo & Video Editor) & Instant Post",
     "highlights": [
-      "Kept active and borrowed Spark Lens recipes applied during Endless Reels appending and Watch session shuffles",
-      "Updated Reels Shuffle toast to show the active Spark Lens ALGO code instead of reverting to default",
-      "Persisted savedLenses and active sparkLens in custom account snapshots across Sign Out and Log In",
-      "Cleared stale preset highlights when dragging sliders into custom mode inside Spark Lens",
-      "Fixed Save Mix + Apply Lens so newly saved custom mixes activate immediately"
+      "Photo Studio: 8 filters, brightness/contrast/saturation/warmth sliders, rotate, flip, 1:1/4:5/16:9 crop & baked text stamps",
+      "Video Studio: 7 live filters, start/end trim, 0.75x-2x playback speed, mute toggle, cover frame grabber & on-video text overlays",
+      "Instant Post: live camera viewfinder + Camera Roll + Quick Moment card to capture and publish straight to Profile, Feed & Reels",
+      "Diagnostic fixes: preserved videoEdits & custom poster when launching Reels from Watch, displayed trimmed durLabel across Watch/Reels, and fixed kb-open hiding tab bar during resize/rotation"
     ]
   }
 }
