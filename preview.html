@@ -514,6 +514,63 @@
       background: rgba(244, 63, 94, 0.16); border: 1px solid rgba(251, 113, 133, 0.45); color: #FDA4AF;
     }
     body.light .reel-len-pill { background: rgba(225, 29, 72, 0.10); border-color: rgba(225, 29, 72, 0.35); color: #BE123C; }
+    /* Spark Lens — Live Algorithm Mixer & Borrowable Feed Recipes */
+    .lens-banner {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 8px 11px; border-radius: 14px;
+      background: linear-gradient(135deg, rgba(168, 85, 247, 0.16), rgba(56, 189, 248, 0.12));
+      border: 1px solid rgba(192, 132, 252, 0.45);
+      font-size: 11.5px; color: #F5F3FF;
+    }
+    .lens-banner strong { color: #E9D5FF; }
+    .lens-banner-acts { display: flex; gap: 5px; flex-shrink: 0; }
+    .lens-mini-btn {
+      min-height: 28px; padding: 0 9px; border-radius: 999px; font-size: 11px; font-weight: 800;
+      border: 1px solid rgba(192, 132, 252, 0.5); background: rgba(15, 23, 42, 0.55); color: #F5F3FF; cursor: pointer;
+    }
+    .lens-mini-btn.exit { border-color: rgba(248, 113, 113, 0.5); color: #FECACA; }
+    .lens-mixbar {
+      flex-shrink: 0; display: flex; width: 100%; height: 12px; border-radius: 999px; overflow: hidden;
+      background: rgba(148, 163, 184, 0.16); border: 1px solid var(--b-sub);
+    }
+    .lens-mixbar > span { height: 100%; transition: width .16s ease; }
+    .lens-presets { flex-shrink: 0; display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; -webkit-overflow-scrolling: touch; }
+    .lens-preset {
+      flex-shrink: 0; min-height: 34px; padding: 0 11px; border-radius: 999px;
+      border: 1px solid var(--b-sub); background: var(--deep); color: var(--txt);
+      font-size: 11.5px; font-weight: 800; cursor: pointer; white-space: nowrap;
+    }
+    .lens-preset.on {
+      background: rgba(168, 85, 247, 0.22); border-color: rgba(192, 132, 252, 0.72); color: #F3E8FF;
+    }
+    .lens-slider-row {
+      flex-shrink: 0; display: flex; flex-direction: column; gap: 3px;
+      padding: 7px 10px; border-radius: 12px;
+      background: var(--deep); border: 1px solid var(--b-sub);
+    }
+    .lens-range {
+      width: 100%; accent-color: #A855F7; height: 22px; cursor: pointer; margin: 0;
+    }
+    .lens-dot { width: 9px; height: 9px; border-radius: 999px; display: inline-block; flex-shrink: 0; }
+    .lens-saved-item {
+      flex-shrink: 0; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 7px 10px; border-radius: 11px;
+      background: var(--deep); border: 1px solid var(--b-sub); font-size: 12px;
+    }
+    .lens-calm-badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 3px 9px; border-radius: 999px; font-size: 10.5px; font-weight: 800;
+      background: rgba(34, 197, 94, 0.14); border: 1px solid rgba(74, 222, 128, 0.45); color: #86EFAC;
+    }
+    body.light .lens-banner {
+      background: linear-gradient(135deg, rgba(147, 51, 234, 0.10), rgba(2, 132, 199, 0.08));
+      border-color: rgba(126, 34, 206, 0.36); color: #2E1065;
+    }
+    body.light .lens-banner strong { color: #6B21A8; }
+    body.light .lens-mini-btn { background: #FFFFFF; border-color: rgba(126, 34, 206, 0.38); color: #581C87; }
+    body.light .lens-mini-btn.exit { border-color: rgba(190, 18, 60, 0.38); color: #BE123C; }
+    body.light .lens-preset.on { background: rgba(126, 34, 206, 0.12); border-color: rgba(126, 34, 206, 0.55); color: #581C87; }
+    body.light .lens-calm-badge { background: rgba(21, 128, 61, 0.10); border-color: rgba(21, 128, 61, 0.36); color: #166534; }
     .algo-card {
       background: var(--deep); border: 1px solid var(--em-brd); border-radius: 14px;
       padding: 10px 12px; display: flex; flex-direction: column; gap: 7px;
@@ -604,7 +661,7 @@
   <div class="stage">
     <div id="frame" class="frame" role="application" aria-label="Sparzi Mobile 2.0">
       <header id="topbar" class="topbar" hidden></header>
-      <div id="demobar" class="demo-bar" hidden>v2.6.1 · Stability &amp; Video Fixes</div>
+      <div id="demobar" class="demo-bar" hidden>v2.7.0 · Spark Lens Algorithm Mixer</div>
       <div id="ptr" class="ptr" aria-live="polite" hidden><span id="ptrIco" class="ptr-ico">↓</span><span id="ptrTxt">Pull down to refresh…</span></div>
       <main id="vp" class="vp"></main>
       <nav id="tabbar" class="tabbar" aria-label="Primary tabs" hidden></nav>
@@ -1239,6 +1296,8 @@
           selProfile: null,
           peopleQuery: '',
           peopleTab: 'all',
+          sparkLens: null,
+          savedLenses: [],
           selLive: null,
           liveTab: 'rooms',
           liveMuted: true,
@@ -1422,6 +1481,8 @@
           if (Array.isArray(inc.feedback)) state.feedback = inc.feedback;
           if (inc.botMemory && typeof inc.botMemory === 'object') state.botMemory = inc.botMemory;
           if (inc.sparkMl && typeof inc.sparkMl === 'object') state.sparkMl = normalizeSparkMl(inc.sparkMl);
+          if ('sparkLens' in inc) state.sparkLens = inc.sparkLens || null;
+          if (Array.isArray(inc.savedLenses)) state.savedLenses = inc.savedLenses;
           if (inc.settings && typeof inc.settings === 'object') state.settings = Object.assign({}, state.settings, inc.settings);
           if (isTyping && curDraftId && ['home','create','messages','ai','live'].includes(state.screen)) {
             // Avoid interrupting active typing; update topbar badges cleanly
@@ -1809,7 +1870,7 @@
         draft.aud = 'friends';
       }
 
-      const APP_VERSION = '2.6.1';
+      const APP_VERSION = '2.7.0';
       // ---- v2.3.4 Share Demo Link, QR Code & Invite Onboarding ----
       const SHARE_SIGNUP_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html?start=signup';
       const SHARE_DUAL_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/side-by-side.html';
@@ -2357,6 +2418,25 @@
 
       // Tap/click on video body (above the bottom native control bar) OR [data-fs-vid] opens Full-Screen Reels!
       document.addEventListener('click', (e) => {
+        const tlBtn = e.target.closest && e.target.closest('[data-try-lens]');
+        if (tlBtn) {
+          e.preventDefault(); e.stopPropagation();
+          borrowUserLens(tlBtn.getAttribute('data-try-lens'));
+          return;
+        }
+        const olBtn = e.target.closest && e.target.closest('[data-open-lens]');
+        if (olBtn) {
+          e.preventDefault(); e.stopPropagation();
+          openSparkLensModal();
+          return;
+        }
+        const xlBtn = e.target.closest && e.target.closest('[data-exit-lens]');
+        if (xlBtn) {
+          e.preventDefault(); e.stopPropagation();
+          const base = getUserCustomAlgorithm(state.user);
+          applySparkLens(null, `Back to ${base.name} (${base.code})`);
+          return;
+        }
         const lrBtn = e.target.closest && e.target.closest('[data-launch-reels]');
         if (lrBtn) {
           e.preventDefault(); e.stopPropagation();
@@ -2402,6 +2482,7 @@
       function openChangelog() {
         const h = document.getElementById('modalHost'); h.hidden = false;
         const items = [
+          ['v2.7.0 Spark Lens — Live Algorithm Mixer & Borrowable Recipes', 'NEW signature Sparzi feature! Open ◈ Spark Lens on Home or Watch to switch between 5 mood presets (Friends First, Smart & Deep, Wild Discovery, Calm Chrono with 0% rage-bait), drag 6 live signal sliders summing to 100%, save up to 4 custom mixes, copy shareable recipes, OR tap 🔭 Try This Lens on any friend or bot profile to view the feed through their algorithm!'],
           ['v2.6.1 Bug Fixes & Stability Firmware Update', 'Fixed custom-account video persistence so posted 30s–2:00 videos stay in Feed, Watch & Reels after signing out and back in, cached the IndexedDB connection for smoother iOS Safari playback, freed orphaned unpublished draft videos when cleared or replaced, fixed pre-hydration loading placeholders, synced Watch video URIs across tabs, hardened localStorage quota fallback, and normalized draft/feedback resets.'],
           ['v2.6.0 Longer Videos (30s–2:00) for Posts & Reels', 'Upload and post videos between 30 seconds and 2 minutes (up to 150 MB) with automatic duration detection, a Post to Reels toggle, persistent on-device IndexedDB storage, real duration & REEL badges across Home, Watch, and Full-Screen Reels, and clear trim messages for clips over 2:00.'],
           ['v2.5.1 Stability & Polish Firmware Update', 'Added tap-to-fullscreen overlay to Profile & user-uploaded videos, fixed My Space Stranger View button wrapping on compact phones, polished Light Mode contrast for recommendation pills & custom algo cards, cleared recent-video history on Reset Demo Data, and hardened Reels slide re-ranking while scrolling.'],
@@ -2704,7 +2785,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
 
       function rWelcome(vp) {
         vp.innerHTML = `<div style="flex:1;width:100%;min-height:100%;display:flex;flex-direction:column;justify-content:space-between;align-items:center;text-align:center;padding:calc(28px + env(safe-area-inset-top)) 22px calc(24px + env(safe-area-inset-bottom));background:linear-gradient(180deg, var(--elev) 0%, var(--base) 100%);gap:20px;">
-          <span class="pill p-em">UPDATE v2.6.1 · STABILITY &amp; REELS</span>
+          <span class="pill p-em">NEW v2.7.0 · SPARK LENS MIXER</span>
           <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;flex:1;max-width:460px;">
             <div style="padding:16px 20px;border-radius:28px;background:var(--card);border:1px solid var(--b-sub);box-shadow:0 12px 32px rgba(0,0,0,0.28);">${logo(104)}</div>
             <h1 style="font-size:50px;font-weight:900;font-style:italic;letter-spacing:-.05em;line-height:1;margin:0;">sparzi<span class="brand-dot">.</span></h1>
@@ -4099,9 +4180,258 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           </div>
           <div class="rb" style="gap:6px;flex-wrap:wrap;">
             <span class="t-m" style="font-size:10.5px;">Discovery randomness: <strong>${Math.round(algo.exploreRate * 100)}%</strong> · Focus: ${esc(algo.biasTags.slice(0, 3).map(t => '#' + t).join(' '))}</span>
-            ${showLaunchBtn ? `<button type="button" class="chip on" data-launch-reels="1" style="min-height:28px;padding:0 10px;font-size:11px;">⛶ Full-Screen Reels</button>` : ''}
+            <div class="row" style="gap:5px;flex-wrap:wrap;">
+              ${(state.user && algo.ownerId !== state.user.id) ? `<button type="button" class="chip on" data-try-lens="${esc(algo.ownerId)}" style="min-height:28px;padding:0 10px;font-size:11px;">🔭 Try This Lens</button>` : `<button type="button" class="chip" data-open-lens="1" style="min-height:28px;padding:0 10px;font-size:11px;">◈ Tune Lens</button>`}
+              ${showLaunchBtn ? `<button type="button" class="chip on" data-launch-reels="1" style="min-height:28px;padding:0 10px;font-size:11px;">⛶ Full-Screen Reels</button>` : ''}
+            </div>
           </div>
         </div>`;
+      }
+
+      // ---- v2.7.0 Spark Lens: Live Algorithm Mixer & Borrowable Feed Recipes ----
+      const SPARK_SIGNALS_META = [
+        { key: 'interest',   short: 'I', label: 'Interest',  color: '#22C55E', desc: 'Matches your topics & likes' },
+        { key: 'connection', short: 'S', label: 'Social',    color: '#38BDF8', desc: 'Friends & joined Circles' },
+        { key: 'quality',    short: 'Q', label: 'Quality',   color: '#A855F7', desc: 'Photos, videos, polls & depth' },
+        { key: 'engagement', short: 'E', label: 'Engage',    color: '#F59E0B', desc: 'Slide to 0% for anti-ragebait' },
+        { key: 'freshness',  short: 'F', label: 'Fresh',     color: '#FB7185', desc: 'Newest posts & daily drops' },
+        { key: 'discovery',  short: 'D', label: 'Discover',  color: '#14B8A6', desc: 'New voices outside your bubble' }
+      ];
+      const SPARK_LENS_PRESETS = [
+        { id: 'balanced', icon: '⚡', label: 'My Algo',        desc: 'Your personal default algorithm', weights: null },
+        { id: 'friends',  icon: '👥', label: 'Friends First',  desc: 'Friends & Circles first, zero hype', weights: { interest: 0.15, connection: 0.50, quality: 0.10, engagement: 0.00, freshness: 0.20, discovery: 0.05 }, exploreRate: 0.08 },
+        { id: 'deep',     icon: '🎓', label: 'Smart & Deep',   desc: 'High-craft posts, photos & polls',   weights: { interest: 0.25, connection: 0.10, quality: 0.45, engagement: 0.05, freshness: 0.05, discovery: 0.10 }, exploreRate: 0.18 },
+        { id: 'wild',     icon: '🎲', label: 'Wild Discovery', desc: 'Break out of your filter bubble',    weights: { interest: 0.20, connection: 0.05, quality: 0.10, engagement: 0.05, freshness: 0.15, discovery: 0.45 }, exploreRate: 0.36 },
+        { id: 'calm',     icon: '🕊', label: 'Calm Chrono',    desc: 'Newest first, 0% engagement bait',   weights: { interest: 0.10, connection: 0.15, quality: 0.10, engagement: 0.00, freshness: 0.65, discovery: 0.00 }, exploreRate: 0.04 }
+      ];
+      function normalizeLensWeights(raw) {
+        const keys = SPARK_SIGNALS_META.map(m => m.key);
+        const vals = keys.map(k => Math.max(0, Number(raw && raw[k]) || 0));
+        const sum = vals.reduce((a, b) => a + b, 0);
+        if (sum <= 0) return { interest: 0.30, connection: 0.25, quality: 0.15, engagement: 0.10, freshness: 0.10, discovery: 0.10 };
+        const pcts = vals.map(v => Math.round((v / sum) * 100));
+        let diff = 100 - pcts.reduce((a, b) => a + b, 0);
+        if (diff !== 0) {
+          let maxIdx = 0;
+          for (let i = 1; i < pcts.length; i++) if (pcts[i] > pcts[maxIdx]) maxIdx = i;
+          pcts[maxIdx] = Math.max(0, pcts[maxIdx] + diff);
+        }
+        const out = {};
+        keys.forEach((k, i) => { out[k] = Math.round(pcts[i]) / 100; });
+        return out;
+      }
+      function getActiveSparkLens() {
+        const l = state.sparkLens;
+        if (!l || !l.weights || typeof l.weights !== 'object') return null;
+        return l;
+      }
+      function getEffectiveAlgorithm(forUser = null) {
+        const base = getUserCustomAlgorithm(forUser || state.user);
+        const lens = getActiveSparkLens();
+        if (!lens) return base;
+        return Object.assign({}, base, {
+          name: lens.label || base.name,
+          code: lens.code || 'LENS',
+          weights: normalizeLensWeights(lens.weights),
+          exploreRate: Number.isFinite(lens.exploreRate) ? lens.exploreRate : base.exploreRate,
+          isLensActive: true
+        });
+      }
+      function formatLensRecipe(weights) {
+        const nw = normalizeLensWeights(weights);
+        return SPARK_SIGNALS_META.map(m => `${m.short}${Math.round(nw[m.key] * 100)}`).join(' · ');
+      }
+      function applySparkLens(lensObj, toastMsg) {
+        if (!lensObj) {
+          state.sparkLens = null;
+        } else {
+          state.sparkLens = {
+            mode: lensObj.mode || 'custom',
+            id: lensObj.id || 'custom',
+            label: clean(lensObj.label || 'Custom Lens', 36),
+            code: clean(lensObj.code || 'LENS', 16),
+            ownerId: lensObj.ownerId || null,
+            ownerName: lensObj.ownerName || null,
+            weights: normalizeLensWeights(lensObj.weights),
+            exploreRate: Number.isFinite(lensObj.exploreRate) ? Math.max(0, Math.min(0.45, lensObj.exploreRate)) : 0.16,
+            savedAt: Date.now()
+          };
+        }
+        save();
+        if (state.screen === 'home' || state.screen === 'watch') render();
+        else go('home');
+        if (toastMsg) toast(toastMsg);
+      }
+      function borrowUserLens(uid) {
+        const u = findUser(uid) || PERSONAS.find(x => x.id === uid);
+        if (!u) return;
+        const algo = getUserCustomAlgorithm(u);
+        applySparkLens({
+          mode: 'borrow',
+          id: uid,
+          label: algo.name,
+          code: algo.code,
+          ownerId: uid,
+          ownerName: algo.ownerName,
+          weights: algo.weights,
+          exploreRate: algo.exploreRate
+        }, `Viewing feed via ${algo.name}!`);
+      }
+      function renderSparkLensBannerHtml() {
+        const lens = getActiveSparkLens();
+        if (!lens) return '';
+        const icon = lens.mode === 'borrow' ? '🔭' : lens.id === 'calm' ? '🕊' : lens.id === 'friends' ? '👥' : lens.id === 'deep' ? '🎓' : lens.id === 'wild' ? '🎲' : '◈';
+        const prefix = lens.mode === 'borrow' ? 'Viewing via ' : 'Spark Lens: ';
+        const calmTag = Math.round((lens.weights.engagement || 0) * 100) === 0 ? ' · 0% rage-bait' : '';
+        return `<div class="lens-banner" data-active-lens="${esc(lens.id)}">
+          <span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${icon} <strong>${esc(lens.label)}</strong> <span style="opacity:.82;">(${esc(lens.code)}${calmTag})</span></span>
+          <div class="lens-banner-acts">
+            <button type="button" class="lens-mini-btn" data-open-lens="1">Tune</button>
+            <button type="button" class="lens-mini-btn exit" data-exit-lens="1">Exit</button>
+          </div>
+        </div>`;
+      }
+      function openSparkLensModal() {
+        const baseAlgo = getUserCustomAlgorithm(state.user);
+        const curLens = getActiveSparkLens();
+        let activeId = curLens ? curLens.id : 'balanced';
+        let rawVals = {};
+        const startW = curLens ? normalizeLensWeights(curLens.weights) : normalizeLensWeights(baseAlgo.weights);
+        SPARK_SIGNALS_META.forEach(m => { rawVals[m.key] = Math.round(startW[m.key] * 100); });
+        let customLabel = curLens && curLens.mode === 'custom' ? curLens.label : 'My Custom Mix';
+        let activeMode = curLens ? curLens.mode : 'balanced';
+        let activeCode = curLens ? curLens.code : baseAlgo.code;
+        let activeExplore = curLens && Number.isFinite(curLens.exploreRate) ? curLens.exploreRate : baseAlgo.exploreRate;
+
+        const h = document.getElementById('modalHost');
+        h.hidden = false;
+        const draw = () => {
+          const nw = normalizeLensWeights(rawVals);
+          const pct = (k) => Math.round(nw[k] * 100);
+          const saved = Array.isArray(state.savedLenses) ? state.savedLenses : [];
+          const barHtml = SPARK_SIGNALS_META.map(m => `<span style="width:${pct(m.key)}%;background:${m.color};" title="${m.label} ${pct(m.key)}%"></span>`).join('');
+          const presetsHtml = SPARK_LENS_PRESETS.map(pr => `<button type="button" class="lens-preset ${activeId === pr.id ? 'on' : ''}" data-lp="${pr.id}">${pr.icon} ${esc(pr.label)}</button>`).join('');
+          const slidersHtml = SPARK_SIGNALS_META.map(m => `
+            <div class="lens-slider-row">
+              <div class="rb" style="font-size:12px;">
+                <span class="row" style="gap:6px;"><span class="lens-dot" style="background:${m.color};"></span><strong>${m.label}</strong><span class="t-m" style="font-size:10.5px;">${m.desc}</span></span>
+                <strong data-lpct="${m.key}" style="font-variant-numeric:tabular-nums;">${pct(m.key)}%</strong>
+              </div>
+              <input class="lens-range" type="range" min="0" max="100" step="5" value="${rawVals[m.key]}" data-ls="${m.key}" aria-label="${m.label} weight"/>
+            </div>`).join('');
+          const savedHtml = saved.length ? `<div class="col" style="gap:5px;"><span class="lbl" style="margin:0;font-size:11.5px;">Saved Custom Mixes</span>${saved.map(sv => `
+            <div class="lens-saved-item">
+              <button type="button" data-load-sv="${esc(sv.id)}" style="background:none;border:none;color:var(--txt);text-align:left;cursor:pointer;padding:0;flex:1;min-width:0;">
+                <strong style="display:block;font-size:12px;color:var(--em-hi);">◈ ${esc(sv.label)}</strong>
+                <span class="t-m" style="font-size:10.5px;">${esc(formatLensRecipe(sv.weights))}</span>
+              </button>
+              <button type="button" class="btn btn-s btn-sm" data-del-sv="${esc(sv.id)}" aria-label="Delete ${esc(sv.label)}" style="min-height:28px;padding:0 8px;font-size:11px;">✕</button>
+            </div>`).join('')}</div>` : '';
+          h.innerHTML = `<div class="modal-bg" id="mbg"><div class="modal" role="dialog" aria-modal="true" aria-label="Spark Lens Live Algorithm Mixer" style="max-height:90%;gap:10px;padding-bottom:18px;">
+            <div class="rb">
+              <div><h3 class="t-s">◈ Spark Lens</h3><span class="t-m" style="font-size:11px;">Only on Sparzi — shape your live feed &amp; Reels</span></div>
+              <button class="ico-btn" id="mclose" type="button" aria-label="Close">✕</button>
+            </div>
+            <div class="lens-mixbar" id="lensMixBar">${barHtml}</div>
+            <div class="rb" style="flex-wrap:wrap;gap:6px;">
+              <span class="t-m" id="lensRecipeTxt" style="font-size:10.5px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;">${esc(formatLensRecipe(nw))}</span>
+              <span id="lensCalmWrap">${pct('engagement') === 0 ? '<span class="lens-calm-badge">🕊 Anti-ragebait ON</span>' : ''}</span>
+            </div>
+            <div class="lens-presets">${presetsHtml}</div>
+            <div class="col" style="gap:6px;">${slidersHtml}</div>
+            <div class="row" style="gap:6px;">
+              <input id="lensNameIn" class="inp" maxlength="28" value="${esc(customLabel)}" placeholder="Name this mix…" style="min-height:38px;padding:6px 10px;font-size:12.5px;"/>
+              <button id="lensSaveBtn" class="btn btn-s btn-sm" type="button" style="flex-shrink:0;">Save Mix</button>
+              <button id="lensCopyBtn" class="btn btn-s btn-sm" type="button" style="flex-shrink:0;">Copy</button>
+            </div>
+            ${savedHtml}
+            <div class="row" style="gap:8px;margin-top:2px;">
+              <button id="lensResetBtn" class="btn btn-s grow" type="button">My Algo</button>
+              <button id="lensApplyBtn" class="btn btn-p grow" type="button">Apply Lens</button>
+            </div>
+            <p class="t-m" style="font-size:10.5px;text-align:center;">Runs 100% on-device · Tip: tap <strong>🔭 Try This Lens</strong> on any friend or bot profile to see Sparzi through their algorithm!</p>
+          </div></div>`;
+
+          const updateLiveVisuals = () => {
+            const cur = normalizeLensWeights(rawVals);
+            const bar = h.querySelector('#lensMixBar');
+            if (bar) bar.innerHTML = SPARK_SIGNALS_META.map(m => `<span style="width:${Math.round(cur[m.key] * 100)}%;background:${m.color};"></span>`).join('');
+            SPARK_SIGNALS_META.forEach(m => {
+              const el = h.querySelector(`[data-lpct="${m.key}"]`);
+              if (el) el.textContent = `${Math.round(cur[m.key] * 100)}%`;
+            });
+            const rt = h.querySelector('#lensRecipeTxt');
+            if (rt) rt.textContent = formatLensRecipe(cur);
+            const cw = h.querySelector('#lensCalmWrap');
+            if (cw) cw.innerHTML = Math.round(cur.engagement * 100) === 0 ? '<span class="lens-calm-badge">🕊 Anti-ragebait ON</span>' : '';
+          };
+          h.querySelector('#mclose').onclick = closeModal;
+          h.querySelector('#mbg').onclick = (e) => { if (e.target.id === 'mbg') closeModal(); };
+          h.querySelectorAll('[data-lp]').forEach(b => b.onclick = () => {
+            const pid = b.getAttribute('data-lp');
+            const pr = SPARK_LENS_PRESETS.find(x => x.id === pid);
+            if (!pr) return;
+            activeId = pr.id;
+            const w = pr.weights || baseAlgo.weights;
+            SPARK_SIGNALS_META.forEach(m => { rawVals[m.key] = Math.round(w[m.key] * 100); });
+            activeMode = pr.id === 'balanced' ? 'balanced' : 'preset';
+            activeCode = pr.id === 'balanced' ? baseAlgo.code : 'LENS-' + pr.id.toUpperCase().slice(0, 4);
+            activeExplore = Number.isFinite(pr.exploreRate) ? pr.exploreRate : baseAlgo.exploreRate;
+            customLabel = pr.id === 'balanced' ? 'My Custom Mix' : pr.label;
+            draw();
+          });
+          h.querySelectorAll('[data-ls]').forEach(inp => inp.oninput = () => {
+            const k = inp.getAttribute('data-ls');
+            rawVals[k] = Number(inp.value) || 0;
+            activeId = 'custom';
+            activeMode = 'custom';
+            activeCode = 'CUSTOM';
+            updateLiveVisuals();
+          });
+          const nameIn = h.querySelector('#lensNameIn');
+          if (nameIn) nameIn.oninput = () => { customLabel = nameIn.value; };
+          h.querySelector('#lensSaveBtn').onclick = () => {
+            const nm = clean(customLabel, 28) || 'My Custom Mix';
+            if (!Array.isArray(state.savedLenses)) state.savedLenses = [];
+            state.savedLenses.unshift({ id: 'sv-' + Date.now(), label: nm, weights: normalizeLensWeights(rawVals), exploreRate: activeExplore });
+            state.savedLenses = state.savedLenses.slice(0, 4);
+            save(); draw(); toast(`Saved Spark Lens “${nm}”!`);
+          };
+          h.querySelector('#lensCopyBtn').onclick = () => {
+            const nm = clean(customLabel, 28) || 'Custom Lens';
+            const txt = `Sparzi Spark Lens “${nm}”: ${formatLensRecipe(rawVals)} — Try it at https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
+            shareOrCopy(`Spark Lens: ${nm}`, txt, '', 'Spark Lens recipe copied!');
+          };
+          h.querySelectorAll('[data-load-sv]').forEach(b => b.onclick = () => {
+            const sv = (state.savedLenses || []).find(x => x.id === b.getAttribute('data-load-sv'));
+            if (!sv) return;
+            SPARK_SIGNALS_META.forEach(m => { rawVals[m.key] = Math.round(sv.weights[m.key] * 100); });
+            customLabel = sv.label; activeId = 'custom'; activeMode = 'custom'; activeCode = 'MIX'; activeExplore = sv.exploreRate || 0.16;
+            draw();
+          });
+          h.querySelectorAll('[data-del-sv]').forEach(b => b.onclick = () => {
+            const did = b.getAttribute('data-del-sv');
+            state.savedLenses = (state.savedLenses || []).filter(x => x.id !== did);
+            save(); draw();
+          });
+          h.querySelector('#lensResetBtn').onclick = () => {
+            closeModal();
+            applySparkLens(null, `Back to ${baseAlgo.name} (${baseAlgo.code})`);
+          };
+          h.querySelector('#lensApplyBtn').onclick = () => {
+            closeModal();
+            if (activeMode === 'balanced') {
+              applySparkLens(null, `Using your ${baseAlgo.name} (${baseAlgo.code})`);
+              return;
+            }
+            const lbl = clean(customLabel, 32) || (activeId === 'custom' ? 'Custom Mix' : (SPARK_LENS_PRESETS.find(x => x.id === activeId)?.label || 'Spark Lens'));
+            applySparkLens({
+              mode: activeMode, id: activeId, label: lbl, code: activeCode,
+              weights: normalizeLensWeights(rawVals), exploreRate: activeExplore
+            }, `Spark Lens active: ${lbl}!`);
+          };
+        };
+        draw();
       }
 
       const VIDEO_VARIANT_TITLES = {
@@ -4310,7 +4640,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         return 'Trending in Watch';
       }
       function rankVideoRecommendations(videos, forUser = null) {
-        const algo = getUserCustomAlgorithm(forUser || state.user);
+        const algo = forUser ? getUserCustomAlgorithm(forUser) : getEffectiveAlgorithm(state.user);
         const hide = new Set([...state.blocked, ...state.muted]);
         const userInterests = [...new Set([...((forUser || state.user)?.interests || []).map(i => i.toLowerCase()), ...algo.biasTags])];
         return videos.map(w => {
@@ -4652,7 +4982,8 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
             ageAppropriate: !state.settings.youthSafetyMode || !(p.tags || []).includes('mature'),
             blocked: hide.has(p.authorId)
           };
-          const baseScore = calculateSparkScore(signals, eligibility);
+          const effAlgo = (typeof getEffectiveAlgorithm === 'function') ? getEffectiveAlgorithm(state.user) : null;
+          const baseScore = calculateSparkScore(signals, eligibility, effAlgo ? effAlgo.weights : null);
           if (baseScore === null) return null;
           const mlInfo = getSparkMlBoost(p);
           const score = Math.round(Math.max(0, Math.min(100, baseScore + mlInfo.boost)) * 100) / 100;
@@ -4729,7 +5060,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         if (state.feedFilter === 'saved' || q.length > 0) {
           ranked = rankList(filtered, joined, hide, userInterests);
         } else {
-          const freshDrops = filtered.filter(p => (p.id.startsWith('refresh-') || p.id.startsWith('daily-')) && !hide.has(p.authorId)).sort((a, b) => (b.sortTs || 0) - (a.sortTs || 0)).map(p => { const signals = { interest: 88, connection: state.friendIds.includes(p.authorId) ? 94 : 74, quality: (p.photoKey || p.videoPreview) ? 95 : 82, engagement: Math.min(100, 40 + (p.likes || 0)), freshness: p.isDaily ? 98 : 99, discovery: 84 }; const baseScore = calculateSparkScore(signals, { safetyApproved: true, privacyAllowed: true, ageAppropriate: true, blocked: false }); if (baseScore === null) return null; const mlInfo = getSparkMlBoost(p); const score = Math.round(Math.max(0, Math.min(100, baseScore + mlInfo.boost)) * 100) / 100; return { p, score, baseScore, signals, mlInfo }; }).filter(Boolean);
+          const freshDrops = filtered.filter(p => (p.id.startsWith('refresh-') || p.id.startsWith('daily-')) && !hide.has(p.authorId)).sort((a, b) => (b.sortTs || 0) - (a.sortTs || 0)).map(p => { const signals = { interest: 88, connection: state.friendIds.includes(p.authorId) ? 94 : 74, quality: (p.photoKey || p.videoPreview) ? 95 : 82, engagement: Math.min(100, 40 + (p.likes || 0)), freshness: p.isDaily ? 98 : 99, discovery: 84 }; const effDropAlgo = (typeof getEffectiveAlgorithm === 'function') ? getEffectiveAlgorithm(state.user) : null; const baseScore = calculateSparkScore(signals, { safetyApproved: true, privacyAllowed: true, ageAppropriate: true, blocked: false }, effDropAlgo ? effDropAlgo.weights : null); if (baseScore === null) return null; const mlInfo = getSparkMlBoost(p); const score = Math.round(Math.max(0, Math.min(100, baseScore + mlInfo.boost)) * 100) / 100; return { p, score, baseScore, signals, mlInfo }; }).filter(Boolean);
           const primary = rankList(filtered.filter(p => !p.id.startsWith('demo-inf-') && !p.id.startsWith('ml-inf-') && !p.id.startsWith('refresh-') && !p.id.startsWith('daily-')), joined, hide, userInterests);
           const infRaw = [...filtered.filter(p => p.id.startsWith('demo-inf-') || p.id.startsWith('ml-inf-')), ...sessionInfPosts.filter(p => !hide.has(p.authorId) && (state.feedFilter !== 'circles' || (p.cid && joined.has(p.cid))) && (state.feedFilter !== 'polls' || p.poll))];
           const seenIds = new Set([...freshDrops.map(x=>x.p.id), ...primary.map(x=>x.p.id)]);
@@ -4769,9 +5100,10 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
             ${state.feedQuery ? `<button id="fqClr" class="search-clr" type="button" aria-label="Clear search">×</button>` : ''}
           </div>
           ${renderDailyBarHtml()}
+          ${renderSparkLensBannerHtml()}
           <div class="ml-bar" id="mlHomeBar">
             <span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">🧠 <strong>Spark ML v2</strong> · ${state.settings.sparkMlEnabled ? `${esc(mlSum.stage)} (${mlSum.sigs} signals)${mlSum.topTags.length ? ' · #' + esc(mlSum.topTags[0]) : ''}` : 'Paused'}</span>
-            <button id="mlTuneBtn" class="btn-g" type="button" style="min-height:24px;padding:0 4px;font-size:11px;font-weight:800;border:none;cursor:pointer;flex-shrink:0;">Tune</button>
+            <button id="mlTuneBtn" class="btn-g" type="button" style="min-height:24px;padding:0 6px;font-size:11px;font-weight:800;border:none;cursor:pointer;flex-shrink:0;">◈ Spark Lens</button>
           </div>
           <div class="rail" aria-label="Spark stories">
             ${state.stories.map(st=>`<button class="st-btn" data-st="${st.id}" type="button"><div class="st-ring ${st.seen?'seen':''}"><div class="av" style="background:${st.color};width:44px;height:44px;font-size:12.5px;">${avInner(st.id, st.initials, st.name)}</div></div><span>${esc(st.name)}</span></button>`).join('')}
@@ -4972,7 +5304,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         const infMoreBtn = vp.querySelector('#infMore');
         if (infMoreBtn) infMoreBtn.onclick = triggerInf;
         const mlTuneBtn = vp.querySelector('#mlTuneBtn');
-        if (mlTuneBtn) mlTuneBtn.onclick = () => go('settings');
+        if (mlTuneBtn) mlTuneBtn.onclick = () => openSparkLensModal();
 
         vp.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{const st=state.stories.find(x=>x.id===b.getAttribute('data-st'));if(st)openStory(st);});
         vp.querySelector('#fq').oninput=(e)=>{state.feedQuery=e.target.value;render();const el=vp.querySelector('#fq');el.focus();el.setSelectionRange(el.value.length,el.value.length);};
@@ -5068,8 +5400,10 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
             ${cats.map(c => `<button class="chip ${wf===c?'on':''}" data-wcat="${c}" type="button">${c==='all'?'All':c}</button>`).join('')}
             <button id="wGoLive" class="chip" type="button" style="border-color:rgba(248,113,113,0.48);color:#FCA5A5;"><span class="live-dot" style="background:#F87171;"></span>Live Now (${state.liveRooms.length})</button>
           </div>
-          <div class="ml-bar">
+          ${renderSparkLensBannerHtml()}
+          <div class="ml-bar" id="mlWatchBar">
             <span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">🎯 <strong>For You</strong> · ${state.settings.sparkMlEnabled ? `♥ ${wMlSum.liked} · ✎ ${wMlSum.posted} · ↗ ${wMlSum.shared}${wMlSum.topTags.length ? ' · #' + esc(wMlSum.topTags[0]) : ''}` : 'Paused'}</span>
+            <button type="button" class="btn-g" data-open-lens="1" style="min-height:24px;padding:0 6px;font-size:11px;font-weight:800;border:none;cursor:pointer;flex-shrink:0;">◈ Lens</button>
           </div>
           <div id="watchStream" class="col" style="gap:12px;">
             ${rankedWatch.map(r => renderWatchCardHtml(r.w, r)).join('')}
@@ -5833,7 +6167,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           liveDraft={ title:'', cid:'c-build', tone:'cafe', aud:'circles', caps:true, shield:true };
           state.auth=false; state.user=null; state.typingConv=null;
           state.playingId=null; state.selConv=null; state.selCircle=null; state.selProfile=null; state.selLive=null;
-          state.tab='home'; state.peopleQuery=''; state.peopleTab='all';
+          state.tab='home'; state.peopleQuery=''; state.peopleTab='all'; state.sparkLens=null;
           go('welcome'); toast('Signed out');
         };
       }

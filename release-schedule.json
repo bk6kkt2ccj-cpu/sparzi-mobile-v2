@@ -1,7 +1,7 @@
 {
   "app": "Sparzi Mobile 2.0 Live Demo",
   "url": "https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html",
-  "currentVersion": "2.6.1",
+  "currentVersion": "2.7.0",
   "cadence": {
     "miniBugFixUpdates": {
       "frequency": "every_2_weeks",
@@ -50,16 +50,16 @@
     "Verified main repo TypeScript + 25/25 unit tests green, zero duplicate IDs/functions/timers, and zero console/page/network errors across WebKit and Chromium"
   ],
   "latestNotes": {
-    "version": "2.6.1",
+    "version": "2.7.0",
     "date": "2026-12-27",
-    "type": "bugfix-firmware",
-    "title": "Bug Fixes & Stability Firmware Update",
+    "type": "major-feature",
+    "title": "Spark Lens \u2014 Live Algorithm Mixer & Borrowable Feed Recipes",
     "highlights": [
-      "Fixed custom-account video persistence so posted 30s\u20132:00 videos stay in Feed, Watch & Reels after signing out and logging back in",
-      "Cached IndexedDB connection to prevent connection exhaustion on iOS Safari",
-      "Freed orphaned unpublished draft videos on Remove Media, Clear, file replacement, Reset & Sign Out",
-      "Fixed pre-hydration loading placeholder in mediaHtml() and Watch URI preservation across tabs",
-      "Hardened localStorage quota fallback and normalized draft/feedback resets"
+      "Interactive 6-signal algorithm mixer (Interest, Social, Quality, Engage, Fresh, Discover) auto-normalized to 100%",
+      "5 instant mood presets including Calm Chrono (0% anti-ragebait), Friends First, Smart & Deep, and Wild Discovery",
+      "Borrow any friend or bot's exact ALGO-XXXX algorithm via Try This Lens on their profile",
+      "Save up to 4 custom mixes locally and copy shareable lens recipes",
+      "Live re-ranking across Home Feed, Watch, and Full-Screen Reels in Dark & Light mode"
     ]
   }
 }
