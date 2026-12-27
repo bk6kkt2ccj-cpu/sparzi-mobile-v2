@@ -492,7 +492,7 @@
   <div class="stage">
     <div id="frame" class="frame" role="application" aria-label="Sparzi Mobile 2.0">
       <header id="topbar" class="topbar" hidden></header>
-      <div id="demobar" class="demo-bar" hidden>v2.3.4 · Easy Sharing &amp; Feedback Hub</div>
+      <div id="demobar" class="demo-bar" hidden>v2.3.5 · Stability &amp; Bug Fix Update</div>
       <div id="ptr" class="ptr" aria-live="polite" hidden><span id="ptrIco" class="ptr-ico">↓</span><span id="ptrTxt">Pull down to refresh…</span></div>
       <main id="vp" class="vp"></main>
       <nav id="tabbar" class="tabbar" aria-label="Primary tabs" hidden></nav>
@@ -522,7 +522,12 @@
         } catch { return {}; }
       }
       function saveVault(v) {
-        try { localStorage.setItem(ACCT_KEY, JSON.stringify(v)); } catch {}
+        try {
+          localStorage.setItem(ACCT_KEY, JSON.stringify(v));
+          return true;
+        } catch {
+          return false;
+        }
       }
       function bufToB64(bytes) {
         let bin = '';
@@ -1200,6 +1205,14 @@
       let chatDraftText = '';
       let keepChatFocus = false;
       let liveTimer = null;
+      let dmReplyTimer = null;
+      let botReplyTimers = [];
+      let quotaWarned = false;
+      function clearBotTimers() {
+        if (dmReplyTimer) { clearTimeout(dmReplyTimer); dmReplyTimer = null; }
+        botReplyTimers.forEach(t => clearTimeout(t));
+        botReplyTimers = [];
+      }
 
       const TAB_ID = 't-' + Math.random().toString(36).slice(2) + '-' + Date.now();
       const syncChan = (typeof BroadcastChannel !== 'undefined') ? new BroadcastChannel('sparzi_demo_sync') : null;
@@ -1209,11 +1222,18 @@
           const payload = Object.assign({}, state, { posts: cleanPosts });
           try {
             localStorage.setItem(KEY, JSON.stringify(payload));
-          persistActiveAccountSnapshot();
           } catch {
+            // Only strip embedded media from the persisted copy if KEY itself hit quota; never wipe active in-memory posts
             const textOnly = cleanPosts.map(p => (p.media ? Object.assign({}, p, { media: null }) : p));
-            localStorage.setItem(KEY, JSON.stringify(Object.assign({}, state, { posts: textOnly })));
+            try {
+              localStorage.setItem(KEY, JSON.stringify(Object.assign({}, state, { posts: textOnly })));
+              if (!quotaWarned && typeof toast === 'function') {
+                quotaWarned = true;
+                toast('Storage almost full — recent media kept for this session only.');
+              }
+            } catch {}
           }
+          try { persistActiveAccountSnapshot(); } catch {}
           if (syncChan) { try { syncChan.postMessage({ type: 'sync', from: TAB_ID, ts: Date.now() }); } catch {} }
         } catch {}
       };
@@ -1247,6 +1267,7 @@
           if (Array.isArray(inc.muted)) state.muted = inc.muted;
           if (Array.isArray(inc.reports)) state.reports = inc.reports;
           if (Array.isArray(inc.feedback)) state.feedback = inc.feedback;
+          if (inc.botMemory && typeof inc.botMemory === 'object') state.botMemory = inc.botMemory;
           if (inc.settings && typeof inc.settings === 'object') state.settings = Object.assign({}, state.settings, inc.settings);
           if (isTyping && curDraftId && ['home','create','messages','ai','live'].includes(state.screen)) {
             // Avoid interrupting active typing; update topbar badges cleanly
@@ -1457,7 +1478,7 @@
         draft.aud = 'friends';
       }
 
-      const APP_VERSION = '2.3.4';
+      const APP_VERSION = '2.3.5';
       // ---- v2.3.4 Share Demo Link, QR Code & Invite Onboarding ----
       const SHARE_SIGNUP_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html?start=signup';
       const SHARE_DUAL_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/side-by-side.html';
@@ -1561,20 +1582,16 @@
       function openChangelog() {
         const h = document.getElementById('modalHost'); h.hidden = false;
         const items = [
-          ['Android + iPhone Side-by-Side Sync', 'Same live build for Android & iPhone with real-time tab/device sync via BroadcastChannel & storage events, plus a dedicated Side-by-Side view.'],
-          ['Smart Bot Replies to Photos & Comments', 'Fictional demo bots now leave contextual replies on any photo, video, poll, post, or comment (with a toggle in Settings).'],
-          ['Photo Lightbox Comments', 'Tap any photo in My Space Photos grid to view, like, share, or comment with live bot responses.'],
-          ['Security & Safety Update v2.1.1', 'Enforced DM Policy, added PII/safety checks in Live Chat & DMs, CSP & no-referrer headers, safe media URI validation, and 18 MB / non-SVG upload caps.'],
-          ['Unified Social Redesign', 'Fresh dark-slate social look inspired by Facebook, Instagram & YouTube — built for everyday connection.'],
-          ['Facebook Quick Composer', 'Share a post, photo, video, or start a live room right from the top of Home.'],
-          ['Instagram Edge-to-Edge Photos', 'Full-bleed captioned photos in the feed plus a 3-column square Photos grid on My Space.'],
-          ['YouTube-Style Watch Tab', 'Real 16:9 photographic thumbnails, duration badges, Subscribe buttons & category filters.'],
-          ['Real Photo Covers & Live Rooms', 'Groups, Profiles, Stories, and Live stages now use realistic photography throughout.'],
-          ['All Existing Features Kept', 'Spark AI, Friends, Share Sheet, Polls, Youth Safety & Biweekly/Monthly Updates included.']
+          ['v2.3.5 Stability & Firmware Fixes', 'Isolated localStorage quota protection (never wipes media on vault errors), tracked & canceled delayed bot/DM timers on Sign Out/Reset/Block, cleaned in-chat/draft state on Reset & Sign Out, fixed Light Mode contrast in Spark AI & Live Room chat, and added global runtime error guards.'],
+          ['v2.3.4 Easy Sharing & Feedback Hub', 'Added Share Sparzi Demo modal with inline scannable QR code, ?start=signup invite link, and dedicated Settings feedback form with ratings & Copy/Send.'],
+          ['v2.3.3 Bot Memory & Learning', 'Bots remember your preferred name, favorites, goals, and mood with PII protection, recall, and one-tap Forget All.'],
+          ['v2.3.2 Keyboard-Ready DMs', 'Pinned messaging composer & conversation list above the on-screen keyboard on iPhone & Android.'],
+          ['v2.3.0 Custom Cover Photo & v2.2.9 Directory', 'Upload or pick a My Space cover photo, search real Members & Bots, and send member-to-member friend requests.'],
+          ['v2.2.8 Privacy & v2.2.5 Daily Bot Feed', 'Private page/media toggles with under-18 protection, 8 real MP4 videos with sound, and 4x daily automated bot drops.']
         ];
-        h.innerHTML = `<div class="modal-bg" id="mbg"><div class="modal" role="dialog" aria-modal="true" aria-label="What is new in Sparzi 2.1">
+        h.innerHTML = `<div class="modal-bg" id="mbg"><div class="modal" role="dialog" aria-modal="true" aria-label="What is new in Sparzi">
           <div class="rb"><h3 class="t-s">What’s New in v${APP_VERSION}</h3><button class="ico-btn" id="mclose" type="button" aria-label="Close">✕</button></div>
-          <span class="pill p-em" style="align-self:flex-start;">Update 2.2.0 · Installed</span>
+          <span class="pill p-em" style="align-self:flex-start;">Update v${APP_VERSION} · Installed</span>
           <div class="col" style="gap:9px;">${items.map(([t, d]) => `<div style="background:var(--deep);border:1px solid var(--b-sub);border-radius:14px;padding:10px 12px;"><strong style="font-size:13.5px;color:var(--em-hi);display:block;">${esc(t)}</strong><span class="t-m" style="font-size:12px;">${esc(d)}</span></div>`).join('')}</div>
           <button id="mclose2" class="btn btn-p btn-w" type="button">Awesome!</button>
         </div></div>`;
@@ -1604,6 +1621,7 @@
       }
 
       function openUpdateCenter() {
+        if (!Array.isArray(state.feedback)) state.feedback = [];
         const r = getNextReleaseDates();
         let fbCat = 'Feature';
         const draw = () => {
@@ -1626,8 +1644,8 @@
             </div>
             <div style="background:var(--deep);border:1px solid var(--b-sub);border-radius:14px;padding:11px;display:flex;flex-direction:column;gap:5px;">
               <strong style="font-size:13px;color:var(--em-hi);">Suggested Next Roadmap</strong>
-              <p class="t-m" style="font-size:11.5px;">• <strong style="color:var(--txt);">Next Mini (Tue):</strong> Live reply timestamps, offline photo banner, Watch auto-pause on tab switch.</p>
-              <p class="t-m" style="font-size:11.5px;">• <strong style="color:var(--txt);">End-of-Month Major:</strong> Simulated DM voice notes, custom profile banners, Circle events &amp; RSVPs, Spark AI post rewriter.</p>
+              <p class="t-m" style="font-size:11.5px;">• <strong style="color:var(--txt);">Next Mini (Tue):</strong> Live relative DM timestamps, offline media retry banner, search term highlights.</p>
+              <p class="t-m" style="font-size:11.5px;">• <strong style="color:var(--txt);">End-of-Month Major:</strong> Simulated DM voice notes, Circle events &amp; RSVPs, Spark AI smart post rewriter, vertical Watch mode.</p>
               <span class="t-m" style="font-size:10.5px;">Following major: ${esc(r.nextMajorStr)}</span>
             </div>
             <div style="display:flex;flex-direction:column;gap:7px;">
@@ -1855,7 +1873,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           ['user-kai','KN','Kai','#3B82F6']
         ];
         vp.innerHTML = `<div style="flex:1;width:100%;min-height:100%;display:flex;flex-direction:column;justify-content:space-between;align-items:center;text-align:center;padding:calc(28px + env(safe-area-inset-top)) 22px calc(24px + env(safe-area-inset-bottom));background:linear-gradient(180deg, var(--elev) 0%, var(--base) 100%);gap:20px;">
-          <span class="pill p-em">UPDATE v2.3.4 · SHARE &amp; FEEDBACK</span>
+          <span class="pill p-em">UPDATE v2.3.5 · STABILITY UPDATE</span>
           <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;flex:1;max-width:460px;">
             <div style="padding:16px 20px;border-radius:28px;background:var(--card);border:1px solid var(--b-sub);box-shadow:0 12px 32px rgba(0,0,0,0.28);">${logo(104)}</div>
             <h1 style="font-size:50px;font-weight:900;font-style:italic;letter-spacing:-.05em;line-height:1;margin:0;">sparzi<span class="brand-dot">.</span></h1>
@@ -2765,7 +2783,8 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         const isVid = Boolean(p.media && p.media.type === 'video');
         const kind = isImg ? 'photo' : isVid ? 'video' : p.poll ? 'poll' : 'post';
 
-        setTimeout(() => {
+        const t1 = setTimeout(() => {
+          botReplyTimers = botReplyTimers.filter(x => x !== t1);
           const target = state.posts.find(x => x.id === postId);
           if (!target || !state.auth || !state.user || !state.settings.autoBotReplies) return;
           if (state.blocked.includes(b1.id) || state.muted.includes(b1.id)) return;
@@ -2782,9 +2801,11 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           else renderChrome();
           toast(`${b1.displayName.split(' ')[0]} commented on your ${kind} (Demo bot)`);
         }, 1600);
+        botReplyTimers.push(t1);
 
         if (b2) {
-          setTimeout(() => {
+          const t2 = setTimeout(() => {
+            botReplyTimers = botReplyTimers.filter(x => x !== t2);
             const target = state.posts.find(x => x.id === postId);
             if (!target || !state.auth || !state.user || !state.settings.autoBotReplies) return;
             if (state.blocked.includes(b2.id) || state.muted.includes(b2.id)) return;
@@ -2798,6 +2819,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
             if (state.screen === 'home' || state.screen === 'my_space' || state.screen === 'notifications') render();
             else renderChrome();
           }, 3400);
+          botReplyTimers.push(t2);
         }
       }
       function scheduleCommentBotReply(postId, commentText) {
@@ -2810,7 +2832,8 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         }
         if (!bot) bot = pickDemoBot();
         if (!bot) return;
-        setTimeout(() => {
+        const tc = setTimeout(() => {
+          botReplyTimers = botReplyTimers.filter(x => x !== tc);
           const target = state.posts.find(x => x.id === postId);
           if (!target || !state.auth || !state.user || !state.settings.autoBotReplies) return;
           if (state.blocked.includes(bot.id) || state.muted.includes(bot.id)) return;
@@ -2828,6 +2851,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           }
           toast(`${bot.displayName.split(' ')[0]} replied to your comment (Demo bot)`);
         }, 1350);
+        botReplyTimers.push(tc);
       }
       let openSparks = {};
       let infLoading = false;
@@ -3313,6 +3337,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           const btnEl = vp.querySelector('#infMore');
           if (btnEl) { btnEl.disabled = true; btnEl.textContent = 'Loading…'; }
           setTimeout(() => {
+            if (!state.auth || !state.user) { infLoading = false; return; }
             appendDemoInfBatch(4);
             infLoading = false;
             if (state.screen === 'home') rHome(vp);
@@ -3771,7 +3796,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           vp.querySelector('#cbk').onclick=()=>{chatDraftText='';keepChatFocus=false;state.selConv=null;document.body.classList.remove('in-chat','kb-open');toastEl.classList.remove('chat');render();};
           const cMemBtn = vp.querySelector('#cMem'); if (cMemBtn) cMemBtn.onclick = () => openBotMemoryModal(act);
           vp.querySelector('#crp').onclick=()=>openReport('message',act.id,`${act.name} DM`);
-          vp.querySelector('#cbl').onclick=()=>{if(!state.blocked.includes(act.pid))state.blocked.push(act.pid);state.selConv=null;toastEl.classList.remove('chat');save();render();toast(`Blocked ${act.name}`);};
+          vp.querySelector('#cbl').onclick=()=>{if(!state.blocked.includes(act.pid))state.blocked.push(act.pid);if(dmReplyTimer){clearTimeout(dmReplyTimer);dmReplyTimer=null;}if(state.typingConv===act.id)state.typingConv=null;chatDraftText='';keepChatFocus=false;state.selConv=null;document.body.classList.remove('in-chat','kb-open');toastEl.classList.remove('chat');save();render();toast(`Blocked ${act.name}`);};
           vp.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{
             const m=act.msgs.find(x=>x.id===b.getAttribute('data-rm')); const e=b.getAttribute('data-re');
             if(!m)return; const ex=m.rx.find(r=>r.e===e);
@@ -3798,13 +3823,21 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
             state.typingConv=act.id; save(); render();
             const replyText = generateDmBotReply(text, act.name, act);
             const delay = Math.min(2200, Math.max(950, 700 + replyText.length * 10));
-            setTimeout(()=>{
-              if(state.typingConv!==act.id && state.selConv!==act.id) return;
-              state.typingConv=null;
+            if (dmReplyTimer) { clearTimeout(dmReplyTimer); dmReplyTimer = null; }
+            const replyConvId = act.id;
+            const replyPid = act.pid;
+            dmReplyTimer = setTimeout(()=>{
+              dmReplyTimer = null;
+              if (!state.auth || !state.user) return;
+              if (state.blocked.includes(replyPid)) return;
+              const liveConv = state.convs.find(x => x.id === replyConvId);
+              if (!liveConv) return;
+              if (state.typingConv !== replyConvId && state.selConv !== replyConvId) return;
+              state.typingConv = null;
               keepChatFocus = (document.activeElement && document.activeElement.id === 'minp');
-              act.msgs.push({id:`mr-${Date.now()}`,sid:act.pid,body:replyText,time:'Just now',rx:[]});
-              act.prev=replyText; act.time='Just now';
-              if (state.selConv!==act.id) act.unread=(act.unread||0)+1;
+              liveConv.msgs.push({id:`mr-${Date.now()}`,sid:replyPid,body:replyText,time:'Just now',rx:[]});
+              liveConv.prev = replyText; liveConv.time = 'Just now';
+              if (state.selConv !== replyConvId) liveConv.unread = (liveConv.unread || 0) + 1;
               save(); render();
             }, delay);
           };
@@ -3862,6 +3895,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
       }
 
       function rSettings(vp) {
+        if (!Array.isArray(state.feedback)) state.feedback = [];
         const s=state.settings;
         const tg=(k,t,d)=>`<div class="tg-row"><div class="col grow" style="gap:1px;"><strong style="font-size:13.5px;">${t}</strong><span class="t-m" style="font-size:11.5px;">${d}</span></div><button class="sw ${s[k]?'on':''}" data-tg="${k}" type="button" role="switch" aria-checked="${Boolean(s[k])}" aria-label="${t}"></button></div>`;
         vp.innerHTML = `<div class="pad"><div class="rb"><h1 class="t-h">Settings &amp; Privacy</h1><span class="pill p-i">RLS Ready</span></div>
@@ -4051,7 +4085,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         const chkUpd = vp.querySelector('#chkUpd'); if (chkUpd) chkUpd.onclick = async () => {
           try {
             if ('serviceWorker' in navigator && location.protocol === 'https:') {
-              const reg = await navigator.serviceWorker.getRegistration('./preview.html');
+              const reg = (await navigator.serviceWorker.getRegistration('./preview.html')) || (await navigator.serviceWorker.getRegistration());
               if (reg) {
                 await reg.update();
                 if (reg.waiting || reg.installing) {
@@ -4066,11 +4100,26 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         };
         const instSet = vp.querySelector('#instSet'); if (instSet) instSet.onclick = openInstall;
         vp.querySelector('#exp').onclick=openExport;
-        vp.querySelector('#rst').onclick=()=>{pauseAllVideos();clearInterval(playTimer);clearInterval(liveTimer);liveTimer=null;clearFriendTimers();closeModal();toastEl.classList.remove('chat');try{localStorage.removeItem(KEY);}catch{}state=freshState();render();toast('Demo data reset');};
-        vp.querySelector('#out').onclick=()=>{pauseAllVideos();persistActiveAccountSnapshot();cloudLogout();
-          clearInterval(playTimer); clearInterval(liveTimer); liveTimer=null; clearFriendTimers();
-          closeModal(); toastEl.classList.remove('chat');
-          state.auth=false; state.user=null;
+        vp.querySelector('#rst').onclick=()=>{
+          pauseAllVideos(); cloudLogout();
+          clearInterval(playTimer); clearInterval(liveTimer); liveTimer=null; clearFriendTimers(); clearBotTimers(); clearTimeout(toastTimer);
+          closeModal(); toastEl.classList.remove('chat'); document.body.classList.remove('in-chat','kb-open');
+          chatDraftText=''; keepChatFocus=false; fbDraftText=''; fbDraftRating=0; fbDraftCat='Feature';
+          invitedSignup=false; activeLightboxPostId=null; openSparks={}; infLoading=false; quotaWarned=false;
+          draft={ body:'', aud:'circles', cid:'c-build', tone:'none', tags:'', pollOn:false, pq:'', po1:'', po2:'', media:null, alt:'' };
+          liveDraft={ title:'', cid:'c-build', tone:'cafe', aud:'circles', caps:true, shield:true };
+          try{localStorage.removeItem(KEY);}catch{}
+          state=freshState(); render(); vp.scrollTop=0; toast('Demo data reset');
+        };
+        vp.querySelector('#out').onclick=()=>{
+          pauseAllVideos(); persistActiveAccountSnapshot(); cloudLogout();
+          clearInterval(playTimer); clearInterval(liveTimer); liveTimer=null; clearFriendTimers(); clearBotTimers();
+          closeModal(); toastEl.classList.remove('chat'); document.body.classList.remove('in-chat','kb-open');
+          chatDraftText=''; keepChatFocus=false; fbDraftText=''; fbDraftRating=0;
+          invitedSignup=false; activeLightboxPostId=null; openSparks={}; infLoading=false;
+          draft={ body:'', aud:'circles', cid:'c-build', tone:'none', tags:'', pollOn:false, pq:'', po1:'', po2:'', media:null, alt:'' };
+          liveDraft={ title:'', cid:'c-build', tone:'cafe', aud:'circles', caps:true, shield:true };
+          state.auth=false; state.user=null; state.typingConv=null;
           state.playingId=null; state.selConv=null; state.selCircle=null; state.selProfile=null; state.selLive=null;
           state.tab='home'; state.peopleQuery=''; state.peopleTab='all';
           go('welcome'); toast('Signed out');
@@ -4286,7 +4335,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           'Daily prompt'
         ];
         vp.innerHTML = `<div class="chat-wrap">
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 14px;background:rgba(12,23,53,0.94);border-bottom:1px solid var(--em-brd);flex-shrink:0;">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 14px;background:var(--card);border-bottom:1px solid var(--em-brd);flex-shrink:0;">
             <div class="row" style="gap:9px;min-width:0;">
               <div class="av" style="background:linear-gradient(135deg,#18D857,#2563EB);border-color:var(--em-hi);width:38px;height:38px;">${ico.spark}</div>
               <div class="col" style="gap:1px;min-width:0;"><strong style="font-size:14.5px;">Spark AI <span class="pill p-em" style="margin-left:4px;font-size:9.5px;">LOCAL DEMO</span></strong><span class="t-m" style="font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Private on-device helper · Zero PII sent</span></div>
@@ -4397,7 +4446,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
               </div>
             </div>
             <div id="lvChat" class="chat-scroll" style="gap:6px;padding:10px 12px;">
-              ${state.liveChatMuted ? '<p class="t-m" style="text-align:center;margin:auto;">Live chat muted on your device.</p>' : active.msgs.map(m => `<div style="font-size:13px;line-height:1.35;background:rgba(12,23,53,0.72);border:1px solid var(--b-sub);border-radius:12px;padding:6px 10px;"><strong style="color:var(--em-hi);">${esc(m.user)}:</strong> ${esc(m.text)}</div>`).join('')}
+              ${state.liveChatMuted ? '<p class="t-m" style="text-align:center;margin:auto;">Live chat muted on your device.</p>' : active.msgs.map(m => `<div style="font-size:13px;line-height:1.35;background:var(--card);border:1px solid var(--b-sub);border-radius:12px;padding:6px 10px;"><strong style="color:var(--em-hi);">${esc(m.user)}:</strong> ${esc(m.text)}</div>`).join('')}
             </div>
             <div class="row" style="padding:6px 12px 0;justify-content:space-between;background:var(--void);flex-shrink:0;">
               <div class="row" style="gap:6px;">
@@ -4446,7 +4495,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
             inp.value = '';
             if (!state.liveChatMuted) {
               const row = document.createElement('div');
-              row.style.cssText = 'font-size:13px;line-height:1.35;background:rgba(12,70,40,0.45);border:1px solid var(--em-brd);border-radius:12px;padding:6px 10px;';
+              row.style.cssText = 'font-size:13px;line-height:1.35;background:var(--em-soft);border:1px solid var(--em-brd);border-radius:12px;padding:6px 10px;';
               row.innerHTML = `<strong style="color:var(--em-hi);">${esc(state.user?.displayName?.split(' ')[0] || 'You')}:</strong> ${esc(txt)}`;
               chatEl.appendChild(row); chatEl.scrollTop = chatEl.scrollHeight;
             }
@@ -4469,7 +4518,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
               active.msgs.push({ id: `lmb-${Date.now()}`, user: u, text: line });
               if (active.msgs.length > 40) active.msgs = active.msgs.slice(-40);
               const row = document.createElement('div');
-              row.style.cssText = 'font-size:13px;line-height:1.35;background:rgba(12,23,53,0.72);border:1px solid var(--b-sub);border-radius:12px;padding:6px 10px;';
+              row.style.cssText = 'font-size:13px;line-height:1.35;background:var(--card);border:1px solid var(--b-sub);border-radius:12px;padding:6px 10px;';
               row.innerHTML = `<strong style="color:var(--em-hi);">${esc(u)}:</strong> ${esc(line)}`;
               chatEl.appendChild(row); chatEl.scrollTop = chatEl.scrollHeight;
               spawnFloat(['💚','✨','🔥'][Math.floor(Math.random() * 3)]);
@@ -5136,6 +5185,18 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           syncDailyBotFeed(false);
         }
       };
+
+      // Lightweight runtime resilience guards (ignore benign abort/resize/media noise)
+      window.addEventListener('error', (ev) => {
+        const msg = String(ev && ev.message || '');
+        if (!msg || /ResizeObserver|Script error\.|NotAllowedError|AbortError/i.test(msg)) return;
+        console.warn('[Sparzi runtime guard]', msg);
+      });
+      window.addEventListener('unhandledrejection', (ev) => {
+        const reason = String(ev && ev.reason && (ev.reason.message || ev.reason) || '');
+        if (!reason || /AbortError|NotAllowedError|interrupted/i.test(reason)) return;
+        console.warn('[Sparzi async guard]', reason);
+      });
 
       if ('serviceWorker' in navigator && location.protocol === 'https:' && /\/(preview|android)\.html$/.test(location.pathname)) {
         window.addEventListener('load', () => {

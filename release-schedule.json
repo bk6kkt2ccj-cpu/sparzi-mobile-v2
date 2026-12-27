@@ -1,7 +1,7 @@
 {
   "app": "Sparzi Mobile 2.0 Live Demo",
   "url": "https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html",
-  "currentVersion": "2.3.4",
+  "currentVersion": "2.3.5",
   "cadence": {
     "miniBugFixUpdates": {
       "frequency": "every_2_weeks",
@@ -30,23 +30,24 @@
   },
   "suggestedBacklog": {
     "nextMiniFixes": [
-      "Live reply timestamp updates inside open DM threads",
-      "Offline photo attachment fallback banner",
-      "Auto-pause Watch simulated playback on tab switch",
+      "Live relative reply timestamps inside open DM threads",
+      "Offline media retry banner",
       "Search query highlight polish in Circles and Find Friends"
     ],
     "nextMajorFeatures": [
       "Simulated DM voice notes",
-      "Custom profile themes and banner selector",
       "Circle events & RSVP cards",
       "Spark AI smart post rewriter & tone selector",
       "Full-screen vertical swipe mode in Watch"
     ]
   },
-  "lastUpdated": "2026-12-26",
+  "lastUpdated": "2026-12-27",
   "latestReleaseNotes": [
-    "Added Share Sparzi Demo modal (on Welcome and Settings -> Share & Invite Friends) with a real scannable inline QR code, native Share sheet, Copy Link, and ready-to-paste Invite Message",
-    "Added ?start=signup smart deep link so invited friends land straight on Create Account with a welcome banner",
-    "Added dedicated Feedback & Feature Requests hub right inside Settings with category pills (Feature, Bug, Design, General), optional 1-5 star rating, saved history, Delete, Copy All, and native Send button"
+    "Isolated localStorage quota handling so vault errors never strip active photo/video media from posts, plus safe boolean return in saveVault()",
+    "Tracked and canceled all delayed DM & bot reply timers (dmReplyTimer + botReplyTimers) on Sign Out, Reset Demo Data, and Block with auth/block/conversation guards",
+    "Completed full in-memory cleanup on Reset Demo Data and Sign Out (chat drafts, keyboard focus flags, feedback drafts, invite state, lightbox ID, composer drafts, and in-chat/kb-open body classes)",
+    "Fixed Light Mode contrast bugs on Spark AI header and Live Room chat bubbles by replacing hardcoded dark-navy colors with CSS theme tokens",
+    "Added lightweight global runtime error & unhandledrejection resilience guards, defensive state.feedback array guards, botMemory cross-tab sync, and offline invite-qr.png caching in sw-demo.js (v28)",
+    "Refreshed What's New modal, Update Center roadmap, and Side-by-Side page title to match v2.3.5"
   ]
 }
