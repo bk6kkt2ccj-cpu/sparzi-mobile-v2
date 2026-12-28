@@ -1,7 +1,7 @@
 {
   "app": "Sparzi Mobile 2.0 Live Demo",
   "url": "https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html",
-  "currentVersion": "3.9.0",
+  "currentVersion": "3.9.1",
   "cadence": {
     "miniBugFixUpdates": {
       "frequency": "every_2_weeks",
@@ -43,21 +43,17 @@
   },
   "lastUpdated": "2026-12-28",
   "latestReleaseNotes": [
-    "Added live Mood & Status Note pill (6 mood presets + custom note), 5 Space Theme accent swatches (Emerald / Ocean / Sunset / Violet / Rose), and a Profile Anthem card with animated equalizer toggle (zero audio downloads)",
-    "Added Profile Completeness tracker with one-tap next steps, customizable Highlights strip (+ add/remove memories), and interactive Top Friends strip (with blue online dots & blue verified checkmarks)",
-    "Added dynamic Badges & Achievements trophy shelf (8 unlockable badges tied to real posts, Circles, Watch, playlists, streaks & privacy settings), Reach mini-insights (likes/reposts/replies/total XP) inside Activity, clickable Groups tab with online counts, Share Profile button, and fast in-place Like/Repost updates",
-    "Stranger View safely hides private editing controls while keeping v3.6.2 preload=\"none\" speed intact"
+    "Removed the Space Theme color swatch picker and custom accent theming from My Space, restoring the unified Sparzi brand styling",
+    "Kept all other My Space 2.0 features intact: Mood & Status Note, Profile Anthem, Profile Completeness tracker, Highlights, Top Friends, Badges, Activity Reach insights, and clickable Groups"
   ],
   "latestNotes": {
-    "version": "3.9.0",
+    "version": "3.9.1",
     "date": "2026-12-28",
-    "type": "major",
-    "title": "My Space 2.0 \u2014 Moods, Themes, Top Friends & Badges",
+    "type": "patch",
+    "title": "Removed My Space Theme Swatches",
     "highlights": [
-      "Added live Mood & Status Note pill (6 mood presets + custom note), 5 Space Theme accent swatches (Emerald / Ocean / Sunset / Violet / Rose), and a Profile Anthem card with animated equalizer toggle (zero audio downloads)",
-      "Added Profile Completeness tracker with one-tap next steps, customizable Highlights strip (+ add/remove memories), and interactive Top Friends strip (with blue online dots & blue verified checkmarks)",
-      "Added dynamic Badges & Achievements trophy shelf (8 unlockable badges tied to real posts, Circles, Watch, playlists, streaks & privacy settings), Reach mini-insights (likes/reposts/replies/total XP) inside Activity, clickable Groups tab with online counts, Share Profile button, and fast in-place Like/Repost updates",
-      "Stranger View safely hides private editing controls while keeping v3.6.2 preload=\"none\" speed intact"
+      "Removed the Space Theme color swatch picker and custom accent theming from My Space, restoring the unified Sparzi brand styling",
+      "Kept all other My Space 2.0 features intact: Mood & Status Note, Profile Anthem, Profile Completeness tracker, Highlights, Top Friends, Badges, Activity Reach insights, and clickable Groups"
     ]
   }
 }

@@ -1311,29 +1311,25 @@
     /* v3.9.0 My Space 2.0 */
     .ms-note-pill { display: inline-flex; align-items: center; gap: 6px; padding: 6px 11px; border-radius: 999px; background: var(--deep); border: 1px solid var(--b-sub); font-size: 12.5px; font-weight: 700; color: var(--txt); cursor: pointer; align-self: flex-start; max-width: 100%; }
     .ms-note-pill span.ms-note-txt { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .ms-swatch-row { display: inline-flex; align-items: center; gap: 7px; }
-    .ms-swatch { width: 22px; height: 22px; border-radius: 999px; border: 2px solid transparent; cursor: pointer; padding: 0; transition: transform .15s ease; }
-    .ms-swatch.on { border-color: #FFFFFF; transform: scale(1.15); box-shadow: 0 0 0 2px rgba(255,255,255,0.22); }
-    body.light .ms-swatch.on { border-color: #0F172A; }
     .ms-anthem { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 14px; background: var(--deep); border: 1px solid var(--b-sub); }
     .ms-eq { display: inline-flex; align-items: flex-end; gap: 2px; height: 14px; width: 14px; flex-shrink: 0; }
-    .ms-eq i { display: block; width: 3px; border-radius: 2px; background: var(--ms-accent, #22C55E); height: 4px; }
+    .ms-eq i { display: block; width: 3px; border-radius: 2px; background: var(--em-hi); height: 4px; }
     .ms-anthem.playing .ms-eq i:nth-child(1) { animation: msEq 0.7s infinite ease-in-out alternate; }
     .ms-anthem.playing .ms-eq i:nth-child(2) { animation: msEq 0.55s 0.15s infinite ease-in-out alternate; }
     .ms-anthem.playing .ms-eq i:nth-child(3) { animation: msEq 0.65s 0.3s infinite ease-in-out alternate; }
     @keyframes msEq { from { height: 4px; } to { height: 14px; } }
     .ms-hl-btn { display: flex; flex-direction: column; align-items: center; gap: 5px; background: none; border: none; color: var(--txt2); cursor: pointer; font-size: 11px; font-weight: 700; width: 64px; flex-shrink: 0; padding: 0; }
-    .ms-hl-ring { width: 54px; height: 54px; border-radius: 999px; border: 2px solid var(--ms-accent, #22C55E); background: var(--deep); display: flex; align-items: center; justify-content: center; font-size: 22px; }
+    .ms-hl-ring { width: 54px; height: 54px; border-radius: 999px; border: 2px solid var(--em-hi); background: var(--deep); display: flex; align-items: center; justify-content: center; font-size: 22px; }
     .ms-badge-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
     .ms-badge-card { padding: 10px 11px; border-radius: 14px; border: 1px solid var(--b-sub); background: var(--deep); display: flex; align-items: center; gap: 9px; opacity: 0.58; }
-    .ms-badge-card.unlocked { opacity: 1; border-color: var(--ms-accent, var(--em-brd)); background: var(--em-soft); }
+    .ms-badge-card.unlocked { opacity: 1; border-color: var(--em-brd); background: var(--em-soft); }
     .ms-topf-btn { display: flex; flex-direction: column; align-items: center; gap: 4px; background: none; border: none; color: inherit; cursor: pointer; width: 62px; flex-shrink: 0; padding: 0; }
     .ms-insights { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
     .ms-ins-box { background: var(--deep); border: 1px solid var(--b-sub); border-radius: 12px; padding: 8px 4px; text-align: center; }
-    .ms-ins-box strong { font-size: 15px; display: block; color: var(--ms-accent, var(--em-hi)); font-variant-numeric: tabular-nums; }
+    .ms-ins-box strong { font-size: 15px; display: block; color: var(--em-hi); font-variant-numeric: tabular-nums; }
     .ms-ins-box span { font-size: 10px; color: var(--muted); font-weight: 700; }
     .ms-comp-bar { height: 7px; border-radius: 999px; background: rgba(255,255,255,0.10); overflow: hidden; }
-    .ms-comp-bar > i { display: block; height: 100%; border-radius: 999px; background: var(--ms-accent, #22C55E); transition: width .22s ease; }
+    .ms-comp-bar > i { display: block; height: 100%; border-radius: 999px; background: var(--em-hi); transition: width .22s ease; }
     body.light .ms-comp-bar { background: rgba(15,23,42,0.10); }
   </style>
 </head>
@@ -1341,7 +1337,7 @@
   <div class="stage">
     <div id="frame" class="frame" role="application" aria-label="Sparzi Mobile 2.0">
       <header id="topbar" class="topbar" hidden></header>
-      <div id="demobar" class="demo-bar" hidden>v3.9.0 · My Space 2.0 — Moods, Themes, Top Friends &amp; Badges</div>
+      <div id="demobar" class="demo-bar" hidden>v3.9.1 · My Space 2.0 — Moods, Highlights, Top Friends &amp; Badges</div>
       <div id="ptr" class="ptr" aria-live="polite" hidden><span id="ptrIco" class="ptr-ico">↓</span><span id="ptrTxt">Pull down to refresh…</span></div>
       <main id="vp" class="vp"></main>
       <nav id="tabbar" class="tabbar" aria-label="Primary tabs" hidden></nav>
@@ -3783,7 +3779,7 @@
         draft.aud = 'friends';
       }
 
-      const APP_VERSION = '3.9.0';
+      const APP_VERSION = '3.9.1';
       // ---- v2.3.4 Share Demo Link, QR Code & Invite Onboarding ----
       const SHARE_SIGNUP_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html?start=signup';
       const SHARE_DUAL_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/side-by-side.html';
@@ -4437,6 +4433,7 @@
       function openChangelog() {
         const h = document.getElementById('modalHost'); h.hidden = false;
         const items = [
+          ['v3.9.1 Removed My Space Theme Swatches', 'Removed the Space Theme color swatch picker and custom accent theming from My Space, restoring the unified Sparzi brand styling while keeping Mood/Status Note, Profile Anthem, Profile Completeness, Highlights, Top Friends, Badges, Reach mini-insights, and clickable Groups.'],
           ['v3.9.0 My Space 2.0 (Personal Hub Upgrade)', 'Rebuilt My Space with classic personality + modern retention features: live Mood / Status Note pill (6 moods + custom note), 5 Space Theme accent swatches (Emerald / Ocean / Sunset / Violet / Rose), Profile Anthem card with animated equalizer toggle, Profile Completeness tracker with one-tap next steps, Highlights reel (+ create custom highlights), interactive Top Friends strip (with blue online dots & blue verified checkmarks), dynamic Badges & Achievements trophy shelf tied to real app actions, My Space Reach mini-insights (likes/reposts/comments/total XP) inside Activity, clickable Groups tab with online counts, Share Profile button, and fast in-place Like/Repost updates using saveSoon().'],
           ['v3.8.0 Watch 2.0 (Video Hub Upgrade)', 'Upgraded Watch to keep new and returning viewers engaged: Watch Streak & XP card with 3 daily check-ins (Watch, Like/Save, Comment/Share), new For You / Following / Saved / History / Playlists tabs, live search across title/creator/#tags, Continue Watching rail, Live Rooms carousel, + Post Video shortcut, clickable creator profiles (with blue online dots & blue verified checkmarks), clickable #tags, playback speed cycle (0.75×–2×), interactive video Comments drawer with simulated creator replies, Share sheet, and custom Playlists (+ Watch Later) — all keeping v3.6.2 preload="none" speed & 24-card DOM cap intact.'],
           ['v3.7.0 Circles 2.0 (Community Hub Upgrade)', 'Rebuilt Circles to keep both new and returning members engaged: create your own custom Circle (+ Create Circle), browse Discover / My Circles / Trending / Challenges / Events tabs with category chips & full channel/description search, earn daily Circle Streaks & XP levels, check in with 3 daily quests, see Suggested Circles matched to your interests and active online counts (blue dot). Inside every Circle: interactive inner tabs for Feed (clickable #channel filters, inline Quick Post + Poll composer, rich posts with photos/likes/comments/pins), Weekly Challenges (+25 XP), Community Events (live RSVPs + Create Event), Members Leaderboard (with blue online dots & blue verified checkmarks), Live Circle Channel Chat (with friendly simulated replies), and Community Rules + Invite Friend & Mute toggle.'],
@@ -10407,15 +10404,8 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         });
       }
 
-      // ---- v3.9.0 My Space 2.0 Engine (Mood Note, Themes, Anthem, Highlights, Top Friends, Badges, Reach) ----
+      // ---- v3.9.1 My Space 2.0 Engine (Mood Note, Anthem, Highlights, Top Friends, Badges, Reach) ----
       let msAnthemPlaying = false;
-      const MS_THEMES = {
-        emerald: { label: 'Emerald', color: '#22C55E', glow: 'rgba(34,197,94,0.22)' },
-        ocean:   { label: 'Ocean',   color: '#38BDF8', glow: 'rgba(56,189,248,0.22)' },
-        sunset:  { label: 'Sunset',  color: '#F59E0B', glow: 'rgba(245,158,11,0.22)' },
-        violet:  { label: 'Violet',  color: '#A78BFA', glow: 'rgba(167,139,250,0.22)' },
-        rose:    { label: 'Rose',    color: '#FB7185', glow: 'rgba(251,113,133,0.22)' }
-      };
       const MS_MOODS = [
         ['😎', 'Chill'], ['🔥', 'Creating'], ['☕', 'Coffee run'],
         ['🎵', 'Vibing'], ['🌿', 'Outdoors'], ['📚', 'Focused']
@@ -10430,7 +10420,6 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
       function ensureMySpaceV2State() {
         if (!state.mySpaceMeta || typeof state.mySpaceMeta !== 'object') {
           state.mySpaceMeta = {
-            theme: 'emerald',
             moodEmoji: '🔥',
             moodLabel: 'Creating',
             statusNote: 'Polishing Sparzi & checking out new Circles!',
@@ -10444,7 +10433,6 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           };
         }
         const m = state.mySpaceMeta;
-        if (!MS_THEMES[m.theme]) m.theme = 'emerald';
         if (!Array.isArray(m.highlights)) m.highlights = [];
         if (!m.anthem || !m.anthem.title) m.anthem = { title: MS_TRACKS[0].title, artist: MS_TRACKS[0].artist };
         return m;
@@ -10565,7 +10553,6 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
       function rProfile(vp) {
         const u = state.user;
         const m = ensureMySpaceV2State();
-        const th = MS_THEMES[m.theme] || MS_THEMES.emerald;
         const myP = getUserPosts(u.id);
         const photoP = getUserPhotos(u.id);
         const videoP = getUserVideos(u.id);
@@ -10628,22 +10615,19 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         const emptyMedia = (kind, msg, cta) => `<div class="card" style="text-align:center;align-items:center;gap:10px;padding:20px 14px;"><p class="t-2">${msg}</p><button class="btn btn-p btn-sm" data-go-create="${kind}" type="button">${cta}</button></div>`;
         const showPrivateBody = !(state.previewAsStranger && state.settings.privateProfile);
 
-        vp.innerHTML = `<div class="pad" style="--ms-accent:${th.color};">
-          <div class="card" style="padding:0;overflow:hidden;border-color:${th.color}55;box-shadow:0 8px 26px ${th.glow};">${renderUserCoverBanner(u, 128)}
+        vp.innerHTML = `<div class="pad">
+          <div class="card" style="padding:0;overflow:hidden;">${renderUserCoverBanner(u, 128)}
             <div style="padding:14px;display:flex;flex-direction:column;gap:10px;margin-top:-38px;position:relative;z-index:1;">
-              <div class="row" style="align-items:flex-end;gap:14px;"><span class="av-wrap"><div class="av av-lg" style="background:${esc(u.avatarColor)};border:3px solid ${th.color};">${avInner(u.id, u.initials, u.displayName)}</div>${presenceDotHtml(u.id, 'lg', u)}</span>
+              <div class="row" style="align-items:flex-end;gap:14px;"><span class="av-wrap"><div class="av av-lg" style="background:${esc(u.avatarColor)};border:3px solid var(--card);">${avInner(u.id, u.initials, u.displayName)}</div>${presenceDotHtml(u.id, 'lg', u)}</span>
                 <div class="grow" style="display:grid;grid-template-columns:repeat(3,1fr);text-align:center;">
                   <div><strong>${myP.length}</strong><div class="t-m">Posts</div></div>
-                  <button id="spFr" type="button" style="background:none;border:none;color:inherit;cursor:pointer;padding:0;"><strong style="color:${th.color};">${state.friendIds.length}</strong><div class="t-m">Friends</div></button>
+                  <button id="spFr" type="button" style="background:none;border:none;color:inherit;cursor:pointer;padding:0;"><strong style="color:var(--em-hi);">${state.friendIds.length}</strong><div class="t-m">Friends</div></button>
                   <div><strong>${photoP.length + videoP.length}</strong><div class="t-m">Media</div></div>
                 </div>
               </div>
-              <div class="rb" style="align-items:flex-start;gap:8px;">
-                <div style="min-width:0;">
-                  <div class="row wrap" style="gap:6px;"><h1 class="t-h" style="display:inline-flex;align-items:center;gap:6px;">${esc(u.displayName)}${verifiedBadgeHtml(u.id, u, 19)}</h1>${presencePillHtml(u.id, u)}</div>
-                  <span class="t-m">@${esc(u.handle)}</span>
-                </div>
-                ${!state.previewAsStranger ? `<div class="ms-swatch-row" aria-label="Space theme accent">${Object.entries(MS_THEMES).map(([k, v]) => `<button class="ms-swatch ${m.theme===k?'on':''}" data-ms-th="${k}" style="background:${v.color};" type="button" aria-label="${v.label} theme" title="${v.label}"></button>`).join('')}</div>` : ''}
+              <div>
+                <div class="row wrap" style="gap:6px;"><h1 class="t-h" style="display:inline-flex;align-items:center;gap:6px;">${esc(u.displayName)}${verifiedBadgeHtml(u.id, u, 19)}</h1>${presencePillHtml(u.id, u)}</div>
+                <span class="t-m">@${esc(u.handle)}</span>
               </div>
               ${(m.statusNote || !state.previewAsStranger) ? `<button id="msMoodBtn" class="ms-note-pill" type="button" ${state.previewAsStranger?'disabled style="cursor:default;"':''}><span>${esc(m.moodEmoji || '😎')}</span><span class="ms-note-txt">${esc(m.statusNote || 'Tap to set a status note…')}</span>${!state.previewAsStranger?'<span class="t-m" style="font-size:10px;">✎</span>':''}</button>` : ''}
               <div class="row wrap" style="gap:5px;"><span class="pill ${state.settings.privateProfile?'p-em':'p-n'}">${state.settings.privateProfile?'🔒 Private Page':'Public Page'}</span><span class="pill ${state.settings.privatePostsAndMedia?'p-em':'p-n'}">${state.settings.privatePostsAndMedia?'🔒 Media Private':'Public Media'}</span>${isUserVerified(u.id, u)?'<span class="pill p-ver" data-verified-pill="true">✓ Verified</span>':''}<span class="pill ${u.cloudBacked?'p-em':'p-w'}">${u.cloudBacked?'Cloud Synced':u.isCustomAccount?'Device Account':'Demo Persona'}</span>${isMinorUser()?'<span class="pill p-i">Under-18 Protected</span>':''}${u.interests.map(i=>`<span class="pill p-n">${esc(i)}</span>`).join('')}</div>
@@ -10670,7 +10654,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
 
           ${showPrivateBody ? `
           <div class="col" style="gap:6px;">
-            <div class="rb"><strong style="font-size:12.5px;color:${th.color};">Highlights</strong>${!state.previewAsStranger?'<span class="t-m" style="font-size:11px;">Tap + to pin memories</span>':''}</div>
+            <div class="rb"><strong style="font-size:12.5px;color:var(--em-hi);">Highlights</strong>${!state.previewAsStranger?'<span class="t-m" style="font-size:11px;">Tap + to pin memories</span>':''}</div>
             <div class="rail" style="gap:10px;">
               ${!state.previewAsStranger ? `<button id="msHlAdd" class="ms-hl-btn" type="button"><span class="ms-hl-ring" style="border-style:dashed;">＋</span><span>New</span></button>` : ''}
               ${m.highlights.map(hl => `<button class="ms-hl-btn" data-ms-hl="${esc(hl.id)}" type="button"><span class="ms-hl-ring">${esc(hl.emoji)}</span><span style="max-width:64px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(hl.label)}</span></button>`).join('')}
@@ -10742,8 +10726,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         const spFind = vp.querySelector('#spFind'); if (spFind) spFind.onclick = () => { state.peopleTab = 'all'; go('people'); };
         const spPrev = vp.querySelector('#spPrev'); if (spPrev) spPrev.onclick = () => { state.previewAsStranger = !state.previewAsStranger; render(); };
 
-        // Theme swatches, mood note, anthem, completion, highlights
-        vp.querySelectorAll('[data-ms-th]').forEach(b => b.onclick = () => { m.theme = b.getAttribute('data-ms-th'); saveSoon(); render(); toast(`Space theme: ${MS_THEMES[m.theme].label}`); });
+        // Mood note, anthem, completion, highlights
         const moodBtn = vp.querySelector('#msMoodBtn'); if (moodBtn && !state.previewAsStranger) moodBtn.onclick = openMoodModal;
         const aEdit = vp.querySelector('#msAnthemEdit'); if (aEdit && !state.previewAsStranger) aEdit.onclick = openAnthemModal;
         const aPlay = vp.querySelector('#msAnthemPlay'); if (aPlay) aPlay.onclick = () => {
