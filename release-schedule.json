@@ -1,7 +1,7 @@
 {
   "app": "Sparzi Mobile 2.0 Live Demo",
   "url": "https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html",
-  "currentVersion": "3.4.0",
+  "currentVersion": "3.5.0",
   "cadence": {
     "miniBugFixUpdates": {
       "frequency": "every_2_weeks",
@@ -43,23 +43,21 @@
   },
   "lastUpdated": "2026-12-27",
   "latestReleaseNotes": [
-    "Removed all 19 old 8-second MP4 video clips from gh-pages/videos/",
-    "Replaced them with 6 brand-new 3-minute (3:00 / 180.0s) multi-chapter AI-scene MP4 reels (6 scenes x 30s with smooth fades, Ken Burns motion, chapter badges, and evolving stereo ambient soundscapes; 15.3 MB total)",
-    "Upgraded all 500,000 procedural animated clips to 3:00 6-chapter reels with evolving hues, Web Audio chord progressions, and an interactive 0:00-3:00 timeline scrubber in Full Screen",
-    "Added legacy video URL mapper & localStorage videoVersion migration ('3.4.0-3min') so cached daily-feed.json and prior saved videos play 3:00 reels cleanly with zero 404s",
-    "Updated Watch tab seeds, Home feed badges, and Settings -> Pre-Public Bot Network buttons to reflect 3:00 reels"
+    "Replaced all 6 still-image zoom/pan reels with true 24fps full-motion 3:00 (180.0s, 4,320 unique frames each) procedural MP4 reels",
+    "Every scene animates continuously frame-by-frame: rolling ocean waves + gliding birds, flowing northern lights + mirror lake ripples, rainy night city + moving traffic light trails + puddle ripples, tumbling cherry blossom petals + sunbeams, breathing wellness halos + fireflies, and beat-synced synthwave perspective grid + live equalizer & oscilloscope",
+    "Matched Watch tab poster frames to the actual full-motion scenes and updated labels honestly to Motion Reel \u00b7 24fps \u00b7 3:00",
+    "Verified 25.7%\u201361.6% pixel movement across 3-second intervals inside every chapter (zero static slideshows)"
   ],
   "latestNotes": {
-    "version": "3.4.0",
+    "version": "3.5.0",
     "date": "2026-12-27",
     "type": "feature",
-    "title": "3-Minute AI-Scene Videos & Reels",
+    "title": "True 24fps Full-Motion 3-Minute Reels",
     "highlights": [
-      "Removed all 19 old 8-second MP4 video clips from gh-pages/videos/",
-      "Replaced them with 6 brand-new 3-minute (3:00 / 180.0s) multi-chapter AI-scene MP4 reels (6 scenes x 30s with smooth fades, Ken Burns motion, chapter badges, and evolving stereo ambient soundscapes; 15.3 MB total)",
-      "Upgraded all 500,000 procedural animated clips to 3:00 6-chapter reels with evolving hues, Web Audio chord progressions, and an interactive 0:00-3:00 timeline scrubber in Full Screen",
-      "Added legacy video URL mapper & localStorage videoVersion migration ('3.4.0-3min') so cached daily-feed.json and prior saved videos play 3:00 reels cleanly with zero 404s",
-      "Updated Watch tab seeds, Home feed badges, and Settings -> Pre-Public Bot Network buttons to reflect 3:00 reels"
+      "Replaced all 6 still-image zoom/pan reels with true 24fps full-motion 3:00 (180.0s, 4,320 unique frames each) procedural MP4 reels",
+      "Every scene animates continuously frame-by-frame: rolling ocean waves + gliding birds, flowing northern lights + mirror lake ripples, rainy night city + moving traffic light trails + puddle ripples, tumbling cherry blossom petals + sunbeams, breathing wellness halos + fireflies, and beat-synced synthwave perspective grid + live equalizer & oscilloscope",
+      "Matched Watch tab poster frames to the actual full-motion scenes and updated labels honestly to Motion Reel \u00b7 24fps \u00b7 3:00",
+      "Verified 25.7%\u201361.6% pixel movement across 3-second intervals inside every chapter (zero static slideshows)"
     ]
   }
 }

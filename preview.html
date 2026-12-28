@@ -1261,7 +1261,7 @@
   <div class="stage">
     <div id="frame" class="frame" role="application" aria-label="Sparzi Mobile 2.0">
       <header id="topbar" class="topbar" hidden></header>
-      <div id="demobar" class="demo-bar" hidden>v3.4.0 · 3-Minute AI-Scene Videos &amp; Reels</div>
+      <div id="demobar" class="demo-bar" hidden>v3.5.0 · 3-Minute Full-Motion 24fps Reels</div>
       <div id="ptr" class="ptr" aria-live="polite" hidden><span id="ptrIco" class="ptr-ico">↓</span><span id="ptrTxt">Pull down to refresh…</span></div>
       <main id="vp" class="vp"></main>
       <nav id="tabbar" class="tabbar" aria-label="Primary tabs" hidden></nav>
@@ -1544,7 +1544,13 @@
         'mountain_camp': './photos/mountain_camp.jpg',
         'vinyl_lounge': './photos/vinyl_lounge.jpg',
         'cherry_blossoms': './photos/cherry_blossoms.jpg',
-        'home_workout': './photos/home_workout.jpg'
+        'home_workout': './photos/home_workout.jpg',
+        'motion_golden_escape': './photos/motion_golden_escape.jpg',
+        'motion_cozy_focus': './photos/motion_cozy_focus.jpg',
+        'motion_city_nights': './photos/motion_city_nights.jpg',
+        'motion_weekend_life': './photos/motion_weekend_life.jpg',
+        'motion_wellness_calm': './photos/motion_wellness_calm.jpg',
+        'motion_creators_cut': './photos/motion_creators_cut.jpg'
       };
       const REEL_3M_URLS = [
         './videos/reel_golden_escape.mp4',
@@ -1836,7 +1842,7 @@
               <figcaption class="post-photo-cap" style="flex-direction:column;align-items:stretch;gap:4px;">
                 <div style="display:flex;align-items:center;gap:6px;min-width:0;"><span>🎬</span><span style="font-weight:700;color:var(--txt);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${cap}</span></div>
                 <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
-                  <span class="video-meta-badge">AI-Scene Reel · ${esc(vpInfo.durLabel || '3:00')} · Sound</span>
+                  <span class="video-meta-badge">Motion Reel · 24fps · ${esc(vpInfo.durLabel || '3:00')} · Sound</span>
                   <div class="row" style="gap:8px;">
                     <button type="button" class="btn btn-g" style="min-height:26px;padding:0 4px;font-size:11.5px;font-weight:800;color:var(--info);" data-fs-vid="${esc(p.id)}">⛶ Full Screen</button>
                     <button type="button" class="btn btn-g" style="min-height:26px;padding:0 4px;font-size:11.5px;font-weight:800;color:var(--em-hi);" data-open-watch="${esc(vpInfo.watchId || '')}">Watch →</button>
@@ -1943,12 +1949,12 @@
             { id: 'post-205', authorId: 'user-kai', name: 'Kai Novak', handle: 'kai.demo', initials: 'KN', color: '#3B82F6', cid: 'c-sound', cname: 'Beat Makers & Music', body: 'Put together a 60-second lo-fi chord progression while rain tapped against the window. Perfect for studying.', tags: ['music', 'lofi', 'audio'], tone: 'music', mediaLbl: 'Rainy Day Beat · 1:00', time: '3h ago', likes: 78, liked: false, resparks: 9, resparked: false, saved: false, comments: [] }
           ],
           watch: [
-            { id: 'w-1', creatorId: 'user-elena', title: 'Golden Escape: Coast, Peaks & Twilight (3:00 Reel)', creator: 'Elena Ortiz', handle: 'elena.demo', dur: 180, durLabel: '3:00', isReel: true, thumbKey: 'coastal_surf', videoUrl: './videos/reel_golden_escape.mp4', cat: 'Travel', views: '14.2K views · 2d ago', cap: '“6-chapter 3-minute AI-scene journey from sunrise surf to starry alpine peaks.”', likes: 1640, liked: false, saved: true, follow: true, tone: 'sunset' },
-            { id: 'w-2', creatorId: 'persona-priya', title: 'Cozy Focus: Rain, Coffee & Vinyl Vibes (3:00 Reel)', creator: 'Priya Nair', handle: 'priya.demo', dur: 180, durLabel: '3:00', isReel: true, thumbKey: 'tokyo_rain', videoUrl: './videos/reel_cozy_focus.mp4', cat: 'Lifestyle', views: '11.8K views · 3d ago', cap: '“3 full minutes of rainy alleys, warm desk glow, matcha & soft ambient chords.”', likes: 1280, liked: true, saved: false, follow: false, tone: 'cafe' },
-            { id: 'w-3', creatorId: 'user-tariq', title: 'After Hours: City Lights & Horizon (3:00 Reel)', creator: 'Tariq Hassan', handle: 'tariq.demo', dur: 180, durLabel: '3:00', isReel: true, thumbKey: 'sunset_rooftop', videoUrl: './videos/reel_city_nights.mp4', cat: 'City', views: '12.5K views · 4d ago', cap: '“From rooftop golden hour through neon drizzle, skatepark dusk & aurora night skies.”', likes: 1390, liked: false, saved: false, follow: true, tone: 'studio' },
-            { id: 'w-4', creatorId: 'user-hana', title: 'Calm Reset: Movement & Nature (3:00 Reel)', creator: 'Hana Sato', handle: 'hana.demo', dur: 180, durLabel: '3:00', isReel: true, thumbKey: 'home_workout', videoUrl: './videos/reel_wellness_calm.mp4', cat: 'Wellness', views: '10.6K views · 5d ago', cap: '“Three tranquil minutes of sunlit mobility, cherry blossoms, surf & alpine stillness.”', likes: 1320, liked: false, saved: false, follow: false, tone: 'nature' },
-            { id: 'w-5', creatorId: 'user-leo', title: 'Weekend Slow Life: Food, Pets & Markets (3:00 Reel)', creator: 'Leo Martinez', handle: 'leo.demo', dur: 180, durLabel: '3:00', isReel: true, thumbKey: 'golden_retriever', videoUrl: './videos/reel_weekend_life.mp4', cat: 'Lifestyle', views: '15.9K views · 1w ago', cap: '“Park zoomies, farmers markets, croissants, wood-fired pizza & coastal breezes.”', likes: 1840, liked: false, saved: false, follow: true, tone: 'nature' },
-            { id: 'w-6', creatorId: 'user-kai', title: 'Creators’ Cut: Sound, Craft & Flow (3:00 Reel)', creator: 'Kai Novak', handle: 'kai.demo', dur: 180, durLabel: '3:00', isReel: true, thumbKey: 'vinyl_lounge', videoUrl: './videos/reel_creators_cut.mp4', cat: 'Music', views: '9.7K views · 1w ago', cap: '“Vinyl warmth, rainy drizzle, coffee breaks & twilight inspiration — evolving audio.”', likes: 1120, liked: false, saved: false, follow: false, tone: 'music' }
+            { id: 'w-1', creatorId: 'user-elena', title: 'Golden Escape: Ocean Waves, Aurora & Calm (3:00 Reel)', creator: 'Elena Ortiz', handle: 'elena.demo', dur: 180, durLabel: '3:00', isReel: true, thumbKey: 'motion_golden_escape', videoUrl: './videos/reel_golden_escape.mp4', cat: 'Travel', views: '14.2K views · 2d ago', cap: '“Full-motion 24fps 3-minute reel: rolling ocean waves, glowing aurora, falling petals & calming halos.”', likes: 1640, liked: false, saved: true, follow: true, tone: 'sunset' },
+            { id: 'w-2', creatorId: 'persona-priya', title: 'Cozy Focus: City Rain, Calm & Aurora (3:00 Reel)', creator: 'Priya Nair', handle: 'priya.demo', dur: 180, durLabel: '3:00', isReel: true, thumbKey: 'motion_cozy_focus', videoUrl: './videos/reel_cozy_focus.mp4', cat: 'Lifestyle', views: '11.8K views · 3d ago', cap: '“3 full minutes of rainy alleys, warm desk glow, matcha & soft ambient chords.”', likes: 1280, liked: true, saved: false, follow: false, tone: 'cafe' },
+            { id: 'w-3', creatorId: 'user-tariq', title: 'After Hours: Moving Traffic, Rain & Synth (3:00 Reel)', creator: 'Tariq Hassan', handle: 'tariq.demo', dur: 180, durLabel: '3:00', isReel: true, thumbKey: 'motion_city_nights', videoUrl: './videos/reel_city_nights.mp4', cat: 'City', views: '12.5K views · 4d ago', cap: '“From rooftop golden hour through neon drizzle, skatepark dusk & aurora night skies.”', likes: 1390, liked: false, saved: false, follow: true, tone: 'studio' },
+            { id: 'w-4', creatorId: 'user-hana', title: 'Calm Reset: Breathing Halos & Aurora (3:00 Reel)', creator: 'Hana Sato', handle: 'hana.demo', dur: 180, durLabel: '3:00', isReel: true, thumbKey: 'motion_wellness_calm', videoUrl: './videos/reel_wellness_calm.mp4', cat: 'Wellness', views: '10.6K views · 5d ago', cap: '“Three tranquil minutes of sunlit mobility, cherry blossoms, surf & alpine stillness.”', likes: 1320, liked: false, saved: false, follow: false, tone: 'nature' },
+            { id: 'w-5', creatorId: 'user-leo', title: 'Weekend Drift: Falling Petals & Waves (3:00 Reel)', creator: 'Leo Martinez', handle: 'leo.demo', dur: 180, durLabel: '3:00', isReel: true, thumbKey: 'motion_weekend_life', videoUrl: './videos/reel_weekend_life.mp4', cat: 'Lifestyle', views: '15.9K views · 1w ago', cap: '“Park zoomies, farmers markets, croissants, wood-fired pizza & coastal breezes.”', likes: 1840, liked: false, saved: false, follow: true, tone: 'nature' },
+            { id: 'w-6', creatorId: 'user-kai', title: 'Creators’ Cut: Synth Grid & Live EQ (3:00 Reel)', creator: 'Kai Novak', handle: 'kai.demo', dur: 180, durLabel: '3:00', isReel: true, thumbKey: 'motion_creators_cut', videoUrl: './videos/reel_creators_cut.mp4', cat: 'Music', views: '9.7K views · 1w ago', cap: '“Vinyl warmth, rainy drizzle, coffee breaks & twilight inspiration — evolving audio.”', likes: 1120, liked: false, saved: false, follow: false, tone: 'music' }
           ],
           convs: [
             { id: 'cv-1', pid: 'user-elena', name: 'Elena Ortiz', handle: 'elena.demo', initials: 'EO', color: '#0EA5E9', rel: 'Friend', unread: 2, prev: 'Are you coming on Saturday’s photo walk?', time: '4m ago', msgs: [
@@ -2083,7 +2089,7 @@
             merged.privacyVersion = '2.2.8';
             try { localStorage.setItem(KEY, JSON.stringify(merged)); } catch {}
           }
-          if (parsed.videoVersion !== '3.4.0-3min') {
+          if (parsed.videoVersion !== '3.5.0-motion') {
             const seenW = new Set();
             merged.watch = base.watch.map(w => { seenW.add(w.id); return Object.assign({}, w); }).concat(
               (Array.isArray(merged.watch) ? merged.watch : []).filter(w => w && !seenW.has(w.id)).map(w => {
@@ -2100,7 +2106,7 @@
               return p;
             });
             merged.settings.audioMutedByDefault = false;
-            merged.videoVersion = '3.4.0-3min';
+            merged.videoVersion = '3.5.0-motion';
             try { localStorage.setItem(KEY, JSON.stringify(merged)); } catch {}
           }
           return merged;
@@ -3634,7 +3640,7 @@
         draft.aud = 'friends';
       }
 
-      const APP_VERSION = '3.4.0';
+      const APP_VERSION = '3.5.0';
       // ---- v2.3.4 Share Demo Link, QR Code & Invite Onboarding ----
       const SHARE_SIGNUP_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html?start=signup';
       const SHARE_DUAL_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/side-by-side.html';
@@ -4250,6 +4256,7 @@
       function openChangelog() {
         const h = document.getElementById('modalHost'); h.hidden = false;
         const items = [
+          ['v3.5.0 True 24fps Full-Motion 3-Minute Reels', 'Replaced all still-image zoom/pan reels with 6 genuinely moving 24fps (4,320 unique frames each) 3:00 MP4 motion reels! Every scene animates continuously frame-by-frame: rolling ocean waves with sparkling sun path & gliding birds, flowing northern lights aurora with shooting stars & mirror lake ripples, rainy night city with moving traffic light trails & puddle ripples, tumbling cherry blossom petals with sweeping sun shafts, calming 8-second breathing halos with fireflies, and beat-synced synthwave perspective grid + live equalizer & oscilloscope — paired with evolving stereo music!'],
           ['v3.4.0 3-Minute AI-Scene Videos & Reels', 'Removed all 19 old 8-second demo videos and replaced them with 6 brand-new 3-minute (3:00 / 180s) multi-chapter AI-scene MP4 reels (6 scenes × 30s with smooth fades, Ken Burns motion, chapter badges, and evolving stereo ambient soundscapes). Upgraded all 500,000 procedural animated clips to 3:00 6-chapter reels with evolving palettes, Web Audio chords, and an interactive 0:00–3:00 timeline scrubber in Full Screen! Automatically migrates any cached 0:08 video URLs and daily-feed links cleanly with zero 404s.'],
           ['v3.3.0 1,000,000 Unique Procedural Pictures & Animated Clips', 'Added a mathematically bijective (zero-repeat 20-bit cycle-walking Feistel bijection) 1,000,000-item procedural media engine: 500,000 unique pictures (#000,001–#500,000) and 500,000 unique playable animated motion clips with Web Audio soundscapes (#500,001–#1,000,000) across 8 atmospheric visual themes — zero extra storage bloat! Feed posts blend our 23 real photorealistic photos & 19 real MP4 videos alongside unique #1M procedural drops, with Play/Pause, Sound toggle, Full-Screen player, Next Unique Clip, and Settings counters.'],
           ['v3.2.2 Expanded Unique Bot Media & Zero-Repeat Deck', 'Added 11 brand-new photorealistic scenes as both lean JPEGs and playable 8s MP4 videos with unique ambient sound (aurora lake, rainy Tokyo alley, golden retriever, wood-fired pizza, coastal surf, sunset skatepark, matcha & croissants, alpine camp, vinyl lounge, cherry blossoms, home workout) — expanding the pool to 23 distinct photos and 19 distinct playable videos! Upgraded the 3M pre-public bot network with persistent Fisher-Yates zero-repeat shuffle decks, alternating photo & video drops, Watch tab syncing, unique combinatorial captions, and instant Unique Photo / Unique Video buttons in Settings.'],
@@ -9442,7 +9449,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
                   <div class="vb-stat"><strong>${fmtCompact(vs.friendReqs)}</strong><span>Friend Reqs</span></div>
                   <div class="vb-stat"><strong>${fmtCompact(vs.dms)}</strong><span>Bot DMs</span></div>
                 </div>
-                <p class="t-m" style="font-size:10.5px;">All old 8s clips were replaced by <strong>6 real 3:00 (180s) multi-chapter AI-scene MP4 reels</strong> (plus 23 real photos) hosted on GitHub Pages. The <strong>1,000,000 unique media catalog</strong> (500K pictures + 500K animated synth-audio clips) is rendered deterministically in-browser via a zero-repeat Feistel bijection (0 MB extra storage). Each user receives at most <strong>1 bot friend request per day</strong>.</p>
+                <p class="t-m" style="font-size:10.5px;">All 6 reels are <strong>true 24fps full-motion 3:00 MP4 videos</strong> (4,320 continuously moving frames each — rolling waves, aurora, rain & traffic, petals, breathing halos & beat-synced synthwave — not still-image slideshows), plus 23 real photos. The <strong>1,000,000 unique media catalog</strong> (500K pictures + 500K animated synth-audio clips) is rendered deterministically in-browser via a zero-repeat Feistel bijection (0 MB extra storage). Each user receives at most <strong>1 bot friend request per day</strong>.</p>
                 <div class="row" style="gap:6px;flex-wrap:wrap;">
                   ${vs.active ? `<button id="vbWaveBtn" class="btn btn-s btn-sm grow" type="button">⚡ Trigger Activity Wave</button><button id="vbGoPubBtn" class="btn btn-p btn-sm grow" type="button">🚀 Go Public</button>` : `<button id="vbResumeBtn" class="btn btn-p btn-sm btn-w" type="button">Resume Pre-Public 3M Bots</button>`}
                 </div>
@@ -10687,7 +10694,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
               cid: sl.cid || 'c-cal', cname: sl.cname || 'Daily Creatives',
               body: clean(sl.body || '', 320),
               tags: Array.isArray(sl.tags) ? sl.tags.slice(0, 5) : ['daily', 'video'],
-              videoPreview: { watchId, thumbKey: sl.thumbKey, videoUrl: safeVid, dur: 180, durLabel: '3:00', isReel: true, title: clean(sl.title || 'Daily AI-Scene Reel', 80) },
+              videoPreview: { watchId, thumbKey: sl.thumbKey, videoUrl: safeVid, dur: 180, durLabel: '3:00', isReel: true, title: clean(sl.title || 'Daily Motion Reel', 80) },
               tone: sl.tone || 'studio', mediaLbl: clean(sl.title || 'Daily Bot Video', 80),
               time: timeLbl, sortTs,
               likes: Number(sl.likes) || 54, liked: false, resparks: Number(sl.resparks) || 9, resparked: false, saved: false, comments: [],
