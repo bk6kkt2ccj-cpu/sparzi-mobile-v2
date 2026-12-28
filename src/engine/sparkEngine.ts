@@ -1,10 +1,10 @@
 // Sparzi Technologies
-// Spark Engine v1.3
+// Spark Engine v1.4
 // Personalized Content Ranking
 
 import type { FeedPost, PrivacySettings, UserProfile } from '../types/domain.ts';
 
-export const SPARK_ENGINE_VERSION = '1.3';
+export const SPARK_ENGINE_VERSION = '1.4';
 
 export interface SparkSignals {
   interest: number;
@@ -105,32 +105,38 @@ export function parseFreshnessScore(label: string): number {
   const lower = String(label || '').trim().toLowerCase();
   if (!lower || lower.includes('just now') || lower === 'now') return 100;
   if (/(^|\s)-\d+/.test(lower)) return 18;
+  const secsMatch = lower.match(/(?:^|\s)(\d+)\s*(?:s|sec|secs|second|seconds)\b/);
+  if (secsMatch) {
+    const secs = Number(secsMatch[1]);
+    return Number.isFinite(secs) ? Math.max(95, Math.round(100 - Math.min(60, secs) * 0.08)) : 18;
+  }
   const minsMatch = lower.match(/(?:^|\s)(\d+)\s*(?:m|min|mins|minute|minutes)\b/);
   if (minsMatch) {
     const mins = Number(minsMatch[1]);
-    return Math.max(58, Math.round(100 - mins * 0.7));
+    return Number.isFinite(mins) ? Math.max(58, Math.round(100 - Math.min(mins, 1000) * 0.7)) : 18;
   }
   const hrsMatch = lower.match(/(?:^|\s)(\d+)\s*(?:h|hr|hrs|hour|hours)\b/);
   if (hrsMatch) {
     const hrs = Number(hrsMatch[1]);
-    return Math.max(24, Math.round(58 - hrs * 1.4));
+    return Number.isFinite(hrs) ? Math.max(24, Math.round(58 - Math.min(hrs, 1000) * 1.4)) : 18;
   }
+  if (lower === 'today' || lower.includes('earlier today')) return 62;
   if (lower.includes('recent')) return 28;
   if (lower.includes('yesterday')) return 20;
   const daysMatch = lower.match(/(?:^|\s)(\d+)\s*(?:d|day|days)\b/);
   if (daysMatch) {
     const days = Number(daysMatch[1]);
-    return Math.max(8, Math.round(20 - Math.max(0, days - 1) * 2.5));
+    return Number.isFinite(days) ? Math.max(8, Math.round(20 - Math.max(0, Math.min(days, 1000) - 1) * 2.5)) : 8;
   }
   const wksMatch = lower.match(/(?:^|\s)(\d+)\s*(?:w|wk|wks|week|weeks)\b/);
   if (wksMatch) {
     const wks = Number(wksMatch[1]);
-    return Math.max(3, Math.round(10 - wks * 2));
+    return Number.isFinite(wks) ? Math.max(3, Math.round(10 - Math.min(wks, 1000) * 2)) : 3;
   }
   const mosMatch = lower.match(/(?:^|\s)(\d+)\s*(?:mo|mos|month|months)\b/);
   if (mosMatch) {
     const mos = Number(mosMatch[1]);
-    return Math.max(1, 4 - mos);
+    return Number.isFinite(mos) ? Math.max(1, 4 - Math.min(mos, 1000)) : 1;
   }
   if (/(?:^|\s)\d+\s*(?:y|yr|yrs|year|years)\b/.test(lower)) return 1;
   return 18;
@@ -235,18 +241,21 @@ export function deriveSparkSignals(post: FeedPost, ctx: RankContext): SparkSigna
  * Evaluates Spark Shield eligibility gates for a post.
  */
 export function deriveEligibility(post: FeedPost, ctx: RankContext): Eligibility {
-  const blocked = ctx.blockedUserIds.has(post.authorId) || ctx.mutedUserIds.has(post.authorId);
-  const inJoinedCircle = Boolean(post.circleId && ctx.joinedCircleIds.has(post.circleId));
+  const blocked =
+    Boolean(ctx.blockedUserIds && ctx.blockedUserIds.has(post.authorId)) ||
+    Boolean(ctx.mutedUserIds && ctx.mutedUserIds.has(post.authorId));
+  const inJoinedCircle = Boolean(post.circleId && ctx.joinedCircleIds && ctx.joinedCircleIds.has(post.circleId));
   const isFriend = Boolean(ctx.friendUserIds && ctx.friendUserIds.has(post.authorId));
   const isOwnPost = Boolean(ctx.currentUser && post.authorId === ctx.currentUser.id);
+  const audience = String(post.audience || '').trim().toLowerCase();
   const privacyAllowed =
-    post.audience === 'public' ||
+    audience === 'public' ||
     isOwnPost ||
     inJoinedCircle ||
-    (post.audience === 'friends' && (isFriend || isOwnPost));
+    (audience === 'friends' && (isFriend || isOwnPost));
   const safetyApproved = true;
   const normTags = (Array.isArray(post.tags) ? post.tags : []).map(normalizeTag).filter(Boolean);
-  const ageAppropriate = !ctx.settings.youthSafetyMode || !normTags.some((t) => YOUTH_BLOCKED_TAGS.has(t));
+  const ageAppropriate = !ctx.settings?.youthSafetyMode || !normTags.some((t) => YOUTH_BLOCKED_TAGS.has(t));
 
   return {
     safetyApproved,
@@ -257,7 +266,7 @@ export function deriveEligibility(post: FeedPost, ctx: RankContext): Eligibility
 }
 
 /**
- * Ranks eligible posts descending by Spark Engine v1.3 score.
+ * Ranks eligible posts descending by Spark Engine v1.4 score.
  * Posts failing any Spark Shield check return `null` from `calculateSparkScore` and are excluded.
  */
 export function rankFeedPosts(posts: FeedPost[], ctx: RankContext): RankedPost[] {

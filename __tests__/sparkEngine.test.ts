@@ -94,8 +94,8 @@ describe('Spark Engine v1.1 — Personalized Content Ranking', () => {
     }
   });
 
-  it('exposes version 1.3 and computes strictly monotonic freshness across m/h/d/w/mo/y and full words', () => {
-    assert.equal(SPARK_ENGINE_VERSION, '1.3');
+  it('exposes version 1.4 and computes strictly monotonic freshness across m/h/d/w/mo/y and full words', () => {
+    assert.equal(SPARK_ENGINE_VERSION, '1.4');
     const labels = ['Just now', '5m ago', '30m ago', '1h ago', '6h ago', 'Recent', 'Yesterday', '2d ago', '5d ago', '1w ago', '3w ago', '2mo ago', '1y ago'];
     const scores = labels.map(parseFreshnessScore);
     for (let i = 1; i < scores.length; i += 1) {
@@ -229,5 +229,28 @@ describe('Spark Engine v1.1 — Personalized Content Ranking', () => {
       settings: DEFAULT_PRIVACY_SETTINGS,
     });
     assert.equal(allowedFriend.length, 1);
+  });
+
+  it('supports v1.4 seconds/today/overflow-safe freshness and case-insensitive audience', () => {
+    assert.ok(parseFreshnessScore('15s ago') >= 95);
+    assert.equal(parseFreshnessScore('today'), 62);
+    assert.ok(parseFreshnessScore('today') > parseFreshnessScore('yesterday'));
+    assert.ok(Number.isFinite(parseFreshnessScore('999999999999d ago')));
+    assert.equal(parseFreshnessScore('999999999999d ago'), 8);
+
+    const upperPublic = {
+      ...SEED_POSTS[0],
+      authorId: 'user-stranger',
+      circleId: undefined,
+      audience: 'PUBLIC' as unknown as 'public',
+    };
+    const res = rankFeedPosts([upperPublic], {
+      currentUser: DEMO_PERSONAS[0],
+      joinedCircleIds: new Set(),
+      blockedUserIds: new Set(),
+      mutedUserIds: new Set(),
+      settings: DEFAULT_PRIVACY_SETTINGS,
+    });
+    assert.equal(res.length, 1);
   });
 });
