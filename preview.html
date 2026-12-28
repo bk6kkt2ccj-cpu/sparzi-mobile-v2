@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Sparzi" />
   <meta name="color-scheme" content="dark light" />
-  <meta name="theme-color" content="#080D18" />
+  <meta name="theme-color" content="#0A1120" />
   <meta name="referrer" content="no-referrer" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://xmgtvxfbkjvwvbkvlhch.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self';" />
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
@@ -114,14 +114,15 @@
     [hidden] { display: none !important; }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     html, body {
-      margin: 0; padding: 0; width: 100%; height: 100%; height: -webkit-fill-available; font-family: var(--font); color: var(--txt);
-      background: #0F141E;
+      margin: 0; padding: 0; width: 100%; height: 100%; min-height: 100lvh; min-height: -webkit-fill-available; font-family: var(--font); color: var(--txt);
+      background: var(--base);
       overflow: hidden;
       overscroll-behavior: none;
       -webkit-text-size-adjust: 100%;
       -webkit-font-smoothing: antialiased;
     }
-    .stage { position: fixed; top: var(--app-vvt, 0px); right: 0; left: 0; bottom: auto; width: 100%; height: 100vh; height: 100dvh; height: var(--app-dvh, 100dvh); display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start; padding: 0; gap: 0; overflow: hidden; }
+    .stage { position: fixed; inset: 0; width: 100%; height: 100%; min-height: 100lvh; display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start; padding: 0; gap: 0; overflow: hidden; background: var(--base); }
+    body.kb-open .stage { top: var(--app-vvt, 0px); bottom: auto; height: var(--app-dvh, 100dvh); min-height: 0; }
     .toolbar { display: none; }
     .frame {
       width: 100%; max-width: none; height: 100%;
@@ -426,11 +427,11 @@
     .sw::after { content: ""; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 999px; background: #FFF; transition: transform .15s ease; }
     .sw.on { background: var(--em); border-color: var(--em-hi); }
     .sw.on::after { transform: translateX(20px); }
-    .chat-wrap { display: flex; flex-direction: column; flex: 1; min-height: 0; height: 100%; overflow: hidden; background: var(--base); }
+    .chat-wrap { display: flex; flex-direction: column; flex: 1; min-height: 0; height: 100%; overflow: hidden; background: transparent; }
     .chat-hdr {
       display: flex; align-items: center; gap: 8px; flex-shrink: 0;
-      padding: calc(8px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) 8px calc(10px + env(safe-area-inset-left));
-      background: var(--deep); border-bottom: 1px solid var(--b-sub);
+      padding: calc(6px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) 7px calc(10px + env(safe-area-inset-left));
+      background: rgba(15, 23, 42, 0.55); border-bottom: 1px solid var(--b-sub);
     }
     .chat-scroll {
       flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden;
@@ -438,11 +439,11 @@
       padding: 10px calc(12px + env(safe-area-inset-right)) 10px calc(12px + env(safe-area-inset-left));
       display: flex; flex-direction: column; gap: 8px;
     }
-    .chat-dock { flex-shrink: 0; background: var(--void); border-top: 1px solid var(--b-sub); }
+    .chat-dock { flex-shrink: 0; background: rgba(10, 17, 32, 0.84); border-top: 1px solid var(--b-sub); }
     .chat-composer {
       display: flex; align-items: center; gap: 7px;
-      padding: 7px calc(12px + env(safe-area-inset-right)) calc(9px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left));
-      background: var(--void);
+      padding: 7px calc(12px + env(safe-area-inset-right)) max(8px, calc(env(safe-area-inset-bottom) - 6px)) calc(12px + env(safe-area-inset-left));
+      background: transparent;
     }
     .chat-composer .inp { font-size: 16px; min-height: 42px; padding: 8px 14px; border-radius: 999px; }
     body.in-chat .vp { overflow: hidden; }
@@ -851,8 +852,8 @@
     pre.export-pre { background: var(--void); border: 1px solid var(--b-sub); border-radius: 12px; padding: 10px; font-size: 11.5px; color: var(--em-hi); overflow-x: auto; margin: 0; }
     /* v3.0.0 Liquid Glass (iOS) & Material 3 Expressive (Android) Polish Layer */
     :root {
-      --void: #050911;
-      --base: #080D18;
+      --void: #0A1120;
+      --base: #0A1120;
       --deep: #0F172A;
       --card: rgba(19, 28, 46, 0.90);
       --elev: rgba(30, 42, 66, 0.92);
@@ -878,25 +879,34 @@
       background: var(--base);
       font-feature-settings: "cv02", "cv03", "cv04", "cv11";
     }
-    .vp {
+    .frame {
       background:
-        radial-gradient(ellipse 80% 42% at 15% 0%, rgba(24, 216, 87, 0.09), transparent 62%),
-        radial-gradient(ellipse 75% 38% at 88% 4%, rgba(56, 189, 248, 0.09), transparent 62%),
+        radial-gradient(ellipse 90% 34% at 15% 0%, rgba(24, 216, 87, 0.11), transparent 64%),
+        radial-gradient(ellipse 85% 32% at 88% 0%, rgba(56, 189, 248, 0.12), transparent 64%),
+        radial-gradient(ellipse 80% 24% at 50% 100%, rgba(56, 189, 248, 0.08), transparent 65%),
         var(--base);
+    }
+    body.light .frame {
+      background:
+        radial-gradient(ellipse 90% 34% at 12% 0%, rgba(16, 185, 129, 0.10), transparent 64%),
+        radial-gradient(ellipse 85% 32% at 88% 0%, rgba(56, 189, 248, 0.11), transparent 64%),
+        var(--base);
+    }
+    .vp {
+      background: transparent;
       scroll-behavior: smooth;
     }
     body.light .vp {
-      background:
-        radial-gradient(ellipse 80% 42% at 12% 0%, rgba(16, 185, 129, 0.09), transparent 62%),
-        radial-gradient(ellipse 75% 38% at 88% 2%, rgba(56, 189, 248, 0.10), transparent 62%),
-        var(--base);
+      background: transparent;
     }
     .topbar {
-      background: rgba(10, 15, 28, 0.72);
+      padding-top: calc(4px + env(safe-area-inset-top));
+      padding-bottom: 7px;
+      background: rgba(10, 17, 32, 0.34);
       -webkit-backdrop-filter: blur(12px);
       backdrop-filter: blur(12px);
-      border-bottom: 1px solid rgba(255, 255, 255, 0.09);
-      box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.04), 0 6px 24px rgba(0, 0, 0, 0.24);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.04);
     }
     body.light .topbar {
       background: rgba(255, 255, 255, 0.78);
@@ -948,7 +958,7 @@
       position: fixed;
       left: max(10px, env(safe-area-inset-left));
       right: max(10px, env(safe-area-inset-right));
-      bottom: max(10px, env(safe-area-inset-bottom));
+      bottom: max(6px, calc(env(safe-area-inset-bottom) - 14px));
       width: auto;
       max-width: 560px;
       margin: 0 auto;
@@ -1121,11 +1131,13 @@
     body.kb-open.in-live .toast.chat { bottom: 68px; }
     .lv-dock {
       display: flex; align-items: center; gap: 8px; flex-shrink: 0;
-      padding: 8px max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
-      background: var(--void); border-top: 1px solid var(--b-sub);
+      padding: 8px max(12px, env(safe-area-inset-right)) max(8px, calc(env(safe-area-inset-bottom) - 4px)) max(12px, env(safe-area-inset-left));
+      background: rgba(10, 17, 32, 0.84); border-top: 1px solid var(--b-sub);
     }
     body.kb-open .lv-dock { padding-bottom: 8px; }
     body.light .lv-dock { background: #FFFFFF; border-top-color: rgba(15, 23, 42, 0.10); }
+    body.light .chat-hdr { background: rgba(255, 255, 255, 0.72); }
+    body.light .chat-dock { background: rgba(237, 242, 248, 0.90); }
     /* v3.1.3 Spark AI Focus Mode — hide main bottom bar & keep composer unobstructed */
     body.in-ai .vp { overflow: hidden; }
     body.in-ai .tabbar { display: none !important; }
@@ -1133,8 +1145,8 @@
     body.kb-open.in-ai .toast.chat { bottom: 68px; }
     .ai-dock {
       display: flex; align-items: center; gap: 8px; flex-shrink: 0;
-      padding: 8px max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
-      background: var(--void); border-top: 1px solid var(--b-sub);
+      padding: 8px max(12px, env(safe-area-inset-right)) max(8px, calc(env(safe-area-inset-bottom) - 4px)) max(12px, env(safe-area-inset-left));
+      background: rgba(10, 17, 32, 0.84); border-top: 1px solid var(--b-sub);
     }
     body.kb-open .ai-dock { padding-bottom: 8px; }
     body.light .ai-dock { background: #FFFFFF; border-top-color: rgba(15, 23, 42, 0.10); }
@@ -1374,7 +1386,7 @@
   <div class="stage">
     <div id="frame" class="frame" role="application" aria-label="Sparzi Mobile 2.0">
       <header id="topbar" class="topbar" hidden></header>
-      <div id="demobar" class="demo-bar" hidden>v3.10.1 · Bug Fixes &amp; Spark Engine v1.3 Firmware</div>
+      <div id="demobar" class="demo-bar" hidden>v3.11.0 · Full Edge-to-Edge Flush Screen Layout</div>
       <div id="ptr" class="ptr" aria-live="polite" hidden><span id="ptrIco" class="ptr-ico">↓</span><span id="ptrTxt">Pull down to refresh…</span></div>
       <main id="vp" class="vp"></main>
       <nav id="tabbar" class="tabbar" aria-label="Primary tabs" hidden></nav>
@@ -3818,7 +3830,7 @@
         draft.aud = 'friends';
       }
 
-      const APP_VERSION = '3.10.1';
+      const APP_VERSION = '3.11.0';
       // ---- v2.3.4 Share Demo Link, QR Code & Invite Onboarding ----
       const SHARE_SIGNUP_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html?start=signup';
       const SHARE_DUAL_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/side-by-side.html';
@@ -4480,6 +4492,7 @@
       function openChangelog() {
         const h = document.getElementById('modalHost'); h.hidden = false;
         const items = [
+          ['v3.11.0 Full Edge-to-Edge Flush Screen (No Black Bezels)', 'Removed the top and bottom black bezel gaps across the entire app on iPhone & Android: pinned .stage to true fixed inset: 0 (only resizing via visualViewport when the keyboard is actually open so closed-keyboard screens never stop short above the home indicator!), extended ambient background gradients seamlessly behind the status bar & home indicator on every screen (Home, Watch, Create, Circles, My Space, Messages/DM, Live, AI, Welcome, Login, Create Account, Settings, People, Notifications, and Reels), matched theme-color & manifest colors cleanly, tightened topbar safe-area padding, and tucked the floating dock cleanly above the home indicator.'],
           ['v3.10.1 Bug Fixes & Spark Engine v1.3 Firmware', 'Upgraded Spark Engine to v1.3 across both the live demo and main codebase: added word-boundary interest matching (so short terms like #art or #ai stop falsely boosting unrelated words), strict friends-only privacy gating inside Spark Shield, full-word freshness parsing (minutes/hours/days/weeks/months/years) with negative-value protection, hardened prototype-key guards (toString/valueOf/hasOwnProperty) & null-safe counters in recordSparkMl()/getVideoRecReason(), switched recordSparkMl() to debounced saveSoon() so Like/Repost/Save taps stay instant, and reset Profile Anthem animation cleanly on sign-out.'],
           ['v3.10.0 Auto-Play Reels & Clean Full-Screen Viewer', 'Reels now auto-play automatically when scrolled into view on Home and Watch (1 active video at a time, auto-pausing offscreen to keep speed & memory rock solid). Tapping any reel opens a clean edge-to-edge full-screen viewer showing just the video, a floating Back button (top-left), and a single Comment bar (bottom) — swipe continuously to the next reel forever until you tap Back!'],
           ['v3.9.1 Removed My Space Theme Swatches', 'Removed the Space Theme color swatch picker and custom accent theming from My Space, restoring the unified Sparzi brand styling while keeping Mood/Status Note, Profile Anthem, Profile Completeness, Highlights, Top Friends, Badges, Reach mini-insights, and clickable Groups.'],
@@ -5090,7 +5103,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
       }
 
       function rWelcome(vp) {
-        vp.innerHTML = `<div style="flex:1;width:100%;min-height:100%;display:flex;flex-direction:column;justify-content:space-between;align-items:center;text-align:center;padding:calc(28px + env(safe-area-inset-top)) 22px calc(24px + env(safe-area-inset-bottom));background:linear-gradient(180deg, var(--elev) 0%, var(--base) 100%);gap:20px;">
+        vp.innerHTML = `<div style="flex:1;width:100%;min-height:100%;display:flex;flex-direction:column;justify-content:space-between;align-items:center;text-align:center;padding:calc(16px + env(safe-area-inset-top)) 22px max(18px, env(safe-area-inset-bottom));background:transparent;gap:20px;">
           <span class="pill p-em">NEW v3.1.0 · LIVE POST ACTIVITY</span>
           <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;flex:1;max-width:460px;">
             <div style="padding:16px 20px;border-radius:28px;background:var(--card);border:1px solid var(--b-sub);box-shadow:0 12px 32px rgba(0,0,0,0.28);">${logo(104)}</div>
@@ -12116,7 +12129,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         }
         const isLight = resolveIsLightTheme();
         document.body.classList.toggle('light', isLight);
-        const tcMeta = document.querySelector('meta[name="theme-color"]'); if (tcMeta) tcMeta.setAttribute('content', isLight ? '#EDF2F8' : '#080D18');
+        const tcMeta = document.querySelector('meta[name="theme-color"]'); if (tcMeta) tcMeta.setAttribute('content', isLight ? '#EDF2F8' : '#0A1120');
         document.body.classList.toggle('hc', Boolean(state.settings.highContrastBoost));
         document.body.classList.toggle('rm', Boolean(state.settings.reducedMotion));
         if (typeof closeActiveProcFs === 'function') closeActiveProcFs();
@@ -12138,12 +12151,17 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         if (!vv) return;
         const h = Math.round(vv.height);
         const top = Math.max(0, Math.round(vv.offsetTop || 0));
-        document.documentElement.style.setProperty('--app-dvh', `${h}px`);
-        document.documentElement.style.setProperty('--app-vvt', `${top}px`);
         const focusedInp = document.activeElement && (document.activeElement.tagName === 'INPUT' || document.activeElement.tagName === 'TEXTAREA');
-        if (!focusedInp) maxSeenWinH = window.innerHeight;
+        if (!focusedInp) maxSeenWinH = Math.max(window.innerHeight, h);
         const kbOpen = Boolean(focusedInp) && (h < (maxSeenWinH - 110) || document.activeElement.id === 'minp');
         document.body.classList.toggle('kb-open', kbOpen);
+        if (kbOpen) {
+          document.documentElement.style.setProperty('--app-dvh', `${h}px`);
+          document.documentElement.style.setProperty('--app-vvt', `${top}px`);
+        } else {
+          document.documentElement.style.removeProperty('--app-dvh');
+          document.documentElement.style.removeProperty('--app-vvt');
+        }
         if (document.body.classList.contains('in-chat')) {
           requestAnimationFrame(scrollChatBottom);
           setTimeout(scrollChatBottom, 90);

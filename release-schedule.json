@@ -1,7 +1,7 @@
 {
   "app": "Sparzi Mobile 2.0 Live Demo",
   "url": "https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html",
-  "currentVersion": "3.10.1",
+  "currentVersion": "3.11.0",
   "cadence": {
     "miniBugFixUpdates": {
       "frequency": "every_2_weeks",
@@ -43,21 +43,19 @@
   },
   "lastUpdated": "2026-12-28",
   "latestReleaseNotes": [
-    "Upgraded Spark Engine to v1.3 on both main and the live demo with word-boundary interest matching (stops #art/#ai from falsely boosting unrelated words) and full-word/negative-safe freshness parsing",
-    "Tightened Spark Shield privacy gating so friends-only/private posts are excluded for non-friends in both rankFeedPosts() and rankList()",
-    "Hardened recordSparkMl() & getVideoRecReason() with prototype-key guards (toString/valueOf/hasOwnProperty) and null-safe counters, and switched recordSparkMl() to debounced saveSoon() so Like/Repost/Save taps stay instant",
-    "Reset Profile Anthem animation cleanly on sign-out so state never leaks between accounts"
+    "Pinned .stage to true fixed inset: 0 across the entire app (only resizing via visualViewport when a keyboard is open) to remove the bottom black bezel strip on iPhone & Android",
+    "Moved ambient emerald/blue gradients onto .frame behind a translucent topbar and flush bottom edge so every screen (Home, Watch, Create, Circles, My Space, DM, Live, AI, Welcome, Login, Settings, People, Notifications, Reels) fills cleanly top-to-bottom",
+    "Matched meta theme-color, demo.webmanifest colors (#0A1120), DM/Live/AI docks, and tucked the floating dock neatly above the home indicator"
   ],
   "latestNotes": {
-    "version": "3.10.1",
+    "version": "3.11.0",
     "date": "2026-12-28",
     "type": "fix",
-    "title": "Bug Fixes & Spark Engine v1.3 Firmware",
+    "title": "Full Edge-to-Edge Flush Screen Layout",
     "highlights": [
-      "Upgraded Spark Engine to v1.3 on both main and the live demo with word-boundary interest matching (stops #art/#ai from falsely boosting unrelated words) and full-word/negative-safe freshness parsing",
-      "Tightened Spark Shield privacy gating so friends-only/private posts are excluded for non-friends in both rankFeedPosts() and rankList()",
-      "Hardened recordSparkMl() & getVideoRecReason() with prototype-key guards (toString/valueOf/hasOwnProperty) and null-safe counters, and switched recordSparkMl() to debounced saveSoon() so Like/Repost/Save taps stay instant",
-      "Reset Profile Anthem animation cleanly on sign-out so state never leaks between accounts"
+      "Pinned .stage to true fixed inset: 0 across the entire app (only resizing via visualViewport when a keyboard is open) to remove the bottom black bezel strip on iPhone & Android",
+      "Moved ambient emerald/blue gradients onto .frame behind a translucent topbar and flush bottom edge so every screen (Home, Watch, Create, Circles, My Space, DM, Live, AI, Welcome, Login, Settings, People, Notifications, Reels) fills cleanly top-to-bottom",
+      "Matched meta theme-color, demo.webmanifest colors (#0A1120), DM/Live/AI docks, and tucked the floating dock neatly above the home indicator"
     ]
   }
 }
