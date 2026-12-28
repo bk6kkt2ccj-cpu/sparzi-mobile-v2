@@ -1,7 +1,7 @@
 {
   "app": "Sparzi Mobile 2.0 Live Demo",
   "url": "https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html",
-  "currentVersion": "3.10.0",
+  "currentVersion": "3.10.1",
   "cadence": {
     "miniBugFixUpdates": {
       "frequency": "every_2_weeks",
@@ -43,21 +43,21 @@
   },
   "lastUpdated": "2026-12-28",
   "latestReleaseNotes": [
-    "Reels now auto-play automatically once scrolled into view on Home and Watch (single active video at a time, auto-pausing offscreen to keep performance smooth)",
-    "Tapping any reel opens a clean edge-to-edge full-screen viewer showing just the video, a floating Back button (top-left), and a single Comment bar (bottom)",
-    "Full-screen Reels support continuous infinite vertical scrolling (plus auto-advance when a reel finishes) with a \u00b11 active decoder window until you tap Back",
-    "Comments posted inside Full-Screen Reels save straight into Watch comments (and mirrored Home posts when linked) with confirmation toast layered cleanly above the comment bar"
+    "Upgraded Spark Engine to v1.3 on both main and the live demo with word-boundary interest matching (stops #art/#ai from falsely boosting unrelated words) and full-word/negative-safe freshness parsing",
+    "Tightened Spark Shield privacy gating so friends-only/private posts are excluded for non-friends in both rankFeedPosts() and rankList()",
+    "Hardened recordSparkMl() & getVideoRecReason() with prototype-key guards (toString/valueOf/hasOwnProperty) and null-safe counters, and switched recordSparkMl() to debounced saveSoon() so Like/Repost/Save taps stay instant",
+    "Reset Profile Anthem animation cleanly on sign-out so state never leaks between accounts"
   ],
   "latestNotes": {
-    "version": "3.10.0",
+    "version": "3.10.1",
     "date": "2026-12-28",
-    "type": "feature",
-    "title": "Reels Auto-Play & Clean Full-Screen Viewer",
+    "type": "fix",
+    "title": "Bug Fixes & Spark Engine v1.3 Firmware",
     "highlights": [
-      "Reels now auto-play automatically once scrolled into view on Home and Watch (single active video at a time, auto-pausing offscreen to keep performance smooth)",
-      "Tapping any reel opens a clean edge-to-edge full-screen viewer showing just the video, a floating Back button (top-left), and a single Comment bar (bottom)",
-      "Full-screen Reels support continuous infinite vertical scrolling (plus auto-advance when a reel finishes) with a \u00b11 active decoder window until you tap Back",
-      "Comments posted inside Full-Screen Reels save straight into Watch comments (and mirrored Home posts when linked) with confirmation toast layered cleanly above the comment bar"
+      "Upgraded Spark Engine to v1.3 on both main and the live demo with word-boundary interest matching (stops #art/#ai from falsely boosting unrelated words) and full-word/negative-safe freshness parsing",
+      "Tightened Spark Shield privacy gating so friends-only/private posts are excluded for non-friends in both rankFeedPosts() and rankList()",
+      "Hardened recordSparkMl() & getVideoRecReason() with prototype-key guards (toString/valueOf/hasOwnProperty) and null-safe counters, and switched recordSparkMl() to debounced saveSoon() so Like/Repost/Save taps stay instant",
+      "Reset Profile Anthem animation cleanly on sign-out so state never leaks between accounts"
     ]
   }
 }
