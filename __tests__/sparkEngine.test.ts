@@ -94,8 +94,8 @@ describe('Spark Engine v1.1 — Personalized Content Ranking', () => {
     }
   });
 
-  it('exposes version 1.4 and computes strictly monotonic freshness across m/h/d/w/mo/y and full words', () => {
-    assert.equal(SPARK_ENGINE_VERSION, '1.4');
+  it('exposes version 1.5 and computes strictly monotonic freshness across m/h/d/w/mo/y and full words', () => {
+    assert.equal(SPARK_ENGINE_VERSION, '1.5');
     const labels = ['Just now', '5m ago', '30m ago', '1h ago', '6h ago', 'Recent', 'Yesterday', '2d ago', '5d ago', '1w ago', '3w ago', '2mo ago', '1y ago'];
     const scores = labels.map(parseFreshnessScore);
     for (let i = 1; i < scores.length; i += 1) {
@@ -252,5 +252,31 @@ describe('Spark Engine v1.1 — Personalized Content Ranking', () => {
       settings: DEFAULT_PRIVACY_SETTINGS,
     });
     assert.equal(res.length, 1);
+  });
+
+  it('safely skips null posts, clamps NaN counts, and boosts posts with comment likes (v1.5)', () => {
+    const basePost = {
+      ...SEED_POSTS[0],
+      likesCount: Number.NaN,
+      resparkCount: -5,
+      comments: [{ id: 'c1', authorId: 'user-tariq', authorName: 'Tariq', authorHandle: 'tariq.demo', body: 'Nice!', createdAtLabel: '1m ago', likes: 0 }],
+    };
+    const likedPost = {
+      ...basePost,
+      comments: [{ id: 'c1', authorId: 'user-tariq', authorName: 'Tariq', authorHandle: 'tariq.demo', body: 'Nice!', createdAtLabel: '1m ago', likes: 8 }],
+    };
+    const ctx = {
+      currentUser: DEMO_PERSONAS[0],
+      joinedCircleIds: new Set(['c-build']),
+      blockedUserIds: new Set<string>(),
+      mutedUserIds: new Set<string>(),
+      settings: DEFAULT_PRIVACY_SETTINGS,
+    };
+    const sigBase = deriveSparkSignals(basePost, ctx);
+    const sigLiked = deriveSparkSignals(likedPost, ctx);
+    assert.ok(Number.isFinite(sigBase.engagement) && sigBase.engagement >= 0);
+    assert.ok(sigLiked.engagement > sigBase.engagement);
+    const ranked = rankFeedPosts([null as unknown as typeof basePost, basePost, likedPost], ctx);
+    assert.equal(ranked.length, 2);
   });
 });

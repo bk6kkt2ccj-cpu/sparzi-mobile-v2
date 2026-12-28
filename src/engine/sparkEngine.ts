@@ -1,10 +1,10 @@
 // Sparzi Technologies
-// Spark Engine v1.4
+// Spark Engine v1.5
 // Personalized Content Ranking
 
 import type { FeedPost, PrivacySettings, UserProfile } from '../types/domain.ts';
 
-export const SPARK_ENGINE_VERSION = '1.4';
+export const SPARK_ENGINE_VERSION = '1.5';
 
 export interface SparkSignals {
   interest: number;
@@ -214,18 +214,26 @@ export function deriveSparkSignals(post: FeedPost, ctx: RankContext): SparkSigna
       (body.length >= 60 ? 10 : 0),
   );
 
-  const pollVotes = post.poll ? post.poll.options.reduce((sum, o) => sum + o.votes, 0) : 0;
+  const pollVotes =
+    post.poll && Array.isArray(post.poll.options)
+      ? post.poll.options.reduce((sum, o) => sum + Math.max(0, Number.isFinite(Number(o?.votes)) ? Number(o.votes) : 0), 0)
+      : 0;
+  const cmts = Array.isArray(post.comments) ? post.comments : [];
+  const commentLikes = cmts.reduce((sum, c) => sum + Math.max(0, Number.isFinite(Number((c as { likes?: number })?.likes)) ? Number((c as { likes?: number }).likes) : 0), 0);
+  const safeLikes = Math.max(0, Number.isFinite(Number(post.likesCount)) ? Number(post.likesCount) : 0);
+  const safeResparts = Math.max(0, Number.isFinite(Number(post.resparkCount)) ? Number(post.resparkCount) : 0);
   const engagementRaw =
-    (post.likesCount || 0) * 0.45 +
-    (post.resparkCount || 0) * 1.4 +
-    (post.comments?.length || 0) * 10 +
+    safeLikes * 0.45 +
+    safeResparts * 1.4 +
+    cmts.length * 10 +
+    commentLikes * 1.5 +
     pollVotes * 0.25;
   const engagement = Math.min(100, Math.round(engagementRaw));
 
   const freshness = Math.round(parseFreshnessScore(post.createdAtLabel));
 
   // Reward safe, helpful discovery outside the user's immediate joined Circles & friends
-  const discovery = inJoinedCircle || isFriend ? 42 : post.audience === 'public' ? 88 : 55;
+  const discovery = inJoinedCircle || isFriend ? 42 : String(post.audience || '').trim().toLowerCase() === 'public' ? 88 : 55;
 
   return {
     interest: normalize(Math.round(interest)),
@@ -266,12 +274,14 @@ export function deriveEligibility(post: FeedPost, ctx: RankContext): Eligibility
 }
 
 /**
- * Ranks eligible posts descending by Spark Engine v1.4 score.
+ * Ranks eligible posts descending by Spark Engine v1.5 score.
  * Posts failing any Spark Shield check return `null` from `calculateSparkScore` and are excluded.
  */
 export function rankFeedPosts(posts: FeedPost[], ctx: RankContext): RankedPost[] {
+  if (!Array.isArray(posts)) return [];
   const ranked: RankedPost[] = [];
   for (const post of posts) {
+    if (!post || typeof post !== 'object') continue;
     const signals = deriveSparkSignals(post, ctx);
     const eligibility = deriveEligibility(post, ctx);
     const score = calculateSparkScore(signals, eligibility, ctx.customWeights);
