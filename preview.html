@@ -1308,13 +1308,40 @@
     .w-acts-5 .act { min-height: 36px; font-size: 11px; padding: 0 3px; border-radius: 10px; white-space: nowrap; }
     .w-spd-btn { min-height: 24px; padding: 0 7px; border-radius: 999px; border: 1px solid var(--b-sub); background: var(--deep); color: var(--txt2); font-size: 10.5px; font-weight: 800; cursor: pointer; font-variant-numeric: tabular-nums; }
     .w-pl-card { display: flex; flex-direction: row; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 13px; }
+    /* v3.9.0 My Space 2.0 */
+    .ms-note-pill { display: inline-flex; align-items: center; gap: 6px; padding: 6px 11px; border-radius: 999px; background: var(--deep); border: 1px solid var(--b-sub); font-size: 12.5px; font-weight: 700; color: var(--txt); cursor: pointer; align-self: flex-start; max-width: 100%; }
+    .ms-note-pill span.ms-note-txt { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .ms-swatch-row { display: inline-flex; align-items: center; gap: 7px; }
+    .ms-swatch { width: 22px; height: 22px; border-radius: 999px; border: 2px solid transparent; cursor: pointer; padding: 0; transition: transform .15s ease; }
+    .ms-swatch.on { border-color: #FFFFFF; transform: scale(1.15); box-shadow: 0 0 0 2px rgba(255,255,255,0.22); }
+    body.light .ms-swatch.on { border-color: #0F172A; }
+    .ms-anthem { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 14px; background: var(--deep); border: 1px solid var(--b-sub); }
+    .ms-eq { display: inline-flex; align-items: flex-end; gap: 2px; height: 14px; width: 14px; flex-shrink: 0; }
+    .ms-eq i { display: block; width: 3px; border-radius: 2px; background: var(--ms-accent, #22C55E); height: 4px; }
+    .ms-anthem.playing .ms-eq i:nth-child(1) { animation: msEq 0.7s infinite ease-in-out alternate; }
+    .ms-anthem.playing .ms-eq i:nth-child(2) { animation: msEq 0.55s 0.15s infinite ease-in-out alternate; }
+    .ms-anthem.playing .ms-eq i:nth-child(3) { animation: msEq 0.65s 0.3s infinite ease-in-out alternate; }
+    @keyframes msEq { from { height: 4px; } to { height: 14px; } }
+    .ms-hl-btn { display: flex; flex-direction: column; align-items: center; gap: 5px; background: none; border: none; color: var(--txt2); cursor: pointer; font-size: 11px; font-weight: 700; width: 64px; flex-shrink: 0; padding: 0; }
+    .ms-hl-ring { width: 54px; height: 54px; border-radius: 999px; border: 2px solid var(--ms-accent, #22C55E); background: var(--deep); display: flex; align-items: center; justify-content: center; font-size: 22px; }
+    .ms-badge-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .ms-badge-card { padding: 10px 11px; border-radius: 14px; border: 1px solid var(--b-sub); background: var(--deep); display: flex; align-items: center; gap: 9px; opacity: 0.58; }
+    .ms-badge-card.unlocked { opacity: 1; border-color: var(--ms-accent, var(--em-brd)); background: var(--em-soft); }
+    .ms-topf-btn { display: flex; flex-direction: column; align-items: center; gap: 4px; background: none; border: none; color: inherit; cursor: pointer; width: 62px; flex-shrink: 0; padding: 0; }
+    .ms-insights { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .ms-ins-box { background: var(--deep); border: 1px solid var(--b-sub); border-radius: 12px; padding: 8px 4px; text-align: center; }
+    .ms-ins-box strong { font-size: 15px; display: block; color: var(--ms-accent, var(--em-hi)); font-variant-numeric: tabular-nums; }
+    .ms-ins-box span { font-size: 10px; color: var(--muted); font-weight: 700; }
+    .ms-comp-bar { height: 7px; border-radius: 999px; background: rgba(255,255,255,0.10); overflow: hidden; }
+    .ms-comp-bar > i { display: block; height: 100%; border-radius: 999px; background: var(--ms-accent, #22C55E); transition: width .22s ease; }
+    body.light .ms-comp-bar { background: rgba(15,23,42,0.10); }
   </style>
 </head>
 <body>
   <div class="stage">
     <div id="frame" class="frame" role="application" aria-label="Sparzi Mobile 2.0">
       <header id="topbar" class="topbar" hidden></header>
-      <div id="demobar" class="demo-bar" hidden>v3.8.1 · Watch 2.0 — Playlists, Comments, History &amp; Streaks</div>
+      <div id="demobar" class="demo-bar" hidden>v3.9.0 · My Space 2.0 — Moods, Themes, Top Friends &amp; Badges</div>
       <div id="ptr" class="ptr" aria-live="polite" hidden><span id="ptrIco" class="ptr-ico">↓</span><span id="ptrTxt">Pull down to refresh…</span></div>
       <main id="vp" class="vp"></main>
       <nav id="tabbar" class="tabbar" aria-label="Primary tabs" hidden></nav>
@@ -3756,7 +3783,7 @@
         draft.aud = 'friends';
       }
 
-      const APP_VERSION = '3.8.1';
+      const APP_VERSION = '3.9.0';
       // ---- v2.3.4 Share Demo Link, QR Code & Invite Onboarding ----
       const SHARE_SIGNUP_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html?start=signup';
       const SHARE_DUAL_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/side-by-side.html';
@@ -4410,6 +4437,7 @@
       function openChangelog() {
         const h = document.getElementById('modalHost'); h.hidden = false;
         const items = [
+          ['v3.9.0 My Space 2.0 (Personal Hub Upgrade)', 'Rebuilt My Space with classic personality + modern retention features: live Mood / Status Note pill (6 moods + custom note), 5 Space Theme accent swatches (Emerald / Ocean / Sunset / Violet / Rose), Profile Anthem card with animated equalizer toggle, Profile Completeness tracker with one-tap next steps, Highlights reel (+ create custom highlights), interactive Top Friends strip (with blue online dots & blue verified checkmarks), dynamic Badges & Achievements trophy shelf tied to real app actions, My Space Reach mini-insights (likes/reposts/comments/total XP) inside Activity, clickable Groups tab with online counts, Share Profile button, and fast in-place Like/Repost updates using saveSoon().'],
           ['v3.8.0 Watch 2.0 (Video Hub Upgrade)', 'Upgraded Watch to keep new and returning viewers engaged: Watch Streak & XP card with 3 daily check-ins (Watch, Like/Save, Comment/Share), new For You / Following / Saved / History / Playlists tabs, live search across title/creator/#tags, Continue Watching rail, Live Rooms carousel, + Post Video shortcut, clickable creator profiles (with blue online dots & blue verified checkmarks), clickable #tags, playback speed cycle (0.75×–2×), interactive video Comments drawer with simulated creator replies, Share sheet, and custom Playlists (+ Watch Later) — all keeping v3.6.2 preload="none" speed & 24-card DOM cap intact.'],
           ['v3.7.0 Circles 2.0 (Community Hub Upgrade)', 'Rebuilt Circles to keep both new and returning members engaged: create your own custom Circle (+ Create Circle), browse Discover / My Circles / Trending / Challenges / Events tabs with category chips & full channel/description search, earn daily Circle Streaks & XP levels, check in with 3 daily quests, see Suggested Circles matched to your interests and active online counts (blue dot). Inside every Circle: interactive inner tabs for Feed (clickable #channel filters, inline Quick Post + Poll composer, rich posts with photos/likes/comments/pins), Weekly Challenges (+25 XP), Community Events (live RSVPs + Create Event), Members Leaderboard (with blue online dots & blue verified checkmarks), Live Circle Channel Chat (with friendly simulated replies), and Community Rules + Invite Friend & Mute toggle.'],
           ['v3.6.2 Performance & Stability Update (Faster & Crash-Free)', 'Eliminated video decoder & RAM crashes: switched feed, Watch, profile, and Full-Screen Reel videos to lazy preload="none" (0 MB downloaded until played instead of 30–84 MB on load/scroll), capped active decoders with automatic screen-leave & offscreen video teardown, and windowed Full-Screen Reels to ±1 active slide. Fixed the broken video:not([paused]) eviction selector, lowered Home/Watch DOM caps (180→30 posts, 120→36 Watch extras / 24 live cards), added content-visibility virtualization, tuned GPU backdrop blurs & dock transitions for smooth scrolling, added in-place Like/Repost/Save updates with debounced localStorage saves (cutting tap lag from ~129ms to <5ms), and made procedural canvases lazy + 24fps.'],
@@ -10379,18 +10407,194 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         });
       }
 
+      // ---- v3.9.0 My Space 2.0 Engine (Mood Note, Themes, Anthem, Highlights, Top Friends, Badges, Reach) ----
+      let msAnthemPlaying = false;
+      const MS_THEMES = {
+        emerald: { label: 'Emerald', color: '#22C55E', glow: 'rgba(34,197,94,0.22)' },
+        ocean:   { label: 'Ocean',   color: '#38BDF8', glow: 'rgba(56,189,248,0.22)' },
+        sunset:  { label: 'Sunset',  color: '#F59E0B', glow: 'rgba(245,158,11,0.22)' },
+        violet:  { label: 'Violet',  color: '#A78BFA', glow: 'rgba(167,139,250,0.22)' },
+        rose:    { label: 'Rose',    color: '#FB7185', glow: 'rgba(251,113,133,0.22)' }
+      };
+      const MS_MOODS = [
+        ['😎', 'Chill'], ['🔥', 'Creating'], ['☕', 'Coffee run'],
+        ['🎵', 'Vibing'], ['🌿', 'Outdoors'], ['📚', 'Focused']
+      ];
+      const MS_TRACKS = [
+        { title: 'Midnight Lo-Fi Loop', artist: 'Kai Novak · Sparzi Audio' },
+        { title: 'Golden Hour Drive', artist: 'Elena Ortiz · Ambient Cut' },
+        { title: 'Rainy Window Study', artist: 'Calm Creators Mix' },
+        { title: 'Morning Matcha Beat', artist: 'Indie Builders Radio' }
+      ];
+
+      function ensureMySpaceV2State() {
+        if (!state.mySpaceMeta || typeof state.mySpaceMeta !== 'object') {
+          state.mySpaceMeta = {
+            theme: 'emerald',
+            moodEmoji: '🔥',
+            moodLabel: 'Creating',
+            statusNote: 'Polishing Sparzi & checking out new Circles!',
+            anthem: { title: MS_TRACKS[0].title, artist: MS_TRACKS[0].artist },
+            highlights: [
+              { id: 'hl-1', emoji: '📸', label: 'Best Shots', note: 'Favorite snapshots & weekend adventures.' },
+              { id: 'hl-2', emoji: '✨', label: 'Daily Wins', note: 'Small wins, habits & creative milestones.' },
+              { id: 'hl-3', emoji: '🎬', label: 'Fav Reels', note: 'Go-to clips for focus & inspiration.' }
+            ],
+            showBadges: true
+          };
+        }
+        const m = state.mySpaceMeta;
+        if (!MS_THEMES[m.theme]) m.theme = 'emerald';
+        if (!Array.isArray(m.highlights)) m.highlights = [];
+        if (!m.anthem || !m.anthem.title) m.anthem = { title: MS_TRACKS[0].title, artist: MS_TRACKS[0].artist };
+        return m;
+      }
+
+      function computeMySpaceBadges(u, myP, photoP, videoP, jC) {
+        const cMeta = state.circleMeta || {};
+        const wMeta = state.watchMeta || {};
+        const plCnt = Array.isArray(state.watchPlaylists) ? state.watchPlaylists.length : 0;
+        const streakBest = Math.max(cMeta.streak || 0, wMeta.streak || 0);
+        return [
+          { emoji: '✨', title: 'First Spark', desc: 'Share your first post', unlocked: myP.length >= 1 },
+          { emoji: '◎', title: 'Circle Member', desc: 'Join 2+ Circles', unlocked: jC.length >= 2 },
+          { emoji: '🛠', title: 'Circle Builder', desc: 'Create a custom Circle', unlocked: state.circles.some(c => c.isCustom) },
+          { emoji: '📺', title: 'Reel Watcher', desc: 'Watch or save a video', unlocked: (wMeta.watchedToday || 0) >= 1 || (state.watchHistory || []).length >= 1 || (state.watch || []).some(w => w.saved) },
+          { emoji: '📚', title: 'Playlist Curator', desc: 'Own 2+ playlists', unlocked: plCnt >= 2 },
+          { emoji: '🔥', title: 'Streak Starter', desc: 'Reach a 2-day streak', unlocked: streakBest >= 2 },
+          { emoji: '📸', title: 'Visual Creator', desc: 'Share a photo or video', unlocked: photoP.length + videoP.length >= 1 },
+          { emoji: '🛡', title: 'Safety Champ', desc: 'Privacy protections ON', unlocked: Boolean(state.settings.privateProfile && state.settings.privatePostsAndMedia) }
+        ];
+      }
+
+      function openMoodModal() {
+        const m = ensureMySpaceV2State();
+        let emo = m.moodEmoji || '😎';
+        let lbl = m.moodLabel || 'Chill';
+        const h = document.getElementById('modalHost'); h.hidden = false;
+        h.innerHTML = `<div class="modal-bg" id="mbg"><div class="modal" role="dialog" aria-modal="true" aria-label="Update mood note">
+          <div class="rb"><h3 class="t-s">Update Mood &amp; Note</h3><button class="ico-btn" id="mclose" type="button" aria-label="Close">✕</button></div>
+          <div class="row wrap" style="gap:6px;">
+            ${MS_MOODS.map(([e, l]) => `<button class="chip ${e===emo?'on':''}" data-ms-m="${esc(e)}" data-ms-ml="${esc(l)}" type="button" style="min-height:34px;padding:0 11px;">${e} ${esc(l)}</button>`).join('')}
+          </div>
+          <div><label class="lbl" for="msNoteIn">Status Note (up to 60 chars)</label><input id="msNoteIn" class="inp" maxlength="60" value="${esc(m.statusNote || '')}" placeholder="What’s your vibe right now?"/></div>
+          <div class="row"><button id="msNoteClr" class="btn btn-s btn-sm" type="button">Clear</button><button id="msNoteSave" class="btn btn-p btn-sm grow" type="button">Save Note</button></div>
+        </div></div>`;
+        h.querySelector('#mclose').onclick = closeModal;
+        h.querySelector('#mbg').onclick = (e) => { if (e.target.id === 'mbg') closeModal(); };
+        h.querySelectorAll('[data-ms-m]').forEach(b => b.onclick = () => {
+          emo = b.getAttribute('data-ms-m'); lbl = b.getAttribute('data-ms-ml');
+          h.querySelectorAll('[data-ms-m]').forEach(x => x.classList.toggle('on', x === b));
+        });
+        h.querySelector('#msNoteClr').onclick = () => { m.statusNote = ''; save(); closeModal(); render(); toast('Status note cleared'); };
+        h.querySelector('#msNoteSave').onclick = () => {
+          m.moodEmoji = emo; m.moodLabel = lbl;
+          m.statusNote = clean(h.querySelector('#msNoteIn').value, 60);
+          save(); closeModal(); render(); toast(`Mood updated: ${emo} ${lbl}`);
+        };
+      }
+
+      function openAnthemModal() {
+        const m = ensureMySpaceV2State();
+        const h = document.getElementById('modalHost'); h.hidden = false;
+        h.innerHTML = `<div class="modal-bg" id="mbg"><div class="modal" role="dialog" aria-modal="true" aria-label="Pick Profile Anthem">
+          <div class="rb"><h3 class="t-s">🎵 Profile Anthem</h3><button class="ico-btn" id="mclose" type="button" aria-label="Close">✕</button></div>
+          <p class="t-m" style="font-size:12px;">Pick a soundtrack vibe for your My Space card (demo display — zero audio data downloaded).</p>
+          <div class="col" style="gap:7px;">
+            ${MS_TRACKS.map((tr, i) => `<button class="card" data-ms-tr="${i}" type="button" style="text-align:left;cursor:pointer;padding:10px 12px;width:100%;">
+              <div class="rb"><div class="col" style="gap:1px;"><strong style="font-size:13.5px;">${esc(tr.title)}</strong><span class="t-m" style="font-size:11px;">${esc(tr.artist)}</span></div>${m.anthem.title===tr.title?'<span class="pill p-em">Active</span>':'<span class="pill p-n">Pick</span>'}</div>
+            </button>`).join('')}
+          </div>
+          <div class="col" style="gap:6px;padding-top:6px;border-top:1px solid var(--b-sub);">
+            <label class="lbl" for="msCustSong" style="margin:0;">Or add your own</label>
+            <input id="msCustSong" class="inp" maxlength="40" placeholder="Song title…"/>
+            <input id="msCustArt" class="inp" maxlength="40" placeholder="Artist name…"/>
+            <button id="msCustSet" class="btn btn-p btn-sm" type="button">Set Custom Song</button>
+          </div>
+        </div></div>`;
+        h.querySelector('#mclose').onclick = closeModal;
+        h.querySelector('#mbg').onclick = (e) => { if (e.target.id === 'mbg') closeModal(); };
+        h.querySelectorAll('[data-ms-tr]').forEach(b => b.onclick = () => {
+          const tr = MS_TRACKS[Number(b.getAttribute('data-ms-tr'))];
+          if (tr) { m.anthem = { title: tr.title, artist: tr.artist }; msAnthemPlaying = true; save(); closeModal(); render(); toast(`Now featuring: ${tr.title}`); }
+        });
+        h.querySelector('#msCustSet').onclick = () => {
+          const t = clean(h.querySelector('#msCustSong').value, 40);
+          if (t.length < 2) { toast('Enter a song title first.'); return; }
+          const a = clean(h.querySelector('#msCustArt').value, 40) || 'Custom Pick';
+          m.anthem = { title: t, artist: a }; msAnthemPlaying = true; save(); closeModal(); render(); toast(`Anthem updated: ${t}`);
+        };
+      }
+
+      function openHighlightModal(hl = null) {
+        const m = ensureMySpaceV2State();
+        const h = document.getElementById('modalHost'); h.hidden = false;
+        if (hl) {
+          h.innerHTML = `<div class="modal-bg" id="mbg"><div class="modal" role="dialog" aria-modal="true" aria-label="${esc(hl.label)}">
+            <div class="rb"><div class="row" style="gap:8px;"><span style="font-size:26px;">${esc(hl.emoji)}</span><h3 class="t-s">${esc(hl.label)}</h3></div><button class="ico-btn" id="mclose" type="button" aria-label="Close">✕</button></div>
+            <p class="t-2" style="color:var(--txt);font-size:14.5px;">${esc(hl.note)}</p>
+            <div class="row"><button id="hlDel" class="btn btn-s btn-sm" style="color:var(--warn);" type="button">Remove</button><button id="hlOk" class="btn btn-p btn-sm grow" type="button">Done</button></div>
+          </div></div>`;
+          h.querySelector('#mclose').onclick = closeModal;
+          h.querySelector('#hlOk').onclick = closeModal;
+          h.querySelector('#mbg').onclick = (e) => { if (e.target.id === 'mbg') closeModal(); };
+          h.querySelector('#hlDel').onclick = () => { m.highlights = m.highlights.filter(x => x.id !== hl.id); save(); closeModal(); render(); toast('Highlight removed'); };
+          return;
+        }
+        const ems = ['🌟', '📸', '🎵', '🌿', '✈️', '🎨', '🏆', '☕'];
+        let pickE = '🌟';
+        h.innerHTML = `<div class="modal-bg" id="mbg"><div class="modal" role="dialog" aria-modal="true" aria-label="New Highlight">
+          <div class="rb"><h3 class="t-s">Add Highlight</h3><button class="ico-btn" id="mclose" type="button" aria-label="Close">✕</button></div>
+          <div class="rail" style="gap:6px;">${ems.map(e => `<button class="chip ${e===pickE?'on':''}" data-hle="${e}" type="button" style="min-height:36px;padding:0 11px;font-size:16px;">${e}</button>`).join('')}</div>
+          <div><label class="lbl" for="hlLbl">Label</label><input id="hlLbl" class="inp" maxlength="16" placeholder="e.g., Summer Trip"/></div>
+          <div><label class="lbl" for="hlNote">Short Note</label><textarea id="hlNote" class="ta" maxlength="120" style="min-height:68px;" placeholder="What makes this highlight special?"></textarea></div>
+          <button id="hlSave" class="btn btn-p btn-w" type="button">+ Add Highlight</button>
+        </div></div>`;
+        h.querySelector('#mclose').onclick = closeModal;
+        h.querySelector('#mbg').onclick = (e) => { if (e.target.id === 'mbg') closeModal(); };
+        h.querySelectorAll('[data-hle]').forEach(b => b.onclick = () => { pickE = b.getAttribute('data-hle'); h.querySelectorAll('[data-hle]').forEach(x => x.classList.toggle('on', x === b)); });
+        h.querySelector('#hlSave').onclick = () => {
+          const lb = clean(h.querySelector('#hlLbl').value, 16);
+          if (lb.length < 2) { toast('Add a short label (2+ characters).'); return; }
+          m.highlights.unshift({ id: `hl-${Date.now()}`, emoji: pickE, label: lb, note: clean(h.querySelector('#hlNote').value, 120) || 'Pinned memory on My Space.' });
+          if (m.highlights.length > 8) m.highlights = m.highlights.slice(0, 8);
+          save(); closeModal(); render(); toast(`Added "${lb}" highlight!`);
+        };
+      }
+
       function rProfile(vp) {
-        const u=state.user;
-        const myP=getUserPosts(u.id);
-        const photoP=getUserPhotos(u.id);
-        const videoP=getUserVideos(u.id);
-        const svP=state.posts.filter(p=>p.saved);
-        const jC=state.circles.filter(c=>c.joined);
-        const pinned=myP.find(p=>p.id===u.pinnedPostId) || null;
-        const coverKey = findUser(u.id)?.coverKey || null;
+        const u = state.user;
+        const m = ensureMySpaceV2State();
+        const th = MS_THEMES[m.theme] || MS_THEMES.emerald;
+        const myP = getUserPosts(u.id);
+        const photoP = getUserPhotos(u.id);
+        const videoP = getUserVideos(u.id);
+        const svP = state.posts.filter(p => p.saved);
+        const jC = state.circles.filter(c => c.joined);
+        const pinned = state.posts.find(p => p.id === u.pinnedPostId);
         const myActItems = getMyPostActivityItems(50);
         const myActFilter = state.myActFilter || 'all';
         const shownMyActs = myActFilter === 'all' ? myActItems : myActItems.filter(it => it.kind === myActFilter);
+        const badges = computeMySpaceBadges(u, myP, photoP, videoP, jC);
+        const unlockedCnt = badges.filter(b => b.unlocked).length;
+        const topFriends = (state.friendIds || []).map(id => findUser(id)).filter(Boolean).slice(0, 6);
+
+        const totalLikes = myP.reduce((s, p) => s + (p.likes || 0), 0);
+        const totalShares = myP.reduce((s, p) => s + (p.resparks || 0), 0);
+        const totalCmts = myP.reduce((s, p) => s + ((p.comments || []).length), 0);
+        const totalXp = ((state.circleMeta && state.circleMeta.xp) || 0) + ((state.watchMeta && state.watchMeta.xp) || 0);
+
+        const checks = [
+          { ok: Boolean(u.bio && u.bio.length >= 10), label: 'Write a bio', act: 'edit' },
+          { ok: Boolean(m.statusNote && m.statusNote.trim().length > 0), label: 'Set mood note', act: 'mood' },
+          { ok: myP.length >= 1, label: 'Share 1 post', act: 'create' },
+          { ok: jC.length >= 1, label: 'Join a Circle', act: 'circles' },
+          { ok: (u.interests || []).length >= 2, label: 'Add interests', act: 'edit' }
+        ];
+        const compDone = checks.filter(c => c.ok).length;
+        const compPct = Math.round((compDone / checks.length) * 100);
+        const nextMissing = checks.find(c => !c.ok);
+
         const tabBtn = (k, lbl) => `<button class="ms-tab ${state.profileTab===k?'on':''}" data-pt="${k}" type="button">${lbl}</button>`;
         const renderMyPostCard = (p) => {
           ensurePostActors(p);
@@ -10422,31 +10626,76 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           </div>`;
         };
         const emptyMedia = (kind, msg, cta) => `<div class="card" style="text-align:center;align-items:center;gap:10px;padding:20px 14px;"><p class="t-2">${msg}</p><button class="btn btn-p btn-sm" data-go-create="${kind}" type="button">${cta}</button></div>`;
-        vp.innerHTML = `<div class="pad">
-          <div class="card" style="padding:0;overflow:hidden;">${renderUserCoverBanner(u, 128)}
+        const showPrivateBody = !(state.previewAsStranger && state.settings.privateProfile);
+
+        vp.innerHTML = `<div class="pad" style="--ms-accent:${th.color};">
+          <div class="card" style="padding:0;overflow:hidden;border-color:${th.color}55;box-shadow:0 8px 26px ${th.glow};">${renderUserCoverBanner(u, 128)}
             <div style="padding:14px;display:flex;flex-direction:column;gap:10px;margin-top:-38px;position:relative;z-index:1;">
-              <div class="row" style="align-items:flex-end;gap:14px;"><span class="av-wrap"><div class="av av-lg" style="background:${esc(u.avatarColor)};border:3px solid var(--card);">${avInner(u.id, u.initials, u.displayName)}</div>${presenceDotHtml(u.id, 'lg', u)}</span>
+              <div class="row" style="align-items:flex-end;gap:14px;"><span class="av-wrap"><div class="av av-lg" style="background:${esc(u.avatarColor)};border:3px solid ${th.color};">${avInner(u.id, u.initials, u.displayName)}</div>${presenceDotHtml(u.id, 'lg', u)}</span>
                 <div class="grow" style="display:grid;grid-template-columns:repeat(3,1fr);text-align:center;">
                   <div><strong>${myP.length}</strong><div class="t-m">Posts</div></div>
-                  <button id="spFr" type="button" style="background:none;border:none;color:inherit;cursor:pointer;padding:0;"><strong style="color:var(--em-hi);">${state.friendIds.length}</strong><div class="t-m">Friends</div></button>
+                  <button id="spFr" type="button" style="background:none;border:none;color:inherit;cursor:pointer;padding:0;"><strong style="color:${th.color};">${state.friendIds.length}</strong><div class="t-m">Friends</div></button>
                   <div><strong>${photoP.length + videoP.length}</strong><div class="t-m">Media</div></div>
                 </div>
               </div>
-              <div><div class="row wrap" style="gap:6px;"><h1 class="t-h" style="display:inline-flex;align-items:center;gap:6px;">${esc(u.displayName)}${verifiedBadgeHtml(u.id, u, 19)}</h1>${presencePillHtml(u.id, u)}</div><span class="t-m">@${esc(u.handle)}</span></div>
+              <div class="rb" style="align-items:flex-start;gap:8px;">
+                <div style="min-width:0;">
+                  <div class="row wrap" style="gap:6px;"><h1 class="t-h" style="display:inline-flex;align-items:center;gap:6px;">${esc(u.displayName)}${verifiedBadgeHtml(u.id, u, 19)}</h1>${presencePillHtml(u.id, u)}</div>
+                  <span class="t-m">@${esc(u.handle)}</span>
+                </div>
+                ${!state.previewAsStranger ? `<div class="ms-swatch-row" aria-label="Space theme accent">${Object.entries(MS_THEMES).map(([k, v]) => `<button class="ms-swatch ${m.theme===k?'on':''}" data-ms-th="${k}" style="background:${v.color};" type="button" aria-label="${v.label} theme" title="${v.label}"></button>`).join('')}</div>` : ''}
+              </div>
+              ${(m.statusNote || !state.previewAsStranger) ? `<button id="msMoodBtn" class="ms-note-pill" type="button" ${state.previewAsStranger?'disabled style="cursor:default;"':''}><span>${esc(m.moodEmoji || '😎')}</span><span class="ms-note-txt">${esc(m.statusNote || 'Tap to set a status note…')}</span>${!state.previewAsStranger?'<span class="t-m" style="font-size:10px;">✎</span>':''}</button>` : ''}
               <div class="row wrap" style="gap:5px;"><span class="pill ${state.settings.privateProfile?'p-em':'p-n'}">${state.settings.privateProfile?'🔒 Private Page':'Public Page'}</span><span class="pill ${state.settings.privatePostsAndMedia?'p-em':'p-n'}">${state.settings.privatePostsAndMedia?'🔒 Media Private':'Public Media'}</span>${isUserVerified(u.id, u)?'<span class="pill p-ver" data-verified-pill="true">✓ Verified</span>':''}<span class="pill ${u.cloudBacked?'p-em':'p-w'}">${u.cloudBacked?'Cloud Synced':u.isCustomAccount?'Device Account':'Demo Persona'}</span>${isMinorUser()?'<span class="pill p-i">Under-18 Protected</span>':''}${u.interests.map(i=>`<span class="pill p-n">${esc(i)}</span>`).join('')}</div>
               <p class="t-2">${esc(u.bio)}</p>
+              <div class="ms-anthem ${msAnthemPlaying?'playing':''}" id="msAnthemCard">
+                <span class="ms-eq" aria-hidden="true"><i></i><i></i><i></i></span>
+                <button id="msAnthemEdit" type="button" style="background:none;border:none;color:inherit;text-align:left;cursor:pointer;padding:0;flex:1;min-width:0;" ${state.previewAsStranger?'disabled':''}>
+                  <strong style="font-size:12.5px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(m.anthem.title)}</strong>
+                  <span class="t-m" style="font-size:10.5px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(m.anthem.artist)}</span>
+                </button>
+                <button id="msAnthemPlay" class="chip ${msAnthemPlaying?'on':''}" type="button" style="min-height:30px;padding:0 10px;font-size:11px;">${msAnthemPlaying?'❚❚ Vibe':'▶ Vibe'}</button>
+              </div>
               ${renderAlgoCardHtml(u, true)}
-              <div class="row"><button id="ep" class="btn btn-s btn-sm grow" type="button">Edit Profile</button><button id="opSet" class="btn btn-p btn-sm grow" type="button">Settings</button></div>
+              <div class="row" style="gap:6px;"><button id="ep" class="btn btn-s btn-sm grow" type="button">Edit Profile</button><button id="msShareProf" class="btn btn-s btn-sm" type="button">↗ Share</button><button id="opSet" class="btn btn-p btn-sm grow" type="button">Settings</button></div>
               <div class="row" style="gap:6px;"><button id="spFind" class="btn btn-s btn-sm grow" type="button">${state.incomingFriendIds.length?`Find Friends (${state.incomingFriendIds.length})`:'Find Friends'}</button><button id="spPrev" class="btn ${state.previewAsStranger?'btn-p':'btn-s'} btn-sm grow" type="button" style="white-space:nowrap;font-size:12px;">${state.previewAsStranger?'Exit Preview':'👁 Stranger View'}</button></div>
             </div>
           </div>
+
+          ${!state.previewAsStranger ? `<div class="card" id="msCompCard" style="gap:8px;padding:12px 14px;">
+            <div class="rb"><strong style="font-size:13px;">${compPct===100?'🎉 Space Complete!':'✨ Complete Your Space'}</strong><span class="pill p-em" style="font-variant-numeric:tabular-nums;">${compPct}%</span></div>
+            <div class="ms-comp-bar"><i style="width:${compPct}%;"></i></div>
+            ${nextMissing ? `<div class="rb"><span class="t-m" style="font-size:11.5px;">Next step: <strong style="color:var(--txt);">${esc(nextMissing.label)}</strong></span><button id="msNextStep" class="btn btn-p btn-sm" style="min-height:28px;padding:0 10px;font-size:11.5px;" type="button">Do it →</button></div>` : `<span class="t-m" style="font-size:11.5px;">All set! Keep earning XP in Circles &amp; Watch.</span>`}
+          </div>` : ''}
+
+          ${showPrivateBody ? `
+          <div class="col" style="gap:6px;">
+            <div class="rb"><strong style="font-size:12.5px;color:${th.color};">Highlights</strong>${!state.previewAsStranger?'<span class="t-m" style="font-size:11px;">Tap + to pin memories</span>':''}</div>
+            <div class="rail" style="gap:10px;">
+              ${!state.previewAsStranger ? `<button id="msHlAdd" class="ms-hl-btn" type="button"><span class="ms-hl-ring" style="border-style:dashed;">＋</span><span>New</span></button>` : ''}
+              ${m.highlights.map(hl => `<button class="ms-hl-btn" data-ms-hl="${esc(hl.id)}" type="button"><span class="ms-hl-ring">${esc(hl.emoji)}</span><span style="max-width:64px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(hl.label)}</span></button>`).join('')}
+            </div>
+          </div>
+
+          ${topFriends.length ? `<div class="card" style="gap:9px;padding:12px 14px;">
+            <div class="rb"><strong style="font-size:13px;">⭐ Top Friends (${topFriends.length})</strong><button id="msManageFr" class="btn-g" style="border:none;font-size:11.5px;min-height:22px;padding:0;cursor:pointer;" type="button">Manage →</button></div>
+            <div class="rail" style="gap:10px;">
+              ${topFriends.map(f => `<button class="ms-topf-btn" data-up="${esc(f.id)}" type="button">
+                <span class="av-wrap"><div class="av" style="width:44px;height:44px;background:${esc(f.color||'#1D4ED8')};">${avInner(f.id, f.initials, f.displayName)}</div>${presenceDotHtml(f.id, 'sm', f)}</span>
+                <span style="font-size:10.5px;font-weight:700;display:inline-flex;align-items:center;gap:2px;max-width:62px;"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(f.displayName.split(' ')[0])}</span>${verifiedBadgeHtml(f.id, f, 10)}</span>
+              </button>`).join('')}
+            </div>
+          </div>` : ''}
+          ` : ''}
+
           ${state.previewAsStranger ? `<div class="priv-banner">👁 <strong>Stranger View:</strong> This is what someone who is <strong>not</strong> your approved friend sees.</div>` : ''}
-          ${(state.previewAsStranger && state.settings.privateProfile)
+          ${!showPrivateBody
             ? `<div class="card priv-lock-card"><div style="font-size:32px;">🔒</div><strong style="font-size:16px;">This Account is Private</strong><p class="t-2" style="max-width:280px;">Only approved friends can view ${esc(u.displayName)}’s posts, photos, and videos.</p><span class="pill p-em">Protected · ${isMinorUser()?'Under-18 Defaults':'Private Page On'}</span></div>`
             : `${pinned && !(state.previewAsStranger && (pinned.isPrivateMedia || state.settings.privatePostsAndMedia))?`<div class="card" style="border-color:var(--em-brd);"><span class="pill p-em" style="align-self:flex-start;">★ Pinned Post</span><p class="t-2" style="color:var(--txt);">${esc(pinned.body)}</p>${postPhotoHtml(pinned)}${state.previewAsStranger?'':renderPostActivityStripHtml(pinned)}</div>`:''}`}
-          ${(state.previewAsStranger && state.settings.privateProfile) ? '' : `<div class="ms-tabs" role="tablist" aria-label="My Space sections">
+          ${!showPrivateBody ? '' : `<div class="ms-tabs" role="tablist" aria-label="My Space sections">
             ${tabBtn('posts', `Posts (${myP.length})`)}
             ${state.previewAsStranger ? '' : tabBtn('activity', `Activity (${myActItems.length})`)}
+            ${tabBtn('badges', `Badges (${unlockedCnt})`)}
             ${tabBtn('photos', `Photos (${photoP.length})`)}
             ${tabBtn('videos', `Videos (${videoP.length})`)}
             ${tabBtn('saved', `Saved (${svP.length})`)}
@@ -10456,8 +10705,21 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
             ? `<div class="card priv-lock-card"><div style="font-size:28px;">🔒</div><strong>${state.profileTab==='photos'?'Photos':state.profileTab==='videos'?'Videos':'Posts'} Are Private</strong><p class="t-2">Only approved friends can view these ${state.profileTab}.</p></div>`
             : (state.profileTab==='activity' && !state.previewAsStranger
               ? `<div class="col" style="gap:10px;">
+                  <div class="ms-insights">
+                    <div class="ms-ins-box"><strong>${totalLikes}</strong><span>Likes</span></div>
+                    <div class="ms-ins-box"><strong>${totalShares}</strong><span>Reposts</span></div>
+                    <div class="ms-ins-box"><strong>${totalCmts}</strong><span>Replies</span></div>
+                    <div class="ms-ins-box"><strong>${totalXp}</strong><span>Total XP</span></div>
+                  </div>
                   <div class="rail">${[['all',`All (${myActItems.length})`],['like',`♥ Likes (${myActItems.filter(x=>x.kind==='like').length})`],['share',`↗ Shares (${myActItems.filter(x=>x.kind==='share').length})`],['comment',`💬 Comments (${myActItems.filter(x=>x.kind==='comment').length})`]].map(([k,l])=>`<button class="chip ${myActFilter===k?'on':''}" data-maf="${k}" type="button">${l}</button>`).join('')}</div>
                   ${shownMyActs.length ? shownMyActs.map(it => renderActivityRowHtml(it, false)).join('') : '<div class="card" style="text-align:center;padding:20px 14px;"><p class="t-2">No activity matching this filter yet. Share a post to see likes, shares, and comments here!</p></div>'}
+                </div>`
+              : state.profileTab==='badges'
+              ? `<div class="card" style="gap:10px;">
+                  <div class="rb"><strong style="font-size:13.5px;">🏅 Achievements &amp; Badges</strong><span class="pill p-em">${unlockedCnt}/${badges.length} unlocked</span></div>
+                  <div class="ms-badge-grid">
+                    ${badges.map(b => `<div class="ms-badge-card ${b.unlocked?'unlocked':''}"><span style="font-size:20px;">${b.unlocked?b.emoji:'🔒'}</span><div class="col" style="gap:1px;min-width:0;"><strong style="font-size:12px;">${esc(b.title)}</strong><span class="t-m" style="font-size:10px;">${esc(b.desc)}</span></div></div>`).join('')}
+                  </div>
                 </div>`
               : state.profileTab==='photos'
               ? (photoP.length
@@ -10466,51 +10728,83 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
               : state.profileTab==='videos'
                 ? renderUserVideoCards(videoP, emptyMedia('video', 'Only videos you record or post appear here. You haven’t posted any videos yet.', '+ Post a Video'))
                 : state.profileTab==='circles'
-                  ? (jC.map(c=>`<div class="card"><strong>${esc(c.name)}</strong><span class="t-m">${esc(c.cat)} · ${c.members.toLocaleString()} members</span></div>`).join('') || '<div class="card"><p class="t-m">You haven’t joined any groups yet.</p></div>')
+                  ? (jC.map(c => `<button class="card" data-ms-co="${esc(c.id)}" type="button" style="text-align:left;cursor:pointer;width:100%;padding:12px 13px;"><div class="rb"><div class="col" style="gap:2px;"><strong>${esc(c.name)}</strong><span class="t-m" style="font-size:11.5px;">${esc(c.cat)} · ${c.members.toLocaleString()} members · <span style="color:#60A5FA;font-weight:700;">● ${typeof getCircleOnlineCount==='function'?getCircleOnlineCount(c):1} online</span></span></div><span style="color:var(--em-hi);font-weight:900;">→</span></div></button>`).join('') || '<div class="card"><p class="t-m">You haven’t joined any groups yet.</p></div>')
                   : (state.profileTab==='posts'
                       ? (myP.map(p => renderMyPostCard(p)).join('') || emptyMedia('post', 'Only posts you share appear here. Create your first post!', '+ Create a Post'))
                     : (svP.map(p => renderMyPostCard(p)).join('') || '<div class="card"><p class="t-m">No saved posts yet.</p></div>')))}`}
         </div>`;
-        vp.querySelector('#ep').onclick=openProfileEdit;
+
+        vp.querySelector('#ep').onclick = openProfileEdit;
+        vp.querySelector('#opSet').onclick = () => go('settings');
+        const msShare = vp.querySelector('#msShareProf'); if (msShare) msShare.onclick = () => shareOrCopy(`${u.displayName} on Sparzi`, `Check out @${u.handle} on Sparzi! ${SHARE_SIGNUP_URL}`, SHARE_SIGNUP_URL, 'Profile link copied!');
         const spFr = vp.querySelector('#spFr'); if (spFr) spFr.onclick = () => { state.peopleTab = 'friends'; go('people'); };
+        const msManFr = vp.querySelector('#msManageFr'); if (msManFr) msManFr.onclick = () => { state.peopleTab = 'friends'; go('people'); };
         const spFind = vp.querySelector('#spFind'); if (spFind) spFind.onclick = () => { state.peopleTab = 'all'; go('people'); };
         const spPrev = vp.querySelector('#spPrev'); if (spPrev) spPrev.onclick = () => { state.previewAsStranger = !state.previewAsStranger; render(); };
-        vp.querySelector('#opSet').onclick=()=>go('settings');
-        vp.querySelectorAll('[data-pt]').forEach(b=>b.onclick=()=>{state.profileTab=b.getAttribute('data-pt');render();});
-        vp.querySelectorAll('[data-maf]').forEach(b=>b.onclick=()=>{state.myActFilter=b.getAttribute('data-maf');render();});
-        vp.querySelectorAll('[data-pact]').forEach(b=>b.onclick=()=>{const p=findAnyPost(b.getAttribute('data-pact'));if(p)openPostActivityModal(p,b.getAttribute('data-pact-tab')||'all');});
-        vp.querySelectorAll('[data-mplk]').forEach(b=>b.onclick=()=>{
-          const p=findAnyPost(b.getAttribute('data-mplk')); if(!p)return;
+
+        // Theme swatches, mood note, anthem, completion, highlights
+        vp.querySelectorAll('[data-ms-th]').forEach(b => b.onclick = () => { m.theme = b.getAttribute('data-ms-th'); saveSoon(); render(); toast(`Space theme: ${MS_THEMES[m.theme].label}`); });
+        const moodBtn = vp.querySelector('#msMoodBtn'); if (moodBtn && !state.previewAsStranger) moodBtn.onclick = openMoodModal;
+        const aEdit = vp.querySelector('#msAnthemEdit'); if (aEdit && !state.previewAsStranger) aEdit.onclick = openAnthemModal;
+        const aPlay = vp.querySelector('#msAnthemPlay'); if (aPlay) aPlay.onclick = () => {
+          msAnthemPlaying = !msAnthemPlaying;
+          const card = vp.querySelector('#msAnthemCard');
+          if (card) card.classList.toggle('playing', msAnthemPlaying);
+          aPlay.classList.toggle('on', msAnthemPlaying);
+          aPlay.textContent = msAnthemPlaying ? '❚❚ Vibe' : '▶ Vibe';
+        };
+        const nxtStep = vp.querySelector('#msNextStep'); if (nxtStep && nextMissing) nxtStep.onclick = () => {
+          if (nextMissing.act === 'edit') openProfileEdit();
+          else if (nextMissing.act === 'mood') openMoodModal();
+          else if (nextMissing.act === 'create') go('create');
+          else if (nextMissing.act === 'circles') go('circles');
+        };
+        const hlAdd = vp.querySelector('#msHlAdd'); if (hlAdd) hlAdd.onclick = () => openHighlightModal(null);
+        vp.querySelectorAll('[data-ms-hl]').forEach(b => b.onclick = () => {
+          const hl = m.highlights.find(x => x.id === b.getAttribute('data-ms-hl'));
+          if (hl) openHighlightModal(hl);
+        });
+        vp.querySelectorAll('[data-up]').forEach(b => b.onclick = () => openUserProfile(b.getAttribute('data-up')));
+        vp.querySelectorAll('[data-ms-co]').forEach(b => b.onclick = () => { state.selCircle = b.getAttribute('data-ms-co'); go('circles'); });
+
+        vp.querySelectorAll('[data-pt]').forEach(b => b.onclick = () => { state.profileTab = b.getAttribute('data-pt'); render(); });
+        vp.querySelectorAll('[data-maf]').forEach(b => b.onclick = () => { state.myActFilter = b.getAttribute('data-maf'); render(); });
+        vp.querySelectorAll('[data-pact]').forEach(b => b.onclick = () => { const p = findAnyPost(b.getAttribute('data-pact')); if (p) openPostActivityModal(p, b.getAttribute('data-pact-tab') || 'all'); });
+        // Fast in-place Like & Repost updates
+        vp.querySelectorAll('[data-mplk]').forEach(b => b.onclick = () => {
+          const p = findAnyPost(b.getAttribute('data-mplk')); if (!p) return;
           ensurePostActors(p);
-          p.liked=!p.liked; p.likes=Math.max(0,(p.likes||0)+(p.liked?1:-1));
-          if(p.liked) recordPostActor(p,'likedBy',buildActorObj(state.user,'like',false));
-          else removePostActor(p,'likedBy',state.user.id);
-          save(); render();
+          p.liked = !p.liked; p.likes = Math.max(0, (p.likes || 0) + (p.liked ? 1 : -1));
+          if (p.liked) recordPostActor(p, 'likedBy', buildActorObj(state.user, 'like', false));
+          else removePostActor(p, 'likedBy', state.user.id);
+          b.classList.toggle('on', p.liked); b.textContent = `${p.liked?'♥':'♡'} ${p.likes}`;
+          saveSoon();
         });
-        vp.querySelectorAll('[data-mprs]').forEach(b=>b.onclick=()=>{
-          const p=findAnyPost(b.getAttribute('data-mprs')); if(!p)return;
+        vp.querySelectorAll('[data-mprs]').forEach(b => b.onclick = () => {
+          const p = findAnyPost(b.getAttribute('data-mprs')); if (!p) return;
           ensurePostActors(p);
-          p.resparked=!p.resparked; p.resparks=Math.max(0,(p.resparks||0)+(p.resparked?1:-1));
-          if(p.resparked) recordPostActor(p,'sharedBy',buildActorObj(state.user,'repost',false));
-          else removePostActor(p,'sharedBy',state.user.id);
-          save(); render(); toast(p.resparked?'Reposted!':'Removed repost');
+          p.resparked = !p.resparked; p.resparks = Math.max(0, (p.resparks || 0) + (p.resparked ? 1 : -1));
+          if (p.resparked) recordPostActor(p, 'sharedBy', buildActorObj(state.user, 'repost', false));
+          else removePostActor(p, 'sharedBy', state.user.id);
+          b.classList.toggle('on', p.resparked); b.textContent = `↻ ${p.resparks}`;
+          saveSoon(); toast(p.resparked ? 'Reposted!' : 'Removed repost');
         });
-        vp.querySelectorAll('[data-mpsh]').forEach(b=>b.onclick=()=>{const p=findAnyPost(b.getAttribute('data-mpsh'));if(p)openShareSheet(p);});
-        vp.querySelectorAll('[data-mpcm]').forEach(b=>b.onclick=()=>{const id=b.getAttribute('data-mpcm');state.openCmts[id]=!state.openCmts[id];render();});
-        vp.querySelectorAll('[data-mpcs]').forEach(b=>b.onclick=()=>{
-          const id=b.getAttribute('data-mpcs'); const inp=vp.querySelector(`[data-mpci="${id}"]`); const val=clean(inp?.value||'',280);
-          if(!val)return;
-          const warn=checkMessageSafety(val); if(warn){toast(warn);return;}
-          const p=findAnyPost(id);
-          if(p){p.comments.push({authorId:state.user.id,name:state.user.displayName,time:'Just now',body:val});save();render();toast('Comment posted!');scheduleCommentBotReply(id,val);}
+        vp.querySelectorAll('[data-mpsh]').forEach(b => b.onclick = () => { const p = findAnyPost(b.getAttribute('data-mpsh')); if (p) openShareSheet(p); });
+        vp.querySelectorAll('[data-mpcm]').forEach(b => b.onclick = () => { const id = b.getAttribute('data-mpcm'); state.openCmts[id] = !state.openCmts[id]; render(); });
+        vp.querySelectorAll('[data-mpcs]').forEach(b => b.onclick = () => {
+          const id = b.getAttribute('data-mpcs'); const inp = vp.querySelector(`[data-mpci="${id}"]`); const val = clean(inp?.value || '', 280);
+          if (!val) return;
+          const warn = checkMessageSafety(val); if (warn) { toast(warn); return; }
+          const p = findAnyPost(id);
+          if (p) { p.comments.push({ authorId: state.user.id, name: state.user.displayName, time: 'Just now', body: val }); save(); render(); toast('Comment posted!'); scheduleCommentBotReply(id, val); }
         });
-        vp.querySelectorAll('[data-mpci]').forEach(inp=>inp.onkeydown=(e)=>{if(e.key==='Enter'){const id=inp.getAttribute('data-mpci');const btn=vp.querySelector(`[data-mpcs="${id}"]`);if(btn)btn.click();}});
-        vp.querySelectorAll('[data-ph]').forEach(b=>b.onclick=()=>{const p=state.posts.find(x=>x.id===b.getAttribute('data-ph'));if(p)openPhotoLightbox(p);});
-        vp.querySelectorAll('[data-go-create]').forEach(b=>b.onclick=()=>{
+        vp.querySelectorAll('[data-mpci]').forEach(inp => inp.onkeydown = (e) => { if (e.key === 'Enter') { const id = inp.getAttribute('data-mpci'); const btn = vp.querySelector(`[data-mpcs="${id}"]`); if (btn) btn.click(); } });
+        vp.querySelectorAll('[data-ph]').forEach(b => b.onclick = () => { const p = state.posts.find(x => x.id === b.getAttribute('data-ph')); if (p) openPhotoLightbox(p); });
+        vp.querySelectorAll('[data-go-create]').forEach(b => b.onclick = () => {
           const k = b.getAttribute('data-go-create');
           go('create');
-          if (k==='photo') setTimeout(()=>document.getElementById('pImgIn')?.click(), 90);
-          else if (k==='video') setTimeout(()=>document.getElementById('pVidIn')?.click(), 90);
+          if (k === 'photo') setTimeout(() => document.getElementById('pImgIn')?.click(), 90);
+          else if (k === 'video') setTimeout(() => document.getElementById('pVidIn')?.click(), 90);
         });
       }
 

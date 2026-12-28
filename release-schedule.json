@@ -1,7 +1,7 @@
 {
   "app": "Sparzi Mobile 2.0 Live Demo",
   "url": "https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html",
-  "currentVersion": "3.8.1",
+  "currentVersion": "3.9.0",
   "cadence": {
     "miniBugFixUpdates": {
       "frequency": "every_2_weeks",
@@ -43,21 +43,21 @@
   },
   "lastUpdated": "2026-12-28",
   "latestReleaseNotes": [
-    "Added Watch Streak & XP card with daily check-ins (Watch, Like / Save, Reply / Share), tier progression (Viewer \u2192 Curator \u2192 Trendsetter \u2192 Reel Legend), and live watched-today counter",
-    "Added For You / Following / Saved / History / Playlists view tabs, live search across titles/creators/#tags, + Video upload shortcut, Continue Watching rail, and Live Rooms carousel",
-    "Upgraded video cards with clickable creator profiles (blue Online dots & blue verified checkmarks), clickable #tags, playback speed cycle (0.75\u00d7\u20132\u00d7), interactive Comments drawer with simulated creator replies, Share button, and custom Playlists (+ Watch Later)",
-    "Preserved v3.6.2 speed & stability guarantees: preload=\"none\" (0 idle video bytes), 24-card DOM cap, lightweight blurs, and debounced saveSoon() persistence"
+    "Added live Mood & Status Note pill (6 mood presets + custom note), 5 Space Theme accent swatches (Emerald / Ocean / Sunset / Violet / Rose), and a Profile Anthem card with animated equalizer toggle (zero audio downloads)",
+    "Added Profile Completeness tracker with one-tap next steps, customizable Highlights strip (+ add/remove memories), and interactive Top Friends strip (with blue online dots & blue verified checkmarks)",
+    "Added dynamic Badges & Achievements trophy shelf (8 unlockable badges tied to real posts, Circles, Watch, playlists, streaks & privacy settings), Reach mini-insights (likes/reposts/replies/total XP) inside Activity, clickable Groups tab with online counts, Share Profile button, and fast in-place Like/Repost updates",
+    "Stranger View safely hides private editing controls while keeping v3.6.2 preload=\"none\" speed intact"
   ],
   "latestNotes": {
-    "version": "3.8.1",
+    "version": "3.9.0",
     "date": "2026-12-28",
     "type": "major",
-    "title": "Watch 2.0 \u2014 Playlists, Comments, History & Streaks",
+    "title": "My Space 2.0 \u2014 Moods, Themes, Top Friends & Badges",
     "highlights": [
-      "Added Watch Streak & XP card with daily check-ins (Watch, Like / Save, Reply / Share), tier progression (Viewer \u2192 Curator \u2192 Trendsetter \u2192 Reel Legend), and live watched-today counter",
-      "Added For You / Following / Saved / History / Playlists view tabs, live search across titles/creators/#tags, + Video upload shortcut, Continue Watching rail, and Live Rooms carousel",
-      "Upgraded video cards with clickable creator profiles (blue Online dots & blue verified checkmarks), clickable #tags, playback speed cycle (0.75\u00d7\u20132\u00d7), interactive Comments drawer with simulated creator replies, Share button, and custom Playlists (+ Watch Later)",
-      "Preserved v3.6.2 speed & stability guarantees: preload=\"none\" (0 idle video bytes), 24-card DOM cap, lightweight blurs, and debounced saveSoon() persistence"
+      "Added live Mood & Status Note pill (6 mood presets + custom note), 5 Space Theme accent swatches (Emerald / Ocean / Sunset / Violet / Rose), and a Profile Anthem card with animated equalizer toggle (zero audio downloads)",
+      "Added Profile Completeness tracker with one-tap next steps, customizable Highlights strip (+ add/remove memories), and interactive Top Friends strip (with blue online dots & blue verified checkmarks)",
+      "Added dynamic Badges & Achievements trophy shelf (8 unlockable badges tied to real posts, Circles, Watch, playlists, streaks & privacy settings), Reach mini-insights (likes/reposts/replies/total XP) inside Activity, clickable Groups tab with online counts, Share Profile button, and fast in-place Like/Repost updates",
+      "Stranger View safely hides private editing controls while keeping v3.6.2 preload=\"none\" speed intact"
     ]
   }
 }
