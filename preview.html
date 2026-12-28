@@ -1756,13 +1756,35 @@
       font-size: 12px; font-weight: 900; color: var(--on-em);
     }
     .msg-chk.on { background: var(--em-hi); border-color: var(--em-hi); }
+    /* v4.1.0 Comment Like Button */
+    .cmt-lk-btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 3px;
+      min-width: 30px; min-height: 28px; padding: 0 7px; border-radius: 999px;
+      background: transparent; border: 1px solid transparent;
+      color: var(--muted); font-size: 12.5px; font-weight: 700;
+      cursor: pointer; flex-shrink: 0; align-self: center;
+      font-variant-numeric: tabular-nums;
+      transition: color .14s ease, background .14s ease, border-color .14s ease, transform .14s ease;
+    }
+    .cmt-lk-btn:active { transform: scale(0.88); }
+    .cmt-lk-btn:hover { background: rgba(255, 59, 127, 0.08); color: #FF4D8D; }
+    .cmt-lk-btn.on {
+      color: #FF3B7F;
+      background: rgba(255, 59, 127, 0.14);
+      border-color: rgba(255, 59, 127, 0.34);
+    }
+    body.light .cmt-lk-btn.on {
+      color: #E11D62;
+      background: rgba(225, 29, 98, 0.10);
+      border-color: rgba(225, 29, 98, 0.28);
+    }
   </style>
 </head>
 <body>
   <div class="stage">
     <div id="frame" class="frame" role="application" aria-label="Sparzi Mobile 2.0">
       <header id="topbar" class="topbar" hidden></header>
-      <div id="demobar" class="demo-bar" hidden>v4.0.3 · Full-Screen iOS Fix · Spark Engine v1.4</div>
+      <div id="demobar" class="demo-bar" hidden>v4.1.0 · Comment Likes · Spark Engine v1.4</div>
       <div id="ptr" class="ptr" aria-live="polite" hidden><span class="ptr-pill"><span id="ptrRing" class="ptr-ring"><span id="ptrIco" class="ptr-ico">↓</span></span><span id="ptrTxt">Pull down to refresh…</span></span></div>
       <main id="vp" class="vp"></main>
       <nav id="tabbar" class="tabbar" aria-label="Primary tabs" hidden></nav>
@@ -2274,7 +2296,7 @@
         activeLightboxPostId = p.id;
         const cap = (POST_PHOTOS[p.id] && POST_PHOTOS[p.id].cap) || p.photoCaption || p.media?.alt || p.body || '';
         const h = document.getElementById('modalHost'); h.hidden = false;
-        const cHtml = (p.comments || []).map(c => `<div class="row" style="align-items:flex-start;gap:7px;"><div class="av" style="width:26px;height:26px;font-size:10px;background:#1D4ED8;">${avInner(c.authorId || null, String(c.name||'SP').split(/\s+/).map(x=>x[0]).join('').slice(0,2).toUpperCase(), c.name)}</div><div class="grow" style="font-size:12.5px;"><strong>${esc(c.name)}</strong>${c.isBot?'<span class="bot-pill">Demo bot</span>':''} <span class="t-m" style="font-size:11px;">· ${esc(c.time)}</span><p class="t-2" style="font-size:12.5px;">${esc(c.body)}</p></div></div>`).join('') || '<p class="t-m">No comments yet — say something about this photo!</p>';
+        const cHtml = (p.comments || []).map((c, ci) => `<div class="row" style="align-items:flex-start;gap:7px;"><div class="av" style="width:26px;height:26px;font-size:10px;background:#1D4ED8;">${avInner(c.authorId || null, String(c.name||'SP').split(/\s+/).map(x=>x[0]).join('').slice(0,2).toUpperCase(), c.name)}</div><div class="grow" style="font-size:12.5px;"><strong>${esc(c.name)}</strong>${c.isBot?'<span class="bot-pill">Demo bot</span>':''} <span class="t-m" style="font-size:11px;">· ${esc(c.time)}</span><p class="t-2" style="font-size:12.5px;">${esc(c.body)}</p></div>${commentLikeBtnHtml('post', p.id, ci, c)}</div>`).join('') || '<p class="t-m">No comments yet — say something about this photo!</p>';
         h.innerHTML = `<div class="modal-bg" id="mbg"><div class="modal" role="dialog" aria-modal="true" aria-label="Photo post" style="padding:0;overflow:hidden;max-height:88%;">
           <img src="${esc(src)}" alt="${esc(cap)}" style="width:100%;max-height:40vh;object-fit:cover;display:block;background:#090D14;flex-shrink:0;"/>
           <div style="padding:13px 14px;display:flex;flex-direction:column;gap:9px;overflow-y:auto;">
@@ -4215,7 +4237,7 @@
         draft.aud = 'friends';
       }
 
-      const APP_VERSION = '4.0.3';
+      const APP_VERSION = '4.1.0';
       // ---- v2.3.4 Share Demo Link, QR Code & Invite Onboarding ----
       const SHARE_SIGNUP_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html?start=signup';
       const SHARE_DUAL_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/side-by-side.html';
@@ -5000,6 +5022,7 @@
       function openChangelog() {
         const h = document.getElementById('modalHost'); h.hidden = false;
         const items = [
+          ['v4.1.0 Comment Likes Everywhere (Yours & Others’ Posts)', 'Added the ability to like any comment across the entire app — on your own posts and on anyone else’s posts! Works in Home Feed comments, My Space comments, Photo Lightbox, Post Activity modal, and Watch video comments. Includes animated heart pop & floating burst, live in-place sync across open views, persisted like counts via debounced saveSoon(), and gentle Spark ML tuning.'],
           ['v4.0.2 Fixed Bottom Black Bar Clipping on iPhone Home Screen App', 'Fixed the real iOS standalone PWA bug where a ~60pt dark bar clipped the bottom of Welcome, Login, DM input box, and the bottom tab bar. Removed min-height: 100lvh from html/body/.stage (which pushed bottom controls past the painted launch viewport on iPhone), added the proven standalone height: 100vh rule (with html.is-standalone fallback for navigator.standalone), locked .stage to true fixed inset: 0 with height: auto and min-height: 0 so every bottom bar stays 100% visible even during launch or short viewports, tightened safe-area bottom padding on DM/Live/AI docks, and wired resize/orientationchange/pageshow viewport sync.'],
           ['v4.0.0 Major Update: Native IG/FB Layout, Animations, Reels, Messages & Recovery', 'Redesigned the entire platform as a true native iPhone & Android 3-row shell (header + scroll viewport + flush edge-to-edge bottom tab bar with zero peeking text, full-bleed mobile feed/watch cards, crisp Light/Dark modes, and centered 600px column on tablets/desktop). Added spring animations + floating bursts for Like, Comment, Repost, Report, Share, and Friend Request. Upgraded Full-Screen Reels to an Instagram-style display (Back + Reels header, mute toggle, right-side floating action rail, creator overlay + Follow pill, double-tap heart burst, playback progress bar, and bottom comment bar). Added Messages Mark All Read, Select / Select All + Delete, and Swipe Left to Delete. Added Watch Subscribers tab with synced creator subscriptions. Reopening the app now always lands on the Home Feed automatically. Added Forgot Username & Password recovery on Log In. Upgraded pull-to-refresh with a dual-gradient spinning ring and staggered new-post animations. Upgraded Spark Engine to v1.4 (seconds/today/overflow-safe freshness parsing, case-insensitive audience checks, and defensive null-guards).'],
           ['v3.11.0 Full Edge-to-Edge Flush Screen (No Black Bezels)', 'Removed the top and bottom black bezel gaps across the entire app on iPhone & Android: pinned .stage to true fixed inset: 0 (only resizing via visualViewport when the keyboard is actually open so closed-keyboard screens never stop short above the home indicator!), extended ambient background gradients seamlessly behind the status bar & home indicator on every screen (Home, Watch, Create, Circles, My Space, Messages/DM, Live, AI, Welcome, Login, Create Account, Settings, People, Notifications, and Reels), matched theme-color & manifest colors cleanly, tightened topbar safe-area padding, and tucked the floating dock cleanly above the home indicator.'],
@@ -5189,6 +5212,55 @@
         if (glyph) spawnTapBurst(el, glyph, color);
       }
       let lastFriendAnimRect = null;
+      // ---- v4.1.0 Comment Likes (Home, My Space, Photo Lightbox, Post Activity, Watch) ----
+      function commentLikeBtnHtml(scope, ownerId, idx, c) {
+        const likes = Math.max(0, Number(c && c.likes) || 0);
+        const liked = Boolean(c && c.liked);
+        return `<button type="button" class="cmt-lk-btn ${liked ? 'on' : ''}" data-clk-scope="${esc(scope)}" data-clk-owner="${esc(ownerId)}" data-clk-idx="${idx}" aria-label="${liked ? 'Unlike' : 'Like'} comment (${likes})" aria-pressed="${liked}">${liked ? '♥' : '♡'}${likes ? ` <span>${likes}</span>` : ''}</button>`;
+      }
+      function toggleCommentLike(scope, ownerId, idx, triggerBtn) {
+        let arr = null;
+        let ownerObj = null;
+        if (scope === 'watch') {
+          if (typeof ensureWatchV2State === 'function') ensureWatchV2State();
+          ownerObj = (typeof findWatchItem === 'function') ? findWatchItem(ownerId) : null;
+          arr = (state.watchComments && Array.isArray(state.watchComments[ownerId])) ? state.watchComments[ownerId] : null;
+        } else {
+          ownerObj = (typeof ensurePersistedPost === 'function' ? ensurePersistedPost(ownerId) : null) || (typeof findAnyPost === 'function' ? findAnyPost(ownerId) : null);
+          arr = (ownerObj && Array.isArray(ownerObj.comments)) ? ownerObj.comments : null;
+        }
+        if (!arr || !arr[idx]) return;
+        const cm = arr[idx];
+        cm.liked = !cm.liked;
+        cm.likes = Math.max(0, (Number(cm.likes) || 0) + (cm.liked ? 1 : -1));
+        const syncSel = `[data-clk-scope="${CSS.escape(scope)}"][data-clk-owner="${CSS.escape(String(ownerId))}"][data-clk-idx="${idx}"]`;
+        document.querySelectorAll(syncSel).forEach(el => {
+          el.classList.toggle('on', cm.liked);
+          el.setAttribute('aria-pressed', String(cm.liked));
+          el.setAttribute('aria-label', `${cm.liked ? 'Unlike' : 'Like'} comment (${cm.likes})`);
+          el.innerHTML = `${cm.liked ? '♥' : '♡'}${cm.likes ? ` <span>${cm.likes}</span>` : ''}`;
+        });
+        if (triggerBtn && typeof pulseBtnAnim === 'function') {
+          pulseBtnAnim(triggerBtn, 'anim-like', cm.liked ? '♥' : '', '#FF3B7F');
+        }
+        if (ownerObj && typeof recordSparkMl === 'function') {
+          recordSparkMl(ownerObj, cm.liked ? 'like' : 'unlike', cm.liked ? 0.8 : -0.4);
+        }
+        if (typeof saveSoon === 'function') saveSoon();
+      }
+      document.addEventListener('click', (e) => {
+        const btn = e.target && e.target.closest ? e.target.closest('[data-clk-scope]') : null;
+        if (!btn) return;
+        e.preventDefault();
+        e.stopPropagation();
+        const scope = btn.getAttribute('data-clk-scope');
+        const ownerId = btn.getAttribute('data-clk-owner');
+        const idx = Number(btn.getAttribute('data-clk-idx'));
+        if (!Number.isInteger(idx) || idx < 0) return;
+        toggleCommentLike(scope, ownerId, idx, btn);
+      });
+
+
 
       function openForgotModal(initialTab = 'password') {
         let mode = initialTab === 'username' ? 'username' : 'password';
@@ -5582,12 +5654,13 @@
             bodyHtml += `<div class="col" style="gap:6px;"><span class="lbl" style="margin:4px 0 0;color:#38BDF8;">↗ Shares &amp; Reposts (${shares})</span>${p.sharedBy.map(a => renderActorItem(a, a.kind === 'repost' ? '↻ Reposted' : '↗ Shared', 'p-i')).join('') || '<span class="t-m">No named shares yet.</span>'}${othersShare > 0 ? `<span class="t-m" style="font-size:11.5px;padding-left:4px;">+ ${othersShare} other${othersShare===1?'':'s'} shared or reposted this</span>` : ''}</div>`;
           }
           if (tab === 'all' || tab === 'comments') {
-            bodyHtml += `<div class="col" style="gap:6px;"><span class="lbl" style="margin:4px 0 0;color:var(--em-hi);">💬 Comments (${cmts})</span>${p.comments.map(c => {
+            bodyHtml += `<div class="col" style="gap:6px;"><span class="lbl" style="margin:4px 0 0;color:var(--em-hi);">💬 Comments (${cmts})</span>${p.comments.map((c, ci) => {
               const u = c.authorId ? findUser(c.authorId) : null;
               const init = u?.initials || String(c.name || 'SP').split(/\s+/).map(x=>x[0]).join('').slice(0,2).toUpperCase();
               return `<div class="row" style="align-items:flex-start;gap:9px;background:var(--deep);border:1px solid var(--b-sub);border-radius:12px;padding:8px 10px;">
                 <div class="av" style="width:32px;height:32px;font-size:11px;background:${esc(u?.color || '#1D4ED8')};">${avInner(c.authorId || null, init, c.name)}</div>
                 <div class="col grow" style="gap:2px;min-width:0;"><strong style="font-size:13px;display:inline-flex;align-items:center;gap:4px;flex-wrap:wrap;">${esc(c.name)}${verifiedBadgeHtml(c.authorId || null, null, 13)}${c.isBot ? ' <span class="bot-pill">Demo bot</span>' : ''} <span class="t-m" style="font-weight:500;">· ${esc(c.time || 'Recently')}</span></strong><p class="t-2" style="color:var(--txt);font-size:13px;">${esc(c.body)}</p></div>
+                ${commentLikeBtnHtml('post', p.id, ci, c)}
               </div>`;
             }).join('') || '<span class="t-m">No comments yet — start the conversation below!</span>'}</div>`;
           }
@@ -9359,7 +9432,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
             </div>
           </div>
           ${cOpen?`<div style="background:var(--base);border-radius:13px;padding:11px;display:flex;flex-direction:column;gap:7px;">
-            ${p.comments.map(c=>`<div class="row" style="align-items:flex-start;gap:8px;"><div class="av" style="width:28px;height:28px;font-size:10px;background:#1D4ED8;">${avInner(c.authorId || null, String(c.name||'SP').split(/\s+/).map(x=>x[0]).join('').slice(0,2).toUpperCase(), c.name)}</div><div class="grow"><strong style="font-size:13px;display:inline-flex;align-items:center;gap:3px;">${esc(c.name)}${verifiedBadgeHtml(c.authorId || null, null, 12)}</strong>${c.isBot?'<span class="bot-pill">Demo bot</span>':''} <span class="t-m">· ${esc(c.time)}</span><p class="t-2">${esc(c.body)}</p></div></div>`).join('')||'<p class="t-m">No replies yet.</p>'}
+            ${p.comments.map((c,ci)=>`<div class="row" style="align-items:flex-start;gap:8px;"><div class="av" style="width:28px;height:28px;font-size:10px;background:#1D4ED8;">${avInner(c.authorId || null, String(c.name||'SP').split(/\s+/).map(x=>x[0]).join('').slice(0,2).toUpperCase(), c.name)}</div><div class="grow"><strong style="font-size:13px;display:inline-flex;align-items:center;gap:3px;">${esc(c.name)}${verifiedBadgeHtml(c.authorId || null, null, 12)}</strong>${c.isBot?'<span class="bot-pill">Demo bot</span>':''} <span class="t-m">· ${esc(c.time)}</span><p class="t-2">${esc(c.body)}</p></div>${commentLikeBtnHtml('post', p.id, ci, c)}</div>`).join('')||'<p class="t-m">No replies yet.</p>'}
             <div class="row"><input class="inp" data-ci="${p.id}" placeholder="Write a simulated reply…" style="min-height:40px;padding:7px 11px;"/><button class="btn btn-p btn-sm" data-cs="${p.id}" type="button">Reply</button></div>
           </div>`:''}
         </article>`;
@@ -9980,7 +10053,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
               <button class="act" data-fs-vid="${esc(w.id)}" type="button">⛶ Full</button>
             </div>
             ${cOpen ? `<div style="background:var(--base);border-radius:12px;padding:9px;display:flex;flex-direction:column;gap:7px;">
-              ${cmts.map(cm => `<div class="row" style="align-items:flex-start;gap:7px;"><span class="av-wrap"><div class="av" style="width:26px;height:26px;font-size:9.5px;background:#1D4ED8;">${avInner(cm.authorId||null, String(cm.name||'SP').split(/\s+/).map(x=>x[0]).join('').slice(0,2).toUpperCase(), cm.name)}</div>${presenceDotHtml(cm.authorId||null, 'sm')}</span><div class="grow"><strong style="font-size:12px;display:inline-flex;align-items:center;gap:3px;">${esc(cm.name)}${verifiedBadgeHtml(cm.authorId||null, null, 11)}</strong> <span class="t-m" style="font-size:10.5px;">· ${esc(cm.time)}</span><p class="t-2" style="font-size:12.5px;">${esc(cm.body)}</p></div></div>`).join('') || '<span class="t-m" style="font-size:11.5px;">No comments yet — start the discussion!</span>'}
+              ${cmts.map((cm, ci) => `<div class="row" style="align-items:flex-start;gap:7px;"><span class="av-wrap"><div class="av" style="width:26px;height:26px;font-size:9.5px;background:#1D4ED8;">${avInner(cm.authorId||null, String(cm.name||'SP').split(/\s+/).map(x=>x[0]).join('').slice(0,2).toUpperCase(), cm.name)}</div>${presenceDotHtml(cm.authorId||null, 'sm')}</span><div class="grow"><strong style="font-size:12px;display:inline-flex;align-items:center;gap:3px;">${esc(cm.name)}${verifiedBadgeHtml(cm.authorId||null, null, 11)}</strong> <span class="t-m" style="font-size:10.5px;">· ${esc(cm.time)}</span><p class="t-2" style="font-size:12.5px;">${esc(cm.body)}</p></div>${commentLikeBtnHtml('watch', w.id, ci, cm)}</div>`).join('') || '<span class="t-m" style="font-size:11.5px;">No comments yet — start the discussion!</span>'}
               <div class="row" style="gap:6px;"><input class="inp" data-wci="${esc(w.id)}" placeholder="Add a comment…" style="min-height:36px;padding:5px 10px;font-size:12.5px;"/><button class="btn btn-p btn-sm" data-wcs="${esc(w.id)}" type="button" style="min-height:36px;">Post</button></div>
             </div>` : ''}
           </div>
@@ -11472,7 +11545,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
               <button class="act" data-mpsh="${esc(p.id)}" type="button">↗ Share</button>
             </div>
             ${cOpen ? `<div style="background:var(--base);border-radius:13px;padding:10px;display:flex;flex-direction:column;gap:7px;">
-              ${p.comments.map(c=>`<div class="row" style="align-items:flex-start;gap:8px;"><div class="av" style="width:26px;height:26px;font-size:9.5px;background:#1D4ED8;">${avInner(c.authorId || null, String(c.name||'SP').split(/\s+/).map(x=>x[0]).join('').slice(0,2).toUpperCase(), c.name)}</div><div class="grow"><strong style="font-size:12.5px;display:inline-flex;align-items:center;gap:3px;">${esc(c.name)}${verifiedBadgeHtml(c.authorId || null, null, 12)}</strong>${c.isBot?'<span class="bot-pill">Demo bot</span>':''} <span class="t-m">· ${esc(c.time)}</span><p class="t-2">${esc(c.body)}</p></div></div>`).join('')||'<p class="t-m">No comments yet.</p>'}
+              ${p.comments.map((c,ci)=>`<div class="row" style="align-items:flex-start;gap:8px;"><div class="av" style="width:26px;height:26px;font-size:9.5px;background:#1D4ED8;">${avInner(c.authorId || null, String(c.name||'SP').split(/\s+/).map(x=>x[0]).join('').slice(0,2).toUpperCase(), c.name)}</div><div class="grow"><strong style="font-size:12.5px;display:inline-flex;align-items:center;gap:3px;">${esc(c.name)}${verifiedBadgeHtml(c.authorId || null, null, 12)}</strong>${c.isBot?'<span class="bot-pill">Demo bot</span>':''} <span class="t-m">· ${esc(c.time)}</span><p class="t-2">${esc(c.body)}</p></div>${commentLikeBtnHtml('post', p.id, ci, c)}</div>`).join('')||'<p class="t-m">No comments yet.</p>'}
               <div class="row"><input class="inp" data-mpci="${esc(p.id)}" placeholder="Reply to comments…" style="min-height:38px;padding:6px 10px;"/><button class="btn btn-p btn-sm" data-mpcs="${esc(p.id)}" type="button">Reply</button></div>
             </div>` : ''}
           </div>`;

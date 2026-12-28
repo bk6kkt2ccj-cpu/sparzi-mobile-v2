@@ -1,7 +1,7 @@
 {
   "app": "Sparzi Mobile 2.0 Live Demo",
   "url": "https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html",
-  "currentVersion": "4.0.3",
+  "currentVersion": "4.1.0",
   "cadence": {
     "miniBugFixUpdates": {
       "frequency": "every_2_weeks",
@@ -42,6 +42,6 @@
     ]
   },
   "lastUpdated": "2026-12-28",
-  "latestReleaseNotes": "v4.0.3: Restored top and bottom env(safe-area-inset-*) padding on Log In and Create Account screens so the Back button sits cleanly below the iPhone status bar clock and Dynamic Island.",
-  "latestNotes": "v4.0.3: Restored top and bottom env(safe-area-inset-*) padding on Log In and Create Account screens so the Back button sits cleanly below the iPhone status bar clock and Dynamic Island."
+  "latestReleaseNotes": "v4.1.0: Added animated comment likes everywhere (your posts and anyone else\u2019s posts) \u2014 Home Feed, My Space, Photo Lightbox, Post Activity modal, and Watch video comments \u2014 with live sync across open views and persistent like counts.",
+  "latestNotes": "v4.1.0: Added animated comment likes everywhere (your posts and anyone else\u2019s posts) \u2014 Home Feed, My Space, Photo Lightbox, Post Activity modal, and Watch video comments \u2014 with live sync across open views and persistent like counts."
 }
