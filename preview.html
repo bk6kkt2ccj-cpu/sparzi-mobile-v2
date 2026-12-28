@@ -363,6 +363,7 @@
       color: var(--txt); font-family: var(--font); font-size: 16px; padding: 11px 14px; outline: none;
     }
     .ta { min-height: 102px; resize: vertical; }
+    .inp, .ta { scroll-margin-bottom: 96px; }
     .inp:focus, .ta:focus { border-color: var(--em-hi); box-shadow: 0 0 0 3px rgba(78, 255, 133, 0.2); }
     .search-wrap { position: relative; display: flex; align-items: center; width: 100%; }
     .search-wrap .inp { padding-right: 40px; }
@@ -1261,7 +1262,7 @@
   <div class="stage">
     <div id="frame" class="frame" role="application" aria-label="Sparzi Mobile 2.0">
       <header id="topbar" class="topbar" hidden></header>
-      <div id="demobar" class="demo-bar" hidden>v3.5.0 · 3-Minute Full-Motion 24fps Reels</div>
+      <div id="demobar" class="demo-bar" hidden>v3.5.1 · Bug Fixes &amp; Firmware Update</div>
       <div id="ptr" class="ptr" aria-live="polite" hidden><span id="ptrIco" class="ptr-ico">↓</span><span id="ptrTxt">Pull down to refresh…</span></div>
       <main id="vp" class="vp"></main>
       <nav id="tabbar" class="tabbar" aria-label="Primary tabs" hidden></nav>
@@ -3640,7 +3641,7 @@
         draft.aud = 'friends';
       }
 
-      const APP_VERSION = '3.5.0';
+      const APP_VERSION = '3.5.1';
       // ---- v2.3.4 Share Demo Link, QR Code & Invite Onboarding ----
       const SHARE_SIGNUP_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html?start=signup';
       const SHARE_DUAL_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/side-by-side.html';
@@ -4256,6 +4257,7 @@
       function openChangelog() {
         const h = document.getElementById('modalHost'); h.hidden = false;
         const items = [
+          ['v3.5.1 Bug Fixes & Firmware Update', 'Fixed full-screen procedural 3:00 reel player: pressing Escape or tapping the backdrop now closes it cleanly, switching reels via 3:00 #1M Reel now resets the timeline scrubber & timer immediately to 0:00, and closing/navigating always clears scrub timers & Web Audio cleanly. Added 96px scroll-margin-bottom on inputs so focused fields on Create & Settings always clear the floating dock, and removed the last leftover "8-second" copy in VB_UNIQUE_VIDEOS.'],
           ['v3.5.0 True 24fps Full-Motion 3-Minute Reels', 'Replaced all still-image zoom/pan reels with 6 genuinely moving 24fps (4,320 unique frames each) 3:00 MP4 motion reels! Every scene animates continuously frame-by-frame: rolling ocean waves with sparkling sun path & gliding birds, flowing northern lights aurora with shooting stars & mirror lake ripples, rainy night city with moving traffic light trails & puddle ripples, tumbling cherry blossom petals with sweeping sun shafts, calming 8-second breathing halos with fireflies, and beat-synced synthwave perspective grid + live equalizer & oscilloscope — paired with evolving stereo music!'],
           ['v3.4.0 3-Minute AI-Scene Videos & Reels', 'Removed all 19 old 8-second demo videos and replaced them with 6 brand-new 3-minute (3:00 / 180s) multi-chapter AI-scene MP4 reels (6 scenes × 30s with smooth fades, Ken Burns motion, chapter badges, and evolving stereo ambient soundscapes). Upgraded all 500,000 procedural animated clips to 3:00 6-chapter reels with evolving palettes, Web Audio chords, and an interactive 0:00–3:00 timeline scrubber in Full Screen! Automatically migrates any cached 0:08 video URLs and daily-feed links cleanly with zero 404s.'],
           ['v3.3.0 1,000,000 Unique Procedural Pictures & Animated Clips', 'Added a mathematically bijective (zero-repeat 20-bit cycle-walking Feistel bijection) 1,000,000-item procedural media engine: 500,000 unique pictures (#000,001–#500,000) and 500,000 unique playable animated motion clips with Web Audio soundscapes (#500,001–#1,000,000) across 8 atmospheric visual themes — zero extra storage bloat! Feed posts blend our 23 real photorealistic photos & 19 real MP4 videos alongside unique #1M procedural drops, with Play/Pause, Sound toggle, Full-Screen player, Next Unique Clip, and Settings counters.'],
@@ -5168,7 +5170,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         { key:'matcha_bakery', url:'./videos/reel_cozy_focus.mp4', cid:'c-calm', cname:'Daily Creatives', cat:'Cafe', title:'Matcha & Croissant Table', tags:['matcha','bakery','video','coffee'], tone:'cafe', lines:['Warm morning cafe zoom on flaky croissants & iced matcha!','Slow breakfast soundtrack with sunlit table shadows','Your sign to grab an iced drink and take a breather'] },
         { key:'mountain_camp', url:'./videos/reel_golden_escape.mp4', cid:'c-sky', cname:'Golden Hour Photos', cat:'Outdoors', title:'Alpine Twilight Basecamp', tags:['camping','mountains','video','travel'], tone:'sunset', lines:['Rising pan from a glowing tent up to snowy blue peaks!','Crisp mountain dusk ambience with calm evening tones','POV: camping high above the clouds tonight'] },
         { key:'vinyl_lounge', url:'./videos/reel_creators_cut.mp4', cid:'c-sound', cname:'Beat Makers & Music', cat:'Music', title:'Warm Vinyl Turntable Loop', tags:['vinyl','music','video','cozy'], tone:'music', lines:['Afternoon sunlight drifting over spinning wax & monstera leaves!','Cozy analog warmth layered into an 3-minute loop','Turn up your volume for chill Sunday lounge tones'] },
-        { key:'cherry_blossoms', url:'./videos/reel_wellness_calm.mp4', cid:'c-green', cname:'Home & Garden', cat:'Spring', title:'Cherry Blossom Avenue Pan', tags:['spring','flowers','video','travel'], tone:'nature', lines:['Soft drift beneath blooming pink trees in golden light!','Spring petals and warm breeze soundscape — enjoy','Take a peaceful 8-second stroll down blossom lane'] },
+        { key:'cherry_blossoms', url:'./videos/reel_wellness_calm.mp4', cid:'c-green', cname:'Home & Garden', cat:'Spring', title:'Cherry Blossom Avenue Pan', tags:['spring','flowers','video','travel'], tone:'nature', lines:['Soft drift beneath blooming pink trees in golden light!','Spring petals and warm breeze soundscape — enjoy','Take a peaceful 3-minute stroll down blossom lane'] },
         { key:'home_workout', url:'./videos/reel_wellness_calm.mp4', cid:'c-calm', cname:'Daily Creatives', cat:'Wellness', title:'Morning Mobility Corner', tags:['fitness','wellness','video','morning'], tone:'studio', lines:['Bright calm reset space with yoga mat & light weights!','Fresh morning chime audio to kick off your routine','Quick reminder to stretch your shoulders today'] },
         { key:'w1', url:'./videos/reel_golden_escape.mp4', cid:'c-sky', cname:'Golden Hour Photos', cat:'Travel', title:'Coastal Overlook Drive', tags:['coast','roadtrip','video','travel'], tone:'sunset', lines:['Ocean wind and sweeping cliff views — fresh reel drop!','Wide 16:9 framing lesson right at the ridge overlook','Turn sound on for calm shoreline waves'] },
         { key:'w2', url:'./videos/reel_cozy_focus.mp4', cid:'c-calm', cname:'Daily Creatives', cat:'Lifestyle', title:'Morning Pour-Over Steam', tags:['coffee','morning','video','cafe'], tone:'cafe', lines:['Slow morning coffee bloom with warm cozy chords!','Start the afternoon calm with steam and soft notes','Weekend pour-over ritual captured in 3 minutes'] },
@@ -5631,10 +5633,20 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         };
         procActive.raf = requestAnimationFrame(tick);
       }
+      let activeProcFsCleanup = null;
+      function closeActiveProcFs() {
+        if (typeof activeProcFsCleanup === 'function') {
+          const fn = activeProcFsCleanup;
+          activeProcFsCleanup = null;
+          fn();
+        } else {
+          const existing = document.getElementById('procFsOverlay');
+          if (existing) existing.remove();
+        }
+      }
       function openProcFullScreen(spec) {
         stopActiveProcMedia();
-        const existing = document.getElementById('procFsOverlay');
-        if (existing) existing.remove();
+        closeActiveProcFs();
         let muted = true;
         let curSpec = spec;
         const ov = document.createElement('div');
@@ -5656,20 +5668,35 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         </div>`;
         document.body.appendChild(ov);
         const cv = ov.querySelector('#pfsCanvas');
+        const scrub = ov.querySelector('#pfsScrub');
+        const pfsCur = ov.querySelector('#pfsCur');
+        const pBtn = ov.querySelector('#pfsPlay');
+        const mBtn = ov.querySelector('#pfsMute');
+        let scrubTimer = null;
+        const onEsc = (e) => { if (e.key === 'Escape') { e.stopPropagation(); closeActiveProcFs(); } };
+        const doClose = () => {
+          document.removeEventListener('keydown', onEsc, true);
+          if (scrubTimer) { clearInterval(scrubTimer); scrubTimer = null; }
+          stopActiveProcMedia();
+          ov.remove();
+        };
+        activeProcFsCleanup = doClose;
+        document.addEventListener('keydown', onEsc, true);
+        ov.onclick = (e) => { if (e.target === ov) closeActiveProcFs(); };
+        ov.querySelector('#pfsClose').onclick = closeActiveProcFs;
         const refreshFs = () => {
           ov.querySelector('#pfsTitle').textContent = curSpec.title;
           ov.querySelector('#pfsMeta').textContent = `${curSpec.themeName} · ${curSpec.idLabel} · Procedural ${curSpec.isVideo ? 'Clip' : 'Picture'}`;
+          if (scrub) scrub.value = '0';
+          if (pfsCur) pfsCur.textContent = '0:00';
           renderProceduralScene(cv, curSpec, 0);
           if (curSpec.isVideo) playProcClip(cv, curSpec, null, muted);
         };
         refreshFs();
-        ov.querySelector('#pfsClose').onclick = () => { if (typeof scrubTimer !== 'undefined' && scrubTimer) clearInterval(scrubTimer); stopActiveProcMedia(); ov.remove(); };
-        const pBtn = ov.querySelector('#pfsPlay');
         if (pBtn) pBtn.onclick = () => {
           if (procActive && procActive.canvas === cv) { stopActiveProcMedia(); pBtn.textContent = '▶ Play'; }
           else { playProcClip(cv, curSpec, null, muted); pBtn.textContent = '⏸ Pause'; }
         };
-        const mBtn = ov.querySelector('#pfsMute');
         if (mBtn) mBtn.onclick = () => {
           muted = !muted;
           mBtn.textContent = muted ? '🔇 Sound Off' : '🔊 Sound On';
@@ -5679,9 +5706,6 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
             procActive.muted = muted;
           }
         };
-        const scrub = ov.querySelector('#pfsScrub');
-        const pfsCur = ov.querySelector('#pfsCur');
-        let scrubTimer = null;
         if (scrub && curSpec.isVideo) {
           scrub.oninput = () => {
             const sec = Number(scrub.value || 0);
@@ -5693,7 +5717,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
             }
           };
           scrubTimer = setInterval(() => {
-            if (!document.body.contains(ov)) { clearInterval(scrubTimer); return; }
+            if (!document.body.contains(ov)) { clearInterval(scrubTimer); scrubTimer = null; return; }
             if (procActive && procActive.canvas === cv && document.activeElement !== scrub) {
               const elSec = ((performance.now() - procActive.startAt) / 1000) % curSpec.dur;
               scrub.value = String(Math.floor(elSec));
@@ -6202,6 +6226,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         toast(reqBot ? `Activity wave: new post, like/comment & friend request from ${reqBot.displayName} (1/1 today)!` : 'Activity wave: fresh bot post & engagement added! (Daily bot friend request limit reached: 1/1 today)');
       }
       function clearBotNetworkTimer() {
+        if (typeof closeActiveProcFs === 'function') closeActiveProcFs();
         if (typeof stopActiveProcMedia === 'function') stopActiveProcMedia();
         if (botNetworkTimer) { clearInterval(botNetworkTimer); botNetworkTimer = null; }
       }
@@ -10419,6 +10444,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         const tcMeta = document.querySelector('meta[name="theme-color"]'); if (tcMeta) tcMeta.setAttribute('content', isLight ? '#EDF2F8' : '#080D18');
         document.body.classList.toggle('hc', Boolean(state.settings.highContrastBoost));
         document.body.classList.toggle('rm', Boolean(state.settings.reducedMotion));
+        if (typeof closeActiveProcFs === 'function') closeActiveProcFs();
         if (typeof stopActiveProcMedia === 'function') stopActiveProcMedia();
         renderChrome();
         const vp = document.getElementById('vp');
