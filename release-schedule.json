@@ -1,7 +1,7 @@
 {
   "app": "Sparzi Mobile 2.0 Live Demo",
   "url": "https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html",
-  "currentVersion": "3.6.0",
+  "currentVersion": "3.6.1",
   "cadence": {
     "miniBugFixUpdates": {
       "frequency": "every_2_weeks",
@@ -41,23 +41,23 @@
       "Full-screen vertical swipe mode in Watch"
     ]
   },
-  "lastUpdated": "2026-12-27",
+  "lastUpdated": "2026-12-28",
   "latestReleaseNotes": [
-    "Added blue (actively online) and green (not online) status icons on person and bot avatars across Home Feed, Stories, Composer, Watch, Live Rooms, Find Friends & Bots, User/Bot Profiles, My Space, Messages inbox, and DM headers",
-    "Added matching Online (blue) and Offline (green) pills inside Find Friends & Bots, User/Bot Profiles, and My Space",
-    "Deterministic 5-minute presence buckets keep each person and bot's online/offline status consistent across every screen",
-    "Toggling Hide online status in Settings flips your own profile indicator live between blue and green, and Public Mode marks bots offline (green)"
+    "Added a crisp blue circle + white checkmark badge (#1D9BF0) right beside the name of officially verified accounts (Maya Lin, Elena Ortiz, and Nora Kim in this demo)",
+    "Shown consistently across Home Feed posts, Stories, Circle posts, Watch creators, Live Room hosts & cards, Find Friends & Bots, User/Bot Profiles, My Space, Messages inbox, DM headers, and comment/activity rows",
+    "Updated profile verification pill from green to matching blue \u2713 Verified pill so verified accounts stay visually distinct from the green Offline status and blue Online avatar dot",
+    "Unverified bots, custom accounts, and the 3M virtual bot pool show no verified checkmark"
   ],
   "latestNotes": {
-    "version": "3.6.0",
-    "date": "2026-12-27",
+    "version": "3.6.1",
+    "date": "2026-12-28",
     "type": "feature",
-    "title": "Online (Blue) & Offline (Green) Presence Icons",
+    "title": "Blue Verified Checkmark Badge",
     "highlights": [
-      "Added blue (actively online) and green (not online) status icons on person and bot avatars across Home Feed, Stories, Composer, Watch, Live Rooms, Find Friends & Bots, User/Bot Profiles, My Space, Messages inbox, and DM headers",
-      "Added matching Online (blue) and Offline (green) pills inside Find Friends & Bots, User/Bot Profiles, and My Space",
-      "Deterministic 5-minute presence buckets keep each person and bot's online/offline status consistent across every screen",
-      "Toggling Hide online status in Settings flips your own profile indicator live between blue and green, and Public Mode marks bots offline (green)"
+      "Added a crisp blue circle + white checkmark badge (#1D9BF0) right beside the name of officially verified accounts (Maya Lin, Elena Ortiz, and Nora Kim in this demo)",
+      "Shown consistently across Home Feed posts, Stories, Circle posts, Watch creators, Live Room hosts & cards, Find Friends & Bots, User/Bot Profiles, My Space, Messages inbox, DM headers, and comment/activity rows",
+      "Updated profile verification pill from green to matching blue \u2713 Verified pill so verified accounts stay visually distinct from the green Offline status and blue Online avatar dot",
+      "Unverified bots, custom accounts, and the 3M virtual bot pool show no verified checkmark"
     ]
   }
 }

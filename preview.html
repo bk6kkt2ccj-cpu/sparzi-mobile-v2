@@ -259,6 +259,10 @@
     .presence-pill.offline .p-mini-dot { background: #22C55E; }
     body.light .presence-pill.online { background: #DBEAFE; border-color: #60A5FA; color: #1D4ED8; }
     body.light .presence-pill.offline { background: #DCFCE7; border-color: #4ADE80; color: #15803D; }
+    .ver-badge { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; vertical-align: middle; line-height: 0; }
+    .ver-badge svg { display: block; filter: drop-shadow(0 1px 2px rgba(29, 155, 240, 0.35)); }
+    .pill.p-ver { background: rgba(29, 155, 240, 0.16); border-color: rgba(29, 155, 240, 0.52); color: #7DD3FC; gap: 4px; font-weight: 800; }
+    body.light .pill.p-ver { background: #DBEAFE; border-color: #3B82F6; color: #1D4ED8; }
     .post-photo-card { margin: 0 -14px; border-radius: 0; overflow: hidden; border-top: 1px solid var(--b-sub); border-bottom: 1px solid var(--b-sub); border-left: none; border-right: none; background: #090D14; }
     .post-photo-img { width: 100%; aspect-ratio: 4 / 3; max-height: 360px; object-fit: cover; display: block; background: #090D14; }
     .post-photo-cap { padding: 9px 14px; font-size: 12.5px; line-height: 1.42; color: var(--txt2); border-top: 1px solid rgba(148, 163, 184, 0.12); background: rgba(15, 20, 30, 0.92); display: flex; align-items: flex-start; gap: 6px; }
@@ -1280,7 +1284,7 @@
   <div class="stage">
     <div id="frame" class="frame" role="application" aria-label="Sparzi Mobile 2.0">
       <header id="topbar" class="topbar" hidden></header>
-      <div id="demobar" class="demo-bar" hidden>v3.6.0 · Online (Blue) &amp; Offline (Green) Status</div>
+      <div id="demobar" class="demo-bar" hidden>v3.6.1 · Blue Verified Checkmark &amp; Live Presence</div>
       <div id="ptr" class="ptr" aria-live="polite" hidden><span id="ptrIco" class="ptr-ico">↓</span><span id="ptrTxt">Pull down to refresh…</span></div>
       <main id="vp" class="vp"></main>
       <nav id="tabbar" class="tabbar" aria-label="Primary tabs" hidden></nav>
@@ -1877,6 +1881,22 @@
         const lbl = on ? 'Online' : 'Offline';
         return `<span class="pill presence-pill ${on ? 'online' : 'offline'}" data-presence-pill="${on ? 'online' : 'offline'}" aria-label="${on ? 'Actively online' : 'Not online'}"><span class="p-mini-dot"></span>${lbl}</span>`;
       }
+      function isUserVerified(id, userObj = null) {
+        if (userObj && userObj.verified === true) return true;
+        const resolvedId = (id && STORY_USER_MAP[id]) ? STORY_USER_MAP[id] : id;
+        if (resolvedId && typeof findUser === 'function') {
+          const u = findUser(resolvedId);
+          if (u && u.verified === true) return true;
+        }
+        if (state && state.user && resolvedId && state.user.id === resolvedId) {
+          if (state.user.verified === true) return true;
+        }
+        return false;
+      }
+      function verifiedBadgeHtml(id, userObj = null, size = 15) {
+        if (!isUserVerified(id, userObj)) return '';
+        return `<span class="ver-badge" data-verified="true" title="Officially verified account" aria-label="Officially verified account"><svg width="${size}" height="${size}" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="#1D9BF0"/><path d="M7.6 12.4l3 3 6-6.3" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>`;
+      }
       function postPhotoHtml(p) {
         if (p.media) return mediaHtml(p.media);
         if (p.procMedia && p.procMedia.id) return renderProcMediaCardHtml(p);
@@ -1960,7 +1980,7 @@
         });
       }
       const PERSONAS = [
-        { id: 'persona-maya', displayName: 'Maya Lin', handle: 'mayalin.demo', initials: 'ML', avatarColor: '#16A34A', bio: 'Mobile designer, weekend travel photographer & matcha fan. Connecting friends and creators.', interests: ['Design', 'Photography', 'Travel', 'Tech'], ageBand: 'adult_18_plus', followersCount: 1412, followingCount: 263, sparksCount: 68, pinnedPostId: 'post-201' },
+        { id: 'persona-maya', displayName: 'Maya Lin', handle: 'mayalin.demo', initials: 'ML', avatarColor: '#16A34A', bio: 'Mobile designer, weekend travel photographer & matcha fan. Connecting friends and creators.', interests: ['Design', 'Photography', 'Travel', 'Tech'], ageBand: 'adult_18_plus', followersCount: 1412, followingCount: 263, sparksCount: 68, pinnedPostId: 'post-201', verified: true },
         { id: 'persona-devon', displayName: 'Devon Brooks', handle: 'devonb.demo', initials: 'DB', avatarColor: '#2563EB', bio: 'Robotics mentor, gamer & beat maker. Sharing weekend builds with friends.', interests: ['Robotics', 'Music', 'Gaming', 'Coding'], ageBand: 'adult_18_plus', followersCount: 348, followingCount: 92, sparksCount: 31 },
         { id: 'persona-priya', displayName: 'Priya Nair', handle: 'priya.demo', initials: 'PN', avatarColor: '#0D9488', bio: 'Home cook, community gardener & lifestyle writer sharing everyday tips.', interests: ['Food', 'Nature', 'Lifestyle', 'Writing'], ageBand: 'adult_18_plus', followersCount: 890, followingCount: 184, sparksCount: 47 }
       ];
@@ -3693,7 +3713,7 @@
         draft.aud = 'friends';
       }
 
-      const APP_VERSION = '3.6.0';
+      const APP_VERSION = '3.6.1';
       // ---- v2.3.4 Share Demo Link, QR Code & Invite Onboarding ----
       const SHARE_SIGNUP_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html?start=signup';
       const SHARE_DUAL_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/side-by-side.html';
@@ -4309,6 +4329,7 @@
       function openChangelog() {
         const h = document.getElementById('modalHost'); h.hidden = false;
         const items = [
+          ['v3.6.1 Blue Verified Checkmark Badge', 'Added a crisp blue circle + white checkmark badge right beside the name of officially verified accounts (Maya Lin, Elena Ortiz, and Nora Kim in this demo) across Home Feed posts, Stories, Circle posts, Watch creators, Live Room hosts & cards, Find Friends & Bots, User/Bot Profiles, My Space, Messages inbox, DM headers, and comment/activity rows — plus a matching blue Verified pill on profiles. Clearly distinct from the blue Online dot on the avatar corner (and green when Offline).'],
           ['v3.6.0 Live Presence Icons (Blue = Online, Green = Offline)', 'Added clear status dots and Online/Offline pills across people and bot profiles — Home Feed posts, Stories, Find Friends & Bots, User/Bot Profiles, My Space, Messages inbox, DM headers, Watch creators, and Live Room hosts. Blue icon = actively online, green icon = not online. Toggling Hide online status in Settings flips your own badge live, and Public Mode marks bots offline.'],
           ['v3.5.2 Spark Engine v1.2 Firmware & Bug Fixes', 'Upgraded Spark Engine to v1.2: fixed getPostFormat() and rankList() so procedural #1M photos and 3:00 animated reels earn accurate media quality & ML format signals; fixed sparkFreshness() so mo/y-ago and unknown labels never outscore 1d-ago posts; hardened Youth Safety Shield to check case-insensitive tags against mature/nsfw/adult/18+/explicit; fixed empty-tag false +20 interest bonus and uppercase tag matching; added own-property & NaN guards in recordSparkMl() and getSparkMlBoost() (blocking prototype-key corruption like constructor/toString); and made calculateSparkScore() fail closed on missing signals.'],
           ['v3.5.1 Bug Fixes & Firmware Update', 'Fixed full-screen procedural 3:00 reel player: pressing Escape or tapping the backdrop now closes it cleanly, switching reels via 3:00 #1M Reel now resets the timeline scrubber & timer immediately to 0:00, and closing/navigating always clears scrub timers & Web Audio cleanly. Added 96px scroll-margin-bottom on inputs so focused fields on Create & Settings always clear the floating dock, and removed the last leftover "8-second" copy in VB_UNIQUE_VIDEOS.'],
@@ -4482,7 +4503,7 @@
         st.seen = true; save();
         const h = document.getElementById('modalHost'); h.hidden = false;
         h.innerHTML = `<div class="modal-bg" id="mbg"><div class="modal" role="dialog" aria-modal="true" aria-label="Spark story">
-          <div class="rb"><div class="row"><div class="av" style="background:${esc(st.color)};">${avInner(st.id, st.initials, st.name)}</div><div><strong>${esc(st.name)}</strong><div class="t-m">${esc(st.time)}</div></div></div><button class="ico-btn" id="mclose" type="button" aria-label="Close">✕</button></div>
+          <div class="rb"><div class="row"><div class="av" style="background:${esc(st.color)};">${avInner(st.id, st.initials, st.name)}</div><div><strong style="display:inline-flex;align-items:center;gap:4px;">${esc(st.name)}${verifiedBadgeHtml(STORY_USER_MAP[st.id] || st.id, null, 14)}</strong><div class="t-m">${esc(st.time)}</div></div></div><button class="ico-btn" id="mclose" type="button" aria-label="Close">✕</button></div>
           <div class="art">${st.photoKey ? coverPhotoHtml(st.photoKey, st.title, 200) : art(st.tone, 190)}<span class="art-lbl">${esc(st.title)}</span></div>
           <p class="t-2" style="color:var(--txt);font-size:15px;">${esc(st.body)}</p>
         </div></div>`;
@@ -4731,7 +4752,7 @@
           const cmts = p.comments.length;
           const renderActorItem = (a, badge, badgeCls) => `<button class="row" data-act-up="${esc(a.id || '')}" type="button" style="width:100%;background:var(--deep);border:1px solid var(--b-sub);border-radius:12px;padding:8px 10px;color:inherit;text-align:left;cursor:pointer;gap:9px;">
             <div class="av" style="width:34px;height:34px;font-size:11px;background:${esc(a.color || '#16A34A')};">${avInner(a.id || null, a.initials || 'SP', a.name)}</div>
-            <div class="col grow" style="gap:1px;min-width:0;"><strong style="font-size:13px;">${esc(a.name)}${a.isBot ? ' <span class="bot-pill">Demo bot</span>' : ''}</strong><span class="t-m" style="font-size:11px;">${esc(a.time || 'Recently')}</span></div>
+            <div class="col grow" style="gap:1px;min-width:0;"><strong style="font-size:13px;display:inline-flex;align-items:center;gap:4px;flex-wrap:wrap;">${esc(a.name)}${verifiedBadgeHtml(a.id || null, a, 13)}${a.isBot ? ' <span class="bot-pill">Demo bot</span>' : ''}</strong><span class="t-m" style="font-size:11px;">${esc(a.time || 'Recently')}</span></div>
             <span class="pill ${badgeCls}" style="flex-shrink:0;">${badge}</span>
           </button>`;
           const othersLike = Math.max(0, likes - p.likedBy.length);
@@ -4749,7 +4770,7 @@
               const init = u?.initials || String(c.name || 'SP').split(/\s+/).map(x=>x[0]).join('').slice(0,2).toUpperCase();
               return `<div class="row" style="align-items:flex-start;gap:9px;background:var(--deep);border:1px solid var(--b-sub);border-radius:12px;padding:8px 10px;">
                 <div class="av" style="width:32px;height:32px;font-size:11px;background:${esc(u?.color || '#1D4ED8')};">${avInner(c.authorId || null, init, c.name)}</div>
-                <div class="col grow" style="gap:2px;min-width:0;"><strong style="font-size:13px;">${esc(c.name)}${c.isBot ? ' <span class="bot-pill">Demo bot</span>' : ''} <span class="t-m" style="font-weight:500;">· ${esc(c.time || 'Recently')}</span></strong><p class="t-2" style="color:var(--txt);font-size:13px;">${esc(c.body)}</p></div>
+                <div class="col grow" style="gap:2px;min-width:0;"><strong style="font-size:13px;display:inline-flex;align-items:center;gap:4px;flex-wrap:wrap;">${esc(c.name)}${verifiedBadgeHtml(c.authorId || null, null, 13)}${c.isBot ? ' <span class="bot-pill">Demo bot</span>' : ''} <span class="t-m" style="font-weight:500;">· ${esc(c.time || 'Recently')}</span></strong><p class="t-2" style="color:var(--txt);font-size:13px;">${esc(c.body)}</p></div>
               </div>`;
             }).join('') || '<span class="t-m">No comments yet — start the conversation below!</span>'}</div>`;
           }
@@ -4758,7 +4779,7 @@
             <div class="card" style="padding:11px;gap:8px;flex-shrink:0;background:var(--base);">
               <div class="row" style="gap:9px;">
                 <div class="av" style="width:34px;height:34px;background:${esc(p.color || '#16A34A')};">${avInner(p.authorId, p.initials, p.name)}</div>
-                <div class="col grow" style="gap:1px;"><strong style="font-size:13px;">${esc(p.name)}${mine ? ' <span class="pill p-em" style="padding:1px 6px;font-size:9.5px;">What you posted</span>' : ''}</strong><span class="t-m" style="font-size:11px;">@${esc(p.handle)} · ${esc(p.time || 'Posted')}</span></div>
+                <div class="col grow" style="gap:1px;"><strong style="font-size:13px;display:inline-flex;align-items:center;gap:4px;flex-wrap:wrap;">${esc(p.name)}${verifiedBadgeHtml(p.authorId, null, 13)}${mine ? ' <span class="pill p-em" style="padding:1px 6px;font-size:9.5px;">What you posted</span>' : ''}</strong><span class="t-m" style="font-size:11px;">@${esc(p.handle)} · ${esc(p.time || 'Posted')}</span></div>
               </div>
               <p class="t-2" style="color:var(--txt);font-size:13.5px;">${esc(p.body)}</p>
               ${getPostMiniThumbHtml(p) ? `<div class="row" style="gap:8px;background:var(--deep);border:1px solid var(--b-sub);border-radius:10px;padding:6px;">${getPostMiniThumbHtml(p)}<span class="t-m" style="font-size:11.5px;">${esc(p.media?.alt || p.mediaLbl || (p.media?.type==='video'?'Video attachment':'Photo attachment'))}</span></div>` : ''}
@@ -8390,7 +8411,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
             Engagement (${wPct('engagement')}%): ${signals.engagement} · Freshness (${wPct('freshness')}%): ${signals.freshness} · Discovery (${wPct('discovery')}%): ${signals.discovery}<br/>
             <strong style="color:var(--info);">ML Boost: ${boostLabel}</strong> · Format: ${esc(ml.format)}${ml.matchedTags?.length ? ` · Matched: ${esc(ml.matchedTags.map(t=>'#'+t).join(', '))}` : ' · Exploring new topics'}
           </div>`:''}
-          <button data-up="${p.authorId}" type="button" style="display:flex;align-items:center;gap:10px;background:none;border:none;color:inherit;text-align:left;cursor:pointer;padding:0;width:100%;" aria-label="View profile for ${esc(p.name)}"><span class="av-wrap"><div class="av" style="background:${esc(p.color)};${state.friendIds.includes(p.authorId)?'box-shadow:0 0 0 2px var(--em-hi);':''}">${avInner(p.authorId, p.initials, p.name)}</div>${presenceDotHtml(p.authorId)}</span><div class="grow col" style="gap:1px;"><strong style="display:inline-flex;align-items:center;gap:5px;flex-wrap:wrap;">${esc(p.name)}${state.friendIds.includes(p.authorId)?' · Friend':''}${badgeHtml}${(p.isPrivateMedia || p.visibility === 'friends') ? '<span class="priv-tag">🔒 Private</span>' : ''}</strong><span class="t-m">@${esc(p.handle)} · ${esc(p.time)}${pinned?' · Pinned':''}</span></div></button>
+          <button data-up="${p.authorId}" type="button" style="display:flex;align-items:center;gap:10px;background:none;border:none;color:inherit;text-align:left;cursor:pointer;padding:0;width:100%;" aria-label="View profile for ${esc(p.name)}"><span class="av-wrap"><div class="av" style="background:${esc(p.color)};${state.friendIds.includes(p.authorId)?'box-shadow:0 0 0 2px var(--em-hi);':''}">${avInner(p.authorId, p.initials, p.name)}</div>${presenceDotHtml(p.authorId)}</span><div class="grow col" style="gap:1px;"><strong style="display:inline-flex;align-items:center;gap:4px;flex-wrap:wrap;">${esc(p.name)}${verifiedBadgeHtml(p.authorId, null, 14)}${state.friendIds.includes(p.authorId)?' · Friend':''}${badgeHtml}${(p.isPrivateMedia || p.visibility === 'friends') ? '<span class="priv-tag">🔒 Private</span>' : ''}</strong><span class="t-m">@${esc(p.handle)} · ${esc(p.time)}${pinned?' · Pinned':''}</span></div></button>
           <p class="t-2" style="color:var(--txt);font-size:14.5px;">${esc(p.body)}</p>
           ${p.tags?.length?`<div class="row wrap" style="gap:5px;">${p.tags.map(t=>`<button class="pill tag-btn" data-htag="${esc(t)}" type="button" aria-label="Filter by hashtag ${esc(t)}">#${esc(t)}</button>`).join('')}</div>`:''}
           ${postPhotoHtml(p)}
@@ -8416,7 +8437,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
             </div>
           </div>
           ${cOpen?`<div style="background:var(--base);border-radius:13px;padding:11px;display:flex;flex-direction:column;gap:7px;">
-            ${p.comments.map(c=>`<div class="row" style="align-items:flex-start;gap:8px;"><div class="av" style="width:28px;height:28px;font-size:10px;background:#1D4ED8;">${avInner(c.authorId || null, String(c.name||'SP').split(/\s+/).map(x=>x[0]).join('').slice(0,2).toUpperCase(), c.name)}</div><div class="grow"><strong style="font-size:13px;">${esc(c.name)}</strong>${c.isBot?'<span class="bot-pill">Demo bot</span>':''} <span class="t-m">· ${esc(c.time)}</span><p class="t-2">${esc(c.body)}</p></div></div>`).join('')||'<p class="t-m">No replies yet.</p>'}
+            ${p.comments.map(c=>`<div class="row" style="align-items:flex-start;gap:8px;"><div class="av" style="width:28px;height:28px;font-size:10px;background:#1D4ED8;">${avInner(c.authorId || null, String(c.name||'SP').split(/\s+/).map(x=>x[0]).join('').slice(0,2).toUpperCase(), c.name)}</div><div class="grow"><strong style="font-size:13px;display:inline-flex;align-items:center;gap:3px;">${esc(c.name)}${verifiedBadgeHtml(c.authorId || null, null, 12)}</strong>${c.isBot?'<span class="bot-pill">Demo bot</span>':''} <span class="t-m">· ${esc(c.time)}</span><p class="t-2">${esc(c.body)}</p></div></div>`).join('')||'<p class="t-m">No replies yet.</p>'}
             <div class="row"><input class="inp" data-ci="${p.id}" placeholder="Write a simulated reply…" style="min-height:40px;padding:7px 11px;"/><button class="btn btn-p btn-sm" data-cs="${p.id}" type="button">Reply</button></div>
           </div>`:''}
         </article>`;
@@ -8485,14 +8506,14 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
             <button id="mlTuneBtn" class="btn-g" type="button" style="min-height:24px;padding:0 6px;font-size:11px;font-weight:800;border:none;cursor:pointer;flex-shrink:0;">◈ Spark Lens</button>
           </div>
           <div class="rail" aria-label="Spark stories">
-            ${state.stories.map(st=>`<button class="st-btn" data-st="${st.id}" type="button"><span class="av-wrap"><div class="st-ring ${st.seen?'seen':''}"><div class="av" style="background:${st.color};width:44px;height:44px;font-size:12.5px;">${avInner(st.id, st.initials, st.name)}</div></div>${presenceDotHtml(STORY_USER_MAP[st.id] || st.id)}</span><span>${esc(st.name)}</span></button>`).join('')}
+            ${state.stories.map(st=>`<button class="st-btn" data-st="${st.id}" type="button"><span class="av-wrap"><div class="st-ring ${st.seen?'seen':''}"><div class="av" style="background:${st.color};width:44px;height:44px;font-size:12.5px;">${avInner(st.id, st.initials, st.name)}</div></div>${presenceDotHtml(STORY_USER_MAP[st.id] || st.id)}</span><span style="display:inline-flex;align-items:center;gap:2px;max-width:100%;justify-content:center;"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(st.name)}</span>${verifiedBadgeHtml(STORY_USER_MAP[st.id] || st.id, null, 11)}</span></button>`).join('')}
           </div>
           ${!q && state.feedFilter === 'all' && state.liveRooms.length ? `<div class="col" style="gap:6px;">
             <div class="rb"><span class="row" style="gap:6px;font-size:12.5px;font-weight:800;"><span class="live-badge"><span class="live-dot"></span>LIVE</span><span style="color:var(--txt2);">Happening now · Demo</span></span><button id="hAllLive" class="btn-g" style="border:none;font-size:12px;font-weight:700;min-height:28px;padding:0;cursor:pointer;" type="button">See all →</button></div>
             <div class="rail" aria-label="Active live rooms">
               ${state.liveRooms.map(lv=>`<button class="live-card" data-lv="${lv.id}" type="button">
                 <div style="position:relative;">${LIVE_THUMBS[lv.id] ? coverPhotoHtml(LIVE_THUMBS[lv.id], lv.title, 96) : art(lv.tone, 96)}<span class="live-badge" style="position:absolute;top:7px;left:7px;"><span class="live-dot"></span>LIVE</span><span class="pill" style="position:absolute;top:7px;right:7px;background:rgba(0,0,0,.78);color:#FFF;">👁 ${lv.viewers}</span></div>
-                <div style="padding:8px 10px;display:flex;flex-direction:column;gap:2px;"><strong style="font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(lv.title)}</strong><span class="t-m" style="font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(lv.host)} · ${esc(lv.cname)}</span></div>
+                <div style="padding:8px 10px;display:flex;flex-direction:column;gap:2px;"><strong style="font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(lv.title)}</strong><span class="t-m" style="font-size:11px;display:inline-flex;align-items:center;gap:3px;min-width:0;max-width:100%;"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(lv.host)}</span>${verifiedBadgeHtml(lv.hostId, null, 11)}<span style="white-space:nowrap;">· ${esc(lv.cname)}</span></span></div>
               </button>`).join('')}
             </div>
           </div>` : ''}
@@ -8507,7 +8528,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
                 return `<div class="rb" style="gap:8px;">
                   <button data-up="${u.id}" type="button" style="display:flex;align-items:center;gap:9px;background:none;border:none;color:inherit;text-align:left;cursor:pointer;flex:1;padding:0;">
                     <div class="av" style="background:${esc(u.color)};width:36px;height:36px;font-size:12px;">${avInner(u.id, u.initials, u.displayName)}</div>
-                    <div class="col" style="gap:1px;"><strong style="font-size:13.5px;">${esc(u.displayName)}</strong><span class="t-m">@${esc(u.handle)}</span></div>
+                    <div class="col" style="gap:1px;"><strong style="font-size:13.5px;display:inline-flex;align-items:center;gap:4px;">${esc(u.displayName)}${verifiedBadgeHtml(u.id, u, 14)}</strong><span class="t-m">@${esc(u.handle)}</span></div>
                   </button>
                   <button class="btn ${fr?'btn-s':'btn-p'} btn-sm" data-tf="${u.id}" type="button">${fr?'Friends ✓':'+ Add'}</button>
                 </div>`;
@@ -8786,7 +8807,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
                   ${w.editSummary ? `<span class="edit-badge">${esc(w.editSummary)}</span>` : ''}
                   ${recScore !== null ? `<span class="pill p-em" style="padding:1px 6px;font-size:9.5px;">Spark ${recScore.toFixed(1)}</span>` : ''}
                 </div>
-                <span class="t-m" style="font-size:11.5px;line-height:1.35;">${esc(w.creator)} · ${esc(w.views)}</span>
+                <span class="t-m" style="font-size:11.5px;line-height:1.35;display:inline-flex;align-items:center;gap:3px;flex-wrap:wrap;"><span>${esc(w.creator)}</span>${verifiedBadgeHtml(w.creatorId || null, null, 12)}<span>· ${esc(w.views)}</span></span>
               </div>
               <button class="yt-sub ${w.follow?'on':'off'}" data-wf="${w.id}" type="button">${w.follow?'Subscribed':'Subscribe'}</button>
             </div>
@@ -9092,7 +9113,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
               </div></div>
               <div class="card"><h2 class="t-s" style="color:var(--em-hi);">Channels</h2><div class="row wrap">${c.channels.map(ch=>`<span class="pill p-i">${esc(ch)}</span>`).join('')}</div></div>
               <div class="card"><h2 class="t-s" style="color:var(--em-hi);">Community Rules</h2>${c.rules.map(r=>`<p class="t-2">• ${esc(r)}</p>`).join('')}</div>
-              ${cPosts.map(p=>`<div class="card"><strong style="font-size:13px;color:var(--em-hi);">${esc(p.name)} · ${esc(p.time)}</strong><p class="t-2" style="color:var(--txt);">${esc(p.body)}</p></div>`).join('')}
+              ${cPosts.map(p=>`<div class="card"><strong style="font-size:13px;color:var(--em-hi);display:inline-flex;align-items:center;gap:4px;flex-wrap:wrap;">${esc(p.name)}${verifiedBadgeHtml(p.authorId, null, 13)} · ${esc(p.time)}</strong><p class="t-2" style="color:var(--txt);">${esc(p.body)}</p></div>`).join('')}
             </div>`;
             vp.querySelector('#cBack').onclick=()=>{state.selCircle=null;render();};
             vp.querySelector('#cJoin').onclick=()=>{c.joined=!c.joined;c.members+=c.joined?1:-1;save();render();toast(c.joined?`Joined ${c.name}`:`Left ${c.name}`);};
@@ -9166,7 +9187,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
             <div class="rb" style="gap:8px;flex-wrap:wrap;">
               <div class="row" style="gap:8px;">
                 <div class="av" style="width:32px;height:32px;background:${esc(p.color)};">${avInner(p.authorId, p.initials, p.name)}</div>
-                <div class="col" style="gap:1px;"><strong style="font-size:13px;color:var(--em-hi);">${esc(p.name)}${p.isInstant?' <span class="instant-badge" style="font-size:9.5px;padding:1px 6px;">⚡ INSTANT</span>':''}</strong><span class="t-m" style="font-size:11px;">${esc(p.time)}${p.cname?' · '+esc(p.cname):''}</span></div>
+                <div class="col" style="gap:1px;"><strong style="font-size:13px;color:var(--em-hi);display:inline-flex;align-items:center;gap:4px;flex-wrap:wrap;">${esc(p.name)}${verifiedBadgeHtml(p.authorId, null, 13)}${p.isInstant?' <span class="instant-badge" style="font-size:9.5px;padding:1px 6px;">⚡ INSTANT</span>':''}</strong><span class="t-m" style="font-size:11px;">${esc(p.time)}${p.cname?' · '+esc(p.cname):''}</span></div>
               </div>
               ${(p.isPrivateMedia||p.visibility==='friends')?'<span class="priv-tag">🔒 Private</span>':''}
             </div>
@@ -9182,7 +9203,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
               <button class="act" data-mpsh="${esc(p.id)}" type="button">↗ Share</button>
             </div>
             ${cOpen ? `<div style="background:var(--base);border-radius:13px;padding:10px;display:flex;flex-direction:column;gap:7px;">
-              ${p.comments.map(c=>`<div class="row" style="align-items:flex-start;gap:8px;"><div class="av" style="width:26px;height:26px;font-size:9.5px;background:#1D4ED8;">${avInner(c.authorId || null, String(c.name||'SP').split(/\s+/).map(x=>x[0]).join('').slice(0,2).toUpperCase(), c.name)}</div><div class="grow"><strong style="font-size:12.5px;">${esc(c.name)}</strong>${c.isBot?'<span class="bot-pill">Demo bot</span>':''} <span class="t-m">· ${esc(c.time)}</span><p class="t-2">${esc(c.body)}</p></div></div>`).join('')||'<p class="t-m">No comments yet.</p>'}
+              ${p.comments.map(c=>`<div class="row" style="align-items:flex-start;gap:8px;"><div class="av" style="width:26px;height:26px;font-size:9.5px;background:#1D4ED8;">${avInner(c.authorId || null, String(c.name||'SP').split(/\s+/).map(x=>x[0]).join('').slice(0,2).toUpperCase(), c.name)}</div><div class="grow"><strong style="font-size:12.5px;display:inline-flex;align-items:center;gap:3px;">${esc(c.name)}${verifiedBadgeHtml(c.authorId || null, null, 12)}</strong>${c.isBot?'<span class="bot-pill">Demo bot</span>':''} <span class="t-m">· ${esc(c.time)}</span><p class="t-2">${esc(c.body)}</p></div></div>`).join('')||'<p class="t-m">No comments yet.</p>'}
               <div class="row"><input class="inp" data-mpci="${esc(p.id)}" placeholder="Reply to comments…" style="min-height:38px;padding:6px 10px;"/><button class="btn btn-p btn-sm" data-mpcs="${esc(p.id)}" type="button">Reply</button></div>
             </div>` : ''}
           </div>`;
@@ -9198,8 +9219,8 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
                   <div><strong>${photoP.length + videoP.length}</strong><div class="t-m">Media</div></div>
                 </div>
               </div>
-              <div><div class="row wrap" style="gap:7px;"><h1 class="t-h">${esc(u.displayName)}</h1>${presencePillHtml(u.id, u)}</div><span class="t-m">@${esc(u.handle)}</span></div>
-              <div class="row wrap" style="gap:5px;"><span class="pill ${state.settings.privateProfile?'p-em':'p-n'}">${state.settings.privateProfile?'🔒 Private Page':'Public Page'}</span><span class="pill ${state.settings.privatePostsAndMedia?'p-em':'p-n'}">${state.settings.privatePostsAndMedia?'🔒 Media Private':'Public Media'}</span><span class="pill ${u.cloudBacked?'p-em':'p-w'}">${u.cloudBacked?'Cloud Synced':u.isCustomAccount?'Device Account':'Demo Persona'}</span>${isMinorUser()?'<span class="pill p-i">Under-18 Protected</span>':''}${u.interests.map(i=>`<span class="pill p-n">${esc(i)}</span>`).join('')}</div>
+              <div><div class="row wrap" style="gap:6px;"><h1 class="t-h" style="display:inline-flex;align-items:center;gap:6px;">${esc(u.displayName)}${verifiedBadgeHtml(u.id, u, 19)}</h1>${presencePillHtml(u.id, u)}</div><span class="t-m">@${esc(u.handle)}</span></div>
+              <div class="row wrap" style="gap:5px;"><span class="pill ${state.settings.privateProfile?'p-em':'p-n'}">${state.settings.privateProfile?'🔒 Private Page':'Public Page'}</span><span class="pill ${state.settings.privatePostsAndMedia?'p-em':'p-n'}">${state.settings.privatePostsAndMedia?'🔒 Media Private':'Public Media'}</span>${isUserVerified(u.id, u)?'<span class="pill p-ver" data-verified-pill="true">✓ Verified</span>':''}<span class="pill ${u.cloudBacked?'p-em':'p-w'}">${u.cloudBacked?'Cloud Synced':u.isCustomAccount?'Device Account':'Demo Persona'}</span>${isMinorUser()?'<span class="pill p-i">Under-18 Protected</span>':''}${u.interests.map(i=>`<span class="pill p-n">${esc(i)}</span>`).join('')}</div>
               <p class="t-2">${esc(u.bio)}</p>
               ${renderAlgoCardHtml(u, true)}
               <div class="row"><button id="ep" class="btn btn-s btn-sm grow" type="button">Edit Profile</button><button id="opSet" class="btn btn-p btn-sm grow" type="button">Settings</button></div>
@@ -9293,7 +9314,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
                 const role = partner && partner.isMemberAccount ? 'Sparzi Member' : 'Demo bot';
                 const _on = isUserOnline(act.pid, partner);
                 return `<span class="av-wrap"><div class="av" style="width:34px;height:34px;background:${esc(act.color||'#16A34A')};flex-shrink:0;">${avInner(act.pid, act.initials, act.name)}</div>${presenceDotHtml(act.pid, 'sm', partner)}</span>
-                <div class="grow col" style="gap:0;min-width:0;"><strong style="font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(act.name)}</strong><span class="t-m" style="font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:${_on ? '#60A5FA' : '#4ADE80'};">${_on ? '● Online' : '● Offline'} · ${role} · ${esc(act.rel)}</span></div>`;
+                <div class="grow col" style="gap:0;min-width:0;"><strong style="font-size:14.5px;display:inline-flex;align-items:center;gap:4px;min-width:0;max-width:100%;"><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(act.name)}</span>${verifiedBadgeHtml(act.pid, partner, 14)}</strong><span class="t-m" style="font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:${_on ? '#60A5FA' : '#4ADE80'};">${_on ? '● Online' : '● Offline'} · ${role} · ${esc(act.rel)}</span></div>`;
               })()}
               ${(() => {
                 const partner = findUser(act.pid);
@@ -9394,7 +9415,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           <input id="mq" class="inp" placeholder="Search conversations…" value="${esc(state.msgQuery)}" style="min-height:42px;border-radius:999px;padding:8px 15px;"/>
           ${list.map(c=>{const pt=findUser(c.pid);const tag=pt&&pt.isMemberAccount?'<span class="pill p-em" style="padding:1px 6px;font-size:9.5px;">Member</span>':'<span class="pill p-i" style="padding:1px 6px;font-size:9.5px;">Bot</span>';return `<button class="card" data-cv="${c.id}" type="button" style="text-align:left;cursor:pointer;width:100%;"><div class="row" style="gap:10px;">
             <span class="av-wrap"><div class="av" style="background:${esc(c.color)};width:46px;height:46px;flex-shrink:0;">${avInner(c.pid, c.initials, c.name)}</div>${presenceDotHtml(c.pid)}</span>
-            <div class="grow col" style="gap:2px;min-width:0;"><div class="rb" style="gap:6px;"><div class="row" style="gap:5px;min-width:0;"><strong style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(c.name)}</strong>${tag}</div><span class="t-m" style="flex-shrink:0;">${esc(c.time)}</span></div><span class="t-2" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(c.prev)}</span></div>
+            <div class="grow col" style="gap:2px;min-width:0;"><div class="rb" style="gap:6px;"><div class="row" style="gap:4px;min-width:0;"><strong style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(c.name)}</strong>${verifiedBadgeHtml(c.pid, pt, 13)}${tag}</div><span class="t-m" style="flex-shrink:0;">${esc(c.time)}</span></div><span class="t-2" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(c.prev)}</span></div>
             ${c.unread?`<span class="pill" style="background:var(--em);color:var(--on-em);">${c.unread}</span>`:''}
           </div></button>`;}).join('')||'<div class="card" style="text-align:center;"><p class="t-m">No conversations found. Tap + New to message friends or bots!</p></div>'}
         </div>`;
@@ -9780,7 +9801,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
               <button data-up="${u.id}" type="button" style="display:flex;align-items:center;gap:10px;background:none;border:none;color:inherit;text-align:left;cursor:pointer;padding:0;width:100%;">
                 <span class="av-wrap"><div class="av" style="background:${esc(u.color)};width:48px;height:48px;${isF||isIn||isOut?'box-shadow:0 0 0 2px var(--em-hi);':''}">${avInner(u.id, u.initials, u.displayName)}</div>${presenceDotHtml(u.id, '', u)}</span>
                 <div class="grow col" style="gap:2px;min-width:0;">
-                  <div class="row wrap" style="gap:5px;"><strong>${esc(u.displayName)}</strong>${presencePillHtml(u.id, u)}${u.isMemberAccount?'<span class="pill p-em">Member</span>':''}${u.isBot?'<span class="pill p-i">Demo bot</span>':''}${u.privateProfile?'<span class="priv-tag">🔒 Private</span>':''}${isF?'<span class="pill p-em">Friend</span>':''}${isIn?'<span class="pill p-em">Requested You</span>':''}${isOut?'<span class="pill p-w">Sent</span>':''}${isB?'<span class="pill p-d">Blocked</span>':''}</div>
+                  <div class="row wrap" style="gap:5px;"><strong style="display:inline-flex;align-items:center;gap:4px;">${esc(u.displayName)}${verifiedBadgeHtml(u.id, u, 14)}</strong>${presencePillHtml(u.id, u)}${u.isMemberAccount?'<span class="pill p-em">Member</span>':''}${u.isBot?'<span class="pill p-i">Demo bot</span>':''}${u.privateProfile?'<span class="priv-tag">🔒 Private</span>':''}${isF?'<span class="pill p-em">Friend</span>':''}${isIn?'<span class="pill p-em">Requested You</span>':''}${isOut?'<span class="pill p-w">Sent</span>':''}${isB?'<span class="pill p-d">Blocked</span>':''}</div>
                   <span class="t-m">@${esc(u.handle)} · ${esc(u.loc)}</span>
                 </div>
               </button>
@@ -9847,8 +9868,8 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
                   <div><strong>${videos.length}</strong><div class="t-m">Videos</div></div>
                 </div>
               </div>
-              <div><div class="row wrap" style="gap:7px;"><h1 class="t-h">${esc(u.displayName)}</h1>${presencePillHtml(u.id, u)}</div><span class="t-m">@${esc(u.handle)} · ${esc(u.joined)}</span></div>
-              <div class="row wrap" style="gap:5px;">${u.isBot?'<span class="pill p-i">Demo bot</span>':''}${u.verified?'<span class="pill p-em">Verified Demo</span>':''}${isF?'<span class="pill p-em">Friend ✓</span>':''}${isIn?'<span class="pill p-em">Requested You</span>':''}${isOut?'<span class="pill p-w">Pending…</span>':''}${u.interests.map(i=>`<span class="pill p-n">${esc(i)}</span>`).join('')}</div>
+              <div><div class="row wrap" style="gap:6px;"><h1 class="t-h" style="display:inline-flex;align-items:center;gap:6px;">${esc(u.displayName)}${verifiedBadgeHtml(u.id, u, 19)}</h1>${presencePillHtml(u.id, u)}</div><span class="t-m">@${esc(u.handle)} · ${esc(u.joined)}</span></div>
+              <div class="row wrap" style="gap:5px;">${u.isBot?'<span class="pill p-i">Demo bot</span>':''}${isUserVerified(u.id, u)?'<span class="pill p-ver" data-verified-pill="true">✓ Verified</span>':''}${isF?'<span class="pill p-em">Friend ✓</span>':''}${isIn?'<span class="pill p-em">Requested You</span>':''}${isOut?'<span class="pill p-w">Pending…</span>':''}${u.interests.map(i=>`<span class="pill p-n">${esc(i)}</span>`).join('')}</div>
               <p class="t-2">${esc(u.bio)}</p>
               ${renderAlgoCardHtml(u, false)}
               ${isB ? `<div class="card" style="border-color:var(--warn);"><p class="t-2">You blocked ${esc(u.displayName)}.</p><button id="uUnb" class="btn btn-s btn-sm" type="button">Unblock</button></div>` : `
@@ -10042,7 +10063,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
                 <div class="col" style="gap:4px;">
                   <div class="row" style="gap:8px;">
                     <span class="av-wrap"><div class="av" style="background:${esc(active.color)};width:34px;height:34px;font-size:12px;">${avInner(active.hostId, active.initials, active.host)}</div>${presenceDotHtml(active.hostId, 'sm')}</span>
-                    <div class="col" style="gap:0;min-width:0;"><strong style="font-size:14px;">${esc(active.title)}</strong><span class="t-m" style="font-size:11px;color:#E2E8F0;">${esc(active.host)} · ${esc(active.cname)} · Simulated</span></div>
+                    <div class="col" style="gap:0;min-width:0;"><strong style="font-size:14px;">${esc(active.title)}</strong><span class="t-m" style="font-size:11px;color:#E2E8F0;display:inline-flex;align-items:center;gap:3px;flex-wrap:wrap;"><span>${esc(active.host)}</span>${verifiedBadgeHtml(active.hostId, null, 12)}<span>· ${esc(active.cname)} · Simulated</span></span></div>
                   </div>
                   ${state.settings.captionsAlwaysOn ? `<div style="padding:5px 9px;border-radius:10px;background:rgba(3,8,22,.82);font-size:12px;color:#FFF;">${esc(active.cap)}</div>` : ''}
                 </div>
@@ -10169,7 +10190,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
               </div>
               <div style="padding:12px 14px;display:flex;align-items:center;gap:10px;">
                 <span class="av-wrap"><div class="av" style="background:${esc(lv.color)};width:40px;height:40px;">${avInner(lv.hostId, lv.initials, lv.host)}</div>${presenceDotHtml(lv.hostId)}</span>
-                <div class="col grow" style="gap:2px;"><strong style="font-size:15px;">${esc(lv.title)}</strong><span class="t-m">${esc(lv.host)} · Youth-Safe Shield On</span></div>
+                <div class="col grow" style="gap:2px;"><strong style="font-size:15px;">${esc(lv.title)}</strong><span class="t-m" style="display:inline-flex;align-items:center;gap:3px;flex-wrap:wrap;"><span>${esc(lv.host)}</span>${verifiedBadgeHtml(lv.hostId, null, 12)}<span>· Youth-Safe Shield On</span></span></div>
                 <span style="color:var(--em-hi);font-weight:900;font-size:18px;">→</span>
               </div>
             </button>`).join('')}
