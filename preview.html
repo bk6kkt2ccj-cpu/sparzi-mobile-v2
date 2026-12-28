@@ -241,6 +241,24 @@
     .av-lg { width: 68px; height: 68px; font-size: 22px; border-color: var(--em-hi); }
     .av { overflow: hidden; }
     .av-img { width: 100%; height: 100%; object-fit: cover; display: block; border-radius: 999px; }
+    .av-wrap { position: relative; display: inline-flex; flex-shrink: 0; align-items: center; justify-content: center; }
+    .presence-dot {
+      position: absolute; right: -1px; bottom: -1px; width: 12px; height: 12px; border-radius: 999px;
+      border: 2px solid var(--card); z-index: 4; pointer-events: none;
+    }
+    .presence-dot.sm { width: 10px; height: 10px; border-width: 1.5px; right: -1px; bottom: -1px; }
+    .presence-dot.lg { width: 17px; height: 17px; border-width: 2.5px; right: 2px; bottom: 2px; }
+    .presence-dot.online { background: #3B82F6; box-shadow: 0 0 8px rgba(59, 130, 246, 0.78); }
+    .presence-dot.offline { background: #22C55E; box-shadow: 0 0 5px rgba(34, 197, 94, 0.45); }
+    body.light .presence-dot { border-color: #FFFFFF; }
+    .presence-pill { gap: 5px; font-weight: 800; }
+    .presence-pill .p-mini-dot { width: 7px; height: 7px; border-radius: 999px; display: inline-block; flex-shrink: 0; }
+    .presence-pill.online { background: rgba(59, 130, 246, 0.16); border-color: rgba(96, 165, 250, 0.50); color: #93C5FD; }
+    .presence-pill.online .p-mini-dot { background: #3B82F6; box-shadow: 0 0 6px rgba(59, 130, 246, 0.85); }
+    .presence-pill.offline { background: rgba(34, 197, 94, 0.14); border-color: rgba(78, 255, 133, 0.42); color: #86EFAC; }
+    .presence-pill.offline .p-mini-dot { background: #22C55E; }
+    body.light .presence-pill.online { background: #DBEAFE; border-color: #60A5FA; color: #1D4ED8; }
+    body.light .presence-pill.offline { background: #DCFCE7; border-color: #4ADE80; color: #15803D; }
     .post-photo-card { margin: 0 -14px; border-radius: 0; overflow: hidden; border-top: 1px solid var(--b-sub); border-bottom: 1px solid var(--b-sub); border-left: none; border-right: none; background: #090D14; }
     .post-photo-img { width: 100%; aspect-ratio: 4 / 3; max-height: 360px; object-fit: cover; display: block; background: #090D14; }
     .post-photo-cap { padding: 9px 14px; font-size: 12.5px; line-height: 1.42; color: var(--txt2); border-top: 1px solid rgba(148, 163, 184, 0.12); background: rgba(15, 20, 30, 0.92); display: flex; align-items: flex-start; gap: 6px; }
@@ -1262,7 +1280,7 @@
   <div class="stage">
     <div id="frame" class="frame" role="application" aria-label="Sparzi Mobile 2.0">
       <header id="topbar" class="topbar" hidden></header>
-      <div id="demobar" class="demo-bar" hidden>v3.5.2 · Spark Engine v1.2 Firmware &amp; Bug Fixes</div>
+      <div id="demobar" class="demo-bar" hidden>v3.6.0 · Online (Blue) &amp; Offline (Green) Status</div>
       <div id="ptr" class="ptr" aria-live="polite" hidden><span id="ptrIco" class="ptr-ico">↓</span><span id="ptrTxt">Pull down to refresh…</span></div>
       <main id="vp" class="vp"></main>
       <nav id="tabbar" class="tabbar" aria-label="Primary tabs" hidden></nav>
@@ -1824,6 +1842,40 @@
       function avInner(id, initials, nameHint) {
         const src = getAvatarSrc(id, nameHint);
         const ok = safeImgSrc(src); return ok ? `<img class="av-img" src="${esc(ok)}" alt="${esc(nameHint || initials || 'User')} profile picture"/>` : esc(initials || 'SP');
+      }
+      const STORY_USER_MAP = { 'st-1': 'user-elena', 'st-2': 'user-tariq', 'st-3': 'user-hana', 'st-4': 'user-kai', 'st-5': 'persona-priya' };
+      function isUserOnline(id, userObj = null) {
+        if (!id && !userObj) return false;
+        const uid = String(id || (userObj && userObj.id) || '');
+        if (!uid) return false;
+        if (state && state.user && uid === state.user.id) {
+          return !(state.settings && state.settings.hideOnlineStatus);
+        }
+        const dir = userObj || ((typeof findUser === 'function') ? findUser(uid) : null);
+        const isVbot = typeof parseVirtualBotNum === 'function' && parseVirtualBotNum(uid) !== null;
+        const isBot = Boolean(isVbot || (dir && dir.isBot) || (!dir || !dir.isMemberAccount));
+        if (isBot && typeof isBotNetworkActive === 'function' && !isBotNetworkActive()) {
+          return false;
+        }
+        // Deterministic 5-minute presence bucket so every screen agrees on each person/bot's live status
+        const bucket = Math.floor(Date.now() / 300000);
+        const key = `${uid}:${bucket}`;
+        let h = 2166136261;
+        for (let i = 0; i < key.length; i++) {
+          h ^= key.charCodeAt(i);
+          h = Math.imul(h, 16777619);
+        }
+        return ((h >>> 0) % 100) < 55;
+      }
+      function presenceDotHtml(id, sizeCls = '', userObj = null) {
+        const on = isUserOnline(id, userObj);
+        const lbl = on ? 'Actively online' : 'Not online';
+        return `<span class="presence-dot ${sizeCls} ${on ? 'online' : 'offline'}" data-presence="${on ? 'online' : 'offline'}" title="${lbl}" aria-label="${lbl}"></span>`;
+      }
+      function presencePillHtml(id, userObj = null) {
+        const on = isUserOnline(id, userObj);
+        const lbl = on ? 'Online' : 'Offline';
+        return `<span class="pill presence-pill ${on ? 'online' : 'offline'}" data-presence-pill="${on ? 'online' : 'offline'}" aria-label="${on ? 'Actively online' : 'Not online'}"><span class="p-mini-dot"></span>${lbl}</span>`;
       }
       function postPhotoHtml(p) {
         if (p.media) return mediaHtml(p.media);
@@ -3641,7 +3693,7 @@
         draft.aud = 'friends';
       }
 
-      const APP_VERSION = '3.5.2';
+      const APP_VERSION = '3.6.0';
       // ---- v2.3.4 Share Demo Link, QR Code & Invite Onboarding ----
       const SHARE_SIGNUP_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html?start=signup';
       const SHARE_DUAL_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/side-by-side.html';
@@ -4257,6 +4309,7 @@
       function openChangelog() {
         const h = document.getElementById('modalHost'); h.hidden = false;
         const items = [
+          ['v3.6.0 Live Presence Icons (Blue = Online, Green = Offline)', 'Added clear status dots and Online/Offline pills across people and bot profiles — Home Feed posts, Stories, Find Friends & Bots, User/Bot Profiles, My Space, Messages inbox, DM headers, Watch creators, and Live Room hosts. Blue icon = actively online, green icon = not online. Toggling Hide online status in Settings flips your own badge live, and Public Mode marks bots offline.'],
           ['v3.5.2 Spark Engine v1.2 Firmware & Bug Fixes', 'Upgraded Spark Engine to v1.2: fixed getPostFormat() and rankList() so procedural #1M photos and 3:00 animated reels earn accurate media quality & ML format signals; fixed sparkFreshness() so mo/y-ago and unknown labels never outscore 1d-ago posts; hardened Youth Safety Shield to check case-insensitive tags against mature/nsfw/adult/18+/explicit; fixed empty-tag false +20 interest bonus and uppercase tag matching; added own-property & NaN guards in recordSparkMl() and getSparkMlBoost() (blocking prototype-key corruption like constructor/toString); and made calculateSparkScore() fail closed on missing signals.'],
           ['v3.5.1 Bug Fixes & Firmware Update', 'Fixed full-screen procedural 3:00 reel player: pressing Escape or tapping the backdrop now closes it cleanly, switching reels via 3:00 #1M Reel now resets the timeline scrubber & timer immediately to 0:00, and closing/navigating always clears scrub timers & Web Audio cleanly. Added 96px scroll-margin-bottom on inputs so focused fields on Create & Settings always clear the floating dock, and removed the last leftover "8-second" copy in VB_UNIQUE_VIDEOS.'],
           ['v3.5.0 True 24fps Full-Motion 3-Minute Reels', 'Replaced all still-image zoom/pan reels with 6 genuinely moving 24fps (4,320 unique frames each) 3:00 MP4 motion reels! Every scene animates continuously frame-by-frame: rolling ocean waves with sparkling sun path & gliding birds, flowing northern lights aurora with shooting stars & mirror lake ripples, rainy night city with moving traffic light trails & puddle ripples, tumbling cherry blossom petals with sweeping sun shafts, calming 8-second breathing halos with fireflies, and beat-synced synthwave perspective grid + live equalizer & oscilloscope — paired with evolving stereo music!'],
@@ -8337,7 +8390,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
             Engagement (${wPct('engagement')}%): ${signals.engagement} · Freshness (${wPct('freshness')}%): ${signals.freshness} · Discovery (${wPct('discovery')}%): ${signals.discovery}<br/>
             <strong style="color:var(--info);">ML Boost: ${boostLabel}</strong> · Format: ${esc(ml.format)}${ml.matchedTags?.length ? ` · Matched: ${esc(ml.matchedTags.map(t=>'#'+t).join(', '))}` : ' · Exploring new topics'}
           </div>`:''}
-          <button data-up="${p.authorId}" type="button" style="display:flex;align-items:center;gap:10px;background:none;border:none;color:inherit;text-align:left;cursor:pointer;padding:0;width:100%;" aria-label="View profile for ${esc(p.name)}"><div class="av" style="background:${esc(p.color)};${state.friendIds.includes(p.authorId)?'box-shadow:0 0 0 2px var(--em-hi);':''}">${avInner(p.authorId, p.initials, p.name)}</div><div class="grow col" style="gap:1px;"><strong style="display:inline-flex;align-items:center;gap:5px;flex-wrap:wrap;">${esc(p.name)}${state.friendIds.includes(p.authorId)?' · Friend':''}${badgeHtml}${(p.isPrivateMedia || p.visibility === 'friends') ? '<span class="priv-tag">🔒 Private</span>' : ''}</strong><span class="t-m">@${esc(p.handle)} · ${esc(p.time)}${pinned?' · Pinned':''}</span></div></button>
+          <button data-up="${p.authorId}" type="button" style="display:flex;align-items:center;gap:10px;background:none;border:none;color:inherit;text-align:left;cursor:pointer;padding:0;width:100%;" aria-label="View profile for ${esc(p.name)}"><span class="av-wrap"><div class="av" style="background:${esc(p.color)};${state.friendIds.includes(p.authorId)?'box-shadow:0 0 0 2px var(--em-hi);':''}">${avInner(p.authorId, p.initials, p.name)}</div>${presenceDotHtml(p.authorId)}</span><div class="grow col" style="gap:1px;"><strong style="display:inline-flex;align-items:center;gap:5px;flex-wrap:wrap;">${esc(p.name)}${state.friendIds.includes(p.authorId)?' · Friend':''}${badgeHtml}${(p.isPrivateMedia || p.visibility === 'friends') ? '<span class="priv-tag">🔒 Private</span>' : ''}</strong><span class="t-m">@${esc(p.handle)} · ${esc(p.time)}${pinned?' · Pinned':''}</span></div></button>
           <p class="t-2" style="color:var(--txt);font-size:14.5px;">${esc(p.body)}</p>
           ${p.tags?.length?`<div class="row wrap" style="gap:5px;">${p.tags.map(t=>`<button class="pill tag-btn" data-htag="${esc(t)}" type="button" aria-label="Filter by hashtag ${esc(t)}">#${esc(t)}</button>`).join('')}</div>`:''}
           ${postPhotoHtml(p)}
@@ -8404,7 +8457,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         vp.innerHTML = `<div class="pad">
           <div class="fb-comp-card">
             <button id="hQuick" class="fb-comp-top" type="button" aria-label="Create a new post">
-              <div class="av" style="background:${esc(meU.avatarColor || '#16A34A')};width:40px;height:40px;font-size:13px;border-color:rgba(255,255,255,0.2);">${avInner(meU.id, meU.initials || 'SP', meU.displayName)}</div>
+              <span class="av-wrap"><div class="av" style="background:${esc(meU.avatarColor || '#16A34A')};width:40px;height:40px;font-size:13px;border-color:rgba(255,255,255,0.2);">${avInner(meU.id, meU.initials || 'SP', meU.displayName)}</div>${presenceDotHtml(meU.id, '', meU)}</span>
               <span class="fb-comp-pill">What’s on your mind?</span>
             </button>
             <div class="fb-comp-row fb-comp-row-4">
@@ -8432,7 +8485,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
             <button id="mlTuneBtn" class="btn-g" type="button" style="min-height:24px;padding:0 6px;font-size:11px;font-weight:800;border:none;cursor:pointer;flex-shrink:0;">◈ Spark Lens</button>
           </div>
           <div class="rail" aria-label="Spark stories">
-            ${state.stories.map(st=>`<button class="st-btn" data-st="${st.id}" type="button"><div class="st-ring ${st.seen?'seen':''}"><div class="av" style="background:${st.color};width:44px;height:44px;font-size:12.5px;">${avInner(st.id, st.initials, st.name)}</div></div><span>${esc(st.name)}</span></button>`).join('')}
+            ${state.stories.map(st=>`<button class="st-btn" data-st="${st.id}" type="button"><span class="av-wrap"><div class="st-ring ${st.seen?'seen':''}"><div class="av" style="background:${st.color};width:44px;height:44px;font-size:12.5px;">${avInner(st.id, st.initials, st.name)}</div></div>${presenceDotHtml(STORY_USER_MAP[st.id] || st.id)}</span><span>${esc(st.name)}</span></button>`).join('')}
           </div>
           ${!q && state.feedFilter === 'all' && state.liveRooms.length ? `<div class="col" style="gap:6px;">
             <div class="rb"><span class="row" style="gap:6px;font-size:12.5px;font-weight:800;"><span class="live-badge"><span class="live-dot"></span>LIVE</span><span style="color:var(--txt2);">Happening now · Demo</span></span><button id="hAllLive" class="btn-g" style="border:none;font-size:12px;font-weight:700;min-height:28px;padding:0;cursor:pointer;" type="button">See all →</button></div>
@@ -8723,7 +8776,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           </div>`}
           <div style="padding:12px 13px;display:flex;flex-direction:column;gap:9px;">
             <div class="row" style="align-items:flex-start;gap:10px;">
-              <div class="av" style="width:38px;height:38px;background:#2563EB;">${avInner(w.creatorId || null, cIn, w.creator)}</div>
+              <span class="av-wrap"><div class="av" style="width:38px;height:38px;background:#2563EB;">${avInner(w.creatorId || null, cIn, w.creator)}</div>${presenceDotHtml(w.creatorId || w.creator)}</span>
               <div class="col grow" style="gap:2px;min-width:0;">
                 <div class="row" style="gap:6px;flex-wrap:wrap;align-items:center;">
                   <h2 style="font-size:14.5px;font-weight:800;line-height:1.28;">${esc(w.title)}</h2>
@@ -9138,14 +9191,14 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         vp.innerHTML = `<div class="pad">
           <div class="card" style="padding:0;overflow:hidden;">${renderUserCoverBanner(u, 128)}
             <div style="padding:14px;display:flex;flex-direction:column;gap:10px;margin-top:-38px;position:relative;z-index:1;">
-              <div class="row" style="align-items:flex-end;gap:14px;"><div class="av av-lg" style="background:${esc(u.avatarColor)};border:3px solid var(--card);">${avInner(u.id, u.initials, u.displayName)}</div>
+              <div class="row" style="align-items:flex-end;gap:14px;"><span class="av-wrap"><div class="av av-lg" style="background:${esc(u.avatarColor)};border:3px solid var(--card);">${avInner(u.id, u.initials, u.displayName)}</div>${presenceDotHtml(u.id, 'lg', u)}</span>
                 <div class="grow" style="display:grid;grid-template-columns:repeat(3,1fr);text-align:center;">
                   <div><strong>${myP.length}</strong><div class="t-m">Posts</div></div>
                   <button id="spFr" type="button" style="background:none;border:none;color:inherit;cursor:pointer;padding:0;"><strong style="color:var(--em-hi);">${state.friendIds.length}</strong><div class="t-m">Friends</div></button>
                   <div><strong>${photoP.length + videoP.length}</strong><div class="t-m">Media</div></div>
                 </div>
               </div>
-              <div><h1 class="t-h">${esc(u.displayName)}</h1><span class="t-m">@${esc(u.handle)}</span></div>
+              <div><div class="row wrap" style="gap:7px;"><h1 class="t-h">${esc(u.displayName)}</h1>${presencePillHtml(u.id, u)}</div><span class="t-m">@${esc(u.handle)}</span></div>
               <div class="row wrap" style="gap:5px;"><span class="pill ${state.settings.privateProfile?'p-em':'p-n'}">${state.settings.privateProfile?'🔒 Private Page':'Public Page'}</span><span class="pill ${state.settings.privatePostsAndMedia?'p-em':'p-n'}">${state.settings.privatePostsAndMedia?'🔒 Media Private':'Public Media'}</span><span class="pill ${u.cloudBacked?'p-em':'p-w'}">${u.cloudBacked?'Cloud Synced':u.isCustomAccount?'Device Account':'Demo Persona'}</span>${isMinorUser()?'<span class="pill p-i">Under-18 Protected</span>':''}${u.interests.map(i=>`<span class="pill p-n">${esc(i)}</span>`).join('')}</div>
               <p class="t-2">${esc(u.bio)}</p>
               ${renderAlgoCardHtml(u, true)}
@@ -9238,8 +9291,9 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
               ${(() => {
                 const partner = findUser(act.pid);
                 const role = partner && partner.isMemberAccount ? 'Sparzi Member' : 'Demo bot';
-                return `<div class="av" style="width:34px;height:34px;background:${esc(act.color||'#16A34A')};flex-shrink:0;">${avInner(act.pid, act.initials, act.name)}</div>
-                <div class="grow col" style="gap:0;min-width:0;"><strong style="font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(act.name)}</strong><span class="t-m" style="font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${role} · ${esc(act.rel)}</span></div>`;
+                const _on = isUserOnline(act.pid, partner);
+                return `<span class="av-wrap"><div class="av" style="width:34px;height:34px;background:${esc(act.color||'#16A34A')};flex-shrink:0;">${avInner(act.pid, act.initials, act.name)}</div>${presenceDotHtml(act.pid, 'sm', partner)}</span>
+                <div class="grow col" style="gap:0;min-width:0;"><strong style="font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(act.name)}</strong><span class="t-m" style="font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:${_on ? '#60A5FA' : '#4ADE80'};">${_on ? '● Online' : '● Offline'} · ${role} · ${esc(act.rel)}</span></div>`;
               })()}
               ${(() => {
                 const partner = findUser(act.pid);
@@ -9339,7 +9393,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         vp.innerHTML = `<div class="pad"><div class="rb"><h1 class="t-h">Inbox</h1><div class="row" style="gap:6px;"><span class="pill p-em">DM: ${esc(state.settings.dmPolicy.replace(/_/g,' '))}</span><button id="mNew" class="btn btn-p btn-sm" type="button" style="min-height:32px;padding:0 11px;font-size:12px;">+ New</button></div></div>
           <input id="mq" class="inp" placeholder="Search conversations…" value="${esc(state.msgQuery)}" style="min-height:42px;border-radius:999px;padding:8px 15px;"/>
           ${list.map(c=>{const pt=findUser(c.pid);const tag=pt&&pt.isMemberAccount?'<span class="pill p-em" style="padding:1px 6px;font-size:9.5px;">Member</span>':'<span class="pill p-i" style="padding:1px 6px;font-size:9.5px;">Bot</span>';return `<button class="card" data-cv="${c.id}" type="button" style="text-align:left;cursor:pointer;width:100%;"><div class="row" style="gap:10px;">
-            <div class="av" style="background:${esc(c.color)};width:46px;height:46px;flex-shrink:0;">${avInner(c.pid, c.initials, c.name)}</div>
+            <span class="av-wrap"><div class="av" style="background:${esc(c.color)};width:46px;height:46px;flex-shrink:0;">${avInner(c.pid, c.initials, c.name)}</div>${presenceDotHtml(c.pid)}</span>
             <div class="grow col" style="gap:2px;min-width:0;"><div class="rb" style="gap:6px;"><div class="row" style="gap:5px;min-width:0;"><strong style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(c.name)}</strong>${tag}</div><span class="t-m" style="flex-shrink:0;">${esc(c.time)}</span></div><span class="t-2" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(c.prev)}</span></div>
             ${c.unread?`<span class="pill" style="background:var(--em);color:var(--on-em);">${c.unread}</span>`:''}
           </div></button>`;}).join('')||'<div class="card" style="text-align:center;"><p class="t-m">No conversations found. Tap + New to message friends or bots!</p></div>'}
@@ -9431,7 +9485,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
             ${tg('privatePostsAndMedia','Private posts, photos &amp; videos','Keep all your posts, pictures, and videos visible to approved friends only.')}
             ${tg('youthSafetyMode','Youth Safety Mode','Stricter filters & protected interactions.')}
             ${tg('restrictUnknownMentions','Restrict unknown mentions','Block tags outside your Circles.')}
-            ${tg('hideOnlineStatus','Hide online status','Keep active status private.')}
+            ${tg('hideOnlineStatus','Hide online status','Blue dot = actively online, green dot = not online.')}
             <div><span class="lbl">DM Policy</span><div class="rail">${[['friends_only','Friends Only'],['circles_and_friends','Circles & Friends'],['off','Off']].map(([k,l])=>`<button class="chip ${s.dmPolicy===k?'on':''}" data-dm="${k}" type="button">${l}</button>`).join('')}</div></div>
             <div><span class="lbl">Content Filter</span><div class="rail">${[['strict','Strict'],['standard','Standard'],['relaxed','Relaxed']].map(([k,l])=>`<button class="chip ${s.contentFilter===k?'on':''}" data-cf="${k}" type="button">${l}</button>`).join('')}</div></div>
             <div><span class="lbl">Screen-Time Reminder</span><div class="rail">${[[null,'Off'],[30,'30m'],[45,'45m'],[60,'60m']].map(([k,l])=>`<button class="chip ${String(s.screenTimeReminderMins)===String(k)?'on':''}" data-st="${k===null?'':k}" type="button">${l}</button>`).join('')}</div></div>
@@ -9724,9 +9778,9 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
             const isF = fr.has(u.id), isIn = inc.has(u.id), isOut = out.has(u.id), isB = bl.has(u.id);
             return `<article class="card">
               <button data-up="${u.id}" type="button" style="display:flex;align-items:center;gap:10px;background:none;border:none;color:inherit;text-align:left;cursor:pointer;padding:0;width:100%;">
-                <div class="av" style="background:${esc(u.color)};width:48px;height:48px;${isF||isIn||isOut?'box-shadow:0 0 0 2px var(--em-hi);':''}">${avInner(u.id, u.initials, u.displayName)}</div>
+                <span class="av-wrap"><div class="av" style="background:${esc(u.color)};width:48px;height:48px;${isF||isIn||isOut?'box-shadow:0 0 0 2px var(--em-hi);':''}">${avInner(u.id, u.initials, u.displayName)}</div>${presenceDotHtml(u.id, '', u)}</span>
                 <div class="grow col" style="gap:2px;min-width:0;">
-                  <div class="row wrap" style="gap:5px;"><strong>${esc(u.displayName)}</strong>${u.isMemberAccount?'<span class="pill p-em">Member</span>':''}${u.isBot?'<span class="pill p-i">Demo bot</span>':''}${u.privateProfile?'<span class="priv-tag">🔒 Private</span>':''}${isF?'<span class="pill p-em">Friend</span>':''}${isIn?'<span class="pill p-em">Requested You</span>':''}${isOut?'<span class="pill p-w">Sent</span>':''}${isB?'<span class="pill p-d">Blocked</span>':''}</div>
+                  <div class="row wrap" style="gap:5px;"><strong>${esc(u.displayName)}</strong>${presencePillHtml(u.id, u)}${u.isMemberAccount?'<span class="pill p-em">Member</span>':''}${u.isBot?'<span class="pill p-i">Demo bot</span>':''}${u.privateProfile?'<span class="priv-tag">🔒 Private</span>':''}${isF?'<span class="pill p-em">Friend</span>':''}${isIn?'<span class="pill p-em">Requested You</span>':''}${isOut?'<span class="pill p-w">Sent</span>':''}${isB?'<span class="pill p-d">Blocked</span>':''}</div>
                   <span class="t-m">@${esc(u.handle)} · ${esc(u.loc)}</span>
                 </div>
               </button>
@@ -9786,14 +9840,14 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         vp.innerHTML = `<div class="pad">
           <div class="card" style="padding:0;overflow:hidden;">${renderUserCoverBanner(u, 128)}
             <div style="padding:14px;display:flex;flex-direction:column;gap:10px;margin-top:-36px;">
-              <div class="row" style="align-items:flex-end;gap:14px;"><div class="av av-lg" style="background:${esc(u.color)};">${avInner(u.id, u.initials, u.displayName)}</div>
+              <div class="row" style="align-items:flex-end;gap:14px;"><span class="av-wrap"><div class="av av-lg" style="background:${esc(u.color)};">${avInner(u.id, u.initials, u.displayName)}</div>${presenceDotHtml(u.id, 'lg', u)}</span>
                 <div class="grow" style="display:grid;grid-template-columns:repeat(3,1fr);text-align:center;">
                   <div><strong>${posts.length}</strong><div class="t-m">Posts</div></div>
                   <div><strong>${photos.length}</strong><div class="t-m">Photos</div></div>
                   <div><strong>${videos.length}</strong><div class="t-m">Videos</div></div>
                 </div>
               </div>
-              <div><h1 class="t-h">${esc(u.displayName)}</h1><span class="t-m">@${esc(u.handle)} · ${esc(u.joined)}</span></div>
+              <div><div class="row wrap" style="gap:7px;"><h1 class="t-h">${esc(u.displayName)}</h1>${presencePillHtml(u.id, u)}</div><span class="t-m">@${esc(u.handle)} · ${esc(u.joined)}</span></div>
               <div class="row wrap" style="gap:5px;">${u.isBot?'<span class="pill p-i">Demo bot</span>':''}${u.verified?'<span class="pill p-em">Verified Demo</span>':''}${isF?'<span class="pill p-em">Friend ✓</span>':''}${isIn?'<span class="pill p-em">Requested You</span>':''}${isOut?'<span class="pill p-w">Pending…</span>':''}${u.interests.map(i=>`<span class="pill p-n">${esc(i)}</span>`).join('')}</div>
               <p class="t-2">${esc(u.bio)}</p>
               ${renderAlgoCardHtml(u, false)}
@@ -9987,7 +10041,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
                 </div>
                 <div class="col" style="gap:4px;">
                   <div class="row" style="gap:8px;">
-                    <div class="av" style="background:${esc(active.color)};width:34px;height:34px;font-size:12px;">${avInner(active.hostId, active.initials, active.host)}</div>
+                    <span class="av-wrap"><div class="av" style="background:${esc(active.color)};width:34px;height:34px;font-size:12px;">${avInner(active.hostId, active.initials, active.host)}</div>${presenceDotHtml(active.hostId, 'sm')}</span>
                     <div class="col" style="gap:0;min-width:0;"><strong style="font-size:14px;">${esc(active.title)}</strong><span class="t-m" style="font-size:11px;color:#E2E8F0;">${esc(active.host)} · ${esc(active.cname)} · Simulated</span></div>
                   </div>
                   ${state.settings.captionsAlwaysOn ? `<div style="padding:5px 9px;border-radius:10px;background:rgba(3,8,22,.82);font-size:12px;color:#FFF;">${esc(active.cap)}</div>` : ''}
@@ -10114,7 +10168,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
                 <span class="art-lbl">${esc(lv.cname)} · ${fmtDur(lv.startedSec)}</span>
               </div>
               <div style="padding:12px 14px;display:flex;align-items:center;gap:10px;">
-                <div class="av" style="background:${esc(lv.color)};width:40px;height:40px;">${avInner(lv.hostId, lv.initials, lv.host)}</div>
+                <span class="av-wrap"><div class="av" style="background:${esc(lv.color)};width:40px;height:40px;">${avInner(lv.hostId, lv.initials, lv.host)}</div>${presenceDotHtml(lv.hostId)}</span>
                 <div class="col grow" style="gap:2px;"><strong style="font-size:15px;">${esc(lv.title)}</strong><span class="t-m">${esc(lv.host)} · Youth-Safe Shield On</span></div>
                 <span style="color:var(--em-hi);font-weight:900;font-size:18px;">→</span>
               </div>
