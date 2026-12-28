@@ -1602,7 +1602,22 @@
       from { opacity: 0; transform: translateY(-10px) scale(0.985); }
       to { opacity: 1; transform: translateY(0) scale(1); }
     }
-    .feed-fresh-in { animation: feedFreshIn .38s var(--spring) both; }
+    .feed-fresh-in { animation: feedFreshIn .44s var(--spring) both; }
+    @keyframes feedBounce {
+      0%   { transform: translateY(0); }
+      18%  { transform: translateY(18px); }
+      38%  { transform: translateY(-7px); }
+      58%  { transform: translateY(5px); }
+      78%  { transform: translateY(-2px); }
+      100% { transform: translateY(0); }
+    }
+    .vp.ptr-bouncing > .pad {
+      animation: feedBounce .62s cubic-bezier(.22, 1, .36, 1) both;
+      will-change: transform;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .vp.ptr-bouncing > .pad { animation: none !important; }
+    }
     /* Interactive Button Animations & Floating Burst */
     @keyframes spLikePop { 0% { transform: scale(1); } 28% { transform: scale(1.36); color: #FF3B7F; } 55% { transform: scale(0.90); } 80% { transform: scale(1.10); } 100% { transform: scale(1); } }
     @keyframes spCmtBounce { 0% { transform: scale(1) translateY(0); } 35% { transform: scale(1.22) translateY(-3px); } 70% { transform: scale(0.96) translateY(0); } 100% { transform: scale(1); } }
@@ -1784,7 +1799,7 @@
   <div class="stage">
     <div id="frame" class="frame" role="application" aria-label="Sparzi Mobile 2.0">
       <header id="topbar" class="topbar" hidden></header>
-      <div id="demobar" class="demo-bar" hidden>v4.1.1 · Firmware & Spark Engine v1.5</div>
+      <div id="demobar" class="demo-bar" hidden>v4.1.2 · Refresh Bounce · Spark Engine v1.5</div>
       <div id="ptr" class="ptr" aria-live="polite" hidden><span class="ptr-pill"><span id="ptrRing" class="ptr-ring"><span id="ptrIco" class="ptr-ico">↓</span></span><span id="ptrTxt">Pull down to refresh…</span></span></div>
       <main id="vp" class="vp"></main>
       <nav id="tabbar" class="tabbar" aria-label="Primary tabs" hidden></nav>
@@ -4238,7 +4253,7 @@
         draft.aud = 'friends';
       }
 
-      const APP_VERSION = '4.1.1';
+      const APP_VERSION = '4.1.2';
       // ---- v2.3.4 Share Demo Link, QR Code & Invite Onboarding ----
       const SHARE_SIGNUP_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html?start=signup';
       const SHARE_DUAL_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/side-by-side.html';
@@ -5010,7 +5025,7 @@
         if (next !== 'watch') { clearInterval(playTimer); state.playingId = null; disconnectWatchObserver(); }
         if (next !== 'live') { clearInterval(liveTimer); liveTimer = null; state.selLive = null; document.body.classList.remove('in-live'); }
         if (next !== 'ai') document.body.classList.remove('in-ai');
-        if (next !== 'home') { document.getElementById('vp').onscroll = null; disconnectFeedObservers(); }
+        if (next !== 'home') { const _vpC = document.getElementById('vp'); if (_vpC) { _vpC.onscroll = null; _vpC.classList.remove('ptr-bouncing'); } disconnectFeedObservers(); }
         if (next !== 'my_space') state.previewAsStranger = false;
         if (next === 'people') refreshCloudProfiles();
         if (next === 'ai' || (next === 'live' && state.selLive) || (next === 'messages' && state.selConv)) {
@@ -5027,6 +5042,7 @@
       function openChangelog() {
         const h = document.getElementById('modalHost'); h.hidden = false;
         const items = [
+          ['v4.1.2 Home Feed Refresh Spring Bounce', 'Added a smooth elastic bounce animation on the Home Feed right after swiping down to refresh new posts, videos, and photos — paired with a gentle card settle and optional haptic tap while respecting Reduced Motion.'],
           ['v4.1.1 Bug Fixes, Stability Firmware & Spark Engine v1.5', 'Fixed Full-Screen Reels singleTapTimer leak when exiting early, cleared pending dmReplyTimer and typing indicator when deleting/swiping away active conversations, added touchcancel cleanup on message swipe rows so interrupted gestures never stay stuck red, added CSS.escape fallback in comment-like sync, persisted Watch subscribedCreatorIds across reloads, refreshed the Welcome screen badge to v4.1, and upgraded Spark Engine to v1.5 (null-safe post skipping, NaN/negative count clamping, comment-like engagement scoring, and hardened ML source-key guards).'],
           ['v4.1.0 Comment Likes Everywhere (Yours & Others’ Posts)', 'Added the ability to like any comment across the entire app — on your own posts and on anyone else’s posts! Works in Home Feed comments, My Space comments, Photo Lightbox, Post Activity modal, and Watch video comments. Includes animated heart pop & floating burst, live in-place sync across open views, persisted like counts via debounced saveSoon(), and gentle Spark ML tuning.'],
           ['v4.0.2 Fixed Bottom Black Bar Clipping on iPhone Home Screen App', 'Fixed the real iOS standalone PWA bug where a ~60pt dark bar clipped the bottom of Welcome, Login, DM input box, and the bottom tab bar. Removed min-height: 100lvh from html/body/.stage (which pushed bottom controls past the painted launch viewport on iPhone), added the proven standalone height: 100vh rule (with html.is-standalone fallback for navigator.standalone), locked .stage to true fixed inset: 0 with height: auto and min-height: 0 so every bottom bar stays 100% visible even during launch or short viewports, tightened safe-area bottom padding on DM/Live/AI docks, and wired resize/orientationchange/pageshow viewport sync.'],
@@ -12980,6 +12996,13 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
             document.querySelectorAll('#feedStream > article.card').forEach((card, idx) => {
               if (idx < 4) { card.classList.add('feed-fresh-in'); card.style.animationDelay = `${idx * 55}ms`; }
             });
+            if (vpNow && !(state.settings && state.settings.reducedMotion)) {
+              vpNow.classList.remove('ptr-bouncing');
+              void vpNow.offsetWidth;
+              vpNow.classList.add('ptr-bouncing');
+              if (typeof haptic === 'function') haptic(10);
+              setTimeout(() => { vpNow.classList.remove('ptr-bouncing'); }, 660);
+            }
           }
           if (batch.length && reqUser) {
             toast('Refreshed! New photo, video & post from bots + request from ' + reqUser.displayName + ' 👋');
