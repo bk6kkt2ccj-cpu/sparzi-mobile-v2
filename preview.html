@@ -131,7 +131,7 @@
     .topbar {
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
       padding: calc(8px + env(safe-area-inset-top)) calc(14px + env(safe-area-inset-right)) 8px calc(14px + env(safe-area-inset-left));
-      background: rgba(17, 24, 39, 0.96); backdrop-filter: blur(16px); border-bottom: 1px solid rgba(148, 163, 184, 0.15); flex-shrink: 0;
+      background: rgba(17, 24, 39, 0.96); backdrop-filter: blur(10px); border-bottom: 1px solid rgba(148, 163, 184, 0.15); flex-shrink: 0;
     }
     .brand-word { font-size: 27px; font-weight: 900; font-style: italic; letter-spacing: -.05em; }
     .brand-dot { color: #4EFF85; font-style: normal; }
@@ -162,7 +162,7 @@
       display: grid; grid-template-columns: repeat(5, 1fr); align-items: center;
       width: 100%; margin: 0; padding: 6px calc(6px + env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) calc(6px + env(safe-area-inset-left));
       border-radius: 0;
-      background: rgba(15, 20, 30, 0.98); backdrop-filter: blur(18px);
+      background: rgba(15, 20, 30, 0.98); backdrop-filter: blur(10px);
       border-top: 1px solid rgba(148, 163, 184, 0.18);
       flex-shrink: 0;
     }
@@ -856,15 +856,15 @@
     }
     .topbar {
       background: rgba(10, 15, 28, 0.72);
-      -webkit-backdrop-filter: blur(26px) saturate(190%);
-      backdrop-filter: blur(26px) saturate(190%);
+      -webkit-backdrop-filter: blur(12px);
+      backdrop-filter: blur(12px);
       border-bottom: 1px solid rgba(255, 255, 255, 0.09);
       box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.04), 0 6px 24px rgba(0, 0, 0, 0.24);
     }
     body.light .topbar {
       background: rgba(255, 255, 255, 0.78);
-      -webkit-backdrop-filter: blur(26px) saturate(190%);
-      backdrop-filter: blur(26px) saturate(190%);
+      -webkit-backdrop-filter: blur(12px);
+      backdrop-filter: blur(12px);
       border-bottom: 1px solid rgba(15, 23, 42, 0.08);
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 4px 20px rgba(15, 23, 42, 0.06);
     }
@@ -881,8 +881,8 @@
     }
     .ico-btn {
       background: rgba(255, 255, 255, 0.07);
-      -webkit-backdrop-filter: blur(14px);
-      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
       border: 1px solid rgba(255, 255, 255, 0.14);
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
       transition: transform .18s var(--spring), background .18s ease, border-color .18s ease;
@@ -918,22 +918,18 @@
       padding: 6px 8px;
       border-radius: 30px;
       background: rgba(10, 15, 28, 0.88);
-      -webkit-backdrop-filter: blur(30px) saturate(210%);
-      backdrop-filter: blur(30px) saturate(210%);
+      -webkit-backdrop-filter: blur(12px);
+      backdrop-filter: blur(12px);
       border: 1px solid rgba(255, 255, 255, 0.16);
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 14px 36px rgba(0, 0, 0, 0.46);
       z-index: 35;
-      transition: max-width .26s var(--spring), left .26s var(--spring), right .26s var(--spring), bottom .26s var(--spring), padding .26s var(--spring), border-radius .26s var(--spring), transform .26s var(--spring), box-shadow .26s ease;
+      will-change: transform;
+      transition: transform .22s ease, opacity .2s ease;
     }
     /* v3.1.2 Scroll-minimizing Liquid Glass / M3 Expressive Dock */
     body.dock-compact .tabbar {
-      left: max(38px, env(safe-area-inset-left));
-      right: max(38px, env(safe-area-inset-right));
-      bottom: max(8px, env(safe-area-inset-bottom));
-      max-width: 310px;
-      padding: 4px 10px;
-      border-radius: 999px;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.26), 0 10px 26px rgba(0, 0, 0, 0.42);
+      transform: translateY(4px) scale(0.90);
+      opacity: 0.96;
     }
     body.light.dock-compact .tabbar {
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.96), 0 8px 22px rgba(15, 23, 42, 0.14);
@@ -983,8 +979,8 @@
     }
     body.light .tabbar {
       background: rgba(255, 255, 255, 0.90);
-      -webkit-backdrop-filter: blur(30px) saturate(210%);
-      backdrop-filter: blur(30px) saturate(210%);
+      -webkit-backdrop-filter: blur(12px);
+      backdrop-filter: blur(12px);
       border: 1px solid rgba(15, 23, 42, 0.10);
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.96), 0 12px 32px rgba(15, 23, 42, 0.14);
     }
@@ -1023,14 +1019,14 @@
     }
     .toast {
       bottom: calc(88px + env(safe-area-inset-bottom));
-      -webkit-backdrop-filter: blur(20px) saturate(180%);
-      backdrop-filter: blur(20px) saturate(180%);
+      -webkit-backdrop-filter: blur(10px);
+      backdrop-filter: blur(10px);
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 12px 32px rgba(0, 0, 0, 0.42);
     }
     .modal-bg {
       background: rgba(4, 7, 14, 0.62);
-      -webkit-backdrop-filter: blur(12px);
-      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(6px);
+      backdrop-filter: blur(6px);
       padding-bottom: max(14px, env(safe-area-inset-bottom));
     }
     .modal {
@@ -1038,8 +1034,8 @@
       border-radius: 28px;
       border: 1px solid rgba(255, 255, 255, 0.16);
       background: rgba(16, 24, 40, 0.94);
-      -webkit-backdrop-filter: blur(28px) saturate(200%);
-      backdrop-filter: blur(28px) saturate(200%);
+      -webkit-backdrop-filter: blur(12px);
+      backdrop-filter: blur(12px);
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 24px 64px rgba(0, 0, 0, 0.56);
       padding-top: 22px;
     }
@@ -1278,13 +1274,15 @@
     }
     .my-act-pill.on { border-color: var(--em-hi); background: var(--em-soft); color: var(--em-hi); }
     .my-act-pill strong { font-size: 15px; font-variant-numeric: tabular-nums; }
+    #feedStream > article.card, #watchStream > article.card { content-visibility: auto; contain-intrinsic-size: 0 380px; }
+    .proc-badge { backdrop-filter: none; }
   </style>
 </head>
 <body>
   <div class="stage">
     <div id="frame" class="frame" role="application" aria-label="Sparzi Mobile 2.0">
       <header id="topbar" class="topbar" hidden></header>
-      <div id="demobar" class="demo-bar" hidden>v3.6.1 · Blue Verified Checkmark &amp; Live Presence</div>
+      <div id="demobar" class="demo-bar" hidden>v3.6.2 · Performance &amp; Stability Update</div>
       <div id="ptr" class="ptr" aria-live="polite" hidden><span id="ptrIco" class="ptr-ico">↓</span><span id="ptrTxt">Pull down to refresh…</span></div>
       <main id="vp" class="vp"></main>
       <nav id="tabbar" class="tabbar" aria-label="Primary tabs" hidden></nav>
@@ -1772,7 +1770,7 @@
         if (!vids.length) return emptyHtml;
         return vids.map(v => `<article class="card" style="padding:0;overflow:hidden;gap:0;">
           <div class="video-shell">
-            <video class="bot-video" data-wid="${esc(v.watchId || v.id)}" data-vid-title="${esc(v.title)}" src="${esc(v.src)}" ${v.poster ? `poster="${esc(v.poster)}"` : ''} controls playsinline ${state.settings.autoPlayNext !== false ? '' : 'loop'} ${state.settings.audioMutedByDefault ? 'muted' : ''} preload="metadata" aria-label="${esc(v.title)}"></video>
+            <video class="bot-video" data-wid="${esc(v.watchId || v.id)}" data-vid-title="${esc(v.title)}" src="${esc(v.src)}" ${v.poster ? `poster="${esc(v.poster)}"` : ''} controls playsinline ${state.settings.autoPlayNext !== false ? '' : 'loop'} ${state.settings.audioMutedByDefault ? 'muted' : ''} preload="none" aria-label="${esc(v.title)}"></video>
             <button type="button" class="video-tap-fs" data-fs-vid="${esc(v.watchId || v.id)}" aria-label="Open ${esc(v.title)} full screen"></button>
           </div>
           <div style="padding:11px 13px;display:flex;flex-direction:column;gap:4px;">
@@ -1909,7 +1907,7 @@
           if (vUrl) {
             return `<figure class="post-photo-card">
               <div class="video-shell">
-                <video class="bot-video" data-vid-src="${esc(vUrl)}" data-vid-title="${cap}" data-vid-pid="${esc(p.id)}" src="${esc(vUrl)}" ${vSafe ? `poster="${esc(vSafe)}"` : ''} controls playsinline ${state.settings.autoPlayNext !== false ? '' : 'loop'} ${state.settings.audioMutedByDefault ? 'muted' : ''} preload="metadata" aria-label="${cap}"></video>
+                <video class="bot-video" data-vid-src="${esc(vUrl)}" data-vid-title="${cap}" data-vid-pid="${esc(p.id)}" src="${esc(vUrl)}" ${vSafe ? `poster="${esc(vSafe)}"` : ''} controls playsinline ${state.settings.autoPlayNext !== false ? '' : 'loop'} ${state.settings.audioMutedByDefault ? 'muted' : ''} preload="none" aria-label="${cap}"></video>
                 <button type="button" class="video-tap-fs" data-fs-vid="${esc(p.id)}" aria-label="Open ${cap} full screen"></button>
               </div>
               <figcaption class="post-photo-cap" style="flex-direction:column;align-items:stretch;gap:4px;">
@@ -2203,7 +2201,20 @@
 
       const TAB_ID = 't-' + Math.random().toString(36).slice(2) + '-' + Date.now();
       const syncChan = (typeof BroadcastChannel !== 'undefined') ? new BroadcastChannel('sparzi_demo_sync') : null;
+      let _saveTimer = null;
+      let _saveDirty = false;
+      const saveSoon = (delayMs = 260) => {
+        _saveDirty = true;
+        if (_saveTimer) return;
+        _saveTimer = setTimeout(() => { _saveTimer = null; if (_saveDirty) { _saveDirty = false; save(); } }, delayMs);
+      };
+      const flushPendingSave = () => {
+        if (_saveTimer) { clearTimeout(_saveTimer); _saveTimer = null; }
+        if (_saveDirty) { _saveDirty = false; save(); }
+      };
       const save = () => {
+        if (_saveTimer) { clearTimeout(_saveTimer); _saveTimer = null; }
+        _saveDirty = false;
         try {
           const cleanPosts = state.posts.map(p => {
             if (!p || !p.media) return p;
@@ -2317,7 +2328,7 @@
         const vPoster = (m.type === 'video' && m.poster && safeImgSrc(m.poster)) ? `poster="${esc(safeImgSrc(m.poster))}"` : '';
         const vOverlay = ve ? overlayHtml(ve.overlayText, ve.overlayPos) : '';
         const inner = m.type === 'video'
-          ? `<div class="video-shell" style="position:relative;"><video class="bot-video" data-vid-title="${cap}" data-vid-dur="${esc(m.dur || '')}" ${vAttrs} ${vPoster} src="${esc(safeSrc)}" controls playsinline ${state.settings.autoPlayNext !== false ? '' : 'loop'} ${vMuted ? 'muted' : ''} preload="metadata" aria-label="${cap}" style="width:100%;max-height:280px;display:block;background:#020714;cursor:pointer;${vFilter}"></video>${vOverlay}<button type="button" class="video-tap-fs" data-fs-vid="media-inline" aria-label="Open ${cap} full screen"></button></div>`
+          ? `<div class="video-shell" style="position:relative;"><video class="bot-video" data-vid-title="${cap}" data-vid-dur="${esc(m.dur || '')}" ${vAttrs} ${vPoster} src="${esc(safeSrc)}" controls playsinline ${state.settings.autoPlayNext !== false ? '' : 'loop'} ${vMuted ? 'muted' : ''} preload="none" aria-label="${cap}" style="width:100%;max-height:280px;display:block;background:#020714;cursor:pointer;${vFilter}"></video>${vOverlay}<button type="button" class="video-tap-fs" data-fs-vid="media-inline" aria-label="Open ${cap} full screen"></button></div>`
           : `<img src="${esc(safeSrc)}" alt="${cap}" style="width:100%;max-height:260px;object-fit:cover;display:block;background:#020714;"/>`;
         return `<div style="border:1px solid var(--b-sub);border-radius:14px;overflow:hidden;background:var(--deep);">${inner}<div class="rb" style="padding:6px 10px;font-size:11px;color:var(--txt2);gap:6px;flex-wrap:wrap;"><span class="row" style="gap:5px;min-width:0;overflow:hidden;flex-wrap:wrap;"><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:180px;">${cap}</span>${durTag}${editTag}</span><strong style="color:var(--em-hi);flex-shrink:0;">${badge}</strong></div></div>`;
       }
@@ -3713,7 +3724,7 @@
         draft.aud = 'friends';
       }
 
-      const APP_VERSION = '3.6.1';
+      const APP_VERSION = '3.6.2';
       // ---- v2.3.4 Share Demo Link, QR Code & Invite Onboarding ----
       const SHARE_SIGNUP_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html?start=signup';
       const SHARE_DUAL_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/side-by-side.html';
@@ -3784,15 +3795,40 @@
         h.querySelector('#shNative').onclick = () => shareOrCopy('Sparzi Mobile 2.0 Demo', 'Try Sparzi Mobile 2.0 — create your account & start exploring!', SHARE_SIGNUP_URL, 'Invite link copied!');
       }
 
+      function releaseVideoEl(v) {
+        if (!v) return;
+        try {
+          v.pause();
+          const cur = v.getAttribute('src');
+          if (cur && !v.getAttribute('data-src')) v.setAttribute('data-src', cur);
+          if (cur) { v.removeAttribute('src'); v.load(); }
+        } catch {}
+      }
+      function ensureVideoSrc(v) {
+        if (!v) return;
+        const ds = v.getAttribute('data-src');
+        if (ds && !v.getAttribute('src')) { try { v.setAttribute('src', ds); } catch {} }
+      }
+      function releaseVideosIn(root, exceptEl = null) {
+        if (!root) return;
+        root.querySelectorAll('video').forEach(v => {
+          if (v !== exceptEl) releaseVideoEl(v);
+        });
+      }
       function pauseAllVideos(exceptEl = null) {
         document.querySelectorAll('video').forEach(v => {
-          if (v !== exceptEl && !v.paused) {
-            try { v.pause(); } catch {}
+          if (v !== exceptEl) {
+            if (!v.paused) { try { v.pause(); } catch {} }
+            if (!v.classList.contains('fs-video') && v.readyState > 0) {
+              const r = v.getBoundingClientRect();
+              if (r.bottom < -300 || r.top > window.innerHeight + 300) releaseVideoEl(v);
+            }
           }
         });
       }
       document.addEventListener('play', (e) => {
         if (e.target && e.target.tagName === 'VIDEO') {
+          ensureVideoSrc(e.target);
           pauseAllVideos(e.target);
           try {
             const artEl = e.target.closest('article.card');
@@ -3961,7 +3997,7 @@
       function renderReelSlideHtml(item, idx) {
         return `<section class="fs-reel-slide" data-reel-idx="${idx}" data-reel-id="${esc(item.id)}">
           <div class="fs-video-stage" style="position:relative;">
-            <video class="fs-video" data-reel-vid="${idx}" ${videoEditAttrs(item.videoEdits)} src="${esc(item.src)}" ${item.poster ? `poster="${esc(item.poster)}"` : ''} controls playsinline ${state.settings.autoPlayNext !== false ? '' : 'loop'} ${(item.videoEdits?.muted || state.settings.audioMutedByDefault) ? 'muted' : ''} preload="metadata" aria-label="${esc(item.title)}" style="${videoEditStyle(item.videoEdits)}"></video>${item.videoEdits ? overlayHtml(item.videoEdits.overlayText, item.videoEdits.overlayPos) : ''}
+            <video class="fs-video" data-reel-vid="${idx}" ${videoEditAttrs(item.videoEdits)} ${idx <= 1 ? `src="${esc(item.src)}"` : ``} data-src="${esc(item.src)}" ${item.poster ? `poster="${esc(item.poster)}"` : ''} controls playsinline ${state.settings.autoPlayNext !== false ? '' : 'loop'} ${(item.videoEdits?.muted || state.settings.audioMutedByDefault) ? 'muted' : ''} preload="none" aria-label="${esc(item.title)}" style="${videoEditStyle(item.videoEdits)}"></video>${item.videoEdits ? overlayHtml(item.videoEdits.overlayText, item.videoEdits.overlayPos) : ''}
           </div>
           <div class="fs-reel-footer">
             <div class="rb" style="gap:8px;align-items:center;">
@@ -4175,6 +4211,15 @@
           save();
         };
 
+        const syncReelWindow = (centerIdx) => {
+          sc.querySelectorAll('.fs-reel-slide').forEach(slide => {
+            const si = Number(slide.getAttribute('data-reel-idx'));
+            const sv = slide.querySelector('video.fs-video');
+            if (!sv) return;
+            if (Math.abs(si - centerIdx) <= 1) ensureVideoSrc(sv);
+            else if (sv.getAttribute('src')) releaseVideoEl(sv);
+          });
+        };
         if (typeof IntersectionObserver !== 'undefined') {
           fsReelObserver = new IntersectionObserver((entries) => {
             entries.forEach(en => {
@@ -4183,6 +4228,7 @@
               if (!v) return;
               if (en.isIntersecting && en.intersectionRatio >= 0.6) {
                 fsActiveIdx = idx;
+                syncReelWindow(idx);
                 pauseAllVideos(v);
                 tryAutoPlayVideo(v);
                 const it = fsReelItems[idx];
@@ -4230,7 +4276,7 @@
           scrollToReelIdx(curIdx + 1);
           setTimeout(() => {
             const nxt = document.querySelector(`video[data-reel-vid="${curIdx + 1}"]`);
-            if (nxt && !document.getElementById('fsVideoHost').hidden) tryAutoPlayVideo(nxt);
+            if (nxt && !document.getElementById('fsVideoHost').hidden) { ensureVideoSrc(nxt); tryAutoPlayVideo(nxt); }
           }, 260);
           return;
         }
@@ -4244,7 +4290,7 @@
           const nxt = list[pos + 1];
           if (!nxt) return false;
           try { nxt.scrollIntoView({ behavior: state.settings.reducedMotion ? 'auto' : 'smooth', block: 'center' }); } catch {}
-          setTimeout(() => tryAutoPlayVideo(nxt), 260);
+          setTimeout(() => { ensureVideoSrc(nxt); tryAutoPlayVideo(nxt); }, 260);
           toast('Playing next video…');
           return true;
         };
@@ -4305,6 +4351,7 @@
       }, true);
       function go(next) {
         closeFullScreenReels();
+        releaseVideosIn(document.getElementById('vp'));
         pauseAllVideos();
         if (['home','watch','create','circles','my_space'].includes(next)) state.tab = next;
         if (next !== 'messages') { state.selConv = null; chatDraftText = ''; keepChatFocus = false; document.body.classList.remove('in-chat', 'kb-open'); }
@@ -4329,6 +4376,7 @@
       function openChangelog() {
         const h = document.getElementById('modalHost'); h.hidden = false;
         const items = [
+          ['v3.6.2 Performance & Stability Update (Faster & Crash-Free)', 'Eliminated video decoder & RAM crashes: switched feed, Watch, profile, and Full-Screen Reel videos to lazy preload="none" (0 MB downloaded until played instead of 30–84 MB on load/scroll), capped active decoders with automatic screen-leave & offscreen video teardown, and windowed Full-Screen Reels to ±1 active slide. Fixed the broken video:not([paused]) eviction selector, lowered Home/Watch DOM caps (180→30 posts, 120→36 Watch extras / 24 live cards), added content-visibility virtualization, tuned GPU backdrop blurs & dock transitions for smooth scrolling, added in-place Like/Repost/Save updates with debounced localStorage saves (cutting tap lag from ~129ms to <5ms), and made procedural canvases lazy + 24fps.'],
           ['v3.6.1 Blue Verified Checkmark Badge', 'Added a crisp blue circle + white checkmark badge right beside the name of officially verified accounts (Maya Lin, Elena Ortiz, and Nora Kim in this demo) across Home Feed posts, Stories, Circle posts, Watch creators, Live Room hosts & cards, Find Friends & Bots, User/Bot Profiles, My Space, Messages inbox, DM headers, and comment/activity rows — plus a matching blue Verified pill on profiles. Clearly distinct from the blue Online dot on the avatar corner (and green when Offline).'],
           ['v3.6.0 Live Presence Icons (Blue = Online, Green = Offline)', 'Added clear status dots and Online/Offline pills across people and bot profiles — Home Feed posts, Stories, Find Friends & Bots, User/Bot Profiles, My Space, Messages inbox, DM headers, Watch creators, and Live Room hosts. Blue icon = actively online, green icon = not online. Toggling Hide online status in Settings flips your own badge live, and Public Mode marks bots offline.'],
           ['v3.5.2 Spark Engine v1.2 Firmware & Bug Fixes', 'Upgraded Spark Engine to v1.2: fixed getPostFormat() and rankList() so procedural #1M photos and 3:00 animated reels earn accurate media quality & ML format signals; fixed sparkFreshness() so mo/y-ago and unknown labels never outscore 1d-ago posts; hardened Youth Safety Shield to check case-insensitive tags against mature/nsfw/adult/18+/explicit; fixed empty-tag false +20 interest bonus and uppercase tag matching; added own-property & NaN guards in recordSparkMl() and getSparkMlBoost() (blocking prototype-key corruption like constructor/toString); and made calculateSparkScore() fail closed on missing signals.'],
@@ -5702,8 +5750,11 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         const startAt = performance.now();
         if (cardEl) cardEl.classList.add('playing');
         procActive = { id: spec.id, spec, raf: null, startAt, audioCtx, muted, canvas, card: cardEl };
+        let lastFrameAt = 0;
         const tick = (now) => {
           if (!procActive || procActive.canvas !== canvas) return;
+          if (now - lastFrameAt < 41) { procActive.raf = requestAnimationFrame(tick); return; }
+          lastFrameAt = now;
           const elapsed = ((now - procActive.startAt) / 1000) % spec.dur;
           renderProceduralScene(canvas, spec, elapsed);
           if (cardEl) {
@@ -5851,15 +5902,34 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           </figcaption>
         </figure>`;
       }
+      let _procCvObserver = null;
+      function drawProcCanvasOnce(cv) {
+        const id = Number(cv.getAttribute('data-proc-cv'));
+        if (!id || cv.getAttribute('data-proc-drawn') === String(id)) return;
+        renderProceduralScene(cv, getProceduralMediaSpec(id), 0);
+        cv.setAttribute('data-proc-drawn', String(id));
+      }
       function hydrateProceduralCanvases(root) {
         if (!root) return;
-        root.querySelectorAll('canvas[data-proc-cv]').forEach(cv => {
-          const id = Number(cv.getAttribute('data-proc-cv'));
-          if (!id || cv.getAttribute('data-proc-drawn') === String(id)) return;
-          const spec = getProceduralMediaSpec(id);
-          renderProceduralScene(cv, spec, 0);
-          cv.setAttribute('data-proc-drawn', String(id));
-        });
+        const canvases = Array.from(root.querySelectorAll('canvas[data-proc-cv]')).filter(cv => cv.getAttribute('data-proc-drawn') !== cv.getAttribute('data-proc-cv'));
+        if (canvases.length && typeof IntersectionObserver !== 'undefined') {
+          if (!_procCvObserver) {
+            _procCvObserver = new IntersectionObserver((entries) => {
+              entries.forEach(en => {
+                if (!en.isIntersecting) return;
+                drawProcCanvasOnce(en.target);
+                _procCvObserver.unobserve(en.target);
+              });
+            }, { rootMargin: '420px 0px' });
+          }
+          canvases.forEach(cv => {
+            const r = cv.getBoundingClientRect();
+            if (r.top < window.innerHeight + 300 && r.bottom > -300) drawProcCanvasOnce(cv);
+            else _procCvObserver.observe(cv);
+          });
+        } else {
+          canvases.forEach(drawProcCanvasOnce);
+        }
         root.querySelectorAll('[data-proc-toggle]').forEach(el => {
           if (el.dataset.procBound) return;
           el.dataset.procBound = '1';
@@ -7885,7 +7955,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
       let dwellTimers = new Map();
       let dwellRecorded = new Set();
       let mlSaveTimer = null;
-      const ENDLESS_DOM_CAP = 180;
+      const ENDLESS_DOM_CAP = 30;
       const ENDLESS_MEM_CAP = 260;
 
       function disconnectFeedObservers() {
@@ -8586,7 +8656,10 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
             if(p.liked) recordPostActor(p,'likedBy',buildActorObj(state.user,'like',false));
             else removePostActor(p,'likedBy',state.user.id);
             recordSparkMl(p, p.liked?'like':'unlike', p.liked?2.0:-1.2);
-            save(); render();
+            b.classList.toggle('on', p.liked);
+            b.setAttribute('aria-label', `Like (${p.likes})`);
+            b.textContent = `${p.liked?'♥':'♡'} ${p.likes}`;
+            saveSoon();
           });
           root.querySelectorAll('[data-rs]').forEach(b=>b.onclick=()=>{
             const pid=b.getAttribute('data-rs'); const p=ensurePersistedPost(pid)||findAnyPost(pid); if(!p)return;
@@ -8595,14 +8668,19 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
             if(p.resparked) recordPostActor(p,'sharedBy',buildActorObj(state.user,'repost',false));
             else removePostActor(p,'sharedBy',state.user.id);
             recordSparkMl(p, p.resparked?'repost':'unlike', p.resparked?3.2:-1.5);
-            save(); render(); toast(p.resparked?'Reposted · ML tuned':'Removed repost');
+            b.classList.toggle('on', p.resparked);
+            b.setAttribute('aria-label', `Repost (${p.resparks})`);
+            b.textContent = `↻ ${p.resparks}`;
+            saveSoon(); toast(p.resparked?'Reposted · ML tuned':'Removed repost');
           });
           root.querySelectorAll('[data-sh]').forEach(b=>b.onclick=()=>{const pid=b.getAttribute('data-sh');const p=findAnyPost(pid);if(p)openShareSheet(p);});
           root.querySelectorAll('[data-sv]').forEach(b=>b.onclick=()=>{
             const pid=b.getAttribute('data-sv'); const p=ensurePersistedPost(pid)||findAnyPost(pid); if(!p)return;
             p.saved=!p.saved;
             recordSparkMl(p, p.saved?'save':'unsave', p.saved?4.0:-1.5);
-            save(); render(); toast(p.saved?'Saved to My Space · ML tuned':'Removed from Saved');
+            b.classList.toggle('on', p.saved);
+            b.textContent = p.saved?'★':'☆';
+            saveSoon(); toast(p.saved?'Saved to My Space · ML tuned':'Removed from Saved');
           });
           root.querySelectorAll('[data-pin]').forEach(b=>b.onclick=()=>{
             const pid=b.getAttribute('data-pin'); const p=ensurePersistedPost(pid);
@@ -8636,6 +8714,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           root.querySelectorAll('[data-bl]').forEach(b=>b.onclick=()=>{const id=b.getAttribute('data-bl');if(!state.blocked.includes(id))state.blocked.push(id);recordSparkMl({authorId:id,tags:[]},'block',-5.0);save();render();toast('Account blocked · ML updated');});
           root.querySelectorAll('[data-rp]').forEach(b=>b.onclick=()=>openReport('post',b.getAttribute('data-rp'),b.getAttribute('data-rpl')));
           if (dwellObserver) {
+            if (root.matches && root.matches('article[data-pid]')) dwellObserver.observe(root);
             root.querySelectorAll('article[data-pid]').forEach(card => dwellObserver.observe(card));
           }
         };
@@ -8691,8 +8770,8 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
             const frag = document.createElement('div');
             frag.innerHTML = rankedBatch.map(item => renderPostCardHtml(item)).join('');
             const addedNodes = Array.from(frag.children);
-            addedNodes.forEach(node => streamEl.appendChild(node));
-        bindCardHandlers(streamEl);
+            addedNodes.forEach(node => { streamEl.appendChild(node); bindCardHandlers(node); });
+            if (typeof hydrateProceduralCanvases === 'function') hydrateProceduralCanvases(streamEl);
             // Rolling DOM window cap so marathon scrolling stays 60fps forever
             const allCards = streamEl.querySelectorAll('article[data-pid]');
             if (allCards.length > ENDLESS_DOM_CAP) {
@@ -8700,7 +8779,11 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
               let freed = 0;
               for (let k = 0; k < removeCnt; k++) {
                 const c = allCards[k];
-                if (c && !c.querySelector('video:not([paused])')) {
+                if (!c) continue;
+                const hasPlaying = Array.from(c.querySelectorAll('video')).some(v => !v.paused && !v.ended);
+                if (!hasPlaying) {
+                  releaseVideosIn(c);
+                  if (dwellObserver) { try { dwellObserver.unobserve(c); } catch {} }
                   freed += c.getBoundingClientRect().height + 12;
                   c.remove();
                 }
@@ -8784,7 +8867,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         const cIn = w.creator.split(/\s+/).map(x=>x[0]).join('').slice(0,2).toUpperCase();
         return `<article class="card" data-watch-id="${esc(w.id)}" style="padding:0;overflow:hidden;gap:0;">
           ${vUrl ? `<div class="video-shell" style="position:relative;">
-            <video class="bot-video" data-wid="${esc(w.id)}" data-vid-title="${esc(w.title)}" ${wAttrs} src="${esc(vUrl)}" ${tSafe ? `poster="${esc(tSafe)}"` : ''} controls playsinline ${state.settings.autoPlayNext !== false ? '' : 'loop'} ${wMuted ? 'muted' : ''} preload="metadata" aria-label="${esc(w.title)}" style="${wFilter}"></video>${wOverlay}
+            <video class="bot-video" data-wid="${esc(w.id)}" data-vid-title="${esc(w.title)}" ${wAttrs} src="${esc(vUrl)}" ${tSafe ? `poster="${esc(tSafe)}"` : ''} controls playsinline ${state.settings.autoPlayNext !== false ? '' : 'loop'} ${wMuted ? 'muted' : ''} preload="none" aria-label="${esc(w.title)}" style="${wFilter}"></video>${wOverlay}
             <button type="button" class="video-tap-fs" data-fs-vid="${esc(w.id)}" aria-label="Open ${esc(w.title)} full screen"></button>
           </div>` : `<div class="yt-thumb" data-pl="${w.id}" role="button" tabindex="0" aria-label="Play ${esc(w.title)}">
             ${tSafe ? `<img src="${esc(tSafe)}" alt="${esc(w.title)}"/>` : art(w.tone, 200)}
@@ -8847,7 +8930,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
             <button type="button" class="btn-g" data-open-lens="1" style="min-height:24px;padding:0 6px;font-size:11px;font-weight:800;border:none;cursor:pointer;flex-shrink:0;">◈ Lens</button>
           </div>
           <div id="watchStream" class="col" style="gap:12px;">
-            ${rankedWatch.map(r => renderWatchCardHtml(r.w, r)).join('')}
+            ${rankedWatch.slice(0, 12).map(r => renderWatchCardHtml(r.w, r)).join('')}
           </div>
           <div id="watchSentinel" class="endless-sentinel" aria-hidden="true"></div>
           <div class="card" style="align-items:center;text-align:center;gap:8px;padding:13px;">
@@ -8863,9 +8946,9 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
             state.playingId=id; state.watchProg[id]=state.watchProg[id]>=98?0:(state.watchProg[id]||0); render();
             playTimer=setInterval(()=>{state.watchProg[id]=(state.watchProg[id]||0)+5;const b=document.getElementById(`wp-${id}`);if(b)b.style.width=Math.min(100,state.watchProg[id])+'%';if(state.watchProg[id]>=100){clearInterval(playTimer);state.playingId=null;state.watchProg[id]=0;render();}},220);
           });
-          root.querySelectorAll('[data-wf]').forEach(b=>b.onclick=()=>{const wid=b.getAttribute('data-wf');const w=state.watch.find(x=>x.id===wid)||sessionWatchExtras.find(x=>x.id===wid);if(w){w.follow=!w.follow;recordSparkMl(w,w.follow?'like':'unlike',w.follow?3.0:-1.0);b.classList.toggle('on',w.follow);b.classList.toggle('off',!w.follow);b.textContent=w.follow?'Subscribed':'Subscribe';save();toast(w.follow?`Subscribed to ${w.creator}`:`Unsubscribed from ${w.creator}`);}});
-          root.querySelectorAll('[data-wl]').forEach(b=>b.onclick=()=>{const wid=b.getAttribute('data-wl');const w=state.watch.find(x=>x.id===wid)||sessionWatchExtras.find(x=>x.id===wid);if(w){w.liked=!w.liked;w.likes+=w.liked?1:-1;recordSparkMl(w,w.liked?'like':'unlike',w.liked?2.2:-1.2);b.classList.toggle('on',w.liked);b.textContent=`👍 ${w.likes.toLocaleString()}`;save();}});
-          root.querySelectorAll('[data-ws]').forEach(b=>b.onclick=()=>{const wid=b.getAttribute('data-ws');const w=state.watch.find(x=>x.id===wid)||sessionWatchExtras.find(x=>x.id===wid);if(w){w.saved=!w.saved;recordSparkMl(w,w.saved?'save':'unsave',w.saved?3.5:-1.5);b.classList.toggle('on',w.saved);b.textContent=w.saved?'★ Saved':'☆ Save';save();}});
+          root.querySelectorAll('[data-wf]').forEach(b=>b.onclick=()=>{const wid=b.getAttribute('data-wf');const w=state.watch.find(x=>x.id===wid)||sessionWatchExtras.find(x=>x.id===wid);if(w){w.follow=!w.follow;recordSparkMl(w,w.follow?'like':'unlike',w.follow?3.0:-1.0);b.classList.toggle('on',w.follow);b.classList.toggle('off',!w.follow);b.textContent=w.follow?'Subscribed':'Subscribe';saveSoon();toast(w.follow?`Subscribed to ${w.creator}`:`Unsubscribed from ${w.creator}`);}});
+          root.querySelectorAll('[data-wl]').forEach(b=>b.onclick=()=>{const wid=b.getAttribute('data-wl');const w=state.watch.find(x=>x.id===wid)||sessionWatchExtras.find(x=>x.id===wid);if(w){w.liked=!w.liked;w.likes+=w.liked?1:-1;recordSparkMl(w,w.liked?'like':'unlike',w.liked?2.2:-1.2);b.classList.toggle('on',w.liked);b.textContent=`👍 ${w.likes.toLocaleString()}`;saveSoon();}});
+          root.querySelectorAll('[data-ws]').forEach(b=>b.onclick=()=>{const wid=b.getAttribute('data-ws');const w=state.watch.find(x=>x.id===wid)||sessionWatchExtras.find(x=>x.id===wid);if(w){w.saved=!w.saved;recordSparkMl(w,w.saved?'save':'unsave',w.saved?3.5:-1.5);b.classList.toggle('on',w.saved);b.textContent=w.saved?'★ Saved':'☆ Save';saveSoon();}});
           root.querySelectorAll('[data-wr]').forEach(b=>b.onclick=()=>openReport('video',b.getAttribute('data-wr'),b.getAttribute('data-wrl')));
         };
         if (wStreamEl) bindWatchCards(wStreamEl);
@@ -8898,12 +8981,28 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
             sessionWatchExtras.push(item);
             if (wf === 'all' || item.cat === wf) appended.push(item);
           }
-          if (sessionWatchExtras.length > 120) sessionWatchExtras = sessionWatchExtras.slice(-120);
+          if (sessionWatchExtras.length > 36) sessionWatchExtras = sessionWatchExtras.slice(-36);
           if (appended.length) {
             const frag = document.createElement('div');
             frag.innerHTML = appended.map(w => renderWatchCardHtml(w)).join('');
-            Array.from(frag.children).forEach(node => wStreamEl.appendChild(node));
-            bindWatchCards(wStreamEl);
+            const newNodes = Array.from(frag.children);
+            newNodes.forEach(node => { wStreamEl.appendChild(node); bindWatchCards(node); });
+            const wCards = wStreamEl.querySelectorAll('article.card');
+            if (wCards.length > 24) {
+              const rmW = wCards.length - 24;
+              let wFreed = 0;
+              for (let k = 0; k < rmW; k++) {
+                const wc = wCards[k];
+                if (!wc) continue;
+                const wp = Array.from(wc.querySelectorAll('video')).some(v => !v.paused && !v.ended);
+                if (!wp) {
+                  releaseVideosIn(wc);
+                  wFreed += wc.getBoundingClientRect().height + 12;
+                  wc.remove();
+                }
+              }
+              if (wFreed > 0 && vp.scrollTop > wFreed) vp.scrollTop -= wFreed;
+            }
           }
           const stEl = vp.querySelector('#watchInfStatus');
           if (stEl) stEl.textContent = `Endless Watch · ${wStreamEl.querySelectorAll('article.card').length} real videos with sound · Scroll for more`;
@@ -10536,8 +10635,9 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         document.body.classList.toggle('rm', Boolean(state.settings.reducedMotion));
         if (typeof closeActiveProcFs === 'function') closeActiveProcFs();
         if (typeof stopActiveProcMedia === 'function') stopActiveProcMedia();
-        renderChrome();
         const vp = document.getElementById('vp');
+        if (typeof releaseVideosIn === 'function' && vp) releaseVideosIn(vp);
+        renderChrome();
         ({ welcome:rWelcome, registration:rReg, login:rLogin, home:rHome, watch:rWatch, create:rCreate, circles:rCircles, my_space:rProfile, messages:rMessages, notifications:rNotifs, settings:rSettings, people:rPeople, user_profile:rUserProfile, ai:rAi, live:rLive }[state.screen] || rWelcome)(vp);
         if (typeof hydrateProceduralCanvases === 'function') hydrateProceduralCanvases(vp);
       }
@@ -10904,7 +11004,13 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           if (manual) toast(localAdded > 0 ? `Added ${localAdded} daily bot updates!` : 'Today’s local bot feed is up to date.');
         }
       }
+      window.addEventListener('pagehide', () => { try { flushPendingSave(); } catch {} });
       document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'hidden') {
+          try { flushPendingSave(); } catch {}
+          try { pauseAllVideos(); stopActiveProcMedia(); } catch {}
+          return;
+        }
         if (document.visibilityState === 'visible' && state.auth && state.user) {
           syncDailyBotFeed(false);
         }

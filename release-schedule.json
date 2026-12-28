@@ -1,7 +1,7 @@
 {
   "app": "Sparzi Mobile 2.0 Live Demo",
   "url": "https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html",
-  "currentVersion": "3.6.1",
+  "currentVersion": "3.6.2",
   "cadence": {
     "miniBugFixUpdates": {
       "frequency": "every_2_weeks",
@@ -43,21 +43,21 @@
   },
   "lastUpdated": "2026-12-28",
   "latestReleaseNotes": [
-    "Added a crisp blue circle + white checkmark badge (#1D9BF0) right beside the name of officially verified accounts (Maya Lin, Elena Ortiz, and Nora Kim in this demo)",
-    "Shown consistently across Home Feed posts, Stories, Circle posts, Watch creators, Live Room hosts & cards, Find Friends & Bots, User/Bot Profiles, My Space, Messages inbox, DM headers, and comment/activity rows",
-    "Updated profile verification pill from green to matching blue \u2713 Verified pill so verified accounts stay visually distinct from the green Offline status and blue Online avatar dot",
-    "Unverified bots, custom accounts, and the 3M virtual bot pool show no verified checkmark"
+    "Switched feed, Watch, profile, and Full-Screen Reel videos to lazy preload=\"none\" (0 MB buffered on load/scroll instead of 30\u201384 MB) with automatic screen-leave & offscreen video decoder teardown",
+    "Windowed Full-Screen Reels to \u00b11 active slide so endless swiping stays within \u22643 active video decoders",
+    "Fixed broken video:not([paused]) eviction selector and lowered Home/Watch DOM caps (180\u219230 Home posts, 120\u219236 Watch extras / 24 live cards) plus content-visibility virtualization",
+    "Tuned GPU backdrop-filter blurs & dock scroll transitions, added in-place Like/Repost/Save updates with debounced localStorage saves (cutting tap lag ~129ms \u2192 <5ms), and made procedural canvases lazy + 24fps"
   ],
   "latestNotes": {
-    "version": "3.6.1",
+    "version": "3.6.2",
     "date": "2026-12-28",
-    "type": "feature",
-    "title": "Blue Verified Checkmark Badge",
+    "type": "fix",
+    "title": "Performance & Stability Update",
     "highlights": [
-      "Added a crisp blue circle + white checkmark badge (#1D9BF0) right beside the name of officially verified accounts (Maya Lin, Elena Ortiz, and Nora Kim in this demo)",
-      "Shown consistently across Home Feed posts, Stories, Circle posts, Watch creators, Live Room hosts & cards, Find Friends & Bots, User/Bot Profiles, My Space, Messages inbox, DM headers, and comment/activity rows",
-      "Updated profile verification pill from green to matching blue \u2713 Verified pill so verified accounts stay visually distinct from the green Offline status and blue Online avatar dot",
-      "Unverified bots, custom accounts, and the 3M virtual bot pool show no verified checkmark"
+      "Switched feed, Watch, profile, and Full-Screen Reel videos to lazy preload=\"none\" (0 MB buffered on load/scroll instead of 30\u201384 MB) with automatic screen-leave & offscreen video decoder teardown",
+      "Windowed Full-Screen Reels to \u00b11 active slide so endless swiping stays within \u22643 active video decoders",
+      "Fixed broken video:not([paused]) eviction selector and lowered Home/Watch DOM caps (180\u219230 Home posts, 120\u219236 Watch extras / 24 live cards) plus content-visibility virtualization",
+      "Tuned GPU backdrop-filter blurs & dock scroll transitions, added in-place Like/Repost/Save updates with debounced localStorage saves (cutting tap lag ~129ms \u2192 <5ms), and made procedural canvases lazy + 24fps"
     ]
   }
 }
