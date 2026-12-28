@@ -1,7 +1,7 @@
 {
   "app": "Sparzi Mobile 2.0 Live Demo",
   "url": "https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html",
-  "currentVersion": "3.9.1",
+  "currentVersion": "3.10.0",
   "cadence": {
     "miniBugFixUpdates": {
       "frequency": "every_2_weeks",
@@ -43,17 +43,21 @@
   },
   "lastUpdated": "2026-12-28",
   "latestReleaseNotes": [
-    "Removed the Space Theme color swatch picker and custom accent theming from My Space, restoring the unified Sparzi brand styling",
-    "Kept all other My Space 2.0 features intact: Mood & Status Note, Profile Anthem, Profile Completeness tracker, Highlights, Top Friends, Badges, Activity Reach insights, and clickable Groups"
+    "Reels now auto-play automatically once scrolled into view on Home and Watch (single active video at a time, auto-pausing offscreen to keep performance smooth)",
+    "Tapping any reel opens a clean edge-to-edge full-screen viewer showing just the video, a floating Back button (top-left), and a single Comment bar (bottom)",
+    "Full-screen Reels support continuous infinite vertical scrolling (plus auto-advance when a reel finishes) with a \u00b11 active decoder window until you tap Back",
+    "Comments posted inside Full-Screen Reels save straight into Watch comments (and mirrored Home posts when linked) with confirmation toast layered cleanly above the comment bar"
   ],
   "latestNotes": {
-    "version": "3.9.1",
+    "version": "3.10.0",
     "date": "2026-12-28",
-    "type": "patch",
-    "title": "Removed My Space Theme Swatches",
+    "type": "feature",
+    "title": "Reels Auto-Play & Clean Full-Screen Viewer",
     "highlights": [
-      "Removed the Space Theme color swatch picker and custom accent theming from My Space, restoring the unified Sparzi brand styling",
-      "Kept all other My Space 2.0 features intact: Mood & Status Note, Profile Anthem, Profile Completeness tracker, Highlights, Top Friends, Badges, Activity Reach insights, and clickable Groups"
+      "Reels now auto-play automatically once scrolled into view on Home and Watch (single active video at a time, auto-pausing offscreen to keep performance smooth)",
+      "Tapping any reel opens a clean edge-to-edge full-screen viewer showing just the video, a floating Back button (top-left), and a single Comment bar (bottom)",
+      "Full-screen Reels support continuous infinite vertical scrolling (plus auto-advance when a reel finishes) with a \u00b11 active decoder window until you tap Back",
+      "Comments posted inside Full-Screen Reels save straight into Watch comments (and mirrored Home posts when linked) with confirmation toast layered cleanly above the comment bar"
     ]
   }
 }

@@ -476,8 +476,44 @@
     .fs-reel-host {
       position: fixed; inset: 0; z-index: 95;
       background: #000000; color: #FFFFFF;
-      display: flex; flex-direction: column; overflow: hidden;
+      display: block; overflow: hidden;
     }
+    .fs-back-btn {
+      position: fixed; top: calc(12px + env(safe-area-inset-top)); left: calc(12px + env(safe-area-inset-left));
+      z-index: 102; min-height: 38px; padding: 0 15px; border-radius: 999px;
+      background: rgba(0, 0, 0, 0.56); border: 1.5px solid rgba(255, 255, 255, 0.36);
+      color: #FFFFFF; font-size: 13.5px; font-weight: 800; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 6px;
+      backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    }
+    .fs-back-btn:active { transform: scale(0.94); }
+    .fs-cmt-bar {
+      position: fixed; left: calc(12px + env(safe-area-inset-left)); right: calc(12px + env(safe-area-inset-right));
+      bottom: calc(12px + env(safe-area-inset-bottom)); z-index: 102;
+      display: flex; align-items: center; gap: 8px;
+      background: rgba(6, 12, 24, 0.72); border: 1px solid rgba(255, 255, 255, 0.24);
+      border-radius: 999px; padding: 5px 6px 5px 14px;
+      backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    }
+    .fs-cmt-bar input {
+      flex: 1; min-width: 0; border: none; outline: none; background: transparent;
+      color: #FFFFFF; font-size: 14px; font-family: inherit; min-height: 34px;
+    }
+    .fs-cmt-bar input::placeholder { color: rgba(255, 255, 255, 0.68); }
+    .fs-cmt-bar button {
+      min-height: 34px; padding: 0 15px; border-radius: 999px; border: none;
+      background: linear-gradient(135deg, #4EFF85, #18D857); color: #031509;
+      font-size: 13px; font-weight: 800; cursor: pointer; flex-shrink: 0;
+    }
+    .fs-cmt-bar button:active { transform: scale(0.95); }
+    .fs-play-ind {
+      position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+      width: 64px; height: 64px; border-radius: 999px;
+      background: rgba(0, 0, 0, 0.55); border: 2px solid rgba(255, 255, 255, 0.85);
+      color: #FFFFFF; font-size: 24px; display: flex; align-items: center; justify-content: center;
+      padding-left: 4px; pointer-events: none; opacity: 0; transition: opacity .16s ease;
+    }
+    .fs-reel-slide.paused .fs-play-ind { opacity: 1; }
     .fs-reel-topbar {
       flex-shrink: 0;
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
@@ -502,24 +538,24 @@
     }
     .fs-exit-btn:active { transform: scale(0.95); }
     .fs-reel-scroll {
-      flex: 1; min-height: 0; width: 100%;
+      width: 100%; height: 100%;
       overflow-y: auto; overflow-x: hidden;
       scroll-snap-type: y mandatory; -webkit-overflow-scrolling: touch;
-      background: #000000;
+      background: #000000; scrollbar-width: none;
     }
+    .fs-reel-scroll::-webkit-scrollbar { display: none; }
     .fs-reel-slide {
-      width: 100%; height: 100%;
+      position: relative; width: 100%; height: 100%;
       scroll-snap-align: start; scroll-snap-stop: always;
-      display: flex; flex-direction: column;
-      background: #000000; overflow: hidden;
+      display: block; background: #000000; overflow: hidden;
     }
     .fs-video-stage {
-      flex: 1; min-height: 0; width: 100%;
+      position: relative; width: 100%; height: 100%;
       display: flex; align-items: center; justify-content: center;
       background: #000000; overflow: hidden;
     }
     .fs-video-stage video {
-      width: 100%; height: 100%; max-width: 100%; max-height: 100%;
+      width: 100%; height: 100%; object-fit: cover; max-width: 100%; max-height: 100%;
       object-fit: contain; display: block; background: #000000;
     }
     .rec-pill {
@@ -770,6 +806,7 @@
     }
     .toast.chat { bottom: 138px; }
     .toast.auth { bottom: 18px; }
+    .toast.in-fs { position: fixed; z-index: 120; bottom: calc(74px + env(safe-area-inset-bottom)); }
     @keyframes livePulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.45; transform: scale(0.86); } }
     @keyframes floatRx { 0% { opacity: 1; transform: translateY(0) scale(1); } 100% { opacity: 0; transform: translateY(-92px) scale(1.28); } }
     .live-badge {
@@ -1337,7 +1374,7 @@
   <div class="stage">
     <div id="frame" class="frame" role="application" aria-label="Sparzi Mobile 2.0">
       <header id="topbar" class="topbar" hidden></header>
-      <div id="demobar" class="demo-bar" hidden>v3.9.1 · My Space 2.0 — Moods, Highlights, Top Friends &amp; Badges</div>
+      <div id="demobar" class="demo-bar" hidden>v3.10.0 · Reels Auto-Play &amp; Clean Full-Screen Viewer</div>
       <div id="ptr" class="ptr" aria-live="polite" hidden><span id="ptrIco" class="ptr-ico">↓</span><span id="ptrTxt">Pull down to refresh…</span></div>
       <main id="vp" class="vp"></main>
       <nav id="tabbar" class="tabbar" aria-label="Primary tabs" hidden></nav>
@@ -3721,7 +3758,9 @@
       function toast(text) {
         toastEl.textContent = text;
         toastEl.hidden = false;
-        toastEl.classList.toggle('auth', ['welcome', 'registration', 'login'].includes(state.screen));
+        const fsOpen = Boolean(document.getElementById('fsVideoHost') && !document.getElementById('fsVideoHost').hidden);
+        toastEl.classList.toggle('in-fs', fsOpen);
+        toastEl.classList.toggle('auth', !fsOpen && ['welcome', 'registration', 'login'].includes(state.screen));
         toastEl.classList.toggle('chat', (state.screen === 'messages' && Boolean(state.selConv)) || state.screen === 'ai' || (state.screen === 'live' && Boolean(state.selLive)));
         clearTimeout(toastTimer);
         toastTimer = setTimeout(() => { toastEl.hidden = true; }, 3000);
@@ -3779,7 +3818,7 @@
         draft.aud = 'friends';
       }
 
-      const APP_VERSION = '3.9.1';
+      const APP_VERSION = '3.10.0';
       // ---- v2.3.4 Share Demo Link, QR Code & Invite Onboarding ----
       const SHARE_SIGNUP_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html?start=signup';
       const SHARE_DUAL_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/side-by-side.html';
@@ -4053,26 +4092,9 @@
 
       function renderReelSlideHtml(item, idx) {
         return `<section class="fs-reel-slide" data-reel-idx="${idx}" data-reel-id="${esc(item.id)}">
-          <div class="fs-video-stage" style="position:relative;">
-            <video class="fs-video" data-reel-vid="${idx}" ${videoEditAttrs(item.videoEdits)} ${idx <= 1 ? `src="${esc(item.src)}"` : ``} data-src="${esc(item.src)}" ${item.poster ? `poster="${esc(item.poster)}"` : ''} controls playsinline ${state.settings.autoPlayNext !== false ? '' : 'loop'} ${(item.videoEdits?.muted || state.settings.audioMutedByDefault) ? 'muted' : ''} preload="none" aria-label="${esc(item.title)}" style="${videoEditStyle(item.videoEdits)}"></video>${item.videoEdits ? overlayHtml(item.videoEdits.overlayText, item.videoEdits.overlayPos) : ''}
-          </div>
-          <div class="fs-reel-footer">
-            <div class="rb" style="gap:8px;align-items:center;">
-              <div class="col grow" style="gap:1px;min-width:0;">
-                <strong style="font-size:13.5px;color:#FFFFFF;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(item.creator)} <span style="color:rgba(255,255,255,0.62);font-weight:600;font-size:11.5px;">@${esc(item.handle)}</span></strong>
-                <span style="font-size:12px;color:rgba(255,255,255,0.85);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(item.title)}</span>
-              </div>
-              <div class="row" style="gap:5px;flex-shrink:0;">
-                <button class="fs-reel-btn ${item.liked ? 'on' : ''}" type="button" data-r-lk="${idx}" aria-label="Like reel">${item.liked ? '♥' : '♡'} ${item.likes}</button>
-                <button class="fs-reel-btn ${item.saved ? 'on' : ''}" type="button" data-r-sv="${idx}" aria-label="Save reel">${item.saved ? '★' : '☆'}</button>
-                <button class="fs-reel-btn" type="button" data-r-sh="${idx}" aria-label="Share reel">↗</button>
-                <button class="fs-reel-btn" type="button" data-r-nxt="${idx}" aria-label="Next video">↓</button>
-              </div>
-            </div>
-            <div class="row" style="gap:5px;margin-top:2px;min-width:0;">
-              <span class="fs-rec-pill" style="max-width:100%;">${esc(item.durLabel || '3:00')}${item.isReel ? ' REEL' : ''} · ${esc(item.algoCode || 'ALGO')} · Spark ${Number(item.score || 82).toFixed(1)} · ${esc(item.reason || 'Recommended for you')}</span>
-            </div>
-            ${item.caption ? `<p style="font-size:11.5px;color:rgba(255,255,255,0.72);margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(item.caption)}</p>` : ''}
+          <div class="fs-video-stage">
+            <video class="fs-video" data-reel-vid="${idx}" ${videoEditAttrs(item.videoEdits)} ${idx <= 1 ? `src="${esc(item.src)}"` : ``} data-src="${esc(item.src)}" ${item.poster ? `poster="${esc(item.poster)}"` : ''} playsinline ${state.settings.autoPlayNext !== false ? '' : 'loop'} ${(item.videoEdits?.muted || state.settings.audioMutedByDefault) ? 'muted' : ''} preload="none" aria-label="${esc(item.title)}" style="${videoEditStyle(item.videoEdits)}"></video>${item.videoEdits ? overlayHtml(item.videoEdits.overlayText, item.videoEdits.overlayPos) : ''}
+            <span class="fs-play-ind" aria-hidden="true">▶</span>
           </div>
         </section>`;
       }
@@ -4088,6 +4110,11 @@
         fsReelItems = [];
         fsReelLoading = false;
         fsActiveIdx = 0;
+        if (typeof toastEl !== 'undefined' && toastEl) toastEl.classList.remove('in-fs');
+        if (state && (state.screen === 'watch' || state.screen === 'home')) {
+          const cur = document.getElementById(state.screen === 'watch' ? 'watchStream' : 'feedStream');
+          if (cur && typeof attachInlineReelAutoplay === 'function') attachInlineReelAutoplay(cur);
+        }
       }
 
       function scrollToReelIdx(idx) {
@@ -4102,8 +4129,9 @@
       function openFullScreenReels(triggerVideoElOrId) {
         const host = document.getElementById('fsVideoHost');
         if (!host) return;
-        pauseAllVideos();
         closeFullScreenReels();
+        disconnectInlineAutoplayObserver();
+        pauseAllVideos();
 
         // Collect clicked video first, then remaining visible videos in the current stream, then endless ML videos!
         let firstItem = null;
@@ -4143,19 +4171,15 @@
         fsActiveIdx = 0;
 
         host.hidden = false;
-        host.innerHTML = `<div class="fs-reel-host" role="dialog" aria-modal="true" aria-label="Full-screen endless videos">
-          <div class="fs-reel-topbar">
-            <div class="row" style="gap:6px;min-width:0;">
-              <strong style="font-size:13px;color:#FFFFFF;white-space:nowrap;">Sparzi Reels</strong>
-              <button id="fsAutoBtn" class="fs-reel-btn ${state.settings.autoPlayNext !== false ? 'on' : ''}" type="button" aria-label="Toggle auto-play next">↻ Auto</button>
-              <button id="fsMuteBtn" class="fs-reel-btn ${!state.settings.audioMutedByDefault ? 'on' : ''}" type="button" aria-label="Toggle sound">${state.settings.audioMutedByDefault ? '🔇' : '🔊'}</button>
-              <button id="fsShuffleBtn" class="fs-reel-btn" type="button" aria-label="Shuffle new videos">🎲</button>
-            </div>
-            <button id="fsClose" class="fs-exit-btn" type="button" aria-label="Exit full screen">✕ Exit</button>
-          </div>
+        host.innerHTML = `<div class="fs-reel-host" role="dialog" aria-modal="true" aria-label="Full-screen reel">
+          <button id="fsClose" class="fs-back-btn" type="button" aria-label="Back">← Back</button>
           <div id="fsReelScroll" class="fs-reel-scroll">
             ${fsReelItems.map((it, idx) => renderReelSlideHtml(it, idx)).join('')}
           </div>
+          <form id="fsCmtBar" class="fs-cmt-bar" autocomplete="off">
+            <input id="fsCmtInp" type="text" maxlength="240" placeholder="Add a comment…" aria-label="Write a comment on this reel"/>
+            <button id="fsCmtSend" type="submit">Send</button>
+          </form>
         </div>`;
 
         const sc = host.querySelector('#fsReelScroll');
@@ -4243,30 +4267,51 @@
           fsReelLoading = false;
         };
 
-        bindSlideButtons(sc);
         host.querySelector('#fsClose').onclick = closeFullScreenReels;
-        const shufBtn = host.querySelector('#fsShuffleBtn');
-        if (shufBtn) shufBtn.onclick = () => {
-          sessionAlgoSeed = (Date.now() ^ Math.floor(Math.random() * 0x7fffffff)) >>> 0;
-          openFullScreenReels(null);
-          toast(`🎲 Fresh random order · ${((typeof getEffectiveAlgorithm === 'function') ? getEffectiveAlgorithm(state.user) : getUserCustomAlgorithm(state.user)).code}`);
-        };
-        host.querySelector('#fsAutoBtn').onclick = () => {
-          state.settings.autoPlayNext = state.settings.autoPlayNext === false ? true : false;
-          const on = state.settings.autoPlayNext !== false;
-          host.querySelector('#fsAutoBtn').classList.toggle('on', on);
-          host.querySelectorAll('video.fs-video').forEach(v => { v.loop = !on; });
-          save();
-          toast(on ? 'Auto-play next enabled' : 'Looping current video');
-        };
-        host.querySelector('#fsMuteBtn').onclick = () => {
-          state.settings.audioMutedByDefault = !state.settings.audioMutedByDefault;
-          const m = state.settings.audioMutedByDefault;
-          host.querySelector('#fsMuteBtn').classList.toggle('on', !m);
-          host.querySelector('#fsMuteBtn').textContent = m ? '🔇' : '🔊';
-          host.querySelectorAll('video.fs-video').forEach(v => { v.muted = m; });
-          save();
-        };
+        sc.addEventListener('click', (e) => {
+          const vid = e.target.closest && e.target.closest('video.fs-video');
+          if (!vid) return;
+          const slide = vid.closest('.fs-reel-slide');
+          if (vid.paused) {
+            ensureVideoSrc(vid);
+            tryAutoPlayVideo(vid);
+            if (slide) slide.classList.remove('paused');
+          } else {
+            try { vid.pause(); } catch {}
+            if (slide) slide.classList.add('paused');
+          }
+        });
+        const cmtForm = host.querySelector('#fsCmtBar');
+        const cmtInp = host.querySelector('#fsCmtInp');
+        if (cmtForm && cmtInp) {
+          cmtForm.onsubmit = (e) => {
+            e.preventDefault();
+            const txt = clean(cmtInp.value || '', 240);
+            if (!txt) return;
+            const warn = (typeof checkMessageSafety === 'function') ? checkMessageSafety(txt) : null;
+            if (warn) { toast(warn); return; }
+            const curItem = fsReelItems[fsActiveIdx];
+            if (curItem) {
+              if (typeof ensureWatchV2State === 'function') ensureWatchV2State();
+              if (!state.watchComments || typeof state.watchComments !== 'object') state.watchComments = {};
+              if (!Array.isArray(state.watchComments[curItem.id])) state.watchComments[curItem.id] = [];
+              state.watchComments[curItem.id].push({ id: `wc-fs-${Date.now()}`, authorId: state.user?.id || 'me', name: state.user?.displayName || 'You', body: txt, time: 'Just now', isBot: false });
+              if (state.watchComments[curItem.id].length > 40) state.watchComments[curItem.id] = state.watchComments[curItem.id].slice(-40);
+              const postObj = (typeof findAnyPost === 'function') ? findAnyPost(curItem.id) : null;
+              if (postObj && Array.isArray(postObj.comments)) {
+                postObj.comments.push({ authorId: state.user?.id || 'me', name: state.user?.displayName || 'You', time: 'Just now', body: txt });
+              }
+              if (typeof awardWatchXp === 'function') awardWatchXp(10, 'qEngaged');
+              if (typeof saveSoon === 'function') saveSoon();
+              if (typeof scheduleWatchCommentReply === 'function' && curItem.creatorId !== state.user?.id) {
+                scheduleWatchCommentReply(curItem.id, curItem.creator, curItem.creatorId);
+              }
+            }
+            cmtInp.value = '';
+            cmtInp.blur();
+            toast('Comment posted! (+10 XP)');
+          };
+        }
 
         const syncReelWindow = (centerIdx) => {
           sc.querySelectorAll('.fs-reel-slide').forEach(slide => {
@@ -4286,6 +4331,8 @@
               if (en.isIntersecting && en.intersectionRatio >= 0.6) {
                 fsActiveIdx = idx;
                 syncReelWindow(idx);
+                const _ci = host.querySelector('#fsCmtInp'); if (_ci) _ci.placeholder = 'Add a comment…';
+                en.target.classList.remove('paused');
                 pauseAllVideos(v);
                 tryAutoPlayVideo(v);
                 const it = fsReelItems[idx];
@@ -4433,6 +4480,7 @@
       function openChangelog() {
         const h = document.getElementById('modalHost'); h.hidden = false;
         const items = [
+          ['v3.10.0 Auto-Play Reels & Clean Full-Screen Viewer', 'Reels now auto-play automatically when scrolled into view on Home and Watch (1 active video at a time, auto-pausing offscreen to keep speed & memory rock solid). Tapping any reel opens a clean edge-to-edge full-screen viewer showing just the video, a floating Back button (top-left), and a single Comment bar (bottom) — swipe continuously to the next reel forever until you tap Back!'],
           ['v3.9.1 Removed My Space Theme Swatches', 'Removed the Space Theme color swatch picker and custom accent theming from My Space, restoring the unified Sparzi brand styling while keeping Mood/Status Note, Profile Anthem, Profile Completeness, Highlights, Top Friends, Badges, Reach mini-insights, and clickable Groups.'],
           ['v3.9.0 My Space 2.0 (Personal Hub Upgrade)', 'Rebuilt My Space with classic personality + modern retention features: live Mood / Status Note pill (6 moods + custom note), 5 Space Theme accent swatches (Emerald / Ocean / Sunset / Violet / Rose), Profile Anthem card with animated equalizer toggle, Profile Completeness tracker with one-tap next steps, Highlights reel (+ create custom highlights), interactive Top Friends strip (with blue online dots & blue verified checkmarks), dynamic Badges & Achievements trophy shelf tied to real app actions, My Space Reach mini-insights (likes/reposts/comments/total XP) inside Activity, clickable Groups tab with online counts, Share Profile button, and fast in-place Like/Repost updates using saveSoon().'],
           ['v3.8.0 Watch 2.0 (Video Hub Upgrade)', 'Upgraded Watch to keep new and returning viewers engaged: Watch Streak & XP card with 3 daily check-ins (Watch, Like/Save, Comment/Share), new For You / Following / Saved / History / Playlists tabs, live search across title/creator/#tags, Continue Watching rail, Live Rooms carousel, + Post Video shortcut, clickable creator profiles (with blue online dots & blue verified checkmarks), clickable #tags, playback speed cycle (0.75×–2×), interactive video Comments drawer with simulated creator replies, Share sheet, and custom Playlists (+ Watch Later) — all keeping v3.6.2 preload="none" speed & 24-card DOM cap intact.'],
@@ -8019,14 +8067,44 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
       const ENDLESS_DOM_CAP = 30;
       const ENDLESS_MEM_CAP = 260;
 
+      let inlineAutoplayObserver = null;
+      function disconnectInlineAutoplayObserver() {
+        if (inlineAutoplayObserver) { try { inlineAutoplayObserver.disconnect(); } catch {} inlineAutoplayObserver = null; }
+      }
+      function attachInlineReelAutoplay(root) {
+        if (!root || typeof IntersectionObserver === 'undefined') return;
+        const host = document.getElementById('fsVideoHost');
+        if (!inlineAutoplayObserver) {
+          inlineAutoplayObserver = new IntersectionObserver((entries) => {
+            if (host && !host.hidden) return;
+            entries.forEach(en => {
+              const v = en.target;
+              if (en.isIntersecting && en.intersectionRatio >= 0.65) {
+                if (typeof ensureVideoSrc === 'function') ensureVideoSrc(v);
+                if (typeof pauseAllVideos === 'function') pauseAllVideos(v);
+                try {
+                  v.muted = true;
+                  const p = v.play();
+                  if (p && typeof p.catch === 'function') p.catch(() => {});
+                } catch {}
+              } else if (!en.isIntersecting && !v.paused) {
+                try { v.pause(); } catch {}
+              }
+            });
+          }, { threshold: [0.1, 0.65] });
+        }
+        root.querySelectorAll('video.bot-video').forEach(v => inlineAutoplayObserver.observe(v));
+      }
       function disconnectFeedObservers() {
         if (infObserver) { try { infObserver.disconnect(); } catch {} infObserver = null; }
         if (dwellObserver) { try { dwellObserver.disconnect(); } catch {} dwellObserver = null; }
+        disconnectInlineAutoplayObserver();
         dwellTimers.forEach(t => clearTimeout(t));
         dwellTimers.clear();
       }
       function disconnectWatchObserver() {
         if (watchInfObserver) { try { watchInfObserver.disconnect(); } catch {} watchInfObserver = null; }
+        disconnectInlineAutoplayObserver();
       }
       function resetEndlessSession() {
         disconnectFeedObservers();
@@ -8831,7 +8909,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
             const frag = document.createElement('div');
             frag.innerHTML = rankedBatch.map(item => renderPostCardHtml(item)).join('');
             const addedNodes = Array.from(frag.children);
-            addedNodes.forEach(node => { streamEl.appendChild(node); bindCardHandlers(node); });
+            addedNodes.forEach(node => { streamEl.appendChild(node); bindCardHandlers(node); attachInlineReelAutoplay(node); });
             if (typeof hydrateProceduralCanvases === 'function') hydrateProceduralCanvases(streamEl);
             // Rolling DOM window cap so marathon scrolling stays 60fps forever
             const allCards = streamEl.querySelectorAll('article[data-pid]');
@@ -8902,7 +8980,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           const p = findAnyPost(b.getAttribute('data-pact'));
           if (p) openPostActivityModal(p, b.getAttribute('data-pact-tab') || 'all');
         });
-        if (streamEl) bindCardHandlers(streamEl);
+        if (streamEl) { bindCardHandlers(streamEl); attachInlineReelAutoplay(streamEl); }
         // Bind non-card profile links (e.g., search people matches)
         vp.querySelectorAll('.card [data-up]').forEach(b=>{ if(!b.closest('#feedStream')) b.onclick=()=>openUserProfile(b.getAttribute('data-up')); });
         // Pre-warm endless batch on first load so scrolling never pauses
@@ -9342,10 +9420,10 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           ${bodyHtml}
         </div>`;
 
-        const wStreamEl = vp.querySelector('#watchStream');
-        if (wStreamEl) bindWatchCards(wStreamEl);
-
         disconnectWatchObserver();
+        const wStreamEl = vp.querySelector('#watchStream');
+        if (wStreamEl) { bindWatchCards(wStreamEl); attachInlineReelAutoplay(wStreamEl); }
+
         const addMoreWatch = () => {
           if (watchInfLoading || state.screen !== 'watch' || watchViewTab !== 'for_you' || q || !state.auth || !state.user || !wStreamEl) return;
           watchInfLoading = true;
@@ -9379,7 +9457,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
             const frag = document.createElement('div');
             frag.innerHTML = appended.map(w => renderWatchCardHtml(w)).join('');
             const newNodes = Array.from(frag.children);
-            newNodes.forEach(node => { wStreamEl.appendChild(node); bindWatchCards(node); });
+            newNodes.forEach(node => { wStreamEl.appendChild(node); bindWatchCards(node); attachInlineReelAutoplay(node); });
             const wCards = wStreamEl.querySelectorAll('article.card');
             if (wCards.length > 24) {
               const rmW = wCards.length - 24;
