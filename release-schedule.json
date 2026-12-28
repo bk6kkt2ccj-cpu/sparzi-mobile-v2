@@ -1,7 +1,7 @@
 {
   "app": "Sparzi Mobile 2.0 Live Demo",
   "url": "https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html",
-  "currentVersion": "3.5.1",
+  "currentVersion": "3.5.2",
   "cadence": {
     "miniBugFixUpdates": {
       "frequency": "every_2_weeks",
@@ -43,23 +43,23 @@
   },
   "lastUpdated": "2026-12-27",
   "latestReleaseNotes": [
-    "Fixed full-screen procedural 3:00 reel player Escape key & backdrop-tap dismissal",
-    "Fixed timeline scrubber & elapsed timer reset to 0:00 immediately when switching reels via 3:00 #1M Reel",
-    "Added centralized closeActiveProcFs() teardown inside clearBotNetworkTimer() and render() to prevent stale scrub timers, listeners, or Web Audio",
-    "Added 96px scroll-margin-bottom on all inputs & textareas so focused fields clear the floating dock cleanly",
-    "Removed the last leftover '8-second' caption inside VB_UNIQUE_VIDEOS"
+    "Upgraded Spark Engine to v1.2 across both the live demo and main app (src/engine/sparkEngine.ts)",
+    "Fixed getPostFormat() and rankList() so procedural #1M photos and 3:00 animated reels receive accurate media quality & ML format signals",
+    "Fixed sparkFreshness() so mo/y-ago and unknown labels never outscore 1d-ago posts",
+    "Hardened Youth Safety Shield to check case-insensitive #-stripped tags against mature/nsfw/adult/18+/explicit",
+    "Fixed empty-tag false +20 interest bonus, uppercase tag matching, fail-closed null signals guard, and own-property/NaN guards inside recordSparkMl() and getSparkMlBoost()"
   ],
   "latestNotes": {
-    "version": "3.5.1",
+    "version": "3.5.2",
     "date": "2026-12-27",
     "type": "bugfix-firmware",
-    "title": "Bug Fixes & Firmware Update",
+    "title": "Spark Engine v1.2 Firmware & Bug Fixes",
     "highlights": [
-      "Fixed full-screen procedural 3:00 reel player Escape key & backdrop-tap dismissal",
-      "Fixed timeline scrubber & elapsed timer reset to 0:00 immediately when switching reels via 3:00 #1M Reel",
-      "Added centralized closeActiveProcFs() teardown inside clearBotNetworkTimer() and render() to prevent stale scrub timers, listeners, or Web Audio",
-      "Added 96px scroll-margin-bottom on all inputs & textareas so focused fields clear the floating dock cleanly",
-      "Removed the last leftover '8-second' caption inside VB_UNIQUE_VIDEOS"
+      "Upgraded Spark Engine to v1.2 across both the live demo and main app (src/engine/sparkEngine.ts)",
+      "Fixed getPostFormat() and rankList() so procedural #1M photos and 3:00 animated reels receive accurate media quality & ML format signals",
+      "Fixed sparkFreshness() so mo/y-ago and unknown labels never outscore 1d-ago posts",
+      "Hardened Youth Safety Shield to check case-insensitive #-stripped tags against mature/nsfw/adult/18+/explicit",
+      "Fixed empty-tag false +20 interest bonus, uppercase tag matching, fail-closed null signals guard, and own-property/NaN guards inside recordSparkMl() and getSparkMlBoost()"
     ]
   }
 }
