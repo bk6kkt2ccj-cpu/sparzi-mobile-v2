@@ -1307,14 +1307,14 @@
     .w-acts-5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; border-top: 1px solid var(--b-sub); padding-top: 8px; }
     .w-acts-5 .act { min-height: 36px; font-size: 11px; padding: 0 3px; border-radius: 10px; white-space: nowrap; }
     .w-spd-btn { min-height: 24px; padding: 0 7px; border-radius: 999px; border: 1px solid var(--b-sub); background: var(--deep); color: var(--txt2); font-size: 10.5px; font-weight: 800; cursor: pointer; font-variant-numeric: tabular-nums; }
-    .w-pl-card { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 13px; }
+    .w-pl-card { display: flex; flex-direction: row; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 13px; }
   </style>
 </head>
 <body>
   <div class="stage">
     <div id="frame" class="frame" role="application" aria-label="Sparzi Mobile 2.0">
       <header id="topbar" class="topbar" hidden></header>
-      <div id="demobar" class="demo-bar" hidden>v3.8.0 · Watch 2.0 — Playlists, Comments, History &amp; Streaks</div>
+      <div id="demobar" class="demo-bar" hidden>v3.8.1 · Watch 2.0 — Playlists, Comments, History &amp; Streaks</div>
       <div id="ptr" class="ptr" aria-live="polite" hidden><span id="ptrIco" class="ptr-ico">↓</span><span id="ptrTxt">Pull down to refresh…</span></div>
       <main id="vp" class="vp"></main>
       <nav id="tabbar" class="tabbar" aria-label="Primary tabs" hidden></nav>
@@ -3756,7 +3756,7 @@
         draft.aud = 'friends';
       }
 
-      const APP_VERSION = '3.8.0';
+      const APP_VERSION = '3.8.1';
       // ---- v2.3.4 Share Demo Link, QR Code & Invite Onboarding ----
       const SHARE_SIGNUP_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html?start=signup';
       const SHARE_DUAL_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/side-by-side.html';
@@ -9288,7 +9288,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           <div class="rb">
             <div><h1 class="t-h">Watch</h1><p class="t-m">Reels, Playlists &amp; Live · Zero ad trackers</p></div>
             <div class="row" style="gap:5px;">
-              <button id="wPostVid" class="btn btn-p btn-sm" type="button" style="min-height:32px;padding:0 10px;font-size:12px;">+ Video</button>
+              <button id="wPostVid" class="btn btn-p btn-sm" type="button" style="min-height:32px;padding:0 10px;font-size:12px;white-space:nowrap;flex-shrink:0;">+ Video</button>
               <button id="wReelsBtn" class="chip on" type="button" style="min-height:32px;padding:0 9px;">⛶ Reels</button>
             </div>
           </div>

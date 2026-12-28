@@ -1,7 +1,7 @@
 {
   "app": "Sparzi Mobile 2.0 Live Demo",
   "url": "https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html",
-  "currentVersion": "3.8.0",
+  "currentVersion": "3.8.1",
   "cadence": {
     "miniBugFixUpdates": {
       "frequency": "every_2_weeks",
@@ -49,7 +49,7 @@
     "Preserved v3.6.2 speed & stability guarantees: preload=\"none\" (0 idle video bytes), 24-card DOM cap, lightweight blurs, and debounced saveSoon() persistence"
   ],
   "latestNotes": {
-    "version": "3.8.0",
+    "version": "3.8.1",
     "date": "2026-12-28",
     "type": "major",
     "title": "Watch 2.0 \u2014 Playlists, Comments, History & Streaks",
