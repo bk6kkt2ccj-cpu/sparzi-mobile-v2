@@ -1082,6 +1082,60 @@
     }
     body.kb-open .ai-dock { padding-bottom: 8px; }
     body.light .ai-dock { background: #FFFFFF; border-top-color: rgba(15, 23, 42, 0.10); }
+    /* v3.3.0 1M Procedural Unique Media Engine */
+    .proc-shell {
+      position: relative; width: 100%; aspect-ratio: 16 / 9;
+      background: #060B18; overflow: hidden; cursor: pointer;
+    }
+    .proc-canvas {
+      display: block; width: 100%; height: 100%;
+    }
+    .proc-play-btn {
+      position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+      width: 52px; height: 52px; border-radius: 999px;
+      background: rgba(6, 12, 26, 0.72); border: 2px solid rgba(255,255,255,0.92);
+      color: #FFFFFF; font-size: 19px; font-weight: 900; padding-left: 3px;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+      transition: transform .15s ease, opacity .18s ease;
+    }
+    .proc-shell.playing .proc-play-btn { opacity: 0; pointer-events: none; }
+    .proc-badge {
+      position: absolute; top: 9px; left: 9px; padding: 3px 8px; border-radius: 999px;
+      background: rgba(6, 12, 26, 0.78); backdrop-filter: blur(8px);
+      border: 1px solid rgba(78, 255, 133, 0.38); color: #4EFF85;
+      font-size: 10px; font-weight: 800; letter-spacing: 0.25px; pointer-events: none;
+    }
+    .proc-badge.pic { border-color: rgba(76, 201, 255, 0.42); color: #7DD3FC; }
+    .proc-time {
+      position: absolute; bottom: 10px; right: 9px; padding: 2px 7px; border-radius: 6px;
+      background: rgba(6, 12, 26, 0.80); color: #FFFFFF; font-size: 10.5px; font-weight: 800;
+      font-variant-numeric: tabular-nums; pointer-events: none;
+    }
+    .proc-prog {
+      position: absolute; left: 0; right: 0; bottom: 0; height: 3px;
+      background: rgba(255,255,255,0.18); pointer-events: none;
+    }
+    .proc-prog > i {
+      display: block; height: 100%; width: 0%;
+      background: linear-gradient(90deg, #4EFF85, #4CC9FF);
+    }
+    .proc-fs-bg {
+      position: fixed; inset: 0; z-index: 9990;
+      background: rgba(3, 6, 14, 0.96); backdrop-filter: blur(12px);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: calc(16px + env(safe-area-inset-top)) 14px calc(18px + env(safe-area-inset-bottom));
+      gap: 12px;
+    }
+    .proc-fs-top {
+      position: absolute; top: calc(12px + env(safe-area-inset-top)); left: 14px; right: 14px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .proc-fs-canvas {
+      width: 100%; max-width: 720px; aspect-ratio: 16 / 9;
+      border-radius: 18px; border: 1px solid rgba(255,255,255,0.18);
+      box-shadow: 0 20px 50px rgba(0,0,0,0.65); background: #060B18;
+    }
     /* v3.2.0 Pre-Public 3M Virtual Bot Network */
     .vb-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
     .vb-stat {
@@ -1207,7 +1261,7 @@
   <div class="stage">
     <div id="frame" class="frame" role="application" aria-label="Sparzi Mobile 2.0">
       <header id="topbar" class="topbar" hidden></header>
-      <div id="demobar" class="demo-bar" hidden>v3.2.2 · 3M Bots · 23 Unique Photos &amp; 19 Videos</div>
+      <div id="demobar" class="demo-bar" hidden>v3.3.0 · 3M Bots · 1,000,000 Unique Media IDs</div>
       <div id="ptr" class="ptr" aria-live="polite" hidden><span id="ptrIco" class="ptr-ico">↓</span><span id="ptrTxt">Pull down to refresh…</span></div>
       <main id="vp" class="vp"></main>
       <nav id="tabbar" class="tabbar" aria-label="Primary tabs" hidden></nav>
@@ -1725,6 +1779,7 @@
       }
       function postPhotoHtml(p) {
         if (p.media) return mediaHtml(p.media);
+        if (p.procMedia && p.procMedia.id) return renderProcMediaCardHtml(p);
         if (p.videoPreview) {
           const vpInfo = p.videoPreview;
           const vSrc = getPhotoByKey(vpInfo.thumbKey);
@@ -1885,6 +1940,9 @@
           vbotLastVideoKey: null,
           vbotUsedCaptions: [],
           vbotNextIsVideo: false,
+          vbotProcPhotoCursor: 0,
+          vbotProcVideoCursor: 0,
+          vbotProcModeIdx: 0,
           selProfile: null,
           peopleQuery: '',
           peopleTab: 'all',
@@ -1935,6 +1993,9 @@
             vbotLastVideoKey: typeof parsed.vbotLastVideoKey === 'string' ? parsed.vbotLastVideoKey : null,
             vbotUsedCaptions: Array.isArray(parsed.vbotUsedCaptions) ? parsed.vbotUsedCaptions.slice(-120) : [],
             vbotNextIsVideo: Boolean(parsed.vbotNextIsVideo),
+            vbotProcPhotoCursor: Number.isFinite(parsed.vbotProcPhotoCursor) ? Math.max(0, Math.floor(parsed.vbotProcPhotoCursor) % 500000) : 0,
+            vbotProcVideoCursor: Number.isFinite(parsed.vbotProcVideoCursor) ? Math.max(0, Math.floor(parsed.vbotProcVideoCursor) % 500000) : 0,
+            vbotProcModeIdx: Number.isFinite(parsed.vbotProcModeIdx) ? Math.max(0, Math.floor(parsed.vbotProcModeIdx)) : 0,
             aiMsgs: Array.isArray(parsed.aiMsgs) && parsed.aiMsgs.length ? parsed.aiMsgs : base.aiMsgs,
             liveRooms: Array.isArray(parsed.liveRooms) && parsed.liveRooms.length ? parsed.liveRooms : base.liveRooms,
             feedback: Array.isArray(parsed.feedback) ? parsed.feedback : [],
@@ -3526,7 +3587,7 @@
         draft.aud = 'friends';
       }
 
-      const APP_VERSION = '3.2.2';
+      const APP_VERSION = '3.3.0';
       // ---- v2.3.4 Share Demo Link, QR Code & Invite Onboarding ----
       const SHARE_SIGNUP_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html?start=signup';
       const SHARE_DUAL_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/side-by-side.html';
@@ -4142,6 +4203,7 @@
       function openChangelog() {
         const h = document.getElementById('modalHost'); h.hidden = false;
         const items = [
+          ['v3.3.0 1,000,000 Unique Procedural Pictures & Animated Clips', 'Added a mathematically bijective (zero-repeat 20-bit cycle-walking Feistel bijection) 1,000,000-item procedural media engine: 500,000 unique pictures (#000,001–#500,000) and 500,000 unique playable animated motion clips with Web Audio soundscapes (#500,001–#1,000,000) across 8 atmospheric visual themes — zero extra storage bloat! Feed posts blend our 23 real photorealistic photos & 19 real MP4 videos alongside unique #1M procedural drops, with Play/Pause, Sound toggle, Full-Screen player, Next Unique Clip, and Settings counters.'],
           ['v3.2.2 Expanded Unique Bot Media & Zero-Repeat Deck', 'Added 11 brand-new photorealistic scenes as both lean JPEGs and playable 8s MP4 videos with unique ambient sound (aurora lake, rainy Tokyo alley, golden retriever, wood-fired pizza, coastal surf, sunset skatepark, matcha & croissants, alpine camp, vinyl lounge, cherry blossoms, home workout) — expanding the pool to 23 distinct photos and 19 distinct playable videos! Upgraded the 3M pre-public bot network with persistent Fisher-Yates zero-repeat shuffle decks, alternating photo & video drops, Watch tab syncing, unique combinatorial captions, and instant Unique Photo / Unique Video buttons in Settings.'],
           ['v3.2.1 Daily Bot Friend Request Limit (1/day)', 'Limited the 3,000,000 pre-public virtual bot network to send at most 1 incoming friend request per user per calendar day (across Activity Waves, background pulses, and pull-to-refresh). Added a live 0/1 or 1/1 daily status indicator in Settings → Pre-Public Bot Network, isolated per-account daily tracking, and paused bot friend requests on refresh when Public Mode is enabled.'],
           ['v3.2.0 Pre-Public 3M Virtual Bot Network', 'Added a zero-bloat, deterministically simulated 3,000,000 virtual bot population to keep Sparzi active daily until public human launch! Bots generate daily posts, incoming friend requests, likes, shares, comments on your posts, and welcome DMs once you add them as a friend. Search any name, topic, or bot #1–#3,000,000 in Find Friends, inspect live simulated daily stats, trigger an instant Activity Wave, or tap Go Public in Settings to turn off all virtual bot activity when real human users launch.'],
@@ -5115,6 +5177,545 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         }
         return chosen;
       }
+      // ---- v3.3.0 1,000,000 Unique Procedural Media Engine (500K Pics + 500K Animated Audio Clips) ----
+      // Bijective 20-bit cycle-walking Feistel network split cleanly into two 500,000-item zero-repeat domains!
+      const PROC_HALF = 500000;
+      const PROC_TOTAL = 1000000;
+      const PROC_RK = [0x1b3, 0x2d7, 0x35f, 0x0e9];
+      function feistelRound20(x) {
+        let l = (x >>> 10) & 0x3ff;
+        let r = x & 0x3ff;
+        for (let i = 0; i < 4; i++) {
+          const f = (((r * 733 + PROC_RK[i]) ^ ((r << 3) & 0x3ff) ^ (r >>> 2)) * 29 + i * 97) & 0x3ff;
+          const nl = r;
+          const nr = (l ^ f) & 0x3ff;
+          l = nl; r = nr;
+        }
+        return ((l << 10) | r) >>> 0;
+      }
+      function feistel500K(cursor) {
+        let x = ((Math.abs(Math.floor(cursor || 0)) % PROC_HALF) >>> 0);
+        do { x = feistelRound20(x); } while (x >= PROC_HALF);
+        return x;
+      }
+      const PROC_THEMES = [
+        { name:'Aurora Lake',    cid:'c-sky',   cname:'Golden Hour Photos', cat:'Nature',  tags:['aurora','nightsky','nature','lake'] },
+        { name:'Ocean Sunrise',  cid:'c-sky',   cname:'Golden Hour Photos', cat:'Ocean',   tags:['ocean','sunrise','beach','calm'] },
+        { name:'Neon Rain City', cid:'c-build', cname:'Indie Builders',     cat:'City',    tags:['city','rain','night','street'] },
+        { name:'Desert Dunes',   cid:'c-sky',   cname:'Golden Hour Photos', cat:'Travel',  tags:['desert','sunset','dunes','travel'] },
+        { name:'Botanical Glow', cid:'c-green', cname:'Home & Garden',      cat:'Nature',  tags:['garden','plants','botanical','green'] },
+        { name:'Synth Wave',     cid:'c-sound', cname:'Beat Makers & Music',cat:'Music',   tags:['music','synth','lofi','audio'] },
+        { name:'Cosmic Horizon', cid:'c-sky',   cname:'Golden Hour Photos', cat:'Space',   tags:['horizon','stars','twilight','sky'] },
+        { name:'Sunlit Arches',  cid:'c-calm',  cname:'Daily Creatives',    cat:'Design',  tags:['architecture','light','design','minimal'] }
+      ];
+      const PROC_ADJ = ['Velvet','Luminous','Silent','Golden','Electric','Misty','Emerald','Amber','Crisp','Serene','Radiant','Cobalt','Breezy','Indigo','Silver','Warm','Vivid','Pastel','Quiet','Wild','Deep','Soft','Clear','Solar'];
+      const PROC_NOUN = ['Horizon','Drift','Reflection','Pulse','Overlook','Echo','Canopy','Tide','Silhouette','Glow','Breeze','Lantern','Crest','Current','Shadow','Window','Mist','Trail','Chord','Skyline','Bloom','Beam','Harbor','Ridge'];
+      const PROC_CHORDS = [
+        [130.81, 164.81, 196.00, 246.94],
+        [146.83, 174.61, 220.00, 261.63],
+        [110.00, 130.81, 164.81, 220.00],
+        [123.47, 146.83, 185.00, 246.94],
+        [164.81, 196.00, 246.94, 329.63],
+        [98.00,  146.83, 196.00, 293.66],
+        [116.54, 146.83, 174.61, 233.08],
+        [138.59, 164.81, 207.65, 246.94]
+      ];
+      function procRng(seed) {
+        let s = (Math.imul(seed ^ 0x9e3779b9, 0x85ebca6b) >>> 0) || 1;
+        return () => {
+          s = (s + 0x6d2b79f5) >>> 0;
+          let t = Math.imul(s ^ (s >>> 15), 1 | s);
+          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+      function getProceduralMediaSpec(rawId) {
+        const id = Math.max(1, Math.min(PROC_TOTAL, Math.floor(Number(rawId) || 1)));
+        const isVideo = id > PROC_HALF;
+        const r = procRng(id * 2654435761);
+        const themeIdx = Math.floor(r() * PROC_THEMES.length);
+        const theme = PROC_THEMES[themeIdx];
+        const baseHue = Math.floor(r() * 360);
+        const hueShift = 28 + Math.floor(r() * 68);
+        const accentHue = (baseHue + 115 + Math.floor(r() * 80)) % 360;
+        const adj = PROC_ADJ[Math.floor(r() * PROC_ADJ.length)];
+        const noun = PROC_NOUN[Math.floor(r() * PROC_NOUN.length)];
+        const chordBase = PROC_CHORDS[Math.floor(r() * PROC_CHORDS.length)];
+        const pitchMult = 0.85 + r() * 0.35;
+        const dur = isVideo ? (8 + (id % 5)) : 0; // 8–12s animated loops
+        const sunX = 0.16 + r() * 0.68;
+        const sunY = 0.18 + r() * 0.38;
+        const sunR = 0.06 + r() * 0.085;
+        const layers = 3 + Math.floor(r() * 2);
+        const speed = 0.65 + r() * 1.1;
+        return {
+          id,
+          idLabel: '#' + String(id).padStart(6, '0').replace(/\B(?=(\d{3})+(?!\d))/g, ','),
+          isVideo,
+          themeIdx,
+          themeName: theme.name,
+          title: `${adj} ${noun}`,
+          cid: theme.cid,
+          cname: theme.cname,
+          cat: theme.cat,
+          tags: theme.tags.slice(),
+          baseHue, hueShift, accentHue,
+          sunX, sunY, sunR, layers, speed,
+          dur,
+          durLabel: isVideo ? `0:${String(dur).padStart(2, '0')}` : '',
+          freqs: chordBase.map(f => Math.round(f * pitchMult * 100) / 100)
+        };
+      }
+      function renderProceduralScene(canvas, spec, timeSec = 0) {
+        if (!canvas || !spec) return;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return;
+        const W = canvas.width || 640;
+        const H = canvas.height || 360;
+        const t = timeSec * spec.speed;
+        const r = procRng(spec.id * 977 + 13);
+        const h1 = spec.baseHue;
+        const h2 = (h1 + spec.hueShift) % 360;
+        const ha = spec.accentHue;
+
+        // Sky backdrop
+        const sky = ctx.createLinearGradient(0, 0, W * (0.2 + 0.6 * r()), H);
+        if (spec.themeIdx === 0 || spec.themeIdx === 6 || spec.themeIdx === 2) {
+          sky.addColorStop(0, `hsl(${h1}, 58%, 10%)`);
+          sky.addColorStop(0.55, `hsl(${h2}, 62%, 22%)`);
+          sky.addColorStop(1, `hsl(${ha}, 68%, 18%)`);
+        } else if (spec.themeIdx === 4) {
+          sky.addColorStop(0, `hsl(${(115 + (h1 % 55))}, 52%, 14%)`);
+          sky.addColorStop(0.55, `hsl(${(140 + (h2 % 45))}, 55%, 24%)`);
+          sky.addColorStop(1, `hsl(${(75 + (ha % 35))}, 46%, 18%)`);
+        } else {
+          sky.addColorStop(0, `hsl(${h1}, 62%, 24%)`);
+          sky.addColorStop(0.52, `hsl(${h2}, 78%, 52%)`);
+          sky.addColorStop(1, `hsl(${ha}, 72%, 68%)`);
+        }
+        ctx.fillStyle = sky;
+        ctx.fillRect(0, 0, W, H);
+
+        // Soft glowing sun / moon disc
+        const sx = W * spec.sunX;
+        const sy = H * (spec.sunY + (spec.isVideo ? Math.sin(t * 0.45) * 0.025 : 0));
+        const sr = Math.min(W, H) * spec.sunR;
+        const glow = ctx.createRadialGradient(sx, sy, sr * 0.15, sx, sy, sr * 3.8);
+        glow.addColorStop(0, `hsla(${ha}, 100%, 92%, 0.92)`);
+        glow.addColorStop(0.28, `hsla(${ha}, 90%, 72%, 0.42)`);
+        glow.addColorStop(1, `hsla(${h2}, 80%, 50%, 0)`);
+        ctx.fillStyle = glow;
+        ctx.beginPath(); ctx.arc(sx, sy, sr * 3.8, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = `hsla(${ha}, 100%, 95%, 0.94)`;
+        ctx.beginPath(); ctx.arc(sx, sy, sr, 0, Math.PI * 2); ctx.fill();
+
+        // Stars for night/aurora/cosmic/city themes
+        if ([0, 2, 6].includes(spec.themeIdx)) {
+          for (let i = 0; i < 62; i++) {
+            const px = r() * W;
+            const py = r() * H * 0.62;
+            const rad = 0.6 + r() * 1.6;
+            const tw = 0.35 + 0.65 * Math.abs(Math.sin(t * (0.8 + r() * 1.8) + i * 1.7));
+            ctx.fillStyle = `rgba(255,255,255,${tw.toFixed(2)})`;
+            ctx.beginPath(); ctx.arc(px, py, rad, 0, Math.PI * 2); ctx.fill();
+          }
+        }
+
+        // Theme-specific hero visual layer
+        if (spec.themeIdx === 0) {
+          // Aurora ribbons + mountain range + mirror lake
+          for (let b = 0; b < 3; b++) {
+            ctx.save();
+            ctx.beginPath();
+            ctx.moveTo(0, H * (0.28 + b * 0.08));
+            for (let x = 0; x <= W; x += 18) {
+              const wave = Math.sin(x * 0.008 + t * (0.7 + b * 0.25) + b * 2.1) * (24 + b * 8);
+              const wave2 = Math.cos(x * 0.015 - t * 0.5 + b) * 14;
+              ctx.lineTo(x, H * (0.24 + b * 0.08) + wave + wave2);
+            }
+            ctx.lineTo(W, H * 0.64); ctx.lineTo(0, H * 0.64); ctx.closePath();
+            const ag = ctx.createLinearGradient(0, H * 0.14, 0, H * 0.62);
+            ag.addColorStop(0, `hsla(${(145 + b * 32 + (h1 % 25)) % 360}, 95%, 64%, 0)`);
+            ag.addColorStop(0.5, `hsla(${(145 + b * 32 + (h1 % 25)) % 360}, 95%, 62%, 0.28)`);
+            ag.addColorStop(1, `hsla(${(180 + b * 28) % 360}, 90%, 55%, 0)`);
+            ctx.fillStyle = ag; ctx.fill(); ctx.restore();
+          }
+          // Jagged mountains
+          for (let l = 0; l < 2; l++) {
+            ctx.beginPath();
+            ctx.moveTo(0, H * 0.66);
+            const step = 42 - l * 10;
+            for (let x = 0; x <= W + step; x += step) {
+              const peak = H * (0.48 + l * 0.07) - r() * H * (0.14 - l * 0.04);
+              ctx.lineTo(x, peak);
+            }
+            ctx.lineTo(W, H * 0.68); ctx.closePath();
+            ctx.fillStyle = l === 0 ? `hsl(${h1}, 36%, 12%)` : `hsl(${h1}, 42%, 7%)`;
+            ctx.fill();
+          }
+          // Calm lake reflection
+          const lk = ctx.createLinearGradient(0, H * 0.66, 0, H);
+          lk.addColorStop(0, `hsla(${(165 + (h1 % 40))}, 52%, 22%, 0.92)`);
+          lk.addColorStop(1, `hsl(${h1}, 48%, 7%)`);
+          ctx.fillStyle = lk; ctx.fillRect(0, H * 0.66, W, H * 0.34);
+          for (let i = 0; i < 20; i++) {
+            const ry = H * 0.68 + i * (H * 0.016);
+            const rw = 40 + r() * 140;
+            const rx = sx - rw / 2 + Math.sin(t * 1.4 + i) * 28;
+            ctx.fillStyle = `hsla(${(150 + i * 2) % 360}, 85%, 72%, ${(0.22 - i * 0.008).toFixed(3)})`;
+            ctx.fillRect(rx, ry, rw, 2);
+          }
+        } else if (spec.themeIdx === 1) {
+          // Ocean sunrise waves + glitter path
+          const oc = ctx.createLinearGradient(0, H * 0.56, 0, H);
+          oc.addColorStop(0, `hsl(${h1}, 58%, 34%)`);
+          oc.addColorStop(1, `hsl(${h1}, 65%, 12%)`);
+          ctx.fillStyle = oc; ctx.fillRect(0, H * 0.56, W, H * 0.44);
+          for (let i = 0; i < 28; i++) {
+            const y = H * 0.58 + Math.pow(i / 28, 1.35) * H * 0.40;
+            const w = 18 + i * 9 + Math.sin(t * 1.8 + i) * 22;
+            const x = sx - w / 2 + Math.cos(t * 1.2 + i * 0.7) * 16;
+            ctx.fillStyle = `hsla(${ha}, 100%, 88%, ${(0.55 - i * 0.014).toFixed(2)})`;
+            ctx.fillRect(x, y, w, 2 + i * 0.08);
+          }
+          // Soft wave crests
+          for (let w = 0; w < 4; w++) {
+            ctx.beginPath();
+            ctx.moveTo(0, H);
+            for (let x = 0; x <= W; x += 24) {
+              ctx.lineTo(x, H * (0.72 + w * 0.07) + Math.sin(x * 0.018 + t * (1 + w * 0.2) + w) * 6);
+            }
+            ctx.lineTo(W, H); ctx.closePath();
+            ctx.fillStyle = `hsla(${h1}, 55%, ${16 + w * 4}%, 0.45)`; ctx.fill();
+          }
+        } else if (spec.themeIdx === 2) {
+          // Neon rainy skyline + window lights + falling rain
+          for (let i = 0; i < 18; i++) {
+            const bw = 28 + r() * 44;
+            const bx = (i * (W / 16)) - 12;
+            const bh = H * (0.28 + r() * 0.42);
+            const by = H * 0.74 - bh;
+            ctx.fillStyle = `hsl(${h1}, 32%, ${9 + (i % 3) * 3}%)`;
+            ctx.fillRect(bx, by, bw, bh);
+            for (let wy = by + 10; wy < H * 0.71; wy += 14) {
+              for (let wx = bx + 5; wx < bx + bw - 6; wx += 11) {
+                if (r() > 0.55) {
+                  const lit = r() > 0.35 ? `hsla(${ha}, 92%, 72%, 0.75)` : `hsla(${h2}, 90%, 66%, 0.65)`;
+                  ctx.fillStyle = lit; ctx.fillRect(wx, wy, 5, 7);
+                }
+              }
+            }
+          }
+          // Wet street reflection
+          const st = ctx.createLinearGradient(0, H * 0.74, 0, H);
+          st.addColorStop(0, `hsla(${h2}, 55%, 18%, 0.95)`);
+          st.addColorStop(1, `hsl(${h1}, 40%, 6%)`);
+          ctx.fillStyle = st; ctx.fillRect(0, H * 0.74, W, H * 0.26);
+          for (let i = 0; i < 14; i++) {
+            const ox = r() * W;
+            const oy = H * 0.76 + r() * H * 0.20;
+            const or = 12 + r() * 34;
+            ctx.fillStyle = `hsla(${(i % 2 ? ha : h2)}, 92%, 64%, 0.22)`;
+            ctx.beginPath(); ctx.ellipse(ox, oy, or, or * 0.22, 0, 0, Math.PI * 2); ctx.fill();
+          }
+          // Animated rain streaks
+          ctx.strokeStyle = 'rgba(220,240,255,0.28)'; ctx.lineWidth = 1.1;
+          for (let i = 0; i < 68; i++) {
+            const rx = ((r() * W) + t * 55) % W;
+            const ry = ((r() * H) + t * 240) % H;
+            ctx.beginPath(); ctx.moveTo(rx, ry); ctx.lineTo(rx - 5, ry + 18); ctx.stroke();
+          }
+        } else if (spec.themeIdx === 3) {
+          // Sweeping desert sunset dunes
+          for (let l = 0; l < 4; l++) {
+            const baseY = H * (0.50 + l * 0.11);
+            const amp = 28 + l * 8;
+            ctx.beginPath();
+            ctx.moveTo(0, H);
+            for (let x = 0; x <= W; x += 16) {
+              const d = Math.sin(x * (0.0055 + l * 0.001) + l * 2.3 + (spec.id % 9)) * amp + Math.cos(x * 0.011 + l) * 10;
+              ctx.lineTo(x, baseY + d);
+            }
+            ctx.lineTo(W, H); ctx.closePath();
+            ctx.fillStyle = `hsl(${(h1 + l * 8) % 360}, ${52 + l * 6}%, ${42 - l * 8}%)`;
+            ctx.fill();
+          }
+        } else if (spec.themeIdx === 4) {
+          // Botanical conservatory leaf silhouettes + drifting golden motes
+          for (let i = 0; i < 12; i++) {
+            const lx = r() * W;
+            const ly = H * (0.35 + r() * 0.7);
+            const lr = 42 + r() * 68;
+            const ang = (r() - 0.5) * 1.4 + Math.sin(t * 0.8 + i) * 0.06;
+            ctx.save(); ctx.translate(lx, ly); ctx.rotate(ang);
+            ctx.fillStyle = `hsla(${(122 + (i * 7) % 45)}, 56%, ${14 + (i % 3) * 8}%, 0.72)`;
+            ctx.beginPath(); ctx.ellipse(0, 0, lr, lr * 0.42, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.restore();
+          }
+          for (let i = 0; i < 28; i++) {
+            const mx = (r() * W + Math.sin(t * 0.7 + i) * 20 + W) % W;
+            const my = (r() * H - t * (10 + (i % 5) * 3) + H * 10) % H;
+            ctx.fillStyle = `hsla(${ha}, 95%, 85%, ${(0.25 + r() * 0.45).toFixed(2)})`;
+            ctx.beginPath(); ctx.arc(mx, my, 1.5 + r() * 2.8, 0, Math.PI * 2); ctx.fill();
+          }
+        } else if (spec.themeIdx === 5) {
+          // Lo-fi harmonic audio visualizer
+          const bars = 38;
+          const bw = (W * 0.82) / bars;
+          const startX = W * 0.09;
+          for (let i = 0; i < bars; i++) {
+            const ph = r() * Math.PI * 2;
+            const mag = 0.22 + 0.72 * Math.abs(Math.sin(t * (1.8 + (i % 4) * 0.5) + ph + i * 0.28));
+            const bh = H * 0.52 * mag;
+            const bg = ctx.createLinearGradient(0, H * 0.5 - bh / 2, 0, H * 0.5 + bh / 2);
+            bg.addColorStop(0, `hsl(${ha}, 92%, 68%)`);
+            bg.addColorStop(1, `hsl(${h2}, 86%, 54%)`);
+            ctx.fillStyle = bg;
+            const x = startX + i * bw;
+            const y = H * 0.52 - bh / 2;
+            ctx.beginPath();
+            ctx.roundRect ? ctx.roundRect(x + 2, y, Math.max(3, bw - 4), bh, 5) : ctx.fillRect(x + 2, y, Math.max(3, bw - 4), bh);
+            ctx.fill();
+          }
+        } else if (spec.themeIdx === 6) {
+          // Cosmic horizon arc + ringed planet
+          ctx.save(); ctx.translate(W * 0.52, H * 0.42); ctx.rotate(-0.28 + Math.sin(t * 0.25) * 0.04);
+          ctx.strokeStyle = `hsla(${ha}, 88%, 74%, 0.45)`; ctx.lineWidth = 6;
+          ctx.beginPath(); ctx.ellipse(0, 0, W * 0.28, H * 0.08, 0, 0, Math.PI * 2); ctx.stroke();
+          ctx.restore();
+          ctx.beginPath();
+          ctx.arc(W * 0.5, H * 1.65, H * 1.08, Math.PI * 1.15, Math.PI * 1.85);
+          ctx.fillStyle = `hsl(${h1}, 55%, 10%)`; ctx.fill();
+          ctx.strokeStyle = `hsla(${ha}, 95%, 72%, 0.85)`; ctx.lineWidth = 3; ctx.stroke();
+        } else {
+          // Architectural sunlit arches
+          ctx.fillStyle = `hsla(${h1}, 28%, 12%, 0.55)`;
+          ctx.fillRect(0, H * 0.72, W, H * 0.28);
+          for (let i = 0; i < 4; i++) {
+            const aw = W * 0.20;
+            const ax = W * 0.08 + i * (W * 0.22);
+            const ah = H * (0.48 + (i % 2) * 0.08);
+            ctx.fillStyle = `hsla(${(h1 + i * 10) % 360}, 35%, ${22 + i * 7}%, 0.76)`;
+            ctx.beginPath();
+            ctx.moveTo(ax, H * 0.78);
+            ctx.lineTo(ax, H * 0.78 - ah + aw / 2);
+            ctx.arc(ax + aw / 2, H * 0.78 - ah + aw / 2, aw / 2, Math.PI, 0);
+            ctx.lineTo(ax + aw, H * 0.78);
+            ctx.closePath();
+            ctx.fill();
+          }
+          // Diagonal sun shaft
+          const beamX = ((t * 28) % (W * 1.2)) - W * 0.1;
+          ctx.fillStyle = `hsla(${ha}, 95%, 90%, 0.09)`;
+          ctx.beginPath(); ctx.moveTo(beamX, 0); ctx.lineTo(beamX + 110, 0); ctx.lineTo(beamX - 40, H); ctx.lineTo(beamX - 150, H); ctx.closePath(); ctx.fill();
+        }
+
+        // Subtle vignette for crisp depth
+        const vg = ctx.createRadialGradient(W / 2, H / 2, W * 0.24, W / 2, H / 2, W * 0.68);
+        vg.addColorStop(0, 'rgba(0,0,0,0)');
+        vg.addColorStop(1, 'rgba(2,6,18,0.38)');
+        ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H);
+      }
+
+      // Active procedural animation & Web Audio synth controller (at most 1 clip playing at a time!)
+      let procActive = null; // { id, spec, raf, startAt, audioCtx, nodes, muted, canvas, card }
+      function stopActiveProcMedia() {
+        if (!procActive) return;
+        if (procActive.raf) cancelAnimationFrame(procActive.raf);
+        if (procActive.audioCtx) {
+          try { procActive.audioCtx.close(); } catch {}
+        }
+        if (procActive.card) {
+          procActive.card.classList.remove('playing');
+          const b = procActive.card.querySelector('.proc-play-btn'); if (b) b.textContent = '▶';
+          const bar = procActive.card.querySelector('.proc-prog > i'); if (bar) bar.style.width = '0%';
+          const tm = procActive.card.querySelector('.proc-time'); if (tm && procActive.spec) tm.textContent = procActive.spec.durLabel;
+        }
+        procActive = null;
+      }
+      function startProcAudio(spec) {
+        try {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return null;
+          const ac = new AC();
+          const master = ac.createGain();
+          master.gain.setValueAtTime(0.0001, ac.currentTime);
+          master.gain.exponentialRampToValueAtTime(0.08, ac.currentTime + 0.45);
+          master.connect(ac.destination);
+          spec.freqs.forEach((f, idx) => {
+            const osc = ac.createOscillator();
+            const g = ac.createGain();
+            osc.type = idx % 2 === 0 ? 'sine' : 'triangle';
+            osc.frequency.value = f;
+            g.gain.value = 0.24 / spec.freqs.length;
+            osc.connect(g); g.connect(master); osc.start();
+          });
+          return ac;
+        } catch { return null; }
+      }
+      function playProcClip(canvas, spec, cardEl, muted = true) {
+        const wasSame = procActive && procActive.canvas === canvas;
+        stopActiveProcMedia();
+        if (wasSame) return;
+        const audioCtx = muted ? null : startProcAudio(spec);
+        const startAt = performance.now();
+        if (cardEl) cardEl.classList.add('playing');
+        procActive = { id: spec.id, spec, raf: null, startAt, audioCtx, muted, canvas, card: cardEl };
+        const tick = (now) => {
+          if (!procActive || procActive.canvas !== canvas) return;
+          const elapsed = ((now - procActive.startAt) / 1000) % spec.dur;
+          renderProceduralScene(canvas, spec, elapsed);
+          if (cardEl) {
+            const bar = cardEl.querySelector('.proc-prog > i');
+            if (bar) bar.style.width = `${Math.min(100, (elapsed / spec.dur) * 100).toFixed(1)}%`;
+            const tm = cardEl.querySelector('.proc-time');
+            if (tm) tm.textContent = `0:${String(Math.floor(elapsed)).padStart(2, '0')} / ${spec.durLabel}`;
+          }
+          procActive.raf = requestAnimationFrame(tick);
+        };
+        procActive.raf = requestAnimationFrame(tick);
+      }
+      function openProcFullScreen(spec) {
+        stopActiveProcMedia();
+        const existing = document.getElementById('procFsOverlay');
+        if (existing) existing.remove();
+        let muted = true;
+        let curSpec = spec;
+        const ov = document.createElement('div');
+        ov.id = 'procFsOverlay';
+        ov.className = 'proc-fs-bg';
+        ov.setAttribute('role', 'dialog');
+        ov.setAttribute('aria-modal', 'true');
+        ov.innerHTML = `<div class="proc-fs-top">
+          <div class="col" style="gap:1px;">
+            <strong style="font-size:14px;color:#fff;" id="pfsTitle">${esc(curSpec.title)}</strong>
+            <span style="font-size:11px;color:#4EFF85;" id="pfsMeta">${esc(curSpec.themeName)} · ${esc(curSpec.idLabel)} · Procedural ${curSpec.isVideo ? 'Clip' : 'Picture'}</span>
+          </div>
+          <button id="pfsClose" class="ico-btn" type="button" aria-label="Close full screen">✕</button>
+        </div>
+        <canvas id="pfsCanvas" class="proc-fs-canvas" width="960" height="540"></canvas>
+        <div class="row" style="gap:8px;flex-wrap:wrap;justify-content:center;">
+          ${curSpec.isVideo ? `<button id="pfsPlay" class="btn btn-p btn-sm" type="button">⏸ Pause</button><button id="pfsMute" class="btn btn-s btn-sm" type="button">🔇 Sound Off</button><button id="pfsNext" class="btn btn-s btn-sm" type="button">⏭ Next #1M Clip</button>` : `<button id="pfsNext" class="btn btn-s btn-sm" type="button">⏭ Next #1M Pic</button>`}
+        </div>`;
+        document.body.appendChild(ov);
+        const cv = ov.querySelector('#pfsCanvas');
+        const refreshFs = () => {
+          ov.querySelector('#pfsTitle').textContent = curSpec.title;
+          ov.querySelector('#pfsMeta').textContent = `${curSpec.themeName} · ${curSpec.idLabel} · Procedural ${curSpec.isVideo ? 'Clip' : 'Picture'}`;
+          renderProceduralScene(cv, curSpec, 0);
+          if (curSpec.isVideo) playProcClip(cv, curSpec, null, muted);
+        };
+        refreshFs();
+        ov.querySelector('#pfsClose').onclick = () => { stopActiveProcMedia(); ov.remove(); };
+        const pBtn = ov.querySelector('#pfsPlay');
+        if (pBtn) pBtn.onclick = () => {
+          if (procActive && procActive.canvas === cv) { stopActiveProcMedia(); pBtn.textContent = '▶ Play'; }
+          else { playProcClip(cv, curSpec, null, muted); pBtn.textContent = '⏸ Pause'; }
+        };
+        const mBtn = ov.querySelector('#pfsMute');
+        if (mBtn) mBtn.onclick = () => {
+          muted = !muted;
+          mBtn.textContent = muted ? '🔇 Sound Off' : '🔊 Sound On';
+          if (procActive && procActive.canvas === cv) {
+            if (procActive.audioCtx) { try { procActive.audioCtx.close(); } catch {} procActive.audioCtx = null; }
+            if (!muted) procActive.audioCtx = startProcAudio(curSpec);
+            procActive.muted = muted;
+          }
+        };
+        const nBtn = ov.querySelector('#pfsNext');
+        if (nBtn) nBtn.onclick = () => {
+          curSpec = curSpec.isVideo ? drawNextProcMedia('video') : drawNextProcMedia('photo');
+          save();
+          if (pBtn) pBtn.textContent = '⏸ Pause';
+          refreshFs();
+        };
+      }
+      function renderProcMediaCardHtml(p) {
+        const spec = p.procMedia.spec || getProceduralMediaSpec(p.procMedia.id);
+        const cap = esc(`${spec.title} · ${spec.themeName} (${spec.idLabel})`);
+        if (spec.isVideo) {
+          return `<figure class="post-photo-card proc-card" data-proc-id="${spec.id}" data-proc-video="1">
+            <div class="proc-shell" data-proc-toggle="${spec.id}">
+              <canvas class="proc-canvas" width="640" height="360" data-proc-cv="${spec.id}" aria-label="${cap}"></canvas>
+              <span class="proc-badge">ANIMATED ${esc(spec.idLabel)} · PROC</span>
+              <button type="button" class="proc-play-btn" aria-label="Play ${cap}">▶</button>
+              <span class="proc-time">${esc(spec.durLabel)}</span>
+              <div class="proc-prog"><i></i></div>
+            </div>
+            <figcaption class="post-photo-cap" style="flex-direction:column;align-items:stretch;gap:6px;">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0;">
+                <span style="display:flex;align-items:center;gap:6px;min-width:0;"><span>🎞</span><span style="font-weight:700;color:var(--txt);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(spec.title)}</span></span>
+                <span class="video-meta-badge" style="flex-shrink:0;white-space:nowrap;">${esc(spec.idLabel)} · Synth</span>
+              </div>
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+                <button type="button" class="btn btn-g" style="min-height:28px;padding:0 6px;font-size:11.5px;font-weight:800;color:var(--em-hi);white-space:nowrap;" data-proc-sound="${spec.id}">🔊 Play Sound</button>
+                <button type="button" class="btn btn-g" style="min-height:28px;padding:0 6px;font-size:11.5px;font-weight:800;color:var(--info);white-space:nowrap;" data-proc-fs="${spec.id}">⛶ Full Screen</button>
+              </div>
+            </figcaption>
+          </figure>`;
+        }
+        return `<figure class="post-photo-card proc-card" data-proc-id="${spec.id}">
+          <div class="proc-shell" data-proc-fs="${spec.id}">
+            <canvas class="proc-canvas" width="640" height="360" data-proc-cv="${spec.id}" aria-label="${cap}"></canvas>
+            <span class="proc-badge pic">UNIQUE ${esc(spec.idLabel)} · PROC</span>
+          </div>
+          <figcaption class="post-photo-cap" style="justify-content:space-between;gap:8px;">
+            <span style="display:flex;align-items:center;gap:6px;min-width:0;"><span>🎨</span><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${cap}</span></span>
+            <button type="button" class="btn btn-g" style="min-height:24px;padding:0 4px;font-size:11.5px;font-weight:800;color:var(--info);" data-proc-fs="${spec.id}">View →</button>
+          </figcaption>
+        </figure>`;
+      }
+      function hydrateProceduralCanvases(root) {
+        if (!root) return;
+        root.querySelectorAll('canvas[data-proc-cv]').forEach(cv => {
+          const id = Number(cv.getAttribute('data-proc-cv'));
+          if (!id || cv.getAttribute('data-proc-drawn') === String(id)) return;
+          const spec = getProceduralMediaSpec(id);
+          renderProceduralScene(cv, spec, 0);
+          cv.setAttribute('data-proc-drawn', String(id));
+        });
+        root.querySelectorAll('[data-proc-toggle]').forEach(el => {
+          if (el.dataset.procBound) return;
+          el.dataset.procBound = '1';
+          el.onclick = () => {
+            const id = Number(el.getAttribute('data-proc-toggle'));
+            const cv = el.querySelector('canvas');
+            if (cv) playProcClip(cv, getProceduralMediaSpec(id), el, true);
+          };
+        });
+        root.querySelectorAll('[data-proc-sound]').forEach(btn => {
+          if (btn.dataset.procBound) return;
+          btn.dataset.procBound = '1';
+          btn.onclick = (e) => {
+            e.stopPropagation();
+            const id = Number(btn.getAttribute('data-proc-sound'));
+            const card = btn.closest('.proc-card');
+            const sh = card && card.querySelector('.proc-shell');
+            const cv = card && card.querySelector('canvas');
+            if (cv && sh) playProcClip(cv, getProceduralMediaSpec(id), sh, false);
+          };
+        });
+        root.querySelectorAll('[data-proc-fs]').forEach(btn => {
+          if (btn.dataset.procBound) return;
+          btn.dataset.procBound = '1';
+          btn.onclick = (e) => {
+            e.stopPropagation();
+            openProcFullScreen(getProceduralMediaSpec(Number(btn.getAttribute('data-proc-fs'))));
+          };
+        });
+      }
+      function drawNextProcMedia(kind) {
+        if (kind === 'video') {
+          const cur = Math.max(0, Math.floor(Number(state.vbotProcVideoCursor || 0))) % PROC_HALF;
+          const id = PROC_HALF + 1 + feistel500K(cur); // 500,001 .. 1,000,000
+          state.vbotProcVideoCursor = (cur + 1) % PROC_HALF;
+          return getProceduralMediaSpec(id);
+        }
+        const cur = Math.max(0, Math.floor(Number(state.vbotProcPhotoCursor || 0))) % PROC_HALF;
+        const id = 1 + feistel500K(cur); // 1 .. 500,000
+        state.vbotProcPhotoCursor = (cur + 1) % PROC_HALF;
+        return getProceduralMediaSpec(id);
+      }
       function getVbMediaCoverage() {
         const photoTotal = VB_UNIQUE_PHOTOS.length;
         const videoTotal = VB_UNIQUE_VIDEOS.length;
@@ -5254,10 +5855,63 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         if (!isBotNetworkActive() || !state.auth || !state.user) return null;
         const bot = pickRandomVirtualBot();
         if (!bot) return null;
-        const asVideo = forceType === 'video' ? true : (forceType === 'photo' ? false : Boolean(state.vbotNextIsVideo));
-        state.vbotNextIsVideo = !asVideo;
         const nowTs = Date.now();
         const postId = `vpost-${nowTs}-${Math.floor(Math.random() * 9999)}`;
+        let mode = forceType;
+        if (!mode) {
+          const rot = ['photo', 'proc_photo', 'video', 'proc_video'];
+          const idx = Math.max(0, Math.floor(Number(state.vbotProcModeIdx || 0)));
+          mode = rot[idx % rot.length];
+          state.vbotProcModeIdx = idx + 1;
+        }
+        if (mode === 'proc_photo' || mode === 'proc_video') {
+          const spec = drawNextProcMedia(mode === 'proc_video' ? 'video' : 'photo');
+          const opener = VB_CAP_OPENERS[spec.id % VB_CAP_OPENERS.length];
+          const closer = VB_CAP_CLOSERS[(spec.id * 7) % VB_CAP_CLOSERS.length];
+          const body = `${opener} ${spec.title} (${spec.themeName} · ${spec.idLabel}). ${closer}`;
+          const post = {
+            id: postId,
+            authorId: bot.id,
+            name: bot.displayName,
+            handle: bot.handle,
+            initials: bot.initials,
+            color: bot.color,
+            cid: spec.cid,
+            cname: spec.cname,
+            body,
+            tags: spec.tags.slice(),
+            procMedia: { id: spec.id, isVideo: spec.isVideo, themeIdx: spec.themeIdx },
+            mediaLbl: `${spec.title} · ${spec.idLabel}`,
+            tone: spec.themeIdx === 5 ? 'music' : spec.themeIdx === 4 ? 'nature' : 'sunset',
+            time: 'Just now',
+            sortTs: nowTs,
+            likes: 4 + (spec.id % 63),
+            liked: false,
+            likedBy: [],
+            resparks: 1 + (spec.id % 14),
+            resparked: false,
+            sharedBy: [],
+            saved: false,
+            comments: [],
+            isBotAuthor: true,
+            isVirtualBotPost: true,
+            vbMediaType: mode,
+            vbMediaKey: `proc-${spec.id}`
+          };
+          state.posts.unshift(post);
+          let vCnt = 0;
+          state.posts = state.posts.filter(p => {
+            if (p && String(p.id).startsWith('vpost-')) {
+              vCnt++;
+              return vCnt <= 24 || (p.comments && p.comments.length > 0) || p.liked || p.saved || p.resparked;
+            }
+            return true;
+          });
+          if (!silent) toast(spec.isVideo ? `🎞 New #1M clip ${spec.idLabel} from ${bot.displayName}!` : `🎨 New #1M pic ${spec.idLabel} from ${bot.displayName}!`);
+          return post;
+        }
+        const asVideo = mode === 'video';
+        state.vbotNextIsVideo = !asVideo;
         let post;
         if (asVideo) {
           const tpl = drawNextUniqueKey(VB_UNIQUE_VIDEOS, 'vbotVideoDeck', 'vbotVideoUsed', 'vbotLastVideoKey');
@@ -5469,6 +6123,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         toast(reqBot ? `Activity wave: new post, like/comment & friend request from ${reqBot.displayName} (1/1 today)!` : 'Activity wave: fresh bot post & engagement added! (Daily bot friend request limit reached: 1/1 today)');
       }
       function clearBotNetworkTimer() {
+        if (typeof stopActiveProcMedia === 'function') stopActiveProcMedia();
         if (botNetworkTimer) { clearInterval(botNetworkTimer); botNetworkTimer = null; }
       }
       function startBotNetworkPulse() {
@@ -8700,8 +9355,12 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
                   <strong style="white-space:nowrap;color:${vs.active && reqSt.allowed ? 'var(--em-hi)' : 'var(--txt)'};">${vs.active ? `${reqSt.sentToday}/${reqSt.limit} today${reqSt.allowed ? '' : ' · max reached'}` : 'Paused (Public Mode)'}</strong>
                 </div>
                 <div class="rb" id="vbMediaDeckStatus" style="padding:8px 11px;border-radius:12px;background:rgba(76,201,255,0.08);border:1px solid rgba(76,201,255,0.24);font-size:11.5px;gap:8px;">
-                  <span style="color:var(--txt2);">Unique no-repeat media</span>
+                  <span style="color:var(--txt2);">Real photo/MP4 deck</span>
                   <strong style="white-space:nowrap;color:var(--info);">${mc.photoUsed}/${mc.photoTotal} photos · ${mc.videoUsed}/${mc.videoTotal} videos</strong>
+                </div>
+                <div class="rb" id="vbProcMediaStatus" style="padding:8px 11px;border-radius:12px;background:rgba(139,92,246,0.10);border:1px solid rgba(167,139,250,0.32);font-size:11.5px;gap:8px;">
+                  <span style="color:var(--txt2);">1M procedural catalog</span>
+                  <strong style="white-space:nowrap;color:#C4B5FD;">${Number(state.vbotProcPhotoCursor||0).toLocaleString()}/500K pics · ${Number(state.vbotProcVideoCursor||0).toLocaleString()}/500K clips</strong>
                 </div>
                 <div class="vb-grid" aria-label="Simulated daily bot activity metrics">
                   <div class="vb-stat"><strong>${fmtCompact(vs.activeToday)}</strong><span>Active Today</span></div>
@@ -8711,11 +9370,11 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
                   <div class="vb-stat"><strong>${fmtCompact(vs.friendReqs)}</strong><span>Friend Reqs</span></div>
                   <div class="vb-stat"><strong>${fmtCompact(vs.dms)}</strong><span>Bot DMs</span></div>
                 </div>
-                <p class="t-m" style="font-size:10.5px;">Network counters above are deterministic daily simulations across 3M bots (0 MB memory bloat, no fake cloud accounts). Each user receives at most <strong>1 bot friend request per day</strong>.</p>
+                <p class="t-m" style="font-size:10.5px;">23 real photos &amp; 19 real MP4 videos are hosted on GitHub Pages. The <strong>1,000,000 unique media catalog</strong> (500K pictures + 500K animated synth-audio clips) is rendered deterministically in-browser via a zero-repeat Feistel bijection (0 MB extra storage). Each user receives at most <strong>1 bot friend request per day</strong>.</p>
                 <div class="row" style="gap:6px;flex-wrap:wrap;">
                   ${vs.active ? `<button id="vbWaveBtn" class="btn btn-s btn-sm grow" type="button">⚡ Trigger Activity Wave</button><button id="vbGoPubBtn" class="btn btn-p btn-sm grow" type="button">🚀 Go Public</button>` : `<button id="vbResumeBtn" class="btn btn-p btn-sm btn-w" type="button">Resume Pre-Public 3M Bots</button>`}
                 </div>
-                ${vs.active ? `<div class="row" style="gap:6px;"><button id="vbPhotoBtn" class="btn btn-s btn-sm grow" type="button">📸 Unique Photo</button><button id="vbVideoBtn" class="btn btn-s btn-sm grow" type="button">🎬 Unique Video</button></div>` : ''}`;
+                ${vs.active ? `<div class="row" style="gap:6px;"><button id="vbPhotoBtn" class="btn btn-s btn-sm grow" type="button">📸 Real Photo</button><button id="vbVideoBtn" class="btn btn-s btn-sm grow" type="button">🎬 Real MP4</button></div><div class="row" style="gap:6px;"><button id="vbProcPicBtn" class="btn btn-s btn-sm grow" type="button">🎨 Next #1M Pic</button><button id="vbProcVidBtn" class="btn btn-s btn-sm grow" type="button">🎞 Next #1M Clip</button></div>` : ''}`;
             })()}
           </section>
           <section class="card"><h2 class="t-s" style="color:var(--em-hi);">Account Storage Status</h2>
@@ -8847,6 +9506,8 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         const vbWaveBtn = vp.querySelector('#vbWaveBtn'); if (vbWaveBtn) vbWaveBtn.onclick = () => triggerVirtualBotWave();
         const vbPhotoBtn = vp.querySelector('#vbPhotoBtn'); if (vbPhotoBtn) vbPhotoBtn.onclick = () => { spawnVirtualBotPost(false, 'photo'); save(); render(); };
         const vbVideoBtn = vp.querySelector('#vbVideoBtn'); if (vbVideoBtn) vbVideoBtn.onclick = () => { spawnVirtualBotPost(false, 'video'); save(); render(); };
+        const vbProcPicBtn = vp.querySelector('#vbProcPicBtn'); if (vbProcPicBtn) vbProcPicBtn.onclick = () => { spawnVirtualBotPost(false, 'proc_photo'); save(); render(); };
+        const vbProcVidBtn = vp.querySelector('#vbProcVidBtn'); if (vbProcVidBtn) vbProcVidBtn.onclick = () => { spawnVirtualBotPost(false, 'proc_video'); save(); render(); };
         const vbGoPubBtn = vp.querySelector('#vbGoPubBtn'); if (vbGoPubBtn) vbGoPubBtn.onclick = () => openGoPublicConfirmModal();
         const vbResumeBtn = vp.querySelector('#vbResumeBtn'); if (vbResumeBtn) vbResumeBtn.onclick = () => { s.botNetworkEnabled = true; s.autoBotReplies = true; startBotNetworkPulse(); save(); render(); toast('Pre-Public 3M virtual bot network resumed!'); };
         const updCtr = vp.querySelector('#updCtr'); if (updCtr) updCtr.onclick = openUpdateCenter;
@@ -9679,9 +10340,11 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         const tcMeta = document.querySelector('meta[name="theme-color"]'); if (tcMeta) tcMeta.setAttribute('content', isLight ? '#EDF2F8' : '#080D18');
         document.body.classList.toggle('hc', Boolean(state.settings.highContrastBoost));
         document.body.classList.toggle('rm', Boolean(state.settings.reducedMotion));
+        if (typeof stopActiveProcMedia === 'function') stopActiveProcMedia();
         renderChrome();
         const vp = document.getElementById('vp');
         ({ welcome:rWelcome, registration:rReg, login:rLogin, home:rHome, watch:rWatch, create:rCreate, circles:rCircles, my_space:rProfile, messages:rMessages, notifications:rNotifs, settings:rSettings, people:rPeople, user_profile:rUserProfile, ai:rAi, live:rLive }[state.screen] || rWelcome)(vp);
+        if (typeof hydrateProceduralCanvases === 'function') hydrateProceduralCanvases(vp);
       }
 
       let maxSeenWinH = window.innerHeight;
