@@ -1,7 +1,7 @@
 {
   "app": "Sparzi Mobile 2.0 Live Demo",
   "url": "https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html",
-  "currentVersion": "3.11.0",
+  "currentVersion": "4.0.0",
   "cadence": {
     "miniBugFixUpdates": {
       "frequency": "every_2_weeks",
@@ -42,20 +42,6 @@
     ]
   },
   "lastUpdated": "2026-12-28",
-  "latestReleaseNotes": [
-    "Pinned .stage to true fixed inset: 0 across the entire app (only resizing via visualViewport when a keyboard is open) to remove the bottom black bezel strip on iPhone & Android",
-    "Moved ambient emerald/blue gradients onto .frame behind a translucent topbar and flush bottom edge so every screen (Home, Watch, Create, Circles, My Space, DM, Live, AI, Welcome, Login, Settings, People, Notifications, Reels) fills cleanly top-to-bottom",
-    "Matched meta theme-color, demo.webmanifest colors (#0A1120), DM/Live/AI docks, and tucked the floating dock neatly above the home indicator"
-  ],
-  "latestNotes": {
-    "version": "3.11.0",
-    "date": "2026-12-28",
-    "type": "fix",
-    "title": "Full Edge-to-Edge Flush Screen Layout",
-    "highlights": [
-      "Pinned .stage to true fixed inset: 0 across the entire app (only resizing via visualViewport when a keyboard is open) to remove the bottom black bezel strip on iPhone & Android",
-      "Moved ambient emerald/blue gradients onto .frame behind a translucent topbar and flush bottom edge so every screen (Home, Watch, Create, Circles, My Space, DM, Live, AI, Welcome, Login, Settings, People, Notifications, Reels) fills cleanly top-to-bottom",
-      "Matched meta theme-color, demo.webmanifest colors (#0A1120), DM/Live/AI docks, and tucked the floating dock neatly above the home indicator"
-    ]
-  }
+  "latestReleaseNotes": "Major Update v4.0.0: Native Instagram & Facebook mobile layout (iPhone & Android 3-row shell, flush bottom bar, full-bleed cards, Light/Dark polish), interactive action animations (Like, Comment, Repost, Report, Share, Friend Request), Instagram-style Full-Screen Reels viewer, Messages Mark All Read / Select All / Delete / Swipe Left to Delete, Watch Subscribers tab, auto-open Home Feed on reopen, Forgot Username & Password recovery, animated dual-gradient pull-to-refresh, and Spark Engine v1.4 firmware.",
+  "latestNotes": "Major Update v4.0.0: Native Instagram & Facebook mobile layout (iPhone & Android 3-row shell, flush bottom bar, full-bleed cards, Light/Dark polish), interactive action animations (Like, Comment, Repost, Report, Share, Friend Request), Instagram-style Full-Screen Reels viewer, Messages Mark All Read / Select All / Delete / Swipe Left to Delete, Watch Subscribers tab, auto-open Home Feed on reopen, Forgot Username & Password recovery, animated dual-gradient pull-to-refresh, and Spark Engine v1.4 firmware."
 }

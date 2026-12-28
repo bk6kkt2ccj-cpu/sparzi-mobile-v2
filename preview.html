@@ -1380,14 +1380,376 @@
     .ms-comp-bar { height: 7px; border-radius: 999px; background: rgba(255,255,255,0.10); overflow: hidden; }
     .ms-comp-bar > i { display: block; height: 100%; border-radius: 999px; background: var(--em-hi); transition: width .22s ease; }
     body.light .ms-comp-bar { background: rgba(15,23,42,0.10); }
+    /* ============================================================
+       v4.0.0 Native Instagram & Facebook Mobile Layout (iPhone & Android)
+       + Interactive Animations, IG Reels, Messages Bulk/Swipe, Animated PTR
+       ============================================================ */
+    body.light {
+      --base: #F0F2F5;
+      --void: #FFFFFF;
+      --card: #FFFFFF;
+      --elev: #F0F2F5;
+      --deep: #F0F2F5;
+      --b-sub: rgba(15, 23, 42, 0.08);
+    }
+    .stage { background: var(--base); }
+    .frame { background: var(--base); }
+    .topbar {
+      background: #0A1120 !important;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+      padding: calc(6px + env(safe-area-inset-top)) calc(14px + env(safe-area-inset-right)) 8px calc(14px + env(safe-area-inset-left)) !important;
+      box-shadow: none !important;
+      -webkit-backdrop-filter: none !important;
+      backdrop-filter: none !important;
+    }
+    body.light .topbar {
+      background: #FFFFFF !important;
+      border-bottom-color: rgba(15, 23, 42, 0.10) !important;
+    }
+    .demo-bar {
+      padding: 2px calc(10px + env(safe-area-inset-right)) 2px calc(10px + env(safe-area-inset-left)) !important;
+      font-size: 9.5px !important;
+      font-weight: 600 !important;
+      letter-spacing: 0.18px !important;
+      color: var(--muted) !important;
+      background: rgba(255, 255, 255, 0.02) !important;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05) !important;
+    }
+    body.light .demo-bar {
+      color: #64748B !important;
+      background: #F8FAFC !important;
+      border-bottom-color: rgba(15, 23, 42, 0.06) !important;
+    }
+    .vp {
+      flex: 1 1 0% !important;
+      min-height: 0 !important;
+      width: 100% !important;
+      overflow-y: auto !important;
+      overflow-x: hidden !important;
+      background: var(--base) !important;
+    }
+    /* Native flush full-width bottom tab bar (zero floating pill, zero text peeking behind!) */
+    .tabbar,
+    .plat-android .tabbar,
+    body.dock-compact .tabbar,
+    body.dock-compact .plat-android .tabbar,
+    .plat-android body.dock-compact .tabbar {
+      position: relative !important;
+      inset: auto !important;
+      left: auto !important;
+      right: auto !important;
+      bottom: auto !important;
+      width: 100% !important;
+      max-width: none !important;
+      margin: 0 !important;
+      border-radius: 0 !important;
+      border-left: none !important;
+      border-right: none !important;
+      border-bottom: none !important;
+      border-top: 1px solid rgba(255, 255, 255, 0.10) !important;
+      background: #0A1120 !important;
+      box-shadow: none !important;
+      transform: none !important;
+      opacity: 1 !important;
+      flex-shrink: 0 !important;
+      z-index: 30 !important;
+      -webkit-backdrop-filter: none !important;
+      backdrop-filter: none !important;
+      padding: 5px max(4px, env(safe-area-inset-right)) max(6px, env(safe-area-inset-bottom)) max(4px, env(safe-area-inset-left)) !important;
+      transition: padding .18s ease !important;
+    }
+    .plat-android .tabbar {
+      padding-bottom: max(8px, env(safe-area-inset-bottom)) !important;
+    }
+    body.dock-compact .tabbar,
+    body.dock-compact .plat-android .tabbar,
+    .plat-android body.dock-compact .tabbar {
+      padding-top: 3px !important;
+      padding-bottom: max(4px, env(safe-area-inset-bottom)) !important;
+    }
+    body.light .tabbar,
+    body.light .plat-android .tabbar,
+    body.light.dock-compact .tabbar {
+      background: #FFFFFF !important;
+      border-top-color: rgba(15, 23, 42, 0.10) !important;
+      box-shadow: none !important;
+    }
+    .tab {
+      min-height: 46px !important;
+      border-radius: 10px !important;
+      gap: 2px !important;
+    }
+    body.dock-compact .tab { min-height: 36px !important; gap: 0 !important; }
+    .tab-i {
+      width: 34px !important; height: 26px !important; border-radius: 12px !important;
+      box-shadow: none !important;
+    }
+    .tab.on .tab-i, .plat-android .tab.on .tab-i {
+      width: 44px !important; height: 26px !important;
+      background: rgba(78, 255, 133, 0.14) !important;
+      box-shadow: none !important;
+    }
+    body.light .tab.on .tab-i {
+      background: rgba(22, 163, 74, 0.12) !important;
+    }
+    .tab-i.plus, .tab.on .tab-i.plus {
+      width: 38px !important; height: 38px !important;
+      border-radius: 12px !important;
+      border: 1.5px solid rgba(255,255,255,0.75) !important;
+      box-shadow: 0 3px 12px rgba(24, 216, 87, 0.30) !important;
+    }
+    body.dock-compact .tab-i.plus, body.dock-compact .tab.on .tab-i.plus {
+      width: 32px !important; height: 32px !important; border-radius: 10px !important;
+    }
+    .toast:not(.auth):not(.chat):not(.in-fs) {
+      bottom: calc(68px + env(safe-area-inset-bottom)) !important;
+    }
+    body.dock-compact .toast:not(.auth):not(.chat):not(.in-fs) {
+      bottom: calc(54px + env(safe-area-inset-bottom)) !important;
+    }
+    /* Mobile full-bleed Instagram & Facebook feed layout */
+    .pad {
+      gap: 10px !important;
+      padding: 10px calc(12px + env(safe-area-inset-right)) 18px calc(12px + env(safe-area-inset-left)) !important;
+    }
+    body.in-chat .pad { padding-bottom: 10px !important; }
+    @media (max-width: 767px) {
+      #feedStream, #watchStream { gap: 0 !important; }
+      #feedStream > article.card,
+      #watchStream > article.card,
+      .fb-comp-card {
+        margin-left: calc(-12px - env(safe-area-inset-left));
+        margin-right: calc(-12px - env(safe-area-inset-right));
+        width: calc(100% + 24px + env(safe-area-inset-left) + env(safe-area-inset-right));
+        max-width: none !important;
+        border-radius: 0 !important;
+        border-left: none !important;
+        border-right: none !important;
+        border-top: 1px solid var(--b-sub) !important;
+        border-bottom: 6px solid rgba(0, 0, 0, 0.34) !important;
+        box-shadow: none !important;
+      }
+      body.light #feedStream > article.card,
+      body.light #watchStream > article.card,
+      body.light .fb-comp-card {
+        background: #FFFFFF !important;
+        border-top-color: rgba(15, 23, 42, 0.08) !important;
+        border-bottom: 6px solid #E4E6EB !important;
+      }
+      #feedStream > article.card > .post-photo-card {
+        margin-left: -14px !important;
+        margin-right: -14px !important;
+        border-radius: 0 !important;
+      }
+      .card { border-radius: 14px; box-shadow: none; }
+      body.light .card { background: #FFFFFF; border-color: rgba(15, 23, 42, 0.09); box-shadow: none; }
+    }
+    @media (min-width: 768px) {
+      .pad {
+        max-width: 600px !important;
+        margin: 0 auto !important;
+        padding: 14px 16px 24px !important;
+        gap: 12px !important;
+      }
+      .topbar { padding-left: max(24px, env(safe-area-inset-left)) !important; padding-right: max(24px, env(safe-area-inset-right)) !important; }
+      .tabbar { display: flex !important; justify-content: center !important; gap: 18px !important; }
+      .tabbar .tab { width: 92px; }
+    }
+    /* Animated Dual-Gradient Pull-to-Refresh Ring */
+    .ptr {
+      background: var(--base) !important;
+      border-bottom: 1px solid transparent !important;
+      transition: height .2s ease, opacity .18s ease !important;
+    }
+    .ptr.loading {
+      height: 54px !important;
+      opacity: 1 !important;
+      background: linear-gradient(90deg, rgba(24,216,87,0.08), rgba(56,189,248,0.12), rgba(24,216,87,0.08)) !important;
+      background-size: 200% 100% !important;
+      animation: ptrShimmer 1.2s ease infinite !important;
+      border-bottom-color: var(--b-sub) !important;
+    }
+    .ptr-pill {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 5px 13px; border-radius: 999px;
+      background: var(--card); border: 1px solid var(--b-sub);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.22);
+      font-size: 11.5px; font-weight: 800; color: var(--txt);
+    }
+    body.light .ptr-pill { background: #FFFFFF; box-shadow: 0 4px 12px rgba(15, 23, 42, 0.10); }
+    .ptr-ring {
+      width: 22px; height: 22px; border-radius: 999px;
+      display: inline-flex; align-items: center; justify-content: center;
+      border: 2.5px solid rgba(78, 255, 133, 0.22);
+      border-top-color: #4EFF85;
+      border-right-color: #38BDF8;
+      color: var(--em-hi);
+      transition: transform .12s ease;
+    }
+    .ptr.ready .ptr-ring { border-color: #4EFF85; box-shadow: 0 0 10px rgba(78, 255, 133, 0.48); }
+    .ptr.loading .ptr-ring { animation: ptrSpin .72s linear infinite; }
+    .ptr-ico { width: auto; height: auto; font-size: 12px; line-height: 1; font-weight: 900; }
+    @keyframes ptrShimmer { 0% { background-position: 100% 0; } 100% { background-position: -100% 0; } }
+    @keyframes feedFreshIn {
+      from { opacity: 0; transform: translateY(-10px) scale(0.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .feed-fresh-in { animation: feedFreshIn .38s var(--spring) both; }
+    /* Interactive Button Animations & Floating Burst */
+    @keyframes spLikePop { 0% { transform: scale(1); } 28% { transform: scale(1.36); color: #FF3B7F; } 55% { transform: scale(0.90); } 80% { transform: scale(1.10); } 100% { transform: scale(1); } }
+    @keyframes spCmtBounce { 0% { transform: scale(1) translateY(0); } 35% { transform: scale(1.22) translateY(-3px); } 70% { transform: scale(0.96) translateY(0); } 100% { transform: scale(1); } }
+    @keyframes spRepostSpin { 0% { transform: rotate(0deg) scale(1); } 50% { transform: rotate(180deg) scale(1.22); } 100% { transform: rotate(360deg) scale(1); } }
+    @keyframes spReportShake { 0%,100% { transform: translateX(0); } 20% { transform: translateX(-3px) rotate(-6deg); color: #F59E0B; } 40% { transform: translateX(3px) rotate(6deg); } 60% { transform: translateX(-2px); } 80% { transform: translateX(2px); } }
+    @keyframes spShareFly { 0% { transform: translate(0,0) scale(1); } 40% { transform: translate(3px,-4px) scale(1.22) rotate(-10deg); color: #38BDF8; } 100% { transform: translate(0,0) scale(1); } }
+    @keyframes spFriendPop { 0% { transform: scale(1); } 35% { transform: scale(1.14); box-shadow: 0 0 0 6px rgba(78,255,133,0.28); } 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(78,255,133,0); } }
+    .anim-like { animation: spLikePop .44s var(--spring) !important; }
+    .anim-comment { animation: spCmtBounce .38s var(--spring) !important; }
+    .anim-repost { animation: spRepostSpin .46s ease !important; }
+    .anim-report { animation: spReportShake .40s ease !important; }
+    .anim-share { animation: spShareFly .42s var(--spring) !important; }
+    .anim-friend { animation: spFriendPop .46s var(--spring) !important; }
+    .sp-burst {
+      position: fixed; z-index: 9999; pointer-events: none;
+      font-size: 20px; font-weight: 900; line-height: 1;
+      transform: translate(-50%, -50%);
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+      animation: spBurstUp .66s cubic-bezier(.16,.84,.44,1) forwards;
+    }
+    @keyframes spBurstUp {
+      0% { opacity: 0; transform: translate(-50%, -30%) scale(0.5); }
+      22% { opacity: 1; transform: translate(-50%, -90%) scale(1.25); }
+      100% { opacity: 0; transform: translate(-50%, -220%) scale(0.95); }
+    }
+    /* Instagram-Style Full-Screen Reels Overlay */
+    .fs-ig-hdr {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 103;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: calc(10px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) 10px calc(12px + env(safe-area-inset-left));
+      pointer-events: none;
+    }
+    .fs-ig-hdr > * { pointer-events: auto; }
+    .fs-ig-hdr .fs-back-btn { position: static !important; }
+    .fs-ig-title {
+      font-size: 16px; font-weight: 900; letter-spacing: -0.02em; color: #FFFFFF;
+      text-shadow: 0 2px 8px rgba(0,0,0,0.65); pointer-events: none !important;
+    }
+    .fs-mute-btn {
+      width: 38px; height: 38px; border-radius: 999px;
+      background: rgba(0, 0, 0, 0.48); border: 1.5px solid rgba(255, 255, 255, 0.32);
+      color: #FFFFFF; font-size: 16px; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center;
+      backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    }
+    .fs-ig-scrim-top {
+      position: absolute; top: 0; left: 0; right: 0; height: 110px; pointer-events: none;
+      background: linear-gradient(180deg, rgba(0,0,0,0.58), transparent);
+    }
+    .fs-ig-scrim-bot {
+      position: absolute; bottom: 0; left: 0; right: 0; height: 270px; pointer-events: none;
+      background: linear-gradient(0deg, rgba(0,0,0,0.84), rgba(0,0,0,0.34) 52%, transparent);
+    }
+    .fs-ig-rail {
+      position: absolute; right: calc(10px + env(safe-area-inset-right));
+      bottom: calc(82px + env(safe-area-inset-bottom)); z-index: 101;
+      display: flex; flex-direction: column; align-items: center; gap: 14px;
+    }
+    .fs-ig-act {
+      background: none; border: none; color: #FFFFFF; cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 2px;
+      text-shadow: 0 2px 8px rgba(0,0,0,0.75);
+    }
+    .fs-ig-ico {
+      width: 44px; height: 44px; border-radius: 999px;
+      background: rgba(0,0,0,0.34); border: 1px solid rgba(255,255,255,0.22);
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 20px; line-height: 1;
+      backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+    }
+    .fs-ig-act.on-like .fs-ig-ico { background: rgba(255,59,127,0.24); border-color: #FF3B7F; color: #FF3B7F; }
+    .fs-ig-act.on-save .fs-ig-ico { background: rgba(250,204,21,0.22); border-color: #FACC15; color: #FACC15; }
+    .fs-ig-lbl { font-size: 11px; font-weight: 800; color: #FFFFFF; font-variant-numeric: tabular-nums; }
+    .fs-ig-info {
+      position: absolute; left: calc(12px + env(safe-area-inset-left));
+      right: calc(76px + env(safe-area-inset-right));
+      bottom: calc(78px + env(safe-area-inset-bottom)); z-index: 101;
+      display: flex; flex-direction: column; gap: 7px; color: #FFFFFF;
+      text-shadow: 0 1px 6px rgba(0,0,0,0.75);
+    }
+    .fs-ig-creator { display: flex; align-items: center; gap: 8px; flex-wrap: nowrap; min-width: 0; }
+    .fs-ig-handle {
+      font-size: 14px; font-weight: 800; display: inline-flex; align-items: center; gap: 4px;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .fs-ig-fol {
+      min-height: 26px; padding: 0 11px; border-radius: 999px;
+      border: 1.5px solid rgba(255,255,255,0.85); background: rgba(0,0,0,0.32);
+      color: #FFFFFF; font-size: 11.5px; font-weight: 800; cursor: pointer; flex-shrink: 0;
+    }
+    .fs-ig-fol.on { background: rgba(78,255,133,0.24); border-color: #4EFF85; color: #4EFF85; }
+    .fs-ig-cap {
+      font-size: 13px; line-height: 1.38; margin: 0;
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+    }
+    .fs-ig-audio {
+      display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px; font-weight: 700;
+      color: rgba(255,255,255,0.92); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .fs-prog-track {
+      position: absolute; left: 0; right: 0; bottom: calc(62px + env(safe-area-inset-bottom));
+      height: 2.5px; background: rgba(255,255,255,0.22); z-index: 102; pointer-events: none;
+    }
+    .fs-prog-fill { display: block; height: 100%; width: 0%; background: linear-gradient(90deg, #4EFF85, #38BDF8); }
+    .fs-heart-pop {
+      position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%) scale(0);
+      font-size: 96px; color: #FF3B7F; pointer-events: none; z-index: 104; opacity: 0;
+      filter: drop-shadow(0 8px 24px rgba(0,0,0,0.5));
+    }
+    .fs-heart-pop.show { animation: fsHeartBurst .68s cubic-bezier(.16,.84,.44,1) forwards; }
+    @keyframes fsHeartBurst {
+      0% { opacity: 0; transform: translate(-50%,-50%) scale(0.3); }
+      25% { opacity: 0.96; transform: translate(-50%,-50%) scale(1.18); }
+      65% { opacity: 0.92; transform: translate(-50%,-50%) scale(0.95); }
+      100% { opacity: 0; transform: translate(-50%,-50%) scale(1.35); }
+    }
+    .fs-video-stage video { object-fit: cover !important; }
+    @media (min-width: 768px) { .fs-video-stage video { object-fit: contain !important; } }
+    /* Messages Bulk Select & Swipe Left to Delete */
+    .msg-bulk-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 8px 11px; border-radius: 14px;
+      background: var(--card); border: 1px solid var(--em-brd);
+    }
+    .msg-list-wrap { display: flex; flex-direction: column; gap: 8px; }
+    .msg-swipe-row {
+      position: relative; border-radius: 14px; overflow: hidden;
+      background: #DC2626;
+    }
+    .msg-swipe-del {
+      position: absolute; top: 0; right: 0; bottom: 0; width: 86px;
+      border: none; background: #DC2626; color: #FFFFFF;
+      font-size: 12.5px; font-weight: 800; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; gap: 3px;
+    }
+    .msg-row-fg {
+      position: relative; z-index: 2; width: 100%; text-align: left; cursor: pointer;
+      margin: 0 !important; border-radius: 14px !important;
+      transition: transform .2s ease; touch-action: pan-y;
+    }
+    .msg-row-fg.is-sel { border-color: var(--em-hi) !important; background: var(--em-soft) !important; }
+    .msg-chk {
+      width: 22px; height: 22px; border-radius: 999px; flex-shrink: 0;
+      border: 2px solid var(--muted); display: inline-flex; align-items: center; justify-content: center;
+      font-size: 12px; font-weight: 900; color: var(--on-em);
+    }
+    .msg-chk.on { background: var(--em-hi); border-color: var(--em-hi); }
   </style>
 </head>
 <body>
   <div class="stage">
     <div id="frame" class="frame" role="application" aria-label="Sparzi Mobile 2.0">
       <header id="topbar" class="topbar" hidden></header>
-      <div id="demobar" class="demo-bar" hidden>v3.11.0 · Full Edge-to-Edge Flush Screen Layout</div>
-      <div id="ptr" class="ptr" aria-live="polite" hidden><span id="ptrIco" class="ptr-ico">↓</span><span id="ptrTxt">Pull down to refresh…</span></div>
+      <div id="demobar" class="demo-bar" hidden>v4.0.0 · Native iPhone &amp; Android Layout · Spark Engine v1.4</div>
+      <div id="ptr" class="ptr" aria-live="polite" hidden><span class="ptr-pill"><span id="ptrRing" class="ptr-ring"><span id="ptrIco" class="ptr-ico">↓</span></span><span id="ptrTxt">Pull down to refresh…</span></span></div>
       <main id="vp" class="vp"></main>
       <nav id="tabbar" class="tabbar" aria-label="Primary tabs" hidden></nav>
       <div id="toast" class="toast" role="alert" hidden></div>
@@ -2257,6 +2619,15 @@
           }
           merged.settings = Object.assign({}, base.settings, merged.settings || {});
           merged.previewAsStranger = false;
+          // v4.0.0: Always open directly on the Home Feed whenever reopening the app
+          if (merged.auth && merged.user) {
+            merged.screen = 'home';
+            merged.tab = 'home';
+            merged.selConv = null;
+            merged.selCircle = null;
+            merged.selLive = null;
+            merged.selProfile = null;
+          }
           if (parsed.privacyVersion !== '2.2.8') {
             if (typeof merged.settings.privatePostsAndMedia !== 'boolean') {
               merged.settings.privatePostsAndMedia = true;
@@ -3830,7 +4201,7 @@
         draft.aud = 'friends';
       }
 
-      const APP_VERSION = '3.11.0';
+      const APP_VERSION = '4.0.0';
       // ---- v2.3.4 Share Demo Link, QR Code & Invite Onboarding ----
       const SHARE_SIGNUP_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html?start=signup';
       const SHARE_DUAL_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/side-by-side.html';
@@ -4102,11 +4473,57 @@
         return slides;
       }
 
+      function fmtReelCount(n) {
+        const num = Number(n) || 0;
+        if (num >= 1000000) return (num/1000000).toFixed(1).replace(/\.0$/,'') + 'M';
+        if (num >= 1000) return (num/1000).toFixed(1).replace(/\.0$/,'') + 'K';
+        return String(num);
+      }
       function renderReelSlideHtml(item, idx) {
+        const u = item.creatorId ? findUser(item.creatorId) : null;
+        const ini = String(item.creator || 'SP').split(/\s+/).map(x=>x[0]).join('').slice(0,2).toUpperCase();
+        const wRef = (typeof findWatchItem === 'function') ? findWatchItem(item.id) : null;
+        const isFol = Boolean(wRef ? wRef.follow : item.follow);
+        const cmtCnt = (state.watchComments && Array.isArray(state.watchComments[item.id])) ? state.watchComments[item.id].length : (item.commentsCount || 0);
+        const isMuted = Boolean(item.videoEdits?.muted || state.settings.audioMutedByDefault);
         return `<section class="fs-reel-slide" data-reel-idx="${idx}" data-reel-id="${esc(item.id)}">
           <div class="fs-video-stage">
-            <video class="fs-video" data-reel-vid="${idx}" ${videoEditAttrs(item.videoEdits)} ${idx <= 1 ? `src="${esc(item.src)}"` : ``} data-src="${esc(item.src)}" ${item.poster ? `poster="${esc(item.poster)}"` : ''} playsinline ${state.settings.autoPlayNext !== false ? '' : 'loop'} ${(item.videoEdits?.muted || state.settings.audioMutedByDefault) ? 'muted' : ''} preload="none" aria-label="${esc(item.title)}" style="${videoEditStyle(item.videoEdits)}"></video>${item.videoEdits ? overlayHtml(item.videoEdits.overlayText, item.videoEdits.overlayPos) : ''}
+            <video class="fs-video" data-reel-vid="${idx}" ${videoEditAttrs(item.videoEdits)} ${idx <= 1 ? `src="${esc(item.src)}"` : ``} data-src="${esc(item.src)}" ${item.poster ? `poster="${esc(item.poster)}"` : ''} playsinline ${state.settings.autoPlayNext !== false ? '' : 'loop'} ${isMuted ? 'muted' : ''} preload="none" aria-label="${esc(item.title)}" style="${videoEditStyle(item.videoEdits)}"></video>${item.videoEdits ? overlayHtml(item.videoEdits.overlayText, item.videoEdits.overlayPos) : ''}
             <span class="fs-play-ind" aria-hidden="true">▶</span>
+            <span class="fs-heart-pop" aria-hidden="true">♥</span>
+            <div class="fs-ig-scrim-top" aria-hidden="true"></div>
+            <div class="fs-ig-scrim-bot" aria-hidden="true"></div>
+            <div class="fs-ig-rail" aria-label="Reel actions">
+              <button type="button" class="fs-ig-act ${item.liked?'on-like':''}" data-r-lk="${idx}" aria-label="Like reel">
+                <span class="fs-ig-ico">${item.liked?'♥':'♡'}</span>
+                <span class="fs-ig-lbl">${fmtReelCount(item.likes)}</span>
+              </button>
+              <button type="button" class="fs-ig-act" data-r-cm="${idx}" aria-label="Comment on reel">
+                <span class="fs-ig-ico">💬</span>
+                <span class="fs-ig-lbl" data-r-cm-cnt="${idx}">${fmtReelCount(cmtCnt)}</span>
+              </button>
+              <button type="button" class="fs-ig-act" data-r-sh="${idx}" aria-label="Share reel">
+                <span class="fs-ig-ico">↗</span>
+                <span class="fs-ig-lbl">Share</span>
+              </button>
+              <button type="button" class="fs-ig-act ${item.saved?'on-save':''}" data-r-sv="${idx}" aria-label="Save reel">
+                <span class="fs-ig-ico">${item.saved?'★':'☆'}</span>
+                <span class="fs-ig-lbl">Save</span>
+              </button>
+              <button type="button" class="fs-ig-act" data-r-rp="${idx}" aria-label="Report reel">
+                <span class="fs-ig-ico">⚑</span>
+              </button>
+            </div>
+            <div class="fs-ig-info">
+              <div class="fs-ig-creator">
+                <span class="av-wrap"><div class="av" style="width:34px;height:34px;font-size:12px;background:${esc(u?.color||'#2563EB')};border:1.5px solid rgba(255,255,255,0.85);">${avInner(item.creatorId||null, ini, item.creator)}</div>${presenceDotHtml(item.creatorId||item.creator, 'sm', u)}</span>
+                <span class="fs-ig-handle">@${esc(item.handle || 'sparzi.demo')}${verifiedBadgeHtml(item.creatorId||null, u, 13)}</span>
+                <button type="button" class="fs-ig-fol ${isFol?'on':''}" data-r-fl="${idx}">${isFol?'Subscribed':'Follow'}</button>
+              </div>
+              <p class="fs-ig-cap">${esc(item.caption || item.title)}</p>
+              <div class="fs-ig-audio"><span>♪</span><span>Original audio · ${esc(item.creator)}</span></div>
+            </div>
+            <div class="fs-prog-track" aria-hidden="true"><i class="fs-prog-fill" data-r-prog="${idx}"></i></div>
           </div>
         </section>`;
       }
@@ -4183,8 +4600,12 @@
         fsActiveIdx = 0;
 
         host.hidden = false;
-        host.innerHTML = `<div class="fs-reel-host" role="dialog" aria-modal="true" aria-label="Full-screen reel">
-          <button id="fsClose" class="fs-back-btn" type="button" aria-label="Back">← Back</button>
+        host.innerHTML = `<div class="fs-reel-host" role="dialog" aria-modal="true" aria-label="Instagram-style Reels">
+          <div class="fs-ig-hdr">
+            <button id="fsClose" class="fs-back-btn" type="button" aria-label="Back">← Back</button>
+            <span class="fs-ig-title">Reels</span>
+            <button id="fsMuteBtn" class="fs-mute-btn" type="button" aria-label="Toggle sound">${state.settings.audioMutedByDefault ? '🔇' : '🔊'}</button>
+          </div>
           <div id="fsReelScroll" class="fs-reel-scroll">
             ${fsReelItems.map((it, idx) => renderReelSlideHtml(it, idx)).join('')}
           </div>
@@ -4202,24 +4623,33 @@
             it.liked = !it.liked; it.likes += it.liked ? 1 : -1;
             const real = (typeof ensurePersistedPost === 'function' ? ensurePersistedPost(it.id) : null) || (typeof findAnyPostOrWatch === 'function' ? findAnyPostOrWatch(it.id) : null);
             if (real) { real.liked = it.liked; real.likes = it.likes; if (typeof recordSparkMl === 'function') recordSparkMl(real, it.liked ? 'like' : 'unlike', it.liked ? 2.2 : -1.2); save(); }
-            btn.classList.toggle('on', it.liked);
-            btn.textContent = `${it.liked ? '♥' : '♡'} ${it.likes}`;
+            btn.classList.toggle('on-like', it.liked);
+            const ic = btn.querySelector('.fs-ig-ico'); const lb = btn.querySelector('.fs-ig-lbl');
+            if (ic) ic.textContent = it.liked ? '♥' : '♡';
+            if (lb) lb.textContent = fmtReelCount(it.likes);
+            pulseBtnAnim(btn, 'anim-like', it.liked ? '♥' : '', '#FF3B7F');
             if (it.liked) refreshUpcomingReels(i);
+          });
+          root.querySelectorAll('[data-r-cm]').forEach(btn => btn.onclick = () => {
+            pulseBtnAnim(btn, 'anim-comment', '💬', '#60A5FA');
+            const ci = host.querySelector('#fsCmtInp'); if (ci) ci.focus();
           });
           root.querySelectorAll('[data-r-sv]').forEach(btn => btn.onclick = () => {
             const i = Number(btn.getAttribute('data-r-sv'));
             const it = fsReelItems[i]; if (!it) return;
             it.saved = !it.saved;
             const real = (typeof ensurePersistedPost === 'function' ? ensurePersistedPost(it.id) : null) || (typeof findAnyPostOrWatch === 'function' ? findAnyPostOrWatch(it.id) : null);
-            if (real) { real.saved = it.saved; if (typeof recordSparkMl === 'function') recordSparkMl(real, it.saved ? 'save' : 'unsave', it.saved ? 3.8 : -1.5); save(); }
-            btn.classList.toggle('on', it.saved);
-            btn.textContent = it.saved ? '★' : '☆';
+            if (real) { real.saved = it.saved; if (typeof recordSparkMl === 'function') recordSparkMl(real, it.saved ? 'save' : 'unsave', it.saved ? 3.8 : -1.5); saveSoon(); }
+            btn.classList.toggle('on-save', it.saved);
+            const ic = btn.querySelector('.fs-ig-ico'); if (ic) ic.textContent = it.saved ? '★' : '☆';
+            pulseBtnAnim(btn, 'anim-friend', it.saved ? '★' : '', '#FACC15');
             toast(it.saved ? 'Saved! Updating upcoming recs…' : 'Removed from Saved');
             if (it.saved) refreshUpcomingReels(i);
           });
           root.querySelectorAll('[data-r-sh]').forEach(btn => btn.onclick = () => {
             const i = Number(btn.getAttribute('data-r-sh'));
             const it = fsReelItems[i]; if (!it) return;
+            pulseBtnAnim(btn, 'anim-share', '↗', '#38BDF8');
             const real = (typeof findAnyPostOrWatch === 'function' ? findAnyPostOrWatch(it.id) : null) || it;
             if (typeof recordSparkMl === 'function') recordSparkMl(real, 'share', 3.6);
             if (typeof shareOrCopy === 'function') {
@@ -4228,6 +4658,36 @@
               toast('Video shared! Tuning upcoming videos…');
             }
             refreshUpcomingReels(i);
+          });
+          root.querySelectorAll('[data-r-rp]').forEach(btn => btn.onclick = () => {
+            const i = Number(btn.getAttribute('data-r-rp'));
+            const it = fsReelItems[i]; if (!it) return;
+            pulseBtnAnim(btn, 'anim-report', '⚑', '#F59E0B');
+            closeFullScreenReels();
+            openReport('video', it.id, it.title || 'Reel');
+          });
+          root.querySelectorAll('[data-r-fl]').forEach(btn => btn.onclick = () => {
+            const i = Number(btn.getAttribute('data-r-fl'));
+            const it = fsReelItems[i]; if (!it) return;
+            const nxt = !btn.classList.contains('on');
+            it.follow = nxt;
+            if (typeof syncCreatorSubscription === 'function') syncCreatorSubscription(it.creatorId || it.creator, nxt);
+            btn.classList.toggle('on', nxt);
+            btn.textContent = nxt ? 'Subscribed' : 'Follow';
+            pulseBtnAnim(btn, 'anim-friend', nxt ? '✓' : '', '#4EFF85');
+            saveSoon();
+            toast(nxt ? `Subscribed to ${it.creator}` : `Unsubscribed from ${it.creator}`);
+          });
+          root.querySelectorAll('video.fs-video').forEach(vid => {
+            if (vid.dataset.progBound) return;
+            vid.dataset.progBound = '1';
+            vid.addEventListener('timeupdate', () => {
+              const vi = vid.getAttribute('data-reel-vid');
+              const bar = host.querySelector(`[data-r-prog="${vi}"]`);
+              if (bar && Number.isFinite(vid.duration) && vid.duration > 0) {
+                bar.style.width = `${Math.min(100, (vid.currentTime / vid.duration) * 100).toFixed(1)}%`;
+              }
+            });
           });
           root.querySelectorAll('[data-r-nxt]').forEach(btn => btn.onclick = () => {
             const i = Number(btn.getAttribute('data-r-nxt'));
@@ -4279,19 +4739,51 @@
           fsReelLoading = false;
         };
 
+        bindSlideButtons(sc);
         host.querySelector('#fsClose').onclick = closeFullScreenReels;
+        const fsMuteBtn = host.querySelector('#fsMuteBtn');
+        if (fsMuteBtn) fsMuteBtn.onclick = () => {
+          state.settings.audioMutedByDefault = !state.settings.audioMutedByDefault;
+          const m = state.settings.audioMutedByDefault;
+          fsMuteBtn.textContent = m ? '🔇' : '🔊';
+          sc.querySelectorAll('video.fs-video').forEach(v => { v.muted = m; });
+          saveSoon();
+          toast(m ? 'Reels muted' : 'Reels sound on');
+        };
+        let lastReelTap = 0;
+        let singleTapTimer = null;
         sc.addEventListener('click', (e) => {
           const vid = e.target.closest && e.target.closest('video.fs-video');
           if (!vid) return;
+          const now = Date.now();
           const slide = vid.closest('.fs-reel-slide');
-          if (vid.paused) {
-            ensureVideoSrc(vid);
-            tryAutoPlayVideo(vid);
-            if (slide) slide.classList.remove('paused');
-          } else {
-            try { vid.pause(); } catch {}
-            if (slide) slide.classList.add('paused');
+          if (now - lastReelTap < 280) {
+            clearTimeout(singleTapTimer);
+            lastReelTap = 0;
+            if (slide) {
+              const idx = Number(slide.getAttribute('data-reel-idx'));
+              const it = fsReelItems[idx];
+              if (it && !it.liked) {
+                const lkBtn = slide.querySelector('[data-r-lk]');
+                if (lkBtn) lkBtn.click();
+              }
+              const pop = slide.querySelector('.fs-heart-pop');
+              if (pop) { pop.classList.remove('show'); void pop.offsetWidth; pop.classList.add('show'); setTimeout(() => pop.classList.remove('show'), 700); }
+            }
+            return;
           }
+          lastReelTap = now;
+          clearTimeout(singleTapTimer);
+          singleTapTimer = setTimeout(() => {
+            if (vid.paused) {
+              ensureVideoSrc(vid);
+              tryAutoPlayVideo(vid);
+              if (slide) slide.classList.remove('paused');
+            } else {
+              try { vid.pause(); } catch {}
+              if (slide) slide.classList.add('paused');
+            }
+          }, 260);
         });
         const cmtForm = host.querySelector('#fsCmtBar');
         const cmtInp = host.querySelector('#fsCmtInp');
@@ -4313,6 +4805,8 @@
               if (postObj && Array.isArray(postObj.comments)) {
                 postObj.comments.push({ authorId: state.user?.id || 'me', name: state.user?.displayName || 'You', time: 'Just now', body: txt });
               }
+              const _cc = host.querySelector(`[data-r-cm-cnt="${fsActiveIdx}"]`); if (_cc) _cc.textContent = fmtReelCount(state.watchComments[curItem.id].length);
+              pulseBtnAnim(host.querySelector('#fsCmtSend'), 'anim-comment', '💬', '#4EFF85');
               if (typeof awardWatchXp === 'function') awardWatchXp(10, 'qEngaged');
               if (typeof saveSoon === 'function') saveSoon();
               if (typeof scheduleWatchCommentReply === 'function' && curItem.creatorId !== state.user?.id) {
@@ -4470,7 +4964,7 @@
         releaseVideosIn(document.getElementById('vp'));
         pauseAllVideos();
         if (['home','watch','create','circles','my_space'].includes(next)) state.tab = next;
-        if (next !== 'messages') { state.selConv = null; chatDraftText = ''; keepChatFocus = false; document.body.classList.remove('in-chat', 'kb-open'); }
+        if (next !== 'messages') { state.selConv = null; chatDraftText = ''; keepChatFocus = false; if (typeof msgSelectMode !== 'undefined') { msgSelectMode = false; msgSelectedIds.clear(); } document.body.classList.remove('in-chat', 'kb-open'); }
         if (next !== 'circles') state.selCircle = null;
         if (next !== 'watch') { clearInterval(playTimer); state.playingId = null; disconnectWatchObserver(); }
         if (next !== 'live') { clearInterval(liveTimer); liveTimer = null; state.selLive = null; document.body.classList.remove('in-live'); }
@@ -4492,6 +4986,7 @@
       function openChangelog() {
         const h = document.getElementById('modalHost'); h.hidden = false;
         const items = [
+          ['v4.0.0 Major Update: Native IG/FB Layout, Animations, Reels, Messages & Recovery', 'Redesigned the entire platform as a true native iPhone & Android 3-row shell (header + scroll viewport + flush edge-to-edge bottom tab bar with zero peeking text, full-bleed mobile feed/watch cards, crisp Light/Dark modes, and centered 600px column on tablets/desktop). Added spring animations + floating bursts for Like, Comment, Repost, Report, Share, and Friend Request. Upgraded Full-Screen Reels to an Instagram-style display (Back + Reels header, mute toggle, right-side floating action rail, creator overlay + Follow pill, double-tap heart burst, playback progress bar, and bottom comment bar). Added Messages Mark All Read, Select / Select All + Delete, and Swipe Left to Delete. Added Watch Subscribers tab with synced creator subscriptions. Reopening the app now always lands on the Home Feed automatically. Added Forgot Username & Password recovery on Log In. Upgraded pull-to-refresh with a dual-gradient spinning ring and staggered new-post animations. Upgraded Spark Engine to v1.4 (seconds/today/overflow-safe freshness parsing, case-insensitive audience checks, and defensive null-guards).'],
           ['v3.11.0 Full Edge-to-Edge Flush Screen (No Black Bezels)', 'Removed the top and bottom black bezel gaps across the entire app on iPhone & Android: pinned .stage to true fixed inset: 0 (only resizing via visualViewport when the keyboard is actually open so closed-keyboard screens never stop short above the home indicator!), extended ambient background gradients seamlessly behind the status bar & home indicator on every screen (Home, Watch, Create, Circles, My Space, Messages/DM, Live, AI, Welcome, Login, Create Account, Settings, People, Notifications, and Reels), matched theme-color & manifest colors cleanly, tightened topbar safe-area padding, and tucked the floating dock cleanly above the home indicator.'],
           ['v3.10.1 Bug Fixes & Spark Engine v1.3 Firmware', 'Upgraded Spark Engine to v1.3 across both the live demo and main codebase: added word-boundary interest matching (so short terms like #art or #ai stop falsely boosting unrelated words), strict friends-only privacy gating inside Spark Shield, full-word freshness parsing (minutes/hours/days/weeks/months/years) with negative-value protection, hardened prototype-key guards (toString/valueOf/hasOwnProperty) & null-safe counters in recordSparkMl()/getVideoRecReason(), switched recordSparkMl() to debounced saveSoon() so Like/Repost/Save taps stay instant, and reset Profile Anthem animation cleanly on sign-out.'],
           ['v3.10.0 Auto-Play Reels & Clean Full-Screen Viewer', 'Reels now auto-play automatically when scrolled into view on Home and Watch (1 active video at a time, auto-pausing offscreen to keep speed & memory rock solid). Tapping any reel opens a clean edge-to-edge full-screen viewer showing just the video, a floating Back button (top-left), and a single Comment bar (bottom) — swipe continuously to the next reel forever until you tap Back!'],
@@ -4652,7 +5147,143 @@
         if (e.key === 'Escape') closeModal();
       });
 
+      // ---- v4.0.0 Interactive Action Animations & Floating Bursts ----
+      function spawnTapBurst(anchorEl, glyph, color = '#FF4D8D') {
+        if (!anchorEl || (state && state.settings && state.settings.reducedMotion)) return;
+        try {
+          const r = anchorEl.getBoundingClientRect ? anchorEl.getBoundingClientRect() : null;
+          if (!r || (!r.width && !r.height)) return;
+          const b = document.createElement('span');
+          b.className = 'sp-burst';
+          b.textContent = glyph;
+          b.style.left = `${Math.round(r.left + r.width / 2)}px`;
+          b.style.top = `${Math.round(r.top + r.height / 2)}px`;
+          b.style.color = color;
+          document.body.appendChild(b);
+          setTimeout(() => { try { b.remove(); } catch {} }, 680);
+        } catch {}
+      }
+      function pulseBtnAnim(el, cls, glyph = '', color = '#4EFF85') {
+        if (!el || (state && state.settings && state.settings.reducedMotion)) return;
+        try {
+          el.classList.remove(cls);
+          void el.offsetWidth;
+          el.classList.add(cls);
+          setTimeout(() => { try { el.classList.remove(cls); } catch {} }, 560);
+        } catch {}
+        if (glyph) spawnTapBurst(el, glyph, color);
+      }
+      let lastFriendAnimRect = null;
+
+      function openForgotModal(initialTab = 'password') {
+        let mode = initialTab === 'username' ? 'username' : 'password';
+        let query = '';
+        let msg = '';
+        let msgOk = false;
+        const h = document.getElementById('modalHost');
+        const draw = () => {
+          h.hidden = false;
+          const vault = loadVault();
+          const allHandles = Object.keys(vault).sort();
+          const filtered = allHandles.filter(hd => {
+            if (!query.trim()) return true;
+            const q = query.trim().toLowerCase().replace(/^@+/, '');
+            const nm = String(vault[hd]?.snapshot?.user?.displayName || '').toLowerCase();
+            return hd.includes(q) || nm.includes(q);
+          });
+          h.innerHTML = `<div class="modal-bg" id="mbg"><div class="modal" role="dialog" aria-modal="true" aria-label="Account recovery">
+            <div class="rb"><h3 class="t-s">Account Recovery</h3><button class="ico-btn" id="mclose" type="button" aria-label="Close">✕</button></div>
+            <div class="seg" style="display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--deep);padding:4px;border-radius:14px;border:1px solid var(--b-sub);">
+              <button type="button" class="chip ${mode==='password'?'on':''}" id="fgTabPw" style="justify-content:center;border:none;min-height:36px;">Forgot Password</button>
+              <button type="button" class="chip ${mode==='username'?'on':''}" id="fgTabUn" style="justify-content:center;border:none;min-height:36px;">Forgot Username</button>
+            </div>
+            ${msg ? `<div class="${msgOk?'pill p-em':'err'}" style="display:block;width:100%;text-align:left;padding:9px 11px;border-radius:12px;font-size:12.5px;line-height:1.4;">${esc(msg)}</div>` : ''}
+            ${mode === 'password' ? `
+              <p class="t-m" style="font-size:12px;line-height:1.42;">${hasCloudAuth() ? 'For accounts saved on this device, reset your password right below. Cloud-only resets require email verification once SMTP is connected.' : 'Reset the encrypted password for any account saved on this device (PBKDF2-SHA256).'}</p>
+              <div><label class="lbl" for="fgHandle">Username / Handle</label><input id="fgHandle" class="inp" placeholder="e.g. jordanlee.demo" value="${esc(allHandles[0] || '')}" autocapitalize="none" spellcheck="false"/></div>
+              <div><label class="lbl" for="fgNewPw">New Password (8+ chars)</label><input id="fgNewPw" class="inp" type="password" placeholder="Create a new password" autocomplete="new-password"/></div>
+              <div><label class="lbl" for="fgConfPw">Confirm New Password</label><input id="fgConfPw" class="inp" type="password" placeholder="Re-enter new password" autocomplete="new-password"/></div>
+              <button id="fgResetBtn" class="btn btn-p btn-w" type="button">Reset Password</button>
+            ` : `
+              <p class="t-m" style="font-size:12px;line-height:1.42;">Look up usernames saved on this device by display name or handle, or tap one to fill it into Log In.</p>
+              <div><label class="lbl" for="fgLookup">Search display name or handle</label><input id="fgLookup" class="inp" placeholder="Search saved accounts…" value="${esc(query)}"/></div>
+              <div class="col" style="gap:7px;max-height:220px;overflow-y:auto;">
+                ${filtered.length ? filtered.map(hd => {
+                  const dn = vault[hd]?.snapshot?.user?.displayName || hd;
+                  return `<button type="button" class="card" data-fg-use="${esc(hd)}" style="padding:10px 12px;flex-direction:row;align-items:center;justify-content:space-between;cursor:pointer;text-align:left;width:100%;">
+                    <div class="col" style="gap:1px;min-width:0;"><strong style="font-size:14px;">${esc(dn)}</strong><span class="t-m" style="font-size:12px;">@${esc(hd)}</span></div>
+                    <span class="pill p-em" style="flex-shrink:0;">Use →</span>
+                  </button>`;
+                }).join('') : `<div class="card" style="text-align:center;padding:14px;"><p class="t-m" style="font-size:12.5px;">${allHandles.length ? 'No matching usernames found.' : 'No custom accounts saved on this device yet. You can try a demo persona or tap Create Account!'}</p></div>`}
+              </div>
+            `}
+            <button class="btn btn-g btn-w" id="mclose2" type="button">Back to Log In</button>
+          </div></div>`;
+          const close = () => closeModal();
+          h.querySelector('#mclose').onclick = close;
+          h.querySelector('#mclose2').onclick = close;
+          h.querySelector('#mbg').onclick = (e) => { if (e.target.id === 'mbg') close(); };
+          h.querySelector('#fgTabPw').onclick = () => { mode = 'password'; msg = ''; draw(); };
+          h.querySelector('#fgTabUn').onclick = () => { mode = 'username'; msg = ''; draw(); };
+          if (mode === 'password') {
+            h.querySelector('#fgResetBtn').onclick = async () => {
+              const btn = h.querySelector('#fgResetBtn');
+              const hd = h.querySelector('#fgHandle').value.trim().toLowerCase().replace(/^@+/,'').replace(/[^a-z0-9._]/g,'');
+              const npw = h.querySelector('#fgNewPw').value;
+              const cpw = h.querySelector('#fgConfPw').value;
+              if (hd.length < 3) { msg = 'Enter a valid username (3+ chars).'; msgOk = false; draw(); return; }
+              if (npw.length < 8) { msg = 'New password must be at least 8 characters.'; msgOk = false; draw(); return; }
+              if (npw !== cpw) { msg = 'Passwords do not match.'; msgOk = false; draw(); return; }
+              const v = loadVault();
+              if (!v[hd]) {
+                msg = `No local account found for @${hd} on this device. Check Forgot Username or create a new account.`;
+                msgOk = false; draw(); return;
+              }
+              btn.disabled = true; btn.textContent = 'Resetting…';
+              try {
+                const salt = window.crypto.getRandomValues(new Uint8Array(16));
+                const hash = await derivePwHash(npw, salt);
+                v[hd].salt = bufToB64(salt);
+                v[hd].hash = bufToB64(hash);
+                v[hd].updatedAt = new Date().toISOString();
+                saveVault(v);
+                loginAttempts = 0; loginLockUntil = 0;
+                const lh = document.getElementById('lh'); if (lh) lh.value = hd;
+                msg = `Password updated for @${hd}! You can sign in now.`;
+                msgOk = true;
+                draw();
+                toast(`Password reset for @${hd} ✓`);
+              } catch (err) {
+                msg = (err && err.message) ? err.message : 'Could not reset password.';
+                msgOk = false; draw();
+              }
+            };
+          } else {
+            const inp = h.querySelector('#fgLookup');
+            if (inp) inp.oninput = (e) => {
+              query = e.target.value;
+              const pos = e.target.selectionStart || query.length;
+              draw();
+              const ni = h.querySelector('#fgLookup');
+              if (ni) { ni.focus(); try { ni.setSelectionRange(pos, pos); } catch {} }
+            };
+            h.querySelectorAll('[data-fg-use]').forEach(b => b.onclick = () => {
+              const hd = b.getAttribute('data-fg-use');
+              const lh = document.getElementById('lh');
+              if (lh) lh.value = hd;
+              closeModal();
+              const lpw = document.getElementById('lpw');
+              if (lpw) lpw.focus();
+              toast(`Filled @${hd} into Log In`);
+            });
+          }
+        };
+        draw();
+      }
+
       function openReport(type, id, label) {
+        const activeBtn = document.activeElement;
+        if (activeBtn && activeBtn.tagName === 'BUTTON') pulseBtnAnim(activeBtn, 'anim-report', '⚑', '#F59E0B');
         const h = document.getElementById('modalHost'); h.hidden = false;
         const reasons = ['Harassment or bullying', 'Unsafe for youth', 'Spam or scam', 'Privacy info exposed'];
         h.innerHTML = `<div class="modal-bg" id="mbg"><div class="modal" role="dialog" aria-modal="true" aria-label="Safety report">
@@ -4666,7 +5297,7 @@
         h.querySelectorAll('[data-r]').forEach(b => b.onclick = () => {
           state.reports.unshift({ id: `rep-${Date.now()}`, type, targetId: id, label, reason: b.getAttribute('data-r') });
           state.notifs.unshift({ id: `n-${Date.now()}`, cat: 'safety', grp: 'Today', title: 'Safety report queued (Simulated)', body: `${label} · ${b.getAttribute('data-r')}`, time: 'Just now', read: false, go: 'settings' });
-          closeModal(); save(); render(); toast('Safety report logged locally');
+          closeModal(); save(); render(); toast('⚑ Safety report submitted & logged locally');
         });
       }
 
@@ -5239,6 +5870,11 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
             ${savedHandles.length ? `<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;"><span class="t-m" style="font-size:11px;">Saved here:</span>${savedHandles.map(h => `<button type="button" class="chip" style="min-height:28px;padding:0 10px;font-size:11px;" data-fill-h="${esc(h)}">@${esc(h)}</button>`).join('')}</div>` : ''}
             <div id="lerr" class="err" hidden></div>
             <button id="lsub" class="btn btn-p btn-w" type="button">Sign In</button>
+            <div class="row" style="justify-content:center;gap:14px;padding-top:2px;">
+              <button id="lForgotPw" class="btn-g" type="button" style="border:none;background:none;color:var(--info);font-size:12.5px;font-weight:700;cursor:pointer;min-height:28px;padding:0;">Forgot password?</button>
+              <span class="t-m" style="opacity:.45;">·</span>
+              <button id="lForgotUn" class="btn-g" type="button" style="border:none;background:none;color:var(--info);font-size:12.5px;font-weight:700;cursor:pointer;min-height:28px;padding:0;">Forgot username?</button>
+            </div>
             <p class="t-m" style="font-size:11px;text-align:center;line-height:1.4;">${hasCloudAuth()?'Connected to Supabase Cloud — log in on any iPhone, iPad, or Android with your username & password.':'Currently saved encrypted on this device only (PBKDF2). Cross-device login turns on automatically once Supabase anon key is attached.'}</p>
           </div>
           <div class="auth-div">Or try a demo persona</div>
@@ -5248,6 +5884,8 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           </div></button>`).join('')}
         </div>`;
         vp.querySelector('#lb').onclick = () => go('welcome');
+        const fgPw = vp.querySelector('#lForgotPw'); if (fgPw) fgPw.onclick = () => openForgotModal('password');
+        const fgUn = vp.querySelector('#lForgotUn'); if (fgUn) fgUn.onclick = () => openForgotModal('username');
         const lpw = vp.querySelector('#lpw');
         vp.querySelector('#lpwEye').onclick = () => {
           const show = lpw.type === 'password';
@@ -5327,7 +5965,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         });
       }
 
-      // Sparzi Technologies — Spark Engine v1.3 (Personalized Content Ranking)
+      // Sparzi Technologies — Spark Engine v1.4 (Personalized Content Ranking)
       function sparkNormalize(value) {
         const n = Number(value);
         if (!Number.isFinite(n)) return 0;
@@ -5385,13 +6023,21 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         const l = String(label || '').trim().toLowerCase();
         if (!l || l.includes('just now') || l === 'now') return 100;
         if (/(^|\s)-\d+/.test(l)) return 18;
-        const m = l.match(/(?:^|\s)(\d+)\s*(?:m|min|mins|minute|minutes)\b/); if (m) return Math.max(58, Math.round(100 - Number(m[1]) * 0.7));
-        const h = l.match(/(?:^|\s)(\d+)\s*(?:h|hr|hrs|hour|hours)\b/); if (h) return Math.max(24, Math.round(58 - Number(h[1]) * 1.4));
+        const sec = l.match(/(?:^|\s)(\d+)\s*(?:s|sec|secs|second|seconds)\b/);
+        if (sec) { const n = Number(sec[1]); return Number.isFinite(n) ? Math.max(95, Math.round(100 - Math.min(60, n) * 0.08)) : 18; }
+        const m = l.match(/(?:^|\s)(\d+)\s*(?:m|min|mins|minute|minutes)\b/);
+        if (m) { const n = Number(m[1]); return Number.isFinite(n) ? Math.max(58, Math.round(100 - Math.min(n, 1000) * 0.7)) : 18; }
+        const h = l.match(/(?:^|\s)(\d+)\s*(?:h|hr|hrs|hour|hours)\b/);
+        if (h) { const n = Number(h[1]); return Number.isFinite(n) ? Math.max(24, Math.round(58 - Math.min(n, 1000) * 1.4)) : 18; }
+        if (l === 'today' || l.includes('earlier today')) return 62;
         if (l.includes('recent')) return 28;
         if (l.includes('yesterday')) return 20;
-        const d = l.match(/(?:^|\s)(\d+)\s*(?:d|day|days)\b/); if (d) return Math.max(8, Math.round(20 - Math.max(0, Number(d[1]) - 1) * 2.5));
-        const w = l.match(/(?:^|\s)(\d+)\s*(?:w|wk|wks|week|weeks)\b/); if (w) return Math.max(3, Math.round(10 - Number(w[1]) * 2));
-        const mo = l.match(/(?:^|\s)(\d+)\s*(?:mo|mos|month|months)\b/); if (mo) return Math.max(1, 4 - Number(mo[1]));
+        const d = l.match(/(?:^|\s)(\d+)\s*(?:d|day|days)\b/);
+        if (d) { const n = Number(d[1]); return Number.isFinite(n) ? Math.max(8, Math.round(20 - Math.max(0, Math.min(n, 1000) - 1) * 2.5)) : 8; }
+        const w = l.match(/(?:^|\s)(\d+)\s*(?:w|wk|wks|week|weeks)\b/);
+        if (w) { const n = Number(w[1]); return Number.isFinite(n) ? Math.max(3, Math.round(10 - Math.min(n, 1000) * 2)) : 3; }
+        const mo = l.match(/(?:^|\s)(\d+)\s*(?:mo|mos|month|months)\b/);
+        if (mo) { const n = Number(mo[1]); return Number.isFinite(n) ? Math.max(1, 4 - Math.min(n, 1000)) : 1; }
         if (/(?:^|\s)\d+\s*(?:y|yr|yrs|year|years)\b/.test(l)) return 1;
         return 18;
       }
@@ -7492,6 +8138,25 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
       }
       function toggleFriend(uid) {
         const u = findUser(uid); const nm = u ? u.displayName : 'this member';
+        const _fb = document.querySelector(`[data-tf="${uid}"]`) || document.activeElement;
+        if (_fb && _fb.getBoundingClientRect) {
+          const r = _fb.getBoundingClientRect();
+          if (r.width || r.height) lastFriendAnimRect = { left: r.left, top: r.top, width: r.width, height: r.height };
+        }
+        const _fireFriendBurst = (glyph, color) => {
+          if (state?.settings?.reducedMotion || !lastFriendAnimRect) return;
+          const b = document.createElement('span');
+          b.className = 'sp-burst'; b.textContent = glyph;
+          b.style.left = `${Math.round(lastFriendAnimRect.left + lastFriendAnimRect.width / 2)}px`;
+          b.style.top = `${Math.round(lastFriendAnimRect.top + lastFriendAnimRect.height / 2)}px`;
+          b.style.color = color;
+          document.body.appendChild(b);
+          setTimeout(() => { try { b.remove(); } catch {} }, 680);
+          setTimeout(() => {
+            const nw = document.querySelector(`[data-tf="${uid}"]`);
+            if (nw) pulseBtnAnim(nw, 'anim-friend', '', color);
+          }, 20);
+        };
         const isFr = state.friendIds.includes(uid);
         const wasIn = state.incomingFriendIds.includes(uid);
         const wasOut = state.outgoingFriendIds.includes(uid);
@@ -7513,6 +8178,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
               sn.incomingFriendIds = sn.incomingFriendIds.filter(x => x !== state.user.id);
             });
           }
+          _fireFriendBurst('✓', '#4EFF85');
           toast(`Accepted ${nm}'s friend request!`);
           if (u && u.isBot && state.settings.autoBotReplies !== false) {
             const t = setTimeout(() => {
@@ -7544,8 +8210,10 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
                 sn.incomingFriendIds = [state.user.id, ...sn.incomingFriendIds];
               }
             });
+            _fireFriendBurst('👋', '#38BDF8');
             toast(`Friend request sent to ${nm}!`);
           } else {
+            _fireFriendBurst('👋', '#38BDF8');
             toast(state.settings.autoBotReplies !== false
               ? `Friend request sent to ${nm} (Demo bot) — awaiting reply…`
               : `Friend request sent to ${nm} (pending)`);
@@ -8645,7 +9313,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
             <button class="pill p-em" data-sp="${p.id}" type="button" style="cursor:pointer;" aria-label="Spark score ${score.toFixed(2)}. Tap for breakdown">Spark ${score.toFixed(1)}</button>
           </div>
           ${spOpen?`<div style="background:var(--deep);border:1px solid var(--em-brd);border-radius:12px;padding:9px 11px;font-size:11.5px;color:var(--txt2);line-height:1.45;">
-            <strong style="color:var(--em-hi);display:block;margin-bottom:2px;">Spark Engine v1.3 + ML v2 · ${esc(algoName || 'Balanced Spark')} (${esc(algoCode || 'SPARK')}) · ${score.toFixed(2)} / 100</strong>
+            <strong style="color:var(--em-hi);display:block;margin-bottom:2px;">Spark Engine v1.4 + ML v2 · ${esc(algoName || 'Balanced Spark')} (${esc(algoCode || 'SPARK')}) · ${score.toFixed(2)} / 100</strong>
             Interest (${wPct('interest')}%): ${signals.interest} · Connection (${wPct('connection')}%): ${signals.connection} · Quality (${wPct('quality')}%): ${signals.quality}<br/>
             Engagement (${wPct('engagement')}%): ${signals.engagement} · Freshness (${wPct('freshness')}%): ${signals.freshness} · Discovery (${wPct('discovery')}%): ${signals.discovery}<br/>
             <strong style="color:var(--info);">ML Boost: ${boostLabel}</strong> · Format: ${esc(ml.format)}${ml.matchedTags?.length ? ` · Matched: ${esc(ml.matchedTags.map(t=>'#'+t).join(', '))}` : ' · Exploring new topics'}
@@ -8828,6 +9496,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
             b.classList.toggle('on', p.liked);
             b.setAttribute('aria-label', `Like (${p.likes})`);
             b.textContent = `${p.liked?'♥':'♡'} ${p.likes}`;
+            pulseBtnAnim(b, 'anim-like', p.liked ? '♥' : '', '#FF3B7F');
             saveSoon();
           });
           root.querySelectorAll('[data-rs]').forEach(b=>b.onclick=()=>{
@@ -8840,9 +9509,10 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
             b.classList.toggle('on', p.resparked);
             b.setAttribute('aria-label', `Repost (${p.resparks})`);
             b.textContent = `↻ ${p.resparks}`;
+            pulseBtnAnim(b, 'anim-repost', p.resparked ? '↻' : '', '#4EFF85');
             saveSoon(); toast(p.resparked?'Reposted · ML tuned':'Removed repost');
           });
-          root.querySelectorAll('[data-sh]').forEach(b=>b.onclick=()=>{const pid=b.getAttribute('data-sh');const p=findAnyPost(pid);if(p)openShareSheet(p);});
+          root.querySelectorAll('[data-sh]').forEach(b=>b.onclick=()=>{pulseBtnAnim(b,'anim-share','↗','#38BDF8');const pid=b.getAttribute('data-sh');const p=findAnyPost(pid);if(p)openShareSheet(p);});
           root.querySelectorAll('[data-sv]').forEach(b=>b.onclick=()=>{
             const pid=b.getAttribute('data-sv'); const p=ensurePersistedPost(pid)||findAnyPost(pid); if(!p)return;
             p.saved=!p.saved;
@@ -8857,7 +9527,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
             else if(p){state.user.pinnedPostId=pid;toast('Pinned to My Space');}
             save(); render();
           });
-          root.querySelectorAll('[data-cm]').forEach(b=>b.onclick=()=>{const id=b.getAttribute('data-cm');state.openCmts[id]=!state.openCmts[id];render();});
+          root.querySelectorAll('[data-cm]').forEach(b=>b.onclick=()=>{pulseBtnAnim(b,'anim-comment','💬','#60A5FA');const id=b.getAttribute('data-cm');state.openCmts[id]=!state.openCmts[id];setTimeout(()=>render(),95);});
           root.querySelectorAll('[data-cs]').forEach(b=>b.onclick=()=>{
             const id=b.getAttribute('data-cs'); const inp=vp.querySelector(`[data-ci="${id}"]`); const val=clean(inp?.value||'',280);
             if(!val)return;
@@ -8881,7 +9551,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           });
           root.querySelectorAll('[data-mt]').forEach(b=>b.onclick=()=>{const id=b.getAttribute('data-mt');if(!state.muted.includes(id))state.muted.push(id);recordSparkMl({authorId:id,tags:[]},'mute',-2.5);save();render();toast('Account muted · ML updated');});
           root.querySelectorAll('[data-bl]').forEach(b=>b.onclick=()=>{const id=b.getAttribute('data-bl');if(!state.blocked.includes(id))state.blocked.push(id);recordSparkMl({authorId:id,tags:[]},'block',-5.0);save();render();toast('Account blocked · ML updated');});
-          root.querySelectorAll('[data-rp]').forEach(b=>b.onclick=()=>openReport('post',b.getAttribute('data-rp'),b.getAttribute('data-rpl')));
+          root.querySelectorAll('[data-rp]').forEach(b=>b.onclick=()=>{pulseBtnAnim(b,'anim-report','⚑','#F59E0B');openReport('post',b.getAttribute('data-rp'),b.getAttribute('data-rpl'));});
           if (dwellObserver) {
             if (root.matches && root.matches('article[data-pid]')) dwellObserver.observe(root);
             root.querySelectorAll('article[data-pid]').forEach(card => dwellObserver.observe(card));
@@ -9203,6 +9873,29 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         </div>`;
       }
 
+      function syncCreatorSubscription(creatorKey, val) {
+        const key = String(creatorKey || '');
+        if (!key) return;
+        const on = Boolean(val);
+        [...(state.watch || []), ...(sessionWatchExtras || [])].forEach(it => {
+          if (it && (it.creatorId === key || it.creator === key)) it.follow = on;
+        });
+        if (!Array.isArray(state.subscribedCreatorIds)) state.subscribedCreatorIds = [];
+        if (on) { if (!state.subscribedCreatorIds.includes(key)) state.subscribedCreatorIds.push(key); }
+        else state.subscribedCreatorIds = state.subscribedCreatorIds.filter(x => x !== key);
+      }
+      function getSubscribedCreatorsList() {
+        const map = new Map();
+        [...(state.watch || []), ...(sessionWatchExtras || [])].forEach(w => {
+          if (!w || !w.follow) return;
+          const k = w.creatorId || w.creator;
+          if (!map.has(k)) {
+            map.set(k, { key: k, creatorId: w.creatorId || '', name: w.creator || 'Creator', handle: w.handle || 'creator.demo', latestId: w.id, latestTitle: w.title || '', videoCount: 0, latestPoster: w.poster || getPhotoByKey(w.thumbKey || WATCH_THUMBS[w.id]) || '' });
+          }
+          map.get(k).videoCount++;
+        });
+        return Array.from(map.values());
+      }
       function renderWatchCardHtml(w, recMeta = null) {
         ensureWatchV2State();
         const pl = state.playingId === w.id;
@@ -9301,7 +9994,8 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         const wMlSum = getSparkMlSummary();
         const historyItems = state.watchHistory || [];
         const savedCnt = baseVisible.filter(w => w.saved).length;
-        const followCnt = baseVisible.filter(w => w.follow).length;
+        const subCreators = getSubscribedCreatorsList();
+        const followCnt = subCreators.length;
 
         const bindWatchCards = (root) => {
           root.querySelectorAll('[data-pl]').forEach(el => el.onclick = () => {
@@ -9314,10 +10008,29 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           });
           root.querySelectorAll('[data-wup]').forEach(b => b.onclick = () => { const uid = b.getAttribute('data-wup'); if (uid) openUserProfile(uid); });
           root.querySelectorAll('[data-wtag]').forEach(b => b.onclick = () => { watchSearchQuery = b.getAttribute('data-wtag'); watchViewTab = 'for_you'; state.watchFilter = 'all'; rWatch(vp); });
-          root.querySelectorAll('[data-wf]').forEach(b => b.onclick = () => { const wid = b.getAttribute('data-wf'); const w = findWatchItem(wid); if (w) { w.follow = !w.follow; recordSparkMl(w, w.follow ? 'like' : 'unlike', w.follow ? 3.0 : -1.0); b.classList.toggle('on', w.follow); b.classList.toggle('off', !w.follow); b.textContent = w.follow ? 'Subscribed' : 'Subscribe'; if (w.follow) awardWatchXp(5, 'qLikedSaved'); saveSoon(); toast(w.follow ? `Subscribed to ${w.creator}` : `Unsubscribed from ${w.creator}`); } });
-          root.querySelectorAll('[data-wl]').forEach(b => b.onclick = () => { const wid = b.getAttribute('data-wl'); const w = findWatchItem(wid); if (w) { w.liked = !w.liked; w.likes += w.liked ? 1 : -1; recordSparkMl(w, w.liked ? 'like' : 'unlike', w.liked ? 2.2 : -1.2); b.classList.toggle('on', w.liked); b.textContent = `👍 ${w.likes >= 1000 ? (w.likes/1000).toFixed(1).replace(/\.0$/,'')+'K' : w.likes}`; if (w.liked) awardWatchXp(5, 'qLikedSaved'); saveSoon(); } });
+          root.querySelectorAll('[data-wf]').forEach(b => b.onclick = () => {
+            const wid = b.getAttribute('data-wf'); const w = findWatchItem(wid);
+            if (!w) return;
+            const nextVal = !w.follow;
+            if (typeof syncCreatorSubscription === 'function') syncCreatorSubscription(w.creatorId || w.creator, nextVal);
+            else w.follow = nextVal;
+            recordSparkMl(w, nextVal ? 'like' : 'unlike', nextVal ? 3.0 : -1.0);
+            pulseBtnAnim(b, 'anim-friend', nextVal ? '✓' : '', '#4EFF85');
+            document.querySelectorAll(`[data-wf]`).forEach(ob => {
+              const ow = findWatchItem(ob.getAttribute('data-wf'));
+              if (ow && (ow.creatorId === w.creatorId || ow.creator === w.creator)) {
+                ob.classList.toggle('on', nextVal); ob.classList.toggle('off', !nextVal);
+                ob.textContent = nextVal ? 'Subscribed' : 'Subscribe';
+              }
+            });
+            if (nextVal) awardWatchXp(5, 'qLikedSaved');
+            saveSoon();
+            toast(nextVal ? `Subscribed to ${w.creator}` : `Unsubscribed from ${w.creator}`);
+          });
+          root.querySelectorAll('[data-wl]').forEach(b => b.onclick = () => { const wid = b.getAttribute('data-wl'); const w = findWatchItem(wid); if (w) { w.liked = !w.liked; w.likes += w.liked ? 1 : -1; recordSparkMl(w, w.liked ? 'like' : 'unlike', w.liked ? 2.2 : -1.2); b.classList.toggle('on', w.liked); b.textContent = `👍 ${w.likes >= 1000 ? (w.likes/1000).toFixed(1).replace(/\.0$/,'')+'K' : w.likes}`; pulseBtnAnim(b, 'anim-like', w.liked ? '♥' : '', '#FF3B7F'); if (w.liked) awardWatchXp(5, 'qLikedSaved'); saveSoon(); } });
           root.querySelectorAll('[data-ws]').forEach(b => b.onclick = () => { const wid = b.getAttribute('data-ws'); const w = findWatchItem(wid); if (w) { w.saved = !w.saved; recordSparkMl(w, w.saved ? 'save' : 'unsave', w.saved ? 3.5 : -1.5); b.classList.toggle('on', w.saved); b.textContent = w.saved ? '★' : '☆'; if (w.saved) awardWatchXp(5, 'qLikedSaved'); saveSoon(); toast(w.saved ? 'Saved to Watch library' : 'Removed from Saved'); } });
           root.querySelectorAll('[data-wsh]').forEach(b => b.onclick = () => {
+            pulseBtnAnim(b, 'anim-share', '↗', '#38BDF8');
             const w = findWatchItem(b.getAttribute('data-wsh')); if (!w) return;
             awardWatchXp(5, 'qEngaged');
             shareOrCopy(w.title, `Check out "${w.title}" by ${w.creator} on Sparzi Watch! ${SHARE_SIGNUP_URL}`, SHARE_SIGNUP_URL, 'Video link copied! (+5 Watch XP)');
@@ -9330,7 +10043,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
             document.querySelectorAll('[data-wspd]').forEach(btn => { btn.textContent = `${watchSpeed}×`; });
             toast(`Playback speed: ${watchSpeed}×`);
           });
-          root.querySelectorAll('[data-wcm]').forEach(b => b.onclick = () => { const id = b.getAttribute('data-wcm'); watchOpenCmts[id] = !watchOpenCmts[id]; render(); });
+          root.querySelectorAll('[data-wcm]').forEach(b => b.onclick = () => { pulseBtnAnim(b, 'anim-comment', '💬', '#60A5FA'); const id = b.getAttribute('data-wcm'); watchOpenCmts[id] = !watchOpenCmts[id]; setTimeout(()=>render(),90); });
           root.querySelectorAll('[data-wcs]').forEach(b => b.onclick = () => {
             const wid = b.getAttribute('data-wcs'); const inp = vp.querySelector(`[data-wci="${wid}"]`);
             const val = clean(inp?.value || '', 240); if (!val) return;
@@ -9348,7 +10061,29 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         };
 
         let bodyHtml = '';
-        if (watchViewTab === 'history') {
+        if (watchViewTab === 'subscribers') {
+          bodyHtml = `<div class="rb"><strong style="font-size:13.5px;">Subscribed Creators (${subCreators.length})</strong><span class="t-m" style="font-size:11.5px;">Tap any creator to watch or manage</span></div>
+            ${subCreators.length ? subCreators.map(sc => {
+              const u = sc.creatorId ? findUser(sc.creatorId) : null;
+              const ini = sc.name.split(/\s+/).map(x=>x[0]).join('').slice(0,2).toUpperCase();
+              return `<div class="card" style="padding:11px 12px;gap:9px;">
+                <div class="row" style="gap:10px;">
+                  <button data-wsub-prof="${esc(sc.creatorId)}" type="button" style="background:none;border:none;padding:0;cursor:pointer;flex-shrink:0;" aria-label="View ${esc(sc.name)}">
+                    <span class="av-wrap"><div class="av" style="width:46px;height:46px;background:${esc(u?.color || '#2563EB')};">${avInner(sc.creatorId || null, ini, sc.name)}</div>${presenceDotHtml(sc.creatorId || sc.name, '', u)}</span>
+                  </button>
+                  <div class="col grow" style="gap:2px;min-width:0;">
+                    <strong style="font-size:14.5px;display:inline-flex;align-items:center;gap:4px;">${esc(sc.name)}${verifiedBadgeHtml(sc.creatorId || null, u, 13)}</strong>
+                    <span class="t-m" style="font-size:11.5px;">@${esc(sc.handle)} · ${sc.videoCount} video${sc.videoCount===1?'':'s'}</span>
+                  </div>
+                  <button class="yt-sub on" data-wsub-tog="${esc(sc.key)}" data-wsub-nm="${esc(sc.name)}" type="button">Subscribed ✓</button>
+                </div>
+                <div class="rb" style="gap:8px;background:var(--deep);border:1px solid var(--b-sub);border-radius:12px;padding:7px 9px;">
+                  <span class="t-2" style="font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Latest: ${esc(sc.latestTitle)}</span>
+                  <button class="btn btn-p btn-sm" data-fs-vid="${esc(sc.latestId)}" type="button" style="min-height:30px;padding:0 11px;font-size:11.5px;flex-shrink:0;">▶ Watch</button>
+                </div>
+              </div>`;
+            }).join('') : `<div class="card" style="text-align:center;gap:10px;padding:22px 14px;"><p class="t-m">You aren’t subscribed to any creators yet. Tap Subscribe on any video in Watch!</p><button id="wSubBrowse" class="btn btn-p btn-sm" type="button" style="align-self:center;">Browse Videos</button></div>`}`;
+        } else if (watchViewTab === 'history') {
           bodyHtml = `<div class="rb"><strong style="font-size:13.5px;">Recently Watched (${historyItems.length})</strong>${historyItems.length ? `<button id="wHistClr" class="btn-g" style="border:none;font-size:11.5px;min-height:24px;padding:0;color:var(--muted);cursor:pointer;" type="button">Clear</button>` : ''}</div>
             ${historyItems.length ? historyItems.map(h => {
               const tSrc = h.poster || getPhotoByKey(h.thumbKey);
@@ -9428,12 +10163,13 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           ${renderWatchStreakCard()}
           <div class="rail" aria-label="Watch views">
             <button class="chip ${watchViewTab==='for_you'?'on':''}" data-wv="for_you" type="button">For You</button>
-            <button class="chip ${watchViewTab==='following'?'on':''}" data-wv="following" type="button">Following (${followCnt})</button>
+            <button class="chip ${watchViewTab==='subscribers'?'on':''}" data-wv="subscribers" type="button">★ Subscribers (${followCnt})</button>
+            <button class="chip ${watchViewTab==='following'?'on':''}" data-wv="following" type="button">Following</button>
             <button class="chip ${watchViewTab==='saved'?'on':''}" data-wv="saved" type="button">Saved (${savedCnt})</button>
             <button class="chip ${watchViewTab==='history'?'on':''}" data-wv="history" type="button">↺ History</button>
             <button class="chip ${watchViewTab==='playlists'?'on':''}" data-wv="playlists" type="button">📚 Playlists (${state.watchPlaylists.length})</button>
           </div>
-          ${watchViewTab !== 'history' && watchViewTab !== 'playlists' ? `<div class="row" style="gap:6px;">
+          ${watchViewTab !== 'history' && watchViewTab !== 'playlists' && watchViewTab !== 'subscribers' ? `<div class="row" style="gap:6px;">
             <input id="wq" class="inp grow" placeholder="Search videos, creators, or #tags…" value="${esc(watchSearchQuery)}" style="min-height:40px;border-radius:999px;padding:7px 14px;"/>
             <button id="ccT" class="chip ${state.settings.captionsAlwaysOn?'on':''}" type="button" style="min-height:38px;padding:0 10px;">CC</button>
             <button id="auT" class="chip ${!state.settings.audioMutedByDefault?'on':''}" type="button" style="min-height:38px;padding:0 10px;">${state.settings.audioMutedByDefault?'🔇':'🔊'}</button>
@@ -9451,6 +10187,12 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         </div>`;
 
         disconnectWatchObserver();
+        const wSubBrowse = vp.querySelector('#wSubBrowse'); if (wSubBrowse) wSubBrowse.onclick = () => { watchViewTab = 'for_you'; rWatch(vp); };
+        vp.querySelectorAll('[data-wsub-prof]').forEach(b => b.onclick = () => { const uid = b.getAttribute('data-wsub-prof'); if (uid) openUserProfile(uid); });
+        vp.querySelectorAll('[data-wsub-tog]').forEach(b => b.onclick = () => {
+          const k = b.getAttribute('data-wsub-tog'); const nm = b.getAttribute('data-wsub-nm') || 'creator';
+          syncCreatorSubscription(k, false); saveSoon(); toast(`Unsubscribed from ${nm}`); rWatch(vp);
+        });
         const wStreamEl = vp.querySelector('#watchStream');
         if (wStreamEl) { bindWatchCards(wStreamEl); attachInlineReelAutoplay(wStreamEl); }
 
@@ -10899,6 +11641,17 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         });
       }
 
+      let msgSelectMode = false;
+      let msgSelectedIds = new Set();
+      function deleteConversationsByIds(ids) {
+        const drop = new Set(ids || []);
+        if (!drop.size) return 0;
+        const before = state.convs.length;
+        state.convs = state.convs.filter(c => !drop.has(c.id));
+        if (drop.has(state.selConv)) { state.selConv = null; chatDraftText = ''; keepChatFocus = false; document.body.classList.remove('in-chat', 'kb-open'); }
+        drop.forEach(id => msgSelectedIds.delete(id));
+        return before - state.convs.length;
+      }
       function rMessages(vp) {
         const bl=new Set(state.blocked);
         const list=state.convs.filter(c=>!bl.has(c.pid)&&(!state.msgQuery||c.name.toLowerCase().includes(state.msgQuery.toLowerCase())));
@@ -11009,17 +11762,140 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           vp.querySelector('#minp').onkeydown=(e)=>{if(e.key==='Enter'){e.preventDefault();send();}};
           return;
         }
-        vp.innerHTML = `<div class="pad"><div class="rb"><h1 class="t-h">Inbox</h1><div class="row" style="gap:6px;"><span class="pill p-em">DM: ${esc(state.settings.dmPolicy.replace(/_/g,' '))}</span><button id="mNew" class="btn btn-p btn-sm" type="button" style="min-height:32px;padding:0 11px;font-size:12px;">+ New</button></div></div>
+        const totalUnread = list.reduce((s,c)=>s+(Number(c.unread)||0),0);
+        const allVisSelected = list.length > 0 && list.every(c => msgSelectedIds.has(c.id));
+        const selCount = msgSelectedIds.size;
+        vp.innerHTML = `<div class="pad">
+          <div class="rb" style="gap:6px;flex-wrap:wrap;">
+            <h1 class="t-h">Inbox</h1>
+            <div class="row" style="gap:5px;flex-wrap:wrap;">
+              ${!msgSelectMode && list.length ? `<button id="mMarkAll" class="chip ${totalUnread?'on':''}" type="button" style="min-height:32px;padding:0 10px;font-size:11.5px;" ${totalUnread?'':'aria-label="All messages read"'}>✓ Mark All Read${totalUnread?` (${totalUnread})`:''}</button>` : ''}
+              ${list.length ? `<button id="mSelToggle" class="chip ${msgSelectMode?'on':''}" type="button" style="min-height:32px;padding:0 10px;font-size:11.5px;">${msgSelectMode?'Done':'Select'}</button>` : ''}
+              <button id="mNew" class="btn btn-p btn-sm" type="button" style="min-height:32px;padding:0 11px;font-size:12px;">+ New</button>
+            </div>
+          </div>
+          ${msgSelectMode ? `<div class="msg-bulk-bar">
+            <button id="mSelAll" class="btn btn-s btn-sm" type="button" style="min-height:34px;padding:0 12px;font-size:12px;">${allVisSelected?'Clear All':'Select All'}</button>
+            <span class="t-m" style="font-size:12px;font-weight:700;">${selCount} selected</span>
+            <button id="mDelSel" class="btn btn-sm" type="button" style="min-height:34px;padding:0 12px;font-size:12px;background:${selCount?'#DC2626':'rgba(255,255,255,0.08)'};color:${selCount?'#FFFFFF':'var(--muted)'};border-color:${selCount?'#DC2626':'var(--b-sub)'};" ${selCount?'':'disabled'}>🗑 Delete (${selCount})</button>
+          </div>` : `<div class="row" style="gap:6px;align-items:center;justify-content:space-between;"><span class="pill p-em" style="font-size:10.5px;">DM: ${esc(state.settings.dmPolicy.replace(/_/g,' '))}</span><span class="t-m" style="font-size:11px;">← Swipe left on any chat to delete</span></div>`}
           <input id="mq" class="inp" placeholder="Search conversations…" value="${esc(state.msgQuery)}" style="min-height:42px;border-radius:999px;padding:8px 15px;"/>
-          ${list.map(c=>{const pt=findUser(c.pid);const tag=pt&&pt.isMemberAccount?'<span class="pill p-em" style="padding:1px 6px;font-size:9.5px;">Member</span>':'<span class="pill p-i" style="padding:1px 6px;font-size:9.5px;">Bot</span>';return `<button class="card" data-cv="${c.id}" type="button" style="text-align:left;cursor:pointer;width:100%;"><div class="row" style="gap:10px;">
-            <span class="av-wrap"><div class="av" style="background:${esc(c.color)};width:46px;height:46px;flex-shrink:0;">${avInner(c.pid, c.initials, c.name)}</div>${presenceDotHtml(c.pid)}</span>
-            <div class="grow col" style="gap:2px;min-width:0;"><div class="rb" style="gap:6px;"><div class="row" style="gap:4px;min-width:0;"><strong style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(c.name)}</strong>${verifiedBadgeHtml(c.pid, pt, 13)}${tag}</div><span class="t-m" style="flex-shrink:0;">${esc(c.time)}</span></div><span class="t-2" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(c.prev)}</span></div>
-            ${c.unread?`<span class="pill" style="background:var(--em);color:var(--on-em);">${c.unread}</span>`:''}
-          </div></button>`;}).join('')||'<div class="card" style="text-align:center;"><p class="t-m">No conversations found. Tap + New to message friends or bots!</p></div>'}
+          <div class="msg-list-wrap">
+            ${list.map(c=>{
+              const pt=findUser(c.pid);
+              const tag=pt&&pt.isMemberAccount?'<span class="pill p-em" style="padding:1px 6px;font-size:9.5px;">Member</span>':'<span class="pill p-i" style="padding:1px 6px;font-size:9.5px;">Bot</span>';
+              const isSel = msgSelectedIds.has(c.id);
+              return `<div class="msg-swipe-row" data-sw-row="${esc(c.id)}">
+                <button type="button" class="msg-swipe-del" data-del-cv="${esc(c.id)}" aria-label="Delete conversation with ${esc(c.name)}">🗑 Delete</button>
+                <button class="card msg-row-fg ${isSel?'is-sel':''}" data-cv="${esc(c.id)}" type="button">
+                  <div class="row" style="gap:10px;width:100%;">
+                    ${msgSelectMode ? `<span class="msg-chk ${isSel?'on':''}" aria-hidden="true">${isSel?'✓':''}</span>` : ''}
+                    <span class="av-wrap"><div class="av" style="background:${esc(c.color)};width:46px;height:46px;flex-shrink:0;">${avInner(c.pid, c.initials, c.name)}</div>${presenceDotHtml(c.pid)}</span>
+                    <div class="grow col" style="gap:2px;min-width:0;"><div class="rb" style="gap:6px;"><div class="row" style="gap:4px;min-width:0;"><strong style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(c.name)}</strong>${verifiedBadgeHtml(c.pid, pt, 13)}${tag}</div><span class="t-m" style="flex-shrink:0;">${esc(c.time)}</span></div><span class="t-2" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(c.prev)}</span></div>
+                    ${!msgSelectMode && c.unread?`<span class="pill" style="background:var(--em);color:var(--on-em);">${c.unread}</span>`:''}
+                  </div>
+                </button>
+              </div>`;
+            }).join('')||'<div class="card" style="text-align:center;"><p class="t-m">No conversations found. Tap + New to message friends or bots!</p></div>'}
+          </div>
         </div>`;
         const mNew = vp.querySelector('#mNew'); if (mNew) mNew.onclick = () => { state.peopleTab = 'friends'; go('people'); };
+        const mMarkAll = vp.querySelector('#mMarkAll');
+        if (mMarkAll) mMarkAll.onclick = () => {
+          const blNow = new Set(state.blocked);
+          let cleared = 0;
+          state.convs.forEach(c => { if (!blNow.has(c.pid) && c.unread) { cleared += c.unread; c.unread = 0; } });
+          pulseBtnAnim(mMarkAll, 'anim-friend', '✓', '#4EFF85');
+          save(); render();
+          toast(cleared ? `Marked all read (${cleared} cleared)` : 'All messages are already read');
+        };
+        const mSelToggle = vp.querySelector('#mSelToggle');
+        if (mSelToggle) mSelToggle.onclick = () => {
+          msgSelectMode = !msgSelectMode;
+          if (!msgSelectMode) msgSelectedIds.clear();
+          render();
+        };
+        const mSelAll = vp.querySelector('#mSelAll');
+        if (mSelAll) mSelAll.onclick = () => {
+          if (allVisSelected) list.forEach(c => msgSelectedIds.delete(c.id));
+          else list.forEach(c => msgSelectedIds.add(c.id));
+          render();
+        };
+        const mDelSel = vp.querySelector('#mDelSel');
+        if (mDelSel) mDelSel.onclick = () => {
+          const n = deleteConversationsByIds(Array.from(msgSelectedIds));
+          if (n) {
+            if (!state.convs.length) msgSelectMode = false;
+            save(); render();
+            toast(`Deleted ${n} conversation${n===1?'':'s'}`);
+          }
+        };
         vp.querySelector('#mq').oninput=(e)=>{state.msgQuery=e.target.value;render();const el=vp.querySelector('#mq');el.focus();el.setSelectionRange(el.value.length,el.value.length);};
-        vp.querySelectorAll('[data-cv]').forEach(b=>b.onclick=()=>{const c=state.convs.find(x=>x.id===b.getAttribute('data-cv'));if(!c)return;const deny=canDmUser(c.pid);if(deny){toast(deny);return;}c.unread=0;state.selConv=c.id;toastEl.classList.add('chat');save();render();});
+        let openSwipeRow = null;
+        vp.querySelectorAll('[data-del-cv]').forEach(b => b.onclick = (e) => {
+          e.stopPropagation();
+          const cid = b.getAttribute('data-del-cv');
+          const n = deleteConversationsByIds([cid]);
+          if (n) { save(); render(); toast('Conversation deleted'); }
+        });
+        vp.querySelectorAll('[data-cv]').forEach(b => {
+          let sx = 0, sy = 0, dx = 0, swiping = false, moved = false;
+          const row = b.closest('.msg-swipe-row');
+          const start = (x, y) => {
+            if (msgSelectMode) return;
+            sx = x; sy = y; dx = 0; swiping = true; moved = false;
+            if (openSwipeRow && openSwipeRow !== row) {
+              const prevFg = openSwipeRow.querySelector('.msg-row-fg');
+              if (prevFg) prevFg.style.transform = '';
+              openSwipeRow.classList.remove('swiped');
+              openSwipeRow = null;
+            }
+          };
+          const move = (x, y, ev) => {
+            if (!swiping || msgSelectMode) return;
+            dx = x - sx;
+            const dy = y - sy;
+            if (!moved && Math.abs(dy) > Math.abs(dx) && Math.abs(dy) > 8) { swiping = false; return; }
+            if (Math.abs(dx) > 8) {
+              moved = true;
+              const baseOffset = row.classList.contains('swiped') ? -86 : 0;
+              const nextX = Math.max(-108, Math.min(0, baseOffset + dx));
+              b.style.transition = 'none';
+              b.style.transform = `translateX(${nextX}px)`;
+              if (ev && ev.cancelable) ev.preventDefault();
+            }
+          };
+          const end = () => {
+            if (!swiping) return;
+            swiping = false;
+            b.style.transition = '';
+            if (moved) {
+              const wasOpen = row.classList.contains('swiped');
+              const finalOpen = wasOpen ? dx < 28 : dx < -46;
+              if (finalOpen) { b.style.transform = 'translateX(-86px)'; row.classList.add('swiped'); openSwipeRow = row; }
+              else { b.style.transform = ''; row.classList.remove('swiped'); if (openSwipeRow === row) openSwipeRow = null; }
+            }
+          };
+          b.addEventListener('touchstart', e => { if (e.touches.length === 1) start(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
+          b.addEventListener('touchmove', e => { if (e.touches.length === 1) move(e.touches[0].clientX, e.touches[0].clientY, e); }, { passive: false });
+          b.addEventListener('touchend', end, { passive: true });
+          b.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse' && e.button === 0) start(e.clientX, e.clientY); });
+          b.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') move(e.clientX, e.clientY, e); });
+          b.addEventListener('pointerup', e => { if (e.pointerType === 'mouse') end(); });
+          b.onclick = () => {
+            if (moved) { moved = false; return; }
+            if (row && row.classList.contains('swiped')) { b.style.transform = ''; row.classList.remove('swiped'); openSwipeRow = null; return; }
+            const cid = b.getAttribute('data-cv');
+            if (msgSelectMode) {
+              if (msgSelectedIds.has(cid)) msgSelectedIds.delete(cid);
+              else msgSelectedIds.add(cid);
+              render(); return;
+            }
+            const c = state.convs.find(x => x.id === cid); if (!c) return;
+            const deny = canDmUser(c.pid); if (deny) { toast(deny); return; }
+            c.unread = 0; state.selConv = c.id; toastEl.classList.add('chat'); save(); render();
+          };
+        });
       }
 
       function rNotifs(vp) {
@@ -11212,7 +12088,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           <section class="card" style="align-items:center;text-align:center;gap:6px;border-color:rgba(78,255,133,0.22);">
             <span class="brand-word" style="font-size:26px;">sparzi<span class="brand-dot">.</span></span>
             <p class="t-2" style="font-style:italic;font-weight:700;color:var(--txt);">Your World. Your People. Your Spark.</p>
-            <span class="t-m">Sparzi Mobile 2.0 · Update v${APP_VERSION} · Spark Engine v1.3</span>
+            <span class="t-m">Sparzi Mobile 2.0 · Update v${APP_VERSION} · Spark Engine v1.4</span>
             ${(() => { const rd = getNextReleaseDates(); return `<span class="t-m" style="font-size:11px;color:var(--info);">Mini fixes: Tue biweekly (${esc(rd.miniStr)})</span><span class="t-m" style="font-size:11px;color:var(--em-hi);">Major update: End of month (${esc(rd.majorStr)})</span>`; })()}
             <div class="row wrap" style="justify-content:center;gap:8px;margin-top:4px;">
               <button id="updCtr" class="chip ai-chip" type="button" style="min-height:34px;font-size:12px;">Schedule &amp; Feedback${state.feedback.length ? ` (${state.feedback.length})` : ''}</button>
@@ -11347,7 +12223,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           draft={ body:'', aud:'circles', cid:'c-build', tone:'none', tags:'', pollOn:false, pq:'', po1:'', po2:'', media:null, alt:'', postToReels:true };
           liveDraft={ title:'', cid:'c-build', tone:'cafe', aud:'circles', caps:true, shield:true };
           state.auth=false; state.user=null; state.typingConv=null;
-          state.playingId=null; state.selConv=null; state.selCircle=null; state.selProfile=null; state.selLive=null; if (typeof msAnthemPlaying !== 'undefined') msAnthemPlaying = false;
+          state.playingId=null; state.selConv=null; state.selCircle=null; state.selProfile=null; state.selLive=null; if (typeof msAnthemPlaying !== 'undefined') msAnthemPlaying = false; if (typeof msgSelectMode !== 'undefined') { msgSelectMode = false; msgSelectedIds.clear(); }
           state.tab='home'; state.peopleQuery=''; state.peopleTab='all'; state.sparkLens=null; state.myActFilter='all';
           go('welcome'); toast('Signed out');
         };
@@ -11533,7 +12409,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         }
         if (/(spark score|algorithm|rank|engine|for you)/.test(t)) {
           const ea = getEffectiveAlgorithm(state.user); const aw = safeSparkWeights(ea?.weights); const pct = k => Math.round((aw[k] || 0) * 100);
-          return { text: `Spark Engine v1.3 (${ea?.name || 'Balanced Spark'} · ${ea?.code || 'SPARK'}) scores every eligible post out of 100:\n• Interest (${pct('interest')}%)\n• Connection (${pct('connection')}%)\n• Quality (${pct('quality')}%)\n• Engagement (${pct('engagement')}%)\n• Freshness (${pct('freshness')}%)\n• Discovery (${pct('discovery')}%)\nSpark Shield filters out blocked, unsafe, or non-age-appropriate items first!` };
+          return { text: `Spark Engine v1.4 (${ea?.name || 'Balanced Spark'} · ${ea?.code || 'SPARK'}) scores every eligible post out of 100:\n• Interest (${pct('interest')}%)\n• Connection (${pct('connection')}%)\n• Quality (${pct('quality')}%)\n• Engagement (${pct('engagement')}%)\n• Freshness (${pct('freshness')}%)\n• Discovery (${pct('discovery')}%)\nSpark Shield filters out blocked, unsafe, or non-age-appropriate items first!` };
         }
         if (/(safe|privacy|youth|teen|shield|dm)/.test(t)) {
           return { text: `Your current shields:\n• Private profile: ${state.settings.privateProfile ? 'On' : 'Off'}\n• Youth Safety Mode: ${state.settings.youthSafetyMode ? 'On' : 'Off'}\n• DM policy: ${state.settings.dmPolicy.replace(/_/g,' ')}\n• Content filter: ${state.settings.contentFilter}`, action: { type: 'settings', label: 'Adjust Privacy & Safety' } };
@@ -11978,8 +12854,10 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           ptrEl.classList.remove('pulling', 'ready');
           ptrEl.classList.add('loading');
           ptrEl.style.height = '48px';
-          if (ptrIco) ptrIco.textContent = '↻';
-          if (ptrTxt) ptrTxt.textContent = state.screen === 'watch' ? 'Loading fresh bot video & requests…' : 'Refreshing new bot posts, photos & videos…';
+          const _pr = document.getElementById('ptrRing');
+          if (_pr) { _pr.style.transform = ''; _pr.style.opacity = '1'; }
+          if (ptrIco) ptrIco.textContent = '';
+          if (ptrTxt) ptrTxt.textContent = state.screen === 'watch' ? 'Loading fresh bot video & requests…' : 'Refreshing new posts, videos & photos…';
         }
         setTimeout(() => {
           if (state.settings.autoDailyUpdates) applyDailyEdition(buildLocalDailyEdition(new Date()), { force: false });
@@ -11998,6 +12876,11 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           render();
           const vpNow = document.getElementById('vp');
           if (vpNow) vpNow.scrollTop = 0;
+          if (state.screen === 'home') {
+            document.querySelectorAll('#feedStream > article.card').forEach((card, idx) => {
+              if (idx < 4) { card.classList.add('feed-fresh-in'); card.style.animationDelay = `${idx * 55}ms`; }
+            });
+          }
           if (batch.length && reqUser) {
             toast('Refreshed! New photo, video & post from bots + request from ' + reqUser.displayName + ' 👋');
           } else if (batch.length) {
@@ -12034,14 +12917,20 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           return !ptrBusy && state.auth && state.user && PTR_SCREENS.has(state.screen) && vpEl.scrollTop <= 1;
         }
         function showPull(dist) {
-          const clamped = Math.min(92, Math.max(0, dist));
-          const h = Math.round(clamped * 0.65);
+          const clamped = Math.min(96, Math.max(0, dist));
+          const prog = Math.min(1, clamped / THRESH);
+          const h = Math.round(clamped * 0.66);
+          const pr = document.getElementById('ptrRing');
           ptrEl.hidden = false;
           ptrEl.classList.add('pulling');
           ptrEl.classList.toggle('ready', clamped >= THRESH);
           ptrEl.style.height = h + 'px';
-          if (ptrIco) ptrIco.textContent = '↓';
-          if (ptrTxt) ptrTxt.textContent = clamped >= THRESH ? 'Release to refresh & get friend request' : 'Pull down to refresh…';
+          if (pr) {
+            pr.style.transform = `scale(${(0.58 + prog * 0.42).toFixed(2)}) rotate(${Math.round(prog * 220)}deg)`;
+            pr.style.opacity = String(Math.max(0.35, prog).toFixed(2));
+          }
+          if (ptrIco) ptrIco.textContent = clamped >= THRESH ? '↑' : '↓';
+          if (ptrTxt) ptrTxt.textContent = clamped >= THRESH ? 'Release for fresh posts, videos & photos!' : 'Pull down to refresh…';
         }
         function resetPull() {
           if (!ptrBusy) {
