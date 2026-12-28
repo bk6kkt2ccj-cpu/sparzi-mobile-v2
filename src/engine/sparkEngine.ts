@@ -1,10 +1,10 @@
 // Sparzi Technologies
-// Spark Engine v1.1
+// Spark Engine v1.2
 // Personalized Content Ranking
 
 import type { FeedPost, PrivacySettings, UserProfile } from '../types/domain.ts';
 
-export const SPARK_ENGINE_VERSION = '1.1';
+export const SPARK_ENGINE_VERSION = '1.2';
 
 export interface SparkSignals {
   interest: number;
@@ -64,6 +64,8 @@ export function calculateSparkScore(
 ): number | null {
   // Spark Shield fail-closed eligibility checks
   if (
+    !signals ||
+    typeof signals !== 'object' ||
     !eligibility ||
     !eligibility.safetyApproved ||
     !eligibility.privacyAllowed ||
@@ -75,7 +77,7 @@ export function calculateSparkScore(
 
   const w = normalizeSparkWeights(customWeights);
 
-  // Spark Engine v1.1 ranking formula (normalized weights, clamped 0..100)
+  // Spark Engine v1.2 ranking formula (normalized weights, clamped 0..100)
   const score =
     normalize(signals.interest) * w.interest +
     normalize(signals.connection) * w.connection +
@@ -108,6 +110,7 @@ export function parseFreshnessScore(label: string): number {
     const hrs = Number(hrsMatch[1]);
     return Math.max(24, Math.round(58 - hrs * 1.4));
   }
+  if (lower.includes('recent')) return 28;
   if (lower.includes('yesterday')) return 20;
   const daysMatch = lower.match(/(\d+)\s*d\b/);
   if (daysMatch) {
@@ -117,9 +120,15 @@ export function parseFreshnessScore(label: string): number {
   const wksMatch = lower.match(/(\d+)\s*w\b/);
   if (wksMatch) {
     const wks = Number(wksMatch[1]);
-    return Math.max(2, Math.round(10 - wks * 2));
+    return Math.max(3, Math.round(10 - wks * 2));
   }
-  return 30;
+  const mosMatch = lower.match(/(\d+)\s*mo\b/);
+  if (mosMatch) {
+    const mos = Number(mosMatch[1]);
+    return Math.max(1, 4 - mos);
+  }
+  if (/(\d+)\s*y\b/.test(lower)) return 1;
+  return 18;
 }
 
 export interface RankContext {
@@ -132,16 +141,23 @@ export interface RankContext {
   settings: PrivacySettings;
 }
 
+const YOUTH_BLOCKED_TAGS = new Set(['mature', 'nsfw', 'adult', '18+', 'explicit']);
+
+function normalizeTag(raw: unknown): string {
+  return String(raw ?? '').trim().toLowerCase().replace(/^#+/, '');
+}
+
 /**
- * Derives Spark Engine v1.1 signals from real demo user context and post metadata.
+ * Derives Spark Engine v1.2 signals from real demo user context and post metadata.
  */
 export function deriveSparkSignals(post: FeedPost, ctx: RankContext): SparkSignals {
-  const interests = (ctx.currentUser?.interests ?? []).map((i) => i.toLowerCase());
-  const tags = Array.isArray(post.tags) ? post.tags : [];
+  const interests = (ctx.currentUser?.interests ?? []).map(normalizeTag).filter(Boolean);
+  const rawTags = Array.isArray(post.tags) ? post.tags : [];
+  const tags = rawTags.map(normalizeTag).filter(Boolean);
   const body = String(post.body || '');
   const haystack = `${body} ${post.circleName ?? ''} ${tags.join(' ')}`.toLowerCase();
-  const interestMatches = interests.filter((term) => term && haystack.includes(term)).length;
-  const tagBonus = tags.some((t) => interests.some((i) => i && (i.includes(t) || t.includes(i)))) ? 20 : 0;
+  const interestMatches = interests.filter((term) => haystack.includes(term)).length;
+  const tagBonus = tags.some((t) => interests.some((i) => i.includes(t) || t.includes(i))) ? 20 : 0;
   const interest = Math.min(100, 38 + interestMatches * 22 + tagBonus);
 
   const inJoinedCircle = Boolean(post.circleId && ctx.joinedCircleIds.has(post.circleId));
@@ -203,7 +219,8 @@ export function deriveEligibility(post: FeedPost, ctx: RankContext): Eligibility
   const privacyAllowed =
     post.audience === 'public' || isOwnPost || inJoinedCircle || post.audience === 'friends';
   const safetyApproved = true;
-  const ageAppropriate = !ctx.settings.youthSafetyMode || !post.tags.includes('mature');
+  const normTags = (Array.isArray(post.tags) ? post.tags : []).map(normalizeTag).filter(Boolean);
+  const ageAppropriate = !ctx.settings.youthSafetyMode || !normTags.some((t) => YOUTH_BLOCKED_TAGS.has(t));
 
   return {
     safetyApproved,

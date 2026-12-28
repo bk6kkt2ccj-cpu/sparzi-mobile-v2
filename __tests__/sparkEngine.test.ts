@@ -94,13 +94,14 @@ describe('Spark Engine v1.1 — Personalized Content Ranking', () => {
     }
   });
 
-  it('exposes version 1.1 and computes strictly monotonic freshness across m/h/d/w', () => {
-    assert.equal(SPARK_ENGINE_VERSION, '1.1');
-    const labels = ['Just now', '5m ago', '30m ago', '1h ago', '6h ago', 'Yesterday', '2d ago', '5d ago', '1w ago', '3w ago'];
+  it('exposes version 1.2 and computes strictly monotonic freshness across m/h/d/w/mo/y', () => {
+    assert.equal(SPARK_ENGINE_VERSION, '1.2');
+    const labels = ['Just now', '5m ago', '30m ago', '1h ago', '6h ago', 'Recent', 'Yesterday', '2d ago', '5d ago', '1w ago', '3w ago', '2mo ago', '1y ago'];
     const scores = labels.map(parseFreshnessScore);
     for (let i = 1; i < scores.length; i += 1) {
       assert.ok(scores[i - 1] > scores[i], `${labels[i - 1]}=${scores[i - 1]} should exceed ${labels[i]}=${scores[i]}`);
     }
+    assert.ok(parseFreshnessScore('unknown label') < parseFreshnessScore('Yesterday'));
   });
 
   it('normalizes unnormalized or invalid custom weights safely', () => {
@@ -137,5 +138,40 @@ describe('Spark Engine v1.1 — Personalized Content Ranking', () => {
     });
     assert.ok(asFriend.connection >= 92);
     assert.ok(asFriend.connection > base.connection);
+  });
+
+  it('fails closed on null signals, blocks case-insensitive mature tags, and ignores empty tags', () => {
+    assert.equal(calculateSparkScore(null as unknown as Parameters<typeof calculateSparkScore>[0], eligible), null);
+    const sample = { ...SEED_POSTS[0], body: 'Plain note', circleName: '', tags: ['', '   '] };
+    const noMatch = deriveSparkSignals(sample, {
+      currentUser: { ...DEMO_PERSONAS[0], interests: ['Photography'] },
+      joinedCircleIds: new Set(),
+      blockedUserIds: new Set(),
+      mutedUserIds: new Set(),
+      settings: DEFAULT_PRIVACY_SETTINGS,
+    });
+    assert.equal(noMatch.interest, 38);
+
+    const upperTagged = { ...sample, tags: ['#PHOTOGRAPHY'] };
+    const matched = deriveSparkSignals(upperTagged, {
+      currentUser: { ...DEMO_PERSONAS[0], interests: ['Photography'] },
+      joinedCircleIds: new Set(),
+      blockedUserIds: new Set(),
+      mutedUserIds: new Set(),
+      settings: DEFAULT_PRIVACY_SETTINGS,
+    });
+    assert.ok(matched.interest >= 80);
+
+    const youthCtx = {
+      currentUser: DEMO_PERSONAS[0],
+      joinedCircleIds: new Set<string>(),
+      blockedUserIds: new Set<string>(),
+      mutedUserIds: new Set<string>(),
+      settings: { ...DEFAULT_PRIVACY_SETTINGS, youthSafetyMode: true },
+    };
+    for (const badTag of ['Mature', '#NSFW', '18+', 'EXPLICIT']) {
+      const res = rankFeedPosts([{ ...sample, tags: [badTag] }], youthCtx);
+      assert.equal(res.length, 0, `Expected ${badTag} to be filtered in youthSafetyMode`);
+    }
   });
 });
