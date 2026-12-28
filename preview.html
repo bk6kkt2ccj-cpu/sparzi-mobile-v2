@@ -1261,7 +1261,7 @@
   <div class="stage">
     <div id="frame" class="frame" role="application" aria-label="Sparzi Mobile 2.0">
       <header id="topbar" class="topbar" hidden></header>
-      <div id="demobar" class="demo-bar" hidden>v3.3.0 · 3M Bots · 1,000,000 Unique Media IDs</div>
+      <div id="demobar" class="demo-bar" hidden>v3.4.0 · 3-Minute AI-Scene Videos &amp; Reels</div>
       <div id="ptr" class="ptr" aria-live="polite" hidden><span id="ptrIco" class="ptr-ico">↓</span><span id="ptrTxt">Pull down to refresh…</span></div>
       <main id="vp" class="vp"></main>
       <nav id="tabbar" class="tabbar" aria-label="Primary tabs" hidden></nav>
@@ -1546,30 +1546,71 @@
         'cherry_blossoms': './photos/cherry_blossoms.jpg',
         'home_workout': './photos/home_workout.jpg'
       };
+      const REEL_3M_URLS = [
+        './videos/reel_golden_escape.mp4',
+        './videos/reel_cozy_focus.mp4',
+        './videos/reel_city_nights.mp4',
+        './videos/reel_weekend_life.mp4',
+        './videos/reel_wellness_calm.mp4',
+        './videos/reel_creators_cut.mp4'
+      ];
       const BOT_VIDEO_URLS = {
-        'w-1': './videos/coastal_drive.mp4', 'w1': './videos/coastal_drive.mp4',
-        'w-2': './videos/morning_coffee.mp4', 'w2': './videos/morning_coffee.mp4',
-        'w-3': './videos/ui_demo.mp4', 'w3': './videos/ui_demo.mp4',
-        'w-4': './videos/balcony_garden.mp4', 'w4': './videos/balcony_garden.mp4',
-        'kai_synth': './videos/synth_loop.mp4',
-        'sunset_rooftop': './videos/sunset_skyline.mp4',
-        'rainy_desk': './videos/rainy_desk.mp4',
-        'farmers_market': './videos/farmers_market.mp4',
-        'aurora_lake': './videos/aurora_lake.mp4',
-        'tokyo_rain': './videos/tokyo_rain.mp4',
-        'golden_retriever': './videos/golden_retriever.mp4',
-        'artisan_pizza': './videos/artisan_pizza.mp4',
-        'coastal_surf': './videos/coastal_surf.mp4',
-        'street_skate': './videos/street_skate.mp4',
-        'matcha_bakery': './videos/matcha_bakery.mp4',
-        'mountain_camp': './videos/mountain_camp.mp4',
-        'vinyl_lounge': './videos/vinyl_lounge.mp4',
-        'cherry_blossoms': './videos/cherry_blossoms.mp4',
-        'home_workout': './videos/home_workout.mp4'
+        'w-1': './videos/reel_golden_escape.mp4', 'w1': './videos/reel_golden_escape.mp4',
+        'w-2': './videos/reel_cozy_focus.mp4', 'w2': './videos/reel_cozy_focus.mp4',
+        'w-3': './videos/reel_city_nights.mp4', 'w3': './videos/reel_city_nights.mp4',
+        'w-4': './videos/reel_wellness_calm.mp4', 'w4': './videos/reel_wellness_calm.mp4',
+        'w-5': './videos/reel_weekend_life.mp4',
+        'w-6': './videos/reel_creators_cut.mp4',
+        'coastal_surf': './videos/reel_golden_escape.mp4',
+        'elena_scenic': './videos/reel_golden_escape.mp4',
+        'mountain_camp': './videos/reel_golden_escape.mp4',
+        'street_skate': './videos/reel_city_nights.mp4',
+        'sunset_rooftop': './videos/reel_city_nights.mp4',
+        'tokyo_rain': './videos/reel_city_nights.mp4',
+        'rainy_desk': './videos/reel_cozy_focus.mp4',
+        'matcha_bakery': './videos/reel_cozy_focus.mp4',
+        'maya_desk': './videos/reel_cozy_focus.mp4',
+        'tariq_setup': './videos/reel_city_nights.mp4',
+        'kai_synth': './videos/reel_creators_cut.mp4',
+        'vinyl_lounge': './videos/reel_creators_cut.mp4',
+        'artisan_pizza': './videos/reel_weekend_life.mp4',
+        'golden_retriever': './videos/reel_weekend_life.mp4',
+        'farmers_market': './videos/reel_weekend_life.mp4',
+        'home_workout': './videos/reel_wellness_calm.mp4',
+        'cherry_blossoms': './videos/reel_wellness_calm.mp4',
+        'hana_garden': './videos/reel_wellness_calm.mp4',
+        'aurora_lake': './videos/reel_golden_escape.mp4'
+      };
+      const LEGACY_VID_TO_REEL = {
+        'balcony_garden.mp4': './videos/reel_wellness_calm.mp4',
+        'coastal_drive.mp4': './videos/reel_golden_escape.mp4',
+        'farmers_market.mp4': './videos/reel_weekend_life.mp4',
+        'morning_coffee.mp4': './videos/reel_cozy_focus.mp4',
+        'rainy_desk.mp4': './videos/reel_cozy_focus.mp4',
+        'sunset_skyline.mp4': './videos/reel_city_nights.mp4',
+        'synth_loop.mp4': './videos/reel_creators_cut.mp4',
+        'ui_demo.mp4': './videos/reel_city_nights.mp4',
+        'aurora_lake.mp4': './videos/reel_golden_escape.mp4',
+        'tokyo_rain.mp4': './videos/reel_city_nights.mp4',
+        'golden_retriever.mp4': './videos/reel_weekend_life.mp4',
+        'artisan_pizza.mp4': './videos/reel_weekend_life.mp4',
+        'coastal_surf.mp4': './videos/reel_golden_escape.mp4',
+        'street_skate.mp4': './videos/reel_city_nights.mp4',
+        'matcha_bakery.mp4': './videos/reel_cozy_focus.mp4',
+        'mountain_camp.mp4': './videos/reel_golden_escape.mp4',
+        'vinyl_lounge.mp4': './videos/reel_creators_cut.mp4',
+        'cherry_blossoms.mp4': './videos/reel_wellness_calm.mp4',
+        'home_workout.mp4': './videos/reel_wellness_calm.mp4'
       };
       function getBotVideoUrl(keyOrId) {
         if (!keyOrId) return null;
-        return safeVideoSrc(BOT_VIDEO_URLS[keyOrId] || null);
+        const s = String(keyOrId);
+        if (BOT_VIDEO_URLS[s]) return safeVideoSrc(BOT_VIDEO_URLS[s]);
+        for (const [oldName, newUrl] of Object.entries(LEGACY_VID_TO_REEL)) {
+          if (s.endsWith('/' + oldName) || s === oldName) return safeVideoSrc(newUrl);
+        }
+        if (s.includes('/reel_') && s.endsWith('.mp4')) return safeVideoSrc(s);
+        return null;
       }
       const LIVE_THUMBS = { 'lv-1': 'w1', 'lv-2': 'tariq_setup', 'lv-3': 'kai_synth' };
       const CIRCLE_COVERS = { 'c-build': 'tariq_setup', 'c-sky': 'elena_scenic', 'c-sound': 'kai_synth', 'c-green': 'hana_garden', 'c-calm': 'w2' };
@@ -1795,7 +1836,7 @@
               <figcaption class="post-photo-cap" style="flex-direction:column;align-items:stretch;gap:4px;">
                 <div style="display:flex;align-items:center;gap:6px;min-width:0;"><span>🎬</span><span style="font-weight:700;color:var(--txt);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${cap}</span></div>
                 <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
-                  <span class="video-meta-badge">Video · ${esc(vpInfo.durLabel || '0:08')} · Sound</span>
+                  <span class="video-meta-badge">AI-Scene Reel · ${esc(vpInfo.durLabel || '3:00')} · Sound</span>
                   <div class="row" style="gap:8px;">
                     <button type="button" class="btn btn-g" style="min-height:26px;padding:0 4px;font-size:11.5px;font-weight:800;color:var(--info);" data-fs-vid="${esc(p.id)}">⛶ Full Screen</button>
                     <button type="button" class="btn btn-g" style="min-height:26px;padding:0 4px;font-size:11.5px;font-weight:800;color:var(--em-hi);" data-open-watch="${esc(vpInfo.watchId || '')}">Watch →</button>
@@ -1811,7 +1852,7 @@
                 <div style="width:54px;height:54px;border-radius:999px;background:rgba(15,20,30,0.82);border:2px solid rgba(255,255,255,0.92);color:#FFFFFF;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:900;padding-left:3px;box-shadow:0 6px 20px rgba(0,0,0,0.45);">▶</div>
               </div>
               <span class="pill" style="position:absolute;top:10px;left:10px;background:rgba(15,20,30,0.84);color:#4EFF85;border-color:rgba(78,255,133,0.42);">VIDEO</span>
-              <span style="position:absolute;right:10px;bottom:10px;background:rgba(0,0,0,0.82);color:#FFFFFF;font-size:11.5px;font-weight:800;padding:2px 7px;border-radius:6px;">${esc(vpInfo.durLabel || '0:08')}</span>
+              <span style="position:absolute;right:10px;bottom:10px;background:rgba(0,0,0,0.82);color:#FFFFFF;font-size:11.5px;font-weight:800;padding:2px 7px;border-radius:6px;">${esc(vpInfo.durLabel || '3:00')}</span>
             </div>
             <figcaption class="post-photo-cap" style="justify-content:space-between;"><span style="display:flex;align-items:center;gap:6px;"><span>🎬</span><span>${cap}</span></span><span style="color:var(--em-hi);font-weight:800;font-size:11px;">Watch →</span></figcaption>
           </figure>`;
@@ -1902,10 +1943,12 @@
             { id: 'post-205', authorId: 'user-kai', name: 'Kai Novak', handle: 'kai.demo', initials: 'KN', color: '#3B82F6', cid: 'c-sound', cname: 'Beat Makers & Music', body: 'Put together a 60-second lo-fi chord progression while rain tapped against the window. Perfect for studying.', tags: ['music', 'lofi', 'audio'], tone: 'music', mediaLbl: 'Rainy Day Beat · 1:00', time: '3h ago', likes: 78, liked: false, resparks: 9, resparked: false, saved: false, comments: [] }
           ],
           watch: [
-            { id: 'w-1', creatorId: 'user-elena', title: 'Weekend Coastal Road Trip & Photo Tips', creator: 'Elena Ortiz', handle: 'elena.demo', dur: 8, videoUrl: './videos/coastal_drive.mp4', cat: 'Photography', views: '14.2K views · 2d ago', cap: '“Find elevated overlooks early in the morning for crisp natural light.”', likes: 1640, liked: false, saved: true, follow: true, tone: 'sunset' },
-            { id: 'w-2', creatorId: 'persona-priya', title: 'Cozy Café Aesthetic & Color Breakdown', creator: 'Priya Nair', handle: 'priya.demo', dur: 8, videoUrl: './videos/morning_coffee.mp4', cat: 'Lifestyle', views: '8.4K views · 5d ago', cap: '“Warm wood tones and morning coffee make simple lifestyle clips pop.”', likes: 980, liked: true, saved: false, follow: false, tone: 'cafe' },
-            { id: 'w-3', creatorId: 'user-tariq', title: 'Clean Dark & Light UI Comparison', creator: 'Tariq Hassan', handle: 'tariq.demo', dur: 8, videoUrl: './videos/ui_demo.mp4', cat: 'Tech', views: '11.0K views · 1w ago', cap: '“Readable contrast, 44pt buttons & simple nav keep people coming back.”', likes: 1210, liked: false, saved: false, follow: true, tone: 'studio' },
-            { id: 'w-4', creatorId: 'user-hana', title: 'Balcony Herb Garden & Spring Bloom Tour', creator: 'Hana Sato', handle: 'hana.demo', dur: 8, videoUrl: './videos/balcony_garden.mp4', cat: 'Lifestyle', views: '10.6K views · 1w ago', cap: '“Two sunlit crates keep fresh herbs growing all season long.”', likes: 1320, liked: false, saved: false, follow: false, tone: 'nature' }
+            { id: 'w-1', creatorId: 'user-elena', title: 'Golden Escape: Coast, Peaks & Twilight (3:00 Reel)', creator: 'Elena Ortiz', handle: 'elena.demo', dur: 180, durLabel: '3:00', isReel: true, thumbKey: 'coastal_surf', videoUrl: './videos/reel_golden_escape.mp4', cat: 'Travel', views: '14.2K views · 2d ago', cap: '“6-chapter 3-minute AI-scene journey from sunrise surf to starry alpine peaks.”', likes: 1640, liked: false, saved: true, follow: true, tone: 'sunset' },
+            { id: 'w-2', creatorId: 'persona-priya', title: 'Cozy Focus: Rain, Coffee & Vinyl Vibes (3:00 Reel)', creator: 'Priya Nair', handle: 'priya.demo', dur: 180, durLabel: '3:00', isReel: true, thumbKey: 'tokyo_rain', videoUrl: './videos/reel_cozy_focus.mp4', cat: 'Lifestyle', views: '11.8K views · 3d ago', cap: '“3 full minutes of rainy alleys, warm desk glow, matcha & soft ambient chords.”', likes: 1280, liked: true, saved: false, follow: false, tone: 'cafe' },
+            { id: 'w-3', creatorId: 'user-tariq', title: 'After Hours: City Lights & Horizon (3:00 Reel)', creator: 'Tariq Hassan', handle: 'tariq.demo', dur: 180, durLabel: '3:00', isReel: true, thumbKey: 'sunset_rooftop', videoUrl: './videos/reel_city_nights.mp4', cat: 'City', views: '12.5K views · 4d ago', cap: '“From rooftop golden hour through neon drizzle, skatepark dusk & aurora night skies.”', likes: 1390, liked: false, saved: false, follow: true, tone: 'studio' },
+            { id: 'w-4', creatorId: 'user-hana', title: 'Calm Reset: Movement & Nature (3:00 Reel)', creator: 'Hana Sato', handle: 'hana.demo', dur: 180, durLabel: '3:00', isReel: true, thumbKey: 'home_workout', videoUrl: './videos/reel_wellness_calm.mp4', cat: 'Wellness', views: '10.6K views · 5d ago', cap: '“Three tranquil minutes of sunlit mobility, cherry blossoms, surf & alpine stillness.”', likes: 1320, liked: false, saved: false, follow: false, tone: 'nature' },
+            { id: 'w-5', creatorId: 'user-leo', title: 'Weekend Slow Life: Food, Pets & Markets (3:00 Reel)', creator: 'Leo Martinez', handle: 'leo.demo', dur: 180, durLabel: '3:00', isReel: true, thumbKey: 'golden_retriever', videoUrl: './videos/reel_weekend_life.mp4', cat: 'Lifestyle', views: '15.9K views · 1w ago', cap: '“Park zoomies, farmers markets, croissants, wood-fired pizza & coastal breezes.”', likes: 1840, liked: false, saved: false, follow: true, tone: 'nature' },
+            { id: 'w-6', creatorId: 'user-kai', title: 'Creators’ Cut: Sound, Craft & Flow (3:00 Reel)', creator: 'Kai Novak', handle: 'kai.demo', dur: 180, durLabel: '3:00', isReel: true, thumbKey: 'vinyl_lounge', videoUrl: './videos/reel_creators_cut.mp4', cat: 'Music', views: '9.7K views · 1w ago', cap: '“Vinyl warmth, rainy drizzle, coffee breaks & twilight inspiration — evolving audio.”', likes: 1120, liked: false, saved: false, follow: false, tone: 'music' }
           ],
           convs: [
             { id: 'cv-1', pid: 'user-elena', name: 'Elena Ortiz', handle: 'elena.demo', initials: 'EO', color: '#0EA5E9', rel: 'Friend', unread: 2, prev: 'Are you coming on Saturday’s photo walk?', time: '4m ago', msgs: [
@@ -2040,20 +2083,24 @@
             merged.privacyVersion = '2.2.8';
             try { localStorage.setItem(KEY, JSON.stringify(merged)); } catch {}
           }
-          if (parsed.videoVersion !== '2.2.4') {
-            merged.watch = (Array.isArray(merged.watch) ? merged.watch : base.watch).map(w => {
-              const vUrl = getBotVideoUrl(w.videoUrl ? w.thumbKey || w.id : (w.thumbKey || w.id));
-              return vUrl ? Object.assign({}, w, { videoUrl: vUrl, dur: 8 }) : w;
-            });
+          if (parsed.videoVersion !== '3.4.0-3min') {
+            const seenW = new Set();
+            merged.watch = base.watch.map(w => { seenW.add(w.id); return Object.assign({}, w); }).concat(
+              (Array.isArray(merged.watch) ? merged.watch : []).filter(w => w && !seenW.has(w.id)).map(w => {
+                if (w.isUserVideo) return w;
+                const vUrl = getBotVideoUrl(w.videoUrl || w.thumbKey || w.id) || REEL_3M_URLS[0];
+                return Object.assign({}, w, { videoUrl: vUrl, dur: 180, durLabel: '3:00', isReel: true });
+              })
+            ).slice(0, 40);
             merged.posts = (Array.isArray(merged.posts) ? merged.posts : base.posts).map(p => {
               if (p && p.videoPreview) {
-                const vUrl = getBotVideoUrl(p.videoPreview.thumbKey || p.videoPreview.watchId);
-                return vUrl ? Object.assign({}, p, { videoPreview: Object.assign({}, p.videoPreview, { videoUrl: vUrl, durLabel: '0:08' }) }) : p;
+                const vUrl = getBotVideoUrl(p.videoPreview.videoUrl || p.videoPreview.thumbKey || p.videoPreview.watchId) || REEL_3M_URLS[0];
+                return Object.assign({}, p, { videoPreview: Object.assign({}, p.videoPreview, { videoUrl: vUrl, dur: 180, durLabel: '3:00', isReel: true }) });
               }
               return p;
             });
             merged.settings.audioMutedByDefault = false;
-            merged.videoVersion = '2.2.4';
+            merged.videoVersion = '3.4.0-3min';
             try { localStorage.setItem(KEY, JSON.stringify(merged)); } catch {}
           }
           return merged;
@@ -3587,7 +3634,7 @@
         draft.aud = 'friends';
       }
 
-      const APP_VERSION = '3.3.0';
+      const APP_VERSION = '3.4.0';
       // ---- v2.3.4 Share Demo Link, QR Code & Invite Onboarding ----
       const SHARE_SIGNUP_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html?start=signup';
       const SHARE_DUAL_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/side-by-side.html';
@@ -3726,7 +3773,7 @@
             liked: Boolean(obj && obj.liked),
             saved: Boolean(obj && obj.saved),
             dur: (obj && (obj.dur || obj.media?.dur)) || (Number.isFinite(v.duration) && v.duration > 0 ? Math.round(v.duration) : 8),
-            durLabel: (obj && (obj.durLabel || obj.media?.durLabel || obj.videoPreview?.durLabel)) || (Number.isFinite(v.duration) && v.duration > 0 ? fmtDur(Math.round(v.duration)) : (v.getAttribute('data-vid-dur') ? fmtDur(Number(v.getAttribute('data-vid-dur'))) : '0:08')),
+            durLabel: (obj && (obj.durLabel || obj.media?.durLabel || obj.videoPreview?.durLabel)) || (Number.isFinite(v.duration) && v.duration > 0 ? fmtDur(Math.round(v.duration)) : (v.getAttribute('data-vid-dur') ? fmtDur(Number(v.getAttribute('data-vid-dur'))) : '3:00')),
             isReel: Boolean(obj && (obj.isReel || obj.media?.isReel || (obj.dur || 0) >= 30)),
             startAt: Number.isFinite(v.currentTime) ? v.currentTime : 0,
             isRefObj: Boolean(obj)
@@ -3750,8 +3797,8 @@
           likes: Number.isFinite(o.likes) ? o.likes : 0,
           liked: Boolean(o.liked),
           saved: Boolean(o.saved),
-          dur: o.dur || o.media?.dur || 8,
-          durLabel: o.durLabel || o.media?.durLabel || o.videoPreview?.durLabel || fmtDur(o.dur || o.media?.dur || 8),
+          dur: o.dur || o.media?.dur || 180,
+          durLabel: o.durLabel || o.media?.durLabel || o.videoPreview?.durLabel || fmtDur(o.dur || o.media?.dur || 180),
           isReel: Boolean(o.isReel || o.media?.isReel || (o.dur || 0) >= 30),
           startAt: 0,
           isRefObj: true
@@ -3798,7 +3845,7 @@
             cid: pk.cid, cname: pk.cname,
             body: pickedCap,
             tags: [...pk.tags],
-            videoPreview: { thumbKey: pk.photoKey, videoUrl: vUrl, title: pickedTitle, durLabel: '0:08', watchId: pk.videoKey },
+            videoPreview: { thumbKey: pk.photoKey, videoUrl: vUrl, title: pickedTitle, durLabel: '3:00', watchId: pk.videoKey },
             time: 'Just now', likes: 85 + Math.floor(Math.random() * 1400), liked: false, resparks: 12, resparked: false, saved: false, comments: [],
             isEndless: true, isBotAuthor: !cr.isMemberAccount, videoKey: pk.videoKey
           };
@@ -3851,7 +3898,7 @@
               </div>
             </div>
             <div class="row" style="gap:5px;margin-top:2px;min-width:0;">
-              <span class="fs-rec-pill" style="max-width:100%;">${esc(item.durLabel || '0:08')}${item.isReel ? ' REEL' : ''} · ${esc(item.algoCode || 'ALGO')} · Spark ${Number(item.score || 82).toFixed(1)} · ${esc(item.reason || 'Recommended for you')}</span>
+              <span class="fs-rec-pill" style="max-width:100%;">${esc(item.durLabel || '3:00')}${item.isReel ? ' REEL' : ''} · ${esc(item.algoCode || 'ALGO')} · Spark ${Number(item.score || 82).toFixed(1)} · ${esc(item.reason || 'Recommended for you')}</span>
             </div>
             ${item.caption ? `<p style="font-size:11.5px;color:rgba(255,255,255,0.72);margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(item.caption)}</p>` : ''}
           </div>
@@ -4203,6 +4250,7 @@
       function openChangelog() {
         const h = document.getElementById('modalHost'); h.hidden = false;
         const items = [
+          ['v3.4.0 3-Minute AI-Scene Videos & Reels', 'Removed all 19 old 8-second demo videos and replaced them with 6 brand-new 3-minute (3:00 / 180s) multi-chapter AI-scene MP4 reels (6 scenes × 30s with smooth fades, Ken Burns motion, chapter badges, and evolving stereo ambient soundscapes). Upgraded all 500,000 procedural animated clips to 3:00 6-chapter reels with evolving palettes, Web Audio chords, and an interactive 0:00–3:00 timeline scrubber in Full Screen! Automatically migrates any cached 0:08 video URLs and daily-feed links cleanly with zero 404s.'],
           ['v3.3.0 1,000,000 Unique Procedural Pictures & Animated Clips', 'Added a mathematically bijective (zero-repeat 20-bit cycle-walking Feistel bijection) 1,000,000-item procedural media engine: 500,000 unique pictures (#000,001–#500,000) and 500,000 unique playable animated motion clips with Web Audio soundscapes (#500,001–#1,000,000) across 8 atmospheric visual themes — zero extra storage bloat! Feed posts blend our 23 real photorealistic photos & 19 real MP4 videos alongside unique #1M procedural drops, with Play/Pause, Sound toggle, Full-Screen player, Next Unique Clip, and Settings counters.'],
           ['v3.2.2 Expanded Unique Bot Media & Zero-Repeat Deck', 'Added 11 brand-new photorealistic scenes as both lean JPEGs and playable 8s MP4 videos with unique ambient sound (aurora lake, rainy Tokyo alley, golden retriever, wood-fired pizza, coastal surf, sunset skatepark, matcha & croissants, alpine camp, vinyl lounge, cherry blossoms, home workout) — expanding the pool to 23 distinct photos and 19 distinct playable videos! Upgraded the 3M pre-public bot network with persistent Fisher-Yates zero-repeat shuffle decks, alternating photo & video drops, Watch tab syncing, unique combinatorial captions, and instant Unique Photo / Unique Video buttons in Settings.'],
           ['v3.2.1 Daily Bot Friend Request Limit (1/day)', 'Limited the 3,000,000 pre-public virtual bot network to send at most 1 incoming friend request per user per calendar day (across Activity Waves, background pulses, and pull-to-refresh). Added a live 0/1 or 1/1 daily status indicator in Settings → Pre-Public Bot Network, isolated per-account daily tracking, and paused bot friend requests on refresh when Public Mode is enabled.'],
@@ -5104,25 +5152,25 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         { key:'w4', cid:'c-green', cname:'Home & Garden', cat:'Plants', label:'Sunny Balcony Planter Box', tags:['plants','garden','sunlight','nature'], tone:'nature', lines:['Morning sun finally reached the whole planter shelf','Fresh green shoots popping up overnight','Quick watering routine before heading out','Nothing beats homegrown herbs a step from the kitchen'] }
       ];
       const VB_UNIQUE_VIDEOS = [
-        { key:'aurora_lake', url:'./videos/aurora_lake.mp4', cid:'c-sky', cname:'Golden Hour Photos', cat:'Nature', title:'Northern Lights Reflection Clip', tags:['aurora','video','nightsky','nature'], tone:'sunset', lines:['Animated aurora sweeping above a mirror-calm lake — sound on!','Calm cosmic drone chord paired with glowing green skies','8 seconds of pure alpine stillness tonight'] },
-        { key:'tokyo_rain', url:'./videos/tokyo_rain.mp4', cid:'c-sky', cname:'Golden Hour Photos', cat:'Travel', title:'Rainy Tokyo Alley Walk', tags:['tokyo','rain','video','city'], tone:'studio', lines:['Warm lanterns shimmering through soft evening rain — turn sound up!','Moody rainy street ambience for winding down tonight','Step into a glowing blue-hour alley for 8 seconds'] },
-        { key:'golden_retriever', url:'./videos/golden_retriever.mp4', cid:'c-calm', cname:'Daily Creatives', cat:'Pets', title:'Sunny Meadow Zoomies', tags:['dogs','pets','video','wholesome'], tone:'nature', lines:['Golden hour sprint across the park with bright warm audio!','Instant mood boost in 8 seconds — happiest pup ever','Caught mid-stride energy in golden afternoon light'] },
-        { key:'artisan_pizza', url:'./videos/artisan_pizza.mp4', cid:'c-green', cname:'Home & Garden', cat:'Food', title:'Wood-Fired Margherita Reveal', tags:['pizza','food','video','cooking'], tone:'cafe', lines:['Slow zoom on fresh blistered crust & bright basil leaves!','Friday dinner vibes fresh off the brick oven peel','Warning: watching this clip will make you crave pizza'] },
-        { key:'coastal_surf', url:'./videos/coastal_surf.mp4', cid:'c-sky', cname:'Golden Hour Photos', cat:'Ocean', title:'Sunrise Ocean Rollers', tags:['ocean','surf','video','sunrise'], tone:'sunset', lines:['Drone pan across crystal turquoise surf with gentle ocean sound!','Unwind for 8 seconds to soft waves and pink dawn light','Morning tide gliding softly over clean sand'] },
-        { key:'street_skate', url:'./videos/street_skate.mp4', cid:'c-build', cname:'Indie Builders', cat:'Action', title:'Sunset Skatepark Air', tags:['skate','sports','video','sunset'], tone:'sunset', lines:['Dynamic sunset kickflip clip above the concrete bowl!','Chasing the last glowing clouds at the local park','Clean air silhouette right against amber skies'] },
-        { key:'matcha_bakery', url:'./videos/matcha_bakery.mp4', cid:'c-calm', cname:'Daily Creatives', cat:'Cafe', title:'Matcha & Croissant Table', tags:['matcha','bakery','video','coffee'], tone:'cafe', lines:['Warm morning cafe zoom on flaky croissants & iced matcha!','Slow breakfast soundtrack with sunlit table shadows','Your sign to grab an iced drink and take a breather'] },
-        { key:'mountain_camp', url:'./videos/mountain_camp.mp4', cid:'c-sky', cname:'Golden Hour Photos', cat:'Outdoors', title:'Alpine Twilight Basecamp', tags:['camping','mountains','video','travel'], tone:'sunset', lines:['Rising pan from a glowing tent up to snowy blue peaks!','Crisp mountain dusk ambience with calm evening tones','POV: camping high above the clouds tonight'] },
-        { key:'vinyl_lounge', url:'./videos/vinyl_lounge.mp4', cid:'c-sound', cname:'Beat Makers & Music', cat:'Music', title:'Warm Vinyl Turntable Loop', tags:['vinyl','music','video','cozy'], tone:'music', lines:['Afternoon sunlight drifting over spinning wax & monstera leaves!','Cozy analog warmth layered into an 8-second loop','Turn up your volume for chill Sunday lounge tones'] },
-        { key:'cherry_blossoms', url:'./videos/cherry_blossoms.mp4', cid:'c-green', cname:'Home & Garden', cat:'Spring', title:'Cherry Blossom Avenue Pan', tags:['spring','flowers','video','travel'], tone:'nature', lines:['Soft drift beneath blooming pink trees in golden light!','Spring petals and warm breeze soundscape — enjoy','Take a peaceful 8-second stroll down blossom lane'] },
-        { key:'home_workout', url:'./videos/home_workout.mp4', cid:'c-calm', cname:'Daily Creatives', cat:'Wellness', title:'Morning Mobility Corner', tags:['fitness','wellness','video','morning'], tone:'studio', lines:['Bright calm reset space with yoga mat & light weights!','Fresh morning chime audio to kick off your routine','Quick reminder to stretch your shoulders today'] },
-        { key:'w1', url:'./videos/coastal_drive.mp4', cid:'c-sky', cname:'Golden Hour Photos', cat:'Travel', title:'Coastal Overlook Drive', tags:['coast','roadtrip','video','travel'], tone:'sunset', lines:['Ocean wind and sweeping cliff views — fresh reel drop!','Wide 16:9 framing lesson right at the ridge overlook','Turn sound on for calm shoreline waves'] },
-        { key:'w2', url:'./videos/morning_coffee.mp4', cid:'c-calm', cname:'Daily Creatives', cat:'Lifestyle', title:'Morning Pour-Over Steam', tags:['coffee','morning','video','cafe'], tone:'cafe', lines:['Slow morning coffee bloom with warm cozy chords!','Start the afternoon calm with steam and soft notes','Weekend pour-over ritual captured in 8 seconds'] },
-        { key:'w3', url:'./videos/ui_demo.mp4', cid:'c-build', cname:'Indie Builders', cat:'Tech', title:'Light vs Dark UI Demo', tags:['design','ui','video','tech'], tone:'studio', lines:['Live wipe comparing clean Light and Dark mode contrast!','Accessibility-first controls with upbeat audio chime','Smooth interface motion test for mobile screens'] },
-        { key:'w4', url:'./videos/balcony_garden.mp4', cid:'c-green', cname:'Home & Garden', cat:'Garden', title:'Balcony Herb Garden Tour', tags:['garden','plants','video','nature'], tone:'nature', lines:['Wind chimes and fresh green basil swaying in morning sun!','Mini urban garden progress in 8 crisp seconds','Pinch above the node for twice as many leaves'] },
-        { key:'kai_synth', url:'./videos/synth_loop.mp4', cid:'c-sound', cname:'Beat Makers & Music', cat:'Music', title:'Warm Synth Beat Loop', tags:['synth','music','video','beats'], tone:'music', lines:['Live analog beat loop with glowing equalizer bars!','Rainy-night chord progression at 72 BPM — sound up!','Fresh beat sketch straight from the desk studio'] },
-        { key:'sunset_rooftop', url:'./videos/sunset_skyline.mp4', cid:'c-sky', cname:'Golden Hour Photos', cat:'City', title:'Rooftop Dusk Skyline', tags:['sunset','city','video','rooftop'], tone:'sunset', lines:['String lights twinkling as twilight fades over the skyline!','Stay 10 minutes past sunset for the softest sky colors','Evening rooftop chill clip with warm ambient audio'] },
-        { key:'rainy_desk', url:'./videos/rainy_desk.mp4', cid:'c-calm', cname:'Daily Creatives', cat:'Focus', title:'Rainy Window Study Loop', tags:['rain','study','video','cozy'], tone:'studio', lines:['Soft drizzle on the glass + warm lamp + calm keys!','Perfect 8-second study vibe when you need to focus','Rainy desk energy hits different after sunset'] },
-        { key:'farmers_market', url:'./videos/farmers_market.mp4', cid:'c-green', cname:'Home & Garden', cat:'Market', title:'Morning Farmers Market Walk', tags:['market','food','video','morning'], tone:'nature', lines:['Heirloom tomatoes, sunflowers & morning breeze audio!','Early market stroll before the weekend crowds arrive','Fresh local finds from today’s outdoor stalls'] }
+        { key:'aurora_lake', url:'./videos/reel_golden_escape.mp4', cid:'c-sky', cname:'Golden Hour Photos', cat:'Nature', title:'Northern Lights Reflection Clip', tags:['aurora','video','nightsky','nature'], tone:'sunset', lines:['Animated aurora sweeping above a mirror-calm lake — sound on!','Calm cosmic drone chord paired with glowing green skies','3 minutes of pure alpine stillness tonight'] },
+        { key:'tokyo_rain', url:'./videos/reel_city_nights.mp4', cid:'c-sky', cname:'Golden Hour Photos', cat:'Travel', title:'Rainy Tokyo Alley Walk', tags:['tokyo','rain','video','city'], tone:'studio', lines:['Warm lanterns shimmering through soft evening rain — turn sound up!','Moody rainy street ambience for winding down tonight','Step into a glowing blue-hour alley for 3 minutes'] },
+        { key:'golden_retriever', url:'./videos/reel_weekend_life.mp4', cid:'c-calm', cname:'Daily Creatives', cat:'Pets', title:'Sunny Meadow Zoomies', tags:['dogs','pets','video','wholesome'], tone:'nature', lines:['Golden hour sprint across the park with bright warm audio!','Instant mood boost in 3 minutes — happiest pup ever','Caught mid-stride energy in golden afternoon light'] },
+        { key:'artisan_pizza', url:'./videos/reel_weekend_life.mp4', cid:'c-green', cname:'Home & Garden', cat:'Food', title:'Wood-Fired Margherita Reveal', tags:['pizza','food','video','cooking'], tone:'cafe', lines:['Slow zoom on fresh blistered crust & bright basil leaves!','Friday dinner vibes fresh off the brick oven peel','Warning: watching this clip will make you crave pizza'] },
+        { key:'coastal_surf', url:'./videos/reel_golden_escape.mp4', cid:'c-sky', cname:'Golden Hour Photos', cat:'Ocean', title:'Sunrise Ocean Rollers', tags:['ocean','surf','video','sunrise'], tone:'sunset', lines:['Drone pan across crystal turquoise surf with gentle ocean sound!','Unwind for 3 minutes to soft waves and pink dawn light','Morning tide gliding softly over clean sand'] },
+        { key:'street_skate', url:'./videos/reel_city_nights.mp4', cid:'c-build', cname:'Indie Builders', cat:'Action', title:'Sunset Skatepark Air', tags:['skate','sports','video','sunset'], tone:'sunset', lines:['Dynamic sunset kickflip clip above the concrete bowl!','Chasing the last glowing clouds at the local park','Clean air silhouette right against amber skies'] },
+        { key:'matcha_bakery', url:'./videos/reel_cozy_focus.mp4', cid:'c-calm', cname:'Daily Creatives', cat:'Cafe', title:'Matcha & Croissant Table', tags:['matcha','bakery','video','coffee'], tone:'cafe', lines:['Warm morning cafe zoom on flaky croissants & iced matcha!','Slow breakfast soundtrack with sunlit table shadows','Your sign to grab an iced drink and take a breather'] },
+        { key:'mountain_camp', url:'./videos/reel_golden_escape.mp4', cid:'c-sky', cname:'Golden Hour Photos', cat:'Outdoors', title:'Alpine Twilight Basecamp', tags:['camping','mountains','video','travel'], tone:'sunset', lines:['Rising pan from a glowing tent up to snowy blue peaks!','Crisp mountain dusk ambience with calm evening tones','POV: camping high above the clouds tonight'] },
+        { key:'vinyl_lounge', url:'./videos/reel_creators_cut.mp4', cid:'c-sound', cname:'Beat Makers & Music', cat:'Music', title:'Warm Vinyl Turntable Loop', tags:['vinyl','music','video','cozy'], tone:'music', lines:['Afternoon sunlight drifting over spinning wax & monstera leaves!','Cozy analog warmth layered into an 3-minute loop','Turn up your volume for chill Sunday lounge tones'] },
+        { key:'cherry_blossoms', url:'./videos/reel_wellness_calm.mp4', cid:'c-green', cname:'Home & Garden', cat:'Spring', title:'Cherry Blossom Avenue Pan', tags:['spring','flowers','video','travel'], tone:'nature', lines:['Soft drift beneath blooming pink trees in golden light!','Spring petals and warm breeze soundscape — enjoy','Take a peaceful 8-second stroll down blossom lane'] },
+        { key:'home_workout', url:'./videos/reel_wellness_calm.mp4', cid:'c-calm', cname:'Daily Creatives', cat:'Wellness', title:'Morning Mobility Corner', tags:['fitness','wellness','video','morning'], tone:'studio', lines:['Bright calm reset space with yoga mat & light weights!','Fresh morning chime audio to kick off your routine','Quick reminder to stretch your shoulders today'] },
+        { key:'w1', url:'./videos/reel_golden_escape.mp4', cid:'c-sky', cname:'Golden Hour Photos', cat:'Travel', title:'Coastal Overlook Drive', tags:['coast','roadtrip','video','travel'], tone:'sunset', lines:['Ocean wind and sweeping cliff views — fresh reel drop!','Wide 16:9 framing lesson right at the ridge overlook','Turn sound on for calm shoreline waves'] },
+        { key:'w2', url:'./videos/reel_cozy_focus.mp4', cid:'c-calm', cname:'Daily Creatives', cat:'Lifestyle', title:'Morning Pour-Over Steam', tags:['coffee','morning','video','cafe'], tone:'cafe', lines:['Slow morning coffee bloom with warm cozy chords!','Start the afternoon calm with steam and soft notes','Weekend pour-over ritual captured in 3 minutes'] },
+        { key:'w3', url:'./videos/reel_city_nights.mp4', cid:'c-build', cname:'Indie Builders', cat:'Tech', title:'Light vs Dark UI Demo', tags:['design','ui','video','tech'], tone:'studio', lines:['Live wipe comparing clean Light and Dark mode contrast!','Accessibility-first controls with upbeat audio chime','Smooth interface motion test for mobile screens'] },
+        { key:'w4', url:'./videos/reel_wellness_calm.mp4', cid:'c-green', cname:'Home & Garden', cat:'Garden', title:'Balcony Herb Garden Tour', tags:['garden','plants','video','nature'], tone:'nature', lines:['Wind chimes and fresh green basil swaying in morning sun!','Mini urban garden progress in 3 crisp minutes','Pinch above the node for twice as many leaves'] },
+        { key:'kai_synth', url:'./videos/reel_creators_cut.mp4', cid:'c-sound', cname:'Beat Makers & Music', cat:'Music', title:'Warm Synth Beat Loop', tags:['synth','music','video','beats'], tone:'music', lines:['Live analog beat loop with glowing equalizer bars!','Rainy-night chord progression at 72 BPM — sound up!','Fresh beat sketch straight from the desk studio'] },
+        { key:'sunset_rooftop', url:'./videos/reel_city_nights.mp4', cid:'c-sky', cname:'Golden Hour Photos', cat:'City', title:'Rooftop Dusk Skyline', tags:['sunset','city','video','rooftop'], tone:'sunset', lines:['String lights twinkling as twilight fades over the skyline!','Stay 10 minutes past sunset for the softest sky colors','Evening rooftop chill clip with warm ambient audio'] },
+        { key:'rainy_desk', url:'./videos/reel_cozy_focus.mp4', cid:'c-calm', cname:'Daily Creatives', cat:'Focus', title:'Rainy Window Study Loop', tags:['rain','study','video','cozy'], tone:'studio', lines:['Soft drizzle on the glass + warm lamp + calm keys!','Perfect 3-minute study reel when you need to focus','Rainy desk energy hits different after sunset'] },
+        { key:'farmers_market', url:'./videos/reel_weekend_life.mp4', cid:'c-green', cname:'Home & Garden', cat:'Market', title:'Morning Farmers Market Walk', tags:['market','food','video','morning'], tone:'nature', lines:['Heirloom tomatoes, sunflowers & morning breeze audio!','Early market stroll before the weekend crowds arrive','Fresh local finds from today’s outdoor stalls'] }
       ];
       const VB_POST_TEMPLATES = VB_UNIQUE_PHOTOS.map(x => ({ cid: x.cid, cname: x.cname, tags: x.tags, body: x.lines[0], photoKey: x.key, tone: x.tone }));
       const VB_CAP_OPENERS = ['Just snapped:', 'Fresh share:', 'Captured this:', 'Quick moment:', 'Today’s vibe:', 'Still thinking about this —', 'Had to post:', 'Right now:', 'Little highlight:', 'Can’t get over this —'];
@@ -5242,7 +5290,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         const noun = PROC_NOUN[Math.floor(r() * PROC_NOUN.length)];
         const chordBase = PROC_CHORDS[Math.floor(r() * PROC_CHORDS.length)];
         const pitchMult = 0.85 + r() * 0.35;
-        const dur = isVideo ? (8 + (id % 5)) : 0; // 8–12s animated loops
+        const dur = isVideo ? 180 : 0; // 3:00 (180s) 6-chapter evolving AI-style animated reels
         const sunX = 0.16 + r() * 0.68;
         const sunY = 0.18 + r() * 0.38;
         const sunR = 0.06 + r() * 0.085;
@@ -5262,7 +5310,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           baseHue, hueShift, accentHue,
           sunX, sunY, sunR, layers, speed,
           dur,
-          durLabel: isVideo ? `0:${String(dur).padStart(2, '0')}` : '',
+          durLabel: isVideo ? '3:00' : '',
           freqs: chordBase.map(f => Math.round(f * pitchMult * 100) / 100)
         };
       }
@@ -5273,8 +5321,9 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         const W = canvas.width || 640;
         const H = canvas.height || 360;
         const t = timeSec * spec.speed;
+        const chapterIdx = spec.isVideo ? Math.min(5, Math.floor((timeSec % 180) / 30)) : 0;
         const r = procRng(spec.id * 977 + 13);
-        const h1 = spec.baseHue;
+        const h1 = (spec.baseHue + chapterIdx * 24) % 360;
         const h2 = (h1 + spec.hueShift) % 360;
         const ha = spec.accentHue;
 
@@ -5569,7 +5618,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
             const bar = cardEl.querySelector('.proc-prog > i');
             if (bar) bar.style.width = `${Math.min(100, (elapsed / spec.dur) * 100).toFixed(1)}%`;
             const tm = cardEl.querySelector('.proc-time');
-            if (tm) tm.textContent = `0:${String(Math.floor(elapsed)).padStart(2, '0')} / ${spec.durLabel}`;
+            if (tm) tm.textContent = `${fmtDur(elapsed)} / ${spec.durLabel}`;
           }
           procActive.raf = requestAnimationFrame(tick);
         };
@@ -5594,8 +5643,9 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           <button id="pfsClose" class="ico-btn" type="button" aria-label="Close full screen">✕</button>
         </div>
         <canvas id="pfsCanvas" class="proc-fs-canvas" width="960" height="540"></canvas>
+        ${curSpec.isVideo ? `<div style="width:100%;max-width:720px;display:flex;align-items:center;gap:10px;color:#fff;font-size:12px;font-variant-numeric:tabular-nums;"><span id="pfsCur">0:00</span><input id="pfsScrub" type="range" min="0" max="180" value="0" aria-label="Scrub 3-minute reel timeline" style="flex:1;accent-color:#4EFF85;"/><span id="pfsTot">3:00</span></div>` : ''}
         <div class="row" style="gap:8px;flex-wrap:wrap;justify-content:center;">
-          ${curSpec.isVideo ? `<button id="pfsPlay" class="btn btn-p btn-sm" type="button">⏸ Pause</button><button id="pfsMute" class="btn btn-s btn-sm" type="button">🔇 Sound Off</button><button id="pfsNext" class="btn btn-s btn-sm" type="button">⏭ Next #1M Clip</button>` : `<button id="pfsNext" class="btn btn-s btn-sm" type="button">⏭ Next #1M Pic</button>`}
+          ${curSpec.isVideo ? `<button id="pfsPlay" class="btn btn-p btn-sm" type="button">⏸ Pause</button><button id="pfsMute" class="btn btn-s btn-sm" type="button">🔇 Sound Off</button><button id="pfsNext" class="btn btn-s btn-sm" type="button">⏭ 3:00 #1M Reel</button>` : `<button id="pfsNext" class="btn btn-s btn-sm" type="button">⏭ Next #1M Pic</button>`}
         </div>`;
         document.body.appendChild(ov);
         const cv = ov.querySelector('#pfsCanvas');
@@ -5606,7 +5656,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           if (curSpec.isVideo) playProcClip(cv, curSpec, null, muted);
         };
         refreshFs();
-        ov.querySelector('#pfsClose').onclick = () => { stopActiveProcMedia(); ov.remove(); };
+        ov.querySelector('#pfsClose').onclick = () => { if (typeof scrubTimer !== 'undefined' && scrubTimer) clearInterval(scrubTimer); stopActiveProcMedia(); ov.remove(); };
         const pBtn = ov.querySelector('#pfsPlay');
         if (pBtn) pBtn.onclick = () => {
           if (procActive && procActive.canvas === cv) { stopActiveProcMedia(); pBtn.textContent = '▶ Play'; }
@@ -5622,6 +5672,28 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
             procActive.muted = muted;
           }
         };
+        const scrub = ov.querySelector('#pfsScrub');
+        const pfsCur = ov.querySelector('#pfsCur');
+        let scrubTimer = null;
+        if (scrub && curSpec.isVideo) {
+          scrub.oninput = () => {
+            const sec = Number(scrub.value || 0);
+            if (pfsCur) pfsCur.textContent = fmtDur(sec);
+            if (procActive && procActive.canvas === cv) {
+              procActive.startAt = performance.now() - sec * 1000;
+            } else {
+              renderProceduralScene(cv, curSpec, sec);
+            }
+          };
+          scrubTimer = setInterval(() => {
+            if (!document.body.contains(ov)) { clearInterval(scrubTimer); return; }
+            if (procActive && procActive.canvas === cv && document.activeElement !== scrub) {
+              const elSec = ((performance.now() - procActive.startAt) / 1000) % curSpec.dur;
+              scrub.value = String(Math.floor(elSec));
+              if (pfsCur) pfsCur.textContent = fmtDur(elSec);
+            }
+          }, 400);
+        }
         const nBtn = ov.querySelector('#pfsNext');
         if (nBtn) nBtn.onclick = () => {
           curSpec = curSpec.isVideo ? drawNextProcMedia('video') : drawNextProcMedia('photo');
@@ -5929,7 +6001,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
             cname: tpl.cname,
             body,
             tags: tpl.tags.slice(),
-            videoPreview: { watchId, thumbKey: tpl.key, videoUrl: vUrl, durLabel: '0:08', title: tpl.title },
+            videoPreview: { watchId, thumbKey: tpl.key, videoUrl: vUrl, durLabel: '3:00', title: tpl.title },
             mediaLbl: tpl.title,
             tone: tpl.tone,
             time: 'Just now',
@@ -5954,7 +6026,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
               title: tpl.title,
               creator: bot.displayName,
               handle: bot.handle,
-              dur: 8,
+              dur: 180,
               cat: tpl.cat,
               views: (1.1 + Math.random() * 14.5).toFixed(1) + 'K views · Just now',
               cap: `“${tpl.lines[0]}”`,
@@ -7624,14 +7696,14 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
       }
 
       const VIDEO_VARIANT_TITLES = {
-        sunset_rooftop: ['Golden Hour Rooftop Skyline', 'Sunset Clouds Over the City', '5 Minutes of Dusk Light', 'Rooftop Glow · 0:08', 'Evening Skyline Shift'],
+        sunset_rooftop: ['Golden Hour Rooftop Skyline', 'Sunset Clouds Over the City', '5 Minutes of Dusk Light', 'Rooftop Glow · 3:00', 'Evening Skyline Shift'],
         w1: ['Coastal Drive Horizon Clip', 'Cliffside Road Trip POV', 'Ocean Breeze Scenic Stop', 'Unplanned Coastline Turn', 'Golden Highway Overlook'],
-        w2: ['Morning Pour-Over & Café Mood', 'First Sip Before the Rush', 'Warm Café Light · 0:08', 'Iced Latte Check-In', 'Slow Morning Coffee Break'],
-        w3: ['Clean Mobile UI Walkthrough', 'OLED Dark & Light Polish', '60fps Micro-Interaction Test', 'Behind the Build · 0:08', 'Spacing & Contrast Tweaks'],
-        w4: ['Balcony Herb Garden Tour', 'Sunny Planter Check-In', 'Fresh Basil & Mint Update', 'Tiny Home Jungle · 0:08', 'Morning Watering Routine'],
-        kai_synth: ['72 BPM Ambient Synth Loop', 'Cozy Midnight Chord Pad', 'Pocket Synth Jam · 0:08', 'Lo-Fi Study Soundscape', 'Warm Analog Reverb Test'],
-        rainy_desk: ['Rainy Desk Study Ambience', 'Rain on the Window Focus', 'Cozy Lamp & Rain · 0:08', 'Creative Drizzle Session', 'Late Afternoon Flow State'],
-        farmers_market: ['Saturday Farmers Market Stroll', 'Fresh Peaches & Sourdough', 'Morning Market Finds · 0:08', 'Neighborhood Grower Walk', 'Weekend Harvest Picks']
+        w2: ['Morning Pour-Over & Café Mood', 'First Sip Before the Rush', 'Warm Café Light · 3:00', 'Iced Latte Check-In', 'Slow Morning Coffee Break'],
+        w3: ['Clean Mobile UI Walkthrough', 'OLED Dark & Light Polish', '60fps Micro-Interaction Test', 'Behind the Build · 3:00', 'Spacing & Contrast Tweaks'],
+        w4: ['Balcony Herb Garden Tour', 'Sunny Planter Check-In', 'Fresh Basil & Mint Update', 'Tiny Home Jungle · 3:00', 'Morning Watering Routine'],
+        kai_synth: ['72 BPM Ambient Synth Loop', 'Cozy Midnight Chord Pad', 'Pocket Synth Jam · 3:00', 'Lo-Fi Study Soundscape', 'Warm Analog Reverb Test'],
+        rainy_desk: ['Rainy Desk Study Ambience', 'Rain on the Window Focus', 'Cozy Lamp & Rain · 3:00', 'Creative Drizzle Session', 'Late Afternoon Flow State'],
+        farmers_market: ['Saturday Farmers Market Stroll', 'Fresh Peaches & Sourdough', 'Morning Market Finds · 3:00', 'Neighborhood Grower Walk', 'Weekend Harvest Picks']
       };
 
       function startFreshVideoSession(userObj = null) {
@@ -7670,7 +7742,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
               title: tPick,
               creator: cr.displayName,
               handle: cr.handle,
-              dur: 8,
+              dur: 180,
               videoUrl: vUrl,
               thumbKey: pk.photoKey,
               cat: catMap[pk.cid] || 'Lifestyle',
@@ -8105,7 +8177,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
               cid: chosen.cid, cname: chosen.cname,
               body: caption, tags: [...chosen.tags],
               ...(isVid && vUrl ? {
-                videoPreview: { thumbKey: chosen.photoKey, videoUrl: vUrl, title: chosen.videoTitle, durLabel: '0:08', watchId: chosen.videoKey }
+                videoPreview: { thumbKey: chosen.photoKey, videoUrl: vUrl, title: chosen.videoTitle, durLabel: '3:00', watchId: chosen.videoKey }
               } : {
                 photoKey: chosen.photoKey, photoCaption: chosen.videoTitle || chosen.cname
               }),
@@ -8608,7 +8680,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
               <div class="col grow" style="gap:2px;min-width:0;">
                 <div class="row" style="gap:6px;flex-wrap:wrap;align-items:center;">
                   <h2 style="font-size:14.5px;font-weight:800;line-height:1.28;">${esc(w.title)}</h2>
-                  ${vUrl ? `<span class="video-meta-badge">${esc(w.durLabel || fmtDur(w.dur || 8))} · Sound</span>` : ''}
+                  ${vUrl ? `<span class="video-meta-badge">${esc(w.durLabel || fmtDur(w.dur || 180))} · Sound</span>` : ''}
                   ${(w.isReel || (Number(w.dur) >= 30)) ? `<span class="reel-len-pill">REEL</span>` : ''}
                   ${w.isInstant ? `<span class="instant-badge">⚡ INSTANT</span>` : ''}
                   ${w.editSummary ? `<span class="edit-badge">${esc(w.editSummary)}</span>` : ''}
@@ -8696,7 +8768,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
             const item = {
               id: `w-inf-${watchInfCursor}-${Date.now().toString(36)}`,
               creatorId: cr.id, title: pk.videoTitle, creator: cr.displayName, handle: cr.handle,
-              dur: 8, videoUrl: vUrl, thumbKey: pk.photoKey,
+              dur: 180, videoUrl: vUrl, thumbKey: pk.photoKey,
               cat: catMap[pk.cid] || 'Lifestyle', views: `${viewsNum}K views`,
               cap: pk.captions[watchInfCursor % pk.captions.length],
               likes: 120 + (watchInfCursor * 43) % 1900, liked: false, saved: false, follow: false, tone: 'studio',
@@ -9355,8 +9427,8 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
                   <strong style="white-space:nowrap;color:${vs.active && reqSt.allowed ? 'var(--em-hi)' : 'var(--txt)'};">${vs.active ? `${reqSt.sentToday}/${reqSt.limit} today${reqSt.allowed ? '' : ' · max reached'}` : 'Paused (Public Mode)'}</strong>
                 </div>
                 <div class="rb" id="vbMediaDeckStatus" style="padding:8px 11px;border-radius:12px;background:rgba(76,201,255,0.08);border:1px solid rgba(76,201,255,0.24);font-size:11.5px;gap:8px;">
-                  <span style="color:var(--txt2);">Real photo/MP4 deck</span>
-                  <strong style="white-space:nowrap;color:var(--info);">${mc.photoUsed}/${mc.photoTotal} photos · ${mc.videoUsed}/${mc.videoTotal} videos</strong>
+                  <span style="color:var(--txt2);">Photos &amp; 3:00 reels</span>
+                  <strong style="white-space:nowrap;color:var(--info);">${mc.photoUsed}/${mc.photoTotal} photos · 6× 3:00 MP4 reels</strong>
                 </div>
                 <div class="rb" id="vbProcMediaStatus" style="padding:8px 11px;border-radius:12px;background:rgba(139,92,246,0.10);border:1px solid rgba(167,139,250,0.32);font-size:11.5px;gap:8px;">
                   <span style="color:var(--txt2);">1M procedural catalog</span>
@@ -9370,11 +9442,11 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
                   <div class="vb-stat"><strong>${fmtCompact(vs.friendReqs)}</strong><span>Friend Reqs</span></div>
                   <div class="vb-stat"><strong>${fmtCompact(vs.dms)}</strong><span>Bot DMs</span></div>
                 </div>
-                <p class="t-m" style="font-size:10.5px;">23 real photos &amp; 19 real MP4 videos are hosted on GitHub Pages. The <strong>1,000,000 unique media catalog</strong> (500K pictures + 500K animated synth-audio clips) is rendered deterministically in-browser via a zero-repeat Feistel bijection (0 MB extra storage). Each user receives at most <strong>1 bot friend request per day</strong>.</p>
+                <p class="t-m" style="font-size:10.5px;">All old 8s clips were replaced by <strong>6 real 3:00 (180s) multi-chapter AI-scene MP4 reels</strong> (plus 23 real photos) hosted on GitHub Pages. The <strong>1,000,000 unique media catalog</strong> (500K pictures + 500K animated synth-audio clips) is rendered deterministically in-browser via a zero-repeat Feistel bijection (0 MB extra storage). Each user receives at most <strong>1 bot friend request per day</strong>.</p>
                 <div class="row" style="gap:6px;flex-wrap:wrap;">
                   ${vs.active ? `<button id="vbWaveBtn" class="btn btn-s btn-sm grow" type="button">⚡ Trigger Activity Wave</button><button id="vbGoPubBtn" class="btn btn-p btn-sm grow" type="button">🚀 Go Public</button>` : `<button id="vbResumeBtn" class="btn btn-p btn-sm btn-w" type="button">Resume Pre-Public 3M Bots</button>`}
                 </div>
-                ${vs.active ? `<div class="row" style="gap:6px;"><button id="vbPhotoBtn" class="btn btn-s btn-sm grow" type="button">📸 Real Photo</button><button id="vbVideoBtn" class="btn btn-s btn-sm grow" type="button">🎬 Real MP4</button></div><div class="row" style="gap:6px;"><button id="vbProcPicBtn" class="btn btn-s btn-sm grow" type="button">🎨 Next #1M Pic</button><button id="vbProcVidBtn" class="btn btn-s btn-sm grow" type="button">🎞 Next #1M Clip</button></div>` : ''}`;
+                ${vs.active ? `<div class="row" style="gap:6px;"><button id="vbPhotoBtn" class="btn btn-s btn-sm grow" type="button">📸 Real Photo</button><button id="vbVideoBtn" class="btn btn-s btn-sm grow" type="button">🎬 3:00 Reel</button></div><div class="row" style="gap:6px;"><button id="vbProcPicBtn" class="btn btn-s btn-sm grow" type="button">🎨 Next #1M Pic</button><button id="vbProcVidBtn" class="btn btn-s btn-sm grow" type="button">🎞 3:00 #1M Reel</button></div>` : ''}`;
             })()}
           </section>
           <section class="card"><h2 class="t-s" style="color:var(--em-hi);">Account Storage Status</h2>
@@ -10050,25 +10122,25 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         { authorId:'user-leo', name:'Leo Martinez', handle:'leo.demo', initials:'LM', color:'#059669', cid:'c-calm', cname:'Daily Creatives', body:'Sunlit morning mobility corner ready for a quick 20-minute stretch.', tags:['fitness','yoga','wellness'], photoKey:'home_workout', photoCaption:'Home Mobility Corner · Bot Photo', tone:'studio', likes:87, resparks:11 }
       ];
       const REFRESH_VIDEO_POOL = [
-        { authorId:'user-kai', name:'Kai Novak', handle:'kai.demo', initials:'KN', color:'#3B82F6', cid:'c-snd', cname:'Beat Makers & Music', title:'Warm Synth Beat & Equalizer Loop', body:'Just dropped an animated lo-fi studio clip with real beat audio layered over soft rain — turn sound up!', tags:['music','beats','video'], thumbKey:'kai_synth', videoUrl:'./videos/synth_loop.mp4', dur:8, durLabel:'0:08', cat:'Music', cap:'“Keep the chords sparse and let the room reverb breathe.”', tone:'music', likes:67, resparks:12 },
-        { authorId:'user-elena', name:'Elena Ortiz', handle:'elena.demo', initials:'EO', color:'#0EA5E9', cid:'c-cos', cname:'Golden Hour Photos', title:'Coastal Overlook Walk-Through', body:'Short video from our golden-hour stop with coastal ocean audio — showing how I frame 16:9 shots fast.', tags:['photography','travel','video'], thumbKey:'w1', videoUrl:'./videos/coastal_drive.mp4', dur:8, durLabel:'0:08', cat:'Photography', cap:'“Pause 3 seconds on each shot before tapping record for steadier clips.”', tone:'sunset', likes:89, resparks:15 },
-        { authorId:'persona-priya', name:'Priya Nair', handle:'priya.demo', initials:'PN', color:'#0D9488', cid:'c-cal', cname:'Daily Creatives', title:'Morning Pour-Over Coffee Clip', body:'Quick weekend coffee routine video with warm chords and rising steam — zero rush.', tags:['coffee','lifestyle','video'], thumbKey:'w2', videoUrl:'./videos/morning_coffee.mp4', dur:8, durLabel:'0:08', cat:'Lifestyle', cap:'“Bloom the grounds for 30 seconds before the steady pour.”', tone:'cafe', likes:74, resparks:10 },
-        { authorId:'user-tariq', name:'Tariq Hassan', handle:'tariq.demo', initials:'TH', color:'#10B981', cid:'c-bld', cname:'Indie Builders', title:'Clean Dark & Light UI Comparison', body:'Live animated split-wipe comparing Light and Dark mode contrast with an upbeat audio chime!', tags:['design','ui','video'], thumbKey:'w3', videoUrl:'./videos/ui_demo.mp4', dur:8, durLabel:'0:08', cat:'Tech', cap:'“Good contrast makes both Light and Dark modes feel effortless.”', tone:'studio', likes:95, resparks:18 },
-        { authorId:'user-hana', name:'Hana Sato', handle:'hana.demo', initials:'HS', color:'#14B8A6', cid:'c-grn', cname:'Home & Garden', title:'Tiny Balcony Herb Harvest Clip', body:'Animated balcony tour with wind chimes and sunlit basil & mint leaves!', tags:['garden','food','video'], thumbKey:'w4', videoUrl:'./videos/balcony_garden.mp4', dur:8, durLabel:'0:08', cat:'Lifestyle', cap:'“Pinch right above a leaf node so the plant grows back twice as full.”', tone:'nature', likes:81, resparks:14 },
-        { authorId:'user-elena', name:'Elena Ortiz', handle:'elena.demo', initials:'EO', color:'#0EA5E9', cid:'c-cos', cname:'Golden Hour Photos', title:'Rooftop Golden Hour Skyline', body:'Caught those twinkling string lights right as twilight rolled over the city — warm ambient sound on!', tags:['sunset','skyline','video'], thumbKey:'sunset_rooftop', videoUrl:'./videos/sunset_skyline.mp4', dur:8, durLabel:'0:08', cat:'Photography', cap:'“Stay 10 minutes past sunset — that’s when the city lights soften the sky.”', tone:'sunset', likes:104, resparks:19 },
-        { authorId:'user-kai', name:'Kai Novak', handle:'kai.demo', initials:'KN', color:'#3B82F6', cid:'c-snd', cname:'Beat Makers & Music', title:'Rainy Desk Study Ambience', body:'Rain tapping on the window with soft piano chords and steaming tea — perfect evening focus loop.', tags:['rain','study','music','video'], thumbKey:'rainy_desk', videoUrl:'./videos/rainy_desk.mp4', dur:8, durLabel:'0:08', cat:'Music', cap:'“Pair light window rain with sparse notes to keep your head clear.”', tone:'music', likes:112, resparks:22 },
-        { authorId:'persona-priya', name:'Priya Nair', handle:'priya.demo', initials:'PN', color:'#0D9488', cid:'c-grn', cname:'Home & Garden', title:'Saturday Farmers Market Walk', body:'Heirloom tomatoes, sunflowers, and fresh basil under morning sunbeams — turn sound up for the morning breeze!', tags:['market','morning','lifestyle','video'], thumbKey:'farmers_market', videoUrl:'./videos/farmers_market.mp4', dur:8, durLabel:'0:08', cat:'Lifestyle', cap:'“Go early for the crispest herbs and best morning sunlight.”', tone:'nature', likes:91, resparks:16 },
-        { authorId:'user-elena', name:'Elena Ortiz', handle:'elena.demo', initials:'EO', color:'#0EA5E9', cid:'c-sky', cname:'Golden Hour Photos', title:'Northern Lights Reflection Clip', body:'Glowing green aurora reflected over a mirror-still alpine lake — ambient sound on!', tags:['aurora','nature','video'], thumbKey:'aurora_lake', videoUrl:'./videos/aurora_lake.mp4', dur:8, durLabel:'0:08', cat:'Nature', cap:'“Let your eyes adjust 15 minutes for the clearest night skies.”', tone:'sunset', likes:134, resparks:25 },
-        { authorId:'user-kai', name:'Kai Novak', handle:'kai.demo', initials:'KN', color:'#3B82F6', cid:'c-sky', cname:'Golden Hour Photos', title:'Rainy Tokyo Alley Walk', body:'Warm lanterns and soft rain reflections on cobblestone streets — headphones recommended!', tags:['tokyo','rain','video'], thumbKey:'tokyo_rain', videoUrl:'./videos/tokyo_rain.mp4', dur:8, durLabel:'0:08', cat:'Travel', cap:'“Wet pavement doubles every warm streetlight reflection.”', tone:'studio', likes:119, resparks:20 },
-        { authorId:'user-leo', name:'Leo Martinez', handle:'leo.demo', initials:'LM', color:'#059669', cid:'c-calm', cname:'Daily Creatives', title:'Sunny Meadow Zoomies', body:'Golden retriever sprinting through sunlit green grass — instant joy clip!', tags:['dogs','pets','video'], thumbKey:'golden_retriever', videoUrl:'./videos/golden_retriever.mp4', dur:8, durLabel:'0:08', cat:'Pets', cap:'“Golden hour makes every park walk look cinematic.”', tone:'nature', likes:158, resparks:29 },
-        { authorId:'user-hana', name:'Hana Sato', handle:'hana.demo', initials:'HS', color:'#14B8A6', cid:'c-green', cname:'Home & Garden', title:'Wood-Fired Margherita Reveal', body:'Fresh basil, blistered crust, melted mozzarella straight out of the oven.', tags:['pizza','food','video'], thumbKey:'artisan_pizza', videoUrl:'./videos/artisan_pizza.mp4', dur:8, durLabel:'0:08', cat:'Food', cap:'“Let sourdough rest 48 hours for airy blistered edges.”', tone:'cafe', likes:127, resparks:18 },
-        { authorId:'user-samira', name:'Samira Patel', handle:'samira.demo', initials:'SP', color:'#6366F1', cid:'c-sky', cname:'Golden Hour Photos', title:'Sunrise Ocean Rollers', body:'Crystal turquoise waves gliding softly onto golden dawn sand with coastal audio.', tags:['ocean','beach','video'], thumbKey:'coastal_surf', videoUrl:'./videos/coastal_surf.mp4', dur:8, durLabel:'0:08', cat:'Ocean', cap:'“Early mornings offer the cleanest glassiest swells.”', tone:'sunset', likes:146, resparks:24 },
-        { authorId:'persona-devon', name:'Devon Brooks', handle:'devonb.demo', initials:'DB', color:'#2563EB', cid:'c-build', cname:'Indie Builders', title:'Sunset Skatepark Air', body:'Silhouetted kickflip right above the concrete bowl under glowing sunset clouds.', tags:['skate','sports','video'], thumbKey:'street_skate', videoUrl:'./videos/street_skate.mp4', dur:8, durLabel:'0:08', cat:'Action', cap:'“Shoot low against bright dusk clouds for crisp silhouettes.”', tone:'sunset', likes:121, resparks:19 },
-        { authorId:'persona-priya', name:'Priya Nair', handle:'priya.demo', initials:'PN', color:'#0D9488', cid:'c-calm', cname:'Daily Creatives', title:'Matcha & Croissant Table', body:'Cozy cafe zoom on iced green matcha beside flaky morning croissants.', tags:['matcha','bakery','video'], thumbKey:'matcha_bakery', videoUrl:'./videos/matcha_bakery.mp4', dur:8, durLabel:'0:08', cat:'Cafe', cap:'“Window side light brings out every crispy pastry layer.”', tone:'cafe', likes:108, resparks:15 },
-        { authorId:'user-elena', name:'Elena Ortiz', handle:'elena.demo', initials:'EO', color:'#0EA5E9', cid:'c-sky', cname:'Golden Hour Photos', title:'Alpine Twilight Basecamp', body:'Slow pan from a warmly glowing tent up to snowy jagged peaks under stars.', tags:['camping','mountains','video'], thumbKey:'mountain_camp', videoUrl:'./videos/mountain_camp.mp4', dur:8, durLabel:'0:08', cat:'Outdoors', cap:'“A warm headlamp inside turns any tent into a lantern.”', tone:'sunset', likes:149, resparks:27 },
-        { authorId:'user-kai', name:'Kai Novak', handle:'kai.demo', initials:'KN', color:'#3B82F6', cid:'c-sound', cname:'Beat Makers & Music', title:'Warm Vinyl Turntable Loop', body:'Afternoon sun on monstera leaves while a vinyl record spins softly.', tags:['vinyl','music','video'], thumbKey:'vinyl_lounge', videoUrl:'./videos/vinyl_lounge.mp4', dur:8, durLabel:'0:08', cat:'Music', cap:'“Natural room acoustics feel cozy on Sunday afternoons.”', tone:'music', likes:114, resparks:17 },
-        { authorId:'user-nora', name:'Nora Kim', handle:'nora.demo', initials:'NK', color:'#22C55E', cid:'c-green', cname:'Home & Garden', title:'Cherry Blossom Avenue Pan', body:'Peaceful glide underneath blooming pink cherry blossoms in golden sunlight.', tags:['spring','flowers','video'], thumbKey:'cherry_blossoms', videoUrl:'./videos/cherry_blossoms.mp4', dur:8, durLabel:'0:08', cat:'Spring', cap:'“Visit right after sunrise for soft light and quiet paths.”', tone:'nature', likes:153, resparks:28 },
-        { authorId:'user-leo', name:'Leo Martinez', handle:'leo.demo', initials:'LM', color:'#059669', cid:'c-calm', cname:'Daily Creatives', title:'Morning Mobility Corner', body:'Bright yoga mat and light dumbbells ready for a calm morning stretch.', tags:['fitness','wellness','video'], thumbKey:'home_workout', videoUrl:'./videos/home_workout.mp4', dur:8, durLabel:'0:08', cat:'Wellness', cap:'“Ten calm minutes of mobility beats skipping entirely.”', tone:'studio', likes:97, resparks:14 }
+        { authorId:'user-kai', name:'Kai Novak', handle:'kai.demo', initials:'KN', color:'#3B82F6', cid:'c-snd', cname:'Beat Makers & Music', title:'Warm Synth Beat & Equalizer Loop', body:'Just dropped an animated lo-fi studio clip with real beat audio layered over soft rain — turn sound up!', tags:['music','beats','video'], thumbKey:'kai_synth', videoUrl:'./videos/reel_creators_cut.mp4', dur:180, durLabel:'3:00', cat:'Music', cap:'“Keep the chords sparse and let the room reverb breathe.”', tone:'music', likes:67, resparks:12 },
+        { authorId:'user-elena', name:'Elena Ortiz', handle:'elena.demo', initials:'EO', color:'#0EA5E9', cid:'c-cos', cname:'Golden Hour Photos', title:'Coastal Overlook Walk-Through', body:'Short video from our golden-hour stop with coastal ocean audio — showing how I frame 16:9 shots fast.', tags:['photography','travel','video'], thumbKey:'w1', videoUrl:'./videos/reel_golden_escape.mp4', dur:180, durLabel:'3:00', cat:'Photography', cap:'“Pause 3 seconds on each shot before tapping record for steadier clips.”', tone:'sunset', likes:89, resparks:15 },
+        { authorId:'persona-priya', name:'Priya Nair', handle:'priya.demo', initials:'PN', color:'#0D9488', cid:'c-cal', cname:'Daily Creatives', title:'Morning Pour-Over Coffee Clip', body:'Quick weekend coffee routine video with warm chords and rising steam — zero rush.', tags:['coffee','lifestyle','video'], thumbKey:'w2', videoUrl:'./videos/reel_cozy_focus.mp4', dur:180, durLabel:'3:00', cat:'Lifestyle', cap:'“Bloom the grounds for 30 seconds before the steady pour.”', tone:'cafe', likes:74, resparks:10 },
+        { authorId:'user-tariq', name:'Tariq Hassan', handle:'tariq.demo', initials:'TH', color:'#10B981', cid:'c-bld', cname:'Indie Builders', title:'Clean Dark & Light UI Comparison', body:'Live animated split-wipe comparing Light and Dark mode contrast with an upbeat audio chime!', tags:['design','ui','video'], thumbKey:'w3', videoUrl:'./videos/reel_city_nights.mp4', dur:180, durLabel:'3:00', cat:'Tech', cap:'“Good contrast makes both Light and Dark modes feel effortless.”', tone:'studio', likes:95, resparks:18 },
+        { authorId:'user-hana', name:'Hana Sato', handle:'hana.demo', initials:'HS', color:'#14B8A6', cid:'c-grn', cname:'Home & Garden', title:'Tiny Balcony Herb Harvest Clip', body:'Animated balcony tour with wind chimes and sunlit basil & mint leaves!', tags:['garden','food','video'], thumbKey:'w4', videoUrl:'./videos/reel_wellness_calm.mp4', dur:180, durLabel:'3:00', cat:'Lifestyle', cap:'“Pinch right above a leaf node so the plant grows back twice as full.”', tone:'nature', likes:81, resparks:14 },
+        { authorId:'user-elena', name:'Elena Ortiz', handle:'elena.demo', initials:'EO', color:'#0EA5E9', cid:'c-cos', cname:'Golden Hour Photos', title:'Rooftop Golden Hour Skyline', body:'Caught those twinkling string lights right as twilight rolled over the city — warm ambient sound on!', tags:['sunset','skyline','video'], thumbKey:'sunset_rooftop', videoUrl:'./videos/reel_city_nights.mp4', dur:180, durLabel:'3:00', cat:'Photography', cap:'“Stay 10 minutes past sunset — that’s when the city lights soften the sky.”', tone:'sunset', likes:104, resparks:19 },
+        { authorId:'user-kai', name:'Kai Novak', handle:'kai.demo', initials:'KN', color:'#3B82F6', cid:'c-snd', cname:'Beat Makers & Music', title:'Rainy Desk Study Ambience', body:'Rain tapping on the window with soft piano chords and steaming tea — perfect evening focus loop.', tags:['rain','study','music','video'], thumbKey:'rainy_desk', videoUrl:'./videos/reel_cozy_focus.mp4', dur:180, durLabel:'3:00', cat:'Music', cap:'“Pair light window rain with sparse notes to keep your head clear.”', tone:'music', likes:112, resparks:22 },
+        { authorId:'persona-priya', name:'Priya Nair', handle:'priya.demo', initials:'PN', color:'#0D9488', cid:'c-grn', cname:'Home & Garden', title:'Saturday Farmers Market Walk', body:'Heirloom tomatoes, sunflowers, and fresh basil under morning sunbeams — turn sound up for the morning breeze!', tags:['market','morning','lifestyle','video'], thumbKey:'farmers_market', videoUrl:'./videos/reel_weekend_life.mp4', dur:180, durLabel:'3:00', cat:'Lifestyle', cap:'“Go early for the crispest herbs and best morning sunlight.”', tone:'nature', likes:91, resparks:16 },
+        { authorId:'user-elena', name:'Elena Ortiz', handle:'elena.demo', initials:'EO', color:'#0EA5E9', cid:'c-sky', cname:'Golden Hour Photos', title:'Northern Lights Reflection Clip', body:'Glowing green aurora reflected over a mirror-still alpine lake — ambient sound on!', tags:['aurora','nature','video'], thumbKey:'aurora_lake', videoUrl:'./videos/reel_golden_escape.mp4', dur:180, durLabel:'3:00', cat:'Nature', cap:'“Let your eyes adjust 15 minutes for the clearest night skies.”', tone:'sunset', likes:134, resparks:25 },
+        { authorId:'user-kai', name:'Kai Novak', handle:'kai.demo', initials:'KN', color:'#3B82F6', cid:'c-sky', cname:'Golden Hour Photos', title:'Rainy Tokyo Alley Walk', body:'Warm lanterns and soft rain reflections on cobblestone streets — headphones recommended!', tags:['tokyo','rain','video'], thumbKey:'tokyo_rain', videoUrl:'./videos/reel_city_nights.mp4', dur:180, durLabel:'3:00', cat:'Travel', cap:'“Wet pavement doubles every warm streetlight reflection.”', tone:'studio', likes:119, resparks:20 },
+        { authorId:'user-leo', name:'Leo Martinez', handle:'leo.demo', initials:'LM', color:'#059669', cid:'c-calm', cname:'Daily Creatives', title:'Sunny Meadow Zoomies', body:'Golden retriever sprinting through sunlit green grass — instant joy clip!', tags:['dogs','pets','video'], thumbKey:'golden_retriever', videoUrl:'./videos/reel_weekend_life.mp4', dur:180, durLabel:'3:00', cat:'Pets', cap:'“Golden hour makes every park walk look cinematic.”', tone:'nature', likes:158, resparks:29 },
+        { authorId:'user-hana', name:'Hana Sato', handle:'hana.demo', initials:'HS', color:'#14B8A6', cid:'c-green', cname:'Home & Garden', title:'Wood-Fired Margherita Reveal', body:'Fresh basil, blistered crust, melted mozzarella straight out of the oven.', tags:['pizza','food','video'], thumbKey:'artisan_pizza', videoUrl:'./videos/reel_weekend_life.mp4', dur:180, durLabel:'3:00', cat:'Food', cap:'“Let sourdough rest 48 hours for airy blistered edges.”', tone:'cafe', likes:127, resparks:18 },
+        { authorId:'user-samira', name:'Samira Patel', handle:'samira.demo', initials:'SP', color:'#6366F1', cid:'c-sky', cname:'Golden Hour Photos', title:'Sunrise Ocean Rollers', body:'Crystal turquoise waves gliding softly onto golden dawn sand with coastal audio.', tags:['ocean','beach','video'], thumbKey:'coastal_surf', videoUrl:'./videos/reel_golden_escape.mp4', dur:180, durLabel:'3:00', cat:'Ocean', cap:'“Early mornings offer the cleanest glassiest swells.”', tone:'sunset', likes:146, resparks:24 },
+        { authorId:'persona-devon', name:'Devon Brooks', handle:'devonb.demo', initials:'DB', color:'#2563EB', cid:'c-build', cname:'Indie Builders', title:'Sunset Skatepark Air', body:'Silhouetted kickflip right above the concrete bowl under glowing sunset clouds.', tags:['skate','sports','video'], thumbKey:'street_skate', videoUrl:'./videos/reel_city_nights.mp4', dur:180, durLabel:'3:00', cat:'Action', cap:'“Shoot low against bright dusk clouds for crisp silhouettes.”', tone:'sunset', likes:121, resparks:19 },
+        { authorId:'persona-priya', name:'Priya Nair', handle:'priya.demo', initials:'PN', color:'#0D9488', cid:'c-calm', cname:'Daily Creatives', title:'Matcha & Croissant Table', body:'Cozy cafe zoom on iced green matcha beside flaky morning croissants.', tags:['matcha','bakery','video'], thumbKey:'matcha_bakery', videoUrl:'./videos/reel_cozy_focus.mp4', dur:180, durLabel:'3:00', cat:'Cafe', cap:'“Window side light brings out every crispy pastry layer.”', tone:'cafe', likes:108, resparks:15 },
+        { authorId:'user-elena', name:'Elena Ortiz', handle:'elena.demo', initials:'EO', color:'#0EA5E9', cid:'c-sky', cname:'Golden Hour Photos', title:'Alpine Twilight Basecamp', body:'Slow pan from a warmly glowing tent up to snowy jagged peaks under stars.', tags:['camping','mountains','video'], thumbKey:'mountain_camp', videoUrl:'./videos/reel_golden_escape.mp4', dur:180, durLabel:'3:00', cat:'Outdoors', cap:'“A warm headlamp inside turns any tent into a lantern.”', tone:'sunset', likes:149, resparks:27 },
+        { authorId:'user-kai', name:'Kai Novak', handle:'kai.demo', initials:'KN', color:'#3B82F6', cid:'c-sound', cname:'Beat Makers & Music', title:'Warm Vinyl Turntable Loop', body:'Afternoon sun on monstera leaves while a vinyl record spins softly.', tags:['vinyl','music','video'], thumbKey:'vinyl_lounge', videoUrl:'./videos/reel_creators_cut.mp4', dur:180, durLabel:'3:00', cat:'Music', cap:'“Natural room acoustics feel cozy on Sunday afternoons.”', tone:'music', likes:114, resparks:17 },
+        { authorId:'user-nora', name:'Nora Kim', handle:'nora.demo', initials:'NK', color:'#22C55E', cid:'c-green', cname:'Home & Garden', title:'Cherry Blossom Avenue Pan', body:'Peaceful glide underneath blooming pink cherry blossoms in golden sunlight.', tags:['spring','flowers','video'], thumbKey:'cherry_blossoms', videoUrl:'./videos/reel_wellness_calm.mp4', dur:180, durLabel:'3:00', cat:'Spring', cap:'“Visit right after sunrise for soft light and quiet paths.”', tone:'nature', likes:153, resparks:28 },
+        { authorId:'user-leo', name:'Leo Martinez', handle:'leo.demo', initials:'LM', color:'#059669', cid:'c-calm', cname:'Daily Creatives', title:'Morning Mobility Corner', body:'Bright yoga mat and light dumbbells ready for a calm morning stretch.', tags:['fitness','wellness','video'], thumbKey:'home_workout', videoUrl:'./videos/reel_wellness_calm.mp4', dur:180, durLabel:'3:00', cat:'Wellness', cap:'“Ten calm minutes of mobility beats skipping entirely.”', tone:'studio', likes:97, resparks:14 }
       ];
       const REFRESH_TEXT_POOL = [
         { authorId:'persona-devon', name:'Devon Brooks', handle:'devonb.demo', initials:'DB', color:'#2563EB', cid:'c-bld', cname:'Indie Builders', body:'Quick update from our weekend makers meetup — which project should we film next?', tags:['robotics','tech','poll'], poll:{ q:'Next demo video topic?', opts:[{id:'p1',l:'Mini camera gimbal',v:18},{id:'p2',l:'Desk cable makeover',v:29},{id:'p3',l:'Pocket synth jam',v:24}] }, likes:38, resparks:6 },
@@ -10532,9 +10604,9 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           { authorId:'user-elena', cid:'c-cos', cname:'Golden Hour Photos', photoKey:'elena_scenic', cap:`Crisp ${wd} Horizon · Daily Photo`, body:`Step outside for five minutes if you can this ${wd} morning — the light is super clear right now!`, tags:['morning','outdoors','daily'] }
         ];
         const midVids = [
-          { authorId:'persona-priya', cid:'c-grn', cname:'Home & Garden', title:`${wd} Farmers Market Walk`, body:`Quick midday video clip from the market aisle — heirloom tomatoes, sunflowers, and crisp breeze audio!`, tags:['midday','market','video'], thumbKey:'farmers_market', videoUrl:'./videos/farmers_market.mp4', cat:'Lifestyle', cap:'“Go early for the crispest herbs and best morning sunlight.”' },
-          { authorId:'user-tariq', cid:'c-bld', cname:'Indie Builders', title:`${wd} UI Contrast Check`, body:`Quick midday clip comparing Light & Dark mode readability — toggle theme in Settings to test both!`, tags:['design','ui','video'], thumbKey:'w3', videoUrl:'./videos/ui_demo.mp4', cat:'Tech', cap:'“Readable contrast keeps both modes effortless.”' },
-          { authorId:'user-hana', cid:'c-grn', cname:'Home & Garden', title:`Balcony Herb Check-In`, body:`Fresh midday trim on the basil and mint crates — turn sound up for the breeze and wind chimes.`, tags:['garden','lifestyle','video'], thumbKey:'w4', videoUrl:'./videos/balcony_garden.mp4', cat:'Lifestyle', cap:'“Pinch right above a leaf node so herbs grow back fuller.”' }
+          { authorId:'persona-priya', cid:'c-grn', cname:'Home & Garden', title:`${wd} Farmers Market Walk`, body:`Quick midday video clip from the market aisle — heirloom tomatoes, sunflowers, and crisp breeze audio!`, tags:['midday','market','video'], thumbKey:'farmers_market', videoUrl:'./videos/reel_weekend_life.mp4', cat:'Lifestyle', cap:'“Go early for the crispest herbs and best morning sunlight.”' },
+          { authorId:'user-tariq', cid:'c-bld', cname:'Indie Builders', title:`${wd} UI Contrast Check`, body:`Quick midday clip comparing Light & Dark mode readability — toggle theme in Settings to test both!`, tags:['design','ui','video'], thumbKey:'w3', videoUrl:'./videos/reel_city_nights.mp4', cat:'Tech', cap:'“Readable contrast keeps both modes effortless.”' },
+          { authorId:'user-hana', cid:'c-grn', cname:'Home & Garden', title:`Balcony Herb Check-In`, body:`Fresh midday trim on the basil and mint crates — turn sound up for the breeze and wind chimes.`, tags:['garden','lifestyle','video'], thumbKey:'w4', videoUrl:'./videos/reel_wellness_calm.mp4', cat:'Lifestyle', cap:'“Pinch right above a leaf node so herbs grow back fuller.”' }
         ];
         const evePhotos = [
           { authorId:'user-elena', cid:'c-cos', cname:'Golden Hour Photos', photoKey:'sunset_rooftop', cap:`${wd} Rooftop Sunset · Daily Photo`, body:`Golden hour hit just right tonight — rooftop string lights came on right as the sky turned peach and blue.`, tags:['sunset','evening','daily'] },
@@ -10542,9 +10614,9 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           { authorId:'user-leo', cid:'c-grn', cname:'Home & Garden', photoKey:'hana_garden', cap:`${wd} Golden Patio · Daily Photo`, body:`Watered the balcony crates right at dusk — rosemary and thyme are thriving this week.`, tags:['garden','evening','daily'] }
         ];
         const niteVids = [
-          { authorId:'user-kai', cid:'c-snd', cname:'Beat Makers & Music', title:`${wd} Rainy Desk Study Loop`, body:`Late-evening calm clip with window rain, soft piano chords, and warm desk lamp glow — unmute for full ambience.`, tags:['night','rain','music','video'], thumbKey:'rainy_desk', videoUrl:'./videos/rainy_desk.mp4', cat:'Music', cap:'“Pair light window rain with sparse chords to wind down.”' },
-          { authorId:'user-kai', cid:'c-snd', cname:'Beat Makers & Music', title:`${wd} Night Synth Equalizer`, body:`Built a fresh 90 BPM beat loop to close out ${wd} — watch the bars bounce and turn sound up!`, tags:['beats','synth','video'], thumbKey:'kai_synth', videoUrl:'./videos/synth_loop.mp4', cat:'Music', cap:'“Keep the drums warm and let the chords breathe.”' },
-          { authorId:'user-elena', cid:'c-cos', cname:'Golden Hour Photos', title:`${wd} Twilight Rooftop View`, body:`One last 8-second look over the twinkling skyline tonight — ambient sunset pad audio on.`, tags:['skyline','night','video'], thumbKey:'sunset_rooftop', videoUrl:'./videos/sunset_skyline.mp4', cat:'Photography', cap:'“Ten minutes past sunset is peak skyline glow.”' }
+          { authorId:'user-kai', cid:'c-snd', cname:'Beat Makers & Music', title:`${wd} Rainy Desk Study Loop`, body:`Late-evening calm clip with window rain, soft piano chords, and warm desk lamp glow — unmute for full ambience.`, tags:['night','rain','music','video'], thumbKey:'rainy_desk', videoUrl:'./videos/reel_cozy_focus.mp4', cat:'Music', cap:'“Pair light window rain with sparse chords to wind down.”' },
+          { authorId:'user-kai', cid:'c-snd', cname:'Beat Makers & Music', title:`${wd} Night Synth Equalizer`, body:`Built a fresh 90 BPM beat loop to close out ${wd} — watch the bars bounce and turn sound up!`, tags:['beats','synth','video'], thumbKey:'kai_synth', videoUrl:'./videos/reel_creators_cut.mp4', cat:'Music', cap:'“Keep the drums warm and let the chords breathe.”' },
+          { authorId:'user-elena', cid:'c-cos', cname:'Golden Hour Photos', title:`${wd} Twilight Rooftop View`, body:`One last 3-minute reel over the twinkling skyline tonight — ambient sunset pad audio on.`, tags:['skyline','night','video'], thumbKey:'sunset_rooftop', videoUrl:'./videos/reel_city_nights.mp4', cat:'Photography', cap:'“Ten minutes past sunset is peak skyline glow.”' }
         ];
         const mp = mPhotos[seed % mPhotos.length];
         const mv = midVids[(seed >> 2) % midVids.length];
@@ -10556,9 +10628,9 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           edition: `Daily Bot Edition · ${niceDateLabel(d)}`,
           slots: [
             { id:`daily-${dk}-morning`, slot:'morning', slotLabel:'Morning', hour:6, kind:'photo', authorId:mp.authorId, cid:mp.cid, cname:mp.cname, body:mp.body, tags:mp.tags, photoKey:mp.photoKey, photoCaption:mp.cap, tone:'nature', likes:36 + (seed % 29), resparks:6 + (seed % 9) },
-            { id:`daily-${dk}-midday`, slot:'midday', slotLabel:'Midday', hour:12, kind:'video', authorId:mv.authorId, cid:mv.cid, cname:mv.cname, title:mv.title, body:mv.body, tags:mv.tags, thumbKey:mv.thumbKey, videoUrl:mv.videoUrl, dur:8, durLabel:'0:08', cat:mv.cat, cap:mv.cap, tone:'studio', likes:48 + (seed % 34), resparks:9 + (seed % 11) },
+            { id:`daily-${dk}-midday`, slot:'midday', slotLabel:'Midday', hour:12, kind:'video', authorId:mv.authorId, cid:mv.cid, cname:mv.cname, title:mv.title, body:mv.body, tags:mv.tags, thumbKey:mv.thumbKey, videoUrl:mv.videoUrl, dur:180, durLabel:'3:00', cat:mv.cat, cap:mv.cap, tone:'studio', likes:48 + (seed % 34), resparks:9 + (seed % 11) },
             { id:`daily-${dk}-evening`, slot:'evening', slotLabel:'Evening', hour:17, kind:'photo', authorId:ep.authorId, cid:ep.cid, cname:ep.cname, body:ep.body, tags:ep.tags, photoKey:ep.photoKey, photoCaption:ep.cap, tone:'sunset', likes:52 + (seed % 31), resparks:10 + (seed % 10) },
-            { id:`daily-${dk}-night`, slot:'night', slotLabel:'Night', hour:21, kind:'video', authorId:nv.authorId, cid:nv.cid, cname:nv.cname, title:nv.title, body:nv.body, tags:nv.tags, thumbKey:nv.thumbKey, videoUrl:nv.videoUrl, dur:8, durLabel:'0:08', cat:nv.cat, cap:nv.cap, tone:'music', likes:58 + (seed % 27), resparks:11 + (seed % 12) }
+            { id:`daily-${dk}-night`, slot:'night', slotLabel:'Night', hour:21, kind:'video', authorId:nv.authorId, cid:nv.cid, cname:nv.cname, title:nv.title, body:nv.body, tags:nv.tags, thumbKey:nv.thumbKey, videoUrl:nv.videoUrl, dur:180, durLabel:'3:00', cat:nv.cat, cap:nv.cap, tone:'music', likes:58 + (seed % 27), resparks:11 + (seed % 12) }
           ]
         };
       }
@@ -10584,7 +10656,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           const sortTs = new Date(ey || now.getFullYear(), (em || (now.getMonth()+1)) - 1, ed || now.getDate(), Number(sl.hour) || 0, 5, 0).getTime() + (sl.kind === 'video' ? 1 : 0);
           const timeLbl = isToday ? relativeFromHour(Number(sl.hour) || 0) : 'Recent';
           if (sl.kind === 'video') {
-            const safeVid = safeVideoSrc(sl.videoUrl) || getBotVideoUrl(sl.thumbKey);
+            const safeVid = getBotVideoUrl(sl.videoUrl || sl.thumbKey) || getBotVideoUrl(sl.thumbKey) || REEL_3M_URLS[0];
             const watchId = 'w-' + sl.id;
             if (!existingWatchIds.has(watchId)) {
               state.watch.unshift({
@@ -10593,7 +10665,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
                 title: clean(sl.title || 'Daily Bot Video', 80),
                 creator: u.displayName,
                 handle: u.handle,
-                dur: Number(sl.dur) || 8,
+                dur: 180, durLabel: '3:00', isReel: true,
                 cat: sl.cat || 'Lifestyle',
                 views: (1.4 + (added * 0.5)).toFixed(1) + 'K views · ' + timeLbl,
                 cap: clean(sl.cap || '', 160),
@@ -10615,7 +10687,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
               cid: sl.cid || 'c-cal', cname: sl.cname || 'Daily Creatives',
               body: clean(sl.body || '', 320),
               tags: Array.isArray(sl.tags) ? sl.tags.slice(0, 5) : ['daily', 'video'],
-              videoPreview: { watchId, thumbKey: sl.thumbKey, videoUrl: safeVid, durLabel: sl.durLabel || '0:08', title: clean(sl.title || 'Daily Bot Video', 80) },
+              videoPreview: { watchId, thumbKey: sl.thumbKey, videoUrl: safeVid, dur: 180, durLabel: '3:00', isReel: true, title: clean(sl.title || 'Daily AI-Scene Reel', 80) },
               tone: sl.tone || 'studio', mediaLbl: clean(sl.title || 'Daily Bot Video', 80),
               time: timeLbl, sortTs,
               likes: Number(sl.likes) || 54, liked: false, resparks: Number(sl.resparks) || 9, resparked: false, saved: false, comments: [],
@@ -10633,7 +10705,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
               poll: sl.poll && Array.isArray(sl.poll.opts) ? { q: clean(sl.poll.q, 80), voted: null, opts: sl.poll.opts.slice(0, 4).map(o => ({ id: sl.id + '-' + o.id, l: clean(o.l, 50), v: Number(o.v) || 12 })) } : undefined,
               tone: sl.tone || 'nature', mediaLbl: sl.photoCaption || 'Daily Bot Post',
               time: timeLbl, sortTs,
-              likes: Number(sl.likes) || 40, liked: false, resparks: Number(sl.resparks) || 8, resparked: false, saved: false, comments: [],
+              likes: Number(sl.likes) || 40, liked: false, resparks: Number(sl.resparks) || 180, resparked: false, saved: false, comments: [],
               isDaily: true, isRefreshed: true, slotLabel: sl.slotLabel || sl.slot
             });
           }

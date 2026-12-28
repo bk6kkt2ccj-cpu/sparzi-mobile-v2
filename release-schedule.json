@@ -1,7 +1,7 @@
 {
   "app": "Sparzi Mobile 2.0 Live Demo",
   "url": "https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html",
-  "currentVersion": "3.3.0",
+  "currentVersion": "3.4.0",
   "cadence": {
     "miniBugFixUpdates": {
       "frequency": "every_2_weeks",
@@ -43,23 +43,23 @@
   },
   "lastUpdated": "2026-12-27",
   "latestReleaseNotes": [
-    "Added a mathematically bijective 1,000,000-item procedural media engine (20-bit cycle-walking Feistel network): 500,000 unique pictures (#000,001-#500,000) and 500,000 unique animated synth-audio clips (#500,001-#1,000,000)",
-    "Zero storage bloat: tracks only two integer cursors in localStorage while guaranteeing zero repeats across all 1,000,000 IDs",
-    "8 atmospheric visual themes with deterministic HSL palettes, animated motion loops, Web Audio chord soundscapes, Play/Pause, Sound toggle, progress timer, and Full-Screen player with Next #1M Clip",
-    "Blended feed mixes our 23 real photorealistic photos & 19 real MP4 videos alongside unique #1M procedural creations",
-    "Added live 1M procedural catalog counter and instant Next #1M Pic / Next #1M Clip buttons in Settings -> Pre-Public Bot Network"
+    "Removed all 19 old 8-second MP4 video clips from gh-pages/videos/",
+    "Replaced them with 6 brand-new 3-minute (3:00 / 180.0s) multi-chapter AI-scene MP4 reels (6 scenes x 30s with smooth fades, Ken Burns motion, chapter badges, and evolving stereo ambient soundscapes; 15.3 MB total)",
+    "Upgraded all 500,000 procedural animated clips to 3:00 6-chapter reels with evolving hues, Web Audio chord progressions, and an interactive 0:00-3:00 timeline scrubber in Full Screen",
+    "Added legacy video URL mapper & localStorage videoVersion migration ('3.4.0-3min') so cached daily-feed.json and prior saved videos play 3:00 reels cleanly with zero 404s",
+    "Updated Watch tab seeds, Home feed badges, and Settings -> Pre-Public Bot Network buttons to reflect 3:00 reels"
   ],
   "latestNotes": {
-    "version": "3.3.0",
+    "version": "3.4.0",
     "date": "2026-12-27",
     "type": "feature",
-    "title": "1,000,000 Unique Procedural Media Engine",
+    "title": "3-Minute AI-Scene Videos & Reels",
     "highlights": [
-      "Added a mathematically bijective 1,000,000-item procedural media engine (20-bit cycle-walking Feistel network): 500,000 unique pictures (#000,001-#500,000) and 500,000 unique animated synth-audio clips (#500,001-#1,000,000)",
-      "Zero storage bloat: tracks only two integer cursors in localStorage while guaranteeing zero repeats across all 1,000,000 IDs",
-      "8 atmospheric visual themes with deterministic HSL palettes, animated motion loops, Web Audio chord soundscapes, Play/Pause, Sound toggle, progress timer, and Full-Screen player with Next #1M Clip",
-      "Blended feed mixes our 23 real photorealistic photos & 19 real MP4 videos alongside unique #1M procedural creations",
-      "Added live 1M procedural catalog counter and instant Next #1M Pic / Next #1M Clip buttons in Settings -> Pre-Public Bot Network"
+      "Removed all 19 old 8-second MP4 video clips from gh-pages/videos/",
+      "Replaced them with 6 brand-new 3-minute (3:00 / 180.0s) multi-chapter AI-scene MP4 reels (6 scenes x 30s with smooth fades, Ken Burns motion, chapter badges, and evolving stereo ambient soundscapes; 15.3 MB total)",
+      "Upgraded all 500,000 procedural animated clips to 3:00 6-chapter reels with evolving hues, Web Audio chord progressions, and an interactive 0:00-3:00 timeline scrubber in Full Screen",
+      "Added legacy video URL mapper & localStorage videoVersion migration ('3.4.0-3min') so cached daily-feed.json and prior saved videos play 3:00 reels cleanly with zero 404s",
+      "Updated Watch tab seeds, Home feed badges, and Settings -> Pre-Public Bot Network buttons to reflect 3:00 reels"
     ]
   }
 }
