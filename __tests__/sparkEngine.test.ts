@@ -94,14 +94,17 @@ describe('Spark Engine v1.1 — Personalized Content Ranking', () => {
     }
   });
 
-  it('exposes version 1.2 and computes strictly monotonic freshness across m/h/d/w/mo/y', () => {
-    assert.equal(SPARK_ENGINE_VERSION, '1.2');
+  it('exposes version 1.3 and computes strictly monotonic freshness across m/h/d/w/mo/y and full words', () => {
+    assert.equal(SPARK_ENGINE_VERSION, '1.3');
     const labels = ['Just now', '5m ago', '30m ago', '1h ago', '6h ago', 'Recent', 'Yesterday', '2d ago', '5d ago', '1w ago', '3w ago', '2mo ago', '1y ago'];
     const scores = labels.map(parseFreshnessScore);
     for (let i = 1; i < scores.length; i += 1) {
       assert.ok(scores[i - 1] > scores[i], `${labels[i - 1]}=${scores[i - 1]} should exceed ${labels[i]}=${scores[i]}`);
     }
     assert.ok(parseFreshnessScore('unknown label') < parseFreshnessScore('Yesterday'));
+    assert.equal(parseFreshnessScore('2 years ago'), 1);
+    assert.equal(parseFreshnessScore('3 months ago'), 1);
+    assert.equal(parseFreshnessScore('-5h ago'), 18);
   });
 
   it('normalizes unnormalized or invalid custom weights safely', () => {
@@ -173,5 +176,58 @@ describe('Spark Engine v1.1 — Personalized Content Ranking', () => {
       const res = rankFeedPosts([{ ...sample, tags: [badTag] }], youthCtx);
       assert.equal(res.length, 0, `Expected ${badTag} to be filtered in youthSafetyMode`);
     }
+  });
+
+  it('uses word-boundary interest matching and enforces friends-only privacy gating', () => {
+    const basePost = {
+      ...SEED_POSTS[0],
+      authorId: 'user-stranger',
+      circleId: undefined,
+      circleName: '',
+      body: 'Start a smart party on earth while raining daily',
+      tags: ['party', 'daily'],
+      audience: 'public' as const,
+    };
+    const noFalsePos = deriveSparkSignals(basePost, {
+      currentUser: { ...DEMO_PERSONAS[0], interests: ['art', 'ai'] },
+      joinedCircleIds: new Set(),
+      blockedUserIds: new Set(),
+      mutedUserIds: new Set(),
+      settings: DEFAULT_PRIVACY_SETTINGS,
+    });
+    assert.equal(noFalsePos.interest, 38);
+
+    const trueMatch = deriveSparkSignals(
+      { ...basePost, body: 'Exploring digital art today', tags: ['art'] },
+      {
+        currentUser: { ...DEMO_PERSONAS[0], interests: ['art'] },
+        joinedCircleIds: new Set(),
+        blockedUserIds: new Set(),
+        mutedUserIds: new Set(),
+        settings: DEFAULT_PRIVACY_SETTINGS,
+      },
+    );
+    assert.ok(trueMatch.interest >= 80);
+
+    const privatePost = { ...basePost, audience: 'friends' as const };
+    const blockedNonFriend = rankFeedPosts([privatePost], {
+      currentUser: DEMO_PERSONAS[0],
+      joinedCircleIds: new Set(),
+      blockedUserIds: new Set(),
+      mutedUserIds: new Set(),
+      friendUserIds: new Set(),
+      settings: DEFAULT_PRIVACY_SETTINGS,
+    });
+    assert.equal(blockedNonFriend.length, 0);
+
+    const allowedFriend = rankFeedPosts([privatePost], {
+      currentUser: DEMO_PERSONAS[0],
+      joinedCircleIds: new Set(),
+      blockedUserIds: new Set(),
+      mutedUserIds: new Set(),
+      friendUserIds: new Set(['user-stranger']),
+      settings: DEFAULT_PRIVACY_SETTINGS,
+    });
+    assert.equal(allowedFriend.length, 1);
   });
 });

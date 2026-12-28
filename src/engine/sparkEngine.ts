@@ -1,10 +1,10 @@
 // Sparzi Technologies
-// Spark Engine v1.2
+// Spark Engine v1.3
 // Personalized Content Ranking
 
 import type { FeedPost, PrivacySettings, UserProfile } from '../types/domain.ts';
 
-export const SPARK_ENGINE_VERSION = '1.2';
+export const SPARK_ENGINE_VERSION = '1.3';
 
 export interface SparkSignals {
   interest: number;
@@ -37,6 +37,10 @@ function normalize(value: number): number {
   const n = Number(value);
   if (!Number.isFinite(n)) return 0;
   return Math.max(0, Math.min(100, n));
+}
+
+function escapeRegExp(str: string): string {
+  return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
 export function normalizeSparkWeights(customWeights?: Partial<SparkWeights> | null): SparkWeights {
@@ -77,7 +81,7 @@ export function calculateSparkScore(
 
   const w = normalizeSparkWeights(customWeights);
 
-  // Spark Engine v1.2 ranking formula (normalized weights, clamped 0..100)
+  // Spark Engine v1.3 ranking formula (normalized weights, clamped 0..100)
   const score =
     normalize(signals.interest) * w.interest +
     normalize(signals.connection) * w.connection +
@@ -100,34 +104,35 @@ export interface RankedPost {
 export function parseFreshnessScore(label: string): number {
   const lower = String(label || '').trim().toLowerCase();
   if (!lower || lower.includes('just now') || lower === 'now') return 100;
-  const minsMatch = lower.match(/(\d+)\s*m\b/);
+  if (/(^|\s)-\d+/.test(lower)) return 18;
+  const minsMatch = lower.match(/(?:^|\s)(\d+)\s*(?:m|min|mins|minute|minutes)\b/);
   if (minsMatch) {
     const mins = Number(minsMatch[1]);
     return Math.max(58, Math.round(100 - mins * 0.7));
   }
-  const hrsMatch = lower.match(/(\d+)\s*h\b/);
+  const hrsMatch = lower.match(/(?:^|\s)(\d+)\s*(?:h|hr|hrs|hour|hours)\b/);
   if (hrsMatch) {
     const hrs = Number(hrsMatch[1]);
     return Math.max(24, Math.round(58 - hrs * 1.4));
   }
   if (lower.includes('recent')) return 28;
   if (lower.includes('yesterday')) return 20;
-  const daysMatch = lower.match(/(\d+)\s*d\b/);
+  const daysMatch = lower.match(/(?:^|\s)(\d+)\s*(?:d|day|days)\b/);
   if (daysMatch) {
     const days = Number(daysMatch[1]);
     return Math.max(8, Math.round(20 - Math.max(0, days - 1) * 2.5));
   }
-  const wksMatch = lower.match(/(\d+)\s*w\b/);
+  const wksMatch = lower.match(/(?:^|\s)(\d+)\s*(?:w|wk|wks|week|weeks)\b/);
   if (wksMatch) {
     const wks = Number(wksMatch[1]);
     return Math.max(3, Math.round(10 - wks * 2));
   }
-  const mosMatch = lower.match(/(\d+)\s*mo\b/);
+  const mosMatch = lower.match(/(?:^|\s)(\d+)\s*(?:mo|mos|month|months)\b/);
   if (mosMatch) {
     const mos = Number(mosMatch[1]);
     return Math.max(1, 4 - mos);
   }
-  if (/(\d+)\s*y\b/.test(lower)) return 1;
+  if (/(?:^|\s)\d+\s*(?:y|yr|yrs|year|years)\b/.test(lower)) return 1;
   return 18;
 }
 
@@ -147,8 +152,25 @@ function normalizeTag(raw: unknown): string {
   return String(raw ?? '').trim().toLowerCase().replace(/^#+/, '');
 }
 
+function matchesInterestTerm(haystack: string, term: string): boolean {
+  if (!term || !haystack) return false;
+  if (term.length <= 3) {
+    return new RegExp(`\\b${escapeRegExp(term)}\\b`, 'i').test(haystack);
+  }
+  return new RegExp(`\\b${escapeRegExp(term)}`, 'i').test(haystack);
+}
+
+function tagsMatchInterest(tag: string, interest: string): boolean {
+  if (!tag || !interest) return false;
+  if (tag === interest) return true;
+  if (tag.length >= 4 && interest.length >= 4) {
+    return tag.startsWith(interest) || interest.startsWith(tag);
+  }
+  return false;
+}
+
 /**
- * Derives Spark Engine v1.2 signals from real demo user context and post metadata.
+ * Derives Spark Engine v1.3 signals from real demo user context and post metadata.
  */
 export function deriveSparkSignals(post: FeedPost, ctx: RankContext): SparkSignals {
   const interests = (ctx.currentUser?.interests ?? []).map(normalizeTag).filter(Boolean);
@@ -156,8 +178,8 @@ export function deriveSparkSignals(post: FeedPost, ctx: RankContext): SparkSigna
   const tags = rawTags.map(normalizeTag).filter(Boolean);
   const body = String(post.body || '');
   const haystack = `${body} ${post.circleName ?? ''} ${tags.join(' ')}`.toLowerCase();
-  const interestMatches = interests.filter((term) => haystack.includes(term)).length;
-  const tagBonus = tags.some((t) => interests.some((i) => i.includes(t) || t.includes(i))) ? 20 : 0;
+  const interestMatches = interests.filter((term) => matchesInterestTerm(haystack, term)).length;
+  const tagBonus = tags.some((t) => interests.some((i) => tagsMatchInterest(t, i))) ? 20 : 0;
   const interest = Math.min(100, 38 + interestMatches * 22 + tagBonus);
 
   const inJoinedCircle = Boolean(post.circleId && ctx.joinedCircleIds.has(post.circleId));
@@ -215,9 +237,13 @@ export function deriveSparkSignals(post: FeedPost, ctx: RankContext): SparkSigna
 export function deriveEligibility(post: FeedPost, ctx: RankContext): Eligibility {
   const blocked = ctx.blockedUserIds.has(post.authorId) || ctx.mutedUserIds.has(post.authorId);
   const inJoinedCircle = Boolean(post.circleId && ctx.joinedCircleIds.has(post.circleId));
+  const isFriend = Boolean(ctx.friendUserIds && ctx.friendUserIds.has(post.authorId));
   const isOwnPost = Boolean(ctx.currentUser && post.authorId === ctx.currentUser.id);
   const privacyAllowed =
-    post.audience === 'public' || isOwnPost || inJoinedCircle || post.audience === 'friends';
+    post.audience === 'public' ||
+    isOwnPost ||
+    inJoinedCircle ||
+    (post.audience === 'friends' && (isFriend || isOwnPost));
   const safetyApproved = true;
   const normTags = (Array.isArray(post.tags) ? post.tags : []).map(normalizeTag).filter(Boolean);
   const ageAppropriate = !ctx.settings.youthSafetyMode || !normTags.some((t) => YOUTH_BLOCKED_TAGS.has(t));
@@ -231,7 +257,7 @@ export function deriveEligibility(post: FeedPost, ctx: RankContext): Eligibility
 }
 
 /**
- * Ranks eligible posts descending by Spark Engine v1.1 score.
+ * Ranks eligible posts descending by Spark Engine v1.3 score.
  * Posts failing any Spark Shield check return `null` from `calculateSparkScore` and are excluded.
  */
 export function rankFeedPosts(posts: FeedPost[], ctx: RankContext): RankedPost[] {
