@@ -1,7 +1,7 @@
 {
   "app": "Sparzi Mobile 2.0 Live Demo",
   "url": "https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html",
-  "currentVersion": "3.6.2",
+  "currentVersion": "3.7.0",
   "cadence": {
     "miniBugFixUpdates": {
       "frequency": "every_2_weeks",
@@ -43,21 +43,19 @@
   },
   "lastUpdated": "2026-12-28",
   "latestReleaseNotes": [
-    "Switched feed, Watch, profile, and Full-Screen Reel videos to lazy preload=\"none\" (0 MB buffered on load/scroll instead of 30\u201384 MB) with automatic screen-leave & offscreen video decoder teardown",
-    "Windowed Full-Screen Reels to \u00b11 active slide so endless swiping stays within \u22643 active video decoders",
-    "Fixed broken video:not([paused]) eviction selector and lowered Home/Watch DOM caps (180\u219230 Home posts, 120\u219236 Watch extras / 24 live cards) plus content-visibility virtualization",
-    "Tuned GPU backdrop-filter blurs & dock scroll transitions, added in-place Like/Repost/Save updates with debounced localStorage saves (cutting tap lag ~129ms \u2192 <5ms), and made procedural canvases lazy + 24fps"
+    "Rebuilt Circles Discovery Hub with + Create Circle, Streak & XP progress bar, 3 daily check-in quests, Suggested Circles matched to your interests, category chips, Trending / Challenges / Events views, and full description + #channel search",
+    "Added 6 interactive tabs inside every Circle: Feed (clickable #channel filters, inline Quick Post + Poll composer, likes/comments/pins), Weekly Challenges (+25 XP), Community Events (live RSVPs + Create Event + Live Room jump), Members Leaderboard (blue Online dots & blue verified checkmarks), Live Circle Channel Chat (with friendly simulated replies), and Rules + Invite & Mute controls",
+    "Kept v3.6.2 speed & stability guarantees intact: lazy preload=\"none\" videos, lightweight CSS blurs, bounded Circle chat history (60 messages/Circle), and debounced saveSoon() persistence"
   ],
   "latestNotes": {
-    "version": "3.6.2",
+    "version": "3.7.0",
     "date": "2026-12-28",
-    "type": "fix",
-    "title": "Performance & Stability Update",
+    "type": "major",
+    "title": "Circles 2.0 \u2014 Channels, Challenges, Events & Chat",
     "highlights": [
-      "Switched feed, Watch, profile, and Full-Screen Reel videos to lazy preload=\"none\" (0 MB buffered on load/scroll instead of 30\u201384 MB) with automatic screen-leave & offscreen video decoder teardown",
-      "Windowed Full-Screen Reels to \u00b11 active slide so endless swiping stays within \u22643 active video decoders",
-      "Fixed broken video:not([paused]) eviction selector and lowered Home/Watch DOM caps (180\u219230 Home posts, 120\u219236 Watch extras / 24 live cards) plus content-visibility virtualization",
-      "Tuned GPU backdrop-filter blurs & dock scroll transitions, added in-place Like/Repost/Save updates with debounced localStorage saves (cutting tap lag ~129ms \u2192 <5ms), and made procedural canvases lazy + 24fps"
+      "Rebuilt Circles Discovery Hub with + Create Circle, Streak & XP progress bar, 3 daily check-in quests, Suggested Circles matched to your interests, category chips, Trending / Challenges / Events views, and full description + #channel search",
+      "Added 6 interactive tabs inside every Circle: Feed (clickable #channel filters, inline Quick Post + Poll composer, likes/comments/pins), Weekly Challenges (+25 XP), Community Events (live RSVPs + Create Event + Live Room jump), Members Leaderboard (blue Online dots & blue verified checkmarks), Live Circle Channel Chat (with friendly simulated replies), and Rules + Invite & Mute controls",
+      "Kept v3.6.2 speed & stability guarantees intact: lazy preload=\"none\" videos, lightweight CSS blurs, bounded Circle chat history (60 messages/Circle), and debounced saveSoon() persistence"
     ]
   }
 }

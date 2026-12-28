@@ -1276,13 +1276,36 @@
     .my-act-pill strong { font-size: 15px; font-variant-numeric: tabular-nums; }
     #feedStream > article.card, #watchStream > article.card { content-visibility: auto; contain-intrinsic-size: 0 380px; }
     .proc-badge { backdrop-filter: none; }
+    /* v3.7.0 Circles 2.0 */
+    .c-streak { background: linear-gradient(135deg, rgba(24,216,87,0.12), rgba(56,189,248,0.10)); border: 1px solid rgba(78,255,133,0.34); border-radius: 18px; padding: 13px 14px; display: flex; flex-direction: column; gap: 9px; }
+    .c-xp-bar { height: 7px; border-radius: 999px; background: rgba(255,255,255,0.10); overflow: hidden; }
+    .c-xp-bar > i { display: block; height: 100%; background: linear-gradient(90deg, #38BDF8, #22C55E); border-radius: 999px; transition: width .22s ease; }
+    body.light .c-xp-bar { background: rgba(15,23,42,0.10); }
+    .c-quest { display: flex; align-items: center; gap: 6px; padding: 6px 9px; border-radius: 11px; background: rgba(255,255,255,0.05); border: 1px solid var(--b-sub); font-size: 11.5px; font-weight: 700; color: var(--txt2); }
+    .c-quest.done { background: var(--em-soft); border-color: var(--em-brd); color: var(--em-hi); }
+    body.light .c-quest { background: rgba(255,255,255,0.75); }
+    .c-av-stack { display: inline-flex; align-items: center; }
+    .c-av-stack .c-av-mini { width: 24px; height: 24px; border-radius: 999px; border: 2px solid var(--card); overflow: hidden; display: inline-flex; align-items: center; justify-content: center; font-size: 9.5px; font-weight: 800; color: #fff; margin-left: -7px; background: #1D4ED8; flex-shrink: 0; }
+    .c-av-stack .c-av-mini:first-child { margin-left: 0; }
+    .c-av-stack .c-av-mini img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .c-subtabs { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; background: var(--deep); padding: 4px; border-radius: 14px; border: 1px solid var(--b-sub); }
+    .c-subtab { border: none; background: transparent; color: var(--muted); font-size: 10.5px; font-weight: 800; padding: 8px 2px; border-radius: 10px; cursor: pointer; text-align: center; white-space: nowrap; }
+    .c-subtab.on { background: var(--em); color: var(--on-em); }
+    .c-chat-box { display: flex; flex-direction: column; gap: 8px; max-height: 300px; overflow-y: auto; padding: 4px 2px; }
+    .c-msg { display: flex; gap: 8px; align-items: flex-start; }
+    .c-msg.me { flex-direction: row-reverse; }
+    .c-msg-bub { max-width: 78%; padding: 8px 11px; border-radius: 15px; background: var(--deep); border: 1px solid var(--b-sub); font-size: 13px; line-height: 1.38; }
+    .c-msg.me .c-msg-bub { background: var(--em-dark); border-color: var(--em-brd); color: #fff; }
+    .c-ev-date { width: 46px; height: 48px; border-radius: 12px; background: rgba(56,189,248,0.14); border: 1px solid rgba(56,189,248,0.38); display: flex; flex-direction: column; align-items: center; justify-content: center; flex-shrink: 0; line-height: 1.05; }
+    .c-ev-date b { font-size: 10px; text-transform: uppercase; color: var(--info); letter-spacing: 0.4px; }
+    .c-ev-date strong { font-size: 17px; color: var(--txt); font-variant-numeric: tabular-nums; }
   </style>
 </head>
 <body>
   <div class="stage">
     <div id="frame" class="frame" role="application" aria-label="Sparzi Mobile 2.0">
       <header id="topbar" class="topbar" hidden></header>
-      <div id="demobar" class="demo-bar" hidden>v3.6.2 · Performance &amp; Stability Update</div>
+      <div id="demobar" class="demo-bar" hidden>v3.7.0 · Circles 2.0 — Channels, Challenges, Events &amp; Chat</div>
       <div id="ptr" class="ptr" aria-live="polite" hidden><span id="ptrIco" class="ptr-ico">↓</span><span id="ptrTxt">Pull down to refresh…</span></div>
       <main id="vp" class="vp"></main>
       <nav id="tabbar" class="tabbar" aria-label="Primary tabs" hidden></nav>
@@ -3724,7 +3747,7 @@
         draft.aud = 'friends';
       }
 
-      const APP_VERSION = '3.6.2';
+      const APP_VERSION = '3.7.0';
       // ---- v2.3.4 Share Demo Link, QR Code & Invite Onboarding ----
       const SHARE_SIGNUP_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html?start=signup';
       const SHARE_DUAL_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/side-by-side.html';
@@ -4376,6 +4399,7 @@
       function openChangelog() {
         const h = document.getElementById('modalHost'); h.hidden = false;
         const items = [
+          ['v3.7.0 Circles 2.0 (Community Hub Upgrade)', 'Rebuilt Circles to keep both new and returning members engaged: create your own custom Circle (+ Create Circle), browse Discover / My Circles / Trending / Challenges / Events tabs with category chips & full channel/description search, earn daily Circle Streaks & XP levels, check in with 3 daily quests, see Suggested Circles matched to your interests and active online counts (blue dot). Inside every Circle: interactive inner tabs for Feed (clickable #channel filters, inline Quick Post + Poll composer, rich posts with photos/likes/comments/pins), Weekly Challenges (+25 XP), Community Events (live RSVPs + Create Event), Members Leaderboard (with blue online dots & blue verified checkmarks), Live Circle Channel Chat (with friendly simulated replies), and Community Rules + Invite Friend & Mute toggle.'],
           ['v3.6.2 Performance & Stability Update (Faster & Crash-Free)', 'Eliminated video decoder & RAM crashes: switched feed, Watch, profile, and Full-Screen Reel videos to lazy preload="none" (0 MB downloaded until played instead of 30–84 MB on load/scroll), capped active decoders with automatic screen-leave & offscreen video teardown, and windowed Full-Screen Reels to ±1 active slide. Fixed the broken video:not([paused]) eviction selector, lowered Home/Watch DOM caps (180→30 posts, 120→36 Watch extras / 24 live cards), added content-visibility virtualization, tuned GPU backdrop blurs & dock transitions for smooth scrolling, added in-place Like/Repost/Save updates with debounced localStorage saves (cutting tap lag from ~129ms to <5ms), and made procedural canvases lazy + 24fps.'],
           ['v3.6.1 Blue Verified Checkmark Badge', 'Added a crisp blue circle + white checkmark badge right beside the name of officially verified accounts (Maya Lin, Elena Ortiz, and Nora Kim in this demo) across Home Feed posts, Stories, Circle posts, Watch creators, Live Room hosts & cards, Find Friends & Bots, User/Bot Profiles, My Space, Messages inbox, DM headers, and comment/activity rows — plus a matching blue Verified pill on profiles. Clearly distinct from the blue Online dot on the avatar corner (and green when Offline).'],
           ['v3.6.0 Live Presence Icons (Blue = Online, Green = Offline)', 'Added clear status dots and Online/Offline pills across people and bot profiles — Home Feed posts, Stories, Find Friends & Bots, User/Bot Profiles, My Space, Messages inbox, DM headers, Watch creators, and Live Room hosts. Blue icon = actively online, green icon = not online. Toggling Hide online status in Settings flips your own badge live, and Public Mode marks bots offline.'],
@@ -9198,71 +9222,804 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         };
       }
 
+      // ---- v3.7.0 Circles 2.0 Engine (Streaks, XP, Challenges, Events, Channel Chat, Custom Circles) ----
+      let circleTab = 'feed'; // 'feed' | 'challenges' | 'events' | 'members' | 'chat' | 'rules'
+      let circleChannelFilter = 'all';
+      let circleCatFilter = 'all';
+      let circleChatChannel = '#general';
+      let circleDraftText = '';
+      let circlePollOpen = false;
+      let circlePollQ = '';
+      let circlePollO1 = '';
+      let circlePollO2 = '';
+
+      const CIRCLE_TILE_STYLE = {
+        sunset: ['#D97706', '#EA580C', '📷'],
+        orbital: ['#D97706', '#EA580C', '📷'],
+        studio: ['#2563EB', '#0EA5E9', '💻'],
+        nature: ['#059669', '#22C55E', '🌿'],
+        forest: ['#059669', '#22C55E', '🌿'],
+        music: ['#7C3AED', '#EC4899', '🎵'],
+        cobalt: ['#7C3AED', '#EC4899', '🎵'],
+        cafe: ['#0F766E', '#10B981', '🎨'],
+        aurora: ['#0F766E', '#10B981', '🎨']
+      };
+
+      const CIRCLE_MEMBER_MAP = {
+        'c-build': ['persona-maya', 'user-tariq', 'persona-devon', 'user-nora', 'user-kai'],
+        'c-sky': ['user-elena', 'persona-maya', 'user-samira', 'user-leo'],
+        'c-sound': ['user-kai', 'persona-devon', 'user-nora'],
+        'c-green': ['user-hana', 'persona-priya', 'user-leo'],
+        'c-calm': ['persona-maya', 'user-nora', 'user-hana', 'persona-priya']
+      };
+
+      const CIRCLE_CHAT_REPLIES = {
+        'c-build': [
+          ['user-tariq', 'Clean spacing and fast taps always win. Nice point!'],
+          ['persona-devon', 'Ooh I might prototype that this weekend and drop a screenshot here.'],
+          ['user-nora', 'Love how calm and focused this thread feels!']
+        ],
+        'c-sky': [
+          ['user-elena', 'Golden hour is peeking out in about 20 min — grabbing my camera!'],
+          ['user-samira', 'Try tapping to lock focus and dropping exposure just a hair!'],
+          ['user-leo', 'Count me in for the Saturday loop if the skies stay clear.']
+        ],
+        'c-sound': [
+          ['user-kai', 'That groove would sound awesome over soft rain texture.'],
+          ['persona-devon', 'Sending a quick 8-bar synth pad idea soon!']
+        ],
+        'c-green': [
+          ['user-hana', 'Mint and basil are thriving right now — happy to share cuttings!'],
+          ['persona-priya', 'Ooh definitely saving that tip for my kitchen windowsill.']
+        ],
+        'c-calm': [
+          ['user-nora', 'Taking a 5-minute sketch break really resets the afternoon.'],
+          ['user-hana', 'Love this energy — cheering everyone on for today’s check-in!']
+        ]
+      };
+
+      function getCircleTodayKey() {
+        const d = new Date();
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      }
+
+      function ensureCirclesV2State() {
+        const today = getCircleTodayKey();
+        if (!state.circleMeta || typeof state.circleMeta !== 'object') {
+          state.circleMeta = {
+            xp: 45, streak: 2, lastActiveDate: today, questDate: today,
+            qVisited: false, qPosted: false, qEngaged: false,
+            mutedIds: [], welcomedIds: []
+          };
+        }
+        const m = state.circleMeta;
+        if (!Array.isArray(m.mutedIds)) m.mutedIds = [];
+        if (!Array.isArray(m.welcomedIds)) m.welcomedIds = [];
+        if (!Number.isFinite(m.xp)) m.xp = 45;
+        if (!Number.isFinite(m.streak)) m.streak = 1;
+        if (m.questDate !== today) {
+          const y = new Date(); y.setDate(y.getDate() - 1);
+          const yKey = `${y.getFullYear()}-${String(y.getMonth() + 1).padStart(2, '0')}-${String(y.getDate()).padStart(2, '0')}`;
+          if (m.lastActiveDate === yKey) m.streak = Math.max(1, (m.streak || 0) + 1);
+          else if (m.lastActiveDate !== today) m.streak = 1;
+          m.questDate = today;
+          m.qVisited = false; m.qPosted = false; m.qEngaged = false;
+        }
+
+        if (!state.circleChallenges || typeof state.circleChallenges !== 'object') state.circleChallenges = {};
+        const seedCh = {
+          'c-build': { id: 'ch-build', title: '1-Screen Polish Sprint', prompt: 'Share one tiny UI, contrast, or speed improvement you spotted or built this week.', tag: 'uipolish', reward: 25, participants: 184, goal: 250, ends: '4d left', done: false },
+          'c-sky': { id: 'ch-sky', title: 'Window Light Photo Drop', prompt: 'Snap a photo from a doorway or window during golden hour — phone camera only!', tag: 'goldenhour', reward: 25, participants: 312, goal: 400, ends: '3d left', done: false },
+          'c-sound': { id: 'ch-sound', title: '15-Second Loop Jam', prompt: 'Post a quick chord, hummed melody, or beat idea inspired by rainy weather.', tag: 'loopjam', reward: 25, participants: 96, goal: 150, ends: '5d left', done: false },
+          'c-green': { id: 'ch-green', title: 'Green Corner Check-In', prompt: 'Show off one plant, herb jar, or fresh home-cooked snack from your week.', tag: 'greencorner', reward: 25, participants: 228, goal: 300, ends: '2d left', done: false },
+          'c-calm': { id: 'ch-calm', title: '5-Minute Daily Reset', prompt: 'Drop one cozy habit, doodle, or small win that brightened your day.', tag: 'dailywin', reward: 25, participants: 147, goal: 200, ends: '6d left', done: false }
+        };
+        Object.keys(seedCh).forEach(cid => {
+          if (!state.circleChallenges[cid]) state.circleChallenges[cid] = seedCh[cid];
+        });
+
+        if (!Array.isArray(state.circleEvents)) {
+          state.circleEvents = [
+            { id: 'ev-sky-1', cid: 'c-sky', title: 'Sunset Harbor Photo Walk', month: 'JAN', day: '03', time: '4:30 PM', where: 'Waterfront Pier · Demo', hostId: 'user-elena', host: 'Elena Ortiz', rsvps: 48, going: true, liveId: 'lv-1', desc: 'Casual 60-minute golden hour stroll + phone camera composition tips.' },
+            { id: 'ev-build-1', cid: 'c-build', title: 'UI & Speed Teardown Night', month: 'JAN', day: '05', time: '7:00 PM', where: 'Live Room · #ui-critiques', hostId: 'user-tariq', host: 'Tariq Hassan', rsvps: 63, going: false, liveId: 'lv-2', desc: 'Bring a screen you are polishing for friendly 3-minute feedback.' },
+            { id: 'ev-sound-1', cid: 'c-sound', title: 'Lo-Fi Study Beat Session', month: 'JAN', day: '06', time: '8:15 PM', where: 'Live Audio Room', hostId: 'user-kai', host: 'Kai Novak', rsvps: 39, going: false, liveId: 'lv-3', desc: 'Chill 72 BPM beat flip & live feedback — beginners welcome!' },
+            { id: 'ev-green-1', cid: 'c-green', title: 'Balcony Herb Swap & Coffee', month: 'JAN', day: '09', time: '10:00 AM', where: 'Community Hub Patio', hostId: 'user-hana', host: 'Hana Sato', rsvps: 27, going: false, liveId: null, desc: 'Trade basil, mint, or rosemary cuttings and swap easy weeknight recipes.' },
+            { id: 'ev-calm-1', cid: 'c-calm', title: 'Sunday Sketchbook Check-In', month: 'JAN', day: '10', time: '11:30 AM', where: '#weekly-wins Channel', hostId: 'user-nora', host: 'Nora Kim', rsvps: 34, going: false, liveId: null, desc: '20 quiet minutes sketching together with zero perfection pressure.' }
+          ];
+        }
+
+        if (!state.circleChats || typeof state.circleChats !== 'object') {
+          state.circleChats = {
+            'c-build': [
+              { id: 'cm-b1', ch: '#ui-critiques', authorId: 'user-tariq', name: 'Tariq Hassan', text: 'Welcome everyone! Drop your latest mobile polish wins here.', time: '18m ago', isBot: true },
+              { id: 'cm-b2', ch: '#general', authorId: 'persona-devon', name: 'Devon Brooks', text: 'Anyone trying the new 1-Screen Polish Sprint this week?', time: '7m ago', isBot: true }
+            ],
+            'c-sky': [
+              { id: 'cm-s1', ch: '#photo-walks', authorId: 'user-elena', name: 'Elena Ortiz', text: 'Skies look super clear for Saturday’s sunset walk!', time: '12m ago', isBot: true },
+              { id: 'cm-s2', ch: '#camera-tips', authorId: 'user-samira', name: 'Samira Patel', text: 'Quick tip: wipe your phone lens before shooting into sunlight — instant crispness!', time: '5m ago', isBot: true }
+            ],
+            'c-sound': [
+              { id: 'cm-m1', ch: '#60s-loops', authorId: 'user-kai', name: 'Kai Novak', text: 'Dropping a warm electric piano loop tonight for the Jam!', time: '22m ago', isBot: true }
+            ],
+            'c-green': [
+              { id: 'cm-g1', ch: '#balcony-gardens', authorId: 'user-hana', name: 'Hana Sato', text: 'Bringing extra basil seeds to the swap on Jan 9!', time: '31m ago', isBot: true }
+            ],
+            'c-calm': [
+              { id: 'cm-c1', ch: '#weekly-wins', authorId: 'user-nora', name: 'Nora Kim', text: 'What is one tiny win you are proud of today?', time: '14m ago', isBot: true }
+            ]
+          };
+        }
+        return state.circleMeta;
+      }
+
+      function getCircleTier(xp) {
+        if (xp >= 400) return { name: 'Circle Legend', next: 600, base: 400 };
+        if (xp >= 200) return { name: 'Spark Guide', next: 400, base: 200 };
+        if (xp >= 80) return { name: 'Regular', next: 200, base: 80 };
+        return { name: 'Newcomer', next: 80, base: 0 };
+      }
+
+      function awardCircleXp(pts, questKey = null, silent = true) {
+        const m = ensureCirclesV2State();
+        m.xp = Math.min(9999, (m.xp || 0) + pts);
+        m.lastActiveDate = getCircleTodayKey();
+        if (questKey && !m[questKey]) {
+          m[questKey] = true;
+          if (!silent) toast(`+${pts} Circle XP · Daily check-in complete!`);
+        } else if (!silent && pts > 0) {
+          toast(`+${pts} Circle XP!`);
+        }
+        saveSoon();
+      }
+
+      function getCircleMembers(cid) {
+        const baseIds = CIRCLE_MEMBER_MAP[cid] || ['persona-maya', 'user-tariq', 'user-elena'];
+        const list = [];
+        const seen = new Set();
+        if (state.user && state.circles.find(x => x.id === cid && x.joined)) {
+          seen.add(state.user.id);
+          list.push({ id: state.user.id, displayName: state.user.displayName, handle: state.user.handle, initials: state.user.initials, color: state.user.avatarColor || '#16A34A', verified: isUserVerified(state.user.id, state.user), role: 'Member', xp: ensureCirclesV2State().xp, isMe: true });
+        }
+        baseIds.forEach((uid, idx) => {
+          if (seen.has(uid)) return;
+          const u = findUser(uid);
+          if (!u) return;
+          seen.add(uid);
+          list.push(Object.assign({}, u, { role: idx === 0 ? 'Host' : (idx === 1 ? 'Guide' : 'Member'), xp: Math.max(90, 460 - idx * 75) }));
+        });
+        return list.sort((a, b) => (b.xp || 0) - (a.xp || 0));
+      }
+
+      function getCircleOnlineCount(c) {
+        const mems = getCircleMembers(c.id);
+        const realOnline = mems.filter(u => isUserOnline(u.id, u)).length;
+        if (!isBotNetworkActive()) return state.user && c.joined && isUserOnline(state.user.id, state.user) ? 1 : 0;
+        const hash = String(c.id).split('').reduce((s, ch) => s + ch.charCodeAt(0), 0);
+        const sim = Math.min(c.members, 18 + (hash % 47) + realOnline);
+        return sim;
+      }
+
+      function isCircleSuggested(c) {
+        if (c.joined) return false;
+        const interests = ((state.user && state.user.interests) || []).map(x => String(x).toLowerCase());
+        const hay = `${c.name} ${c.cat} ${c.desc} ${(c.channels || []).join(' ')}`.toLowerCase();
+        return interests.some(t => hay.includes(t));
+      }
+
+      function getCirclePostCount(cid) {
+        return state.posts.filter(p => p.cid === cid).length;
+      }
+
+      function openCreateCircleModal() {
+        const h = document.getElementById('modalHost'); h.hidden = false;
+        const themes = [['studio', '💻 Tech'], ['sunset', '📷 Photo'], ['music', '🎵 Music'], ['nature', '🌿 Nature'], ['cafe', '🎨 Art']];
+        let pickedTone = 'studio';
+        h.innerHTML = `<div class="modal-bg" id="mbg"><div class="modal" role="dialog" aria-modal="true" aria-label="Create a Circle">
+          <div class="rb"><h3 class="t-s">Create a Circle</h3><button class="ico-btn" id="mclose" type="button" aria-label="Close">✕</button></div>
+          <p class="t-m">Launch a moderated community around what you love. Saved locally in Demo Mode.</p>
+          <div><label class="lbl" for="ccName">Circle Name</label><input id="ccName" class="inp" maxlength="36" placeholder="e.g., Weekend Trail Runners"/></div>
+          <div><label class="lbl" for="ccCat">Category</label><select id="ccCat" class="inp"><option>Tech &amp; Design</option><option>Photography</option><option>Music &amp; Audio</option><option>Lifestyle &amp; Nature</option><option>Art &amp; Lifestyle</option><option>Sports &amp; Wellness</option><option>Gaming &amp; Builds</option></select></div>
+          <div><label class="lbl" for="ccDesc">Description</label><textarea id="ccDesc" class="ta" maxlength="140" style="min-height:74px;" placeholder="What will members share, learn, or do together?"></textarea></div>
+          <div><label class="lbl" for="ccChan">Starter Channel</label><input id="ccChan" class="inp" maxlength="24" value="#general" placeholder="#general"/></div>
+          <div><span class="lbl">Theme &amp; Icon</span><div class="rail" style="gap:6px;">${themes.map(([t, l]) => `<button class="chip ${t === pickedTone ? 'on' : ''}" data-cct="${t}" type="button" style="min-height:34px;padding:0 11px;">${l}</button>`).join('')}</div></div>
+          <div id="ccErr" class="err" hidden></div>
+          <button id="ccSub" class="btn btn-p btn-w" type="button">+ Launch Circle (+30 XP)</button>
+        </div></div>`;
+        h.querySelector('#mclose').onclick = closeModal;
+        h.querySelector('#mbg').onclick = (e) => { if (e.target.id === 'mbg') closeModal(); };
+        h.querySelectorAll('[data-cct]').forEach(b => b.onclick = () => {
+          pickedTone = b.getAttribute('data-cct');
+          h.querySelectorAll('[data-cct]').forEach(x => x.classList.toggle('on', x === b));
+        });
+        h.querySelector('#ccSub').onclick = () => {
+          const err = h.querySelector('#ccErr');
+          const name = clean(h.querySelector('#ccName').value, 36);
+          const desc = clean(h.querySelector('#ccDesc').value, 140);
+          const cat = clean(h.querySelector('#ccCat').value, 32) || 'Community';
+          let chan = clean(h.querySelector('#ccChan').value, 24).toLowerCase().replace(/[^a-z0-9#-]/g, '');
+          if (!chan) chan = '#general';
+          if (!chan.startsWith('#')) chan = '#' + chan;
+          if (name.length < 3) { err.hidden = false; err.textContent = 'Enter a Circle name (3+ characters).'; return; }
+          if (desc.length < 8) { err.hidden = false; err.textContent = 'Add a short description (8+ characters) so people know what it’s about.'; return; }
+          const cid = `c-usr-${Date.now()}`;
+          const newC = {
+            id: cid, name, cat, desc, members: 1, joined: true, tone: pickedTone,
+            isCustom: true,
+            rules: ['Keep it kind & respectful', 'Youth-safe content only', 'Share credit & stay on topic'],
+            channels: Array.from(new Set(['#general', chan, '#wins']))
+          };
+          state.circles.unshift(newC);
+          state.circleChallenges[cid] = {
+            id: `ch-${cid}`, title: `First Week Check-In`,
+            prompt: `Introduce yourself in ${name} and share what brought you here!`,
+            tag: 'welcome', reward: 25, participants: 1, goal: 25, ends: '7d left', done: false
+          };
+          state.circleChats[cid] = [
+            { id: `cm-init-${Date.now()}`, ch: '#general', authorId: state.user.id, name: state.user.displayName, text: `Welcome to ${name}! Say hi and share what you’re working on 👋`, time: 'Just now', isBot: false }
+          ];
+          awardCircleXp(30, 'qPosted', true);
+          state.selCircle = cid;
+          circleTab = 'feed';
+          circleChannelFilter = 'all';
+          closeModal(); save(); render();
+          toast(`Launched ${name}! (+30 Circle XP)`);
+        };
+      }
+
+      function openCreateEventModal(c) {
+        const h = document.getElementById('modalHost'); h.hidden = false;
+        h.innerHTML = `<div class="modal-bg" id="mbg"><div class="modal" role="dialog" aria-modal="true" aria-label="Create Circle Event">
+          <div class="rb"><h3 class="t-s">Host Event in ${esc(c.name)}</h3><button class="ico-btn" id="mclose" type="button" aria-label="Close">✕</button></div>
+          <div><label class="lbl" for="evT">Event Title</label><input id="evT" class="inp" maxlength="44" placeholder="e.g., Weekend Q&A Hangout"/></div>
+          <div class="row">
+            <div class="grow"><label class="lbl" for="evMo">Month</label><input id="evMo" class="inp" maxlength="3" value="JAN"/></div>
+            <div class="grow"><label class="lbl" for="evDy">Day</label><input id="evDy" class="inp" maxlength="2" value="14"/></div>
+            <div class="grow"><label class="lbl" for="evTm">Time</label><input id="evTm" class="inp" maxlength="10" value="6:00 PM"/></div>
+          </div>
+          <div><label class="lbl" for="evW">Where</label><input id="evW" class="inp" maxlength="40" value="${esc(c.channels[0] || '#general')} · Demo"/></div>
+          <div><label class="lbl" for="evD">Details</label><textarea id="evD" class="ta" maxlength="140" style="min-height:68px;" placeholder="What should members bring or expect?"></textarea></div>
+          <div id="evErr" class="err" hidden></div>
+          <button id="evSub" class="btn btn-p btn-w" type="button">Publish Event (+15 XP)</button>
+        </div></div>`;
+        h.querySelector('#mclose').onclick = closeModal;
+        h.querySelector('#mbg').onclick = (e) => { if (e.target.id === 'mbg') closeModal(); };
+        h.querySelector('#evSub').onclick = () => {
+          const err = h.querySelector('#evErr');
+          const title = clean(h.querySelector('#evT').value, 44);
+          if (title.length < 3) { err.hidden = false; err.textContent = 'Enter an event title (3+ characters).'; return; }
+          ensureCirclesV2State();
+          state.circleEvents.unshift({
+            id: `ev-${Date.now()}`, cid: c.id, title,
+            month: (clean(h.querySelector('#evMo').value, 3) || 'JAN').toUpperCase(),
+            day: (clean(h.querySelector('#evDy').value, 2) || '14').padStart(2, '0'),
+            time: clean(h.querySelector('#evTm').value, 10) || '6:00 PM',
+            where: clean(h.querySelector('#evW').value, 40) || '#general · Demo',
+            hostId: state.user.id, host: state.user.displayName,
+            rsvps: 1, going: true, liveId: null,
+            desc: clean(h.querySelector('#evD').value, 140) || 'Community hangout hosted by Circle members.'
+          });
+          awardCircleXp(15, 'qEngaged', true);
+          circleTab = 'events';
+          closeModal(); save(); render();
+          toast(`Event published! (+15 Circle XP)`);
+        };
+      }
+
+      function scheduleCircleChatReply(cid, ch) {
+        if (!isBotNetworkActive()) return;
+        const pool = CIRCLE_CHAT_REPLIES[cid] || [['persona-maya', 'Love seeing the Circle active today! Welcome in 👋']];
+        const [uid, replyText] = pool[Math.floor(Math.random() * pool.length)];
+        const u = findUser(uid);
+        if (!u) return;
+        const t = setTimeout(() => {
+          if (!state.auth || !state.user) return;
+          ensureCirclesV2State();
+          if (!Array.isArray(state.circleChats[cid])) state.circleChats[cid] = [];
+          state.circleChats[cid].push({ id: `cm-b-${Date.now()}`, ch, authorId: u.id, name: u.displayName, text: replyText, time: 'Just now', isBot: true });
+          if (state.circleChats[cid].length > 60) state.circleChats[cid] = state.circleChats[cid].slice(-60);
+          saveSoon();
+          if (state.screen === 'circles' && state.selCircle === cid && circleTab === 'chat') {
+            render();
+            const box = document.getElementById('cChatScroll');
+            if (box) box.scrollTop = box.scrollHeight;
+          }
+        }, 1200 + Math.floor(Math.random() * 1400));
+        botReplyTimers.push(t);
+      }
+
+      function renderCircleStreakCard() {
+        const m = ensureCirclesV2State();
+        const tier = getCircleTier(m.xp);
+        const pct = Math.min(100, Math.round(((m.xp - tier.base) / Math.max(1, tier.next - tier.base)) * 100));
+        const doneCount = (m.qVisited ? 1 : 0) + (m.qPosted ? 1 : 0) + (m.qEngaged ? 1 : 0);
+        return `<div class="c-streak" id="cStreakCard">
+          <div class="rb">
+            <div class="row" style="gap:8px;">
+              <span style="font-size:20px;" aria-hidden="true">🔥</span>
+              <div class="col" style="gap:1px;">
+                <strong style="font-size:14px;">${m.streak}-Day Circle Streak · ${esc(tier.name)}</strong>
+                <span class="t-m" style="font-size:11.5px;">${m.xp} XP · ${doneCount}/3 daily check-ins done</span>
+              </div>
+            </div>
+            <span class="pill p-em" style="font-variant-numeric:tabular-nums;">${pct}%</span>
+          </div>
+          <div class="c-xp-bar" aria-label="Circle XP progress"><i style="width:${pct}%;"></i></div>
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;">
+            <div class="c-quest ${m.qVisited ? 'done' : ''}">${m.qVisited ? '✓' : '○'} Visit</div>
+            <div class="c-quest ${m.qPosted ? 'done' : ''}">${m.qPosted ? '✓' : '○'} Post / Chat</div>
+            <div class="c-quest ${m.qEngaged ? 'done' : ''}">${m.qEngaged ? '✓' : '○'} Challenge / RSVP</div>
+          </div>
+        </div>`;
+      }
+
       function rCircles(vp) {
+        ensureCirclesV2State();
+        const m = state.circleMeta;
+        const fmtMem = (n) => n >= 1000 ? `${(n/1000).toFixed(1).replace(/\.0$/,'')}K` : String(n);
+
         if (state.selCircle) {
-          const c = state.circles.find(x=>x.id===state.selCircle);
+          const c = state.circles.find(x => x.id === state.selCircle);
           if (c) {
-            const cPosts = state.posts.filter(p=>p.cid===c.id);
-            vp.innerHTML = `<div class="pad"><button id="cBack" class="btn btn-g" style="align-self:flex-start;padding-left:0;" type="button">← All Circles</button>
-              <div class="card" style="padding:0;overflow:hidden;">${CIRCLE_COVERS[c.id] ? coverPhotoHtml(CIRCLE_COVERS[c.id], c.name, 140) : art(c.tone,130)}<div style="padding:14px;display:flex;flex-direction:column;gap:9px;">
-                <div class="rb"><h1 class="t-h">${esc(c.name)}</h1><span class="pill p-em">Youth-Safe</span></div>
-                <p class="t-2">${esc(c.desc)}</p>
-                <span class="t-m">${esc(c.cat)} · ${c.members.toLocaleString()} members</span>
-                <div class="row"><button id="cJoin" class="btn ${c.joined?'btn-s':'btn-p'} btn-sm grow" type="button">${c.joined?'✓ Joined':'+ Join Circle'}</button><button id="cRep" class="btn btn-s btn-sm" style="color:var(--warn);" type="button">Report</button></div>
-              </div></div>
-              <div class="card"><h2 class="t-s" style="color:var(--em-hi);">Channels</h2><div class="row wrap">${c.channels.map(ch=>`<span class="pill p-i">${esc(ch)}</span>`).join('')}</div></div>
-              <div class="card"><h2 class="t-s" style="color:var(--em-hi);">Community Rules</h2>${c.rules.map(r=>`<p class="t-2">• ${esc(r)}</p>`).join('')}</div>
-              ${cPosts.map(p=>`<div class="card"><strong style="font-size:13px;color:var(--em-hi);display:inline-flex;align-items:center;gap:4px;flex-wrap:wrap;">${esc(p.name)}${verifiedBadgeHtml(p.authorId, null, 13)} · ${esc(p.time)}</strong><p class="t-2" style="color:var(--txt);">${esc(p.body)}</p></div>`).join('')}
+            if (!m.qVisited) awardCircleXp(10, 'qVisited', true);
+            const isMuted = m.mutedIds.includes(c.id);
+            const mems = getCircleMembers(c.id);
+            const onlineCnt = getCircleOnlineCount(c);
+            const chs = Array.from(new Set(['#general', ...(c.channels || [])]));
+            if (!chs.includes(circleChatChannel)) circleChatChannel = chs[0];
+            const chData = state.circleChallenges[c.id] || null;
+            const cEvents = (state.circleEvents || []).filter(e => e.cid === c.id);
+            const allCirclePosts = state.posts.filter(p => p.cid === c.id);
+            const cPosts = circleChannelFilter === 'all' ? allCirclePosts : allCirclePosts.filter(p => (p.channel || '#general') === circleChannelFilter);
+            const cChat = (state.circleChats[c.id] || []).filter(msg => !msg.ch || msg.ch === circleChatChannel || circleChatChannel === '#general');
+            const cLive = (state.liveRooms || []).find(lr => lr.cid === c.id) || null;
+            const showWelcome = c.joined && !m.welcomedIds.includes(c.id);
+
+            let tabBody = '';
+            if (circleTab === 'feed') {
+              tabBody = `
+                ${showWelcome ? `<div class="card" style="border-color:var(--em-brd);background:var(--em-soft);gap:8px;">
+                  <div class="rb"><strong style="font-size:13.5px;color:var(--em-hi);">👋 Welcome to ${esc(c.name)}!</strong><button id="cWelHide" class="btn-g" style="border:none;font-size:11.5px;padding:0;min-height:24px;color:var(--txt2);cursor:pointer;" type="button">Dismiss</button></div>
+                  <p class="t-2" style="font-size:12.5px;">Start strong: introduce yourself in chat, join the weekly challenge, or RSVP to an upcoming hangout.</p>
+                  <div class="row wrap" style="gap:6px;">
+                    <button id="cWelChat" class="btn btn-p btn-sm" type="button">💬 Say Hi in #general</button>
+                    <button id="cWelCh" class="btn btn-s btn-sm" type="button">🏆 Weekly Challenge</button>
+                  </div>
+                </div>` : ''}
+                ${cLive ? `<button id="cJumpLive" class="card" type="button" style="text-align:left;cursor:pointer;border-color:rgba(248,113,113,0.5);background:rgba(248,113,113,0.08);width:100%;">
+                  <div class="rb"><div class="row" style="gap:8px;"><span class="live-badge"><span class="live-dot"></span>LIVE</span><strong style="font-size:13.5px;">${esc(cLive.title)}</strong></div><span class="t-m" style="color:#FCA5A5;">👁 ${cLive.viewers} →</span></div>
+                </button>` : ''}
+                <div class="rail" aria-label="Filter by channel">
+                  <button class="chip ${circleChannelFilter==='all'?'on':''}" data-cch="all" type="button">All (${allCirclePosts.length})</button>
+                  ${chs.map(ch => `<button class="chip ${circleChannelFilter===ch?'on':''}" data-cch="${esc(ch)}" type="button">${esc(ch)}</button>`).join('')}
+                </div>
+                <div class="card" style="gap:8px;">
+                  <div class="rb"><strong style="font-size:13px;">Post to ${esc(circleChannelFilter==='all'?'#general':circleChannelFilter)}</strong><button id="cFullPost" class="btn-g" style="border:none;font-size:11.5px;min-height:24px;padding:0;cursor:pointer;" type="button">📷 Photo / Video →</button></div>
+                  <textarea id="cPostTxt" class="ta" maxlength="280" style="min-height:68px;" placeholder="Share a tip, question, or update with ${esc(c.name)}…">${esc(circleDraftText)}</textarea>
+                  ${circlePollOpen ? `<div class="col" style="gap:6px;background:var(--base);padding:10px;border-radius:12px;border:1px solid var(--b-sub);">
+                    <input id="cPollQ" class="inp" maxlength="80" placeholder="Poll question…" value="${esc(circlePollQ)}" style="min-height:38px;"/>
+                    <input id="cPollO1" class="inp" maxlength="40" placeholder="Option 1" value="${esc(circlePollO1)}" style="min-height:36px;"/>
+                    <input id="cPollO2" class="inp" maxlength="40" placeholder="Option 2" value="${esc(circlePollO2)}" style="min-height:36px;"/>
+                  </div>` : ''}
+                  <div class="rb">
+                    <button id="cPollTog" class="chip ${circlePollOpen?'on':''}" type="button" style="min-height:32px;padding:0 11px;">📊 ${circlePollOpen?'Remove Poll':'Add Poll'}</button>
+                    <button id="cPostSub" class="btn btn-p btn-sm" type="button">Post (+15 XP)</button>
+                  </div>
+                </div>
+                ${cPosts.length ? cPosts.map(p => {
+                  const openC = Boolean(state.openCmts[p.id]);
+                  const tot = p.poll ? p.poll.opts.reduce((s, o) => s + o.v, 0) : 0;
+                  return `<article class="card" style="gap:9px;">
+                    <div class="rb">
+                      <button data-up="${esc(p.authorId)}" type="button" class="row" style="gap:9px;background:none;border:none;color:inherit;text-align:left;cursor:pointer;padding:0;min-width:0;">
+                        <span class="av-wrap"><div class="av" style="width:34px;height:34px;background:${esc(p.color || '#16A34A')};font-size:12px;">${avInner(p.authorId, p.initials, p.name)}</div>${presenceDotHtml(p.authorId, 'sm')}</span>
+                        <div class="col" style="gap:0;min-width:0;">
+                          <strong style="font-size:13px;display:inline-flex;align-items:center;gap:4px;flex-wrap:wrap;">${esc(p.name)}${verifiedBadgeHtml(p.authorId, null, 13)}</strong>
+                          <span class="t-m" style="font-size:11px;">${esc(p.time)}${p.channel ? ' · ' + esc(p.channel) : ''}</span>
+                        </div>
+                      </button>
+                      ${p.pinnedInCircle ? '<span class="pill p-em" style="font-size:10px;">📌 Pinned</span>' : ''}
+                    </div>
+                    <p class="t-2" style="color:var(--txt);font-size:14px;">${esc(p.body)}</p>
+                    ${p.tags?.length ? `<div class="row wrap" style="gap:5px;">${p.tags.map(t => `<span class="pill p-n">#${esc(t)}</span>`).join('')}</div>` : ''}
+                    ${postPhotoHtml(p)}
+                    ${p.poll ? `<div style="display:flex;flex-direction:column;gap:6px;background:var(--base);padding:10px;border-radius:12px;border:1px solid var(--b-sub);">
+                      <strong style="font-size:13px;">${esc(p.poll.q)}</strong>
+                      ${p.poll.opts.map(o => { const pct = tot ? Math.round((o.v / tot) * 100) : 0; return `<button class="poll-opt ${p.poll.voted===o.id?'voted':''}" data-cvp="${esc(p.id)}" data-cvo="${esc(o.id)}" type="button"><span class="poll-fill" style="width:${pct}%;"></span><span>${esc(o.l)}</span><span>${pct}%</span></button>`; }).join('')}
+                      <span class="t-m">${tot} votes</span>
+                    </div>` : ''}
+                    <div class="acts" style="grid-template-columns:repeat(4,1fr);">
+                      <button class="act ${p.liked?'on':''}" data-clk="${esc(p.id)}" type="button">${p.liked?'♥':'♡'} ${p.likes||0}</button>
+                      <button class="act ${openC?'on':''}" data-ccm="${esc(p.id)}" type="button">💬 ${(p.comments||[]).length}</button>
+                      <button class="act ${p.pinnedInCircle?'on':''}" data-cpin="${esc(p.id)}" type="button">📌 Pin</button>
+                      <button class="act" data-csh="${esc(p.id)}" type="button">↗ Share</button>
+                    </div>
+                    ${openC ? `<div style="background:var(--base);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:7px;">
+                      ${(p.comments||[]).map(cm => `<div class="row" style="align-items:flex-start;gap:7px;"><div class="av" style="width:26px;height:26px;font-size:9.5px;background:#1D4ED8;">${avInner(cm.authorId||null, String(cm.name||'SP').split(/\s+/).map(x=>x[0]).join('').slice(0,2).toUpperCase(), cm.name)}</div><div class="grow"><strong style="font-size:12.5px;display:inline-flex;align-items:center;gap:3px;">${esc(cm.name)}${verifiedBadgeHtml(cm.authorId||null, null, 12)}</strong> <span class="t-m">· ${esc(cm.time)}</span><p class="t-2">${esc(cm.body)}</p></div></div>`).join('') || '<span class="t-m">Be the first to reply!</span>'}
+                      <div class="row"><input class="inp" data-cci="${esc(p.id)}" placeholder="Reply in Circle…" style="min-height:38px;padding:6px 10px;"/><button class="btn btn-p btn-sm" data-ccs="${esc(p.id)}" type="button">Reply</button></div>
+                    </div>` : ''}
+                  </article>`;
+                }).join('') : `<div class="card" style="text-align:center;"><p class="t-m">No posts in ${esc(circleChannelFilter)} yet — kick things off above!</p></div>`}
+              `;
+            } else if (circleTab === 'challenges') {
+              const pct = chData ? Math.min(100, Math.round((chData.participants / Math.max(1, chData.goal)) * 100)) : 0;
+              tabBody = chData ? `<div class="card" style="border-color:var(--em-brd);gap:11px;">
+                <div class="rb"><span class="pill p-em">🏆 Weekly Challenge</span><span class="pill p-i">${esc(chData.ends)}</span></div>
+                <h2 class="t-s" style="font-size:18px;">${esc(chData.title)}</h2>
+                <p class="t-2" style="color:var(--txt);">${esc(chData.prompt)}</p>
+                <div class="col" style="gap:5px;">
+                  <div class="rb"><span class="t-m">${chData.participants} / ${chData.goal} members joined</span><strong style="font-size:12px;color:var(--em-hi);">${pct}%</strong></div>
+                  <div class="c-xp-bar"><i style="width:${pct}%;"></i></div>
+                </div>
+                <div class="row">
+                  <button id="cChDone" class="btn ${chData.done?'btn-s':'btn-p'} btn-sm grow" type="button">${chData.done ? '✓ Completed (+25 XP)' : `Complete (+${chData.reward} XP)`}</button>
+                  <button id="cChShare" class="btn btn-s btn-sm" type="button">Share #${esc(chData.tag)}</button>
+                </div>
+              </div>
+              <div class="card" style="gap:6px;"><strong style="font-size:13px;color:var(--em-hi);">Why Challenges Matter</strong><p class="t-2" style="font-size:12.5px;">Weekly prompts give new members an easy first post and keep returning members building streaks together — with zero ad pressure.</p></div>`
+              : `<div class="card"><p class="t-m">New challenge dropping soon!</p></div>`;
+            } else if (circleTab === 'events') {
+              tabBody = `<button id="cEvNew" class="btn btn-p btn-sm btn-w" type="button">+ Create Circle Event (+15 XP)</button>
+                ${cEvents.length ? cEvents.map(ev => `<div class="card" style="gap:10px;">
+                  <div class="row" style="gap:11px;align-items:flex-start;">
+                    <div class="c-ev-date"><b>${esc(ev.month)}</b><strong>${esc(ev.day)}</strong></div>
+                    <div class="col grow" style="gap:2px;min-width:0;">
+                      <strong style="font-size:15px;">${esc(ev.title)}</strong>
+                      <span class="t-m" style="font-size:11.5px;">${esc(ev.time)} · ${esc(ev.where)}</span>
+                      <span class="t-m" style="font-size:11.5px;display:inline-flex;align-items:center;gap:3px;">Hosted by ${esc(ev.host)}${verifiedBadgeHtml(ev.hostId, null, 12)}</span>
+                    </div>
+                  </div>
+                  <p class="t-2" style="font-size:13px;">${esc(ev.desc)}</p>
+                  <div class="row">
+                    <button class="btn ${ev.going?'btn-s':'btn-p'} btn-sm grow" data-ev-rsvp="${esc(ev.id)}" type="button">${ev.going ? `✓ Going (${ev.rsvps})` : `RSVP Going (${ev.rsvps})`}</button>
+                    ${ev.liveId ? `<button class="btn btn-s btn-sm" data-ev-live="${esc(ev.liveId)}" type="button">🔴 Live Room</button>` : ''}
+                  </div>
+                </div>`).join('') : `<div class="card" style="text-align:center;"><p class="t-m">No upcoming events yet — host the first hangout!</p></div>`}`;
+            } else if (circleTab === 'members') {
+              tabBody = `<div class="card" style="gap:4px;"><strong style="font-size:13.5px;color:var(--em-hi);">Active Members &amp; Top Contributors</strong><span class="t-m" style="font-size:11.5px;">Tap any member to view their profile · Blue dot = Online, Green = Offline</span></div>
+                ${mems.map((u, idx) => `<button class="card" data-up="${esc(u.id)}" type="button" style="text-align:left;cursor:pointer;width:100%;padding:11px 13px;">
+                  <div class="row" style="gap:10px;">
+                    <span class="t-m" style="width:18px;font-weight:800;font-variant-numeric:tabular-nums;">#${idx+1}</span>
+                    <span class="av-wrap"><div class="av" style="width:42px;height:42px;background:${esc(u.color||'#16A34A')};">${avInner(u.id, u.initials, u.displayName)}</div>${presenceDotHtml(u.id, 'sm', u)}</span>
+                    <div class="col grow" style="gap:1px;min-width:0;">
+                      <strong style="font-size:14px;display:inline-flex;align-items:center;gap:4px;">${esc(u.displayName)}${verifiedBadgeHtml(u.id, u, 14)}${u.isMe?' <span class="pill p-em" style="padding:1px 6px;font-size:9.5px;">You</span>':''}</strong>
+                      <span class="t-m" style="font-size:11.5px;">@${esc(u.handle)} · ${esc(u.role)}</span>
+                    </div>
+                    <span class="pill p-i" style="font-variant-numeric:tabular-nums;">${u.xp} XP</span>
+                  </div>
+                </button>`).join('')}`;
+            } else if (circleTab === 'chat') {
+              const starters = ['Hey everyone! 👋', 'Love this Circle!', 'Working on something fun today'];
+              tabBody = `<div class="rail" aria-label="Chat channels">
+                  ${chs.map(ch => `<button class="chip ${circleChatChannel===ch?'on':''}" data-cchat-ch="${esc(ch)}" type="button">${esc(ch)}</button>`).join('')}
+                </div>
+                <div class="card" style="gap:10px;padding:12px;">
+                  <div class="rb"><strong style="font-size:13px;">${esc(circleChatChannel)} Lounge</strong><span class="t-m" style="color:#60A5FA;font-size:11px;">● ${onlineCnt} online · Simulated</span></div>
+                  <div class="c-chat-box" id="cChatScroll">
+                    ${cChat.length ? cChat.map(msg => {
+                      const isMe = state.user && msg.authorId === state.user.id;
+                      return `<div class="c-msg ${isMe?'me':''}">
+                        ${!isMe ? `<span class="av-wrap"><div class="av" style="width:28px;height:28px;font-size:10px;background:#1D4ED8;">${avInner(msg.authorId, String(msg.name||'SP').split(/\s+/).map(x=>x[0]).join('').slice(0,2).toUpperCase(), msg.name)}</div>${presenceDotHtml(msg.authorId, 'sm')}</span>` : ''}
+                        <div class="c-msg-bub">
+                          ${!isMe ? `<div style="font-size:11px;font-weight:800;color:var(--em-hi);display:inline-flex;align-items:center;gap:3px;margin-bottom:2px;">${esc(msg.name)}${verifiedBadgeHtml(msg.authorId, null, 11)}</div>` : ''}
+                          <div>${esc(msg.text)}</div>
+                          <div class="t-m" style="font-size:10px;margin-top:2px;opacity:.8;">${esc(msg.time)}</div>
+                        </div>
+                      </div>`;
+                    }).join('') : `<p class="t-m" style="text-align:center;padding:18px 0;">Say hello to start ${esc(circleChatChannel)}!</p>`}
+                  </div>
+                  <div class="rail" style="gap:5px;">
+                    ${starters.map(st => `<button class="chip" data-cchat-q="${esc(st)}" type="button" style="min-height:30px;font-size:11.5px;padding:0 10px;">${esc(st)}</button>`).join('')}
+                  </div>
+                  <div class="row" style="gap:6px;">
+                    <input id="cChatInp" class="inp" maxlength="220" placeholder="Message ${esc(circleChatChannel)}…" style="min-height:40px;border-radius:999px;padding:8px 13px;"/>
+                    <button id="cChatSend" class="btn btn-p btn-sm" type="button" style="min-height:40px;">Send</button>
+                  </div>
+                </div>`;
+            } else {
+              tabBody = `<div class="card" style="gap:8px;">
+                  <div class="rb"><h2 class="t-s" style="color:var(--em-hi);">Community Rules</h2><span class="pill p-em">Youth-Safe</span></div>
+                  ${(c.rules || []).map((r, i) => `<p class="t-2"><strong>${i+1}.</strong> ${esc(r)}</p>`).join('')}
+                  <p class="t-m" style="margin-top:4px;font-size:11.5px;">Moderated for ages 13+. Automated Spark Shield checks keep conversations respectful and free of spam.</p>
+                </div>
+                <button id="cRepRule" class="btn btn-s btn-w" style="color:var(--warn);" type="button">🚩 Report Issue in ${esc(c.name)}</button>`;
+            }
+
+            vp.innerHTML = `<div class="pad">
+              <div class="rb">
+                <button id="cBack" class="btn btn-g" style="padding-left:0;" type="button">← All Circles</button>
+                <div class="row" style="gap:5px;">
+                  <button id="cMute" class="ico-btn" type="button" aria-label="${isMuted?'Unmute Circle notifications':'Mute Circle notifications'}" title="${isMuted?'Muted':'Notifications On'}">${isMuted ? '🔕' : '🔔'}</button>
+                  <button id="cInv" class="btn btn-s btn-sm" type="button" style="min-height:36px;">+ Invite</button>
+                </div>
+              </div>
+              <div class="card" style="padding:0;overflow:hidden;">
+                ${CIRCLE_COVERS[c.id] ? coverPhotoHtml(CIRCLE_COVERS[c.id], c.name, 136) : art(c.tone, 124)}
+                <div style="padding:14px;display:flex;flex-direction:column;gap:9px;">
+                  <div class="rb"><h1 class="t-h" style="min-width:0;">${esc(c.name)}</h1><span class="pill p-em">Youth-Safe</span></div>
+                  <p class="t-2">${esc(c.desc)}</p>
+                  <div class="rb" style="flex-wrap:wrap;gap:6px;">
+                    <div class="row" style="gap:8px;">
+                      <span class="c-av-stack">${mems.slice(0,4).map(u => `<span class="c-av-mini" style="background:${esc(u.color||'#1D4ED8')};">${avInner(u.id, u.initials, u.displayName)}</span>`).join('')}</span>
+                      <span class="t-m" style="font-size:12px;">${c.members.toLocaleString()} members · <span style="color:#60A5FA;font-weight:700;">● ${onlineCnt} online</span></span>
+                    </div>
+                  </div>
+                  <div class="row">
+                    <button id="cJoin" class="btn ${c.joined?'btn-s':'btn-p'} btn-sm grow" type="button">${c.joined ? '✓ Joined' : '+ Join Circle'}</button>
+                    <button id="cRep" class="btn btn-s btn-sm" style="color:var(--warn);" type="button">Report</button>
+                  </div>
+                </div>
+              </div>
+              <div class="c-subtabs" role="tablist" aria-label="Circle sections">
+                ${[['feed','Feed'],['challenges','Quest'],['events','Events'],['members','People'],['chat','Chat'],['rules','Rules']].map(([k, lb]) => `<button class="c-subtab ${circleTab===k?'on':''}" data-ctab="${k}" type="button" role="tab" aria-selected="${circleTab===k}">${lb}</button>`).join('')}
+              </div>
+              ${tabBody}
             </div>`;
-            vp.querySelector('#cBack').onclick=()=>{state.selCircle=null;render();};
-            vp.querySelector('#cJoin').onclick=()=>{c.joined=!c.joined;c.members+=c.joined?1:-1;save();render();toast(c.joined?`Joined ${c.name}`:`Left ${c.name}`);};
-            vp.querySelector('#cRep').onclick=()=>openReport('circle',c.id,c.name);
+
+            vp.querySelector('#cBack').onclick = () => { state.selCircle = null; circleChannelFilter = 'all'; render(); };
+            vp.querySelector('#cJoin').onclick = () => {
+              c.joined = !c.joined;
+              c.members += c.joined ? 1 : -1;
+              if (c.joined) awardCircleXp(10, 'qVisited', true);
+              save(); render();
+              toast(c.joined ? `Joined ${c.name}!` : `Left ${c.name}`);
+            };
+            vp.querySelector('#cRep').onclick = () => openReport('circle', c.id, c.name);
+            vp.querySelector('#cMute').onclick = () => {
+              if (m.mutedIds.includes(c.id)) { m.mutedIds = m.mutedIds.filter(id => id !== c.id); toast(`Notifications on for ${c.name}`); }
+              else { m.mutedIds.push(c.id); toast(`Muted notifications for ${c.name}`); }
+              saveSoon(); render();
+            };
+            vp.querySelector('#cInv').onclick = () => shareOrCopy(`Join ${c.name} on Sparzi`, `Come hang out in ${c.name} on Sparzi! (${c.members.toLocaleString()} members) — ${SHARE_SIGNUP_URL}`, SHARE_SIGNUP_URL, `Invite link for ${c.name} copied!`);
+            vp.querySelectorAll('[data-ctab]').forEach(b => b.onclick = () => { circleTab = b.getAttribute('data-ctab'); render(); });
+            vp.querySelectorAll('[data-up]').forEach(b => b.onclick = () => openUserProfile(b.getAttribute('data-up')));
+
+            // Welcome card buttons
+            const wHide = vp.querySelector('#cWelHide'); if (wHide) wHide.onclick = () => { if (!m.welcomedIds.includes(c.id)) m.welcomedIds.push(c.id); saveSoon(); render(); };
+            const wChat = vp.querySelector('#cWelChat'); if (wChat) wChat.onclick = () => { circleTab = 'chat'; circleChatChannel = '#general'; render(); };
+            const wCh = vp.querySelector('#cWelCh'); if (wCh) wCh.onclick = () => { circleTab = 'challenges'; render(); };
+            const jLive = vp.querySelector('#cJumpLive'); if (jLive && cLive) jLive.onclick = () => { state.selLive = cLive.id; state.liveTab = 'rooms'; go('live'); };
+
+            // Feed handlers
+            vp.querySelectorAll('[data-cch]').forEach(b => b.onclick = () => { circleChannelFilter = b.getAttribute('data-cch'); render(); });
+            const cFull = vp.querySelector('#cFullPost'); if (cFull) cFull.onclick = () => { draft.cid = c.id; go('create'); };
+            const cPTxt = vp.querySelector('#cPostTxt'); if (cPTxt) cPTxt.oninput = (e) => { circleDraftText = e.target.value; };
+            const cPTog = vp.querySelector('#cPollTog'); if (cPTog) cPTog.onclick = () => { circlePollOpen = !circlePollOpen; render(); };
+            const cPQ = vp.querySelector('#cPollQ'); if (cPQ) cPQ.oninput = (e) => { circlePollQ = e.target.value; };
+            const cPO1 = vp.querySelector('#cPollO1'); if (cPO1) cPO1.oninput = (e) => { circlePollO1 = e.target.value; };
+            const cPO2 = vp.querySelector('#cPollO2'); if (cPO2) cPO2.oninput = (e) => { circlePollO2 = e.target.value; };
+            const cPSub = vp.querySelector('#cPostSub');
+            if (cPSub) cPSub.onclick = () => {
+              const txt = clean(circleDraftText, 280);
+              if (txt.length < 2) { toast('Write a quick thought first.'); return; }
+              const warn = checkMessageSafety(txt);
+              if (warn) { toast(warn); return; }
+              let poll = null;
+              if (circlePollOpen) {
+                const pq = clean(circlePollQ, 80), o1 = clean(circlePollO1, 40), o2 = clean(circlePollO2, 40);
+                if (pq && o1 && o2) poll = { q: pq, voted: null, opts: [{ id: 'o1', l: o1, v: 0 }, { id: 'o2', l: o2, v: 0 }] };
+              }
+              const ch = circleChannelFilter === 'all' ? '#general' : circleChannelFilter;
+              state.posts.unshift({
+                id: `cp-${Date.now()}`, authorId: state.user.id, name: state.user.displayName,
+                handle: state.user.handle, initials: state.user.initials, color: state.user.avatarColor || '#16A34A',
+                cid: c.id, cname: c.name, channel: ch, body: txt, tags: [c.name.toLowerCase().replace(/[^a-z0-9]+/g, '')],
+                tone: c.tone, time: 'Just now', likes: 0, liked: false, likedBy: [], resparks: 0, resparked: false, sharedBy: [], saved: false, comments: [], poll
+              });
+              if (!c.joined) { c.joined = true; c.members += 1; }
+              circleDraftText = ''; circlePollOpen = false; circlePollQ = ''; circlePollO1 = ''; circlePollO2 = '';
+              awardCircleXp(15, 'qPosted', true);
+              save(); render();
+              toast(`Posted to ${c.name} ${ch}! (+15 XP)`);
+            };
+            vp.querySelectorAll('[data-clk]').forEach(b => b.onclick = () => {
+              const p = state.posts.find(x => x.id === b.getAttribute('data-clk')); if (!p) return;
+              p.liked = !p.liked; p.likes = Math.max(0, (p.likes || 0) + (p.liked ? 1 : -1));
+              b.classList.toggle('on', p.liked); b.textContent = `${p.liked?'♥':'♡'} ${p.likes}`;
+              saveSoon();
+            });
+            vp.querySelectorAll('[data-ccm]').forEach(b => b.onclick = () => { const id = b.getAttribute('data-ccm'); state.openCmts[id] = !state.openCmts[id]; render(); });
+            vp.querySelectorAll('[data-cpin]').forEach(b => b.onclick = () => {
+              const p = state.posts.find(x => x.id === b.getAttribute('data-cpin')); if (!p) return;
+              p.pinnedInCircle = !p.pinnedInCircle;
+              saveSoon(); render(); toast(p.pinnedInCircle ? 'Pinned inside Circle' : 'Unpinned');
+            });
+            vp.querySelectorAll('[data-csh]').forEach(b => b.onclick = () => { const p = state.posts.find(x => x.id === b.getAttribute('data-csh')); if (p) openShareSheet(p); });
+            vp.querySelectorAll('[data-cvp]').forEach(b => b.onclick = () => {
+              const p = state.posts.find(x => x.id === b.getAttribute('data-cvp')); const oid = b.getAttribute('data-cvo');
+              if (!p?.poll || p.poll.voted === oid) return;
+              p.poll.opts.forEach(o => { if (o.id === oid) o.v++; if (o.id === p.poll.voted) o.v = Math.max(0, o.v - 1); });
+              p.poll.voted = oid; awardCircleXp(5, 'qEngaged', true); save(); render(); toast('Vote counted! (+5 XP)');
+            });
+            vp.querySelectorAll('[data-ccs]').forEach(b => b.onclick = () => {
+              const id = b.getAttribute('data-ccs'); const inp = vp.querySelector(`[data-cci="${id}"]`);
+              const val = clean(inp?.value || '', 260); if (!val) return;
+              const warn = checkMessageSafety(val); if (warn) { toast(warn); return; }
+              const p = state.posts.find(x => x.id === id);
+              if (p) {
+                p.comments.push({ authorId: state.user.id, name: state.user.displayName, time: 'Just now', body: val });
+                awardCircleXp(10, 'qPosted', true);
+                save(); render(); toast('Reply posted! (+10 XP)');
+              }
+            });
+
+            // Challenge handlers
+            const chDone = vp.querySelector('#cChDone');
+            if (chDone && chData) chDone.onclick = () => {
+              chData.done = !chData.done;
+              chData.participants = Math.max(1, chData.participants + (chData.done ? 1 : -1));
+              if (chData.done) awardCircleXp(chData.reward, 'qEngaged', true);
+              save(); render();
+              toast(chData.done ? `Challenge complete! +${chData.reward} XP` : 'Challenge unmarked');
+            };
+            const chShare = vp.querySelector('#cChShare');
+            if (chShare && chData) chShare.onclick = () => {
+              circleDraftText = `Joining the ${chData.title}! #${chData.tag} `;
+              circleTab = 'feed';
+              render();
+              const ta = document.getElementById('cPostTxt'); if (ta) ta.focus();
+            };
+
+            // Event handlers
+            const evNew = vp.querySelector('#cEvNew'); if (evNew) evNew.onclick = () => openCreateEventModal(c);
+            vp.querySelectorAll('[data-ev-rsvp]').forEach(b => b.onclick = () => {
+              const ev = state.circleEvents.find(x => x.id === b.getAttribute('data-ev-rsvp')); if (!ev) return;
+              ev.going = !ev.going; ev.rsvps = Math.max(0, ev.rsvps + (ev.going ? 1 : -1));
+              if (ev.going) awardCircleXp(10, 'qEngaged', true);
+              save(); render();
+              toast(ev.going ? `RSVP confirmed for ${ev.title}! (+10 XP)` : 'RSVP canceled');
+            });
+            vp.querySelectorAll('[data-ev-live]').forEach(b => b.onclick = () => { state.selLive = b.getAttribute('data-ev-live'); state.liveTab = 'rooms'; go('live'); });
+
+            // Chat handlers
+            vp.querySelectorAll('[data-cchat-ch]').forEach(b => b.onclick = () => { circleChatChannel = b.getAttribute('data-cchat-ch'); render(); });
+            const sendChat = (preset) => {
+              const inp = vp.querySelector('#cChatInp');
+              const txt = clean(preset != null ? preset : (inp?.value || ''), 220);
+              if (!txt) return;
+              const warn = checkMessageSafety(txt); if (warn) { toast(warn); return; }
+              if (!Array.isArray(state.circleChats[c.id])) state.circleChats[c.id] = [];
+              state.circleChats[c.id].push({ id: `cm-${Date.now()}`, ch: circleChatChannel, authorId: state.user.id, name: state.user.displayName, text: txt, time: 'Just now', isBot: false });
+              if (state.circleChats[c.id].length > 60) state.circleChats[c.id] = state.circleChats[c.id].slice(-60);
+              if (!c.joined) { c.joined = true; c.members += 1; }
+              awardCircleXp(5, 'qPosted', true);
+              saveSoon(); render();
+              const box = document.getElementById('cChatScroll'); if (box) box.scrollTop = box.scrollHeight;
+              scheduleCircleChatReply(c.id, circleChatChannel);
+            };
+            const cSend = vp.querySelector('#cChatSend'); if (cSend) cSend.onclick = () => sendChat(null);
+            const cInp = vp.querySelector('#cChatInp'); if (cInp) cInp.onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); sendChat(null); } };
+            vp.querySelectorAll('[data-cchat-q]').forEach(b => b.onclick = () => sendChat(b.getAttribute('data-cchat-q')));
+            const cRR = vp.querySelector('#cRepRule'); if (cRR) cRR.onclick = () => openReport('circle', c.id, c.name);
             return;
           }
         }
-        const q=state.circleQuery.trim().toLowerCase();
-        const list=state.circles.filter(c=>(state.circleFilter==='all'||c.joined)&&(!q||(c.name+' '+c.cat).toLowerCase().includes(q)));
-        const tileStyle = {
-          sunset: ['#D97706', '#EA580C', '📷'],
-          orbital: ['#D97706', '#EA580C', '📷'],
-          studio: ['#2563EB', '#0EA5E9', '💻'],
-          nature: ['#059669', '#22C55E', '🌿'],
-          forest: ['#059669', '#22C55E', '🌿'],
-          music: ['#7C3AED', '#EC4899', '🎵'],
-          cobalt: ['#7C3AED', '#EC4899', '🎵'],
-          cafe: ['#0F766E', '#10B981', '🎨'],
-          aurora: ['#0F766E', '#10B981', '🎨']
+
+        // ---- Circles Discovery Hub ----
+        const q = state.circleQuery.trim().toLowerCase();
+        const cats = ['all', ...Array.from(new Set(state.circles.map(c => c.cat)))];
+        const filterMode = state.circleFilter || 'all';
+        const baseMatches = state.circles.filter(c => {
+          if (filterMode === 'joined' && !c.joined) return false;
+          if (circleCatFilter !== 'all' && c.cat !== circleCatFilter) return false;
+          if (q) {
+            const hay = `${c.name} ${c.cat} ${c.desc} ${(c.channels || []).join(' ')}`.toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+        const list = filterMode === 'trending' ? [...baseMatches].sort((a, b) => getCircleOnlineCount(b) - getCircleOnlineCount(a) || b.members - a.members) : baseMatches;
+        const suggested = (!q && filterMode === 'all' && circleCatFilter === 'all') ? state.circles.filter(isCircleSuggested).slice(0, 2) : [];
+
+        const renderCircleCard = (c, showSug = false) => {
+          const [c1, c2, em] = CIRCLE_TILE_STYLE[c.tone] || ['#1D4ED8', '#0EA5E9', '◎'];
+          const onlineCnt = getCircleOnlineCount(c);
+          const postCnt = getCirclePostCount(c.id);
+          const chData = state.circleChallenges[c.id];
+          return `<article class="card" style="padding:12px 13px;gap:9px;">
+            <div class="row" style="gap:12px;">
+              <button data-co="${esc(c.id)}" type="button" style="display:flex;align-items:center;gap:12px;background:none;border:none;color:inherit;text-align:left;cursor:pointer;padding:0;flex:1;min-width:0;">
+                <div style="width:48px;height:48px;border-radius:14px;background:linear-gradient(135deg,${c1},${c2});display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;box-shadow:0 4px 12px rgba(0,0,0,0.3);">${em}</div>
+                <div class="col grow" style="gap:2px;min-width:0;">
+                  <strong style="font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(c.name)}</strong>
+                  <span class="t-m" style="font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${fmtMem(c.members)} · <span style="color:#60A5FA;font-weight:700;">● ${onlineCnt}</span> · ${esc(c.cat)}</span>
+                </div>
+              </button>
+              <button class="btn ${c.joined?'btn-s':'btn-p'} btn-sm" style="min-width:74px;" data-cj="${esc(c.id)}" type="button">${c.joined?'Joined':'Join'}</button>
+            </div>
+            <div class="row wrap" style="gap:5px;">
+              ${showSug ? '<span class="pill p-em" style="font-size:10px;">✨ For You</span>' : ''}
+              ${c.isCustom ? '<span class="pill p-i" style="font-size:10px;">Your Circle</span>' : ''}
+              ${postCnt ? `<span class="pill p-n" style="font-size:10px;">${postCnt} post${postCnt===1?'':'s'}</span>` : ''}
+              ${chData ? `<span class="pill ${chData.done?'p-em':'p-w'}" style="font-size:10px;">🏆 ${chData.done?'Done':'Quest'}</span>` : ''}
+              ${(c.channels||[]).slice(0,2).map(ch => `<span class="pill p-n" style="font-size:10px;">${esc(ch)}</span>`).join('')}
+            </div>
+          </article>`;
         };
-        const fmtMem = (n) => n >= 1000 ? `${(n/1000).toFixed(1).replace(/\.0$/,'')}K` : String(n);
-        vp.innerHTML = `<div class="pad">
-          <div class="col" style="gap:2px;"><h1 class="t-h">Find your community</h1><p class="t-m">${state.circles.filter(c=>c.joined).length} joined · Safe, moderated Sparzi Circles</p></div>
-          <div class="rail">
-            <button class="chip ${state.circleFilter==='all'?'on':''}" data-cf="all" type="button">Discover</button>
-            <button class="chip ${state.circleFilter==='joined'?'on':''}" data-cf="joined" type="button">My Circles (${state.circles.filter(c=>c.joined).length})</button>
-          </div>
-          <input id="cq" class="inp" placeholder="Search Circles, topics, or #channels…" value="${esc(state.circleQuery)}" style="min-height:42px;border-radius:999px;padding:8px 15px;"/>
-          <div class="col" style="gap:10px;">
-          ${list.map(c=>{
-            const [c1,c2,em] = tileStyle[c.tone] || ['#1D4ED8','#0EA5E9','◎'];
-            return `<article class="card" style="padding:12px 13px;">
-              <div class="row" style="gap:12px;">
-                <button data-co="${c.id}" type="button" style="display:flex;align-items:center;gap:12px;background:none;border:none;color:inherit;text-align:left;cursor:pointer;padding:0;flex:1;min-width:0;">
-                  <div style="width:48px;height:48px;border-radius:13px;background:linear-gradient(135deg,${c1},${c2});display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;box-shadow:0 4px 14px rgba(0,0,0,0.32);">${em}</div>
-                  <div class="col grow" style="gap:2px;min-width:0;">
-                    <strong style="font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(c.name)}</strong>
-                    <span class="t-m" style="font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${fmtMem(c.members)} · ${esc(c.cat)}</span>
-                  </div>
-                </button>
-                <button class="btn ${c.joined?'btn-s':'btn-p'} btn-sm" style="min-width:74px;" data-cj="${c.id}" type="button">${c.joined?'Joined':'Join'}</button>
+
+        let hubBody = '';
+        if (filterMode === 'challenges') {
+          const allCh = state.circles.map(c => ({ c, ch: state.circleChallenges[c.id] })).filter(x => x.ch);
+          hubBody = allCh.map(({ c, ch }) => {
+            const pct = Math.min(100, Math.round((ch.participants / Math.max(1, ch.goal)) * 100));
+            return `<article class="card" style="gap:9px;">
+              <div class="rb"><strong style="font-size:13px;color:var(--em-hi);">${esc(c.name)}</strong><span class="pill p-i">${esc(ch.ends)}</span></div>
+              <h2 class="t-s">${esc(ch.title)}</h2>
+              <p class="t-2" style="font-size:13px;">${esc(ch.prompt)}</p>
+              <div class="c-xp-bar"><i style="width:${pct}%;"></i></div>
+              <div class="rb"><span class="t-m" style="font-size:11.5px;">${ch.participants}/${ch.goal} joined</span>
+                <div class="row" style="gap:6px;"><button class="btn ${ch.done?'btn-s':'btn-p'} btn-sm" data-hch-done="${esc(c.id)}" type="button">${ch.done?'✓ Done':`+${ch.reward} XP`}</button><button class="btn btn-s btn-sm" data-hch-open="${esc(c.id)}" type="button">Open →</button></div>
               </div>
             </article>`;
-          }).join('')}
+          }).join('');
+        } else if (filterMode === 'events') {
+          hubBody = (state.circleEvents || []).map(ev => {
+            const c = state.circles.find(x => x.id === ev.cid);
+            return `<article class="card" style="gap:9px;">
+              <div class="row" style="gap:11px;align-items:flex-start;">
+                <div class="c-ev-date"><b>${esc(ev.month)}</b><strong>${esc(ev.day)}</strong></div>
+                <div class="col grow" style="gap:2px;min-width:0;">
+                  <strong style="font-size:14.5px;">${esc(ev.title)}</strong>
+                  <span class="t-m" style="font-size:11.5px;">${esc(c?c.name:'Circle')} · ${esc(ev.time)}</span>
+                  <span class="t-m" style="font-size:11px;">${esc(ev.where)}</span>
+                </div>
+              </div>
+              <div class="row">
+                <button class="btn ${ev.going?'btn-s':'btn-p'} btn-sm grow" data-hev-rsvp="${esc(ev.id)}" type="button">${ev.going?`✓ Going (${ev.rsvps})`:`RSVP (${ev.rsvps})`}</button>
+                ${c ? `<button class="btn btn-s btn-sm" data-co="${esc(c.id)}" type="button">Circle →</button>` : ''}
+              </div>
+            </article>`;
+          }).join('') || '<div class="card"><p class="t-m">No upcoming events.</p></div>';
+        } else {
+          hubBody = `
+            ${suggested.length ? `<div class="col" style="gap:8px;"><span class="lbl" style="margin:0;color:var(--em-hi);">✨ Suggested For You</span>${suggested.map(c => renderCircleCard(c, true)).join('')}</div>` : ''}
+            <div class="rail" aria-label="Circle categories">
+              ${cats.map(cat => `<button class="chip ${circleCatFilter===cat?'on':''}" data-ccat="${esc(cat)}" type="button" style="min-height:32px;font-size:11.5px;padding:0 11px;">${cat==='all'?'All Topics':esc(cat)}</button>`).join('')}
+            </div>
+            <div class="col" style="gap:10px;">
+              ${list.map(c => renderCircleCard(c, false)).join('') || '<div class="card" style="text-align:center;"><p class="t-m">No Circles matched your search — try launching one with + Create!</p></div>'}
+            </div>`;
+        }
+
+        vp.innerHTML = `<div class="pad">
+          <div class="rb">
+            <div class="col" style="gap:2px;"><h1 class="t-h">Circles</h1><p class="t-m">${state.circles.filter(c=>c.joined).length} joined · Safe, moderated communities</p></div>
+            <button id="cCreateBtn" class="btn btn-p btn-sm" type="button">+ Create</button>
           </div>
+          ${renderCircleStreakCard()}
+          <div class="rail" aria-label="Circles views">
+            <button class="chip ${filterMode==='all'?'on':''}" data-cf="all" type="button">Discover</button>
+            <button class="chip ${filterMode==='joined'?'on':''}" data-cf="joined" type="button">My Circles (${state.circles.filter(c=>c.joined).length})</button>
+            <button class="chip ${filterMode==='trending'?'on':''}" data-cf="trending" type="button">🔥 Trending</button>
+            <button class="chip ${filterMode==='challenges'?'on':''}" data-cf="challenges" type="button">🏆 Challenges</button>
+            <button class="chip ${filterMode==='events'?'on':''}" data-cf="events" type="button">📅 Events</button>
+          </div>
+          ${filterMode !== 'challenges' && filterMode !== 'events' ? `<input id="cq" class="inp" placeholder="Search Circles, topics, or #channels…" value="${esc(state.circleQuery)}" style="min-height:42px;border-radius:999px;padding:8px 15px;"/>` : ''}
+          ${hubBody}
         </div>`;
-        vp.querySelector('#cq').oninput=(e)=>{state.circleQuery=e.target.value;render();const el=vp.querySelector('#cq');el.focus();el.setSelectionRange(el.value.length,el.value.length);};
-        vp.querySelectorAll('[data-cf]').forEach(b=>b.onclick=()=>{state.circleFilter=b.getAttribute('data-cf');render();});
-        vp.querySelectorAll('[data-cj]').forEach(b=>b.onclick=()=>{const c=state.circles.find(x=>x.id===b.getAttribute('data-cj'));if(c){c.joined=!c.joined;c.members+=c.joined?1:-1;save();render();toast(c.joined?`Joined ${c.name}`:`Left ${c.name}`);}});
-        vp.querySelectorAll('[data-co]').forEach(b=>b.onclick=()=>{state.selCircle=b.getAttribute('data-co');render();});
+
+        vp.querySelector('#cCreateBtn').onclick = () => openCreateCircleModal();
+        const cq = vp.querySelector('#cq');
+        if (cq) cq.oninput = (e) => { state.circleQuery = e.target.value; render(); const el = vp.querySelector('#cq'); if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); } };
+        vp.querySelectorAll('[data-cf]').forEach(b => b.onclick = () => { state.circleFilter = b.getAttribute('data-cf'); render(); });
+        vp.querySelectorAll('[data-ccat]').forEach(b => b.onclick = () => { circleCatFilter = b.getAttribute('data-ccat'); render(); });
+        vp.querySelectorAll('[data-cj]').forEach(b => b.onclick = () => {
+          const c = state.circles.find(x => x.id === b.getAttribute('data-cj'));
+          if (c) { c.joined = !c.joined; c.members += c.joined ? 1 : -1; if (c.joined) awardCircleXp(10, 'qVisited', true); saveSoon(); render(); toast(c.joined ? `Joined ${c.name}` : `Left ${c.name}`); }
+        });
+        vp.querySelectorAll('[data-co]').forEach(b => b.onclick = () => { state.selCircle = b.getAttribute('data-co'); circleTab = 'feed'; circleChannelFilter = 'all'; render(); });
+        vp.querySelectorAll('[data-hch-done]').forEach(b => b.onclick = () => {
+          const ch = state.circleChallenges[b.getAttribute('data-hch-done')]; if (!ch) return;
+          ch.done = !ch.done; ch.participants = Math.max(1, ch.participants + (ch.done ? 1 : -1));
+          if (ch.done) awardCircleXp(ch.reward, 'qEngaged', true);
+          save(); render(); toast(ch.done ? `Challenge complete! +${ch.reward} XP` : 'Challenge unmarked');
+        });
+        vp.querySelectorAll('[data-hch-open]').forEach(b => b.onclick = () => { state.selCircle = b.getAttribute('data-hch-open'); circleTab = 'challenges'; render(); });
+        vp.querySelectorAll('[data-hev-rsvp]').forEach(b => b.onclick = () => {
+          const ev = state.circleEvents.find(x => x.id === b.getAttribute('data-hev-rsvp')); if (!ev) return;
+          ev.going = !ev.going; ev.rsvps = Math.max(0, ev.rsvps + (ev.going ? 1 : -1));
+          if (ev.going) awardCircleXp(10, 'qEngaged', true);
+          save(); render(); toast(ev.going ? `Going to ${ev.title}! (+10 XP)` : 'RSVP canceled');
+        });
       }
 
       function rProfile(vp) {
