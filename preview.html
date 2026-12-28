@@ -1722,19 +1722,25 @@
     .msg-list-wrap { display: flex; flex-direction: column; gap: 8px; }
     .msg-swipe-row {
       position: relative; border-radius: 14px; overflow: hidden;
-      background: #DC2626;
+      background: transparent;
     }
+    .msg-swipe-row.swiping, .msg-swipe-row.swiped { background: #DC2626; }
     .msg-swipe-del {
       position: absolute; top: 0; right: 0; bottom: 0; width: 86px;
       border: none; background: #DC2626; color: #FFFFFF;
       font-size: 12.5px; font-weight: 800; cursor: pointer;
       display: flex; align-items: center; justify-content: center; gap: 3px;
+      opacity: 0; pointer-events: none; transition: opacity .12s ease;
     }
+    .msg-swipe-row.swiping .msg-swipe-del,
+    .msg-swipe-row.swiped .msg-swipe-del { opacity: 1; pointer-events: auto; }
     .msg-row-fg {
       position: relative; z-index: 2; width: 100%; text-align: left; cursor: pointer;
       margin: 0 !important; border-radius: 14px !important;
+      background: #131B2E !important;
       transition: transform .2s ease; touch-action: pan-y;
     }
+    body.light .msg-row-fg { background: #FFFFFF !important; }
     .msg-row-fg.is-sel { border-color: var(--em-hi) !important; background: var(--em-soft) !important; }
     .msg-chk {
       width: 22px; height: 22px; border-radius: 999px; flex-shrink: 0;
@@ -1748,7 +1754,7 @@
   <div class="stage">
     <div id="frame" class="frame" role="application" aria-label="Sparzi Mobile 2.0">
       <header id="topbar" class="topbar" hidden></header>
-      <div id="demobar" class="demo-bar" hidden>v4.0.0 · Native iPhone &amp; Android Layout · Spark Engine v1.4</div>
+      <div id="demobar" class="demo-bar" hidden>v4.0.1 · Native iPhone &amp; Android Layout · Spark Engine v1.4</div>
       <div id="ptr" class="ptr" aria-live="polite" hidden><span class="ptr-pill"><span id="ptrRing" class="ptr-ring"><span id="ptrIco" class="ptr-ico">↓</span></span><span id="ptrTxt">Pull down to refresh…</span></span></div>
       <main id="vp" class="vp"></main>
       <nav id="tabbar" class="tabbar" aria-label="Primary tabs" hidden></nav>
@@ -4201,7 +4207,7 @@
         draft.aud = 'friends';
       }
 
-      const APP_VERSION = '4.0.0';
+      const APP_VERSION = '4.0.1';
       // ---- v2.3.4 Share Demo Link, QR Code & Invite Onboarding ----
       const SHARE_SIGNUP_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html?start=signup';
       const SHARE_DUAL_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/side-by-side.html';
@@ -11858,6 +11864,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
             if (!moved && Math.abs(dy) > Math.abs(dx) && Math.abs(dy) > 8) { swiping = false; return; }
             if (Math.abs(dx) > 8) {
               moved = true;
+              if (row) row.classList.add('swiping');
               const baseOffset = row.classList.contains('swiped') ? -86 : 0;
               const nextX = Math.max(-108, Math.min(0, baseOffset + dx));
               b.style.transition = 'none';
@@ -11873,7 +11880,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
               const wasOpen = row.classList.contains('swiped');
               const finalOpen = wasOpen ? dx < 28 : dx < -46;
               if (finalOpen) { b.style.transform = 'translateX(-86px)'; row.classList.add('swiped'); openSwipeRow = row; }
-              else { b.style.transform = ''; row.classList.remove('swiped'); if (openSwipeRow === row) openSwipeRow = null; }
+              else { b.style.transform = ''; row.classList.remove('swiped', 'swiping'); if (openSwipeRow === row) openSwipeRow = null; }
             }
           };
           b.addEventListener('touchstart', e => { if (e.touches.length === 1) start(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
