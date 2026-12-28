@@ -1,7 +1,7 @@
 {
   "app": "Sparzi Mobile 2.0 Live Demo",
   "url": "https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html",
-  "currentVersion": "4.0.2",
+  "currentVersion": "4.0.3",
   "cadence": {
     "miniBugFixUpdates": {
       "frequency": "every_2_weeks",
@@ -42,6 +42,6 @@
     ]
   },
   "lastUpdated": "2026-12-28",
-  "latestReleaseNotes": "v4.0.2: Fixed the iPhone Home Screen standalone PWA bottom black bar clipping bug (removed min-height: 100lvh, applied standalone height: 100vh + fixed inset: 0 height: auto min-height: 0, safe-area bottom padding on DM/Live/AI composers, and resize/orientationchange/pageshow viewport sync).",
-  "latestNotes": "v4.0.2: Fixed the iPhone Home Screen standalone PWA bottom black bar clipping bug (removed min-height: 100lvh, applied standalone height: 100vh + fixed inset: 0 height: auto min-height: 0, safe-area bottom padding on DM/Live/AI composers, and resize/orientationchange/pageshow viewport sync)."
+  "latestReleaseNotes": "v4.0.3: Restored top and bottom env(safe-area-inset-*) padding on Log In and Create Account screens so the Back button sits cleanly below the iPhone status bar clock and Dynamic Island.",
+  "latestNotes": "v4.0.3: Restored top and bottom env(safe-area-inset-*) padding on Log In and Create Account screens so the Back button sits cleanly below the iPhone status bar clock and Dynamic Island."
 }

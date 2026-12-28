@@ -1513,8 +1513,12 @@
     }
     /* Mobile full-bleed Instagram & Facebook feed layout */
     .pad {
-      gap: 10px !important;
-      padding: 10px calc(12px + env(safe-area-inset-right)) 18px calc(12px + env(safe-area-inset-left)) !important;
+      gap: 10px;
+      padding: 10px calc(12px + env(safe-area-inset-right)) 18px calc(12px + env(safe-area-inset-left));
+    }
+    .pad.auth-pad {
+      padding-top: calc(14px + env(safe-area-inset-top)) !important;
+      padding-bottom: max(24px, env(safe-area-inset-bottom)) !important;
     }
     body.in-chat .pad { padding-bottom: 10px !important; }
     @media (max-width: 767px) {
@@ -1552,8 +1556,8 @@
       .pad {
         max-width: 600px !important;
         margin: 0 auto !important;
-        padding: 14px 16px 24px !important;
-        gap: 12px !important;
+        padding: 14px 16px 24px;
+        gap: 12px;
       }
       .topbar { padding-left: max(24px, env(safe-area-inset-left)) !important; padding-right: max(24px, env(safe-area-inset-right)) !important; }
       .tabbar { display: flex !important; justify-content: center !important; gap: 18px !important; }
@@ -1758,7 +1762,7 @@
   <div class="stage">
     <div id="frame" class="frame" role="application" aria-label="Sparzi Mobile 2.0">
       <header id="topbar" class="topbar" hidden></header>
-      <div id="demobar" class="demo-bar" hidden>v4.0.2 · Full-Screen iOS Fix · Spark Engine v1.4</div>
+      <div id="demobar" class="demo-bar" hidden>v4.0.3 · Full-Screen iOS Fix · Spark Engine v1.4</div>
       <div id="ptr" class="ptr" aria-live="polite" hidden><span class="ptr-pill"><span id="ptrRing" class="ptr-ring"><span id="ptrIco" class="ptr-ico">↓</span></span><span id="ptrTxt">Pull down to refresh…</span></span></div>
       <main id="vp" class="vp"></main>
       <nav id="tabbar" class="tabbar" aria-label="Primary tabs" hidden></nav>
@@ -4211,7 +4215,7 @@
         draft.aud = 'friends';
       }
 
-      const APP_VERSION = '4.0.2';
+      const APP_VERSION = '4.0.3';
       // ---- v2.3.4 Share Demo Link, QR Code & Invite Onboarding ----
       const SHARE_SIGNUP_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html?start=signup';
       const SHARE_DUAL_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/side-by-side.html';
@@ -5779,7 +5783,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
 
       function rReg(vp) {
         let age = 'adult_18_plus', pledge = true;
-        vp.innerHTML = `<div class="pad" style="padding-top:calc(14px + env(safe-area-inset-top));padding-bottom:calc(24px + env(safe-area-inset-bottom));"><button id="rb" class="btn btn-g" style="align-self:flex-start;padding-left:0;" type="button">← Back</button>
+        vp.innerHTML = `<div class="pad auth-pad" style="padding-top:calc(14px + env(safe-area-inset-top));padding-bottom:max(24px, env(safe-area-inset-bottom));"><button id="rb" class="btn btn-g" style="align-self:flex-start;padding-left:0;" type="button">← Back</button>
           <div style="text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px;">${logo(54)}${invitedSignup?'<span class="pill p-em">🎉 You’re invited to try Sparzi!</span>':''}<h1 class="t-h">Create Account</h1><span class="pill ${hasCloudAuth()?'p-em':'p-w'}">${hasCloudAuth()?'CLOUD ACCOUNT · ALL DEVICES':'DEVICE ACCOUNT · ENCRYPTED'}</span></div>
           <div class="card">
             <div><label class="lbl" for="rn">Fictional Display Name</label><input id="rn" class="inp" value="Jordan Lee" maxlength="40"/></div>
@@ -5873,7 +5877,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
 
       function rLogin(vp) {
         const savedHandles = Object.keys(loadVault()).sort();
-        vp.innerHTML = `<div class="pad" style="padding-top:calc(14px + env(safe-area-inset-top));padding-bottom:calc(24px + env(safe-area-inset-bottom));"><button id="lb" class="btn btn-g" style="align-self:flex-start;padding-left:0;" type="button">← Back</button>
+        vp.innerHTML = `<div class="pad auth-pad" style="padding-top:calc(14px + env(safe-area-inset-top));padding-bottom:max(24px, env(safe-area-inset-bottom));"><button id="lb" class="btn btn-g" style="align-self:flex-start;padding-left:0;" type="button">← Back</button>
           <div style="text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px;">${logo(56)}<h1 class="t-h">Log In</h1><span class="pill ${hasCloudAuth()?'p-em':'p-i'}">${hasCloudAuth()?'CLOUD SYNCED · ALL DEVICES':'USERNAME & PASSWORD'}</span></div>
           <div class="card">
             <div><label class="lbl" for="lh">Username / Handle</label><input id="lh" class="inp" placeholder="e.g. jordanlee.demo" value="${esc(savedHandles[0]||'')}" maxlength="24" autocomplete="username" autocapitalize="none" spellcheck="false"/></div>
