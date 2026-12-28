@@ -1299,13 +1299,22 @@
     .c-ev-date { width: 46px; height: 48px; border-radius: 12px; background: rgba(56,189,248,0.14); border: 1px solid rgba(56,189,248,0.38); display: flex; flex-direction: column; align-items: center; justify-content: center; flex-shrink: 0; line-height: 1.05; }
     .c-ev-date b { font-size: 10px; text-transform: uppercase; color: var(--info); letter-spacing: 0.4px; }
     .c-ev-date strong { font-size: 17px; color: var(--txt); font-variant-numeric: tabular-nums; }
+    /* v3.8.0 Watch 2.0 */
+    .w-streak { background: linear-gradient(135deg, rgba(56,189,248,0.12), rgba(24,216,87,0.10)); border: 1px solid rgba(56,189,248,0.34); border-radius: 18px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; }
+    .w-mini-card { width: 158px; flex-shrink: 0; border-radius: 14px; overflow: hidden; border: 1px solid var(--b-sub); background: var(--card); text-align: left; color: inherit; cursor: pointer; padding: 0; display: flex; flex-direction: column; }
+    .w-mini-thumb { position: relative; width: 100%; height: 90px; background: #060B18; overflow: hidden; }
+    .w-mini-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .w-acts-5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; border-top: 1px solid var(--b-sub); padding-top: 8px; }
+    .w-acts-5 .act { min-height: 36px; font-size: 11px; padding: 0 3px; border-radius: 10px; white-space: nowrap; }
+    .w-spd-btn { min-height: 24px; padding: 0 7px; border-radius: 999px; border: 1px solid var(--b-sub); background: var(--deep); color: var(--txt2); font-size: 10.5px; font-weight: 800; cursor: pointer; font-variant-numeric: tabular-nums; }
+    .w-pl-card { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 13px; }
   </style>
 </head>
 <body>
   <div class="stage">
     <div id="frame" class="frame" role="application" aria-label="Sparzi Mobile 2.0">
       <header id="topbar" class="topbar" hidden></header>
-      <div id="demobar" class="demo-bar" hidden>v3.7.0 · Circles 2.0 — Channels, Challenges, Events &amp; Chat</div>
+      <div id="demobar" class="demo-bar" hidden>v3.8.0 · Watch 2.0 — Playlists, Comments, History &amp; Streaks</div>
       <div id="ptr" class="ptr" aria-live="polite" hidden><span id="ptrIco" class="ptr-ico">↓</span><span id="ptrTxt">Pull down to refresh…</span></div>
       <main id="vp" class="vp"></main>
       <nav id="tabbar" class="tabbar" aria-label="Primary tabs" hidden></nav>
@@ -3747,7 +3756,7 @@
         draft.aud = 'friends';
       }
 
-      const APP_VERSION = '3.7.0';
+      const APP_VERSION = '3.8.0';
       // ---- v2.3.4 Share Demo Link, QR Code & Invite Onboarding ----
       const SHARE_SIGNUP_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html?start=signup';
       const SHARE_DUAL_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/side-by-side.html';
@@ -3861,6 +3870,8 @@
               if (target && typeof recordSparkMl === 'function') {
                 recordSparkMl(target, 'videoPlay', 2.8);
               }
+              const widAttr = e.target.getAttribute('data-wid');
+              if (widAttr && typeof recordWatchPlay === 'function') recordWatchPlay(widAttr);
             }
           } catch {}
         }
@@ -4399,6 +4410,7 @@
       function openChangelog() {
         const h = document.getElementById('modalHost'); h.hidden = false;
         const items = [
+          ['v3.8.0 Watch 2.0 (Video Hub Upgrade)', 'Upgraded Watch to keep new and returning viewers engaged: Watch Streak & XP card with 3 daily check-ins (Watch, Like/Save, Comment/Share), new For You / Following / Saved / History / Playlists tabs, live search across title/creator/#tags, Continue Watching rail, Live Rooms carousel, + Post Video shortcut, clickable creator profiles (with blue online dots & blue verified checkmarks), clickable #tags, playback speed cycle (0.75×–2×), interactive video Comments drawer with simulated creator replies, Share sheet, and custom Playlists (+ Watch Later) — all keeping v3.6.2 preload="none" speed & 24-card DOM cap intact.'],
           ['v3.7.0 Circles 2.0 (Community Hub Upgrade)', 'Rebuilt Circles to keep both new and returning members engaged: create your own custom Circle (+ Create Circle), browse Discover / My Circles / Trending / Challenges / Events tabs with category chips & full channel/description search, earn daily Circle Streaks & XP levels, check in with 3 daily quests, see Suggested Circles matched to your interests and active online counts (blue dot). Inside every Circle: interactive inner tabs for Feed (clickable #channel filters, inline Quick Post + Poll composer, rich posts with photos/likes/comments/pins), Weekly Challenges (+25 XP), Community Events (live RSVPs + Create Event), Members Leaderboard (with blue online dots & blue verified checkmarks), Live Circle Channel Chat (with friendly simulated replies), and Community Rules + Invite Friend & Mute toggle.'],
           ['v3.6.2 Performance & Stability Update (Faster & Crash-Free)', 'Eliminated video decoder & RAM crashes: switched feed, Watch, profile, and Full-Screen Reel videos to lazy preload="none" (0 MB downloaded until played instead of 30–84 MB on load/scroll), capped active decoders with automatic screen-leave & offscreen video teardown, and windowed Full-Screen Reels to ±1 active slide. Fixed the broken video:not([paused]) eviction selector, lowered Home/Watch DOM caps (180→30 posts, 120→36 Watch extras / 24 live cards), added content-visibility virtualization, tuned GPU backdrop blurs & dock transitions for smooth scrolling, added in-place Like/Repost/Save updates with debounced localStorage saves (cutting tap lag from ~129ms to <5ms), and made procedural canvases lazy + 24fps.'],
           ['v3.6.1 Blue Verified Checkmark Badge', 'Added a crisp blue circle + white checkmark badge right beside the name of officially verified accounts (Maya Lin, Elena Ortiz, and Nora Kim in this demo) across Home Feed posts, Stories, Circle posts, Watch creators, Live Room hosts & cards, Find Friends & Bots, User/Bot Profiles, My Space, Messages inbox, DM headers, and comment/activity rows — plus a matching blue Verified pill on profiles. Clearly distinct from the blue Online dot on the avatar corner (and green when Offline).'],
@@ -8874,11 +8886,196 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         }
       }
 
+      // ---- v3.8.0 Watch 2.0 Engine (Streaks, XP, Search, Tabs, Comments, Playlists, History, Speed) ----
+      let watchViewTab = 'for_you'; // 'for_you' | 'following' | 'saved' | 'history' | 'playlists'
+      let watchSearchQuery = '';
+      let watchOpenCmts = {};
+      let watchSpeed = 1;
+      const WATCH_SPEEDS = [0.75, 1, 1.25, 1.5, 2];
+
+      function getWatchTodayKey() {
+        const d = new Date();
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      }
+
+      function ensureWatchV2State() {
+        const today = getWatchTodayKey();
+        if (!state.watchMeta || typeof state.watchMeta !== 'object') {
+          state.watchMeta = {
+            xp: 35, streak: 1, lastDate: today, questDate: today,
+            qWatched: false, qLikedSaved: false, qEngaged: false, watchedToday: 0
+          };
+        }
+        const m = state.watchMeta;
+        if (!Number.isFinite(m.xp)) m.xp = 35;
+        if (!Number.isFinite(m.streak)) m.streak = 1;
+        if (!Number.isFinite(m.watchedToday)) m.watchedToday = 0;
+        if (m.questDate !== today) {
+          const y = new Date(); y.setDate(y.getDate() - 1);
+          const yKey = `${y.getFullYear()}-${String(y.getMonth() + 1).padStart(2, '0')}-${String(y.getDate()).padStart(2, '0')}`;
+          if (m.lastDate === yKey) m.streak = Math.max(1, (m.streak || 0) + 1);
+          else if (m.lastDate !== today) m.streak = 1;
+          m.questDate = today;
+          m.qWatched = false; m.qLikedSaved = false; m.qEngaged = false; m.watchedToday = 0;
+        }
+        if (!Array.isArray(state.watchHistory)) state.watchHistory = [];
+        if (!Array.isArray(state.watchPlaylists)) {
+          state.watchPlaylists = [
+            { id: 'pl-later', name: 'Watch Later', desc: 'Save videos to watch anytime.', videoIds: ['w-1'], isDefault: true },
+            { id: 'pl-chill', name: 'Focus & Chill Reels', desc: 'Calm visuals & ambient soundscapes.', videoIds: ['w-2', 'w-4'], isDefault: false }
+          ];
+        }
+        if (!state.watchComments || typeof state.watchComments !== 'object') {
+          state.watchComments = {
+            'w-1': [{ id: 'wc-1', authorId: 'user-tariq', name: 'Tariq Hassan', body: 'That ocean light shift around 1:10 is unreal!', time: '14m ago', isBot: true }],
+            'w-2': [{ id: 'wc-2', authorId: 'user-nora', name: 'Nora Kim', body: 'Instant calm vibe — putting this on while sketching.', time: '22m ago', isBot: true }]
+          };
+        }
+        return m;
+      }
+
+      function getWatchTier(xp) {
+        if (xp >= 400) return { name: 'Reel Legend', next: 600, base: 400 };
+        if (xp >= 200) return { name: 'Trendsetter', next: 400, base: 200 };
+        if (xp >= 80) return { name: 'Curator', next: 200, base: 80 };
+        return { name: 'Viewer', next: 80, base: 0 };
+      }
+
+      function awardWatchXp(pts, questKey = null) {
+        const m = ensureWatchV2State();
+        m.xp = Math.min(9999, (m.xp || 0) + pts);
+        m.lastDate = getWatchTodayKey();
+        if (questKey && !m[questKey]) m[questKey] = true;
+        saveSoon();
+      }
+
+      function recordWatchPlay(wid) {
+        if (!wid) return;
+        const m = ensureWatchV2State();
+        const combined = [...(state.watch || []), ...sessionWatchExtras];
+        const w = combined.find(x => x.id === wid);
+        if (!w) return;
+        const existingIdx = state.watchHistory.findIndex(h => h.id === wid);
+        const snap = {
+          id: w.id, title: w.title, creator: w.creator, creatorId: w.creatorId || null,
+          thumbKey: w.thumbKey || WATCH_THUMBS[w.id] || null, poster: w.poster || null,
+          durLabel: w.durLabel || fmtDur(w.dur || 180), at: 'Just now', ts: Date.now()
+        };
+        if (existingIdx !== -1) state.watchHistory.splice(existingIdx, 1);
+        else m.watchedToday = (m.watchedToday || 0) + 1;
+        state.watchHistory.unshift(snap);
+        if (state.watchHistory.length > 20) state.watchHistory = state.watchHistory.slice(0, 20);
+        awardWatchXp(10, 'qWatched');
+      }
+
+      function findWatchItem(wid) {
+        return (state.watch || []).find(x => x.id === wid) || sessionWatchExtras.find(x => x.id === wid) || null;
+      }
+
+      function openWatchPlaylistModal(wid = null) {
+        ensureWatchV2State();
+        const w = wid ? findWatchItem(wid) : null;
+        const h = document.getElementById('modalHost'); h.hidden = false;
+        const draw = () => {
+          h.innerHTML = `<div class="modal-bg" id="mbg"><div class="modal" role="dialog" aria-modal="true" aria-label="Save to Playlist">
+            <div class="rb"><h3 class="t-s">${w ? 'Save to Playlist' : 'New Video Playlist'}</h3><button class="ico-btn" id="mclose" type="button" aria-label="Close">✕</button></div>
+            ${w ? `<p class="t-m" style="font-size:12px;">${esc(w.title)}</p>` : `<p class="t-m" style="font-size:12px;">Group your favorite reels and videos for quick binge-watching.</p>`}
+            ${w ? `<div class="col" style="gap:7px;">${state.watchPlaylists.map(pl => {
+              const has = (pl.videoIds || []).includes(wid);
+              return `<button class="card" data-pl-tog="${esc(pl.id)}" type="button" style="text-align:left;cursor:pointer;padding:10px 12px;width:100%;">
+                <div class="rb"><div class="col" style="gap:1px;"><strong style="font-size:13.5px;">${esc(pl.name)}</strong><span class="t-m" style="font-size:11px;">${(pl.videoIds||[]).length} video${(pl.videoIds||[]).length===1?'':'s'}</span></div><span class="pill ${has?'p-em':'p-n'}">${has?'✓ Added':'+ Add'}</span></div>
+              </button>`;
+            }).join('')}</div>` : ''}
+            <div class="col" style="gap:6px;padding-top:6px;border-top:1px solid var(--b-sub);">
+              <label class="lbl" for="plNewName" style="margin:0;">Create New Playlist</label>
+              <div class="row" style="gap:6px;">
+                <input id="plNewName" class="inp" maxlength="32" placeholder="e.g., Weekend Ideas" style="min-height:40px;"/>
+                <button id="plNewAdd" class="btn btn-p btn-sm" type="button" style="min-height:40px;">Create</button>
+              </div>
+            </div>
+          </div></div>`;
+          h.querySelector('#mclose').onclick = closeModal;
+          h.querySelector('#mbg').onclick = (e) => { if (e.target.id === 'mbg') closeModal(); };
+          h.querySelectorAll('[data-pl-tog]').forEach(b => b.onclick = () => {
+            const pl = state.watchPlaylists.find(x => x.id === b.getAttribute('data-pl-tog'));
+            if (!pl || !wid) return;
+            if (!Array.isArray(pl.videoIds)) pl.videoIds = [];
+            if (pl.videoIds.includes(wid)) {
+              pl.videoIds = pl.videoIds.filter(id => id !== wid);
+              toast(`Removed from ${pl.name}`);
+            } else {
+              pl.videoIds.unshift(wid);
+              awardWatchXp(5, 'qLikedSaved');
+              toast(`Saved to ${pl.name}! (+5 XP)`);
+            }
+            save(); draw();
+          });
+          h.querySelector('#plNewAdd').onclick = () => {
+            const nm = clean(h.querySelector('#plNewName').value, 32);
+            if (nm.length < 2) { toast('Enter a playlist name (2+ characters).'); return; }
+            const pl = { id: `pl-${Date.now()}`, name: nm, desc: 'Custom Sparzi video playlist.', videoIds: wid ? [wid] : [], isDefault: false };
+            state.watchPlaylists.push(pl);
+            awardWatchXp(10, 'qLikedSaved');
+            save();
+            if (!wid) { closeModal(); render(); toast(`Created playlist "${nm}" (+10 XP)`); }
+            else { draw(); toast(`Created "${nm}" and added video!`); }
+          };
+        };
+        draw();
+      }
+
+      function scheduleWatchCommentReply(wid, creatorName, creatorId) {
+        if (!isBotNetworkActive()) return;
+        const lines = [
+          'Appreciate you watching! More coming soon 🙌',
+          'Thanks for the love — glad this clip hit the right vibe!',
+          'That’s awesome feedback, definitely doing a follow-up reel!',
+          'So happy you caught that moment! Thanks for checking it out.'
+        ];
+        const t = setTimeout(() => {
+          if (!state.auth || !state.user) return;
+          ensureWatchV2State();
+          if (!Array.isArray(state.watchComments[wid])) state.watchComments[wid] = [];
+          const reply = lines[Math.floor(Math.random() * lines.length)];
+          state.watchComments[wid].push({ id: `wc-b-${Date.now()}`, authorId: creatorId || null, name: creatorName || 'Creator', body: reply, time: 'Just now', isBot: true });
+          if (state.watchComments[wid].length > 40) state.watchComments[wid] = state.watchComments[wid].slice(-40);
+          saveSoon();
+          if (state.screen === 'watch' && watchOpenCmts[wid]) render();
+        }, 1200 + Math.floor(Math.random() * 1400));
+        botReplyTimers.push(t);
+      }
+
+      function renderWatchStreakCard() {
+        const m = ensureWatchV2State();
+        const tier = getWatchTier(m.xp);
+        const pct = Math.min(100, Math.round(((m.xp - tier.base) / Math.max(1, tier.next - tier.base)) * 100));
+        const done = (m.qWatched ? 1 : 0) + (m.qLikedSaved ? 1 : 0) + (m.qEngaged ? 1 : 0);
+        return `<div class="w-streak" id="wStreakCard">
+          <div class="rb">
+            <div class="row" style="gap:8px;">
+              <span style="font-size:20px;" aria-hidden="true">📺</span>
+              <div class="col" style="gap:1px;">
+                <strong style="font-size:13.5px;">${m.streak}-Day Watch Streak · ${esc(tier.name)}</strong>
+                <span class="t-m" style="font-size:11px;">${m.xp} XP · ${m.watchedToday || 0} watched today · ${done}/3 goals</span>
+              </div>
+            </div>
+            <span class="pill p-i" style="font-variant-numeric:tabular-nums;">${pct}%</span>
+          </div>
+          <div class="c-xp-bar"><i style="width:${pct}%;"></i></div>
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;">
+            <div class="c-quest ${m.qWatched ? 'done' : ''}">${m.qWatched ? '✓' : '○'} Watch</div>
+            <div class="c-quest ${m.qLikedSaved ? 'done' : ''}">${m.qLikedSaved ? '✓' : '○'} Like / Save</div>
+            <div class="c-quest ${m.qEngaged ? 'done' : ''}">${m.qEngaged ? '✓' : '○'} Reply / Share</div>
+          </div>
+        </div>`;
+      }
+
       function renderWatchCardHtml(w, recMeta = null) {
-        const pl = state.playingId===w.id; const pr = state.watchProg[w.id]||0;
-        const meta = recMeta || (typeof rankVideoRecommendations === 'function' ? rankVideoRecommendations([w])[0] : null);
-        const recScore = meta ? meta.score : null;
-        const recReason = meta ? meta.reason : null;
+        ensureWatchV2State();
+        const pl = state.playingId === w.id;
+        const pr = state.watchProg[w.id] || 0;
+        const recScore = recMeta ? recMeta.score : null;
+        const recReason = recMeta ? recMeta.reason : '';
         const tKey = w.thumbKey || WATCH_THUMBS[w.id];
         const tSrc = w.poster || getPhotoByKey(tKey);
         const tSafe = safeImgSrc(tSrc);
@@ -8889,6 +9086,9 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         const wMuted = (wVe && wVe.muted) || state.settings.audioMutedByDefault;
         const wOverlay = wVe ? overlayHtml(wVe.overlayText, wVe.overlayPos) : '';
         const cIn = w.creator.split(/\s+/).map(x=>x[0]).join('').slice(0,2).toUpperCase();
+        const cmts = state.watchComments[w.id] || [];
+        const cOpen = Boolean(watchOpenCmts[w.id]);
+        const vTags = Array.isArray(w.tags) ? w.tags.slice(0, 3) : [];
         return `<article class="card" data-watch-id="${esc(w.id)}" style="padding:0;overflow:hidden;gap:0;">
           ${vUrl ? `<div class="video-shell" style="position:relative;">
             <video class="bot-video" data-wid="${esc(w.id)}" data-vid-title="${esc(w.title)}" ${wAttrs} src="${esc(vUrl)}" ${tSafe ? `poster="${esc(tSafe)}"` : ''} controls playsinline ${state.settings.autoPlayNext !== false ? '' : 'loop'} ${wMuted ? 'muted' : ''} preload="none" aria-label="${esc(w.title)}" style="${wFilter}"></video>${wOverlay}
@@ -8902,83 +9102,227 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
             <span class="yt-dur">${fmtDur(pl?Math.round((pr/100)*w.dur):w.dur)}</span>
             ${state.settings.captionsAlwaysOn && pl ? `<div style="position:absolute;left:10px;right:56px;bottom:8px;padding:5px 9px;border-radius:8px;background:rgba(0,0,0,.84);font-size:12px;color:#FFF;">${esc(w.cap)}</div>`:''}
           </div>`}
-          <div style="padding:12px 13px;display:flex;flex-direction:column;gap:9px;">
+          <div style="padding:12px 13px;display:flex;flex-direction:column;gap:8px;">
             <div class="row" style="align-items:flex-start;gap:10px;">
-              <span class="av-wrap"><div class="av" style="width:38px;height:38px;background:#2563EB;">${avInner(w.creatorId || null, cIn, w.creator)}</div>${presenceDotHtml(w.creatorId || w.creator)}</span>
+              <button data-wup="${esc(w.creatorId || '')}" type="button" style="background:none;border:none;padding:0;cursor:pointer;flex-shrink:0;" aria-label="View profile for ${esc(w.creator)}">
+                <span class="av-wrap"><div class="av" style="width:38px;height:38px;background:#2563EB;">${avInner(w.creatorId || null, cIn, w.creator)}</div>${presenceDotHtml(w.creatorId || w.creator)}</span>
+              </button>
               <div class="col grow" style="gap:2px;min-width:0;">
-                <div class="row" style="gap:6px;flex-wrap:wrap;align-items:center;">
-                  <h2 style="font-size:14.5px;font-weight:800;line-height:1.28;">${esc(w.title)}</h2>
+                <div class="row" style="gap:5px;flex-wrap:wrap;align-items:center;">
+                  <h2 style="font-size:14.5px;font-weight:800;line-height:1.25;">${esc(w.title)}</h2>
                   ${vUrl ? `<span class="video-meta-badge">${esc(w.durLabel || fmtDur(w.dur || 180))} · Sound</span>` : ''}
                   ${(w.isReel || (Number(w.dur) >= 30)) ? `<span class="reel-len-pill">REEL</span>` : ''}
                   ${w.isInstant ? `<span class="instant-badge">⚡ INSTANT</span>` : ''}
                   ${w.editSummary ? `<span class="edit-badge">${esc(w.editSummary)}</span>` : ''}
                   ${recScore !== null ? `<span class="pill p-em" style="padding:1px 6px;font-size:9.5px;">Spark ${recScore.toFixed(1)}</span>` : ''}
                 </div>
-                <span class="t-m" style="font-size:11.5px;line-height:1.35;display:inline-flex;align-items:center;gap:3px;flex-wrap:wrap;"><span>${esc(w.creator)}</span>${verifiedBadgeHtml(w.creatorId || null, null, 12)}<span>· ${esc(w.views)}</span></span>
+                <button data-wup="${esc(w.creatorId || '')}" type="button" class="t-m" style="background:none;border:none;padding:0;text-align:left;cursor:pointer;font-size:11.5px;line-height:1.35;display:inline-flex;align-items:center;gap:3px;flex-wrap:wrap;"><span>${esc(w.creator)}</span>${verifiedBadgeHtml(w.creatorId || null, null, 12)}<span>· ${esc(w.views)}</span></button>
               </div>
               <button class="yt-sub ${w.follow?'on':'off'}" data-wf="${w.id}" type="button">${w.follow?'Subscribed':'Subscribe'}</button>
             </div>
-            ${recReason ? `<span class="rec-pill" style="align-self:flex-start;">🧠 ${esc(recReason)}</span>` : ''}
-            ${state.settings.captionsAlwaysOn ? `<p class="t-m" style="font-size:12px;color:var(--txt2);">CC: ${esc(w.cap)}</p>` : ''}
-            <div class="acts" style="grid-template-columns:repeat(3,1fr);">
-              <button class="act ${w.liked?'on':''}" data-wl="${w.id}" type="button">👍 ${w.likes.toLocaleString()}</button>
-              <button class="act ${w.saved?'on':''}" data-ws="${w.id}" type="button">${w.saved?'★ Saved':'☆ Save'}</button>
-              <button class="act" data-fs-vid="${esc(w.id)}" type="button">⛶ Full Screen</button>
+            <div class="rb" style="gap:6px;flex-wrap:wrap;">
+              <div class="row wrap" style="gap:4px;">
+                ${recReason ? `<span class="rec-pill">🧠 ${esc(recReason)}</span>` : ''}
+                ${vTags.map(t => `<button class="pill tag-btn" data-wtag="${esc(t)}" type="button" style="font-size:10px;padding:2px 7px;">#${esc(t)}</button>`).join('')}
+              </div>
+              <div class="row" style="gap:4px;">
+                <button class="w-spd-btn" data-wspd="${esc(w.id)}" type="button" aria-label="Playback speed">${watchSpeed}×</button>
+                <button class="w-spd-btn" data-wpl-add="${esc(w.id)}" type="button" aria-label="Save to playlist">+ List</button>
+              </div>
             </div>
+            ${state.settings.captionsAlwaysOn ? `<p class="t-m" style="font-size:12px;color:var(--txt2);">CC: ${esc(w.cap)}</p>` : ''}
+            <div class="w-acts-5">
+              <button class="act ${w.liked?'on':''}" data-wl="${w.id}" type="button">👍 ${w.likes >= 1000 ? (w.likes/1000).toFixed(1).replace(/\.0$/,'')+'K' : w.likes}</button>
+              <button class="act ${cOpen?'on':''}" data-wcm="${w.id}" type="button">💬 ${cmts.length}</button>
+              <button class="act ${w.saved?'on':''}" data-ws="${w.id}" type="button">${w.saved?'★':'☆'}</button>
+              <button class="act" data-wsh="${w.id}" type="button">↗</button>
+              <button class="act" data-fs-vid="${esc(w.id)}" type="button">⛶ Full</button>
+            </div>
+            ${cOpen ? `<div style="background:var(--base);border-radius:12px;padding:9px;display:flex;flex-direction:column;gap:7px;">
+              ${cmts.map(cm => `<div class="row" style="align-items:flex-start;gap:7px;"><span class="av-wrap"><div class="av" style="width:26px;height:26px;font-size:9.5px;background:#1D4ED8;">${avInner(cm.authorId||null, String(cm.name||'SP').split(/\s+/).map(x=>x[0]).join('').slice(0,2).toUpperCase(), cm.name)}</div>${presenceDotHtml(cm.authorId||null, 'sm')}</span><div class="grow"><strong style="font-size:12px;display:inline-flex;align-items:center;gap:3px;">${esc(cm.name)}${verifiedBadgeHtml(cm.authorId||null, null, 11)}</strong> <span class="t-m" style="font-size:10.5px;">· ${esc(cm.time)}</span><p class="t-2" style="font-size:12.5px;">${esc(cm.body)}</p></div></div>`).join('') || '<span class="t-m" style="font-size:11.5px;">No comments yet — start the discussion!</span>'}
+              <div class="row" style="gap:6px;"><input class="inp" data-wci="${esc(w.id)}" placeholder="Add a comment…" style="min-height:36px;padding:5px 10px;font-size:12.5px;"/><button class="btn btn-p btn-sm" data-wcs="${esc(w.id)}" type="button" style="min-height:36px;">Post</button></div>
+            </div>` : ''}
           </div>
         </article>`;
       }
+
       function rWatch(vp) {
+        ensureWatchV2State();
         const cats = ['all', 'Photography', 'Lifestyle', 'Tech', 'Music'];
         const wf = state.watchFilter || 'all';
+        const q = watchSearchQuery.trim().toLowerCase().replace(/^#/, '');
         const combinedWatch = [...state.watch, ...sessionWatchExtras];
-        const filteredWatch = (wf === 'all' ? combinedWatch : combinedWatch.filter(w => w.cat === wf)).filter(w => !w.isPrivate || (state.user && w.creatorId === state.user.id));
+        const baseVisible = combinedWatch.filter(w => !w.isPrivate || (state.user && w.creatorId === state.user.id));
+
+        const matchesQuery = (w) => {
+          if (!q) return true;
+          const hay = `${w.title} ${w.creator} ${w.handle || ''} ${w.cat || ''} ${(w.tags || []).join(' ')} ${w.cap || ''}`.toLowerCase();
+          return hay.includes(q);
+        };
+
+        let listSource = baseVisible;
+        if (watchViewTab === 'following') listSource = baseVisible.filter(w => w.follow);
+        else if (watchViewTab === 'saved') listSource = baseVisible.filter(w => w.saved);
+        const filteredWatch = (wf === 'all' ? listSource : listSource.filter(w => w.cat === wf)).filter(matchesQuery);
         const rankedWatch = rankVideoRecommendations(filteredWatch);
-        const list = rankedWatch.map(r => r.w);
         const wMlSum = getSparkMlSummary();
+        const historyItems = state.watchHistory || [];
+        const savedCnt = baseVisible.filter(w => w.saved).length;
+        const followCnt = baseVisible.filter(w => w.follow).length;
+
+        const bindWatchCards = (root) => {
+          root.querySelectorAll('[data-pl]').forEach(el => el.onclick = () => {
+            const id = el.getAttribute('data-pl'); clearInterval(playTimer);
+            if (state.playingId === id) { state.playingId = null; render(); return; }
+            state.playingId = id; state.watchProg[id] = state.watchProg[id] >= 98 ? 0 : (state.watchProg[id] || 0);
+            recordWatchPlay(id);
+            render();
+            playTimer = setInterval(() => { state.watchProg[id] = (state.watchProg[id] || 0) + 5; const b = document.getElementById(`wp-${id}`); if (b) b.style.width = Math.min(100, state.watchProg[id]) + '%'; if (state.watchProg[id] >= 100) { clearInterval(playTimer); state.playingId = null; state.watchProg[id] = 0; render(); } }, 220);
+          });
+          root.querySelectorAll('[data-wup]').forEach(b => b.onclick = () => { const uid = b.getAttribute('data-wup'); if (uid) openUserProfile(uid); });
+          root.querySelectorAll('[data-wtag]').forEach(b => b.onclick = () => { watchSearchQuery = b.getAttribute('data-wtag'); watchViewTab = 'for_you'; state.watchFilter = 'all'; rWatch(vp); });
+          root.querySelectorAll('[data-wf]').forEach(b => b.onclick = () => { const wid = b.getAttribute('data-wf'); const w = findWatchItem(wid); if (w) { w.follow = !w.follow; recordSparkMl(w, w.follow ? 'like' : 'unlike', w.follow ? 3.0 : -1.0); b.classList.toggle('on', w.follow); b.classList.toggle('off', !w.follow); b.textContent = w.follow ? 'Subscribed' : 'Subscribe'; if (w.follow) awardWatchXp(5, 'qLikedSaved'); saveSoon(); toast(w.follow ? `Subscribed to ${w.creator}` : `Unsubscribed from ${w.creator}`); } });
+          root.querySelectorAll('[data-wl]').forEach(b => b.onclick = () => { const wid = b.getAttribute('data-wl'); const w = findWatchItem(wid); if (w) { w.liked = !w.liked; w.likes += w.liked ? 1 : -1; recordSparkMl(w, w.liked ? 'like' : 'unlike', w.liked ? 2.2 : -1.2); b.classList.toggle('on', w.liked); b.textContent = `👍 ${w.likes >= 1000 ? (w.likes/1000).toFixed(1).replace(/\.0$/,'')+'K' : w.likes}`; if (w.liked) awardWatchXp(5, 'qLikedSaved'); saveSoon(); } });
+          root.querySelectorAll('[data-ws]').forEach(b => b.onclick = () => { const wid = b.getAttribute('data-ws'); const w = findWatchItem(wid); if (w) { w.saved = !w.saved; recordSparkMl(w, w.saved ? 'save' : 'unsave', w.saved ? 3.5 : -1.5); b.classList.toggle('on', w.saved); b.textContent = w.saved ? '★' : '☆'; if (w.saved) awardWatchXp(5, 'qLikedSaved'); saveSoon(); toast(w.saved ? 'Saved to Watch library' : 'Removed from Saved'); } });
+          root.querySelectorAll('[data-wsh]').forEach(b => b.onclick = () => {
+            const w = findWatchItem(b.getAttribute('data-wsh')); if (!w) return;
+            awardWatchXp(5, 'qEngaged');
+            shareOrCopy(w.title, `Check out "${w.title}" by ${w.creator} on Sparzi Watch! ${SHARE_SIGNUP_URL}`, SHARE_SIGNUP_URL, 'Video link copied! (+5 Watch XP)');
+          });
+          root.querySelectorAll('[data-wpl-add]').forEach(b => b.onclick = () => openWatchPlaylistModal(b.getAttribute('data-wpl-add')));
+          root.querySelectorAll('[data-wspd]').forEach(b => b.onclick = () => {
+            const nextIdx = (WATCH_SPEEDS.indexOf(watchSpeed) + 1) % WATCH_SPEEDS.length;
+            watchSpeed = WATCH_SPEEDS[nextIdx];
+            document.querySelectorAll('video.bot-video').forEach(v => { try { v.playbackRate = watchSpeed; } catch {} });
+            document.querySelectorAll('[data-wspd]').forEach(btn => { btn.textContent = `${watchSpeed}×`; });
+            toast(`Playback speed: ${watchSpeed}×`);
+          });
+          root.querySelectorAll('[data-wcm]').forEach(b => b.onclick = () => { const id = b.getAttribute('data-wcm'); watchOpenCmts[id] = !watchOpenCmts[id]; render(); });
+          root.querySelectorAll('[data-wcs]').forEach(b => b.onclick = () => {
+            const wid = b.getAttribute('data-wcs'); const inp = vp.querySelector(`[data-wci="${wid}"]`);
+            const val = clean(inp?.value || '', 240); if (!val) return;
+            const warn = checkMessageSafety(val); if (warn) { toast(warn); return; }
+            if (!Array.isArray(state.watchComments[wid])) state.watchComments[wid] = [];
+            state.watchComments[wid].push({ id: `wc-${Date.now()}`, authorId: state.user.id, name: state.user.displayName, body: val, time: 'Just now', isBot: false });
+            if (state.watchComments[wid].length > 40) state.watchComments[wid] = state.watchComments[wid].slice(-40);
+            const w = findWatchItem(wid);
+            awardWatchXp(10, 'qEngaged');
+            save(); render(); toast('Comment posted! (+10 Watch XP)');
+            if (w && w.creatorId !== state.user.id) scheduleWatchCommentReply(wid, w.creator, w.creatorId);
+          });
+          root.querySelectorAll('[data-wci]').forEach(inp => inp.onkeydown = (e) => { if (e.key === 'Enter') { const btn = vp.querySelector(`[data-wcs="${inp.getAttribute('data-wci')}"]`); if (btn) btn.click(); } });
+          root.querySelectorAll('[data-wr]').forEach(b => b.onclick = () => openReport('video', b.getAttribute('data-wr'), b.getAttribute('data-wrl')));
+        };
+
+        let bodyHtml = '';
+        if (watchViewTab === 'history') {
+          bodyHtml = `<div class="rb"><strong style="font-size:13.5px;">Recently Watched (${historyItems.length})</strong>${historyItems.length ? `<button id="wHistClr" class="btn-g" style="border:none;font-size:11.5px;min-height:24px;padding:0;color:var(--muted);cursor:pointer;" type="button">Clear</button>` : ''}</div>
+            ${historyItems.length ? historyItems.map(h => {
+              const tSrc = h.poster || getPhotoByKey(h.thumbKey);
+              const tSafe = safeImgSrc(tSrc);
+              return `<button class="card" data-fs-vid="${esc(h.id)}" type="button" style="text-align:left;cursor:pointer;padding:10px;width:100%;">
+                <div class="row" style="gap:10px;">
+                  <div style="width:92px;height:56px;border-radius:10px;overflow:hidden;background:#060B18;flex-shrink:0;">${tSafe ? `<img src="${esc(tSafe)}" alt="${esc(h.title)}" style="width:100%;height:100%;object-fit:cover;display:block;"/>` : art('studio', 56)}</div>
+                  <div class="col grow" style="gap:2px;min-width:0;">
+                    <strong style="font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(h.title)}</strong>
+                    <span class="t-m" style="font-size:11px;display:inline-flex;align-items:center;gap:3px;">${esc(h.creator)}${verifiedBadgeHtml(h.creatorId, null, 11)} · ${esc(h.durLabel || '3:00')}</span>
+                  </div>
+                  <span style="color:var(--em-hi);font-weight:900;">▶</span>
+                </div>
+              </button>`;
+            }).join('') : `<div class="card" style="text-align:center;"><p class="t-m">Videos you play appear here so you can jump right back in!</p></div>`}`;
+        } else if (watchViewTab === 'playlists') {
+          bodyHtml = `<button id="wNewPlBtn" class="btn btn-p btn-sm btn-w" type="button">+ New Playlist (+10 Watch XP)</button>
+            ${state.watchPlaylists.map(pl => {
+              const vids = (pl.videoIds || []).map(id => findWatchItem(id)).filter(Boolean);
+              const firstId = vids[0]?.id || '';
+              return `<div class="card w-pl-card">
+                <div class="col grow" style="gap:2px;min-width:0;">
+                  <strong style="font-size:14.5px;">📚 ${esc(pl.name)}</strong>
+                  <span class="t-m" style="font-size:11.5px;">${vids.length} video${vids.length===1?'':'s'} · ${esc(pl.desc || 'Playlist')}</span>
+                </div>
+                <div class="row" style="gap:6px;flex-shrink:0;">
+                  ${firstId ? `<button class="btn btn-p btn-sm" data-fs-vid="${esc(firstId)}" type="button">▶ Play</button>` : ''}
+                  ${!pl.isDefault ? `<button class="btn btn-s btn-sm" data-pl-del="${esc(pl.id)}" type="button" aria-label="Delete playlist">✕</button>` : ''}
+                </div>
+              </div>`;
+            }).join('')}`;
+        } else {
+          const contRail = (watchViewTab === 'for_you' && !q && historyItems.length) ? `
+            <div class="col" style="gap:6px;">
+              <div class="rb"><strong style="font-size:12.5px;color:var(--em-hi);">↺ Continue Watching</strong><button class="btn-g" id="wSeeHist" type="button" style="border:none;font-size:11.5px;min-height:22px;padding:0;cursor:pointer;">See all →</button></div>
+              <div class="rail" style="gap:9px;">
+                ${historyItems.slice(0, 4).map(h => {
+                  const tSafe = safeImgSrc(h.poster || getPhotoByKey(h.thumbKey));
+                  return `<button class="w-mini-card" data-fs-vid="${esc(h.id)}" type="button">
+                    <div class="w-mini-thumb">${tSafe ? `<img src="${esc(tSafe)}" alt="${esc(h.title)}"/>` : art('studio', 90)}<span class="yt-dur" style="bottom:5px;right:5px;font-size:9.5px;">${esc(h.durLabel||'3:00')}</span></div>
+                    <div style="padding:7px 8px;display:flex;flex-direction:column;gap:1px;"><strong style="font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(h.title)}</strong><span class="t-m" style="font-size:10px;">${esc(h.creator)}</span></div>
+                  </button>`;
+                }).join('')}
+              </div>
+            </div>` : '';
+
+          const liveRail = (watchViewTab === 'for_you' && !q && state.liveRooms.length) ? `
+            <div class="col" style="gap:6px;">
+              <div class="rb"><span class="row" style="gap:6px;font-size:12.5px;font-weight:800;"><span class="live-badge"><span class="live-dot"></span>LIVE</span><span>Streaming now</span></span><button class="btn-g" id="wLiveAll" type="button" style="border:none;font-size:11.5px;min-height:22px;padding:0;cursor:pointer;">See all →</button></div>
+              <div class="rail" style="gap:9px;">
+                ${state.liveRooms.map(lv => `<button class="w-mini-card" data-wlv="${esc(lv.id)}" type="button">
+                  <div class="w-mini-thumb">${LIVE_THUMBS[lv.id] ? coverPhotoHtml(LIVE_THUMBS[lv.id], lv.title, 90) : art(lv.tone, 90)}<span class="live-badge" style="position:absolute;top:5px;left:5px;font-size:9px;"><span class="live-dot"></span>LIVE</span><span class="pill" style="position:absolute;top:5px;right:5px;background:rgba(0,0,0,.78);color:#fff;font-size:9.5px;padding:1px 6px;">👁 ${lv.viewers}</span></div>
+                  <div style="padding:7px 8px;display:flex;flex-direction:column;gap:1px;"><strong style="font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(lv.title)}</strong><span class="t-m" style="font-size:10px;display:inline-flex;align-items:center;gap:2px;">${esc(lv.host)}${verifiedBadgeHtml(lv.hostId, null, 10)}</span></div>
+                </button>`).join('')}
+              </div>
+            </div>` : '';
+
+          bodyHtml = `${contRail}${liveRail}
+            <div id="watchStream" class="col" style="gap:12px;">
+              ${rankedWatch.slice(0, 12).map(r => renderWatchCardHtml(r.w, r)).join('') || `<div class="card" style="text-align:center;"><p class="t-m">${watchViewTab==='following'?'Subscribe to creators to see their videos here!':watchViewTab==='saved'?'Tap ☆ on any video to save it for later!':'No videos matched your search.'}</p></div>`}
+            </div>
+            ${watchViewTab === 'for_you' && !q ? `<div id="watchSentinel" class="endless-sentinel" aria-hidden="true"></div>
+            <div class="card" style="align-items:center;text-align:center;gap:8px;padding:13px;">
+              <p class="t-m" id="watchInfStatus">Endless Watch · ${Math.min(12, rankedWatch.length)} shown · Scroll for more</p>
+              <button class="btn btn-s btn-sm" id="watchInfMore" type="button">Load more videos</button>
+            </div>` : ''}`;
+        }
+
         vp.innerHTML = `<div class="pad">
-          <div class="rb"><div><h1 class="t-h">Watch</h1><p class="t-m">Videos &amp; Live · Zero ad trackers</p></div>
+          <div class="rb">
+            <div><h1 class="t-h">Watch</h1><p class="t-m">Reels, Playlists &amp; Live · Zero ad trackers</p></div>
             <div class="row" style="gap:5px;">
-              <button id="wReelsBtn" class="chip on" type="button" style="min-height:34px;padding:0 10px;">⛶ Reels</button>
-              <button id="ccT" class="chip ${state.settings.captionsAlwaysOn?'on':''}" type="button" style="min-height:34px;padding:0 10px;">CC</button>
-              <button id="auT" class="chip ${!state.settings.audioMutedByDefault?'on':''}" type="button" style="min-height:34px;padding:0 10px;">${state.settings.audioMutedByDefault?'Muted':'Audio'}</button>
+              <button id="wPostVid" class="btn btn-p btn-sm" type="button" style="min-height:32px;padding:0 10px;font-size:12px;">+ Video</button>
+              <button id="wReelsBtn" class="chip on" type="button" style="min-height:32px;padding:0 9px;">⛶ Reels</button>
             </div>
           </div>
+          ${renderWatchStreakCard()}
+          <div class="rail" aria-label="Watch views">
+            <button class="chip ${watchViewTab==='for_you'?'on':''}" data-wv="for_you" type="button">For You</button>
+            <button class="chip ${watchViewTab==='following'?'on':''}" data-wv="following" type="button">Following (${followCnt})</button>
+            <button class="chip ${watchViewTab==='saved'?'on':''}" data-wv="saved" type="button">Saved (${savedCnt})</button>
+            <button class="chip ${watchViewTab==='history'?'on':''}" data-wv="history" type="button">↺ History</button>
+            <button class="chip ${watchViewTab==='playlists'?'on':''}" data-wv="playlists" type="button">📚 Playlists (${state.watchPlaylists.length})</button>
+          </div>
+          ${watchViewTab !== 'history' && watchViewTab !== 'playlists' ? `<div class="row" style="gap:6px;">
+            <input id="wq" class="inp grow" placeholder="Search videos, creators, or #tags…" value="${esc(watchSearchQuery)}" style="min-height:40px;border-radius:999px;padding:7px 14px;"/>
+            <button id="ccT" class="chip ${state.settings.captionsAlwaysOn?'on':''}" type="button" style="min-height:38px;padding:0 10px;">CC</button>
+            <button id="auT" class="chip ${!state.settings.audioMutedByDefault?'on':''}" type="button" style="min-height:38px;padding:0 10px;">${state.settings.audioMutedByDefault?'🔇':'🔊'}</button>
+          </div>
           <div class="rail" aria-label="Video categories">
-            ${cats.map(c => `<button class="chip ${wf===c?'on':''}" data-wcat="${c}" type="button">${c==='all'?'All':c}</button>`).join('')}
-            <button id="wGoLive" class="chip" type="button" style="border-color:rgba(248,113,113,0.48);color:#FCA5A5;"><span class="live-dot" style="background:#F87171;"></span>Live Now (${state.liveRooms.length})</button>
+            ${cats.map(c => `<button class="chip ${wf===c?'on':''}" data-wcat="${c}" type="button" style="min-height:32px;font-size:12px;">${c==='all'?'All':c}</button>`).join('')}
+            <button id="wGoLive" class="chip" type="button" style="min-height:32px;font-size:12px;border-color:rgba(248,113,113,0.48);color:#FCA5A5;"><span class="live-dot" style="background:#F87171;"></span>Live (${state.liveRooms.length})</button>
           </div>
           ${renderSparkLensBannerHtml()}
           <div class="ml-bar" id="mlWatchBar">
             <span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">🎯 <strong>For You</strong> · ${state.settings.sparkMlEnabled ? `♥ ${wMlSum.liked} · ✎ ${wMlSum.posted} · ↗ ${wMlSum.shared}${wMlSum.topTags.length ? ' · #' + esc(wMlSum.topTags[0]) : ''}` : 'Paused'}</span>
             <button type="button" class="btn-g" data-open-lens="1" style="min-height:24px;padding:0 6px;font-size:11px;font-weight:800;border:none;cursor:pointer;flex-shrink:0;">◈ Lens</button>
-          </div>
-          <div id="watchStream" class="col" style="gap:12px;">
-            ${rankedWatch.slice(0, 12).map(r => renderWatchCardHtml(r.w, r)).join('')}
-          </div>
-          <div id="watchSentinel" class="endless-sentinel" aria-hidden="true"></div>
-          <div class="card" style="align-items:center;text-align:center;gap:8px;padding:13px;">
-            <p class="t-m" id="watchInfStatus">Endless Watch · ${list.length} real videos with sound · Scroll for more</p>
-            <button class="btn btn-s btn-sm" id="watchInfMore" type="button">Load more videos</button>
-          </div>
+          </div>` : ''}
+          ${bodyHtml}
         </div>`;
+
         const wStreamEl = vp.querySelector('#watchStream');
-        const bindWatchCards = (root) => {
-          root.querySelectorAll('[data-pl]').forEach(el=>el.onclick=()=>{
-            const id=el.getAttribute('data-pl'); clearInterval(playTimer);
-            if(state.playingId===id){state.playingId=null;render();return;}
-            state.playingId=id; state.watchProg[id]=state.watchProg[id]>=98?0:(state.watchProg[id]||0); render();
-            playTimer=setInterval(()=>{state.watchProg[id]=(state.watchProg[id]||0)+5;const b=document.getElementById(`wp-${id}`);if(b)b.style.width=Math.min(100,state.watchProg[id])+'%';if(state.watchProg[id]>=100){clearInterval(playTimer);state.playingId=null;state.watchProg[id]=0;render();}},220);
-          });
-          root.querySelectorAll('[data-wf]').forEach(b=>b.onclick=()=>{const wid=b.getAttribute('data-wf');const w=state.watch.find(x=>x.id===wid)||sessionWatchExtras.find(x=>x.id===wid);if(w){w.follow=!w.follow;recordSparkMl(w,w.follow?'like':'unlike',w.follow?3.0:-1.0);b.classList.toggle('on',w.follow);b.classList.toggle('off',!w.follow);b.textContent=w.follow?'Subscribed':'Subscribe';saveSoon();toast(w.follow?`Subscribed to ${w.creator}`:`Unsubscribed from ${w.creator}`);}});
-          root.querySelectorAll('[data-wl]').forEach(b=>b.onclick=()=>{const wid=b.getAttribute('data-wl');const w=state.watch.find(x=>x.id===wid)||sessionWatchExtras.find(x=>x.id===wid);if(w){w.liked=!w.liked;w.likes+=w.liked?1:-1;recordSparkMl(w,w.liked?'like':'unlike',w.liked?2.2:-1.2);b.classList.toggle('on',w.liked);b.textContent=`👍 ${w.likes.toLocaleString()}`;saveSoon();}});
-          root.querySelectorAll('[data-ws]').forEach(b=>b.onclick=()=>{const wid=b.getAttribute('data-ws');const w=state.watch.find(x=>x.id===wid)||sessionWatchExtras.find(x=>x.id===wid);if(w){w.saved=!w.saved;recordSparkMl(w,w.saved?'save':'unsave',w.saved?3.5:-1.5);b.classList.toggle('on',w.saved);b.textContent=w.saved?'★ Saved':'☆ Save';saveSoon();}});
-          root.querySelectorAll('[data-wr]').forEach(b=>b.onclick=()=>openReport('video',b.getAttribute('data-wr'),b.getAttribute('data-wrl')));
-        };
         if (wStreamEl) bindWatchCards(wStreamEl);
+
         disconnectWatchObserver();
         const addMoreWatch = () => {
-          if (watchInfLoading || state.screen !== 'watch' || !state.auth || !state.user || !wStreamEl) return;
+          if (watchInfLoading || state.screen !== 'watch' || watchViewTab !== 'for_you' || q || !state.auth || !state.user || !wStreamEl) return;
           watchInfLoading = true;
           const hide = new Set([...state.blocked, ...state.muted]);
           const { all } = getEndlessAuthors(hide);
@@ -9032,9 +9376,8 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           if (stEl) stEl.textContent = `Endless Watch · ${wStreamEl.querySelectorAll('article.card').length} real videos with sound · Scroll for more`;
           watchInfLoading = false;
         };
-        const wMore = vp.querySelector('#watchInfMore');
-        if (wMore) wMore.onclick = addMoreWatch;
-        if (typeof IntersectionObserver !== 'undefined') {
+        const wMore = vp.querySelector('#watchInfMore'); if (wMore) wMore.onclick = addMoreWatch;
+        if (watchViewTab === 'for_you' && !q && typeof IntersectionObserver !== 'undefined') {
           const wSent = vp.querySelector('#watchSentinel');
           if (wSent) {
             watchInfObserver = new IntersectionObserver((entries) => {
@@ -9043,19 +9386,33 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
             watchInfObserver.observe(wSent);
           }
         }
+
+        // Top controls & tab handlers
+        const wPostVid = vp.querySelector('#wPostVid'); if (wPostVid) wPostVid.onclick = () => { go('create'); setTimeout(() => { const el = document.getElementById('pVidIn'); if (el) el.click(); }, 90); };
         const wReelsBtn = vp.querySelector('#wReelsBtn'); if (wReelsBtn) wReelsBtn.onclick = () => openFullScreenReels(null);
-        vp.querySelector('#wGoLive').onclick=()=>{ state.liveTab='rooms'; state.selLive=null; go('live'); };
-        vp.querySelector('#ccT').onclick=()=>{state.settings.captionsAlwaysOn=!state.settings.captionsAlwaysOn;save();render();};
-        vp.querySelector('#auT').onclick=()=>{
-          state.settings.audioMutedByDefault=!state.settings.audioMutedByDefault;
+        const wGoLive = vp.querySelector('#wGoLive'); if (wGoLive) wGoLive.onclick = () => { state.liveTab = 'rooms'; state.selLive = null; go('live'); };
+        const wLiveAll = vp.querySelector('#wLiveAll'); if (wLiveAll) wLiveAll.onclick = () => { state.liveTab = 'rooms'; state.selLive = null; go('live'); };
+        vp.querySelectorAll('[data-wlv]').forEach(b => b.onclick = () => { state.selLive = b.getAttribute('data-wlv'); state.liveTab = 'rooms'; go('live'); });
+        const wSeeHist = vp.querySelector('#wSeeHist'); if (wSeeHist) wSeeHist.onclick = () => { watchViewTab = 'history'; rWatch(vp); };
+        const wHistClr = vp.querySelector('#wHistClr'); if (wHistClr) wHistClr.onclick = () => { state.watchHistory = []; save(); rWatch(vp); toast('Watch history cleared'); };
+        const wNewPl = vp.querySelector('#wNewPlBtn'); if (wNewPl) wNewPl.onclick = () => openWatchPlaylistModal(null);
+        vp.querySelectorAll('[data-pl-del]').forEach(b => b.onclick = () => {
+          const id = b.getAttribute('data-pl-del');
+          state.watchPlaylists = state.watchPlaylists.filter(p => p.id !== id);
+          save(); rWatch(vp); toast('Playlist deleted');
+        });
+        const wq = vp.querySelector('#wq');
+        if (wq) wq.oninput = (e) => { watchSearchQuery = e.target.value; rWatch(vp); const el = vp.querySelector('#wq'); if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); } };
+        const ccT = vp.querySelector('#ccT'); if (ccT) ccT.onclick = () => { state.settings.captionsAlwaysOn = !state.settings.captionsAlwaysOn; save(); render(); };
+        const auT = vp.querySelector('#auT'); if (auT) auT.onclick = () => {
+          state.settings.audioMutedByDefault = !state.settings.audioMutedByDefault;
           const m = state.settings.audioMutedByDefault;
           document.querySelectorAll('video').forEach(v => { v.muted = m; });
-          const btn = vp.querySelector('#auT');
-          if (btn) { btn.classList.toggle('on', !m); btn.textContent = m ? 'Muted' : 'Audio'; }
-          save();
-          toast(m ? 'Videos muted' : 'Sound enabled');
+          auT.classList.toggle('on', !m); auT.textContent = m ? '🔇' : '🔊';
+          saveSoon(); toast(m ? 'Videos muted' : 'Sound enabled');
         };
-        vp.querySelectorAll('[data-wcat]').forEach(b=>b.onclick=()=>{state.watchFilter=b.getAttribute('data-wcat');rWatch(vp);});
+        vp.querySelectorAll('[data-wv]').forEach(b => b.onclick = () => { watchViewTab = b.getAttribute('data-wv'); rWatch(vp); });
+        vp.querySelectorAll('[data-wcat]').forEach(b => b.onclick = () => { state.watchFilter = b.getAttribute('data-wcat'); rWatch(vp); });
       }
 
       function rCreate(vp) {

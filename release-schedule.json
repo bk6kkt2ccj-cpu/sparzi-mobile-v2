@@ -1,7 +1,7 @@
 {
   "app": "Sparzi Mobile 2.0 Live Demo",
   "url": "https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html",
-  "currentVersion": "3.7.0",
+  "currentVersion": "3.8.0",
   "cadence": {
     "miniBugFixUpdates": {
       "frequency": "every_2_weeks",
@@ -43,19 +43,21 @@
   },
   "lastUpdated": "2026-12-28",
   "latestReleaseNotes": [
-    "Rebuilt Circles Discovery Hub with + Create Circle, Streak & XP progress bar, 3 daily check-in quests, Suggested Circles matched to your interests, category chips, Trending / Challenges / Events views, and full description + #channel search",
-    "Added 6 interactive tabs inside every Circle: Feed (clickable #channel filters, inline Quick Post + Poll composer, likes/comments/pins), Weekly Challenges (+25 XP), Community Events (live RSVPs + Create Event + Live Room jump), Members Leaderboard (blue Online dots & blue verified checkmarks), Live Circle Channel Chat (with friendly simulated replies), and Rules + Invite & Mute controls",
-    "Kept v3.6.2 speed & stability guarantees intact: lazy preload=\"none\" videos, lightweight CSS blurs, bounded Circle chat history (60 messages/Circle), and debounced saveSoon() persistence"
+    "Added Watch Streak & XP card with daily check-ins (Watch, Like / Save, Reply / Share), tier progression (Viewer \u2192 Curator \u2192 Trendsetter \u2192 Reel Legend), and live watched-today counter",
+    "Added For You / Following / Saved / History / Playlists view tabs, live search across titles/creators/#tags, + Video upload shortcut, Continue Watching rail, and Live Rooms carousel",
+    "Upgraded video cards with clickable creator profiles (blue Online dots & blue verified checkmarks), clickable #tags, playback speed cycle (0.75\u00d7\u20132\u00d7), interactive Comments drawer with simulated creator replies, Share button, and custom Playlists (+ Watch Later)",
+    "Preserved v3.6.2 speed & stability guarantees: preload=\"none\" (0 idle video bytes), 24-card DOM cap, lightweight blurs, and debounced saveSoon() persistence"
   ],
   "latestNotes": {
-    "version": "3.7.0",
+    "version": "3.8.0",
     "date": "2026-12-28",
     "type": "major",
-    "title": "Circles 2.0 \u2014 Channels, Challenges, Events & Chat",
+    "title": "Watch 2.0 \u2014 Playlists, Comments, History & Streaks",
     "highlights": [
-      "Rebuilt Circles Discovery Hub with + Create Circle, Streak & XP progress bar, 3 daily check-in quests, Suggested Circles matched to your interests, category chips, Trending / Challenges / Events views, and full description + #channel search",
-      "Added 6 interactive tabs inside every Circle: Feed (clickable #channel filters, inline Quick Post + Poll composer, likes/comments/pins), Weekly Challenges (+25 XP), Community Events (live RSVPs + Create Event + Live Room jump), Members Leaderboard (blue Online dots & blue verified checkmarks), Live Circle Channel Chat (with friendly simulated replies), and Rules + Invite & Mute controls",
-      "Kept v3.6.2 speed & stability guarantees intact: lazy preload=\"none\" videos, lightweight CSS blurs, bounded Circle chat history (60 messages/Circle), and debounced saveSoon() persistence"
+      "Added Watch Streak & XP card with daily check-ins (Watch, Like / Save, Reply / Share), tier progression (Viewer \u2192 Curator \u2192 Trendsetter \u2192 Reel Legend), and live watched-today counter",
+      "Added For You / Following / Saved / History / Playlists view tabs, live search across titles/creators/#tags, + Video upload shortcut, Continue Watching rail, and Live Rooms carousel",
+      "Upgraded video cards with clickable creator profiles (blue Online dots & blue verified checkmarks), clickable #tags, playback speed cycle (0.75\u00d7\u20132\u00d7), interactive Comments drawer with simulated creator replies, Share button, and custom Playlists (+ Watch Later)",
+      "Preserved v3.6.2 speed & stability guarantees: preload=\"none\" (0 idle video bytes), 24-card DOM cap, lightweight blurs, and debounced saveSoon() persistence"
     ]
   }
 }
