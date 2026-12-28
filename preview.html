@@ -1784,7 +1784,7 @@
   <div class="stage">
     <div id="frame" class="frame" role="application" aria-label="Sparzi Mobile 2.0">
       <header id="topbar" class="topbar" hidden></header>
-      <div id="demobar" class="demo-bar" hidden>v4.1.0 · Comment Likes · Spark Engine v1.4</div>
+      <div id="demobar" class="demo-bar" hidden>v4.1.1 · Firmware & Spark Engine v1.5</div>
       <div id="ptr" class="ptr" aria-live="polite" hidden><span class="ptr-pill"><span id="ptrRing" class="ptr-ring"><span id="ptrIco" class="ptr-ico">↓</span></span><span id="ptrTxt">Pull down to refresh…</span></span></div>
       <main id="vp" class="vp"></main>
       <nav id="tabbar" class="tabbar" aria-label="Primary tabs" hidden></nav>
@@ -2626,7 +2626,8 @@
             liveTab: 'rooms',
             watchFilter: 'all',
             peopleQuery: '',
-            peopleTab: 'all'
+            peopleTab: 'all',
+            subscribedCreatorIds: Array.isArray(parsed.subscribedCreatorIds) ? parsed.subscribedCreatorIds.filter(x => typeof x === 'string' && x) : (Array.isArray(parsed.watch) ? [...new Set(parsed.watch.filter(w => w && w.follow).map(w => w.creatorId || w.creator).filter(Boolean))] : [])
           });
           if (parsed && Object.keys(parsed).length > 0 && parsed.themeVersion !== '2.1-social') {
             const customPosts = (merged.posts || []).filter(p => p && (p.mine || (!String(p.id).startsWith('post-20') && !String(p.id).startsWith('demo-inf-'))));
@@ -4237,7 +4238,7 @@
         draft.aud = 'friends';
       }
 
-      const APP_VERSION = '4.1.0';
+      const APP_VERSION = '4.1.1';
       // ---- v2.3.4 Share Demo Link, QR Code & Invite Onboarding ----
       const SHARE_SIGNUP_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html?start=signup';
       const SHARE_DUAL_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/side-by-side.html';
@@ -4364,6 +4365,7 @@
       let fsReelLoading = false;
       let fsReelCursor = 0;
       let fsActiveIdx = 0;
+      let fsSingleTapTimer = null;
 
       function tryAutoPlayVideo(vid) {
         if (!vid) return;
@@ -4566,6 +4568,7 @@
 
       function closeFullScreenReels() {
         const host = document.getElementById('fsVideoHost');
+        if (fsSingleTapTimer) { clearTimeout(fsSingleTapTimer); fsSingleTapTimer = null; }
         if (fsReelObserver) { try { fsReelObserver.disconnect(); } catch {} fsReelObserver = null; }
         if (host) {
           host.querySelectorAll('video').forEach(v => { try { v.pause(); v.removeAttribute('src'); v.load(); } catch {} });
@@ -4787,14 +4790,14 @@
           toast(m ? 'Reels muted' : 'Reels sound on');
         };
         let lastReelTap = 0;
-        let singleTapTimer = null;
+        if (fsSingleTapTimer) { clearTimeout(fsSingleTapTimer); fsSingleTapTimer = null; }
         sc.addEventListener('click', (e) => {
           const vid = e.target.closest && e.target.closest('video.fs-video');
           if (!vid) return;
           const now = Date.now();
           const slide = vid.closest('.fs-reel-slide');
           if (now - lastReelTap < 280) {
-            clearTimeout(singleTapTimer);
+            if (fsSingleTapTimer) { clearTimeout(fsSingleTapTimer); fsSingleTapTimer = null; }
             lastReelTap = 0;
             if (slide) {
               const idx = Number(slide.getAttribute('data-reel-idx'));
@@ -4809,8 +4812,10 @@
             return;
           }
           lastReelTap = now;
-          clearTimeout(singleTapTimer);
-          singleTapTimer = setTimeout(() => {
+          if (fsSingleTapTimer) clearTimeout(fsSingleTapTimer);
+          fsSingleTapTimer = setTimeout(() => {
+            fsSingleTapTimer = null;
+            if (host.hidden) return;
             if (vid.paused) {
               ensureVideoSrc(vid);
               tryAutoPlayVideo(vid);
@@ -5022,6 +5027,7 @@
       function openChangelog() {
         const h = document.getElementById('modalHost'); h.hidden = false;
         const items = [
+          ['v4.1.1 Bug Fixes, Stability Firmware & Spark Engine v1.5', 'Fixed Full-Screen Reels singleTapTimer leak when exiting early, cleared pending dmReplyTimer and typing indicator when deleting/swiping away active conversations, added touchcancel cleanup on message swipe rows so interrupted gestures never stay stuck red, added CSS.escape fallback in comment-like sync, persisted Watch subscribedCreatorIds across reloads, refreshed the Welcome screen badge to v4.1, and upgraded Spark Engine to v1.5 (null-safe post skipping, NaN/negative count clamping, comment-like engagement scoring, and hardened ML source-key guards).'],
           ['v4.1.0 Comment Likes Everywhere (Yours & Others’ Posts)', 'Added the ability to like any comment across the entire app — on your own posts and on anyone else’s posts! Works in Home Feed comments, My Space comments, Photo Lightbox, Post Activity modal, and Watch video comments. Includes animated heart pop & floating burst, live in-place sync across open views, persisted like counts via debounced saveSoon(), and gentle Spark ML tuning.'],
           ['v4.0.2 Fixed Bottom Black Bar Clipping on iPhone Home Screen App', 'Fixed the real iOS standalone PWA bug where a ~60pt dark bar clipped the bottom of Welcome, Login, DM input box, and the bottom tab bar. Removed min-height: 100lvh from html/body/.stage (which pushed bottom controls past the painted launch viewport on iPhone), added the proven standalone height: 100vh rule (with html.is-standalone fallback for navigator.standalone), locked .stage to true fixed inset: 0 with height: auto and min-height: 0 so every bottom bar stays 100% visible even during launch or short viewports, tightened safe-area bottom padding on DM/Live/AI docks, and wired resize/orientationchange/pageshow viewport sync.'],
           ['v4.0.0 Major Update: Native IG/FB Layout, Animations, Reels, Messages & Recovery', 'Redesigned the entire platform as a true native iPhone & Android 3-row shell (header + scroll viewport + flush edge-to-edge bottom tab bar with zero peeking text, full-bleed mobile feed/watch cards, crisp Light/Dark modes, and centered 600px column on tablets/desktop). Added spring animations + floating bursts for Like, Comment, Repost, Report, Share, and Friend Request. Upgraded Full-Screen Reels to an Instagram-style display (Back + Reels header, mute toggle, right-side floating action rail, creator overlay + Follow pill, double-tap heart burst, playback progress bar, and bottom comment bar). Added Messages Mark All Read, Select / Select All + Delete, and Swipe Left to Delete. Added Watch Subscribers tab with synced creator subscriptions. Reopening the app now always lands on the Home Feed automatically. Added Forgot Username & Password recovery on Log In. Upgraded pull-to-refresh with a dual-gradient spinning ring and staggered new-post animations. Upgraded Spark Engine to v1.4 (seconds/today/overflow-safe freshness parsing, case-insensitive audience checks, and defensive null-guards).'],
@@ -5233,7 +5239,8 @@
         const cm = arr[idx];
         cm.liked = !cm.liked;
         cm.likes = Math.max(0, (Number(cm.likes) || 0) + (cm.liked ? 1 : -1));
-        const syncSel = `[data-clk-scope="${CSS.escape(scope)}"][data-clk-owner="${CSS.escape(String(ownerId))}"][data-clk-idx="${idx}"]`;
+        const _escAttr = (v) => (window.CSS && typeof CSS.escape === 'function') ? CSS.escape(String(v)) : String(v).replace(/["\\]/g, '\\$&');
+        const syncSel = `[data-clk-scope="${_escAttr(scope)}"][data-clk-owner="${_escAttr(ownerId)}"][data-clk-idx="${idx}"]`;
         document.querySelectorAll(syncSel).forEach(el => {
           el.classList.toggle('on', cm.liked);
           el.setAttribute('aria-pressed', String(cm.liked));
@@ -5823,7 +5830,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
 
       function rWelcome(vp) {
         vp.innerHTML = `<div style="flex:1;width:100%;min-height:100%;display:flex;flex-direction:column;justify-content:space-between;align-items:center;text-align:center;padding:calc(16px + env(safe-area-inset-top)) 22px max(18px, env(safe-area-inset-bottom));background:transparent;gap:20px;">
-          <span class="pill p-em">NEW v3.1.0 · LIVE POST ACTIVITY</span>
+          <span class="pill p-em">NEW v4.1 · NATIVE MOBILE</span>
           <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;flex:1;max-width:460px;">
             <div style="padding:16px 20px;border-radius:28px;background:var(--card);border:1px solid var(--b-sub);box-shadow:0 12px 32px rgba(0,0,0,0.28);">${logo(104)}</div>
             <h1 style="font-size:50px;font-weight:900;font-style:italic;letter-spacing:-.05em;line-height:1;margin:0;">sparzi<span class="brand-dot">.</span></h1>
@@ -6053,7 +6060,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         });
       }
 
-      // Sparzi Technologies — Spark Engine v1.4 (Personalized Content Ranking)
+      // Sparzi Technologies — Spark Engine v1.5 (Personalized Content Ranking)
       function sparkNormalize(value) {
         const n = Number(value);
         if (!Number.isFinite(n)) return 0;
@@ -8959,9 +8966,9 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         tags.forEach(t => {
           if (!t || UNSAFE_ML_KEYS.has(t)) return;
           ml.tags[t] = Math.max(-12, Math.min(40, Math.round(((ml.tags[t] || 0) + weight) * 100) / 100));
-          if (srcKey && !isNeg) {
-            if (!Object.prototype.hasOwnProperty.call(ml.sources, t)) ml.sources[t] = {};
-            ml.sources[t][srcKey] = (ml.sources[t][srcKey] || 0) + 1;
+          if (srcKey && !isNeg && !UNSAFE_ML_KEYS.has(srcKey)) {
+            if (!Object.prototype.hasOwnProperty.call(ml.sources, t) || !ml.sources[t] || typeof ml.sources[t] !== 'object') ml.sources[t] = {};
+            ml.sources[t][srcKey] = (Number(ml.sources[t][srcKey]) || 0) + 1;
           }
         });
         const aid = item.authorId || item.creatorId;
@@ -9357,12 +9364,14 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           const hasRealMedia = Boolean(p.media || p.photoKey || p.videoPreview || (p.procMedia && p.procMedia.id));
           const hasAlt = Boolean(p.media?.alt || p.photoCaption);
           const pollVotes = p.poll && Array.isArray(p.poll.opts) ? p.poll.opts.reduce((s,o)=>s+(o.v||0),0) : 0;
-          const cmtsLen = Array.isArray(p.comments) ? p.comments.length : 0;
+          const cmtsArr = Array.isArray(p.comments) ? p.comments : [];
+          const cmtsLen = cmtsArr.length;
+          const cmtLikes = cmtsArr.reduce((s,c)=>s+Math.max(0, Number.isFinite(Number(c?.likes)) ? Number(c.likes) : 0), 0);
           const signals = {
             interest: sparkNormalize(Math.min(100, 38 + iMatches * 22 + tBonus)),
             connection: sparkNormalize(isOwn ? 96 : (isFriend && inCircle) ? 95 : isFriend ? 92 : inCircle ? 84 : 44),
             quality: sparkNormalize(Math.min(100, 48 + (hasRealMedia ? 18 : p.tone ? 14 : 0) + (hasAlt ? 4 : 0) + (p.poll ? 14 : 0) + (tags.length ? 8 : 0) + (bodyStr.length >= 60 ? 8 : 0))),
-            engagement: sparkNormalize(Math.min(100, Math.round((p.likes || 0) * 0.45 + (p.resparks || 0) * 1.4 + cmtsLen * 10 + pollVotes * 0.25))),
+            engagement: sparkNormalize(Math.min(100, Math.round(Math.max(0,Number(p.likes)||0)*0.45 + Math.max(0,Number(p.resparks)||0)*1.4 + cmtsLen*10 + cmtLikes*1.5 + Math.max(0,pollVotes)*0.25))),
             freshness: sparkNormalize(sparkFreshness(p.time)),
             discovery: sparkNormalize((inCircle || isFriend) ? 42 : 88)
           };
@@ -9401,7 +9410,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
             <button class="pill p-em" data-sp="${p.id}" type="button" style="cursor:pointer;" aria-label="Spark score ${score.toFixed(2)}. Tap for breakdown">Spark ${score.toFixed(1)}</button>
           </div>
           ${spOpen?`<div style="background:var(--deep);border:1px solid var(--em-brd);border-radius:12px;padding:9px 11px;font-size:11.5px;color:var(--txt2);line-height:1.45;">
-            <strong style="color:var(--em-hi);display:block;margin-bottom:2px;">Spark Engine v1.4 + ML v2 · ${esc(algoName || 'Balanced Spark')} (${esc(algoCode || 'SPARK')}) · ${score.toFixed(2)} / 100</strong>
+            <strong style="color:var(--em-hi);display:block;margin-bottom:2px;">Spark Engine v1.5 + ML v2 · ${esc(algoName || 'Balanced Spark')} (${esc(algoCode || 'SPARK')}) · ${score.toFixed(2)} / 100</strong>
             Interest (${wPct('interest')}%): ${signals.interest} · Connection (${wPct('connection')}%): ${signals.connection} · Quality (${wPct('quality')}%): ${signals.quality}<br/>
             Engagement (${wPct('engagement')}%): ${signals.engagement} · Freshness (${wPct('freshness')}%): ${signals.freshness} · Discovery (${wPct('discovery')}%): ${signals.discovery}<br/>
             <strong style="color:var(--info);">ML Boost: ${boostLabel}</strong> · Format: ${esc(ml.format)}${ml.matchedTags?.length ? ` · Matched: ${esc(ml.matchedTags.map(t=>'#'+t).join(', '))}` : ' · Exploring new topics'}
@@ -11736,6 +11745,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         if (!drop.size) return 0;
         const before = state.convs.length;
         state.convs = state.convs.filter(c => !drop.has(c.id));
+        if (drop.has(state.typingConv)) { state.typingConv = null; if (dmReplyTimer) { clearTimeout(dmReplyTimer); dmReplyTimer = null; } }
         if (drop.has(state.selConv)) { state.selConv = null; chatDraftText = ''; keepChatFocus = false; document.body.classList.remove('in-chat', 'kb-open'); }
         drop.forEach(id => msgSelectedIds.delete(id));
         return before - state.convs.length;
@@ -11968,6 +11978,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           b.addEventListener('touchstart', e => { if (e.touches.length === 1) start(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
           b.addEventListener('touchmove', e => { if (e.touches.length === 1) move(e.touches[0].clientX, e.touches[0].clientY, e); }, { passive: false });
           b.addEventListener('touchend', end, { passive: true });
+          b.addEventListener('touchcancel', () => { swiping = false; moved = false; b.style.transition = ''; b.style.transform = ''; if (row) row.classList.remove('swiping', 'swiped'); if (openSwipeRow === row) openSwipeRow = null; }, { passive: true });
           b.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse' && e.button === 0) start(e.clientX, e.clientY); });
           b.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') move(e.clientX, e.clientY, e); });
           b.addEventListener('pointerup', e => { if (e.pointerType === 'mouse') end(); });
@@ -12177,7 +12188,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           <section class="card" style="align-items:center;text-align:center;gap:6px;border-color:rgba(78,255,133,0.22);">
             <span class="brand-word" style="font-size:26px;">sparzi<span class="brand-dot">.</span></span>
             <p class="t-2" style="font-style:italic;font-weight:700;color:var(--txt);">Your World. Your People. Your Spark.</p>
-            <span class="t-m">Sparzi Mobile 2.0 · Update v${APP_VERSION} · Spark Engine v1.4</span>
+            <span class="t-m">Sparzi Mobile 2.0 · Update v${APP_VERSION} · Spark Engine v1.5</span>
             ${(() => { const rd = getNextReleaseDates(); return `<span class="t-m" style="font-size:11px;color:var(--info);">Mini fixes: Tue biweekly (${esc(rd.miniStr)})</span><span class="t-m" style="font-size:11px;color:var(--em-hi);">Major update: End of month (${esc(rd.majorStr)})</span>`; })()}
             <div class="row wrap" style="justify-content:center;gap:8px;margin-top:4px;">
               <button id="updCtr" class="chip ai-chip" type="button" style="min-height:34px;font-size:12px;">Schedule &amp; Feedback${state.feedback.length ? ` (${state.feedback.length})` : ''}</button>
@@ -12498,7 +12509,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         }
         if (/(spark score|algorithm|rank|engine|for you)/.test(t)) {
           const ea = getEffectiveAlgorithm(state.user); const aw = safeSparkWeights(ea?.weights); const pct = k => Math.round((aw[k] || 0) * 100);
-          return { text: `Spark Engine v1.4 (${ea?.name || 'Balanced Spark'} · ${ea?.code || 'SPARK'}) scores every eligible post out of 100:\n• Interest (${pct('interest')}%)\n• Connection (${pct('connection')}%)\n• Quality (${pct('quality')}%)\n• Engagement (${pct('engagement')}%)\n• Freshness (${pct('freshness')}%)\n• Discovery (${pct('discovery')}%)\nSpark Shield filters out blocked, unsafe, or non-age-appropriate items first!` };
+          return { text: `Spark Engine v1.5 (${ea?.name || 'Balanced Spark'} · ${ea?.code || 'SPARK'}) scores every eligible post out of 100:\n• Interest (${pct('interest')}%)\n• Connection (${pct('connection')}%)\n• Quality (${pct('quality')}%)\n• Engagement (${pct('engagement')}%)\n• Freshness (${pct('freshness')}%)\n• Discovery (${pct('discovery')}%)\nSpark Shield filters out blocked, unsafe, or non-age-appropriate items first!` };
         }
         if (/(safe|privacy|youth|teen|shield|dm)/.test(t)) {
           return { text: `Your current shields:\n• Private profile: ${state.settings.privateProfile ? 'On' : 'Off'}\n• Youth Safety Mode: ${state.settings.youthSafetyMode ? 'On' : 'Off'}\n• DM policy: ${state.settings.dmPolicy.replace(/_/g,' ')}\n• Content filter: ${state.settings.contentFilter}`, action: { type: 'settings', label: 'Adjust Privacy & Safety' } };

@@ -1,7 +1,7 @@
 {
   "app": "Sparzi Mobile 2.0 Live Demo",
   "url": "https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html",
-  "currentVersion": "4.1.0",
+  "currentVersion": "4.1.1",
   "cadence": {
     "miniBugFixUpdates": {
       "frequency": "every_2_weeks",
@@ -42,6 +42,6 @@
     ]
   },
   "lastUpdated": "2026-12-28",
-  "latestReleaseNotes": "v4.1.0: Added animated comment likes everywhere (your posts and anyone else\u2019s posts) \u2014 Home Feed, My Space, Photo Lightbox, Post Activity modal, and Watch video comments \u2014 with live sync across open views and persistent like counts.",
-  "latestNotes": "v4.1.0: Added animated comment likes everywhere (your posts and anyone else\u2019s posts) \u2014 Home Feed, My Space, Photo Lightbox, Post Activity modal, and Watch video comments \u2014 with live sync across open views and persistent like counts."
+  "latestReleaseNotes": "v4.1.1: Bug fixes, stability firmware & Spark Engine v1.5 \u2014 cleared Full-Screen Reels tap timer on close, cancelled pending DM reply timer/typing state on conversation delete, added touchcancel cleanup on swipe-to-delete rows, added CSS.escape fallback for comment likes, persisted Watch subscribedCreatorIds, refreshed Welcome badge to v4.1, and upgraded Spark Engine to v1.5 (null-safe ranking, NaN clamping, comment-like engagement bonus, and hardened ML source-key guards).",
+  "latestNotes": "v4.1.1: Bug fixes, stability firmware & Spark Engine v1.5 \u2014 cleared Full-Screen Reels tap timer on close, cancelled pending DM reply timer/typing state on conversation delete, added touchcancel cleanup on swipe-to-delete rows, added CSS.escape fallback for comment likes, persisted Watch subscribedCreatorIds, refreshed Welcome badge to v4.1, and upgraded Spark Engine to v1.5 (null-safe ranking, NaN clamping, comment-like engagement bonus, and hardened ML source-key guards)."
 }
