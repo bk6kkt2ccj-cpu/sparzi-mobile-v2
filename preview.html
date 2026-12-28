@@ -114,18 +114,22 @@
     [hidden] { display: none !important; }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     html, body {
-      margin: 0; padding: 0; width: 100%; height: 100%; min-height: 100lvh; min-height: -webkit-fill-available; font-family: var(--font); color: var(--txt);
+      margin: 0; padding: 0; width: 100%; height: 100%; height: 100dvh; font-family: var(--font); color: var(--txt);
       background: var(--base);
       overflow: hidden;
       overscroll-behavior: none;
       -webkit-text-size-adjust: 100%;
       -webkit-font-smoothing: antialiased;
     }
-    .stage { position: fixed; inset: 0; width: 100%; height: 100%; min-height: 100lvh; display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start; padding: 0; gap: 0; overflow: hidden; background: var(--base); }
-    body.kb-open .stage { top: var(--app-vvt, 0px); bottom: auto; height: var(--app-dvh, 100dvh); min-height: 0; }
+    @media (display-mode: standalone), (display-mode: fullscreen) {
+      html, body { height: 100vh !important; min-height: 100vh !important; }
+    }
+    html.is-standalone, html.is-standalone body { height: 100vh !important; min-height: 100vh !important; }
+    .stage { position: fixed; top: 0; left: 0; right: 0; bottom: 0; width: 100%; height: auto; min-height: 0; max-height: 100%; display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start; padding: 0; gap: 0; overflow: hidden; background: var(--base); }
+    body.kb-open .stage { top: var(--app-vvt, 0px); bottom: auto; height: var(--app-dvh, 100dvh); min-height: 0; max-height: none; }
     .toolbar { display: none; }
     .frame {
-      width: 100%; max-width: none; height: 100%;
+      width: 100%; max-width: none; flex: 1 1 0%; height: 100%; min-height: 0;
       background: var(--base); border-radius: 0; border: none; box-shadow: none;
       display: flex; flex-direction: column; overflow: hidden; position: relative;
     }
@@ -442,7 +446,7 @@
     .chat-dock { flex-shrink: 0; background: rgba(10, 17, 32, 0.84); border-top: 1px solid var(--b-sub); }
     .chat-composer {
       display: flex; align-items: center; gap: 7px;
-      padding: 7px calc(12px + env(safe-area-inset-right)) max(8px, calc(env(safe-area-inset-bottom) - 6px)) calc(12px + env(safe-area-inset-left));
+      padding: 7px calc(12px + env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left));
       background: transparent;
     }
     .chat-composer .inp { font-size: 16px; min-height: 42px; padding: 8px 14px; border-radius: 999px; }
@@ -1131,7 +1135,7 @@
     body.kb-open.in-live .toast.chat { bottom: 68px; }
     .lv-dock {
       display: flex; align-items: center; gap: 8px; flex-shrink: 0;
-      padding: 8px max(12px, env(safe-area-inset-right)) max(8px, calc(env(safe-area-inset-bottom) - 4px)) max(12px, env(safe-area-inset-left));
+      padding: 8px max(12px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
       background: rgba(10, 17, 32, 0.84); border-top: 1px solid var(--b-sub);
     }
     body.kb-open .lv-dock { padding-bottom: 8px; }
@@ -1145,7 +1149,7 @@
     body.kb-open.in-ai .toast.chat { bottom: 68px; }
     .ai-dock {
       display: flex; align-items: center; gap: 8px; flex-shrink: 0;
-      padding: 8px max(12px, env(safe-area-inset-right)) max(8px, calc(env(safe-area-inset-bottom) - 4px)) max(12px, env(safe-area-inset-left));
+      padding: 8px max(12px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
       background: rgba(10, 17, 32, 0.84); border-top: 1px solid var(--b-sub);
     }
     body.kb-open .ai-dock { padding-bottom: 8px; }
@@ -1754,7 +1758,7 @@
   <div class="stage">
     <div id="frame" class="frame" role="application" aria-label="Sparzi Mobile 2.0">
       <header id="topbar" class="topbar" hidden></header>
-      <div id="demobar" class="demo-bar" hidden>v4.0.1 · Native iPhone &amp; Android Layout · Spark Engine v1.4</div>
+      <div id="demobar" class="demo-bar" hidden>v4.0.2 · Full-Screen iOS Fix · Spark Engine v1.4</div>
       <div id="ptr" class="ptr" aria-live="polite" hidden><span class="ptr-pill"><span id="ptrRing" class="ptr-ring"><span id="ptrIco" class="ptr-ico">↓</span></span><span id="ptrTxt">Pull down to refresh…</span></span></div>
       <main id="vp" class="vp"></main>
       <nav id="tabbar" class="tabbar" aria-label="Primary tabs" hidden></nav>
@@ -4207,7 +4211,7 @@
         draft.aud = 'friends';
       }
 
-      const APP_VERSION = '4.0.1';
+      const APP_VERSION = '4.0.2';
       // ---- v2.3.4 Share Demo Link, QR Code & Invite Onboarding ----
       const SHARE_SIGNUP_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html?start=signup';
       const SHARE_DUAL_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/side-by-side.html';
@@ -4992,6 +4996,7 @@
       function openChangelog() {
         const h = document.getElementById('modalHost'); h.hidden = false;
         const items = [
+          ['v4.0.2 Fixed Bottom Black Bar Clipping on iPhone Home Screen App', 'Fixed the real iOS standalone PWA bug where a ~60pt dark bar clipped the bottom of Welcome, Login, DM input box, and the bottom tab bar. Removed min-height: 100lvh from html/body/.stage (which pushed bottom controls past the painted launch viewport on iPhone), added the proven standalone height: 100vh rule (with html.is-standalone fallback for navigator.standalone), locked .stage to true fixed inset: 0 with height: auto and min-height: 0 so every bottom bar stays 100% visible even during launch or short viewports, tightened safe-area bottom padding on DM/Live/AI docks, and wired resize/orientationchange/pageshow viewport sync.'],
           ['v4.0.0 Major Update: Native IG/FB Layout, Animations, Reels, Messages & Recovery', 'Redesigned the entire platform as a true native iPhone & Android 3-row shell (header + scroll viewport + flush edge-to-edge bottom tab bar with zero peeking text, full-bleed mobile feed/watch cards, crisp Light/Dark modes, and centered 600px column on tablets/desktop). Added spring animations + floating bursts for Like, Comment, Repost, Report, Share, and Friend Request. Upgraded Full-Screen Reels to an Instagram-style display (Back + Reels header, mute toggle, right-side floating action rail, creator overlay + Follow pill, double-tap heart burst, playback progress bar, and bottom comment bar). Added Messages Mark All Read, Select / Select All + Delete, and Swipe Left to Delete. Added Watch Subscribers tab with synced creator subscriptions. Reopening the app now always lands on the Home Feed automatically. Added Forgot Username & Password recovery on Log In. Upgraded pull-to-refresh with a dual-gradient spinning ring and staggered new-post animations. Upgraded Spark Engine to v1.4 (seconds/today/overflow-safe freshness parsing, case-insensitive audience checks, and defensive null-guards).'],
           ['v3.11.0 Full Edge-to-Edge Flush Screen (No Black Bezels)', 'Removed the top and bottom black bezel gaps across the entire app on iPhone & Android: pinned .stage to true fixed inset: 0 (only resizing via visualViewport when the keyboard is actually open so closed-keyboard screens never stop short above the home indicator!), extended ambient background gradients seamlessly behind the status bar & home indicator on every screen (Home, Watch, Create, Circles, My Space, Messages/DM, Live, AI, Welcome, Login, Create Account, Settings, People, Notifications, and Reels), matched theme-color & manifest colors cleanly, tightened topbar safe-area padding, and tucked the floating dock cleanly above the home indicator.'],
           ['v3.10.1 Bug Fixes & Spark Engine v1.3 Firmware', 'Upgraded Spark Engine to v1.3 across both the live demo and main codebase: added word-boundary interest matching (so short terms like #art or #ai stop falsely boosting unrelated words), strict friends-only privacy gating inside Spark Shield, full-word freshness parsing (minutes/hours/days/weeks/months/years) with negative-value protection, hardened prototype-key guards (toString/valueOf/hasOwnProperty) & null-safe counters in recordSparkMl()/getVideoRecReason(), switched recordSparkMl() to debounced saveSoon() so Like/Repost/Save taps stay instant, and reset Profile Anthem animation cleanly on sign-out.'],
@@ -13139,6 +13144,14 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
       }
       if (PLATFORM === 'android') document.documentElement.classList.add('plat-android');
       if (PLATFORM === 'ios') document.documentElement.classList.add('plat-ios');
+      const _syncStandaloneCls = () => {
+        const st = (window.matchMedia && (window.matchMedia('(display-mode: standalone)').matches || window.matchMedia('(display-mode: fullscreen)').matches)) || window.navigator.standalone === true;
+        document.documentElement.classList.toggle('is-standalone', Boolean(st));
+      };
+      _syncStandaloneCls();
+      window.addEventListener('resize', () => { _syncStandaloneCls(); if (typeof syncViewport === 'function') syncViewport(); });
+      window.addEventListener('orientationchange', () => setTimeout(() => { _syncStandaloneCls(); if (typeof syncViewport === 'function') syncViewport(); }, 250));
+      window.addEventListener('pageshow', () => { _syncStandaloneCls(); if (typeof syncViewport === 'function') { syncViewport(); setTimeout(syncViewport, 500); setTimeout(syncViewport, 1000); } });
       const isStandalone = () => (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
       window.addEventListener('beforeinstallprompt', (e) => {
         e.preventDefault();

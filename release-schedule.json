@@ -1,7 +1,7 @@
 {
   "app": "Sparzi Mobile 2.0 Live Demo",
   "url": "https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html",
-  "currentVersion": "4.0.1",
+  "currentVersion": "4.0.2",
   "cadence": {
     "miniBugFixUpdates": {
       "frequency": "every_2_weeks",
@@ -42,6 +42,6 @@
     ]
   },
   "lastUpdated": "2026-12-28",
-  "latestReleaseNotes": "Major Update v4.0.0: Native Instagram & Facebook mobile layout (iPhone & Android 3-row shell, flush bottom bar, full-bleed cards, Light/Dark polish), interactive action animations (Like, Comment, Repost, Report, Share, Friend Request), Instagram-style Full-Screen Reels viewer, Messages Mark All Read / Select All / Delete / Swipe Left to Delete, Watch Subscribers tab, auto-open Home Feed on reopen, Forgot Username & Password recovery, animated dual-gradient pull-to-refresh, and Spark Engine v1.4 firmware.",
-  "latestNotes": "Major Update v4.0.0: Native Instagram & Facebook mobile layout (iPhone & Android 3-row shell, flush bottom bar, full-bleed cards, Light/Dark polish), interactive action animations (Like, Comment, Repost, Report, Share, Friend Request), Instagram-style Full-Screen Reels viewer, Messages Mark All Read / Select All / Delete / Swipe Left to Delete, Watch Subscribers tab, auto-open Home Feed on reopen, Forgot Username & Password recovery, animated dual-gradient pull-to-refresh, and Spark Engine v1.4 firmware."
+  "latestReleaseNotes": "v4.0.2: Fixed the iPhone Home Screen standalone PWA bottom black bar clipping bug (removed min-height: 100lvh, applied standalone height: 100vh + fixed inset: 0 height: auto min-height: 0, safe-area bottom padding on DM/Live/AI composers, and resize/orientationchange/pageshow viewport sync).",
+  "latestNotes": "v4.0.2: Fixed the iPhone Home Screen standalone PWA bottom black bar clipping bug (removed min-height: 100lvh, applied standalone height: 100vh + fixed inset: 0 height: auto min-height: 0, safe-area bottom padding on DM/Live/AI composers, and resize/orientationchange/pageshow viewport sync)."
 }
