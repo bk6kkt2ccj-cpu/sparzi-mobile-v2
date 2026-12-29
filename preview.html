@@ -905,31 +905,56 @@
     .sierra-bubble {
       position: relative; width: var(--orb, 38px); height: var(--orb, 38px);
       border-radius: 56% 44% 52% 48% / 48% 55% 45% 52%;
-      background: radial-gradient(circle at 30% 26%, #E8FFF1 0%, #4EFF85 24%, #22D3EE 54%, #3B82F6 80%, #6366F1 100%);
-      box-shadow: 0 0 14px rgba(56, 189, 248, 0.42), 0 0 26px rgba(78, 255, 133, 0.24), inset -4px -5px 10px rgba(30, 58, 138, 0.36);
+      border: 1.5px solid rgba(255, 255, 255, 0.58);
+      background: radial-gradient(circle at 32% 28%, rgba(255,255,255,0.22) 0%, rgba(255,255,255,0.02) 42%, rgba(78,255,133,0.06) 72%, rgba(56,189,248,0.16) 100%);
+      backdrop-filter: blur(2px);
+      -webkit-backdrop-filter: blur(2px);
+      box-shadow:
+        0 0 12px rgba(255, 255, 255, 0.14),
+        inset 0 0 8px rgba(255, 255, 255, 0.24),
+        inset 3px 4px 10px rgba(78, 255, 133, 0.20),
+        inset -4px -5px 11px rgba(56, 189, 248, 0.26);
       animation: sierraFloat 4.2s ease-in-out infinite, sierraMorph 6.4s ease-in-out infinite;
       will-change: transform, border-radius, box-shadow;
       flex-shrink: 0;
     }
+    body.light .sierra-bubble {
+      border-color: rgba(14, 165, 233, 0.48);
+      background: radial-gradient(circle at 32% 28%, rgba(255,255,255,0.85) 0%, rgba(255,255,255,0.08) 45%, rgba(22,163,74,0.06) 75%, rgba(14,165,233,0.18) 100%);
+      box-shadow:
+        0 2px 10px rgba(15, 23, 42, 0.12),
+        inset 0 0 8px rgba(255, 255, 255, 0.72),
+        inset 3px 4px 9px rgba(22, 163, 74, 0.14),
+        inset -4px -5px 10px rgba(14, 165, 233, 0.22);
+    }
     .sierra-bubble::before {
-      content: ''; position: absolute; top: 14%; left: 18%; width: 38%; height: 28%;
-      border-radius: 50%; background: radial-gradient(ellipse at center, rgba(255,255,255,0.92), rgba(255,255,255,0));
-      transform: rotate(-24deg);
+      content: ''; position: absolute; top: 12%; left: 17%; width: 34%; height: 22%;
+      border-radius: 50%;
+      background: radial-gradient(ellipse at center, rgba(255,255,255,0.95) 0%, rgba(255,255,255,0.32) 55%, rgba(255,255,255,0) 100%);
+      transform: rotate(-28deg);
     }
     .sierra-bubble::after {
-      content: ''; position: absolute; bottom: 20%; right: 20%; width: 16%; height: 16%;
-      border-radius: 50%; background: rgba(255,255,255,0.68);
-      filter: blur(0.4px);
+      content: ''; position: absolute; bottom: 16%; right: 18%; width: 15%; height: 11%;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.58);
+      transform: rotate(-24deg);
+      filter: blur(0.3px);
     }
     .sierra-ring {
       position: absolute; inset: -5px; border-radius: 50%;
-      border: 1.5px solid rgba(78, 255, 133, 0.38);
-      opacity: 0.45; transform: scale(0.95);
+      border: 1px solid rgba(255, 255, 255, 0.34);
+      opacity: 0.48; transform: scale(0.95);
       transition: opacity .25s ease, border-color .25s ease;
     }
+    body.light .sierra-ring { border-color: rgba(14, 165, 233, 0.34); }
     .sierra-orb-wrap.is-listening .sierra-bubble {
       animation: sierraListen 1.25s ease-in-out infinite, sierraMorphFast 2.4s ease-in-out infinite;
-      box-shadow: 0 0 18px rgba(78, 255, 133, 0.72), 0 0 32px rgba(56, 189, 248, 0.46), inset -3px -4px 9px rgba(30, 58, 138, 0.3);
+      border-color: rgba(187, 247, 208, 0.85);
+      box-shadow:
+        0 0 14px rgba(78, 255, 133, 0.38),
+        inset 0 0 10px rgba(255, 255, 255, 0.32),
+        inset 3px 4px 11px rgba(78, 255, 133, 0.30),
+        inset -4px -5px 12px rgba(56, 189, 248, 0.30);
     }
     .sierra-orb-wrap.is-listening .sierra-ring {
       opacity: 0.9; border-color: rgba(78, 255, 133, 0.78);
@@ -937,8 +962,13 @@
     }
     .sierra-orb-wrap.is-thinking .sierra-bubble {
       animation: sierraOrbit 0.95s ease-in-out infinite, sierraMorphFast 1.3s ease-in-out infinite;
-      background: radial-gradient(circle at 30% 26%, #FFFFFF 0%, #5EEAD4 20%, #38BDF8 50%, #6366F1 78%, #A855F7 100%);
-      box-shadow: 0 0 22px rgba(129, 140, 248, 0.8), 0 0 36px rgba(56, 189, 248, 0.55), inset -3px -4px 10px rgba(49, 46, 129, 0.35);
+      border-color: rgba(221, 214, 254, 0.9);
+      background: radial-gradient(circle at 32% 28%, rgba(255,255,255,0.28) 0%, rgba(255,255,255,0.02) 44%, rgba(56,189,248,0.08) 74%, rgba(167,139,250,0.22) 100%);
+      box-shadow:
+        0 0 16px rgba(167, 139, 250, 0.45),
+        inset 0 0 10px rgba(255, 255, 255, 0.36),
+        inset 3px 4px 12px rgba(56, 189, 248, 0.30),
+        inset -4px -5px 12px rgba(167, 139, 250, 0.34);
     }
     .sierra-orb-wrap.is-thinking .sierra-ring {
       opacity: 1; border-color: rgba(167, 139, 250, 0.92); border-style: dashed;
@@ -946,7 +976,12 @@
     }
     .sierra-orb-wrap.is-talking .sierra-bubble {
       animation: sierraTalk 0.62s ease-in-out infinite, sierraMorphFast 1.9s ease-in-out infinite;
-      box-shadow: 0 0 20px rgba(78, 255, 133, 0.82), 0 0 34px rgba(34, 211, 238, 0.58), inset -3px -4px 9px rgba(15, 23, 42, 0.28);
+      border-color: rgba(207, 250, 254, 0.92);
+      box-shadow:
+        0 0 16px rgba(56, 189, 248, 0.48),
+        inset 0 0 11px rgba(255, 255, 255, 0.38),
+        inset 3px 4px 12px rgba(78, 255, 133, 0.32),
+        inset -4px -5px 12px rgba(34, 211, 238, 0.34);
     }
     .sierra-orb-wrap.is-talking .sierra-ring {
       opacity: 0.95; border-color: rgba(56, 189, 248, 0.88);
@@ -2031,7 +2066,7 @@
   <div class="stage">
     <div id="frame" class="frame" role="application" aria-label="Sparzi Mobile 2.0">
       <header id="topbar" class="topbar" hidden></header>
-      <div id="demobar" class="demo-bar" hidden>BETA v5.1.0-beta.4 · Animated Sierra Bubble · Spark Engine v1.6</div>
+      <div id="demobar" class="demo-bar" hidden>BETA v5.1.0-beta.5 · Clear Sierra Bubble · Spark Engine v1.6</div>
       <div id="ptr" class="ptr" aria-live="polite" hidden><span class="ptr-pill"><span id="ptrRing" class="ptr-ring"><span id="ptrIco" class="ptr-ico">↓</span></span><span id="ptrTxt">Pull down to refresh…</span></span></div>
       <main id="vp" class="vp"></main>
       <nav id="tabbar" class="tabbar" aria-label="Primary tabs" hidden></nav>
@@ -4766,9 +4801,9 @@
         draft.aud = 'friends';
       }
 
-      const APP_VERSION = '5.1.0-beta.4';
+      const APP_VERSION = '5.1.0-beta.5';
       const RELEASE_CHANNEL = 'beta';
-      const BUILD_ID = '2026.12.28-b7';
+      const BUILD_ID = '2026.12.28-b8';
       // ---- v2.3.4 Share Demo Link, QR Code & Invite Onboarding ----
       const SHARE_SIGNUP_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html?start=signup';
       const SHARE_DUAL_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/side-by-side.html';
@@ -6599,7 +6634,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
 
       function rWelcome(vp) {
         vp.innerHTML = `<div style="flex:1;width:100%;min-height:100%;display:flex;flex-direction:column;justify-content:space-between;align-items:center;text-align:center;padding:calc(16px + env(safe-area-inset-top)) 22px max(18px, env(safe-area-inset-bottom));background:transparent;gap:20px;">
-          <span class="pill p-em">OPEN BETA · v5.1.0-beta.4</span>
+          <span class="pill p-em">OPEN BETA · v5.1.0-beta.5</span>
           <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;flex:1;max-width:460px;">
             <div style="padding:16px 20px;border-radius:28px;background:var(--card);border:1px solid var(--b-sub);box-shadow:0 12px 32px rgba(0,0,0,0.28);">${logo(104)}</div>
             <h1 style="font-size:50px;font-weight:900;font-style:italic;letter-spacing:-.05em;line-height:1;margin:0;">sparzi<span class="brand-dot">.</span></h1>

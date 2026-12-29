@@ -1,12 +1,12 @@
 {
   "app": "Sparzi Mobile Beta",
   "url": "https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html",
-  "currentVersion": "5.1.0-beta.4",
+  "currentVersion": "5.1.0-beta.5",
   "cadence": {
     "status": "paused",
     "note": "Scheduled biweekly Tuesday mini-fixes and end-of-month major updates are paused for now. Updates ship on demand."
   },
   "lastUpdated": "2026-12-29",
-  "latestReleaseNotes": "v5.1.0-beta.4: Redesigned the Sierra AI logo into an animated liquid glass bubble orb that gently breathes when idle, perks up while listening as you type, orbits and morphs playfully while thinking/searching (with a matching typing indicator), and pulses while responding.",
+  "latestReleaseNotes": "v5.1.0-beta.5: Updated the animated Sierra AI logo to a crystal-clear transparent glass/soap bubble with a crisp rim, delicate iridescent edge reflections, specular highlight, and full Dark & Light mode support while preserving all 4 live motion states.",
   "channel": "beta"
 }
