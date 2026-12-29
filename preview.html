@@ -1215,6 +1215,41 @@
     body.light .chat-hdr { background: rgba(255, 255, 255, 0.72); }
     body.light .chat-dock { background: rgba(237, 242, 248, 0.90); }
     /* v3.1.3 Spark AI Focus Mode — hide main bottom bar & keep composer unobstructed */
+    /* v5.1.0-beta.1 Spark AI 2.0 Redesign + Personalized Search Engine */
+    .ai2-hdr {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 10px 14px; background: linear-gradient(135deg, rgba(24,216,87,0.12), rgba(37,99,235,0.12));
+      border-bottom: 1px solid var(--em-brd); flex-shrink: 0;
+    }
+    body.light .ai2-hdr { background: linear-gradient(135deg, rgba(220,252,231,0.92), rgba(219,234,254,0.88)); }
+    .ai2-tabs {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
+      padding: 8px 12px; background: var(--deep); border-bottom: 1px solid var(--b-sub); flex-shrink: 0;
+    }
+    .ai2-tab {
+      min-height: 36px; border-radius: 12px; border: 1px solid var(--b-sub);
+      background: var(--elev); color: var(--txt2); font-size: 12.5px; font-weight: 800;
+      cursor: pointer; transition: transform .12s ease, background .18s ease, color .18s ease;
+    }
+    .ai2-tab.on {
+      background: linear-gradient(135deg, rgba(24,216,87,0.22), rgba(56,189,248,0.22));
+      border-color: var(--em-brd); color: var(--em-hi);
+    }
+    .ai2-tab:active { transform: scale(0.96); }
+    .ai2-body { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 12px 14px 20px; display: flex; flex-direction: column; gap: 10px; }
+    .ai2-sr-card {
+      display: flex; flex-direction: column; gap: 7px; padding: 11px 12px;
+      border-radius: 15px; background: var(--card); border: 1px solid var(--b-sub);
+      transition: border-color .16s ease;
+    }
+    .ai2-sr-card.pers { border-color: rgba(78,255,133,0.34); }
+    .ai2-sr-meta { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; font-size: 10.5px; }
+    .ai2-sr-acts { display: flex; gap: 6px; flex-wrap: wrap; }
+    .ai2-sr-acts button { min-height: 32px; padding: 0 11px; font-size: 11.5px; border-radius: 999px; }
+    .ai2-search-row {
+      display: flex; align-items: center; gap: 7px; padding: 8px 12px;
+      background: var(--card); border-bottom: 1px solid var(--b-sub); flex-shrink: 0;
+    }
     body.in-ai .vp { overflow: hidden; }
     body.in-ai .tabbar { display: none !important; }
     body.in-ai .toast.chat { bottom: calc(76px + env(safe-area-inset-bottom)); }
@@ -1882,7 +1917,7 @@
   <div class="stage">
     <div id="frame" class="frame" role="application" aria-label="Sparzi Mobile 2.0">
       <header id="topbar" class="topbar" hidden></header>
-      <div id="demobar" class="demo-bar" hidden>BETA v5.0.0-beta.3 · Open Beta · Spark Engine v1.6</div>
+      <div id="demobar" class="demo-bar" hidden>BETA v5.1.0-beta.1 · Spark AI 2.0 · Spark Engine v1.6</div>
       <div id="ptr" class="ptr" aria-live="polite" hidden><span class="ptr-pill"><span id="ptrRing" class="ptr-ring"><span id="ptrIco" class="ptr-ico">↓</span></span><span id="ptrTxt">Pull down to refresh…</span></span></div>
       <main id="vp" class="vp"></main>
       <nav id="tabbar" class="tabbar" aria-label="Primary tabs" hidden></nav>
@@ -4617,9 +4652,9 @@
         draft.aud = 'friends';
       }
 
-      const APP_VERSION = '5.0.0-beta.3';
+      const APP_VERSION = '5.1.0-beta.1';
       const RELEASE_CHANNEL = 'beta';
-      const BUILD_ID = '2026.12.28-b3';
+      const BUILD_ID = '2026.12.28-b4';
       // ---- v2.3.4 Share Demo Link, QR Code & Invite Onboarding ----
       const SHARE_SIGNUP_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html?start=signup';
       const SHARE_DUAL_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/side-by-side.html';
@@ -5638,6 +5673,7 @@
       function openChangelog() {
         const h = document.getElementById('modalHost'); h.hidden = false;
         const items = [
+          ['v5.1.0-beta.1 Spark AI 2.0 Redesign, Search Engine & Intelligence Upgrade', 'Completely redesigned Spark AI with 3 instant tabs (🔎 Search, ✦ Ask AI, 💡 Ideas) and zero-flicker DOM updates. Introduced a real personalized Spark Search Engine indexing Posts, 3:00 Videos & 0:30 Calm Piano Reels, Circles, and People/Bots — learning from every search, post, and friend share to boost matching topics and content types. Upgraded Spark AI intelligence with multi-intent reasoning, follow-up draft refinement (shorter/chill/hashtags), live app memory (Bot Social ML + Spark ML + recent searches), and one-tap Post & Share to Friend DMs on every result.'],
           ['v5.0.0-beta.3 Bug Fixes, Firmware & Spark Engine v1.6', 'Upgraded Spark Engine to v1.6 with bounded Bot Social ML affinity boost, null-safe context guards, and 120-char freshness parsing cap. Fixed missing durLabel/isReel metadata on virtual-bot Watch videos, hardened Web Audio piano node start/stop against iOS interruption crashes, added full timer/audio teardown on pagehide, strengthened age-gate lock payload validation, guarded cadence loops when hidden, and synced release metadata.'],
           ['v5.0.0-beta.1 Official Open Beta Launch', 'Graduated Sparzi from Demo to Open Beta! Updated branding across Welcome, Home, Live, Settings, Feedback, and Home Screen manifest (Sparzi Beta) while preserving all existing accounts, posts, ML signals, and safety locks seamlessly. Added the Beta Program & Tester Hub in Settings with build metadata, live feature readiness checks (honestly noting Local Device Storage until live Supabase auth is linked), one-tap Copy Build Info, and quick Beta Invite & Feedback links.'],
           ['v4.7.0 Peaceful & Calming Piano Music for Reels', 'Added a warm felt-piano Web Audio synthesizer with 10 distinct original calming piano compositions (Moonlight Meadow, Rain on Glass, Golden Stillness, Twilight Harbor, Morning Dew, Quiet Pines, Cloud Drift, Starlight Lullaby, Lantern Reflection, Soft Horizon). Every Reel plays a different peaceful piano song with soft reverb/echo, shows the song title right on the Reel, automatically silences the underlying video track to prevent clashing audio, syncs with play/pause and the sound toggle, and cleanly fades out on swipe or close.'],
@@ -6448,7 +6484,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
 
       function rWelcome(vp) {
         vp.innerHTML = `<div style="flex:1;width:100%;min-height:100%;display:flex;flex-direction:column;justify-content:space-between;align-items:center;text-align:center;padding:calc(16px + env(safe-area-inset-top)) 22px max(18px, env(safe-area-inset-bottom));background:transparent;gap:20px;">
-          <span class="pill p-em">OPEN BETA · v5.0.0-beta.3</span>
+          <span class="pill p-em">OPEN BETA · v5.1.0-beta.1</span>
           <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;flex:1;max-width:460px;">
             <div style="padding:16px 20px;border-radius:28px;background:var(--card);border:1px solid var(--b-sub);box-shadow:0 12px 32px rgba(0,0,0,0.28);">${logo(104)}</div>
             <h1 style="font-size:50px;font-weight:900;font-style:italic;letter-spacing:-.05em;line-height:1;margin:0;">sparzi<span class="brand-dot">.</span></h1>
@@ -13992,129 +14028,606 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         vp.querySelectorAll('[data-uph]').forEach(b => b.onclick = () => { const p = state.posts.find(x => x.id === b.getAttribute('data-uph')); if (p) openPhotoLightbox(p); });
       }
 
+      // ---- v5.1.0-beta.1 Spark AI 2.0: Redesigned Hub, Personalized Search Engine & Intelligence Upgrade ----
+      let ai2Tab = 'search'; // 'search' | 'chat' | 'ideas'
+      let ai2Filter = 'all'; // 'all' | 'post' | 'video' | 'circle' | 'person'
+      let ai2Query = '';
+      let ai2SearchDebounce = null;
+      const AI2_UNSAFE = new Set(['__proto__','constructor','prototype','toString','valueOf','hasOwnProperty']);
+      const AI2_STOP = new Set(['the','and','for','with','that','this','from','about','find','show','me','my','a','an','in','on','to','of','is','are','some','any','can','you','please','give','want']);
+
+      function ensureSparkSearchMl() {
+        if (!state.sparkSearchMl || typeof state.sparkSearchMl !== 'object') {
+          state.sparkSearchMl = {
+            version: '2.0',
+            totalSearches: 0,
+            totalShares: 0,
+            totalPostsFromSearch: 0,
+            recentQueries: [],
+            topics: {},
+            typeBias: { post: 0, video: 0, circle: 0, person: 0 },
+            lastDraft: null
+          };
+        }
+        const m = state.sparkSearchMl;
+        if (!Array.isArray(m.recentQueries)) m.recentQueries = [];
+        if (!m.topics || typeof m.topics !== 'object') m.topics = {};
+        if (!m.typeBias || typeof m.typeBias !== 'object') m.typeBias = { post: 0, video: 0, circle: 0, person: 0 };
+        if (!Number.isFinite(m.totalSearches)) m.totalSearches = 0;
+        if (!Number.isFinite(m.totalShares)) m.totalShares = 0;
+        if (!Number.isFinite(m.totalPostsFromSearch)) m.totalPostsFromSearch = 0;
+        return m;
+      }
+      function ai2CleanTok(raw) { return String(raw || '').toLowerCase().replace(/^#+/, '').replace(/[^a-z0-9_-]/g, '').slice(0, 26); }
+      function ai2Tokenize(raw) {
+        const out = [];
+        String(raw || '').slice(0, 160).toLowerCase().split(/\s+/).forEach(p => {
+          const tok = ai2CleanTok(p);
+          if (!tok || tok.length < 2 || AI2_STOP.has(tok) || AI2_UNSAFE.has(tok)) return;
+          if (!out.includes(tok) && out.length < 8) out.push(tok);
+        });
+        return out;
+      }
+      function ai2CapTopics(map) {
+        const out = {};
+        Object.entries(map || {})
+          .filter(([k, v]) => !AI2_UNSAFE.has(k) && Number.isFinite(v) && v > 0)
+          .sort((a, b) => b[1] - a[1])
+          .slice(0, 40)
+          .forEach(([k, v]) => { out[k] = Math.min(100, Math.round(v * 100) / 100); });
+        return out;
+      }
+      function ai2RecordQuery(q, extraTags = []) {
+        const cq = String(q || '').trim().slice(0, 100);
+        if (!cq) return;
+        const m = ensureSparkSearchMl();
+        const toks = Array.from(new Set([...ai2Tokenize(cq), ...extraTags.map(ai2CleanTok)])).filter(t => t && !AI2_UNSAFE.has(t));
+        toks.forEach(t => { m.topics[t] = (Number(m.topics[t]) || 0) + 1.5; });
+        m.topics = ai2CapTopics(m.topics);
+        m.recentQueries = [cq, ...m.recentQueries.filter(x => x.toLowerCase() !== cq.toLowerCase())].slice(0, 10);
+        m.totalSearches++;
+        saveSoon();
+      }
+      function ai2RecordAction(doc, actKind) {
+        if (!doc) return;
+        const m = ensureSparkSearchMl();
+        const boost = actKind === 'share' ? 3.5 : actKind === 'post' ? 3.0 : 1.5;
+        const toks = Array.from(new Set([...(doc.tags || []).map(ai2CleanTok), ...ai2Tokenize(doc.title)])).filter(t => t && !AI2_UNSAFE.has(t));
+        toks.slice(0, 6).forEach(t => { m.topics[t] = (Number(m.topics[t]) || 0) + boost; });
+        m.topics = ai2CapTopics(m.topics);
+        if (doc.kind && Object.prototype.hasOwnProperty.call(m.typeBias, doc.kind)) {
+          m.typeBias[doc.kind] = Math.min(40, Math.round((Number(m.typeBias[doc.kind]) + boost) * 100) / 100);
+        }
+        if (actKind === 'share') m.totalShares++;
+        else if (actKind === 'post') m.totalPostsFromSearch++;
+        saveSoon();
+      }
+      function ai2BuildCorpus() {
+        const docs = [];
+        // Posts
+        (state.posts || []).slice(0, 60).forEach(p => {
+          if (!p || !p.id) return;
+          const t = String(p.body || p.mediaLbl || '').trim();
+          docs.push({
+            id: p.id, kind: 'post', refId: p.id,
+            title: clean(p.mediaLbl || t.slice(0, 58) || 'Community Post', 64),
+            snippet: clean(t, 140),
+            author: p.name || 'Sparzi Member',
+            authorId: p.authorId,
+            tags: Array.isArray(p.tags) ? p.tags.slice(0, 5) : [],
+            tone: p.tone || 'none',
+            popularity: Math.min(100, (p.likes || 0) + (p.comments?.length || 0) * 6)
+          });
+        });
+        // Videos & 30s Reels
+        (state.watch || []).slice(0, 36).forEach(w => {
+          if (!w || !w.id) return;
+          docs.push({
+            id: w.id, kind: 'video', refId: w.id,
+            title: clean(w.title || 'Sparzi Video', 64),
+            snippet: clean(`${w.durLabel || fmtDur(w.dur || 180)} · ${w.cat || 'Watch'} · ${w.cap || ''}`, 140),
+            author: w.creator || 'Creator',
+            authorId: w.creatorId,
+            tags: [String(w.cat || 'video').toLowerCase(), w.isReel ? 'reels' : 'video', 'watch'],
+            tone: w.tone || 'studio',
+            popularity: Math.min(100, Math.round((w.likes || 0) * 0.08))
+          });
+        });
+        // Circles (including 30-min auto-created Circles!)
+        (state.circles || []).slice(0, 40).forEach(c => {
+          if (!c || !c.id) return;
+          docs.push({
+            id: c.id, kind: 'circle', refId: c.id,
+            title: clean(c.name || 'Circle', 64),
+            snippet: clean(`${c.cat || 'Community'} · ${c.members || 0} members · ${c.desc || ''}`, 140),
+            author: c.createdByBot || 'Sparzi Community',
+            tags: [ai2CleanTok(c.cat), ...(c.channels || []).map(ai2CleanTok)].filter(Boolean).slice(0, 5),
+            tone: c.tone || 'nature',
+            popularity: Math.min(100, Math.round((c.members || 0) * 0.015))
+          });
+        });
+        // People & Bots
+        const seenP = new Set();
+        [...(typeof PERSONAS !== 'undefined' ? PERSONAS : []), ...(typeof BOT_PROFILES !== 'undefined' ? BOT_PROFILES : [])].forEach(u => {
+          if (!u || !u.id || seenP.has(u.id)) return;
+          seenP.add(u.id);
+          docs.push({
+            id: u.id, kind: 'person', refId: u.id,
+            title: clean(u.displayName || u.name || 'Member', 50),
+            snippet: clean(`@${u.handle || 'sparzi.demo'} · ${u.bio || 'Active Sparzi member'}`, 140),
+            author: u.displayName || '',
+            authorId: u.id,
+            tags: Array.isArray(u.interests) ? u.interests.slice(0, 5) : ['community'],
+            tone: 'cafe',
+            popularity: 45
+          });
+        });
+        return docs;
+      }
+      function ai2Search(query, filter = 'all', limit = 16) {
+        const docs = ai2BuildCorpus();
+        const m = ensureSparkSearchMl();
+        const tokens = ai2Tokenize(query);
+        const out = [];
+        // Merge learned topics from Search ML + Spark ML + Bot Social ML for richer personalization
+        const mergedTopics = Object.assign({}, m.topics);
+        try {
+          if (state.sparkMl && state.sparkMl.tags) {
+            Object.entries(state.sparkMl.tags).forEach(([k, v]) => {
+              if (!AI2_UNSAFE.has(k) && v > 0) mergedTopics[k] = (mergedTopics[k] || 0) + v * 0.4;
+            });
+          }
+          if (state.botSocialMl && state.botSocialMl.userTopics) {
+            Object.entries(state.botSocialMl.userTopics).forEach(([k, v]) => {
+              if (!AI2_UNSAFE.has(k) && v > 0) mergedTopics[k] = (mergedTopics[k] || 0) + v * 0.25;
+            });
+          }
+        } catch {}
+
+        for (const doc of docs) {
+          if (filter !== 'all' && doc.kind !== filter) continue;
+          const tLow = doc.title.toLowerCase(), sLow = doc.snippet.toLowerCase(), aLow = String(doc.author || '').toLowerCase();
+          const tags = (doc.tags || []).map(ai2CleanTok).filter(Boolean);
+          let lexical = 0;
+          if (tokens.length > 0) {
+            for (const tok of tokens) {
+              if (tLow.includes(tok)) lexical += 32;
+              if (tags.some(x => x === tok || x.includes(tok))) lexical += 24;
+              if (aLow.includes(tok)) lexical += 18;
+              if (sLow.includes(tok)) lexical += 14;
+            }
+            if (lexical === 0) continue;
+          } else {
+            lexical = 20;
+          }
+          let mlBoost = 0;
+          tags.forEach(x => { const w = Number(mergedTopics[x] || 0); if (w > 0) mlBoost += Math.min(14, w * 1.4); });
+          ai2Tokenize(`${tLow} ${sLow}`).slice(0, 5).forEach(x => { const w = Number(mergedTopics[x] || 0); if (w > 0) mlBoost += Math.min(6, w * 0.6); });
+          const tb = Number(m.typeBias[doc.kind] || 0);
+          if (tb > 0) mlBoost += Math.min(10, tb * 0.5);
+          const pop = Math.min(12, Number(doc.popularity || 0) * 0.12);
+          const score = Math.round((lexical + Math.min(32, mlBoost) + pop) * 100) / 100;
+          const pct = Math.max(42, Math.min(99, Math.round(48 + Math.min(51, score * 0.55))));
+          out.push({ doc, score, pct, personalized: mlBoost >= 2.5 });
+        }
+        out.sort((a, b) => b.score - a.score);
+        return out.slice(0, limit);
+      }
+      function ai2Suggestions(limit = 6) {
+        const m = ensureSparkSearchMl();
+        const learned = Object.entries(m.topics).filter(([k, v]) => !AI2_UNSAFE.has(k) && v > 0).sort((a, b) => b[1] - a[1]).map(([k]) => k);
+        const defaults = ['sunset', 'music', 'coffee', 'design', 'hiking', 'garden', 'piano', 'photos'];
+        const out = [];
+        for (const t of [...learned, ...defaults]) {
+          if (t && !out.includes(t)) out.push(t);
+          if (out.length >= limit) break;
+        }
+        return out;
+      }
+      function ai2OpenShareSheet(doc) {
+        if (!doc) return;
+        const h = document.getElementById('modalHost');
+        const convs = Array.isArray(state.convs) ? state.convs.slice(0, 8) : [];
+        const shareText = doc.kind === 'circle'
+          ? `Check out the “${doc.title}” Circle on Sparzi! ${doc.snippet}`
+          : doc.kind === 'video'
+            ? `Found a great video on Sparzi: “${doc.title}” — ${doc.snippet}`
+            : doc.kind === 'person'
+              ? `Connect with ${doc.title} on Sparzi! ${doc.snippet}`
+              : `Saw this on Sparzi and thought of you: “${doc.title}” — ${doc.snippet}`;
+        h.hidden = false;
+        h.innerHTML = `<div class="modal-bg" id="mbg"><div class="modal" role="dialog" aria-modal="true" aria-label="Share with friends" style="gap:10px;">
+          <div class="rb"><h3 class="t-s">↗ Share with Friends</h3><button class="ico-btn" id="mclose" type="button" aria-label="Close">✕</button></div>
+          <div class="ai2-sr-card pers" style="padding:9px 11px;">
+            <strong style="font-size:13px;">${esc(doc.title)}</strong>
+            <span class="t-2" style="font-size:11.5px;">${esc(doc.snippet.slice(0, 110))}</span>
+          </div>
+          <div class="col" style="gap:6px;max-height:240px;overflow-y:auto;">
+            ${convs.length ? convs.map(cv => `<button class="btn btn-s btn-w" data-shcv="${esc(cv.id)}" type="button" style="justify-content:space-between;min-height:44px;padding:0 12px;">
+              <span class="row" style="gap:8px;min-width:0;"><span class="av" style="width:28px;height:28px;font-size:11px;background:${esc(cv.color||'#2563EB')};">${esc(cv.initials||'FR')}</span><strong style="font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(cv.name)}</strong></span>
+              <span style="color:var(--em-hi);font-weight:800;font-size:12px;">Send ↗</span>
+            </button>`).join('') : '<p class="t-m">Start a conversation in Messages first to share with friends.</p>'}
+          </div>
+          <button id="shAsPost" class="btn btn-p btn-w" type="button">✎ Post to My Feed Instead</button>
+        </div></div>`;
+        const close = () => closeModal();
+        h.querySelector('#mclose').onclick = close;
+        h.querySelector('#mbg').onclick = (e) => { if (e.target.id === 'mbg') close(); };
+        h.querySelectorAll('[data-shcv]').forEach(btn => btn.onclick = () => {
+          const cvId = btn.getAttribute('data-shcv');
+          const cv = (state.convs || []).find(x => x.id === cvId);
+          if (!cv) return;
+          if (!Array.isArray(cv.msgs)) cv.msgs = [];
+          cv.msgs.push({ id: `m-ai-${Date.now()}`, sid: state.user?.id || 'me', body: shareText, time: 'Just now', rx: [] });
+          cv.prev = shareText.slice(0, 56);
+          cv.time = 'Just now';
+          ai2RecordAction(doc, 'share');
+          save();
+          close();
+          toast(`Shared with ${cv.name}! Spark AI learned your interest.`);
+          const sub = document.getElementById('ai2SubHdr');
+          if (sub) sub.textContent = ai2HeaderStatus();
+        });
+        h.querySelector('#shAsPost').onclick = () => {
+          ai2RecordAction(doc, 'post');
+          draft.body = shareText.slice(0, 260);
+          draft.tags = (doc.tags || []).slice(0, 4).join(' ');
+          if (doc.tone) draft.tone = doc.tone;
+          close();
+          go('create');
+          toast('Draft ready in Create Post!');
+        };
+      }
+      function ai2OpenDoc(doc) {
+        if (!doc) return;
+        ai2RecordAction(doc, 'open');
+        if (doc.kind === 'circle') { state.selCircle = doc.refId; go('circles'); }
+        else if (doc.kind === 'video') { state.playingId = doc.refId; go('watch'); }
+        else if (doc.kind === 'person') {
+          if (typeof openUserProfile === 'function') openUserProfile(doc.refId);
+          else go('people');
+        } else {
+          go('home');
+          toast(`Opened “${doc.title}” on Home Feed`);
+        }
+      }
+      function ai2HeaderStatus() {
+        const m = ensureSparkSearchMl();
+        const top = ai2Suggestions(2);
+        return `${m.totalSearches} searches · ${m.totalShares} shares · Focus: #${top[0]}`;
+      }
+
+      // Upgraded Multi-Intent Spark AI 2.0 Intelligence Engine
       function generateSparkAiReply(raw) {
-        const t = String(raw || '').toLowerCase();
-        // Gentle youth-safety & privacy guard (local demo only)
-        if (/(\b\d{3}[-.\s]?\d{3}[-.\s]?\d{4}\b|\b\S+@\S+\.\S+\b)/.test(raw)) {
-          return { text: 'Heads up — please don’t share phone numbers, emails, or personal info! This demo uses fictional info only to protect your privacy.', action: { type: 'settings', label: 'Review Safety Settings' } };
+        const textRaw = String(raw || '').trim();
+        const t = textRaw.toLowerCase();
+        const m = ensureSparkSearchMl();
+        const topLearned = ai2Suggestions(3);
+
+        // Safety & privacy shield
+        if (/(\b\d{3}[-.\s]?\d{3}[-.\s]?\d{4}\b|\b\S+@\S+\.\S+\b)/.test(textRaw)) {
+          return { text: 'Safety Shield: Please don’t share phone numbers, emails, or personal info! Sparzi keeps chats private and safe.', action: { type: 'settings', label: 'Review Safety Settings' } };
         }
-        if (/(harm|bully|hate|hurt myself|suicide|address|password)/.test(t)) {
-          return { text: 'I’m here to help keep Sparzi kind and safe. If something feels unsafe, you can mute, block, or report anytime from any post or chat — or talk with a trusted adult.', action: { type: 'settings', label: 'Open Safety Controls' } };
+        if (/(hurt myself|suicide|self.?harm)/.test(t)) {
+          return { text: 'You matter. If you’re having a hard time, please reach out to a trusted adult or call/text 988 (free, 24/7 crisis support).', action: { type: 'settings', label: 'Safety & Support' } };
         }
-        if (/(write|draft|post|idea|caption)/.test(t)) {
-          const drafts = [
-            { text: 'Here’s a fresh post you can share right now:\n“Checking in with friends! What’s one app, song, or hobby keeping you inspired this week?”', draftBody: 'Checking in with friends! What’s one app, song, or hobby keeping you inspired this week?', tags: 'sparzi friends lifestyle', tone: 'cafe' },
-            { text: 'Try this photo caption idea:\n“Weekend reset: good coffee, fresh air, and a walk with the camera. Drop your favorite photo from this week below!”', draftBody: 'Weekend reset: good coffee, fresh air, and a walk with the camera. Drop your favorite photo from this week below!', tags: 'photography weekend travel', tone: 'sunset' },
-            { text: 'Here’s an engaging question for Indie Builders:\n“Big poll idea — what matters most in a social app: privacy controls, clean design, or zero ad clutter?”', draftBody: 'What matters most in a social app: privacy controls, clean design, or zero ad clutter?', tags: 'design privacy sparzi', tone: 'studio' }
-          ];
-          const d = drafts[Math.floor(Math.random() * drafts.length)];
-          return { text: d.text, action: { type: 'use_draft', label: 'Use in Create Post', draftBody: d.draftBody, tags: d.tags, tone: d.tone } };
+
+        // Follow-up refinement memory ("make it shorter", "more chill", "add hashtags", "another")
+        if (m.lastDraft && /(shorter|concise|brief|chill|calm|friendly|hashtag|more tag|rewrite|another|polish)/.test(t)) {
+          let body = m.lastDraft.body;
+          let tags = m.lastDraft.tags;
+          if (/shorter|concise|brief/.test(t)) {
+            body = body.split(/[.!?]/)[0].trim() + '.';
+          } else if (/chill|calm/.test(t)) {
+            body = `Slowing down for a minute — ${body.charAt(0).toLowerCase() + body.slice(1)}`;
+          } else if (/hashtag|more tag/.test(t)) {
+            tags = Array.from(new Set([...ai2Tokenize(tags), ...topLearned, 'sparzi'])).slice(0, 5).join(' ');
+          } else {
+            body = `Fresh angle: ${body} What’s your honest take?`;
+          }
+          m.lastDraft = { body, tags, tone: m.lastDraft.tone || 'cafe' };
+          return {
+            text: `Refined draft based on our chat:\n“${body}”\n#${tags.split(' ').join(' #')}`,
+            action: { type: 'use_draft', label: 'Open Refined Draft', draftBody: body, tags, tone: m.lastDraft.tone }
+          };
         }
+
+        // Multi-intent: Write/draft a post about a specific topic!
+        const draftMatch = textRaw.match(/(?:write|draft|create|idea for|caption for).*?(?:about|on|for)\s+([a-z0-9\s]{2,32})/i);
+        if (draftMatch || /(write a post|post idea|caption|draft)/.test(t)) {
+          const topicRaw = draftMatch ? clean(draftMatch[1], 24) : topLearned[0];
+          const topicTok = ai2CleanTok(topicRaw.split(/\s+/)[0]) || topLearned[0];
+          const body = `Taking a second to appreciate ${topicRaw} today — honestly makes the whole day feel lighter. What’s one ${topicTok} moment you’d recommend?`;
+          const tags = Array.from(new Set([topicTok, ...topLearned.slice(0, 2), 'sparzi'])).join(' ');
+          m.lastDraft = { body, tags, tone: topicTok.includes('music') ? 'music' : topicTok.includes('garden') ? 'nature' : 'cafe' };
+          ai2RecordQuery(topicRaw, [topicTok]);
+          return {
+            text: `Tailored draft for #${topicTok} (personalized from your activity):\n“${body}”\n\nAsk me “make it shorter”, “more chill”, or “add hashtags” to refine it!`,
+            action: { type: 'use_draft', label: 'Use Draft in Create Post', draftBody: body, tags, tone: m.lastDraft.tone }
+          };
+        }
+
         if (/(tag|hashtag)/.test(t)) {
-          return { text: 'Here are popular discovery #tags across Sparzi groups:\n#sparzi #photography #travel #music #food #garden #design #tech #lifestyle', action: { type: 'use_tags', label: 'Add Tags to Draft', tags: 'sparzi photography lifestyle music' } };
+          const tags = Array.from(new Set([...ai2Tokenize(textRaw), ...topLearned, 'community', 'sparzi'])).slice(0, 5);
+          return {
+            text: `Smart hashtags matched to your interests & searches:\n${tags.map(x => '#' + x).join(' ')}`,
+            action: { type: 'use_tags', label: 'Add #Tags to Post', tags: tags.join(' ') }
+          };
         }
-        if (/(circle|group|community|recommend)/.test(t)) {
-          const pick = state.circles.find(c => !c.joined) || state.circles[0];
-          return { text: `Check out ${pick.name} (${pick.cat}, ${pick.members.toLocaleString()} members): ${pick.desc}`, action: { type: 'open_circle', label: `Open ${pick.name}`, cid: pick.id } };
+
+        if (/(spark score|algorithm|ranking|engine)/.test(t)) {
+          const ea = (typeof getEffectiveAlgorithm === 'function') ? getEffectiveAlgorithm(state.user) : null;
+          return {
+            text: `Spark Engine v1.6 + Bot Social ML:\n• Active Lens: ${ea?.name || 'Balanced Spark'}\n• Uses interest match, circle/friend bond, quality, engagement, freshness, and bounded Bot Social ML affinity (+0–12).\n• Zero hidden ad trackers or cross-site surveillance.`,
+            action: { type: 'open_search', label: 'Explore Personalized Search', query: topLearned[0] }
+          };
         }
-        if (/(live|stream|broadcast|go live)/.test(t)) {
-          return { text: `There are ${state.liveRooms.length} simulated Live Rooms happening right now! You can watch live chat, send floating reactions, or preview hosting your own room.`, action: { type: 'open_live', label: 'Open Sparzi Live' } };
+
+        if (/(safe|privacy|youth|teen|shield|dm|guideline)/.test(t)) {
+          return {
+            text: `Your Sparzi Safety Shields:\n• Private profile: ${state.settings.privateProfile ? 'On' : 'Off'}\n• Youth Safety Mode: ${state.settings.youthSafetyMode ? 'On' : 'Off'}\n• 13+ Age-Gate Fail-Safe: Active\n• DM policy: ${state.settings.dmPolicy.replace(/_/g,' ')}`,
+            action: { type: 'settings', label: 'Open Safety Settings' }
+          };
         }
-        if (/(spark score|algorithm|rank|engine|for you)/.test(t)) {
-          const ea = getEffectiveAlgorithm(state.user); const aw = safeSparkWeights(ea?.weights); const pct = k => Math.round((aw[k] || 0) * 100);
-          return { text: `Spark Engine v1.6 (${ea?.name || 'Balanced Spark'} · ${ea?.code || 'SPARK'}) scores every eligible post out of 100:\n• Interest (${pct('interest')}%)\n• Connection (${pct('connection')}%)\n• Quality (${pct('quality')}%)\n• Engagement (${pct('engagement')}%)\n• Freshness (${pct('freshness')}%)\n• Discovery (${pct('discovery')}%)\nSpark Shield filters out blocked, unsafe, or non-age-appropriate items first!` };
+
+        if (/(live|stream)/.test(t)) {
+          return { text: 'Live rooms are running now — jump into a calm chat or start your own live moment.', action: { type: 'open_live', label: 'Open Live Rooms' } };
         }
-        if (/(safe|privacy|youth|teen|shield|dm)/.test(t)) {
-          return { text: `Your current shields:\n• Private profile: ${state.settings.privateProfile ? 'On' : 'Off'}\n• Youth Safety Mode: ${state.settings.youthSafetyMode ? 'On' : 'Off'}\n• DM policy: ${state.settings.dmPolicy.replace(/_/g,' ')}\n• Content filter: ${state.settings.contentFilter}`, action: { type: 'settings', label: 'Adjust Privacy & Safety' } };
+
+        // Intelligent live search fallback: query the real personalized Search Engine and return the top match!
+        const hits = ai2Search(textRaw, 'all', 3);
+        if (hits.length > 0) {
+          ai2RecordQuery(textRaw, hits[0].doc.tags || []);
+          const lines = hits.map((h, i) => `${i + 1}. [${h.doc.kind.toUpperCase()} · ${h.pct}%] ${h.doc.title}`);
+          const topDoc = hits[0].doc;
+          return {
+            text: `I searched Sparzi for “${clean(textRaw, 48)}” and found ${hits.length} personalized ${hits.length === 1 ? 'match' : 'matches'}:\n${lines.join('\n')}\n\nTap below to share the top result or view all matches in Search!`,
+            action: { type: 'open_search', label: `Open All Results for “${clean(textRaw, 22)}”`, query: textRaw },
+            topDoc
+          };
         }
-        if (/(daily|prompt|icebreaker|question)/.test(t)) {
-          const prompts = [
-            '“If your favorite song were a color palette, what three colors would it be?”',
-            '“What’s one small craft, build, or recipe you want to try this weekend?”',
-            '“Drop a photo of the sky or window view near you right now!”'
-          ];
-          const p = prompts[Math.floor(Math.random() * prompts.length)];
-          return { text: `Today’s Circle icebreaker:\n${p}`, action: { type: 'use_draft', label: 'Post This Prompt', draftBody: p.replace(/[“”]/g, ''), tags: 'daily spark community', tone: 'cafe' } };
-        }
-        if (/(photo|camera|travel|trip|walk|weekend)/.test(t)) {
-          return { text: 'Photo tip: try shooting near morning or late-afternoon golden light for crisp natural color! You can also join Elena’s live weekend photo walk right now.', action: { type: 'open_live_id', label: 'Join Photo Walk Live', lid: 'lv-1' } };
-        }
-        return { text: 'Got it! Remember I’m a simulated local Spark AI (no external servers or tracking). Try asking me to “write a post”, “suggest #tags”, “find a Circle”, “explain Spark Score”, or “open Live”.', action: { type: 'use_draft', label: 'Start a New Post', draftBody: clean(raw, 220), tags: 'sparzi', tone: 'none' } };
+
+        return {
+          text: `Spark AI 2.0 (on-device): Try searching for “${topLearned[0]}”, asking me to “write a post about ${topLearned[0]}”, “find a Circle”, or switching to the 🔎 Search tab to discover & share content with friends!`,
+          action: { type: 'open_search', label: `Search “${topLearned[0]}”`, query: topLearned[0] }
+        };
       }
 
       function rAi(vp) {
-        const prompts = [
-          'Write a post',
-          'Suggest #tags',
-          'Find a Circle',
-          'Open Live',
-          'Explain Spark Score',
-          'Safety tips',
-          'Daily prompt'
-        ];
+        const m = ensureSparkSearchMl();
+        const prompts = ['Write a post about ' + ai2Suggestions(1)[0], 'Suggest #tags', 'Explain Spark Score', 'Find a Circle', 'Safety tips', 'Make it shorter'];
+        const kindIcon = { post: '✎', video: '🎬', circle: '🫧', person: '👤' };
+
         vp.innerHTML = `<div class="chat-wrap">
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 14px;background:var(--card);border-bottom:1px solid var(--em-brd);flex-shrink:0;">
+          <div class="ai2-hdr">
             <div class="row" style="gap:9px;min-width:0;">
               <div class="av" style="background:linear-gradient(135deg,#18D857,#2563EB);border-color:var(--em-hi);width:38px;height:38px;">${ico.spark}</div>
-              <div class="col" style="gap:1px;min-width:0;"><strong style="font-size:14.5px;">Spark AI <span class="pill p-em" style="margin-left:4px;font-size:9.5px;">LOCAL DEMO</span></strong><span class="t-m" style="font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Private on-device helper · Zero PII sent</span></div>
+              <div class="col" style="gap:1px;min-width:0;">
+                <strong style="font-size:14.5px;display:flex;align-items:center;gap:5px;">Spark AI 2.0 <span class="pill p-em" style="font-size:9px;padding:1px 6px;">BETA</span></strong>
+                <span id="ai2SubHdr" class="t-m" style="font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(ai2HeaderStatus())}</span>
+              </div>
             </div>
-            <button id="aiReset" class="chip" style="min-height:34px;font-size:11.5px;padding:0 11px;" type="button">Reset</button>
+            <button id="aiReset" class="chip" style="min-height:32px;font-size:11px;padding:0 10px;" type="button">Reset</button>
           </div>
-          <div class="rail" style="padding:8px 12px;background:var(--deep);border-bottom:1px solid var(--b-sub);flex-shrink:0;">
-            ${prompts.map(pr => `<button class="chip ai-chip" data-aip="${esc(pr)}" type="button" style="min-height:34px;font-size:12px;padding:0 12px;">${esc(pr)}</button>`).join('')}
+          <div class="ai2-tabs" role="tablist" aria-label="Spark AI modes">
+            <button class="ai2-tab ${ai2Tab==='search'?'on':''}" data-ai2t="search" type="button" role="tab">🔎 Search</button>
+            <button class="ai2-tab ${ai2Tab==='chat'?'on':''}" data-ai2t="chat" type="button" role="tab">✦ Ask AI</button>
+            <button class="ai2-tab ${ai2Tab==='ideas'?'on':''}" data-ai2t="ideas" type="button" role="tab">💡 Ideas</button>
           </div>
-          <div id="aiScroll" class="chat-scroll">
-            ${state.aiMsgs.map(m => {
-              const me = m.role === 'user';
-              return `<div class="bub ${me ? 'b-me' : 'b-th'}" style="${me ? '' : 'border-color:var(--em-brd);'}">
-                <div style="white-space:pre-line;">${esc(m.text)}</div>
-                ${m.action ? `<button class="btn btn-p btn-sm" data-aia="${m.id}" type="button" style="margin-top:8px;min-height:36px;font-size:12px;">${esc(m.action.label)}</button>` : ''}
-                <div style="font-size:10px;opacity:.72;margin-top:4px;">${me ? 'You' : 'Spark AI · simulated'} · ${esc(m.time || 'Now')}</div>
-              </div>`;
-            }).join('')}
+
+          <div id="ai2PaneSearch" style="display:${ai2Tab==='search'?'flex':'none'};flex-direction:column;flex:1;min-height:0;">
+            <div class="ai2-search-row">
+              <input id="ai2SearchInp" class="inp" type="search" value="${esc(ai2Query)}" placeholder="Search posts, videos, Circles, people…" autocomplete="off" style="min-height:42px;border-radius:999px;font-size:15px;padding:8px 14px;flex:1;min-width:0;"/>
+              <button id="ai2SearchGo" class="btn btn-p btn-sm" type="button" style="min-height:42px;padding:0 14px;flex-shrink:0;">Go</button>
+            </div>
+            <div class="rail" style="padding:7px 12px;background:var(--deep);border-bottom:1px solid var(--b-sub);flex-shrink:0;">
+              ${[['all','All'],['post','Posts'],['video','Videos'],['circle','Circles'],['person','People']].map(([k,l])=>`<button class="chip ${ai2Filter===k?'on':''}" data-ai2f="${k}" type="button" style="min-height:30px;font-size:11.5px;padding:0 11px;">${l}</button>`).join('')}
+            </div>
+            <div id="ai2Results" class="ai2-body"></div>
           </div>
-          <div id="aiDock" class="ai-dock">
-            <input id="aiInp" class="inp" placeholder="Ask Spark AI for ideas, tags, or help…" autocomplete="off" style="min-height:44px;border-radius:999px;font-size:16px;padding:10px 14px;flex:1;min-width:0;"/>
-            <button id="aiSend" class="btn btn-p btn-sm" style="min-height:44px;padding:0 16px;flex-shrink:0;" type="button">Ask</button>
+
+          <div id="ai2PaneChat" style="display:${ai2Tab==='chat'?'flex':'none'};flex-direction:column;flex:1;min-height:0;">
+            <div class="rail" style="padding:7px 12px;background:var(--deep);border-bottom:1px solid var(--b-sub);flex-shrink:0;">
+              ${prompts.map(pr => `<button class="chip ai-chip" data-aip="${esc(pr)}" type="button" style="min-height:32px;font-size:11.5px;padding:0 11px;">${esc(pr)}</button>`).join('')}
+            </div>
+            <div id="aiScroll" class="chat-scroll"></div>
+            <div id="aiDock" class="ai-dock">
+              <input id="aiInp" class="inp" placeholder="Ask Spark AI to draft, search, or refine…" autocomplete="off" style="min-height:44px;border-radius:999px;font-size:16px;padding:10px 14px;flex:1;min-width:0;"/>
+              <button id="aiSend" class="btn btn-p btn-sm" style="min-height:44px;padding:0 16px;flex-shrink:0;" type="button">Ask</button>
+            </div>
+          </div>
+
+          <div id="ai2PaneIdeas" style="display:${ai2Tab==='ideas'?'flex':'none'};flex-direction:column;flex:1;min-height:0;">
+            <div id="ai2IdeasBody" class="ai2-body"></div>
           </div>
         </div>`;
-        const sc = vp.querySelector('#aiScroll'); sc.scrollTop = sc.scrollHeight;
+
+        const renderSearchResults = (logQuery = false) => {
+          const box = vp.querySelector('#ai2Results');
+          if (!box) return;
+          if (logQuery && ai2Query.trim()) {
+            ai2RecordQuery(ai2Query.trim());
+            const sub = vp.querySelector('#ai2SubHdr');
+            if (sub) sub.textContent = ai2HeaderStatus();
+          }
+          const suggs = ai2Suggestions(6);
+          const results = ai2Search(ai2Query, ai2Filter, 18);
+          const recHtml = (!ai2Query.trim() && m.recentQueries.length)
+            ? `<div class="col" style="gap:5px;"><span class="t-m" style="font-size:10.5px;text-transform:uppercase;letter-spacing:.04em;">Recent Searches</span><div class="row wrap" style="gap:5px;">${m.recentQueries.slice(0,5).map(rq => `<button class="chip" data-rq="${esc(rq)}" type="button" style="min-height:28px;font-size:11px;padding:0 10px;">🕒 ${esc(rq)}</button>`).join('')}</div></div>`
+            : '';
+          const suggHtml = !ai2Query.trim()
+            ? `<div class="col" style="gap:5px;"><span class="t-m" style="font-size:10.5px;text-transform:uppercase;letter-spacing:.04em;">Personalized For You</span><div class="row wrap" style="gap:5px;">${suggs.map(sg => `<button class="chip ai-chip" data-rq="${esc(sg)}" type="button" style="min-height:28px;font-size:11px;padding:0 10px;">#${esc(sg)}</button>`).join('')}</div></div>`
+            : '';
+          const listHtml = results.length
+            ? results.map((r, idx) => `<div class="ai2-sr-card ${r.personalized?'pers':''}">
+                <div class="ai2-sr-meta">
+                  <span style="font-weight:800;color:var(--txt);">${kindIcon[r.doc.kind]||'✦'} ${esc(r.doc.kind.toUpperCase())}${r.doc.author ? ` · ${esc(r.doc.author)}` : ''}</span>
+                  <span class="row" style="gap:4px;">${r.personalized?'<span class="pill p-em" style="font-size:9px;padding:1px 6px;">Personalized</span>':''}<span class="pill p-i" style="font-size:9px;padding:1px 6px;">${r.pct}% match</span></span>
+                </div>
+                <strong style="font-size:13.5px;color:var(--txt);line-height:1.25;">${esc(r.doc.title)}</strong>
+                <p class="t-2" style="font-size:12px;line-height:1.38;">${esc(r.doc.snippet)}</p>
+                <div class="ai2-sr-acts">
+                  <button class="btn btn-s" data-sr-open="${idx}" type="button">Open</button>
+                  <button class="btn btn-s" data-sr-post="${idx}" type="button">✎ Post</button>
+                  <button class="btn btn-p" data-sr-share="${idx}" type="button">↗ Share</button>
+                </div>
+              </div>`).join('')
+            : `<div class="card" style="text-align:center;gap:8px;"><strong style="font-size:13.5px;">No exact matches for “${esc(ai2Query)}”</strong><p class="t-m" style="font-size:12px;">Try a broader keyword or ask Spark AI to draft a post about it!</p><button id="ai2AskFallback" class="btn btn-p btn-sm" type="button" style="align-self:center;">✦ Ask Spark AI Instead</button></div>`;
+          box.innerHTML = `${recHtml}${suggHtml}${listHtml}`;
+          box.querySelectorAll('[data-rq]').forEach(b => b.onclick = () => {
+            ai2Query = b.getAttribute('data-rq') || '';
+            const inp = vp.querySelector('#ai2SearchInp');
+            if (inp) inp.value = ai2Query;
+            renderSearchResults(true);
+          });
+          box.querySelectorAll('[data-sr-open]').forEach(b => b.onclick = () => ai2OpenDoc(results[Number(b.getAttribute('data-sr-open'))]?.doc));
+          box.querySelectorAll('[data-sr-post]').forEach(b => b.onclick = () => {
+            const doc = results[Number(b.getAttribute('data-sr-post'))]?.doc;
+            if (!doc) return;
+            ai2RecordAction(doc, 'post');
+            draft.body = `${doc.title} — ${doc.snippet}`.slice(0, 260);
+            draft.tags = (doc.tags || []).slice(0, 4).join(' ');
+            if (doc.tone) draft.tone = doc.tone;
+            go('create'); toast('Loaded into Create Post!');
+          });
+          box.querySelectorAll('[data-sr-share]').forEach(b => b.onclick = () => ai2OpenShareSheet(results[Number(b.getAttribute('data-sr-share'))]?.doc));
+          const fb = box.querySelector('#ai2AskFallback');
+          if (fb) fb.onclick = () => { switchTab('chat'); sendPrompt(`Write a post about ${ai2Query}`); };
+        };
+
+        const renderChat = () => {
+          const sc = vp.querySelector('#aiScroll');
+          if (!sc) return;
+          sc.innerHTML = state.aiMsgs.map(msg => {
+            const me = msg.role === 'user';
+            return `<div class="bub ${me ? 'b-me' : 'b-th'}" style="${me ? '' : 'border-color:var(--em-brd);'}">
+              <div style="white-space:pre-line;">${esc(msg.text)}</div>
+              ${msg.action ? `<button class="btn btn-p btn-sm" data-aia="${msg.id}" type="button" style="margin-top:8px;min-height:34px;font-size:12px;">${esc(msg.action.label)}</button>` : ''}
+              <div style="font-size:10px;opacity:.72;margin-top:4px;">${me ? 'You' : 'Spark AI 2.0 · on-device'} · ${esc(msg.time || 'Now')}</div>
+            </div>`;
+          }).join('');
+          sc.scrollTop = sc.scrollHeight;
+          sc.querySelectorAll('[data-aia]').forEach(b => b.onclick = () => {
+            const msg = state.aiMsgs.find(x => x.id === b.getAttribute('data-aia'));
+            const act = msg && msg.action; if (!act) return;
+            if (act.type === 'use_draft') { draft.body = act.draftBody || draft.body; draft.tags = act.tags || draft.tags; if (!draft.media && act.tone) draft.tone = act.tone; go('create'); toast('Draft copied to Create Post'); }
+            else if (act.type === 'use_tags') { draft.tags = act.tags || draft.tags; go('create'); toast('Hashtags added to Create Post'); }
+            else if (act.type === 'open_circle') { state.selCircle = act.cid; go('circles'); }
+            else if (act.type === 'open_live') { state.liveTab = 'rooms'; state.selLive = null; go('live'); }
+            else if (act.type === 'open_live_id') { state.selLive = act.lid; state.liveTab = 'rooms'; go('live'); }
+            else if (act.type === 'settings') { go('settings'); }
+            else if (act.type === 'open_search') {
+              ai2Query = act.query || '';
+              const si = vp.querySelector('#ai2SearchInp');
+              if (si) si.value = ai2Query;
+              switchTab('search');
+              renderSearchResults(false);
+            }
+          });
+        };
+
+        const renderIdeas = () => {
+          const box = vp.querySelector('#ai2IdeasBody');
+          if (!box) return;
+          const topics = ai2Suggestions(4);
+          const ideas = topics.map((tp, i) => ({
+            topic: tp,
+            title: i === 0 ? `Share your favorite #${tp} moment` : i === 1 ? `Quick #${tp} tip or poll` : i === 2 ? `Ask your Circle about #${tp}` : `Fresh #${tp} photo or 0:30 Reel`,
+            body: i === 0 ? `Still loving #${tp} this week — honestly one of the highlights of my day. Drop yours below!` : i === 1 ? `Hot take on #${tp}: keeping it simple beats overthinking it every time. Agree or disagree?` : i === 2 ? `Anyone else exploring #${tp} lately? Share your best recommendation for the feed!` : `Captured a quick #${tp} update today — turning sound up for the 0:30 calm piano Reel!`,
+            tags: `${tp} sparzi community`
+          }));
+          box.innerHTML = `<div class="card" style="border-color:var(--em-brd);gap:6px;">
+              <strong style="font-size:13.5px;color:var(--em-hi);">💡 Tailored Post &amp; Share Ideas</strong>
+              <span class="t-2" style="font-size:12px;">Learned from your searches (${m.totalSearches}), shares (${m.totalShares}), and Spark ML interests.</span>
+            </div>
+            ${ideas.map((id, idx) => `<div class="ai2-sr-card pers">
+              <div class="ai2-sr-meta"><strong style="color:var(--txt);">#${esc(id.topic)}</strong><span class="pill p-em" style="font-size:9px;padding:1px 6px;">For You</span></div>
+              <strong style="font-size:13.5px;">${esc(id.title)}</strong>
+              <p class="t-2" style="font-size:12px;line-height:1.38;">“${esc(id.body)}”</p>
+              <div class="ai2-sr-acts">
+                <button class="btn btn-p" data-idea-post="${idx}" type="button">✎ Use Draft</button>
+                <button class="btn btn-s" data-idea-share="${idx}" type="button">↗ Share Idea</button>
+                <button class="btn btn-s" data-idea-search="${esc(id.topic)}" type="button">🔎 Find #${esc(id.topic)}</button>
+              </div>
+            </div>`).join('')}`;
+          box.querySelectorAll('[data-idea-post]').forEach(b => b.onclick = () => {
+            const it = ideas[Number(b.getAttribute('data-idea-post'))];
+            m.lastDraft = { body: it.body, tags: it.tags, tone: 'cafe' };
+            draft.body = it.body; draft.tags = it.tags;
+            go('create'); toast('Idea loaded into Create Post!');
+          });
+          box.querySelectorAll('[data-idea-share]').forEach(b => b.onclick = () => {
+            const it = ideas[Number(b.getAttribute('data-idea-share'))];
+            ai2OpenShareSheet({ kind: 'post', title: it.title, snippet: it.body, tags: [it.topic], tone: 'cafe' });
+          });
+          box.querySelectorAll('[data-idea-search]').forEach(b => b.onclick = () => {
+            ai2Query = b.getAttribute('data-idea-search') || '';
+            const si = vp.querySelector('#ai2SearchInp');
+            if (si) si.value = ai2Query;
+            switchTab('search');
+            renderSearchResults(true);
+          });
+        };
+
+        const switchTab = (tab) => {
+          ai2Tab = tab;
+          vp.querySelectorAll('[data-ai2t]').forEach(x => x.classList.toggle('on', x.getAttribute('data-ai2t') === tab));
+          const ps = vp.querySelector('#ai2PaneSearch'), pc = vp.querySelector('#ai2PaneChat'), pi = vp.querySelector('#ai2PaneIdeas');
+          if (ps) ps.style.display = tab === 'search' ? 'flex' : 'none';
+          if (pc) pc.style.display = tab === 'chat' ? 'flex' : 'none';
+          if (pi) pi.style.display = tab === 'ideas' ? 'flex' : 'none';
+          if (tab === 'search') renderSearchResults(false);
+          else if (tab === 'chat') renderChat();
+          else renderIdeas();
+        };
+
         const sendPrompt = (txt) => {
           const val = clean(txt, 320); if (!val) return;
           state.aiMsgs.push({ id: `ai-u-${Date.now()}`, role: 'user', text: val, time: 'Just now' });
-          const rep = generateSparkAiReply(val);
-          state.aiMsgs.push({ id: `ai-r-${Date.now() + 1}`, role: 'ai', text: rep.text, action: rep.action, time: 'Just now' });
+          const repObj = generateSparkAiReply(val);
+          state.aiMsgs.push({ id: `ai-r-${Date.now() + 1}`, role: 'ai', text: repObj.text, action: repObj.action, time: 'Just now' });
           if (state.aiMsgs.length > 40) state.aiMsgs = state.aiMsgs.slice(-40);
-          save(); rAi(vp);
+          const inp = vp.querySelector('#aiInp'); if (inp) inp.value = '';
+          saveSoon();
+          renderChat();
+          const sub = vp.querySelector('#ai2SubHdr');
+          if (sub) sub.textContent = ai2HeaderStatus();
         };
+
+        // Wire tabs, search input (debounced zero-flicker!), filters, chat & reset
+        vp.querySelectorAll('[data-ai2t]').forEach(b => b.onclick = () => switchTab(b.getAttribute('data-ai2t')));
+        vp.querySelectorAll('[data-ai2f]').forEach(b => b.onclick = () => {
+          ai2Filter = b.getAttribute('data-ai2f');
+          vp.querySelectorAll('[data-ai2f]').forEach(x => x.classList.toggle('on', x === b));
+          renderSearchResults(false);
+        });
+        const si = vp.querySelector('#ai2SearchInp');
+        if (si) {
+          si.oninput = (e) => {
+            ai2Query = e.target.value;
+            if (ai2SearchDebounce) clearTimeout(ai2SearchDebounce);
+            ai2SearchDebounce = setTimeout(() => renderSearchResults(false), 60);
+          };
+          si.onkeydown = (e) => { if (e.key === 'Enter') { if (ai2SearchDebounce) clearTimeout(ai2SearchDebounce); ai2Query = si.value; renderSearchResults(true); } };
+        }
+        const sg = vp.querySelector('#ai2SearchGo');
+        if (sg) sg.onclick = () => { ai2Query = si ? si.value : ai2Query; renderSearchResults(true); };
+
         vp.querySelector('#aiSend').onclick = () => sendPrompt(vp.querySelector('#aiInp').value);
         vp.querySelector('#aiInp').onkeydown = (e) => { if (e.key === 'Enter') sendPrompt(vp.querySelector('#aiInp').value); };
         vp.querySelectorAll('[data-aip]').forEach(b => b.onclick = () => sendPrompt(b.getAttribute('data-aip')));
         vp.querySelector('#aiReset').onclick = () => {
           state.aiMsgs = [freshState().aiMsgs[0]];
-          save(); rAi(vp); toast('Spark AI chat cleared');
+          state.sparkSearchMl = null;
+          ai2Query = '';
+          ensureSparkSearchMl();
+          save();
+          rAi(vp);
+          toast('Spark AI 2.0 memory & search cleared');
         };
-        vp.querySelectorAll('[data-aia]').forEach(b => b.onclick = () => {
-          const msg = state.aiMsgs.find(m => m.id === b.getAttribute('data-aia'));
-          const act = msg && msg.action; if (!act) return;
-          if (act.type === 'use_draft') {
-            draft.body = act.draftBody || draft.body;
-            draft.tags = act.tags || draft.tags;
-            if (!draft.media && act.tone) draft.tone = act.tone;
-            go('create'); toast('Draft copied to Create Post');
-          } else if (act.type === 'use_tags') {
-            draft.tags = act.tags || draft.tags;
-            go('create'); toast('Hashtags added to Create Post');
-          } else if (act.type === 'open_circle') {
-            state.selCircle = act.cid; go('circles');
-          } else if (act.type === 'open_live') {
-            state.liveTab = 'rooms'; state.selLive = null; go('live');
-          } else if (act.type === 'open_live_id') {
-            state.selLive = act.lid; state.liveTab = 'rooms'; go('live');
-          } else if (act.type === 'settings') {
-            go('settings');
-          }
-        });
+
+        // Initial render of active tab
+        switchTab(ai2Tab);
       }
 
       const LIVE_BOT_LINES = [
