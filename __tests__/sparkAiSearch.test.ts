@@ -17,7 +17,7 @@ const DOCS: SparkSearchDocument[] = [
   { id: 'u1', kind: 'person', title: 'Hana Kim', snippet: 'Plants, tea & calm mornings.', tags: ['coffee', 'garden'] },
 ];
 
-describe('Spark AI 2.0 — Personalized Search Engine', () => {
+describe('Sierra AI 2.0 — Personalized Search Engine', () => {
   it('tokenizes queries cleanly while filtering stop words and unsafe keys', () => {
     assert.deepEqual(tokenizeSearchQuery('find me the best #coffee & __proto__ tips'), ['best', 'coffee', 'tips']);
   });
