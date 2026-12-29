@@ -219,7 +219,7 @@ export function generateDmBotReply(
   }
 
   // A/B choice helper: "should i do X or Y?"
-  const orMatch = raw.match(/\b(?:should i|do i|would you|prefer|pick between|choose between)\s+(?:go with\s+|try\s+|pick\s+|watch\s+|eat\s+|drink\s+|do\s+)?([^?!.,;]{2,26})\s+or\s+([^?!.,;]{2,26})/i);
+  const orMatch = raw.match(/\b(?:should i|do i|would you|prefer|pick between|choose between)\s+(?:go with\s+|get\s+|grab\s+|order\s+|have\s+|buy\s+|make\s+|play\s+|read\s+|try\s+|pick\s+|watch\s+|eat\s+|drink\s+|do\s+)?([^?!.,;]{2,26})\s+or\s+([^?!.,;]{2,26})/i);
   if (orMatch) {
     const a = orMatch[1].trim();
     const b = orMatch[2].trim();
