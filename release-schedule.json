@@ -1,12 +1,12 @@
 {
   "app": "Sparzi Mobile Beta",
   "url": "https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html",
-  "currentVersion": "5.2.3-beta.1",
+  "currentVersion": "5.2.4-beta.1",
   "cadence": {
     "status": "paused",
     "note": "Scheduled biweekly Tuesday mini-fixes and end-of-month major updates are paused for now. Updates ship on demand."
   },
   "lastUpdated": "2026-12-29",
-  "latestReleaseNotes": "v5.2.3-beta.1: Redesigned the animated Sierra AI bubble logo into a glossy iridescent rainbow soap bubble with multi-stop conic rainbow reflections, specular highlight, subtle hue-shift shimmer, and matching Dark & Light mode styles.",
+  "latestReleaseNotes": "v5.2.4-beta.1: Updated every Ask AI button and review modal label across Sierra AI 2.0, Create Post, Photo Editor, Video Trimmer, and Instant Post to Ask Sierra AI with clean single-line tab sizing.",
   "channel": "beta"
 }
