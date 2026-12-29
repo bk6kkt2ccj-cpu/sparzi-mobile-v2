@@ -22,6 +22,11 @@ import {
   THIRTY_MINUTE_CIRCLE_MS,
 } from '../src/utils/demoBots.ts';
 import {
+  classifyVideoDuration,
+  REEL_MAX_DURATION_SEC,
+  STANDARD_VIDEO_MAX_DURATION_SEC,
+} from '../src/utils/mediaPicker.ts';
+import {
   canDmUser,
   checkMessageSafety,
   evaluateAgeGateFailSafe,
@@ -204,5 +209,15 @@ describe('Sparzi v2.2.0 — security, safety & Devon Brooks Adult Demo', () => {
     // Prototype pollution guard
     const safeMl = recordBotSocialEvent(ml, { kind: 'user_engage_bot', actorBotId: '__proto__', tags: ['constructor'] });
     assert.equal(Object.prototype.hasOwnProperty.call(safeMl.userTopics, 'constructor'), false);
+  });
+
+  it('classifies Reels at <= 30s and keeps other videos up to 3 minutes (180s)', () => {
+    assert.equal(REEL_MAX_DURATION_SEC, 30);
+    assert.equal(STANDARD_VIDEO_MAX_DURATION_SEC, 180);
+    assert.deepEqual(classifyVideoDuration(15), { kind: 'reel', isReel: true, maxAllowedSec: 30 });
+    assert.deepEqual(classifyVideoDuration(30), { kind: 'reel', isReel: true, maxAllowedSec: 30 });
+    assert.deepEqual(classifyVideoDuration(31), { kind: 'video', isReel: false, maxAllowedSec: 180 });
+    assert.deepEqual(classifyVideoDuration(180), { kind: 'video', isReel: false, maxAllowedSec: 180 });
+    assert.deepEqual(classifyVideoDuration(181), { kind: 'too_long', isReel: false, maxAllowedSec: 180 });
   });
 });

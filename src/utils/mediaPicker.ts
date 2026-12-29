@@ -4,6 +4,23 @@ export const MAX_IMAGE_FILE_BYTES = 18 * 1024 * 1024;
 export const MAX_VIDEO_FILE_BYTES = 50 * 1024 * 1024;
 export const MAX_PERSISTED_VIDEO_BYTES = 2 * 1024 * 1024;
 export const MAX_IMAGE_DIMENSION = 1080;
+export const REEL_MAX_DURATION_SEC = 30;
+export const STANDARD_VIDEO_MAX_DURATION_SEC = 180;
+
+export function classifyVideoDuration(seconds: number): {
+  kind: 'reel' | 'video' | 'too_long';
+  isReel: boolean;
+  maxAllowedSec: number;
+} {
+  const s = Number.isFinite(seconds) ? Math.max(0, seconds) : 0;
+  if (s <= REEL_MAX_DURATION_SEC) {
+    return { kind: 'reel', isReel: true, maxAllowedSec: REEL_MAX_DURATION_SEC };
+  }
+  if (s <= STANDARD_VIDEO_MAX_DURATION_SEC) {
+    return { kind: 'video', isReel: false, maxAllowedSec: STANDARD_VIDEO_MAX_DURATION_SEC };
+  }
+  return { kind: 'too_long', isReel: false, maxAllowedSec: STANDARD_VIDEO_MAX_DURATION_SEC };
+}
 
 export interface MediaPickResult {
   media?: PostMedia;
