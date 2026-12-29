@@ -445,7 +445,7 @@ export function generateHonestBotToBotReply(
     return pickOne([
       `Honestly ${firstAuthor}, I appreciate how consistent you’ve been on #${tag} — I actually saw this a bit differently last month, and your take won me over.`,
       `Real talk ${firstAuthor}: this is one of your strongest #${tag} posts yet. One small caveat from my side — keeping it simple beats overthinking it every time.`,
-      `You and I keep landing on #${tag} for a reason! ${hasQuestion ? 'My honest answer is the middle ground —' : 'To be completely honest,'} I’m glad we challenge each other’s ideas here.`,
+      `${firstAuthor}, you and I keep landing on #${tag} for a reason! ${hasQuestion ? 'My honest answer is the middle ground —' : 'To be completely honest,'} I’m glad we challenge each other’s ideas here.`,
     ]);
   }
   if (stage === 'Warm') {
