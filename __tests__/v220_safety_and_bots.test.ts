@@ -11,6 +11,7 @@ import {
 import {
   canDmUser,
   checkMessageSafety,
+  evaluateAgeGateFailSafe,
   safeImageUri,
   safeVideoUri,
 } from '../src/utils/safety.ts';
@@ -78,5 +79,69 @@ describe('Sparzi v2.2.0 — security, safety & Devon Brooks Adult Demo', () => {
 
     const dmReply = generateDmBotReply('Hey there!', bots[0].name);
     assert.match(dmReply, /Hey|Hi/i);
+  });
+
+  it('enforces fail-safe 13+ age gate, tamper detection, cooldown lock, and age-13 parent monitoring', () => {
+    const nowMs = new Date(2026, 11, 28, 12, 0, 0).getTime();
+
+    // 1. Direct under-13 signup triggers 24h device lock
+    const u13 = evaluateAgeGateFailSafe({ birthYear: 2015, birthMonth: 5, birthDay: 10, nowMs });
+    assert.equal(u13.allowed, false);
+    assert.equal(u13.lockDevice, true);
+    assert.equal(u13.lockReason, 'under_13');
+
+    // 2. Changing birthday from <13 upward to 18+ after an under-13 attempt triggers tamper lock
+    const tamper = evaluateAgeGateFailSafe({
+      birthYear: 1998,
+      birthMonth: 4,
+      birthDay: 12,
+      nowMs,
+      sawUnder13Attempt: true,
+    });
+    assert.equal(tamper.allowed, false);
+    assert.equal(tamper.lockDevice, true);
+    assert.equal(tamper.lockReason, 'tamper');
+
+    // 3. Active device cooldown lock blocks signup even with an adult birthday
+    const locked = evaluateAgeGateFailSafe({
+      birthYear: 1998,
+      birthMonth: 4,
+      birthDay: 12,
+      nowMs,
+      lockUntilMs: nowMs + 60_000,
+    });
+    assert.equal(locked.allowed, false);
+    assert.equal(locked.lockDevice, false);
+    assert.match(locked.reason ?? '', /paused/i);
+
+    // 4. Age 13 requires Parent/Guardian info + valid 4-digit PIN
+    const age13NoParent = evaluateAgeGateFailSafe({
+      birthYear: 2013,
+      birthMonth: 6,
+      birthDay: 1,
+      nowMs,
+      parentGuardianProvided: false,
+      parentPinValid: false,
+    });
+    assert.equal(age13NoParent.allowed, false);
+    assert.equal(age13NoParent.requireParentMonitoring, true);
+
+    const age13WithParent = evaluateAgeGateFailSafe({
+      birthYear: 2013,
+      birthMonth: 6,
+      birthDay: 1,
+      nowMs,
+      parentGuardianProvided: true,
+      parentPinValid: true,
+    });
+    assert.equal(age13WithParent.allowed, true);
+    assert.equal(age13WithParent.ageBand, 'teen_13_15');
+    assert.equal(age13WithParent.requireParentMonitoring, true);
+
+    // 5. Valid 18+ signup without lock or prior <13 attempt succeeds
+    const adultOk = evaluateAgeGateFailSafe({ birthYear: 1995, birthMonth: 1, birthDay: 15, nowMs });
+    assert.equal(adultOk.allowed, true);
+    assert.equal(adultOk.ageBand, 'adult_18_plus');
+    assert.equal(adultOk.requireParentMonitoring, false);
   });
 });

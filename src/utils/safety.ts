@@ -239,3 +239,95 @@ export function formatDuration(seconds: number): string {
   const s = clamped % 60;
   return `${m}:${String(s).padStart(2, '0')}`;
 }
+
+export interface AgeGateInput {
+  birthYear: number;
+  birthMonth: number;
+  birthDay: number;
+  nowMs?: number;
+  lockUntilMs?: number | null;
+  sawUnder13Attempt?: boolean;
+  parentGuardianProvided?: boolean;
+  parentPinValid?: boolean;
+}
+
+export interface AgeGateResult {
+  allowed: boolean;
+  lockDevice: boolean;
+  reason?: string;
+  lockReason?: 'under_13' | 'tamper';
+  ageYears?: number;
+  ageBand?: AgeBand;
+  requireParentMonitoring?: boolean;
+}
+
+/**
+ * Fail-closed 13+ age gate evaluator. Blocks under-13 signups, detects <13 -> 13+ tampering,
+ * respects active cooldown locks, and enforces Parent/Guardian Monitoring for age 13.
+ */
+export function evaluateAgeGateFailSafe(input: AgeGateInput): AgeGateResult {
+  const nowMs = Number.isFinite(input.nowMs) ? Number(input.nowMs) : Date.now();
+  if (input.lockUntilMs && Number.isFinite(input.lockUntilMs) && input.lockUntilMs > nowMs) {
+    return {
+      allowed: false,
+      lockDevice: false,
+      reason: 'New account creation on this device is temporarily paused for youth safety (13+ fail-safe).',
+    };
+  }
+  const yi = Number(input.birthYear);
+  const mi = Number(input.birthMonth);
+  const di = Number(input.birthDay);
+  const now = new Date(nowMs);
+  const curY = now.getFullYear();
+  if (
+    !Number.isInteger(yi) ||
+    !Number.isInteger(mi) ||
+    !Number.isInteger(di) ||
+    yi < 1900 ||
+    yi > curY ||
+    mi < 1 ||
+    mi > 12 ||
+    di < 1 ||
+    di > 31
+  ) {
+    return { allowed: false, lockDevice: false, reason: 'Enter a valid full birthday (Month, Day, and Year).' };
+  }
+  const dt = new Date(yi, mi - 1, di);
+  if (dt.getFullYear() !== yi || dt.getMonth() !== mi - 1 || dt.getDate() !== di || dt.getTime() > nowMs) {
+    return { allowed: false, lockDevice: false, reason: 'Enter a valid calendar birthday not in the future.' };
+  }
+  let ageYears = curY - yi;
+  const mDiff = now.getMonth() + 1 - mi;
+  if (mDiff < 0 || (mDiff === 0 && now.getDate() < di)) ageYears -= 1;
+  if (ageYears < 13) {
+    return {
+      allowed: false,
+      lockDevice: true,
+      lockReason: 'under_13',
+      ageYears,
+      reason: 'Sparzi requires accounts to be 13+. Account creation on this device is paused for 24 hours.',
+    };
+  }
+  if (input.sawUnder13Attempt) {
+    return {
+      allowed: false,
+      lockDevice: true,
+      lockReason: 'tamper',
+      ageYears,
+      reason: 'Age verification fail-safe triggered after an earlier under-13 entry. Signup is paused for 24 hours.',
+    };
+  }
+  const ageBand: AgeBand = ageYears <= 15 ? 'teen_13_15' : ageYears <= 17 ? 'teen_16_17' : 'adult_18_plus';
+  const requireParentMonitoring = ageYears === 13;
+  if (requireParentMonitoring && (!input.parentGuardianProvided || !input.parentPinValid)) {
+    return {
+      allowed: false,
+      lockDevice: false,
+      ageYears,
+      ageBand,
+      requireParentMonitoring: true,
+      reason: 'Age 13 accounts require Parent / Guardian name/email and a 4-digit Parent Monitor PIN.',
+    };
+  }
+  return { allowed: true, lockDevice: false, ageYears, ageBand, requireParentMonitoring };
+}
