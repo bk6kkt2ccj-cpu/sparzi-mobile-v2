@@ -1,11 +1,11 @@
 {
   "app": "Sparzi Mobile 2.0 Live Demo",
   "url": "https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html",
-  "currentVersion": "4.3.0",
+  "currentVersion": "4.4.0",
   "cadence": {
     "status": "paused",
     "note": "Scheduled biweekly Tuesday mini-fixes and end-of-month major updates are paused for now. Updates ship on demand."
   },
   "lastUpdated": "2026-12-29",
-  "latestReleaseNotes": "v4.3.0: Added a fail-closed 13+ Age-Gate Fail-Safe during Create Account. Age band no longer defaults to 18+. Entering an under-13 birthday, attempting to change an under-13 birthday upward to 13+, or switching off the Under 13 tile triggers a persistent 24-hour Youth Safety Pause across reloads and demo resets, with a Community Guidelines link and a separate Adult/Parent verification check to clear mistaken entries on shared devices."
+  "latestReleaseNotes": "v4.4.0: Added automatic 10-minute fresh bot content drops (1 new post or interactive poll + 1 unique picture + 1 unique video synced to Watch) and automatic 30-minute new Circle group launches with channels, rules, and starter welcome posts. Includes live MM:SS countdown strips, floating new-drop pill when scrolled down, instant Drop Now / + New Now test buttons, and pauses cleanly in Public Mode."
 }

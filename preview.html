@@ -293,6 +293,46 @@
       background: linear-gradient(135deg, rgba(22,163,74,0.08), rgba(14,165,233,0.07));
       border-color: rgba(22,163,74,0.26);
     }
+    /* v4.4.0 10-Min Fresh Bot Drops & 30-Min Auto Circles */
+    .auto-cadence-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 7px 10px; border-radius: 12px;
+      background: rgba(15, 23, 42, 0.42); border: 1px solid var(--b-sub);
+      font-size: 11.5px;
+    }
+    body.light .auto-cadence-row {
+      background: rgba(241, 245, 249, 0.92); border-color: rgba(15, 23, 42, 0.12);
+    }
+    .cadence-dot {
+      width: 7px; height: 7px; border-radius: 999px; background: var(--em-hi); flex-shrink: 0;
+      box-shadow: 0 0 0 0 rgba(78,255,133,0.65); animation: cadencePulse 1.8s ease-in-out infinite;
+    }
+    @keyframes cadencePulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(78,255,133,0.55); opacity: 1; }
+      50% { box-shadow: 0 0 0 5px rgba(78,255,133,0); opacity: 0.78; }
+    }
+    .cadence-circle-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 9px 12px; border-radius: 14px;
+      background: linear-gradient(135deg, rgba(56,189,248,0.10), rgba(139,92,246,0.09));
+      border: 1px solid rgba(56,189,248,0.28);
+    }
+    body.light .cadence-circle-bar {
+      background: linear-gradient(135deg, rgba(14,165,233,0.09), rgba(124,58,237,0.07));
+      border-color: rgba(14,165,233,0.26);
+    }
+    .new-drop-pill {
+      position: fixed; left: 50%; transform: translateX(-50%);
+      top: calc(64px + env(safe-area-inset-top)); z-index: 44;
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 9px 15px; border-radius: 999px; border: 1px solid rgba(78,255,133,0.48);
+      background: linear-gradient(135deg, #0E2218, #0D1F33); color: #E2FFE9;
+      font-size: 12.5px; font-weight: 800; letter-spacing: -.01em; cursor: pointer;
+      box-shadow: 0 10px 26px rgba(0,0,0,0.45); animation: feedFreshIn .28s ease-out both;
+    }
+    body.light .new-drop-pill {
+      background: linear-gradient(135deg, #16A34A, #0284C7); color: #FFFFFF; border-color: rgba(255,255,255,0.4);
+    }
     .daily-slots { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; align-items: center; }
     .d-slot {
       display: inline-flex; align-items: center; justify-content: center; gap: 3px;
@@ -1810,7 +1850,7 @@
   <div class="stage">
     <div id="frame" class="frame" role="application" aria-label="Sparzi Mobile 2.0">
       <header id="topbar" class="topbar" hidden></header>
-      <div id="demobar" class="demo-bar" hidden>v4.3.0 · 13+ Age-Gate Fail-Safe · Spark Engine v1.5</div>
+      <div id="demobar" class="demo-bar" hidden>v4.4.0 · 10m Fresh Drops & 30m Circles · Spark Engine v1.5</div>
       <div id="ptr" class="ptr" aria-live="polite" hidden><span class="ptr-pill"><span id="ptrRing" class="ptr-ring"><span id="ptrIco" class="ptr-ico">↓</span></span><span id="ptrTxt">Pull down to refresh…</span></span></div>
       <main id="vp" class="vp"></main>
       <nav id="tabbar" class="tabbar" aria-label="Primary tabs" hidden></nav>
@@ -2518,7 +2558,7 @@
           msgQuery: '', notifFilter: 'all', profileTab: 'posts',
           selConv: null, selCircle: null, openCmts: {},
           playingId: null, watchProg: {}, watchFilter: 'all', typingConv: null,
-          themeVersion: '2.1-social', videoVersion: '2.2.4', privacyVersion: '2.2.8', previewAsStranger: false, dailyDate: '', dailySlotsLive: [], dailyEdition: '', dailyFetchedAt: 0, botMemory: {},
+          themeVersion: '2.1-social', videoVersion: '2.2.4', privacyVersion: '2.2.8', previewAsStranger: false, dailyDate: '', dailySlotsLive: [], lastTenMinBucket: null, tenMinDropsTotal: 0, lastCircleDropBucket: null, autoCirclesTotal: 0, autoCircleDeck: [], autoCircleUsed: [], dailyEdition: '', dailyFetchedAt: 0, botMemory: {},
           blocked: [], muted: [], reports: [],
           settings: {
             privateProfile: true, privatePostsAndMedia: true, dmPolicy: 'circles_and_friends', contentFilter: 'standard',
@@ -4521,7 +4561,7 @@
         draft.aud = 'friends';
       }
 
-      const APP_VERSION = '4.3.0';
+      const APP_VERSION = '4.4.0';
       // ---- v2.3.4 Share Demo Link, QR Code & Invite Onboarding ----
       const SHARE_SIGNUP_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html?start=signup';
       const SHARE_DUAL_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/side-by-side.html';
@@ -5310,6 +5350,7 @@
       function openChangelog() {
         const h = document.getElementById('modalHost'); h.hidden = false;
         const items = [
+          ['v4.4.0 10-Min Fresh Bot Drops & 30-Min New Circles', 'Every 10 minutes (aligned to the clock so it also catches up on reopen), bots automatically publish a fresh 3-pack: 1 new post or interactive poll, 1 unique picture, and 1 unique video (synced to Watch). Every 30 minutes, bots also launch a brand-new Circle group with channels, rules, and a starter welcome post. Includes live MM:SS countdown bars, a non-jarring floating pill when scrolled down, and instant Drop Now / + New Now controls. Pauses cleanly in Public Mode.'],
           ['v4.3.0 13+ Age-Gate Fail-Safe (Anti-Bypass Protection)', 'Added a fail-closed anti-bypass safety lock in Create Account: age band no longer defaults to 18+, entering an under-13 birthday or attempting to change an under-13 entry to 13+ (or switching off the Under 13 tile to bypass) immediately pauses new account creation on this device for 24 hours across reloads and demo resets. Shows a dedicated Youth Safety Pause screen with countdown, Community Guidelines link, and a separate Adult / Parent Verification check to clear mistaken entries on shared devices. Also added evaluateAgeGateFailSafe() in the main codebase.'],
           ['v4.2.2 Paused Scheduled Release Dates', 'Removed the biweekly Tuesday mini-fix and end-of-month major update schedule lines from Settings, the Update Center modal, and release-schedule.json while keeping feedback logging and Check for Updates available anytime.'],
           ['v4.2.1 Updated Community Guidelines & Youth Threat Protection (17 & Under)', 'Updated Sparzi Community Guidelines with zero tolerance for threats, violence, bullying, grooming, exploitation, doxxing, and self-harm — with strongest protections for users 17 years old and younger. Added an in-app Community Guidelines viewer linked from Create Account, Settings, Safety Reports, and Circle Rules. Expanded active Safety Shield blocking to catch violent threats, secrecy/grooming requests, school-location queries, and supportive 988 crisis guidance for self-harm. Prioritized youth-safety & threat categories inside Safety Reports.'],
@@ -7751,6 +7792,325 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           }
         }, 45000);
       }
+      // ---- v4.4.0 10-Minute Fresh Bot Drops (Posts + Pictures + Videos) & 30-Minute Auto Circles ----
+      const TEN_MIN_DROP_MS = 10 * 60 * 1000;
+      const THIRTY_MIN_CIRCLE_MS = 30 * 60 * 1000;
+      let pendingTenMinCount = 0;
+      let cadenceUiTimer = null;
+
+      function fmtMmSs(msLeft) {
+        const total = Math.max(0, Math.ceil((Number.isFinite(msLeft) ? msLeft : 0) / 1000));
+        const m = Math.floor(total / 60), s = total % 60;
+        return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+      }
+      function getTenMinBucket(nowMs = Date.now()) { return Math.floor(nowMs / TEN_MIN_DROP_MS); }
+      function getMsToNextTenMin(nowMs = Date.now()) { return Math.max(0, (getTenMinBucket(nowMs) + 1) * TEN_MIN_DROP_MS - nowMs); }
+      function getThirtyMinBucket(nowMs = Date.now()) { return Math.floor(nowMs / THIRTY_MIN_CIRCLE_MS); }
+      function getMsToNextThirtyMin(nowMs = Date.now()) { return Math.max(0, (getThirtyMinBucket(nowMs) + 1) * THIRTY_MIN_CIRCLE_MS - nowMs); }
+
+      const TEN_MIN_POST_PROMPTS = [
+        { kind:'poll', cid:'c-sky', cname:'Golden Hour Photos', tags:['poll','photos','daily'], body:'Quick vibe check for this hour — which lighting hits hardest on a phone camera?', q:'Best shooting light right now?', opts:['Golden Sunset', 'Blue Hour Glow', 'Moody Rainy Window'] },
+        { kind:'text', cid:'c-build', cname:'Indie Builders', tags:['makers','focus','tips'], body:'Small habit that saves hours every week: write down the ONE tiny thing you want to finish before opening another tab. What’s on your list this hour?' },
+        { kind:'poll', cid:'c-sound', cname:'Beat Makers & Music', tags:['music','poll','vibes'], body:'Need a fresh background soundtrack for the next 10 minutes — what are you spinning?', q:'Pick the vibe for right now:', opts:['Warm Lo-Fi Beats', 'Acoustic Guitar', 'Retro Synthwave'] },
+        { kind:'text', cid:'c-green', cname:'Home & Garden', tags:['cozy','plants','routine'], body:'Reminder to stretch your shoulders, sip a glass of water, and check if your window plant needs sunlight today. Tiny resets keep the day light!' },
+        { kind:'poll', cid:'c-sky', cname:'Golden Hour Photos', tags:['travel','poll','weekend'], body:'If a free mini-roadtrip popped up this weekend, where are you driving first?', q:'Pick your spontaneous getaway:', opts:['Coastal Overlook', 'Mountain Cabin', 'Downtown Food Walk'] },
+        { kind:'text', cid:'c-build', cname:'Indie Builders', tags:['design','community','chat'], body:'Hot take: simple, fast, calm apps beat cluttered ones every single time. Drop the cleanest app or gadget you used today!' },
+        { kind:'poll', cid:'c-green', cname:'Home & Garden', tags:['food','poll','snacks'], body:'Mid-day snack tiebreaker — settle this for the feed right now:', q:'Ultimate quick recharge snack?', opts:['Fresh Fruit + Yogurt', 'Iced Coffee + Toast', 'Crunchy Trail Mix'] },
+        { kind:'text', cid:'c-sound', cname:'Beat Makers & Music', tags:['playlist','discovery','fresh'], body:'Drop one song that instantly flips your mood from tired to energized — always building the community shuffle list!' },
+        { kind:'poll', cid:'c-build', cname:'Indie Builders', tags:['tech','poll','habits'], body:'Dark mode all day or switching to Light mode in the sun?', q:'Your screen setup right now:', opts:['Dark Mode Forever', 'Light Mode in Daylight', 'Auto Follow System'] },
+        { kind:'text', cid:'c-sky', cname:'Golden Hour Photos', tags:['nature','pause','mindful'], body:'Sometimes the best shot of the day is just stepping outside for 3 minutes without headphones. Notice anything cool near you today?' },
+        { kind:'poll', cid:'c-sound', cname:'Beat Makers & Music', tags:['movies','poll','chill'], body:'Tonight’s wind-down plan — what wins after dinner?', q:'Pick your evening unwind:', opts:['Cozy Series Episode', 'Game Night / Friends', 'Early Read + Sleep'] },
+        { kind:'text', cid:'c-green', cname:'Home & Garden', tags:['cooking','easy','ideas'], body:'Two-ingredient upgrade of the day: toasted sesame + a squeeze of lemon wakes up almost any bowl or salad. What’s your go-to shortcut?' }
+      ];
+
+      const AUTO_CIRCLE_DECK = [
+        { name:'Night Sky Watchers', cat:'Science & Space', tone:'sunset', desc:'Meteor showers, moon phases, star maps & backyard astronomy snaps.', channels:['#moon-tonight','#star-tips'], rules:['Share clear skies','Kind beginner Q&A'] },
+        { name:'Cozy Coffee Club', cat:'Food & Drink', tone:'music', desc:'Home lattes, cold brew recipes, favorite cafés & morning mug pics.', channels:['#morning-pour','#cafe-finds'], rules:['Positive vibes','Credit local cafés'] },
+        { name:'Weekend Hikers', cat:'Outdoors & Fitness', tone:'nature', desc:'Trail snapshots, scenic overlooks, gear picks & easy day-hike plans.', channels:['#trail-reports','#gear-talk'], rules:['Leave no trace','Respect local parks'] },
+        { name:'Quick Sketch Studio', cat:'Art & Creativity', tone:'studio', desc:'10-minute doodles, ink studies, tablet brushes & gentle feedback.', channels:['#daily-sketch','#brushes'], rules:['No tracing others','Encourage learners'] },
+        { name:'Retro Gaming Corner', cat:'Gaming', tone:'music', desc:'Classic consoles, cozy indie picks, high scores & nostalgia talks.', channels:['#indie-gems','#retro-picks'], rules:['Tag spoilers','Keep debates friendly'] },
+        { name:'Plant Parents Hub', cat:'Lifestyle & Nature', tone:'nature', desc:'Propagations, watering fixes, windowsill jungles & pet-safe greens.', channels:['#repotting','#leaf-check'], rules:['Share helpful tips','Celebrate small wins'] },
+        { name:'Film & Story Buffs', cat:'Entertainment', tone:'studio', desc:'Underrated movies, soundtracks, cinematography & weekend watchlists.', channels:['#watchlists','#soundtracks'], rules:['Use spoiler tags','Respect every taste'] },
+        { name:'Study & Focus Lounge', cat:'Productivity', tone:'studio', desc:'Calm timers, desk setups, exam prep wins & gentle accountability.', channels:['#pomodoro','#desk-setups'], rules:['Supportive tone','No spam links'] },
+        { name:'Street Food Explorers', cat:'Food & Drink', tone:'sunset', desc:'Taco trucks, night markets, homemade noodles & budget bites.', channels:['#local-bites','#recipes'], rules:['Share honest reviews','Support small vendors'] },
+        { name:'Lo-Fi & Vinyl Vault', cat:'Music & Audio', tone:'music', desc:'Record shelves, ambient study loops, synth patches & song swaps.', channels:['#now-spinning','#playlists'], rules:['Share owned clips','Tag audio volume'] },
+        { name:'Pet Moments Daily', cat:'Animals & Fun', tone:'nature', desc:'Goofy dogs, sleepy cats, adoption stories & wholesome pet care.', channels:['#pet-pics','#care-tips'], rules:['Kindness to animals','Original photos'] },
+        { name:'Smart Budget Living', cat:'Everyday Life', tone:'studio', desc:'Meal prep wins, thrift finds, DIY fixes & simple saving habits.', channels:['#thrift-finds','#meal-prep'], rules:['No promo schemes','Friendly practical tips'] },
+        { name:'Running & Walk Club', cat:'Outdoors & Fitness', tone:'sunset', desc:'Daily steps, sunrise jogs, playlist boosts & milestone cheers.', channels:['#daily-miles','#shoes-gear'], rules:['Go at your own pace','Cheer everyone on'] },
+        { name:'Pocket Cinema Makers', cat:'Photography', tone:'sunset', desc:'30s–3m phone films, color grading tricks, transitions & audio hacks.', channels:['#reel-edits','#lighting'], rules:['Credit creators','Keep clips safe'] },
+        { name:'Book Swap & Tea', cat:'Books & Writing', tone:'nature', desc:'Cozy reads, favorite quotes, short stories & evening tea recs.', channels:['#currently-reading','#quotes'], rules:['Mark spoilers','Welcome new readers'] },
+        { name:'DIY Desk & Tech', cat:'Tech & Design', tone:'studio', desc:'Clean cable setups, useful shortcuts, audio mics & minimal wallpapers.', channels:['#setup-tours','#app-finds'], rules:['Helpful advice','Safe links only'] },
+        { name:'Mindful Mornings', cat:'Wellness', tone:'nature', desc:'Gratitude notes, breathing pauses, gentle stretches & sleep tips.', channels:['#morning-check','#calm-notes'], rules:['Supportive space','No medical claims'] },
+        { name:'Cloud & Weather Spotters', cat:'Photography', tone:'sunset', desc:'Dramatic storms, pastel sunsets, rainbows & crisp morning fog.', channels:['#sky-check','#rain-clips'], rules:['Note safe locations','Original shots'] }
+      ];
+      const AUTO_CIRCLE_PREFIXES = ['Fresh', 'Evening', 'Weekend', 'Daily', 'Golden', 'Local', 'Chill', 'Bright'];
+
+      function showNewDropPill() {
+        const old = document.getElementById('tenMinDropPill');
+        if (pendingTenMinCount <= 0 || state.screen !== 'home' || document.body.classList.contains('in-chat') || document.body.classList.contains('in-live')) {
+          if (old) old.remove();
+          return;
+        }
+        const vp = document.getElementById('vp');
+        if (!vp || vp.scrollTop < 120) {
+          pendingTenMinCount = 0;
+          if (old) old.remove();
+          return;
+        }
+        const btn = old || document.createElement('button');
+        btn.id = 'tenMinDropPill';
+        btn.type = 'button';
+        btn.className = 'new-drop-pill';
+        btn.innerHTML = `✨ ${pendingTenMinCount} new bot ${pendingTenMinCount === 1 ? 'drop' : 'drops'} · Tap to view`;
+        btn.onclick = () => {
+          pendingTenMinCount = 0;
+          btn.remove();
+          const curVp = document.getElementById('vp');
+          if (curVp) curVp.scrollTo({ top: 0, behavior: 'smooth' });
+          render();
+          setTimeout(() => {
+            document.querySelectorAll('.post-card').forEach((el, idx) => {
+              if (idx < 3) { el.classList.remove('feed-fresh-in'); void el.offsetWidth; el.classList.add('feed-fresh-in'); }
+            });
+          }, 40);
+        };
+        if (!old) document.body.appendChild(btn);
+      }
+
+      function dropTenMinFreshPack(manual = false) {
+        if (!isBotNetworkActive()) {
+          if (manual) toast('Bot network is paused (Public Mode).');
+          return 0;
+        }
+        if (!state.auth || !state.user) return 0;
+        const nowMs = Date.now();
+        const bucket = getTenMinBucket(nowMs);
+        if (!manual && !Number.isNaN(Number(state.lastTenMinBucket)) && state.lastTenMinBucket !== null && Math.floor(state.lastTenMinBucket) >= bucket) {
+          return 0;
+        }
+        const dropIdx = Math.max(0, Math.floor(Number(state.tenMinDropsTotal || 0)));
+
+        // 1. Fresh conversational Post or interactive Poll
+        const bot1 = pickRandomVirtualBot();
+        const tpl = TEN_MIN_POST_PROMPTS[(dropIdx + Math.abs(bucket)) % TEN_MIN_POST_PROMPTS.length];
+        const postId = `tenmin-post-${nowMs}-${Math.floor(Math.random() * 9999)}`;
+        const textPost = {
+          id: postId,
+          authorId: bot1.id,
+          name: bot1.displayName,
+          handle: bot1.handle,
+          initials: bot1.initials,
+          color: bot1.color,
+          cid: tpl.cid,
+          cname: tpl.cname,
+          body: tpl.body,
+          tags: [...tpl.tags, 'fresh10m'],
+          tone: 'studio',
+          time: 'Just now',
+          sortTs: nowMs + 2,
+          likes: 3 + (dropIdx % 19),
+          liked: false,
+          likedBy: [],
+          resparks: 1 + (dropIdx % 6),
+          resparked: false,
+          sharedBy: [],
+          saved: false,
+          comments: [],
+          isBotAuthor: true,
+          isVirtualBotPost: true,
+          isTenMinDrop: true
+        };
+        if (tpl.kind === 'poll' && tpl.opts) {
+          textPost.poll = {
+            q: tpl.q,
+            voted: null,
+            opts: tpl.opts.map((l, i) => ({ id: `o${i + 1}`, l, v: 6 + ((dropIdx * 5 + i * 7) % 34) }))
+          };
+        }
+        state.posts.unshift(textPost);
+
+        // 2. Fresh Unique Picture (alternates real photo deck & 1-of-500K procedural art)
+        const picMode = (dropIdx % 2 === 0) ? 'photo' : 'proc_photo';
+        const picPost = spawnVirtualBotPost(true, picMode);
+        if (picPost) {
+          picPost.id = `tenmin-pic-${nowMs}-${Math.floor(Math.random() * 9999)}`;
+          picPost.isTenMinDrop = true;
+          picPost.sortTs = nowMs + 1;
+          picPost.time = 'Just now';
+          if (Array.isArray(picPost.tags) && !picPost.tags.includes('fresh10m')) picPost.tags.push('fresh10m');
+        }
+
+        // 3. Fresh Unique Video (alternates 3:00 MP4 reel synced to Watch & 1-of-500K synth-audio clip)
+        const vidMode = (dropIdx % 2 === 0) ? 'video' : 'proc_video';
+        const vidPost = spawnVirtualBotPost(true, vidMode);
+        if (vidPost) {
+          vidPost.id = `tenmin-vid-${nowMs}-${Math.floor(Math.random() * 9999)}`;
+          vidPost.isTenMinDrop = true;
+          vidPost.sortTs = nowMs;
+          vidPost.time = 'Just now';
+          if (Array.isArray(vidPost.tags) && !vidPost.tags.includes('fresh10m')) vidPost.tags.push('fresh10m');
+        }
+
+        // Prune older un-interacted tenmin- posts so localStorage stays super lean
+        let tCnt = 0;
+        state.posts = state.posts.filter(p => {
+          if (p && String(p.id).startsWith('tenmin-')) {
+            tCnt++;
+            return tCnt <= 18 || (p.comments && p.comments.length > 0) || p.liked || p.saved || p.resparked || (p.poll && p.poll.voted);
+          }
+          return true;
+        });
+
+        state.lastTenMinBucket = bucket;
+        state.tenMinDropsTotal = dropIdx + 1;
+        save();
+
+        const added = 1 + (picPost ? 1 : 0) + (vidPost ? 1 : 0);
+        const vp = document.getElementById('vp');
+        if (state.screen === 'home' && vp && vp.scrollTop >= 120 && !manual) {
+          pendingTenMinCount += added;
+          showNewDropPill();
+        } else {
+          if (state.screen === 'home' || state.screen === 'watch' || state.screen === 'settings') render();
+          if (manual) {
+            if (vp && state.screen === 'home') vp.scrollTo({ top: 0, behavior: 'smooth' });
+            toast(`✨ Dropped ${added} fresh bot items (1 post, 1 photo, 1 video)!`);
+          } else if (!document.body.classList.contains('in-chat') && !document.body.classList.contains('in-live')) {
+            toast(`✨ Fresh 10-min drop: ${added} new post, photo & video!`);
+          }
+        }
+        return added;
+      }
+
+      function dropAutoCircle(manual = false) {
+        if (!isBotNetworkActive()) {
+          if (manual) toast('Bot network is paused (Public Mode).');
+          return null;
+        }
+        if (!state.auth || !state.user) return null;
+        const nowMs = Date.now();
+        const bucket = getThirtyMinBucket(nowMs);
+        if (!manual && !Number.isNaN(Number(state.lastCircleDropBucket)) && state.lastCircleDropBucket !== null && Math.floor(state.lastCircleDropBucket) >= bucket) {
+          return null;
+        }
+        const total = Math.max(0, Math.floor(Number(state.autoCirclesTotal || 0)));
+        const existingNames = new Set((state.circles || []).map(c => String(c.name || '').toLowerCase()));
+        let pick = AUTO_CIRCLE_DECK.find(t => !existingNames.has(t.name.toLowerCase()));
+        let finalName = pick ? pick.name : '';
+        if (!pick) {
+          const base = AUTO_CIRCLE_DECK[total % AUTO_CIRCLE_DECK.length];
+          const pfx = AUTO_CIRCLE_PREFIXES[Math.floor(total / AUTO_CIRCLE_DECK.length) % AUTO_CIRCLE_PREFIXES.length];
+          pick = base;
+          finalName = `${pfx} ${base.name}`;
+          if (existingNames.has(finalName.toLowerCase())) finalName = `${pfx} ${base.name} #${total + 1}`;
+        }
+        const founder = pickRandomVirtualBot();
+        const cid = `c-auto-${nowMs}-${Math.floor(Math.random() * 999)}`;
+        const newCircle = {
+          id: cid,
+          name: finalName,
+          cat: pick.cat,
+          desc: pick.desc,
+          members: 18 + (total * 17) % 140,
+          joined: false,
+          tone: pick.tone,
+          rules: pick.rules.slice(),
+          channels: pick.channels.slice(),
+          isAutoCircle: true,
+          createdByBot: founder.displayName,
+          createdAtLabel: 'Just now',
+          createdAtTs: nowMs
+        };
+        state.circles.unshift(newCircle);
+
+        // Starter welcome post from the bot founder linked to this Circle
+        state.posts.unshift({
+          id: `tenmin-cpost-${nowMs}-${Math.floor(Math.random() * 999)}`,
+          authorId: founder.id,
+          name: founder.displayName,
+          handle: founder.handle,
+          initials: founder.initials,
+          color: founder.color,
+          cid,
+          cname: finalName,
+          body: `Just opened the new "${finalName}" Circle! ${pick.desc} Jump into ${pick.channels[0]} and say hi 👋`,
+          tags: ['newcircle', 'community', 'fresh10m'],
+          tone: pick.tone,
+          time: 'Just now',
+          sortTs: nowMs + 3,
+          likes: 5 + (total % 17),
+          liked: false,
+          likedBy: [],
+          resparks: 2,
+          resparked: false,
+          sharedBy: [],
+          saved: false,
+          comments: [],
+          isBotAuthor: true,
+          isVirtualBotPost: true,
+          isTenMinDrop: true
+        });
+
+        // Cap unjoined auto-created circles so directory stays crisp and lightweight
+        let autoUnjoined = 0;
+        state.circles = state.circles.filter(c => {
+          if (c && c.isAutoCircle && !c.joined) {
+            autoUnjoined++;
+            return autoUnjoined <= 24;
+          }
+          return true;
+        });
+
+        state.lastCircleDropBucket = bucket;
+        state.autoCirclesTotal = total + 1;
+        save();
+
+        if (state.screen === 'circles' || state.screen === 'settings' || state.screen === 'home') render();
+        if (manual || (!document.body.classList.contains('in-chat') && !document.body.classList.contains('in-live'))) {
+          toast(`🫧 New Circle opened: ${finalName}!`);
+        }
+        return newCircle;
+      }
+
+      function updateCadenceCountdowns() {
+        const nowMs = Date.now();
+        const t10 = document.getElementById('tenMinCountdown');
+        const t10s = document.getElementById('vbTenMinCd');
+        const t30 = document.getElementById('circleDropCountdown');
+        const t30s = document.getElementById('vbCircleCd');
+        const s10 = isBotNetworkActive() ? fmtMmSs(getMsToNextTenMin(nowMs)) : 'Paused';
+        const s30 = isBotNetworkActive() ? fmtMmSs(getMsToNextThirtyMin(nowMs)) : 'Paused';
+        if (t10) t10.textContent = s10;
+        if (t10s) t10s.textContent = s10;
+        if (t30) t30.textContent = s30;
+        if (t30s) t30s.textContent = s30;
+        showNewDropPill();
+      }
+
+      function runCadenceChecks() {
+        if (!state.auth || !state.user || !isBotNetworkActive()) return;
+        dropTenMinFreshPack(false);
+        dropAutoCircle(false);
+        updateCadenceCountdowns();
+      }
+
+      function startCadenceUiTimer() {
+        if (cadenceUiTimer) { clearInterval(cadenceUiTimer); cadenceUiTimer = null; }
+        cadenceUiTimer = setInterval(() => {
+          if (document.visibilityState !== 'visible') return;
+          updateCadenceCountdowns();
+          if (state.auth && state.user && isBotNetworkActive()) {
+            const nowMs = Date.now();
+            if (state.lastTenMinBucket === null || Math.floor(state.lastTenMinBucket) < getTenMinBucket(nowMs)) {
+              dropTenMinFreshPack(false);
+            }
+            if (state.lastCircleDropBucket === null || Math.floor(state.lastCircleDropBucket) < getThirtyMinBucket(nowMs)) {
+              dropAutoCircle(false);
+            }
+          }
+        }, 1000);
+      }
+
       function openGoPublicConfirmModal() {
         const h = document.getElementById('modalHost'); h.hidden = false;
         h.innerHTML = `<div class="modal-bg" id="mbg"><div class="modal" role="dialog" aria-modal="true" aria-label="Go Public confirmation">
@@ -9935,8 +10295,8 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         if (state.feedFilter === 'saved' || q.length > 0) {
           ranked = rankList(filtered, joined, hide, userInterests);
         } else {
-          const effDropAlgo = (typeof getEffectiveAlgorithm === 'function') ? getEffectiveAlgorithm(state.user) : null; const dropWeights = safeSparkWeights(effDropAlgo ? effDropAlgo.weights : null); const dropStage = state.settings.sparkMlEnabled ? getSparkMlSummary().stage : 'Paused'; const freshDrops = filtered.filter(p => (p.id.startsWith('refresh-') || p.id.startsWith('daily-')) && !hide.has(p.authorId)).sort((a, b) => (b.sortTs || 0) - (a.sortTs || 0)).map(p => { const tags = Array.isArray(p.tags) ? p.tags : []; const signals = { interest: 88, connection: state.friendIds.includes(p.authorId) ? 94 : 74, quality: (p.photoKey || p.videoPreview || p.media) ? 95 : 82, engagement: Math.min(100, 40 + (p.likes || 0)), freshness: p.isDaily ? 98 : 99, discovery: 84 }; const baseScore = calculateSparkScore(signals, { safetyApproved: true, privacyAllowed: true, ageAppropriate: !state.settings.youthSafetyMode || !tags.includes('mature'), blocked: hide.has(p.authorId) }, dropWeights); if (baseScore === null) return null; const mlInfo = getSparkMlBoost(p, dropStage); const score = Math.round(Math.max(0, Math.min(100, baseScore + mlInfo.boost)) * 100) / 100; return { p, score, baseScore, signals, mlInfo, weights: dropWeights, algoName: effDropAlgo?.name || 'Balanced Spark', algoCode: effDropAlgo?.code || 'SPARK' }; }).filter(Boolean);
-          const primary = rankList(filtered.filter(p => !p.id.startsWith('demo-inf-') && !p.id.startsWith('ml-inf-') && !p.id.startsWith('refresh-') && !p.id.startsWith('daily-')), joined, hide, userInterests);
+          const effDropAlgo = (typeof getEffectiveAlgorithm === 'function') ? getEffectiveAlgorithm(state.user) : null; const dropWeights = safeSparkWeights(effDropAlgo ? effDropAlgo.weights : null); const dropStage = state.settings.sparkMlEnabled ? getSparkMlSummary().stage : 'Paused'; const freshDrops = filtered.filter(p => (p.id.startsWith('refresh-') || p.id.startsWith('daily-') || p.id.startsWith('tenmin-')) && !hide.has(p.authorId)).sort((a, b) => (b.sortTs || 0) - (a.sortTs || 0)).map(p => { const tags = Array.isArray(p.tags) ? p.tags : []; const signals = { interest: 88, connection: state.friendIds.includes(p.authorId) ? 94 : 74, quality: (p.photoKey || p.videoPreview || p.media) ? 95 : 82, engagement: Math.min(100, 40 + (p.likes || 0)), freshness: p.isDaily ? 98 : 99, discovery: 84 }; const baseScore = calculateSparkScore(signals, { safetyApproved: true, privacyAllowed: true, ageAppropriate: !state.settings.youthSafetyMode || !tags.includes('mature'), blocked: hide.has(p.authorId) }, dropWeights); if (baseScore === null) return null; const mlInfo = getSparkMlBoost(p, dropStage); const score = Math.round(Math.max(0, Math.min(100, baseScore + mlInfo.boost)) * 100) / 100; return { p, score, baseScore, signals, mlInfo, weights: dropWeights, algoName: effDropAlgo?.name || 'Balanced Spark', algoCode: effDropAlgo?.code || 'SPARK' }; }).filter(Boolean);
+          const primary = rankList(filtered.filter(p => !p.id.startsWith('demo-inf-') && !p.id.startsWith('ml-inf-') && !p.id.startsWith('refresh-') && !p.id.startsWith('daily-') && !p.id.startsWith('tenmin-')), joined, hide, userInterests);
           const infRaw = [...filtered.filter(p => p.id.startsWith('demo-inf-') || p.id.startsWith('ml-inf-')), ...sessionInfPosts.filter(p => !hide.has(p.authorId) && (state.feedFilter !== 'circles' || (p.cid && joined.has(p.cid))) && (state.feedFilter !== 'polls' || p.poll))];
           const seenIds = new Set([...freshDrops.map(x=>x.p.id), ...primary.map(x=>x.p.id)]);
           const uniqInf = infRaw.filter(p => { if (seenIds.has(p.id)) return false; seenIds.add(p.id); return true; });
@@ -10237,6 +10597,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         const hPpl = vp.querySelector('#hPpl'); if (hPpl) hPpl.onclick = () => go('people');
         const hRef = vp.querySelector('#hRef'); if (hRef) hRef.onclick = () => triggerDemoRefresh();
         const dSync = vp.querySelector('#dSyncBtn'); if (dSync) dSync.onclick = () => syncDailyBotFeed(true);
+        const tmBtn = vp.querySelector('#tenMinDropBtn'); if (tmBtn) tmBtn.onclick = () => dropTenMinFreshPack(true);
         vp.querySelectorAll('[data-open-watch]').forEach(el => el.onclick = () => { const wid = el.getAttribute('data-open-watch'); go('watch'); if (wid) { setTimeout(() => { const vid = document.querySelector(`video[data-wid="${wid}"]`); if (vid) { vid.scrollIntoView({ behavior: 'smooth', block: 'center' }); vid.play().catch(() => {}); } else { const pbtn = document.querySelector(`[data-pl="${wid}"]`); if (pbtn) pbtn.click(); } }, 90); } });
         const mpAll = vp.querySelector('#mpAll'); if (mpAll) mpAll.onclick = () => { state.peopleQuery = state.feedQuery; state.peopleTab = 'all'; go('people'); };
         vp.querySelectorAll('[data-tf]').forEach(b=>b.onclick=()=>toggleFriend(b.getAttribute('data-tf')));
@@ -11788,6 +12149,16 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
             <button id="cCreateBtn" class="btn btn-p btn-sm" type="button">+ Create</button>
           </div>
           ${renderCircleStreakCard()}
+          ${isBotNetworkActive() ? `<div class="cadence-circle-bar" id="circleDropBar">
+            <div style="display:flex;align-items:center;gap:7px;min-width:0;">
+              <span style="font-size:16px;">🫧</span>
+              <div class="col" style="gap:1px;min-width:0;">
+                <span style="font-size:12px;font-weight:800;color:var(--txt);">New Circle in <strong id="circleDropCountdown" style="color:var(--info);font-variant-numeric:tabular-nums;">${fmtMmSs(getMsToNextThirtyMin())}</strong></span>
+                <span class="t-m" style="font-size:10.5px;">Auto-created every 30 min · ${Number(state.autoCirclesTotal||0)} launched</span>
+              </div>
+            </div>
+            <button id="circleDropNowBtn" class="chip" type="button" style="min-height:28px;padding:0 10px;font-size:11px;border-color:rgba(56,189,248,0.45);color:var(--info);flex-shrink:0;">+ New Now</button>
+          </div>` : ''}
           <div class="rail" aria-label="Circles views">
             <button class="chip ${filterMode==='all'?'on':''}" data-cf="all" type="button">Discover</button>
             <button class="chip ${filterMode==='joined'?'on':''}" data-cf="joined" type="button">My Circles (${state.circles.filter(c=>c.joined).length})</button>
@@ -11800,6 +12171,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         </div>`;
 
         vp.querySelector('#cCreateBtn').onclick = () => openCreateCircleModal();
+        const cdBtn = vp.querySelector('#circleDropNowBtn'); if (cdBtn) cdBtn.onclick = () => dropAutoCircle(true);
         const cq = vp.querySelector('#cq');
         if (cq) cq.oninput = (e) => { state.circleQuery = e.target.value; render(); const el = vp.querySelector('#cq'); if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); } };
         vp.querySelectorAll('[data-cf]').forEach(b => b.onclick = () => { state.circleFilter = b.getAttribute('data-cf'); render(); });
@@ -12614,6 +12986,10 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
                 <div class="rb" id="vbProcMediaStatus" style="padding:8px 11px;border-radius:12px;background:rgba(139,92,246,0.10);border:1px solid rgba(167,139,250,0.32);font-size:11.5px;gap:8px;">
                   <span style="color:var(--txt2);">1M procedural catalog</span>
                   <strong style="white-space:nowrap;color:#C4B5FD;">${Number(state.vbotProcPhotoCursor||0).toLocaleString()}/500K pics · ${Number(state.vbotProcVideoCursor||0).toLocaleString()}/500K clips</strong>
+                </div>
+                <div class="rb" id="vbAutoCadenceStatus" style="padding:8px 11px;border-radius:12px;background:rgba(24,216,87,0.08);border:1px solid rgba(78,255,133,0.24);font-size:11.5px;gap:8px;">
+                  <span style="color:var(--txt2);">10m drops · 30m Circles</span>
+                  <strong style="white-space:nowrap;color:var(--em-hi);font-variant-numeric:tabular-nums;">${vs.active ? `<span id="vbTenMinCd">${fmtMmSs(getMsToNextTenMin())}</span> · <span id="vbCircleCd">${fmtMmSs(getMsToNextThirtyMin())}</span>` : 'Paused'}</strong>
                 </div>
                 <div class="vb-grid" aria-label="Simulated daily bot activity metrics">
                   <div class="vb-stat"><strong>${fmtCompact(vs.activeToday)}</strong><span>Active Today</span></div>
@@ -13953,6 +14329,14 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
               return `<span class="d-slot ${live ? 'live' : ''}" title="${d.label} (${live ? 'Live' : 'Opens ' + d.timeText})">${d.icon} ${d.label}${live ? ' ✓' : ''}</span>`;
             }).join('')}
           </div>
+          ${isBotNetworkActive() ? `<div class="auto-cadence-row" id="tenMinDropBar">
+            <div style="display:flex;align-items:center;gap:6px;min-width:0;flex-wrap:wrap;">
+              <span class="cadence-dot" aria-hidden="true"></span>
+              <span style="color:var(--txt);font-weight:700;">Fresh bot drop in <strong id="tenMinCountdown" style="color:var(--em-hi);font-variant-numeric:tabular-nums;">${fmtMmSs(getMsToNextTenMin())}</strong></span>
+              <span class="t-m" style="font-size:10px;">Post · Pic · Video</span>
+            </div>
+            <button id="tenMinDropBtn" class="chip" type="button" style="min-height:26px;padding:0 9px;font-size:10.5px;border-color:rgba(78,255,133,0.4);color:var(--em-hi);flex-shrink:0;">⚡ Drop Now</button>
+          </div>` : ''}
         </section>`;
       }
       let dailySyncBusy = false;
@@ -14005,6 +14389,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         }
         if (document.visibilityState === 'visible' && state.auth && state.user) {
           syncDailyBotFeed(false);
+          runCadenceChecks();
         }
       });
       setInterval(() => {
@@ -14016,6 +14401,8 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         _origGoDaily(next);
         if (next === 'home' && state.auth && state.user) {
           startBotNetworkPulse();
+          startCadenceUiTimer();
+          runCadenceChecks();
           if (localDateKey(new Date()) !== state.dailyDate || Date.now() - (state.dailyFetchedAt || 0) > 10 * 60 * 1000) syncDailyBotFeed(false);
         }
       };
@@ -14047,7 +14434,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           }).catch(() => {});
         });
       }
-      if (state.auth && state.user) startFreshVideoSession(state.user);
+      if (state.auth && state.user) { startFreshVideoSession(state.user); startCadenceUiTimer(); setTimeout(runCadenceChecks, 900); }
       render();
       hydrateSavedIdbVideos();
       if (state.auth && state.user) syncDailyBotFeed(false);
