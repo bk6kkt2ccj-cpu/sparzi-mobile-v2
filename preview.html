@@ -2190,7 +2190,7 @@
   <div class="stage">
     <div id="frame" class="frame" role="application" aria-label="Sparzi Mobile 2.0">
       <header id="topbar" class="topbar" hidden></header>
-      <div id="demobar" class="demo-bar" hidden>BETA v5.1.1-beta.1 · App Launch Splash · Spark Engine v1.6</div>
+      <div id="demobar" class="demo-bar" hidden>BETA v5.1.2-beta.1 · Cute Sound Effects · Spark Engine v1.6</div>
       <div id="ptr" class="ptr" aria-live="polite" hidden><span class="ptr-pill"><span id="ptrRing" class="ptr-ring"><span id="ptrIco" class="ptr-ico">↓</span></span><span id="ptrTxt">Pull down to refresh…</span></span></div>
       <main id="vp" class="vp"></main>
       <nav id="tabbar" class="tabbar" aria-label="Primary tabs" hidden></nav>
@@ -2719,13 +2719,13 @@
         const closeLb = () => { activeLightboxPostId = null; closeModal(); };
         h.querySelector('#mclose').onclick = closeLb;
         h.querySelector('#mbg').onclick = (e) => { if (e.target.id === 'mbg') closeLb(); };
-        h.querySelector('#lbLike').onclick = () => { p.liked = !p.liked; p.likes += p.liked ? 1 : -1; save(); openPhotoLightbox(p); render(); };
+        h.querySelector('#lbLike').onclick = () => { p.liked = !p.liked; p.likes += p.liked ? 1 : -1; if (p.liked) playCuteSfx('like'); save(); openPhotoLightbox(p); render(); };
         h.querySelector('#lbShare').onclick = () => { closeLb(); openShareSheet(p); };
         const sendLbCmt = () => {
           const inp = h.querySelector('#lbCmtInp');
           const val = clean(inp.value, 280); if (!val) return;
           const warn = checkMessageSafety(val); if (warn) { toast(warn); return; }
-          p.comments.push({ authorId: state.user.id, name: state.user.displayName, time: 'Just now', body: val });
+          playCuteSfx('comment'); p.comments.push({ authorId: state.user.id, name: state.user.displayName, time: 'Just now', body: val });
           save(); openPhotoLightbox(p); render(); toast('Comment posted!');
           scheduleCommentBotReply(p.id, val);
         };
@@ -2904,7 +2904,7 @@
             privateProfile: true, privatePostsAndMedia: true, dmPolicy: 'circles_and_friends', contentFilter: 'standard',
             restrictUnknownMentions: true, hideOnlineStatus: false, screenTimeReminderMins: 60,
             reducedMotion: false, highContrastBoost: false, captionsAlwaysOn: true,
-            youthSafetyMode: false, audioMutedByDefault: false, autoBotReplies: true, autoDailyUpdates: true, botMemoryEnabled: true, botNetworkEnabled: true, sparkMlEnabled: true, botSocialMlEnabled: true, autoPlayNext: true, theme: 'dark'
+            youthSafetyMode: false, audioMutedByDefault: false, autoBotReplies: true, autoDailyUpdates: true, botMemoryEnabled: true, botNetworkEnabled: true, sparkMlEnabled: true, botSocialMlEnabled: true, soundEffectsEnabled: true, autoPlayNext: true, theme: 'dark'
           },
           stories: [
             { id: 'st-1', name: 'Elena', initials: 'EO', color: '#0EA5E9', title: 'Road Trip Stop', body: 'Pulled over at the green ridge lookout — best morning coffee view of the trip!', tone: 'sunset', photoKey: 'elena_scenic', time: '8m ago', seen: false },
@@ -4084,6 +4084,7 @@
           comments: [], mine: true, isInstant: true, visibility: vis,
           isPrivateMedia: Boolean(state.settings.privatePostsAndMedia || vis === 'friends')
         });
+        playCuteSfx('post');
         state.user.sparksCount = (state.user.sparksCount || 0) + 1;
         if (typeof recordSparkMl === 'function') recordSparkMl(state.posts[0], 'post', med?.type === 'video' ? 4.8 : 4.0);
         if (med && med.type === 'video' && safeVideoSrc(med.uri)) {
@@ -4925,9 +4926,9 @@
         draft.aud = 'friends';
       }
 
-      const APP_VERSION = '5.1.1-beta.1';
+      const APP_VERSION = '5.1.2-beta.1';
       const RELEASE_CHANNEL = 'beta';
-      const BUILD_ID = '2026.12.29-b10';
+      const BUILD_ID = '2026.12.29-b11';
       // ---- v2.3.4 Share Demo Link, QR Code & Invite Onboarding ----
       const SHARE_SIGNUP_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html?start=signup';
       const SHARE_DUAL_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/side-by-side.html';
@@ -5755,7 +5756,7 @@
               if (typeof ensureWatchV2State === 'function') ensureWatchV2State();
               if (!state.watchComments || typeof state.watchComments !== 'object') state.watchComments = {};
               if (!Array.isArray(state.watchComments[curItem.id])) state.watchComments[curItem.id] = [];
-              state.watchComments[curItem.id].push({ id: `wc-fs-${Date.now()}`, authorId: state.user?.id || 'me', name: state.user?.displayName || 'You', body: txt, time: 'Just now', isBot: false });
+              playCuteSfx('comment'); state.watchComments[curItem.id].push({ id: `wc-fs-${Date.now()}`, authorId: state.user?.id || 'me', name: state.user?.displayName || 'You', body: txt, time: 'Just now', isBot: false });
               if (state.watchComments[curItem.id].length > 40) state.watchComments[curItem.id] = state.watchComments[curItem.id].slice(-40);
               const postObj = (typeof findAnyPost === 'function') ? findAnyPost(curItem.id) : null;
               if (postObj && Array.isArray(postObj.comments)) {
@@ -5946,6 +5947,7 @@
       function openChangelog() {
         const h = document.getElementById('modalHost'); h.hidden = false;
         const items = [
+          ['v5.1.2-beta.1 Cute Interactive Sound Effects', 'Added warm, playful Web Audio sound effects for posting (rising marimba sparkle), liking posts & comments (cute bubble-pop + chime), submitting comments (double droplet chime), reposting (bouncy loop chime), sending messages/shares to friends (silk bloop-up), and swiping down to refresh the Home Feed (sparkling swirl). Includes a Cute Sound Effects toggle and tap-to-preview buttons in Settings.'],
           ['v5.1.1-beta.1 Animated App Logo Launch Screen', 'Added an edge-to-edge first-paint launch screen displaying the glowing Sparzi S + Spark logo, wordmark, and smooth emerald-blue shimmer bar whenever you reopen the app after closing it. Matches your saved Dark/Light theme on frame 0 and fades smoothly into your Home Feed once ready, with Reduced Motion support and a fail-safe auto-dismiss timer.'],
           ['v5.1.0-beta.4 Animated Sierra AI Bubble Logo', 'Redesigned the Sierra AI logo into a glowing liquid glass bubble orb across the top bar, Home chip, Sierra AI 2.0 header, and live typing indicator. The bubble gently breathes when idle, perks up and tilts when listening as you type, orbits and morphs playfully while thinking/searching, and pulses smoothly while responding. Respects Reduced Motion accessibility settings.'],
           ['v5.1.0-beta.1 Sierra AI 2.0 Redesign, Search Engine & Intelligence Upgrade', 'Completely redesigned Sierra AI with 3 instant tabs (🔎 Search, ✦ Ask AI, 💡 Ideas) and zero-flicker DOM updates. Introduced a real personalized Spark Search Engine indexing Posts, 3:00 Videos & 0:30 Calm Piano Reels, Circles, and People/Bots — learning from every search, post, and friend share to boost matching topics and content types. Upgraded Sierra AI intelligence with multi-intent reasoning, follow-up draft refinement (shorter/chill/hashtags), live app memory (Bot Social ML + Spark ML + recent searches), and one-tap Post & Share to Friend DMs on every result.'],
@@ -6101,7 +6103,85 @@
           setTimeout(() => { try { b.remove(); } catch {} }, 680);
         } catch {}
       }
+      // ---- v5.1.2-beta.1 Cute Interactive Web Audio Sound Effects (SparziSfx) ----
+      let sparziSfxCtx = null;
+      let sparziSfxLast = {};
+      function getSparziSfxCtx() {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return null;
+        try {
+          if (!sparziSfxCtx || sparziSfxCtx.state === 'closed') sparziSfxCtx = new AC();
+          if (sparziSfxCtx.state === 'suspended') {
+            const p = sparziSfxCtx.resume();
+            if (p && typeof p.catch === 'function') p.catch(() => {});
+          }
+          return sparziSfxCtx;
+        } catch { return null; }
+      }
+      ['pointerdown', 'touchstart', 'click'].forEach(ev => {
+        window.addEventListener(ev, () => {
+          if (state && state.settings && state.settings.soundEffectsEnabled !== false) getSparziSfxCtx();
+        }, { once: true, passive: true });
+      });
+      function playSfxNote(ctx, freqStart, freqEnd, delay, dur, peak, wave = 'sine') {
+        try {
+          const now = ctx.currentTime + delay;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = wave;
+          osc.frequency.setValueAtTime(freqStart, now);
+          if (freqEnd && freqEnd !== freqStart) {
+            osc.frequency.exponentialRampToValueAtTime(freqEnd, now + Math.min(dur * 0.72, 0.085));
+          }
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.linearRampToValueAtTime(peak, now + 0.012);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + dur + 0.025);
+        } catch {}
+      }
+      function playCuteSfx(kind = 'like', force = false) {
+        if (!force && (!state || !state.settings || state.settings.soundEffectsEnabled === false)) return;
+        const nowMs = Date.now();
+        if (!force && sparziSfxLast[kind] && nowMs - sparziSfxLast[kind] < 95) return;
+        sparziSfxLast[kind] = nowMs;
+        const ctx = getSparziSfxCtx();
+        if (!ctx) return;
+        if (kind === 'like') {
+          // Cute upward bubble-pop + tiny heart sparkle
+          playSfxNote(ctx, 540, 1020, 0, 0.095, 0.14, 'sine');
+          playSfxNote(ctx, 1318.5, 1318.5, 0.048, 0.115, 0.075, 'sine');
+        } else if (kind === 'post') {
+          // Cheerful 4-note rising marimba sparkle
+          [523.25, 659.25, 783.99, 1046.5].forEach((hz, i) => {
+            playSfxNote(ctx, hz, hz, i * 0.055, 0.19, 0.11 - i * 0.012, 'triangle');
+          });
+        } else if (kind === 'comment') {
+          // Sweet double water-droplet chime
+          playSfxNote(ctx, 698.46, 740, 0, 0.11, 0.11, 'sine');
+          playSfxNote(ctx, 880, 932, 0.068, 0.14, 0.10, 'sine');
+        } else if (kind === 'repost') {
+          // Bouncy joyful loop chime
+          playSfxNote(ctx, 783.99, 830, 0, 0.11, 0.10, 'triangle');
+          playSfxNote(ctx, 987.77, 1046.5, 0.058, 0.12, 0.10, 'triangle');
+          playSfxNote(ctx, 1174.66, 1174.66, 0.116, 0.15, 0.09, 'sine');
+        } else if (kind === 'message') {
+          // Cozy silk send-bloop
+          playSfxNote(ctx, 587.33, 880, 0, 0.12, 0.13, 'sine');
+          playSfxNote(ctx, 1174.66, 1318.5, 0.045, 0.09, 0.045, 'sine');
+        } else if (kind === 'refresh') {
+          // Sparkling refresh swirl
+          [659.25, 783.99, 987.77, 1318.51].forEach((hz, i) => {
+            playSfxNote(ctx, hz, hz * 1.03, i * 0.048, 0.15, 0.085, 'sine');
+          });
+        }
+      }
+
       function pulseBtnAnim(el, cls, glyph = '', color = '#4EFF85') {
+        if (cls === 'anim-like' && glyph === '♥') playCuteSfx('like');
+        else if (cls === 'anim-repost' && glyph === '↻') playCuteSfx('repost');
         if (!el || (state && state.settings && state.settings.reducedMotion)) return;
         try {
           el.classList.remove(cls);
@@ -6759,7 +6839,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
 
       function rWelcome(vp) {
         vp.innerHTML = `<div style="flex:1;width:100%;min-height:100%;display:flex;flex-direction:column;justify-content:space-between;align-items:center;text-align:center;padding:calc(16px + env(safe-area-inset-top)) 22px max(18px, env(safe-area-inset-bottom));background:transparent;gap:20px;">
-          <span class="pill p-em">OPEN BETA · v5.1.1-beta.1</span>
+          <span class="pill p-em">OPEN BETA · v5.1.2-beta.1</span>
           <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;flex:1;max-width:460px;">
             <div style="padding:16px 20px;border-radius:28px;background:var(--card);border:1px solid var(--b-sub);box-shadow:0 12px 32px rgba(0,0,0,0.28);">${logo(104)}</div>
             <h1 style="font-size:50px;font-weight:900;font-style:italic;letter-spacing:-.05em;line-height:1;margin:0;">sparzi<span class="brand-dot">.</span></h1>
@@ -11355,7 +11435,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
             if(!val)return;
             const warn=checkMessageSafety(val); if(warn){toast(warn);return;}
             const p=ensurePersistedPost(id)||findAnyPost(id);
-            if(p){p.comments.push({authorId:state.user.id,name:state.user.displayName,time:'Just now',body:val});recordSparkMl(p,'comment',3.0);save();render();toast('Comment posted · ML tuned');scheduleCommentBotReply(id,val);}
+            if(p){playCuteSfx('comment');p.comments.push({authorId:state.user.id,name:state.user.displayName,time:'Just now',body:val});recordSparkMl(p,'comment',3.0);save();render();toast('Comment posted · ML tuned');scheduleCommentBotReply(id,val);}
           });
           root.querySelectorAll('[data-ci]').forEach(inp=>inp.onkeydown=(e)=>{ if(e.key==='Enter'){ const id=inp.getAttribute('data-ci'); const btn=vp.querySelector(`[data-cs="${id}"]`); if(btn) btn.click(); } });
           root.querySelectorAll('.post-photo-card').forEach(el=>{
@@ -11872,7 +11952,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
             const val = clean(inp?.value || '', 240); if (!val) return;
             const warn = checkMessageSafety(val); if (warn) { toast(warn); return; }
             if (!Array.isArray(state.watchComments[wid])) state.watchComments[wid] = [];
-            state.watchComments[wid].push({ id: `wc-${Date.now()}`, authorId: state.user.id, name: state.user.displayName, body: val, time: 'Just now', isBot: false });
+            playCuteSfx('comment'); state.watchComments[wid].push({ id: `wc-${Date.now()}`, authorId: state.user.id, name: state.user.displayName, body: val, time: 'Just now', isBot: false });
             if (state.watchComments[wid].length > 40) state.watchComments[wid] = state.watchComments[wid].slice(-40);
             const w = findWatchItem(wid);
             awardWatchXp(10, 'qEngaged');
@@ -12272,7 +12352,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
             });
           }
           draft={body:'',aud:'circles',cid:c?.id||'c-build',tone:'none',tags:'',pollOn:false,pq:'',po1:'',po2:'',media:null,alt:'',postToReels:true};
-          state.feedFilter='all'; save(); go('home'); toast(med?.type==='image' ? 'Photo published — demo bots are checking it out!' : med?.type==='video' ? (med.isReel ? `Reel published (${med.durLabel}) to Feed, Watch & Reels!` : `Video published (${med.durLabel || 'ready'}) — demo bots are watching!`) : 'Post published to beta feed');
+          playCuteSfx('post'); state.feedFilter='all'; save(); go('home'); toast(med?.type==='image' ? 'Photo published — demo bots are checking it out!' : med?.type==='video' ? (med.isReel ? `Reel published (${med.durLabel}) to Feed, Watch & Reels!` : `Video published (${med.durLabel || 'ready'}) — demo bots are watching!`) : 'Post published to beta feed');
           schedulePostBotReplies(newPostId);
         };
       }
@@ -12891,7 +12971,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
               const warn = checkMessageSafety(val); if (warn) { toast(warn); return; }
               const p = state.posts.find(x => x.id === id);
               if (p) {
-                p.comments.push({ authorId: state.user.id, name: state.user.displayName, time: 'Just now', body: val });
+                playCuteSfx('comment'); p.comments.push({ authorId: state.user.id, name: state.user.displayName, time: 'Just now', body: val });
                 awardCircleXp(10, 'qPosted', true);
                 save(); render(); toast('Reply posted! (+10 XP)');
               }
@@ -13464,7 +13544,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           if (!val) return;
           const warn = checkMessageSafety(val); if (warn) { toast(warn); return; }
           const p = findAnyPost(id);
-          if (p) { p.comments.push({ authorId: state.user.id, name: state.user.displayName, time: 'Just now', body: val }); save(); render(); toast('Comment posted!'); scheduleCommentBotReply(id, val); }
+          if (p) { playCuteSfx('comment'); p.comments.push({ authorId: state.user.id, name: state.user.displayName, time: 'Just now', body: val }); save(); render(); toast('Comment posted!'); scheduleCommentBotReply(id, val); }
         });
         vp.querySelectorAll('[data-mpci]').forEach(inp => inp.onkeydown = (e) => { if (e.key === 'Enter') { const id = inp.getAttribute('data-mpci'); const btn = vp.querySelector(`[data-mpcs="${id}"]`); if (btn) btn.click(); } });
         vp.querySelectorAll('[data-ph]').forEach(b => b.onclick = () => { const p = state.posts.find(x => x.id === b.getAttribute('data-ph')); if (p) openPhotoLightbox(p); });
@@ -13561,6 +13641,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
             keepChatFocus = hadFocus;
             const msgObj={id:`m-${Date.now()}-${Math.floor(Math.random()*999)}`,sid:state.user.id,body:text,time:'Just now',rx:[]};
             act.msgs.push(msgObj);
+            playCuteSfx('message');
             act.prev=text; act.time='Just now';
             const partner = findUser(act.pid);
             if (partner && partner.isMemberAccount) {
@@ -13860,6 +13941,10 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
             ${tg('highContrastBoost','High-contrast boost','Elevated borders & text legibility.')}
             ${tg('reducedMotion','Reduced motion','Minimize UI animations.')}
             ${tg('captionsAlwaysOn','Captions always on','Display Watch captions by default.')}
+            ${tg('soundEffectsEnabled','Cute sound effects','Play soft chimes for posting, liking, commenting, reposting, messages & refresh.')}
+            <div class="row wrap" style="gap:5px;padding:2px 0 4px;" aria-label="Preview cute sound effects">
+              ${[['post','✎ Post'],['like','♥ Like'],['comment','💬 Comment'],['repost','↻ Repost'],['message','↗ Message'],['refresh','↻ Refresh']].map(([k,l])=>`<button class="chip" data-sfxtest="${k}" type="button" style="min-height:28px;font-size:11px;padding:0 10px;">🔊 ${l}</button>`).join('')}
+            </div>
             ${tg('audioMutedByDefault','Mute videos by default','Start bot videos muted until unmuted.')}
             ${tg('autoBotReplies','Demo bot replies','Simulated friends reply to your photos, posts & comments.')}
             ${tg('autoDailyUpdates','Daily bot feed updates','Automatically post fresh bot photos, videos & updates throughout the day.')}
@@ -14095,6 +14180,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         const mlResetBtn = vp.querySelector('#mlResetBtn'); if (mlResetBtn) mlResetBtn.onclick = () => { resetSparkMl(); render(); };
         const vbWaveBtn = vp.querySelector('#vbWaveBtn'); if (vbWaveBtn) vbWaveBtn.onclick = () => triggerVirtualBotWave();
         const bmlExBtn = vp.querySelector('#bmlExchangeBtn'); if (bmlExBtn) bmlExBtn.onclick = () => { const res = runHonestBotToBotExchange(null, false); if (!res) toast('Post something or enable bots to run an exchange!'); save(); render(); };
+        vp.querySelectorAll('[data-sfxtest]').forEach(btn => btn.onclick = () => playCuteSfx(btn.getAttribute('data-sfxtest'), true));
         const bmlRsBtn = vp.querySelector('#bmlResetBtn'); if (bmlRsBtn) bmlRsBtn.onclick = () => { resetBotSocialMl(); render(); };
         const vbPhotoBtn = vp.querySelector('#vbPhotoBtn'); if (vbPhotoBtn) vbPhotoBtn.onclick = () => { spawnVirtualBotPost(false, 'photo'); save(); render(); };
         const vbVideoBtn = vp.querySelector('#vbVideoBtn'); if (vbVideoBtn) vbVideoBtn.onclick = () => { spawnVirtualBotPost(false, 'video'); save(); render(); };
@@ -14560,7 +14646,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           const cv = (state.convs || []).find(x => x.id === cvId);
           if (!cv) return;
           if (!Array.isArray(cv.msgs)) cv.msgs = [];
-          cv.msgs.push({ id: `m-ai-${Date.now()}`, sid: state.user?.id || 'me', body: shareText, time: 'Just now', rx: [] });
+          playCuteSfx('message'); cv.msgs.push({ id: `m-ai-${Date.now()}`, sid: state.user?.id || 'me', body: shareText, time: 'Just now', rx: [] });
           cv.prev = shareText.slice(0, 56);
           cv.time = 'Just now';
           ai2RecordAction(doc, 'share');
@@ -15288,6 +15374,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         return created;
       }
       function triggerDemoRefresh() {
+        playCuteSfx('refresh');
         let dailyRefreshReq = null;
         if (typeof isBotNetworkActive === 'function' && isBotNetworkActive()) {
           spawnVirtualBotPost(true);

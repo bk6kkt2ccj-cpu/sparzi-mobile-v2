@@ -1,12 +1,12 @@
 {
   "app": "Sparzi Mobile Beta",
   "url": "https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html",
-  "currentVersion": "5.1.1-beta.1",
+  "currentVersion": "5.1.2-beta.1",
   "cadence": {
     "status": "paused",
     "note": "Scheduled biweekly Tuesday mini-fixes and end-of-month major updates are paused for now. Updates ship on demand."
   },
   "lastUpdated": "2026-12-29",
-  "latestReleaseNotes": "v5.1.1-beta.1: Added an edge-to-edge first-paint launch screen displaying the glowing Sparzi S + Spark logo, wordmark, and smooth shimmer bar whenever you reopen the app after closing it. Matches your saved Dark/Light theme on frame 0 and fades smoothly into your Home Feed.",
+  "latestReleaseNotes": "v5.1.2-beta.1: Added cute Web Audio UI sound effects for posting, liking (posts & comments), submitting comments, reposting, sending messages/shares to friends, and swiping down to refresh the Home Feed, plus a Cute Sound Effects toggle and preview buttons in Settings.",
   "channel": "beta"
 }
