@@ -9581,7 +9581,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         if (!raw) return `Hey${uName}! Looks like that came through blank — what were you going to say?`;
 
         // 0.0 A/B choice helper ("should I get matcha or iced coffee?")
-        const orMatch = raw.match(/\b(?:should i|do i|would you|prefer|pick between|choose between)\s+(?:go with\s+|try\s+|pick\s+|watch\s+|eat\s+|drink\s+|do\s+)?([^?!.,;]{2,26})\s+or\s+([^?!.,;]{2,26})/i);
+        const orMatch = raw.match(/\b(?:should i|do i|would you|prefer|pick between|choose between)\s+(?:go with\s+|get\s+|grab\s+|order\s+|have\s+|buy\s+|make\s+|play\s+|read\s+|try\s+|pick\s+|watch\s+|eat\s+|drink\s+|do\s+)?([^?!.,;]{2,26})\s+or\s+([^?!.,;]{2,26})/i);
         if (orMatch) {
           const optA = orMatch[1].trim();
           const optB = orMatch[2].trim();
