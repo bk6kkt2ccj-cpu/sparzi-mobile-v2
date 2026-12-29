@@ -1810,7 +1810,7 @@
   <div class="stage">
     <div id="frame" class="frame" role="application" aria-label="Sparzi Mobile 2.0">
       <header id="topbar" class="topbar" hidden></header>
-      <div id="demobar" class="demo-bar" hidden>v4.2.0 · Birthday & Parent Controls · Spark Engine v1.5</div>
+      <div id="demobar" class="demo-bar" hidden>v4.2.1 · Youth Safety Guidelines · Spark Engine v1.5</div>
       <div id="ptr" class="ptr" aria-live="polite" hidden><span class="ptr-pill"><span id="ptrRing" class="ptr-ring"><span id="ptrIco" class="ptr-ico">↓</span></span><span id="ptrTxt">Pull down to refresh…</span></span></div>
       <main id="vp" class="vp"></main>
       <nav id="tabbar" class="tabbar" aria-label="Primary tabs" hidden></nav>
@@ -4153,8 +4153,20 @@
         if (/(\b\d{3}[-.\s]?\d{3}[-.\s]?\d{4}\b|\b[^\s@]+@[^\s@]+\.[^\s@]+\b)/.test(txt)) {
           return 'Safety Shield: Please don’t share phone numbers or emails in demo chats.';
         }
-        if (/\b(password|passcode|home\s+address|ssn|social\s+security|credit\s+card|hurt\s+myself|suicide)\b/i.test(txt)) {
-          return 'Safety Shield: Blocked sensitive or unsafe content. Report or ask a trusted adult if needed.';
+        if (/\b(hurt\s+myself|kill\s+myself|suicide|end\s+my\s+life|self[\s-]?harm)\b/i.test(txt)) {
+          return 'Safety Shield: You matter. Please talk to a trusted adult or call/text 988 (free, 24/7 crisis support).';
+        }
+        if (/\b(kill\s+yourself|kys)\b/i.test(txt)) {
+          return 'Safety Shield: Self-harm encouragement or threats violate our Community Guidelines and are strictly blocked.';
+        }
+        if (/\b(i(?:'?ll|\s+will|\s+am\s+going\s+to|\s+gonna)\s+(?:kill|hurt|shoot|stab|beat\s+up|find)\s+you|beat\s+you\s+up|i\s+know\s+where\s+you\s+live|come\s+find\s+you|swat\s+you|doxx?\s+you)\b/i.test(txt)) {
+          return 'Safety Shield: Threats, violence, or intimidation are strictly prohibited on Sparzi and were blocked.';
+        }
+        if (/\b(send\s+nudes|send\s+(?:me\s+)?(?:naked|sexy|explicit|private)\s+(?:pics?|photos?|videos?)|don'?t\s+tell\s+your\s+(?:parents?|mom|dad|guardian)|keep\s+this\s+a\s+secret|meet\s+me\s+alone|sextortion|what\s+school\s+do\s+you\s+go\s+to)\b/i.test(txt)) {
+          return 'Safety Shield: Blocked to protect users (especially 17 & under). Never share private photos, school info, or keep secrets from trusted adults.';
+        }
+        if (/\b(password|passcode|home\s+address|school\s+address|ssn|social\s+security|credit\s+card)\b/i.test(txt)) {
+          return 'Safety Shield: Blocked private or sensitive info to protect your safety.';
         }
         return null;
       }
@@ -4436,7 +4448,7 @@
         draft.aud = 'friends';
       }
 
-      const APP_VERSION = '4.2.0';
+      const APP_VERSION = '4.2.1';
       // ---- v2.3.4 Share Demo Link, QR Code & Invite Onboarding ----
       const SHARE_SIGNUP_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html?start=signup';
       const SHARE_DUAL_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/side-by-side.html';
@@ -5225,6 +5237,7 @@
       function openChangelog() {
         const h = document.getElementById('modalHost'); h.hidden = false;
         const items = [
+          ['v4.2.1 Updated Community Guidelines & Youth Threat Protection (17 & Under)', 'Updated Sparzi Community Guidelines with zero tolerance for threats, violence, bullying, grooming, exploitation, doxxing, and self-harm — with strongest protections for users 17 years old and younger. Added an in-app Community Guidelines viewer linked from Create Account, Settings, Safety Reports, and Circle Rules. Expanded active Safety Shield blocking to catch violent threats, secrecy/grooming requests, school-location queries, and supportive 988 crisis guidance for self-harm. Prioritized youth-safety & threat categories inside Safety Reports.'],
           ['v4.2.0 Birthday Inputs, 13+ Age Gate & Parent Monitoring Controls', 'Added Month / Day / Year birthday inputs in Create Account right after password, with exact calendar & leap-year validation and automatic age calculation. Enforces strict 13+ registration (birthday overrides manual age-band picks). Added a dedicated Parent / Guardian Monitoring section for age 13–17 accounts with Guardian name/email, salted PBKDF2-SHA256 4-digit Parent PIN, daily screen-time limit, and locked youth safety defaults. Added a Parent Monitor dashboard & PIN-protected controls inside Settings to view live account activity (friends, requests, DMs, posts, reports) and lock/manage safety settings. Raw birthdays are never displayed publicly.'],
           ['v4.1.3 Removed Home Feed Bounce (Kept Animated Pull-to-Refresh)', 'Removed the elastic bounce effect on the Home Feed after refreshing, returning to the normal smooth swipe-down refresh while keeping the animated dual-gradient spinner ring, shimmer bar, and clean fade-in for newly loaded posts, videos, and photos.'],
           ['v4.1.2 Home Feed Refresh Spring Bounce', 'Added a smooth elastic bounce animation on the Home Feed right after swiping down to refresh new posts, videos, and photos — paired with a gentle card settle and optional haptic tap while respecting Reduced Motion.'],
@@ -5576,23 +5589,58 @@
         draw();
       }
 
+      function openCommunityGuidelinesModal() {
+        const h = document.getElementById('modalHost'); h.hidden = false;
+        h.innerHTML = `<div class="modal-bg" id="mbg"><div class="modal" role="dialog" aria-modal="true" aria-label="Community Guidelines" style="max-height:90%;gap:10px;">
+          <div class="rb" style="flex-shrink:0;"><h3 class="t-s">🛡️ Community Guidelines</h3><button class="ico-btn" id="mclose" type="button" aria-label="Close">✕</button></div>
+          <div class="priv-banner" style="font-size:12px;line-height:1.42;"><strong>Zero Tolerance for Harm &amp; Threats — Especially Users 17 &amp; Under:</strong> Sparzi protects every member, with strict default shields for ages 13–17 and mandatory Parent Monitoring for age 13 accounts.</div>
+          <div class="col" style="gap:8px;overflow-y:auto;font-size:12.5px;line-height:1.45;color:var(--txt2);">
+            <div style="background:var(--deep);border:1px solid var(--b-sub);border-radius:12px;padding:10px 11px;"><strong style="color:#FB7185;display:block;margin-bottom:2px;">1. No Threats, Violence or Self-Harm</strong>No threats of physical harm, intimidation, swatting, stalking, graphic violence, or encouraging self-harm/suicide.</div>
+            <div style="background:var(--deep);border:1px solid rgba(56,189,248,0.34);border-radius:12px;padding:10px 11px;"><strong style="color:var(--info);display:block;margin-bottom:2px;">2. Strict Protection for Users 17 &amp; Under</strong>Under-13 accounts are blocked. Sexualization, grooming, asking minors for private photos/videos, secrecy requests (“don’t tell your parents”), pressuring minors to meet alone or move chats off-platform, and bypassing Parent Monitoring are permanently banned.</div>
+            <div style="background:var(--deep);border:1px solid var(--b-sub);border-radius:12px;padding:10px 11px;"><strong style="color:var(--txt);display:block;margin-bottom:2px;">3. No Harassment, Bullying or Hate Speech</strong>No slurs, targeted shaming, coordinated pile-ons, impersonation, or repeated unwanted contact after being asked to stop or blocked.</div>
+            <div style="background:var(--deep);border:1px solid var(--b-sub);border-radius:12px;padding:10px 11px;"><strong style="color:var(--txt);display:block;margin-bottom:2px;">4. Protect Private Info (No Doxxing)</strong>Never share or ask for phone numbers, emails, home or school addresses, exact locations, passwords, PINs, or private photos without consent.</div>
+            <div style="background:var(--deep);border:1px solid var(--b-sub);border-radius:12px;padding:10px 11px;"><strong style="color:var(--txt);display:block;margin-bottom:2px;">5. No Scams, Extortion or Dangerous Stunts</strong>Phishing, fake giveaways, sextortion/extortion, and dangerous challenges are prohibited and removed immediately.</div>
+            <div style="background:var(--deep);border:1px solid var(--em-brd);border-radius:12px;padding:10px 11px;"><strong style="color:var(--em-hi);display:block;margin-bottom:2px;">6. Enforcement &amp; Priority Escalation</strong>Our active Safety Shield automatically blocks high-risk threats, grooming phrases, and private info. Threats of violence or any danger to a user 17 or younger trigger immediate removal and permanent ban escalation. <span class="t-m">(In this local demo, reports stay on-device.)</span></div>
+            <div style="background:rgba(251,113,133,0.10);border:1px solid rgba(251,113,133,0.38);border-radius:12px;padding:10px 11px;color:var(--txt);"><strong style="color:#FB7185;display:block;margin-bottom:3px;">Need Help Right Now?</strong>• Immediate danger: Call <strong>911</strong> (U.S./Canada)<br/>• Crisis support (24/7, free): Call or text <strong>988</strong><br/>• Child safety emergencies: <strong>NCMEC CyberTipline.org</strong> · 1-800-843-5678<br/>• Under 18? Tell a trusted parent, guardian, or school counselor right away.</div>
+          </div>
+          <button class="btn btn-p btn-w" id="mclose2" type="button" style="flex-shrink:0;">Got It</button>
+        </div></div>`;
+        const close = () => closeModal();
+        h.querySelector('#mclose').onclick = close;
+        h.querySelector('#mclose2').onclick = close;
+        h.querySelector('#mbg').onclick = (e) => { if (e.target.id === 'mbg') close(); };
+      }
+
       function openReport(type, id, label) {
         const activeBtn = document.activeElement;
         if (activeBtn && activeBtn.tagName === 'BUTTON') pulseBtnAnim(activeBtn, 'anim-report', '⚑', '#F59E0B');
         const h = document.getElementById('modalHost'); h.hidden = false;
-        const reasons = ['Harassment or bullying', 'Unsafe for youth', 'Spam or scam', 'Privacy info exposed'];
-        h.innerHTML = `<div class="modal-bg" id="mbg"><div class="modal" role="dialog" aria-modal="true" aria-label="Safety report">
-          <div class="rb"><h3 class="t-s">Safety Report (Simulated)</h3><span class="pill p-w">Demo</span></div>
-          <p class="t-2">Flag <strong>${esc(label)}</strong> for review. Logged locally only.</p>
-          ${reasons.map(r => `<button class="btn btn-s btn-w" data-r="${esc(r)}" type="button">${esc(r)}</button>`).join('')}
+        const reasons = [
+          'Threat of violence or physical harm',
+          'Child / minor safety risk (17 & under)',
+          'Grooming, unwanted contact or secrecy',
+          'Self-harm or crisis concern',
+          'Harassment, bullying or hate speech',
+          'Doxxing or private info exposed',
+          'Spam, scam or impersonation'
+        ];
+        h.innerHTML = `<div class="modal-bg" id="mbg"><div class="modal" role="dialog" aria-modal="true" aria-label="Safety report" style="max-height:90%;gap:8px;">
+          <div class="rb"><h3 class="t-s">Safety Report (Simulated)</h3><span class="pill p-w">Priority Shield</span></div>
+          <p class="t-2" style="font-size:12.5px;">Flag <strong>${esc(label)}</strong> for review. Threats &amp; risks to users <strong>17 and under</strong> are prioritized. <span class="t-m">(Logged locally in demo.)</span></p>
+          ${reasons.map((r, ri) => `<button class="btn btn-s btn-w" data-r="${esc(r)}" type="button" style="min-height:40px;font-size:12.5px;justify-content:flex-start;padding:0 14px;${ri < 4 ? 'border-color:rgba(251,113,133,0.42);' : ''}">${ri < 4 ? '🚨 ' : ''}${esc(r)}</button>`).join('')}
+          <button class="btn btn-g btn-sm btn-w" id="mOpenGuide" type="button" style="color:var(--info);font-size:12px;">Read Community Guidelines &amp; Help Lines</button>
           <button class="btn btn-g btn-w" id="mclose" type="button">Cancel</button>
         </div></div>`;
         h.querySelector('#mclose').onclick = closeModal;
+        h.querySelector('#mOpenGuide').onclick = openCommunityGuidelinesModal;
         h.querySelector('#mbg').onclick = (e) => { if (e.target.id === 'mbg') closeModal(); };
         h.querySelectorAll('[data-r]').forEach(b => b.onclick = () => {
-          state.reports.unshift({ id: `rep-${Date.now()}`, type, targetId: id, label, reason: b.getAttribute('data-r') });
-          state.notifs.unshift({ id: `n-${Date.now()}`, cat: 'safety', grp: 'Today', title: 'Safety report queued (Simulated)', body: `${label} · ${b.getAttribute('data-r')}`, time: 'Just now', read: false, go: 'settings' });
-          closeModal(); save(); render(); toast('⚑ Safety report submitted & logged locally');
+          const reason = b.getAttribute('data-r');
+          const urgent = /threat|minor|17 & under|grooming|self-harm/i.test(reason);
+          state.reports.unshift({ id: `rep-${Date.now()}`, type, targetId: id, label, reason, priority: urgent ? 'urgent' : 'standard' });
+          state.notifs.unshift({ id: `n-${Date.now()}`, cat: 'safety', grp: 'Today', title: urgent ? 'Priority safety report queued (Simulated)' : 'Safety report queued (Simulated)', body: `${label} · ${reason}`, time: 'Just now', read: false, go: 'settings' });
+          closeModal(); save(); render();
+          toast(urgent ? '🚨 Priority report logged. In danger? Call 911, text 988, or tell a trusted adult.' : '⚑ Safety report submitted & logged locally');
         });
       }
 
@@ -6109,11 +6157,12 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
                 <span class="t-m" style="font-size:10.5px;">PIN is hashed locally with PBKDF2-SHA256. Email alerts turn on once backend mail is connected.</span>
               </div>
             </div>
-            <div class="tg-row"><span class="t-2" style="font-size:12.5px;">I confirm this uses fictional info only &amp; agree to safety rules.</span><button id="ps" class="sw on" type="button" role="switch" aria-checked="true"></button></div>
+            <div class="tg-row"><span class="t-2" style="font-size:12.5px;">I confirm this uses fictional info only &amp; agree to our <button id="rGuideLink" type="button" style="background:none;border:none;color:var(--info);font-weight:800;padding:0;cursor:pointer;text-decoration:underline;font-size:12.5px;">Community Guidelines</button>.</span><button id="ps" class="sw on" type="button" role="switch" aria-checked="true"></button></div>
             <div id="rerr" class="err" hidden></div>
             <button id="rsub" class="btn btn-p btn-w" type="button">Create &amp; Enter Sparzi</button>
           </div></div>`;
         vp.querySelector('#rb').onclick = () => go('welcome');
+        const rgl = vp.querySelector('#rGuideLink'); if (rgl) rgl.onclick = openCommunityGuidelinesModal;
 
         const parentBox = vp.querySelector('#parentRegBox');
         const parentFields = vp.querySelector('#parentFields');
@@ -11380,7 +11429,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
                   ${(c.rules || []).map((r, i) => `<p class="t-2"><strong>${i+1}.</strong> ${esc(r)}</p>`).join('')}
                   <p class="t-m" style="margin-top:4px;font-size:11.5px;">Moderated for ages 13+. Automated Spark Shield checks keep conversations respectful and free of spam.</p>
                 </div>
-                <button id="cRepRule" class="btn btn-s btn-w" style="color:var(--warn);" type="button">🚩 Report Issue in ${esc(c.name)}</button>`;
+                <button id="cGuideRule" class="btn btn-s btn-w" style="color:var(--info);" type="button">🛡️ Read Community Guidelines (17 &amp; Under Safety)</button><button id="cRepRule" class="btn btn-s btn-w" style="color:var(--warn);" type="button">🚩 Report Issue in ${esc(c.name)}</button>`;
             }
 
             vp.innerHTML = `<div class="pad">
@@ -11548,6 +11597,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
             const cSend = vp.querySelector('#cChatSend'); if (cSend) cSend.onclick = () => sendChat(null);
             const cInp = vp.querySelector('#cChatInp'); if (cInp) cInp.onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); sendChat(null); } };
             vp.querySelectorAll('[data-cchat-q]').forEach(b => b.onclick = () => sendChat(b.getAttribute('data-cchat-q')));
+            const cGR = vp.querySelector('#cGuideRule'); if (cGR) cGR.onclick = openCommunityGuidelinesModal;
             const cRR = vp.querySelector('#cRepRule'); if (cRR) cRR.onclick = () => openReport('circle', c.id, c.name);
             return;
           }
@@ -12416,7 +12466,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
               <button id="openParentMonBtn" class="btn ${locked?'btn-s':'btn-p'} btn-sm btn-w" type="button">${locked ? 'Unlock Parent Controls (PIN)' : 'Set Up Parent Monitoring'}</button>`;
             })()}
           </section>
-          <section class="card"><h2 class="t-s" style="color:var(--em-hi);">Privacy &amp; Youth Safety</h2>
+          <section class="card"><div class="rb" style="gap:6px;flex-wrap:wrap;"><h2 class="t-s" style="color:var(--em-hi);">Privacy &amp; Youth Safety</h2><button id="setGuideBtn" class="chip" type="button" style="min-height:28px;padding:0 10px;font-size:11px;">🛡️ Guidelines</button></div>
             ${(isMinorUser() || s.youthSafetyMode) ? `<div class="priv-banner">🔒 <strong>Under-18 Privacy Protection:</strong> Keeping your page, posts, photos, and videos set to <strong>Private</strong> is recommended for users under 18. You can switch these on or off anytime below.</div>` : ''}
             ${tg('privateProfile','Private page (profile)','Only approved friends can view your full profile page.')}
             ${tg('privatePostsAndMedia','Private posts, photos &amp; videos','Keep all your posts, pictures, and videos visible to approved friends only.')}
@@ -12612,6 +12662,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           if (url && state.user) { state.user.coverUrl = url; save(); render(); toast('Cover photo updated on My Space!'); }
         });
         const _openPm = vp.querySelector('#openParentMonBtn'); if (_openPm) _openPm.onclick = () => openParentMonitorModal(false);
+        const _setGd = vp.querySelector('#setGuideBtn'); if (_setGd) _setGd.onclick = openCommunityGuidelinesModal;
         vp.querySelectorAll('[data-dm]').forEach(b=>b.onclick=()=>{if(isParentLocked()){toast('🔒 Locked by Parent PIN');openParentMonitorModal(false);return;}s.dmPolicy=b.getAttribute('data-dm');save();render();});
         vp.querySelectorAll('[data-cf]').forEach(b=>b.onclick=()=>{if(isParentLocked()){toast('🔒 Locked by Parent PIN');openParentMonitorModal(false);return;}s.contentFilter=b.getAttribute('data-cf');save();render();});
         vp.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{if(isParentLocked()){toast('🔒 Locked by Parent PIN');openParentMonitorModal(false);return;}const v=b.getAttribute('data-st');s.screenTimeReminderMins=v?Number(v):null;save();render();});

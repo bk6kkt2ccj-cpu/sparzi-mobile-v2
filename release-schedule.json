@@ -1,7 +1,7 @@
 {
   "app": "Sparzi Mobile 2.0 Live Demo",
   "url": "https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html",
-  "currentVersion": "4.2.0",
+  "currentVersion": "4.2.1",
   "cadence": {
     "miniBugFixUpdates": {
       "frequency": "every_2_weeks",
@@ -42,6 +42,6 @@
     ]
   },
   "lastUpdated": "2026-12-28",
-  "latestReleaseNotes": "v4.2.0: Added Month/Day/Year birthday inputs in Create Account with exact age calculation & strict 13+ restriction, plus a Parent / Guardian Monitoring section for age 13\u201317 accounts (salted PBKDF2 4-digit Parent PIN, daily screen-time limit, and PIN-locked safety controls & activity dashboard in Settings).",
-  "latestNotes": "v4.2.0: Added Month/Day/Year birthday inputs in Create Account with exact age calculation & strict 13+ restriction, plus a Parent / Guardian Monitoring section for age 13\u201317 accounts (salted PBKDF2 4-digit Parent PIN, daily screen-time limit, and PIN-locked safety controls & activity dashboard in Settings)."
+  "latestReleaseNotes": "v4.2.1: Updated Community Guidelines & active Safety Shield protections against threats, violence, bullying, grooming, doxxing, and self-harm \u2014 with strongest protections and crisis resources for users 17 and under.",
+  "latestNotes": "v4.2.1: Updated Community Guidelines & active Safety Shield protections against threats, violence, bullying, grooming, doxxing, and self-harm \u2014 with strongest protections and crisis resources for users 17 and under."
 }
