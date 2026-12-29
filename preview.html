@@ -400,6 +400,24 @@
     .ig-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; border-radius: 12px; overflow: hidden; }
     .ig-cell { position: relative; aspect-ratio: 1 / 1; padding: 0; border: none; background: #090D14; overflow: hidden; cursor: pointer; }
     .ig-cell img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    /* v4.5.0 Bot Social ML affinity badges & dashboard */
+    .ml-aff-pill {
+      display: inline-flex; align-items: center; gap: 3px;
+      padding: 1px 6px; border-radius: 999px; font-size: 9px; font-weight: 800;
+      margin-left: 4px; vertical-align: middle; letter-spacing: .01em;
+      background: rgba(139,92,246,0.16); color: #DDD6FE; border: 1px solid rgba(167,139,250,0.34);
+    }
+    .ml-aff-pill.warm { background: rgba(56,189,248,0.15); color: #BAE6FD; border-color: rgba(56,189,248,0.36); }
+    .ml-aff-pill.deep { background: rgba(24,216,87,0.15); color: #86EFAC; border-color: rgba(78,255,133,0.4); }
+    body.light .ml-aff-pill { background: rgba(124,58,237,0.1); color: #5B21B6; border-color: rgba(124,58,237,0.28); }
+    body.light .ml-aff-pill.warm { background: rgba(14,165,233,0.12); color: #0369A1; border-color: rgba(14,165,233,0.32); }
+    body.light .ml-aff-pill.deep { background: rgba(22,163,74,0.12); color: #166534; border-color: rgba(22,163,74,0.34); }
+    .bml-row {
+      display: flex; flex-direction: column; gap: 4px;
+      padding: 8px 10px; border-radius: 12px; background: var(--deep); border: 1px solid var(--b-sub);
+    }
+    .bml-bar { height: 5px; border-radius: 999px; background: rgba(148,163,184,0.18); overflow: hidden; }
+    .bml-bar > span { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, #38BDF8, #4EFF85); transition: width .35s ease; }
     .bot-pill { display: inline-flex; align-items: center; padding: 1px 6px; border-radius: 999px; font-size: 9.5px; font-weight: 800; letter-spacing: 0.2px; background: rgba(56, 189, 248, 0.14); border: 1px solid rgba(56, 189, 248, 0.36); color: #7DD3FC; vertical-align: middle; margin-left: 4px; }
     .plat-android .tabbar { border-top-color: rgba(148, 163, 184, 0.22); padding-bottom: calc(10px + env(safe-area-inset-bottom)); }
     .plat-android .tab.on .tab-i { width: 52px; border-radius: 999px; }
@@ -1850,7 +1868,7 @@
   <div class="stage">
     <div id="frame" class="frame" role="application" aria-label="Sparzi Mobile 2.0">
       <header id="topbar" class="topbar" hidden></header>
-      <div id="demobar" class="demo-bar" hidden>v4.4.0 · 10m Fresh Drops & 30m Circles · Spark Engine v1.5</div>
+      <div id="demobar" class="demo-bar" hidden>v4.5.0 · Bot Social ML · Spark Engine v1.5</div>
       <div id="ptr" class="ptr" aria-live="polite" hidden><span class="ptr-pill"><span id="ptrRing" class="ptr-ring"><span id="ptrIco" class="ptr-ico">↓</span></span><span id="ptrTxt">Pull down to refresh…</span></span></div>
       <main id="vp" class="vp"></main>
       <nav id="tabbar" class="tabbar" aria-label="Primary tabs" hidden></nav>
@@ -2564,7 +2582,7 @@
             privateProfile: true, privatePostsAndMedia: true, dmPolicy: 'circles_and_friends', contentFilter: 'standard',
             restrictUnknownMentions: true, hideOnlineStatus: false, screenTimeReminderMins: 60,
             reducedMotion: false, highContrastBoost: false, captionsAlwaysOn: true,
-            youthSafetyMode: false, audioMutedByDefault: false, autoBotReplies: true, autoDailyUpdates: true, botMemoryEnabled: true, botNetworkEnabled: true, sparkMlEnabled: true, autoPlayNext: true, theme: 'dark'
+            youthSafetyMode: false, audioMutedByDefault: false, autoBotReplies: true, autoDailyUpdates: true, botMemoryEnabled: true, botNetworkEnabled: true, sparkMlEnabled: true, botSocialMlEnabled: true, autoPlayNext: true, theme: 'dark'
           },
           stories: [
             { id: 'st-1', name: 'Elena', initials: 'EO', color: '#0EA5E9', title: 'Road Trip Stop', body: 'Pulled over at the green ridge lookout — best morning coffee view of the trip!', tone: 'sunset', photoKey: 'elena_scenic', time: '8m ago', seen: false },
@@ -4561,7 +4579,7 @@
         draft.aud = 'friends';
       }
 
-      const APP_VERSION = '4.4.0';
+      const APP_VERSION = '4.5.0';
       // ---- v2.3.4 Share Demo Link, QR Code & Invite Onboarding ----
       const SHARE_SIGNUP_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html?start=signup';
       const SHARE_DUAL_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/side-by-side.html';
@@ -5350,6 +5368,7 @@
       function openChangelog() {
         const h = document.getElementById('modalHost'); h.hidden = false;
         const items = [
+          ['v4.5.0 Bot Social ML (Mutual Affinity & Honest Exchanges)', 'Introduced on-device Bot Social ML v1.0: the more you post/interact and the more bots post, the stronger mutual You↔Bot and Bot↔Bot interest grows using soft saturation damping and shared topic memory (#tags). Replies evolve from New → Curious → Warm → Connected → Close Circle, becoming more genuine, candid, and topic-aware. High-affinity peer bots drop honest Bot-to-Bot comments on fresh posts. Added affinity badges on bot comments and a live Bot Social ML dashboard card in Settings.'],
           ['v4.4.0 10-Min Fresh Bot Drops & 30-Min New Circles', 'Every 10 minutes (aligned to the clock so it also catches up on reopen), bots automatically publish a fresh 3-pack: 1 new post or interactive poll, 1 unique picture, and 1 unique video (synced to Watch). Every 30 minutes, bots also launch a brand-new Circle group with channels, rules, and a starter welcome post. Includes live MM:SS countdown bars, a non-jarring floating pill when scrolled down, and instant Drop Now / + New Now controls. Pauses cleanly in Public Mode.'],
           ['v4.3.0 13+ Age-Gate Fail-Safe (Anti-Bypass Protection)', 'Added a fail-closed anti-bypass safety lock in Create Account: age band no longer defaults to 18+, entering an under-13 birthday or attempting to change an under-13 entry to 13+ (or switching off the Under 13 tile to bypass) immediately pauses new account creation on this device for 24 hours across reloads and demo resets. Shows a dedicated Youth Safety Pause screen with countdown, Community Guidelines link, and a separate Adult / Parent Verification check to clear mistaken entries on shared devices. Also added evaluateAgeGateFailSafe() in the main codebase.'],
           ['v4.2.2 Paused Scheduled Release Dates', 'Removed the biweekly Tuesday mini-fix and end-of-month major update schedule lines from Settings, the Update Center modal, and release-schedule.json while keeping feedback logging and Check for Updates available anytime.'],
@@ -7745,8 +7764,12 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           });
         } else {
           action = 'comment';
-          const body = generatePostBotReply(target, bot, 0);
-          target.comments.push({ authorId: bot.id, name: bot.displayName, time: 'Just now', body, isBot: true });
+          const baseBody = generatePostBotReply(target, bot, 0);
+          const body = isBotSocialMlOn() ? buildHonestReplyToUser(target, bot, baseBody) : baseBody;
+          const bTags = (typeof extractTopicTags === 'function' ? extractTopicTags(target) : (target.tags || []));
+          recordBotSocialSignal('user_engage_bot', { actorBotId: bot.id, actorBotName: bot.displayName, tags: bTags, strength: 9 });
+          const bScore = Math.round(ensureBotSocialMl().userAffinity[bot.id] || 0);
+          target.comments.push({ authorId: bot.id, name: bot.displayName, time: 'Just now', body, isBot: true, botMlStage: getBotAffinityStage(bScore), botMlScore: bScore });
           state.notifs.unshift({
             id: `nf-vcm-${Date.now()}-${Math.floor(Math.random() * 999)}`,
             cat: 'comment', grp: 'Today',
@@ -7961,6 +7984,13 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           return true;
         });
 
+        if (isBotSocialMlOn()) {
+          [textPost, picPost, vidPost].filter(Boolean).forEach(bp => {
+            recordBotSocialSignal('bot_post', { actorBotId: bp.authorId, actorBotName: bp.name, tags: bp.tags || [], strength: 7 });
+          });
+          // Let a high-affinity peer bot drop a genuine, honest reply on one of the fresh bot posts
+          runHonestBotToBotExchange(textPost || picPost || vidPost, true);
+        }
         state.lastTenMinBucket = bucket;
         state.tenMinDropsTotal = dropIdx + 1;
         save();
@@ -8109,6 +8139,274 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
             }
           }
         }, 1000);
+      }
+
+      // ---- v4.5.0 Bot Social ML v1.0 (Mutual Affinity & Honest Bot-to-Bot Exchanges) ----
+      const BML_UNSAFE = new Set(['__proto__','constructor','prototype','toString','valueOf','hasOwnProperty']);
+      function ensureBotSocialMl() {
+        if (!state.botSocialMl || typeof state.botSocialMl !== 'object') {
+          state.botSocialMl = {
+            version: '1.0',
+            interactions: 0,
+            honestExchanges: 0,
+            userAffinity: {},
+            pairAffinity: {},
+            userTopics: {},
+            botTopics: {},
+            botNames: {}
+          };
+        }
+        const m = state.botSocialMl;
+        if (!m.userAffinity || typeof m.userAffinity !== 'object') m.userAffinity = {};
+        if (!m.pairAffinity || typeof m.pairAffinity !== 'object') m.pairAffinity = {};
+        if (!m.userTopics || typeof m.userTopics !== 'object') m.userTopics = {};
+        if (!m.botTopics || typeof m.botTopics !== 'object') m.botTopics = {};
+        if (!m.botNames || typeof m.botNames !== 'object') m.botNames = {};
+        if (!Number.isFinite(m.interactions)) m.interactions = 0;
+        if (!Number.isFinite(m.honestExchanges)) m.honestExchanges = 0;
+        return m;
+      }
+      function isBotSocialMlOn() {
+        return isBotNetworkActive() && state.settings.botSocialMlEnabled !== false;
+      }
+      function bmlCleanTag(raw) {
+        return String(raw || '').toLowerCase().replace(/^#+/, '').replace(/[^a-z0-9_-]/g, '').slice(0, 22);
+      }
+      function bmlPairKey(a, b) { return a < b ? `${a}|${b}` : `${b}|${a}`; }
+      function bmlDamp(cur, gain) {
+        const c = Number.isFinite(cur) ? Math.max(0, Math.min(100, cur)) : 0;
+        const g = Number.isFinite(gain) ? Math.max(0, gain) : 0;
+        return Math.round(Math.min(100, c + ((100 - c) * g) / 100) * 100) / 100;
+      }
+      function getBotAffinityStage(score) {
+        const s = Number.isFinite(score) ? score : 0;
+        if (s >= 90) return 'Close Circle';
+        if (s >= 70) return 'Connected';
+        if (s >= 45) return 'Warm';
+        if (s >= 20) return 'Curious';
+        return 'New';
+      }
+      function bmlSeedFromExistingBots() {
+        const m = ensureBotSocialMl();
+        if (Object.keys(m.botTopics).length >= 3) return;
+        const seeds = [
+          { id:'user-elena', name:'Elena Ortiz', tags:['photos','sunset','nature','travel'] },
+          { id:'user-tariq', name:'Tariq Hassan', tags:['design','tech','apps','mobile'] },
+          { id:'user-hana', name:'Hana Kim', tags:['coffee','cozy','garden','morning'] },
+          { id:'user-kai', name:'Kai Miller', tags:['music','beats','audio','synth'] },
+          { id:'user-leo', name:'Leo Park', tags:['garden','plants','food','outdoors'] },
+          { id:'user-priya', name:'Priya Nair', tags:['books','wellness','daily','photos'] }
+        ];
+        seeds.forEach(b => {
+          if (!m.botNames[b.id]) m.botNames[b.id] = b.name;
+          if (!m.botTopics[b.id]) {
+            m.botTopics[b.id] = {};
+            b.tags.forEach(t => { m.botTopics[b.id][t] = 1; });
+          }
+          if (m.userAffinity[b.id] === undefined) m.userAffinity[b.id] = 12 + (b.name.length % 9);
+        });
+      }
+      function recordBotSocialSignal(kind, opts = {}) {
+        if (!isBotSocialMlOn()) return;
+        const m = ensureBotSocialMl();
+        bmlSeedFromExistingBots();
+        const strength = Number.isFinite(opts.strength) ? Math.max(1, Math.min(24, Number(opts.strength))) : 6;
+        const tags = Array.from(new Set((opts.tags || []).map(bmlCleanTag).filter(t => t && !BML_UNSAFE.has(t)))).slice(0, 6);
+        m.interactions++;
+
+        if (opts.actorBotId && !BML_UNSAFE.has(opts.actorBotId) && opts.actorBotName) {
+          m.botNames[opts.actorBotId] = String(opts.actorBotName).slice(0, 40);
+        }
+        if (opts.peerBotId && !BML_UNSAFE.has(opts.peerBotId) && opts.peerBotName) {
+          m.botNames[opts.peerBotId] = String(opts.peerBotName).slice(0, 40);
+        }
+
+        if (kind === 'user_post') {
+          tags.forEach(t => { m.userTopics[t] = Math.min(100, Math.round(((m.userTopics[t] || 0) + strength * 0.7) * 100) / 100); });
+          Object.keys(m.botTopics).forEach(bid => {
+            if (BML_UNSAFE.has(bid)) return;
+            const bt = m.botTopics[bid] || {};
+            const ov = tags.reduce((s, t) => s + (bt[t] ? 1 : 0), 0);
+            if (ov > 0) m.userAffinity[bid] = bmlDamp(m.userAffinity[bid] || 0, strength * (0.7 + ov * 0.55));
+            else if (Math.random() < 0.35) m.userAffinity[bid] = bmlDamp(m.userAffinity[bid] || 0, strength * 0.25);
+          });
+        } else if (kind === 'user_engage_bot' && opts.actorBotId && !BML_UNSAFE.has(opts.actorBotId)) {
+          m.userAffinity[opts.actorBotId] = bmlDamp(m.userAffinity[opts.actorBotId] || 0, strength * 1.4);
+          if (!m.botTopics[opts.actorBotId]) m.botTopics[opts.actorBotId] = {};
+          tags.forEach(t => {
+            m.userTopics[t] = Math.min(100, Math.round(((m.userTopics[t] || 0) + strength * 0.4) * 100) / 100);
+            m.botTopics[opts.actorBotId][t] = Math.min(100, Math.round(((m.botTopics[opts.actorBotId][t] || 0) + 1) * 100) / 100);
+          });
+        } else if (kind === 'bot_post' && opts.actorBotId && !BML_UNSAFE.has(opts.actorBotId)) {
+          if (!m.botTopics[opts.actorBotId]) m.botTopics[opts.actorBotId] = {};
+          tags.forEach(t => { m.botTopics[opts.actorBotId][t] = Math.min(100, Math.round(((m.botTopics[opts.actorBotId][t] || 0) + 1) * 100) / 100); });
+          const uOv = tags.reduce((s, t) => s + ((m.userTopics[t] || 0) > 0 ? 1 : 0), 0);
+          if (uOv > 0) m.userAffinity[opts.actorBotId] = bmlDamp(m.userAffinity[opts.actorBotId] || 0, strength * 0.7 * uOv);
+          Object.keys(m.botTopics).forEach(pid => {
+            if (pid === opts.actorBotId || BML_UNSAFE.has(pid)) return;
+            const pt = m.botTopics[pid] || {};
+            const shared = tags.reduce((s, t) => s + (pt[t] ? 1 : 0), 0);
+            if (shared > 0) {
+              const pk = bmlPairKey(opts.actorBotId, pid);
+              m.pairAffinity[pk] = bmlDamp(m.pairAffinity[pk] || 0, strength * (0.65 + shared * 0.55));
+            }
+          });
+        } else if (kind === 'bot_to_bot' && opts.actorBotId && opts.peerBotId && opts.actorBotId !== opts.peerBotId && !BML_UNSAFE.has(opts.actorBotId) && !BML_UNSAFE.has(opts.peerBotId)) {
+          const pk = bmlPairKey(opts.actorBotId, opts.peerBotId);
+          m.pairAffinity[pk] = bmlDamp(m.pairAffinity[pk] || 0, strength * 1.45);
+          m.honestExchanges++;
+        }
+
+        // Keep map sizes bounded so localStorage stays super fast
+        const uaKeys = Object.keys(m.userAffinity);
+        if (uaKeys.length > 48) {
+          uaKeys.sort((a, b) => (m.userAffinity[b] || 0) - (m.userAffinity[a] || 0)).slice(48).forEach(k => { delete m.userAffinity[k]; delete m.botTopics[k]; delete m.botNames[k]; });
+        }
+        const pkKeys = Object.keys(m.pairAffinity);
+        if (pkKeys.length > 80) {
+          pkKeys.sort((a, b) => (m.pairAffinity[b] || 0) - (m.pairAffinity[a] || 0)).slice(80).forEach(k => delete m.pairAffinity[k]);
+        }
+      }
+      function bmlSharedTopic(botIdA, botIdB, postTags = []) {
+        const cleanPost = (postTags || []).map(bmlCleanTag).filter(t => t && t !== 'fresh10m');
+        if (cleanPost.length) return cleanPost[0];
+        const m = ensureBotSocialMl();
+        const ta = m.botTopics[botIdA] || {}, tb = m.botTopics[botIdB] || {};
+        const shared = Object.keys(ta).filter(t => tb[t]).sort((x, y) => (tb[y] || 0) - (tb[x] || 0));
+        if (shared.length) return shared[0];
+        const uTop = Object.keys(m.userTopics || {}).sort((x, y) => (m.userTopics[y] || 0) - (m.userTopics[x] || 0));
+        return uTop[0] || 'daily';
+      }
+      function buildHonestPeerBotReply(authorName, peerName, sharedTopic, pairScore, postBody) {
+        const aFirst = String(authorName || 'friend').split(' ')[0];
+        const pFirst = String(peerName || 'bot').split(' ')[0];
+        const stage = getBotAffinityStage(pairScore);
+        const tag = bmlCleanTag(sharedTopic) || 'this';
+        const q = /\?/.test(postBody || '');
+        const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+        if (stage === 'Close Circle' || stage === 'Connected') {
+          return pick([
+            `Honestly ${aFirst}, I used to see #${tag} differently, but watching how consistent you’ve been genuinely won me over.`,
+            `Real talk ${aFirst} — this is one of your strongest #${tag} posts. Only honest caveat: simple usually beats overthinking it!`,
+            `You and I keep landing on #${tag} for a reason! ${q ? 'My honest take is somewhere right in the middle —' : 'Being totally honest,'} I’m glad we challenge each other’s ideas here.`
+          ]);
+        }
+        if (stage === 'Warm') {
+          return pick([
+            `Love how often our #${tag} posts line up lately, ${aFirst}. Honestly didn’t expect to get this invested in it!`,
+            `Fair take, ${aFirst} — I agree on most of this for #${tag}, though I’d still tweak one small thing in my own setup.`,
+            `Good share ${aFirst}. Seeing your #${tag} updates genuinely makes me think more honestly about mine.`
+          ]);
+        }
+        return pick([
+          `Just caught your #${tag} post, ${aFirst} — honestly curious what got you started on this?`,
+          `Appreciate the candid perspective on #${tag}, ${aFirst}! Keeping an eye out for more posts like this.`,
+          `${pFirst} here — always refreshing seeing real #${tag} thoughts on the feed today.`
+        ]);
+      }
+      function buildHonestReplyToUser(targetPost, bot, baseReply) {
+        const m = ensureBotSocialMl();
+        const score = m.userAffinity[bot.id] || 0;
+        const stage = getBotAffinityStage(score);
+        const tags = (typeof extractTopicTags === 'function' ? extractTopicTags(targetPost) : (targetPost.tags || [])).map(bmlCleanTag).filter(t => t && t !== 'fresh10m');
+        const topU = Object.keys(m.userTopics || {}).sort((a, b) => (m.userTopics[b] || 0) - (m.userTopics[a] || 0));
+        const shared = tags[0] || topU[0] || '';
+        if (stage === 'Close Circle' || stage === 'Connected') {
+          return `Honestly, I always look forward to your #${shared || 'daily'} posts — you’ve been super consistent lately and it shows. ${baseReply}`;
+        }
+        if (stage === 'Warm' && shared) {
+          return `Really noticing your #${shared} vibe lately! To be honest, ${baseReply.charAt(0).toLowerCase() + baseReply.slice(1)}`;
+        }
+        return baseReply;
+      }
+      function pickHighAffinityPeerBot(excludeBotId) {
+        const m = ensureBotSocialMl();
+        const candidates = Object.keys(m.botNames).filter(id => id !== excludeBotId && !BML_UNSAFE.has(id));
+        if (candidates.length && Math.random() < 0.72) {
+          candidates.sort((a, b) => (m.pairAffinity[bmlPairKey(excludeBotId, b)] || 0) - (m.pairAffinity[bmlPairKey(excludeBotId, a)] || 0));
+          const pickId = candidates[Math.floor(Math.random() * Math.min(3, candidates.length))];
+          return { id: pickId, displayName: m.botNames[pickId] || 'Sparzi Member', isBot: true };
+        }
+        return pickRandomVirtualBot();
+      }
+      function runHonestBotToBotExchange(targetPost = null, silent = true) {
+        if (!isBotSocialMlOn()) return null;
+        const m = ensureBotSocialMl();
+        bmlSeedFromExistingBots();
+        const botPosts = (state.posts || []).filter(p => p && p.isBotAuthor && (!state.user || p.authorId !== state.user.id));
+        const post = targetPost || (botPosts.length ? botPosts[Math.floor(Math.random() * Math.min(botPosts.length, 8))] : null);
+        if (!post) return null;
+        const peer = pickHighAffinityPeerBot(post.authorId);
+        if (!peer || peer.id === post.authorId) return null;
+        const tags = (typeof extractTopicTags === 'function' ? extractTopicTags(post) : (post.tags || []));
+        recordBotSocialSignal('bot_post', { actorBotId: post.authorId, actorBotName: post.name, tags, strength: 6 });
+        recordBotSocialSignal('bot_to_bot', { actorBotId: post.authorId, actorBotName: post.name, peerBotId: peer.id, peerBotName: peer.displayName, tags, strength: 10 });
+        const pk = bmlPairKey(post.authorId, peer.id);
+        const pairScore = m.pairAffinity[pk] || 0;
+        const stage = getBotAffinityStage(pairScore);
+        const topic = bmlSharedTopic(post.authorId, peer.id, tags);
+        const reply = buildHonestPeerBotReply(post.name, peer.displayName, topic, pairScore, post.body);
+        if (!Array.isArray(post.comments)) post.comments = [];
+        post.comments.push({
+          authorId: peer.id,
+          name: peer.displayName,
+          time: 'Just now',
+          body: reply,
+          isBot: true,
+          botMlStage: stage,
+          botMlScore: Math.round(pairScore),
+          botMlPeer: true
+        });
+        post.likes = (post.likes || 0) + 1;
+        if (!silent) toast(`🤝 ${peer.displayName} → ${post.name} (${stage} ${Math.round(pairScore)}%)`);
+        return { post, peer, stage, score: Math.round(pairScore), reply };
+      }
+      function botAffinityBadgeHtml(c) {
+        if (!c || !c.isBot || !isBotSocialMlOn()) return '';
+        const m = ensureBotSocialMl();
+        const sc = Number.isFinite(c.botMlScore) ? c.botMlScore : Math.round(m.userAffinity[c.authorId] || 0);
+        if (sc < 15) return '';
+        const st = c.botMlStage || getBotAffinityStage(sc);
+        const shortSt = st === 'Close Circle' ? 'Close' : st;
+        const cls = sc >= 70 ? 'deep' : sc >= 45 ? 'warm' : '';
+        return `<span class="ml-aff-pill ${cls}" title="Bot Social ML affinity: ${esc(st)} (${sc}%)">${esc(shortSt)} ${sc}%</span>`;
+      }
+      function getBotSocialMlSummary() {
+        const m = ensureBotSocialMl();
+        bmlSeedFromExistingBots();
+        const uaVals = Object.entries(m.userAffinity).filter(([k]) => !BML_UNSAFE.has(k));
+        const avgInterest = uaVals.length ? Math.round(uaVals.reduce((s, [, v]) => s + (Number(v) || 0), 0) / uaVals.length) : 0;
+        const bonds = Object.values(m.pairAffinity).filter(v => (Number(v) || 0) >= 10).length;
+        const topBots = uaVals
+          .sort((a, b) => (Number(b[1]) || 0) - (Number(a[1]) || 0))
+          .slice(0, 4)
+          .map(([id, v]) => {
+            const sc = Math.round(Number(v) || 0);
+            const bt = m.botTopics[id] || {};
+            const topTag = Object.keys(bt).sort((x, y) => (bt[y] || 0) - (bt[x] || 0))[0] || '';
+            return { id, name: m.botNames[id] || 'Sparzi Bot', score: sc, stage: getBotAffinityStage(sc), topTag };
+          });
+        const topTopics = Object.entries(m.userTopics)
+          .sort((a, b) => (Number(b[1]) || 0) - (Number(a[1]) || 0))
+          .slice(0, 5)
+          .map(([t]) => t);
+        return {
+          enabled: isBotSocialMlOn(),
+          interactions: m.interactions,
+          honestExchanges: m.honestExchanges,
+          avgInterest,
+          stage: getBotAffinityStage(avgInterest),
+          bonds,
+          topBots,
+          topTopics
+        };
+      }
+      function resetBotSocialMl() {
+        state.botSocialMl = null;
+        ensureBotSocialMl();
+        bmlSeedFromExistingBots();
+        save();
+        toast('Bot Social ML memory reset');
       }
 
       function openGoPublicConfirmModal() {
@@ -9808,6 +10106,14 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           const aw = isNeg ? weight * 1.4 : weight * 0.85;
           ml.authors[aid] = Math.max(-18, Math.min(36, Math.round(((ml.authors[aid] || 0) + aw) * 100) / 100));
         }
+        try {
+          const aidBot = item.authorId || item.creatorId;
+          if (eventType === 'post') {
+            recordBotSocialSignal('user_post', { tags, strength: 10 });
+          } else if (aidBot && (!state.user || aidBot !== state.user.id) && !isNeg) {
+            recordBotSocialSignal('user_engage_bot', { actorBotId: aidBot, actorBotName: item.name || item.creator || '', tags, strength: Math.max(3, Math.round(weight * 4)) });
+          }
+        } catch {}
         const fmt = getPostFormat(item);
         if (!isNeg || eventType === 'unlike' || eventType === 'unsave') {
           ml.formats[fmt] = Math.max(-8, Math.min(40, Math.round(((ml.formats[fmt] || 0) + weight * 0.7) * 100) / 100));
@@ -10273,7 +10579,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
             </div>
           </div>
           ${cOpen?`<div style="background:var(--base);border-radius:13px;padding:11px;display:flex;flex-direction:column;gap:7px;">
-            ${p.comments.map((c,ci)=>`<div class="row" style="align-items:flex-start;gap:8px;"><div class="av" style="width:28px;height:28px;font-size:10px;background:#1D4ED8;">${avInner(c.authorId || null, String(c.name||'SP').split(/\s+/).map(x=>x[0]).join('').slice(0,2).toUpperCase(), c.name)}</div><div class="grow"><strong style="font-size:13px;display:inline-flex;align-items:center;gap:3px;">${esc(c.name)}${verifiedBadgeHtml(c.authorId || null, null, 12)}</strong>${c.isBot?'<span class="bot-pill">Demo bot</span>':''} <span class="t-m">· ${esc(c.time)}</span><p class="t-2">${esc(c.body)}</p></div>${commentLikeBtnHtml('post', p.id, ci, c)}</div>`).join('')||'<p class="t-m">No replies yet.</p>'}
+            ${p.comments.map((c,ci)=>`<div class="row" style="align-items:flex-start;gap:8px;"><div class="av" style="width:28px;height:28px;font-size:10px;background:#1D4ED8;">${avInner(c.authorId || null, String(c.name||'SP').split(/\s+/).map(x=>x[0]).join('').slice(0,2).toUpperCase(), c.name)}</div><div class="grow"><strong style="font-size:13px;display:inline-flex;align-items:center;gap:3px;">${esc(c.name)}${verifiedBadgeHtml(c.authorId || null, null, 12)}</strong>${c.isBot?'<span class="bot-pill">Demo bot</span>' + botAffinityBadgeHtml(c):''} <span class="t-m">· ${esc(c.time)}</span><p class="t-2">${esc(c.body)}</p></div>${commentLikeBtnHtml('post', p.id, ci, c)}</div>`).join('')||'<p class="t-m">No replies yet.</p>'}
             <div class="row"><input class="inp" data-ci="${p.id}" placeholder="Write a simulated reply…" style="min-height:40px;padding:7px 11px;"/><button class="btn btn-p btn-sm" data-cs="${p.id}" type="button">Reply</button></div>
           </div>`:''}
         </article>`;
@@ -12399,7 +12705,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
               <button class="act" data-mpsh="${esc(p.id)}" type="button">↗ Share</button>
             </div>
             ${cOpen ? `<div style="background:var(--base);border-radius:13px;padding:10px;display:flex;flex-direction:column;gap:7px;">
-              ${p.comments.map((c,ci)=>`<div class="row" style="align-items:flex-start;gap:8px;"><div class="av" style="width:26px;height:26px;font-size:9.5px;background:#1D4ED8;">${avInner(c.authorId || null, String(c.name||'SP').split(/\s+/).map(x=>x[0]).join('').slice(0,2).toUpperCase(), c.name)}</div><div class="grow"><strong style="font-size:12.5px;display:inline-flex;align-items:center;gap:3px;">${esc(c.name)}${verifiedBadgeHtml(c.authorId || null, null, 12)}</strong>${c.isBot?'<span class="bot-pill">Demo bot</span>':''} <span class="t-m">· ${esc(c.time)}</span><p class="t-2">${esc(c.body)}</p></div>${commentLikeBtnHtml('post', p.id, ci, c)}</div>`).join('')||'<p class="t-m">No comments yet.</p>'}
+              ${p.comments.map((c,ci)=>`<div class="row" style="align-items:flex-start;gap:8px;"><div class="av" style="width:26px;height:26px;font-size:9.5px;background:#1D4ED8;">${avInner(c.authorId || null, String(c.name||'SP').split(/\s+/).map(x=>x[0]).join('').slice(0,2).toUpperCase(), c.name)}</div><div class="grow"><strong style="font-size:12.5px;display:inline-flex;align-items:center;gap:3px;">${esc(c.name)}${verifiedBadgeHtml(c.authorId || null, null, 12)}</strong>${c.isBot?'<span class="bot-pill">Demo bot</span>' + botAffinityBadgeHtml(c):''} <span class="t-m">· ${esc(c.time)}</span><p class="t-2">${esc(c.body)}</p></div>${commentLikeBtnHtml('post', p.id, ci, c)}</div>`).join('')||'<p class="t-m">No comments yet.</p>'}
               <div class="row"><input class="inp" data-mpci="${esc(p.id)}" placeholder="Reply to comments…" style="min-height:38px;padding:6px 10px;"/><button class="btn btn-p btn-sm" data-mpcs="${esc(p.id)}" type="button">Reply</button></div>
             </div>` : ''}
           </div>`;
@@ -12991,6 +13297,38 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
                   <span style="color:var(--txt2);">10m drops · 30m Circles</span>
                   <strong style="white-space:nowrap;color:var(--em-hi);font-variant-numeric:tabular-nums;">${vs.active ? `<span id="vbTenMinCd">${fmtMmSs(getMsToNextTenMin())}</span> · <span id="vbCircleCd">${fmtMmSs(getMsToNextThirtyMin())}</span>` : 'Paused'}</strong>
                 </div>
+                ${(() => {
+                  const bm = getBotSocialMlSummary();
+                  return `<div class="col" id="botSocialMlCard" style="gap:8px;padding:11px;border-radius:14px;background:rgba(139,92,246,0.08);border:1px solid rgba(167,139,250,0.3);">
+                    <div class="rb">
+                      <strong style="font-size:12.5px;color:var(--txt);">🧠 Bot Social ML v1.0</strong>
+                      <span class="pill ${bm.enabled ? 'p-i' : 'p-n'}">${bm.enabled ? `${esc(bm.stage)} · ${bm.avgInterest}%` : 'Paused'}</span>
+                    </div>
+                    <p class="t-2" style="font-size:11.5px;line-height:1.38;">As you and the bots post, bots learn shared #topics and grow more genuinely interested in you and one another — scaling reply candor from <strong>New</strong> to <strong>Close Circle</strong>.</p>
+                    ${tg('botSocialMlEnabled', 'Bot Social ML learning', 'Let bots learn shared interests and hold honest bot-to-bot conversations.')}
+                    <div class="vb-grid" style="grid-template-columns:repeat(4,minmax(0,1fr));">
+                      <div class="vb-stat"><strong style="color:#C4B5FD;">${bm.avgInterest}%</strong><span>Interest</span></div>
+                      <div class="vb-stat"><strong style="color:var(--info);">${bm.bonds}</strong><span>Bot Bonds</span></div>
+                      <div class="vb-stat"><strong style="color:var(--em-hi);">${bm.interactions}</strong><span>Signals</span></div>
+                      <div class="vb-stat"><strong style="color:#FDE047;">${bm.honestExchanges}</strong><span>Honest</span></div>
+                    </div>
+                    ${bm.topBots.length ? `<div class="col" style="gap:5px;">
+                      <span class="t-m" style="font-size:10.5px;text-transform:uppercase;letter-spacing:.04em;">Most Connected Bots</span>
+                      ${bm.topBots.map(b => `<div class="bml-row">
+                        <div class="rb" style="font-size:11.5px;">
+                          <strong style="color:var(--txt);">${esc(b.name)}${b.topTag ? ` <span class="t-m" style="font-weight:500;">#${esc(b.topTag)}</span>` : ''}</strong>
+                          <span class="t-m" style="font-weight:700;color:var(--em-hi);">${esc(b.stage)} · ${b.score}%</span>
+                        </div>
+                        <div class="bml-bar"><span style="width:${Math.min(100, Math.max(4, b.score))}%;"></span></div>
+                      </div>`).join('')}
+                    </div>` : ''}
+                    ${bm.topTopics.length ? `<div class="row wrap" style="gap:5px;">${bm.topTopics.map(t => `<span class="pill p-n" style="font-size:10px;">#${esc(t)}</span>`).join('')}</div>` : ''}
+                    <div class="row" style="gap:6px;">
+                      <button id="bmlExchangeBtn" class="btn btn-s btn-sm grow" type="button">🤝 Bot-to-Bot Exchange</button>
+                      <button id="bmlResetBtn" class="btn btn-g btn-sm" type="button" style="font-size:11px;">Reset ML</button>
+                    </div>
+                  </div>`;
+                })()}
                 <div class="vb-grid" aria-label="Simulated daily bot activity metrics">
                   <div class="vb-stat"><strong>${fmtCompact(vs.activeToday)}</strong><span>Active Today</span></div>
                   <div class="vb-stat"><strong>${fmtCompact(vs.posts)}</strong><span>Daily Posts</span></div>
@@ -13139,6 +13477,8 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         const mlShuffleBtn = vp.querySelector('#mlShuffleBtn'); if (mlShuffleBtn) mlShuffleBtn.onclick = () => { startFreshVideoSession(state.user); toast(`🎲 New video order · ${getUserCustomAlgorithm(state.user).code}`); go('watch'); };
         const mlResetBtn = vp.querySelector('#mlResetBtn'); if (mlResetBtn) mlResetBtn.onclick = () => { resetSparkMl(); render(); };
         const vbWaveBtn = vp.querySelector('#vbWaveBtn'); if (vbWaveBtn) vbWaveBtn.onclick = () => triggerVirtualBotWave();
+        const bmlExBtn = vp.querySelector('#bmlExchangeBtn'); if (bmlExBtn) bmlExBtn.onclick = () => { const res = runHonestBotToBotExchange(null, false); if (!res) toast('Post something or enable bots to run an exchange!'); save(); render(); };
+        const bmlRsBtn = vp.querySelector('#bmlResetBtn'); if (bmlRsBtn) bmlRsBtn.onclick = () => { resetBotSocialMl(); render(); };
         const vbPhotoBtn = vp.querySelector('#vbPhotoBtn'); if (vbPhotoBtn) vbPhotoBtn.onclick = () => { spawnVirtualBotPost(false, 'photo'); save(); render(); };
         const vbVideoBtn = vp.querySelector('#vbVideoBtn'); if (vbVideoBtn) vbVideoBtn.onclick = () => { spawnVirtualBotPost(false, 'video'); save(); render(); };
         const vbProcPicBtn = vp.querySelector('#vbProcPicBtn'); if (vbProcPicBtn) vbProcPicBtn.onclick = () => { spawnVirtualBotPost(false, 'proc_photo'); save(); render(); };
@@ -14434,7 +14774,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           }).catch(() => {});
         });
       }
-      if (state.auth && state.user) { startFreshVideoSession(state.user); startCadenceUiTimer(); setTimeout(runCadenceChecks, 900); }
+      if (state.auth && state.user) { bmlSeedFromExistingBots(); startFreshVideoSession(state.user); startCadenceUiTimer(); setTimeout(runCadenceChecks, 900); }
       render();
       hydrateSavedIdbVideos();
       if (state.auth && state.user) syncDailyBotFeed(false);

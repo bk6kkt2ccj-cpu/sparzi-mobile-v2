@@ -1,11 +1,11 @@
 {
   "app": "Sparzi Mobile 2.0 Live Demo",
   "url": "https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html",
-  "currentVersion": "4.4.0",
+  "currentVersion": "4.5.0",
   "cadence": {
     "status": "paused",
     "note": "Scheduled biweekly Tuesday mini-fixes and end-of-month major updates are paused for now. Updates ship on demand."
   },
   "lastUpdated": "2026-12-29",
-  "latestReleaseNotes": "v4.4.0: Added automatic 10-minute fresh bot content drops (1 new post or interactive poll + 1 unique picture + 1 unique video synced to Watch) and automatic 30-minute new Circle group launches with channels, rules, and starter welcome posts. Includes live MM:SS countdown strips, floating new-drop pill when scrolled down, instant Drop Now / + New Now test buttons, and pauses cleanly in Public Mode."
+  "latestReleaseNotes": "v4.5.0: Introduced Bot Social ML v1.0 \u2014 the more you and bots post or interact, the stronger mutual You\u2194Bot and Bot\u2194Bot interest grows with shared #topic memory and soft saturation damping. Bot replies evolve naturally from New \u2192 Curious \u2192 Warm \u2192 Connected \u2192 Close Circle, becoming more candid and topic-aware, and high-affinity peer bots drop honest Bot-to-Bot comments on fresh posts. Added affinity badges on bot comments and a live Bot Social ML dashboard card in Settings."
 }
