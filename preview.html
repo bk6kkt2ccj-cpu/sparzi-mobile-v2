@@ -1882,7 +1882,7 @@
   <div class="stage">
     <div id="frame" class="frame" role="application" aria-label="Sparzi Mobile 2.0">
       <header id="topbar" class="topbar" hidden></header>
-      <div id="demobar" class="demo-bar" hidden>BETA v5.0.0-beta.1 · Open Beta · Spark Engine v1.5</div>
+      <div id="demobar" class="demo-bar" hidden>BETA v5.0.0-beta.2 · Open Beta · Spark Engine v1.5</div>
       <div id="ptr" class="ptr" aria-live="polite" hidden><span class="ptr-pill"><span id="ptrRing" class="ptr-ring"><span id="ptrIco" class="ptr-ico">↓</span></span><span id="ptrTxt">Pull down to refresh…</span></span></div>
       <main id="vp" class="vp"></main>
       <nav id="tabbar" class="tabbar" aria-label="Primary tabs" hidden></nav>
@@ -4617,9 +4617,9 @@
         draft.aud = 'friends';
       }
 
-      const APP_VERSION = '5.0.0-beta.1';
+      const APP_VERSION = '5.0.0-beta.2';
       const RELEASE_CHANNEL = 'beta';
-      const BUILD_ID = '2026.12.28-b1';
+      const BUILD_ID = '2026.12.28-b2';
       // ---- v2.3.4 Share Demo Link, QR Code & Invite Onboarding ----
       const SHARE_SIGNUP_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html?start=signup';
       const SHARE_DUAL_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/side-by-side.html';
@@ -6445,7 +6445,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
 
       function rWelcome(vp) {
         vp.innerHTML = `<div style="flex:1;width:100%;min-height:100%;display:flex;flex-direction:column;justify-content:space-between;align-items:center;text-align:center;padding:calc(16px + env(safe-area-inset-top)) 22px max(18px, env(safe-area-inset-bottom));background:transparent;gap:20px;">
-          <span class="pill p-em">OPEN BETA · v5.0.0-beta.1</span>
+          <span class="pill p-em">OPEN BETA · v5.0.0-beta.2</span>
           <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;flex:1;max-width:460px;">
             <div style="padding:16px 20px;border-radius:28px;background:var(--card);border:1px solid var(--b-sub);box-shadow:0 12px 32px rgba(0,0,0,0.28);">${logo(104)}</div>
             <h1 style="font-size:50px;font-weight:900;font-style:italic;letter-spacing:-.05em;line-height:1;margin:0;">sparzi<span class="brand-dot">.</span></h1>
@@ -6463,7 +6463,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
             <button id="wE" class="btn btn-g btn-w" type="button" style="font-size:14.5px;">Enter Beta →</button>
             <button id="wInst" class="pill p-em" type="button" style="align-self:center;padding:7px 14px;cursor:pointer;font-size:12px;" hidden>⊕ Save to Home Screen</button>
             <div class="row wrap" style="gap:7px;justify-content:center;"><button id="wShare" class="pill p-em" type="button" style="padding:6px 13px;font-size:11.5px;cursor:pointer;">↗ Share Beta &amp; QR</button><a id="wDual" href="./side-by-side.html" class="pill p-i" style="padding:6px 13px;font-size:11.5px;text-decoration:none;">📱 Side-by-Side</a></div>
-            <p class="t-m" style="text-align:center;font-size:11.5px;margin-top:4px;">Fictional local demo · Zero real PII collected · Supabase Ready</p>
+            <p class="t-m" style="text-align:center;font-size:11.5px;margin-top:4px;">Sparzi Open Beta · Zero real PII collected · Supabase Ready</p>
           </div>
         </div>`;
         vp.querySelector('#wR').onclick = () => go('registration');
@@ -13475,8 +13475,8 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
               <div class="beta-check"><span>☁️ Account Storage</span><strong style="color:${hasCloudAuth() ? 'var(--em-hi)' : '#FDE047'};">${hasCloudAuth() ? 'Supabase Cloud' : 'Local Device'}</strong></div>
             </div>
             <div class="row" style="gap:6px;flex-wrap:wrap;">
-              <button id="betaCopyInfo" class="btn btn-s btn-sm grow" type="button">📋 Copy Build Info</button>
-              <button id="betaLogFb" class="btn btn-p btn-sm grow" type="button">🐛 Report Beta Bug</button>
+              <button id="betaCopyInfo" class="btn btn-s btn-sm grow" type="button">📋 Build Info</button>
+              <button id="betaLogFb" class="btn btn-p btn-sm grow" type="button">🐛 Report Bug</button>
             </div>
           </section>
           <section class="card"><h2 class="t-s" style="color:var(--em-hi);">Share &amp; Invite Friends</h2>
