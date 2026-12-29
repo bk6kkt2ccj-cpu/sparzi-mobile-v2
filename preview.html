@@ -1868,7 +1868,7 @@
   <div class="stage">
     <div id="frame" class="frame" role="application" aria-label="Sparzi Mobile 2.0">
       <header id="topbar" class="topbar" hidden></header>
-      <div id="demobar" class="demo-bar" hidden>v4.7.0 · Peaceful Piano Reels · Spark Engine v1.5</div>
+      <div id="demobar" class="demo-bar" hidden>v4.7.1 · Peaceful Piano Reels · Spark Engine v1.5</div>
       <div id="ptr" class="ptr" aria-live="polite" hidden><span class="ptr-pill"><span id="ptrRing" class="ptr-ring"><span id="ptrIco" class="ptr-ico">↓</span></span><span id="ptrTxt">Pull down to refresh…</span></span></div>
       <main id="vp" class="vp"></main>
       <nav id="tabbar" class="tabbar" aria-label="Primary tabs" hidden></nav>
@@ -4603,7 +4603,7 @@
         draft.aud = 'friends';
       }
 
-      const APP_VERSION = '4.7.0';
+      const APP_VERSION = '4.7.1';
       // ---- v2.3.4 Share Demo Link, QR Code & Invite Onboarding ----
       const SHARE_SIGNUP_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html?start=signup';
       const SHARE_DUAL_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/side-by-side.html';
@@ -4735,7 +4735,7 @@
       function tryAutoPlayVideo(vid) {
         if (!vid) return;
         try {
-          vid.muted = Boolean(state.settings.audioMutedByDefault);
+          vid.muted = (vid.classList && vid.classList.contains('fs-video')) ? true : Boolean(state.settings.audioMutedByDefault);
           const pr = vid.play();
           if (pr && typeof pr.catch === 'function') {
             pr.catch(() => {
@@ -4891,7 +4891,7 @@
         const isMuted = Boolean(item.videoEdits?.muted || state.settings.audioMutedByDefault);
         return `<section class="fs-reel-slide" data-reel-idx="${idx}" data-reel-id="${esc(item.id)}">
           <div class="fs-video-stage">
-            <video class="fs-video" data-reel-vid="${idx}" ${videoEditAttrs(item.videoEdits)} ${idx <= 1 ? `src="${esc(item.src)}"` : ``} data-src="${esc(item.src)}" ${item.poster ? `poster="${esc(item.poster)}"` : ''} playsinline ${state.settings.autoPlayNext !== false ? '' : 'loop'} ${isMuted ? 'muted' : ''} preload="none" aria-label="${esc(item.title)}" style="${videoEditStyle(item.videoEdits)}"></video>${item.videoEdits ? overlayHtml(item.videoEdits.overlayText, item.videoEdits.overlayPos) : ''}
+            <video class="fs-video" data-reel-vid="${idx}" ${videoEditAttrs(item.videoEdits)} ${idx <= 1 ? `src="${esc(item.src)}"` : ``} data-src="${esc(item.src)}" ${item.poster ? `poster="${esc(item.poster)}"` : ''} playsinline ${state.settings.autoPlayNext !== false ? '' : 'loop'} muted preload="none" aria-label="${esc(item.title)}" style="${videoEditStyle(item.videoEdits)}"></video>${item.videoEdits ? overlayHtml(item.videoEdits.overlayText, item.videoEdits.overlayPos) : ''}
             <span class="fs-play-ind" aria-hidden="true">▶</span>
             <span class="fs-heart-pop" aria-hidden="true">♥</span>
             <div class="fs-ig-scrim-top" aria-hidden="true"></div>
