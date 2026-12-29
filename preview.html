@@ -2066,7 +2066,7 @@
   <div class="stage">
     <div id="frame" class="frame" role="application" aria-label="Sparzi Mobile 2.0">
       <header id="topbar" class="topbar" hidden></header>
-      <div id="demobar" class="demo-bar" hidden>BETA v5.1.0-beta.5 · Clear Sierra Bubble · Spark Engine v1.6</div>
+      <div id="demobar" class="demo-bar" hidden>BETA v5.1.0-beta.6 · Clear Sierra Bubble · Spark Engine v1.6</div>
       <div id="ptr" class="ptr" aria-live="polite" hidden><span class="ptr-pill"><span id="ptrRing" class="ptr-ring"><span id="ptrIco" class="ptr-ico">↓</span></span><span id="ptrTxt">Pull down to refresh…</span></span></div>
       <main id="vp" class="vp"></main>
       <nav id="tabbar" class="tabbar" aria-label="Primary tabs" hidden></nav>
@@ -4801,9 +4801,9 @@
         draft.aud = 'friends';
       }
 
-      const APP_VERSION = '5.1.0-beta.5';
+      const APP_VERSION = '5.1.0-beta.6';
       const RELEASE_CHANNEL = 'beta';
-      const BUILD_ID = '2026.12.28-b8';
+      const BUILD_ID = '2026.12.29-b9';
       // ---- v2.3.4 Share Demo Link, QR Code & Invite Onboarding ----
       const SHARE_SIGNUP_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html?start=signup';
       const SHARE_DUAL_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/side-by-side.html';
@@ -6583,10 +6583,10 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
       }
 
       function openExport() {
-        const json = JSON.stringify({ mode: 'demo_local_only', handle: state.user?.handle, joinedCircles: state.circles.filter(c=>c.joined).map(c=>c.name), settings: state.settings, blocked: state.blocked.length, reports: state.reports.length }, null, 2);
+        const json = JSON.stringify({ mode: 'beta_local_only', handle: state.user?.handle, joinedCircles: state.circles.filter(c=>c.joined).map(c=>c.name), settings: state.settings, blocked: state.blocked.length, reports: state.reports.length }, null, 2);
         const h = document.getElementById('modalHost'); h.hidden = false;
-        h.innerHTML = `<div class="modal-bg" id="mbg"><div class="modal" role="dialog" aria-modal="true" aria-label="Demo JSON export">
-          <div class="rb"><h3 class="t-s">Demo Data Snapshot</h3><span class="pill p-i">Local Only</span></div>
+        h.innerHTML = `<div class="modal-bg" id="mbg"><div class="modal" role="dialog" aria-modal="true" aria-label="Beta JSON export">
+          <div class="rb"><h3 class="t-s">Beta Data Snapshot</h3><span class="pill p-i">Local Only</span></div>
           <pre class="export-pre">${esc(json)}</pre>
           <button id="mclose" class="btn btn-p btn-w" type="button">Close</button>
         </div></div>`;
@@ -6634,7 +6634,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
 
       function rWelcome(vp) {
         vp.innerHTML = `<div style="flex:1;width:100%;min-height:100%;display:flex;flex-direction:column;justify-content:space-between;align-items:center;text-align:center;padding:calc(16px + env(safe-area-inset-top)) 22px max(18px, env(safe-area-inset-bottom));background:transparent;gap:20px;">
-          <span class="pill p-em">OPEN BETA · v5.1.0-beta.5</span>
+          <span class="pill p-em">OPEN BETA · v5.1.0-beta.6</span>
           <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;flex:1;max-width:460px;">
             <div style="padding:16px 20px;border-radius:28px;background:var(--card);border:1px solid var(--b-sub);box-shadow:0 12px 32px rgba(0,0,0,0.28);">${logo(104)}</div>
             <h1 style="font-size:50px;font-weight:900;font-style:italic;letter-spacing:-.05em;line-height:1;margin:0;">sparzi<span class="brand-dot">.</span></h1>
@@ -13862,7 +13862,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
                 </div>`).join('')}
               </div>` : `<p class="t-m" style="font-size:11px;text-align:center;">Submissions save locally — tap <strong>Send</strong> or <strong>Copy All</strong> anytime to share your list with the Sparzi team.</p>`}
           </section>
-          <section class="card"><h2 class="t-s" style="color:var(--em-hi);">Safety Log (Demo)</h2>
+          <section class="card"><h2 class="t-s" style="color:var(--em-hi);">Safety Log (Beta)</h2>
             <p class="t-2">Blocked: <strong>${state.blocked.length}</strong> · Muted: <strong>${state.muted.length}</strong> · Reports: <strong>${state.reports.length}</strong></p>
             ${state.blocked.map(id=>`<div class="rb"><span class="t-m">${esc(id)} (blocked)</span><button class="chip" data-ub="${esc(id)}" type="button">Unblock</button></div>`).join('')}
             ${state.muted.map(id=>`<div class="rb"><span class="t-m">${esc(id)} (muted)</span><button class="chip" data-um="${esc(id)}" type="button">Unmute</button></div>`).join('')}
@@ -13880,9 +13880,9 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           <div class="col" style="gap:9px;">
             <button id="instSet" class="btn btn-p btn-w" type="button">Save to Phone Home Screen (Android / iPhone)</button>
             ${IS_EMBED ? '' : '<a href="./side-by-side.html" class="btn btn-s btn-w" style="text-decoration:none;">Open Android + iPhone Side-by-Side</a>'}
-            <button id="exp" class="btn btn-s btn-w" type="button">Export Demo JSON Snapshot</button>
-            <button id="rst" class="btn btn-s btn-w" type="button">Reset Demo Data</button>
-            <button id="out" class="btn btn-d btn-w" type="button">Sign Out of Demo</button>
+            <button id="exp" class="btn btn-s btn-w" type="button">Export Beta JSON Snapshot</button>
+            <button id="rst" class="btn btn-s btn-w" type="button">Reset Beta Data</button>
+            <button id="out" class="btn btn-d btn-w" type="button">Sign Out of Beta</button>
           </div>
         </div>`;
         vp.querySelectorAll('[data-tg]').forEach(b=>b.onclick=()=>{
@@ -14009,7 +14009,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           liveDraft={ title:'', cid:'c-build', tone:'cafe', aud:'circles', caps:true, shield:true };
           try{localStorage.removeItem(KEY);localStorage.removeItem(RECENT_VIDS_KEY);}catch{}
           try{idbClearAllVideos();}catch{}
-          state=freshState(); render(); vp.scrollTop=0; toast('Demo data reset');
+          state=freshState(); render(); vp.scrollTop=0; toast('Beta data reset');
         };
         vp.querySelector('#out').onclick=()=>{
           stopInstantCamera(); pauseAllVideos(); persistActiveAccountSnapshot(); cloudLogout();

@@ -1,12 +1,12 @@
 {
   "app": "Sparzi Mobile Beta",
   "url": "https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html",
-  "currentVersion": "5.1.0-beta.5",
+  "currentVersion": "5.1.0-beta.6",
   "cadence": {
     "status": "paused",
     "note": "Scheduled biweekly Tuesday mini-fixes and end-of-month major updates are paused for now. Updates ship on demand."
   },
   "lastUpdated": "2026-12-29",
-  "latestReleaseNotes": "v5.1.0-beta.5: Updated the animated Sierra AI logo to a crystal-clear transparent glass/soap bubble with a crisp rim, delicate iridescent edge reflections, specular highlight, and full Dark & Light mode support while preserving all 4 live motion states.",
+  "latestReleaseNotes": "v5.1.0-beta.6: Updated Settings action buttons and dialogs from Demo to Beta (Export Beta JSON Snapshot, Reset Beta Data, Sign Out of Beta, Beta Data Snapshot, and Safety Log (Beta)).",
   "channel": "beta"
 }
