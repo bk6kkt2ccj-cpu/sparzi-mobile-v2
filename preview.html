@@ -985,29 +985,55 @@
       position: relative; display: inline-flex; align-items: center; justify-content: center;
       flex-shrink: 0; pointer-events: none;
     }
+    @keyframes sierraRainbow {
+      0% { filter: hue-rotate(0deg) saturate(1.12); }
+      100% { filter: hue-rotate(360deg) saturate(1.12); }
+    }
     .sierra-bubble {
       position: relative; width: var(--orb, 38px); height: var(--orb, 38px);
       border-radius: 56% 44% 52% 48% / 48% 55% 45% 52%;
-      border: 1.5px solid rgba(255, 255, 255, 0.58);
-      background: radial-gradient(circle at 32% 28%, rgba(255,255,255,0.22) 0%, rgba(255,255,255,0.02) 42%, rgba(78,255,133,0.06) 72%, rgba(56,189,248,0.16) 100%);
-      /* GPU-fast crystal glass without 60fps backdrop readback */
+      border: 1.5px solid rgba(255, 255, 255, 0.78);
+      background:
+        radial-gradient(circle at 30% 26%, rgba(255,255,255,0.72) 0%, rgba(255,255,255,0.14) 24%, rgba(255,255,255,0.02) 48%, rgba(255,255,255,0.12) 100%),
+        conic-gradient(from 210deg at 50% 50%,
+          rgba(255, 77, 141, 0.88),
+          rgba(255, 159, 28, 0.86),
+          rgba(255, 224, 71, 0.84),
+          rgba(78, 255, 133, 0.86),
+          rgba(56, 189, 248, 0.90),
+          rgba(129, 140, 248, 0.90),
+          rgba(192, 132, 252, 0.90),
+          rgba(255, 77, 141, 0.88));
+      /* GPU-fast iridescent rainbow soap bubble without 60fps backdrop readback */
       box-shadow:
-        0 0 12px rgba(255, 255, 255, 0.14),
-        inset 0 0 8px rgba(255, 255, 255, 0.24),
-        inset 3px 4px 10px rgba(78, 255, 133, 0.20),
-        inset -4px -5px 11px rgba(56, 189, 248, 0.26);
-      animation: sierraFloat 4.2s ease-in-out infinite, sierraMorph 6.4s ease-in-out infinite;
+        0 0 12px rgba(192, 132, 252, 0.36),
+        0 0 5px rgba(56, 189, 248, 0.28),
+        inset 0 0 8px rgba(255, 255, 255, 0.55),
+        inset 3px 4px 9px rgba(255, 77, 141, 0.36),
+        inset -4px -5px 10px rgba(56, 189, 248, 0.42);
+      animation: sierraFloat 4.2s ease-in-out infinite, sierraMorph 6.4s ease-in-out infinite, sierraRainbow 8.5s linear infinite;
       will-change: transform;
       flex-shrink: 0;
     }
     body.light .sierra-bubble {
-      border-color: rgba(14, 165, 233, 0.48);
-      background: radial-gradient(circle at 32% 28%, rgba(255,255,255,0.85) 0%, rgba(255,255,255,0.08) 45%, rgba(22,163,74,0.06) 75%, rgba(14,165,233,0.18) 100%);
+      border-color: rgba(255, 255, 255, 0.94);
+      background:
+        radial-gradient(circle at 30% 26%, rgba(255,255,255,0.88) 0%, rgba(255,255,255,0.28) 26%, rgba(255,255,255,0.06) 52%, rgba(255,255,255,0.18) 100%),
+        conic-gradient(from 210deg at 50% 50%,
+          rgba(244, 63, 94, 0.86),
+          rgba(249, 115, 22, 0.86),
+          rgba(250, 204, 21, 0.84),
+          rgba(34, 197, 94, 0.84),
+          rgba(14, 165, 233, 0.88),
+          rgba(99, 102, 241, 0.88),
+          rgba(168, 85, 247, 0.88),
+          rgba(244, 63, 94, 0.86));
       box-shadow:
-        0 2px 10px rgba(15, 23, 42, 0.12),
-        inset 0 0 8px rgba(255, 255, 255, 0.72),
-        inset 3px 4px 9px rgba(22, 163, 74, 0.14),
-        inset -4px -5px 10px rgba(14, 165, 233, 0.22);
+        0 2px 10px rgba(99, 102, 241, 0.26),
+        0 0 6px rgba(244, 63, 94, 0.20),
+        inset 0 0 9px rgba(255, 255, 255, 0.78),
+        inset 3px 4px 8px rgba(244, 63, 94, 0.28),
+        inset -4px -5px 9px rgba(14, 165, 233, 0.34);
     }
     .sierra-bubble::before {
       content: ''; position: absolute; top: 12%; left: 17%; width: 34%; height: 22%;
@@ -1024,46 +1050,42 @@
     }
     .sierra-ring {
       position: absolute; inset: -5px; border-radius: 50%;
-      border: 1px solid rgba(255, 255, 255, 0.34);
+      border: 1px solid rgba(192, 132, 252, 0.46);
       opacity: 0.48; transform: scale(0.95);
       transition: opacity .25s ease, border-color .25s ease;
     }
     body.light .sierra-ring { border-color: rgba(14, 165, 233, 0.34); }
     .sierra-orb-wrap.is-listening .sierra-bubble {
-      animation: sierraListen 1.25s ease-in-out infinite, sierraMorphFast 2.4s ease-in-out infinite;
-      border-color: rgba(187, 247, 208, 0.85);
+      animation: sierraListen 1.25s ease-in-out infinite, sierraMorphFast 2.4s ease-in-out infinite, sierraRainbow 4s linear infinite;
+      border-color: rgba(255, 255, 255, 0.92);
       box-shadow:
-        0 0 14px rgba(78, 255, 133, 0.38),
-        inset 0 0 10px rgba(255, 255, 255, 0.32),
-        inset 3px 4px 11px rgba(78, 255, 133, 0.30),
-        inset -4px -5px 12px rgba(56, 189, 248, 0.30);
+        0 0 14px rgba(78, 255, 133, 0.42),
+        0 0 8px rgba(255, 77, 141, 0.30),
+        inset 0 0 10px rgba(255, 255, 255, 0.58);
     }
     .sierra-orb-wrap.is-listening .sierra-ring {
       opacity: 0.9; border-color: rgba(78, 255, 133, 0.78);
       animation: sierraRingPulse 1.25s ease-out infinite;
     }
     .sierra-orb-wrap.is-thinking .sierra-bubble {
-      animation: sierraOrbit 0.95s ease-in-out infinite, sierraMorphFast 1.3s ease-in-out infinite;
-      border-color: rgba(221, 214, 254, 0.9);
-      background: radial-gradient(circle at 32% 28%, rgba(255,255,255,0.28) 0%, rgba(255,255,255,0.02) 44%, rgba(56,189,248,0.08) 74%, rgba(167,139,250,0.22) 100%);
+      animation: sierraOrbit 0.95s ease-in-out infinite, sierraMorphFast 1.3s ease-in-out infinite, sierraRainbow 2.2s linear infinite;
+      border-color: rgba(255, 255, 255, 0.94);
       box-shadow:
-        0 0 16px rgba(167, 139, 250, 0.45),
-        inset 0 0 10px rgba(255, 255, 255, 0.36),
-        inset 3px 4px 12px rgba(56, 189, 248, 0.30),
-        inset -4px -5px 12px rgba(167, 139, 250, 0.34);
+        0 0 16px rgba(192, 132, 252, 0.52),
+        0 0 8px rgba(56, 189, 248, 0.42),
+        inset 0 0 10px rgba(255, 255, 255, 0.62);
     }
     .sierra-orb-wrap.is-thinking .sierra-ring {
       opacity: 1; border-color: rgba(167, 139, 250, 0.92); border-style: dashed;
       animation: sierraRingSpin 1.4s linear infinite;
     }
     .sierra-orb-wrap.is-talking .sierra-bubble {
-      animation: sierraTalk 0.62s ease-in-out infinite, sierraMorphFast 1.9s ease-in-out infinite;
-      border-color: rgba(207, 250, 254, 0.92);
+      animation: sierraTalk 0.62s ease-in-out infinite, sierraMorphFast 1.9s ease-in-out infinite, sierraRainbow 3s linear infinite;
+      border-color: rgba(255, 255, 255, 0.95);
       box-shadow:
-        0 0 16px rgba(56, 189, 248, 0.48),
-        inset 0 0 11px rgba(255, 255, 255, 0.38),
-        inset 3px 4px 12px rgba(78, 255, 133, 0.32),
-        inset -4px -5px 12px rgba(34, 211, 238, 0.34);
+        0 0 16px rgba(56, 189, 248, 0.50),
+        0 0 8px rgba(255, 224, 71, 0.36),
+        inset 0 0 11px rgba(255, 255, 255, 0.60);
     }
     .sierra-orb-wrap.is-talking .sierra-ring {
       opacity: 0.95; border-color: rgba(56, 189, 248, 0.88);
@@ -1131,7 +1153,7 @@
       border: 1px solid var(--em-brd); background: linear-gradient(135deg, rgba(24,216,87,0.18), rgba(45,107,255,0.18));
       color: var(--em-hi);
     }
-    .ico-btn.ai { border-color: var(--em-brd); color: var(--em-hi); background: rgba(24, 216, 87, 0.12); }
+    .ico-btn.ai { border-color: rgba(192, 132, 252, 0.48); color: var(--txt); background: rgba(255, 255, 255, 0.06); }
     @media (max-width: 400px) {
       .topbar .ico-btn { width: 38px; height: 38px; }
       .topbar .brand-word { font-size: 24px; }
@@ -2343,7 +2365,7 @@
   <div class="stage">
     <div id="frame" class="frame" role="application" aria-label="Sparzi Mobile 2.0">
       <header id="topbar" class="topbar" hidden></header>
-      <div id="demobar" class="demo-bar" hidden>BETA v5.2.2-beta.1 · Translucent Glass Bars · Spark Engine v1.7</div>
+      <div id="demobar" class="demo-bar" hidden>BETA v5.2.3-beta.1 · Rainbow AI Bubble · Spark Engine v1.7</div>
       <div id="ptr" class="ptr" aria-live="polite" hidden><span class="ptr-pill"><span id="ptrRing" class="ptr-ring"><span id="ptrIco" class="ptr-ico">↓</span></span><span id="ptrTxt">Pull down to refresh…</span></span></div>
       <main id="vp" class="vp"></main>
       <nav id="tabbar" class="tabbar" aria-label="Primary tabs" hidden></nav>
@@ -5150,9 +5172,9 @@
         draft.aud = 'friends';
       }
 
-      const APP_VERSION = '5.2.2-beta.1';
+      const APP_VERSION = '5.2.3-beta.1';
       const RELEASE_CHANNEL = 'beta';
-      const BUILD_ID = '2026.12.29-b15';
+      const BUILD_ID = '2026.12.29-b16';
       // ---- v2.3.4 Share Demo Link, QR Code & Invite Onboarding ----
       const SHARE_SIGNUP_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html?start=signup';
       const SHARE_DUAL_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/side-by-side.html';
@@ -6171,6 +6193,7 @@
       function openChangelog() {
         const h = document.getElementById('modalHost'); h.hidden = false;
         const items = [
+          ['v5.2.3-beta.1 Rainbow Sierra AI Bubble Logo', 'Updated the animated Sierra AI bubble logo into a vibrant iridescent rainbow soap bubble across the top bar, Home chip, Sierra AI 2.0 header, and live typing indicator. Features luminous multi-stop rainbow reflections, a glossy white specular highlight, subtle hue-shift shimmer, and matching Dark & Light mode styles with zero performance hit.'],
           ['v5.2.2-beta.1 Translucent Glass Top & Bottom Bars', 'Made the top bar, slim beta strip, and bottom navigation bar subtly translucent frosted glass so you can see posts, photos, videos, and cards smoothly scrolling right behind them across Dark and Light modes. Dynamically measures exact top/bottom bar heights for iPhone Dynamic Island, notched, and Android screens so content never gets covered at rest.'],
           ['v5.2.1-beta.1 Performance, Smoothness & Anti-Crash Firmware Update', 'Eliminated mobile lag and crash risks across the app: added offscreen layout/paint skipping (content-visibility: auto) on feed cards, removed 60fps GPU backdrop-filter readback from animated Sierra AI bubbles and nearly-opaque header/tab bars, automatically released offscreen video decoder buffers while scrolling (max 2 live decoders for iOS/Android RAM safety), disconnected lingering IntersectionObservers when switching tabs, debounced heavy account vault snapshots, added automatic storage bounds on posts/notifications/messages/watch/circles so localStorage stays fast forever, reduced idle countdown DOM churn, and strengthened pagehide teardown.'],
           ['v5.2.0-beta.1 Smarter Bot AI, Message Receive/Typing Sounds & Spark Engine v1.7', 'Upgraded bot AI to Conversation AI v2.0 for warmer, more human-like replies with personality-driven voices, time-of-day awareness, A/B choice recommendations, short follow-up continuity, emoji reactions, compliments/wins recognition, Bot Social ML warmth scaling, and 12-turn anti-repeat memory. Added a cute incoming-message chime whenever a reply arrives plus a gentle soft bubble-tap typing sound while composing in Messages (with Receive & Typing preview buttons in Settings). Upgraded Spark Engine to v1.7 with conversation-depth engagement bonuses, bounded author diversity dampening, and live Bot Social ML affinity boosting in Home Feed ranking. Fixed a freshDrops Youth Safety tag check gap, added null-safe post/friend guards, cleaned up leftover Demo bot chat tags, and expanded pagehide timer & audio cleanup for smooth crash-free performance.'],

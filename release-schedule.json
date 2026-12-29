@@ -1,12 +1,12 @@
 {
   "app": "Sparzi Mobile Beta",
   "url": "https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html",
-  "currentVersion": "5.2.2-beta.1",
+  "currentVersion": "5.2.3-beta.1",
   "cadence": {
     "status": "paused",
     "note": "Scheduled biweekly Tuesday mini-fixes and end-of-month major updates are paused for now. Updates ship on demand."
   },
   "lastUpdated": "2026-12-29",
-  "latestReleaseNotes": "v5.2.2-beta.1: Translucent frosted glass top bar, slim beta strip, and bottom navigation bar so posts, photos, videos, and cards visibly glide behind both bars while scrolling across Dark and Light modes, with dynamic bar-height clearance for iPhone Dynamic Island, notched, and Android screens.",
+  "latestReleaseNotes": "v5.2.3-beta.1: Redesigned the animated Sierra AI bubble logo into a glossy iridescent rainbow soap bubble with multi-stop conic rainbow reflections, specular highlight, subtle hue-shift shimmer, and matching Dark & Light mode styles.",
   "channel": "beta"
 }
