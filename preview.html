@@ -897,6 +897,119 @@
       border: 1px solid rgba(248, 113, 113, 0.42); background: var(--card); color: var(--txt); text-align: left; cursor: pointer;
     }
     .float-rx { position: absolute; bottom: 14px; font-size: 24px; pointer-events: none; animation: floatRx 1.25s ease-out forwards; }
+    /* v5.1.0-beta.4 Animated Sierra AI Bubble Logo */
+    .sierra-orb-wrap {
+      position: relative; display: inline-flex; align-items: center; justify-content: center;
+      flex-shrink: 0; pointer-events: none;
+    }
+    .sierra-bubble {
+      position: relative; width: var(--orb, 38px); height: var(--orb, 38px);
+      border-radius: 56% 44% 52% 48% / 48% 55% 45% 52%;
+      background: radial-gradient(circle at 30% 26%, #E8FFF1 0%, #4EFF85 24%, #22D3EE 54%, #3B82F6 80%, #6366F1 100%);
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.42), 0 0 26px rgba(78, 255, 133, 0.24), inset -4px -5px 10px rgba(30, 58, 138, 0.36);
+      animation: sierraFloat 4.2s ease-in-out infinite, sierraMorph 6.4s ease-in-out infinite;
+      will-change: transform, border-radius, box-shadow;
+      flex-shrink: 0;
+    }
+    .sierra-bubble::before {
+      content: ''; position: absolute; top: 14%; left: 18%; width: 38%; height: 28%;
+      border-radius: 50%; background: radial-gradient(ellipse at center, rgba(255,255,255,0.92), rgba(255,255,255,0));
+      transform: rotate(-24deg);
+    }
+    .sierra-bubble::after {
+      content: ''; position: absolute; bottom: 20%; right: 20%; width: 16%; height: 16%;
+      border-radius: 50%; background: rgba(255,255,255,0.68);
+      filter: blur(0.4px);
+    }
+    .sierra-ring {
+      position: absolute; inset: -5px; border-radius: 50%;
+      border: 1.5px solid rgba(78, 255, 133, 0.38);
+      opacity: 0.45; transform: scale(0.95);
+      transition: opacity .25s ease, border-color .25s ease;
+    }
+    .sierra-orb-wrap.is-listening .sierra-bubble {
+      animation: sierraListen 1.25s ease-in-out infinite, sierraMorphFast 2.4s ease-in-out infinite;
+      box-shadow: 0 0 18px rgba(78, 255, 133, 0.72), 0 0 32px rgba(56, 189, 248, 0.46), inset -3px -4px 9px rgba(30, 58, 138, 0.3);
+    }
+    .sierra-orb-wrap.is-listening .sierra-ring {
+      opacity: 0.9; border-color: rgba(78, 255, 133, 0.78);
+      animation: sierraRingPulse 1.25s ease-out infinite;
+    }
+    .sierra-orb-wrap.is-thinking .sierra-bubble {
+      animation: sierraOrbit 0.95s ease-in-out infinite, sierraMorphFast 1.3s ease-in-out infinite;
+      background: radial-gradient(circle at 30% 26%, #FFFFFF 0%, #5EEAD4 20%, #38BDF8 50%, #6366F1 78%, #A855F7 100%);
+      box-shadow: 0 0 22px rgba(129, 140, 248, 0.8), 0 0 36px rgba(56, 189, 248, 0.55), inset -3px -4px 10px rgba(49, 46, 129, 0.35);
+    }
+    .sierra-orb-wrap.is-thinking .sierra-ring {
+      opacity: 1; border-color: rgba(167, 139, 250, 0.92); border-style: dashed;
+      animation: sierraRingSpin 1.4s linear infinite;
+    }
+    .sierra-orb-wrap.is-talking .sierra-bubble {
+      animation: sierraTalk 0.62s ease-in-out infinite, sierraMorphFast 1.9s ease-in-out infinite;
+      box-shadow: 0 0 20px rgba(78, 255, 133, 0.82), 0 0 34px rgba(34, 211, 238, 0.58), inset -3px -4px 9px rgba(15, 23, 42, 0.28);
+    }
+    .sierra-orb-wrap.is-talking .sierra-ring {
+      opacity: 0.95; border-color: rgba(56, 189, 248, 0.88);
+      animation: sierraRingPulse 0.85s ease-out infinite;
+    }
+    @keyframes sierraFloat {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      50% { transform: translate(0, -2.5px) scale(1.04); }
+    }
+    @keyframes sierraMorph {
+      0%, 100% { border-radius: 56% 44% 52% 48% / 48% 55% 45% 52%; }
+      33% { border-radius: 46% 54% 48% 52% / 56% 44% 56% 44%; }
+      66% { border-radius: 52% 48% 58% 42% / 44% 52% 48% 56%; }
+    }
+    @keyframes sierraMorphFast {
+      0%, 100% { border-radius: 58% 42% 54% 46% / 44% 58% 42% 56%; }
+      25% { border-radius: 42% 58% 46% 54% / 58% 42% 54% 46%; }
+      50% { border-radius: 52% 48% 60% 40% / 48% 56% 44% 52%; }
+      75% { border-radius: 46% 54% 40% 60% / 54% 44% 56% 46%; }
+    }
+    @keyframes sierraListen {
+      0%, 100% { transform: translate(0, -1px) scale(1.05) rotate(-3deg); }
+      50% { transform: translate(1.5px, -3.5px) scale(1.12) rotate(3deg); }
+    }
+    @keyframes sierraOrbit {
+      0% { transform: translate(0, 0) scale(1.04); }
+      25% { transform: translate(4px, -4px) scale(1.12); }
+      50% { transform: translate(0, -6px) scale(1.06); }
+      75% { transform: translate(-4px, -2px) scale(1.12); }
+      100% { transform: translate(0, 0) scale(1.04); }
+    }
+    @keyframes sierraTalk {
+      0%, 100% { transform: translateY(0) scale(1.02); }
+      50% { transform: translateY(-3px) scale(1.15); }
+    }
+    @keyframes sierraRingPulse {
+      0% { transform: scale(0.92); opacity: 0.9; }
+      100% { transform: scale(1.42); opacity: 0; }
+    }
+    @keyframes sierraRingSpin {
+      from { transform: rotate(0deg) scale(1.06); }
+      to { transform: rotate(360deg) scale(1.06); }
+    }
+    .sierra-typing-row {
+      display: inline-flex; align-items: center; gap: 9px; align-self: flex-start;
+      padding: 8px 13px; border-radius: 16px 16px 16px 5px;
+      background: var(--card); border: 1px solid var(--em-brd);
+      font-size: 12px; color: var(--txt2); font-weight: 700;
+    }
+    .sierra-dots { display: inline-flex; gap: 4px; align-items: center; }
+    .sierra-dots i {
+      width: 5px; height: 5px; border-radius: 50%; background: var(--em-hi);
+      animation: sierraDot 0.9s ease-in-out infinite;
+    }
+    .sierra-dots i:nth-child(2) { animation-delay: .16s; background: #38BDF8; }
+    .sierra-dots i:nth-child(3) { animation-delay: .32s; background: #818CF8; }
+    @keyframes sierraDot {
+      0%, 80%, 100% { transform: translateY(0); opacity: 0.45; }
+      40% { transform: translateY(-4px); opacity: 1; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .sierra-bubble, .sierra-ring, .sierra-dots i { animation: none !important; }
+    }
     .ai-chip {
       border: 1px solid var(--em-brd); background: linear-gradient(135deg, rgba(24,216,87,0.18), rgba(45,107,255,0.18));
       color: var(--em-hi);
@@ -1918,7 +2031,7 @@
   <div class="stage">
     <div id="frame" class="frame" role="application" aria-label="Sparzi Mobile 2.0">
       <header id="topbar" class="topbar" hidden></header>
-      <div id="demobar" class="demo-bar" hidden>BETA v5.1.0-beta.3 · Sierra AI 2.0 · Spark Engine v1.6</div>
+      <div id="demobar" class="demo-bar" hidden>BETA v5.1.0-beta.4 · Animated Sierra Bubble · Spark Engine v1.6</div>
       <div id="ptr" class="ptr" aria-live="polite" hidden><span class="ptr-pill"><span id="ptrRing" class="ptr-ring"><span id="ptrIco" class="ptr-ico">↓</span></span><span id="ptrTxt">Pull down to refresh…</span></span></div>
       <main id="vp" class="vp"></main>
       <nav id="tabbar" class="tabbar" aria-label="Primary tabs" hidden></nav>
@@ -4653,9 +4766,9 @@
         draft.aud = 'friends';
       }
 
-      const APP_VERSION = '5.1.0-beta.3';
+      const APP_VERSION = '5.1.0-beta.4';
       const RELEASE_CHANNEL = 'beta';
-      const BUILD_ID = '2026.12.28-b6';
+      const BUILD_ID = '2026.12.28-b7';
       // ---- v2.3.4 Share Demo Link, QR Code & Invite Onboarding ----
       const SHARE_SIGNUP_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html?start=signup';
       const SHARE_DUAL_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/side-by-side.html';
@@ -5674,6 +5787,7 @@
       function openChangelog() {
         const h = document.getElementById('modalHost'); h.hidden = false;
         const items = [
+          ['v5.1.0-beta.4 Animated Sierra AI Bubble Logo', 'Redesigned the Sierra AI logo into a glowing liquid glass bubble orb across the top bar, Home chip, Sierra AI 2.0 header, and live typing indicator. The bubble gently breathes when idle, perks up and tilts when listening as you type, orbits and morphs playfully while thinking/searching, and pulses smoothly while responding. Respects Reduced Motion accessibility settings.'],
           ['v5.1.0-beta.1 Sierra AI 2.0 Redesign, Search Engine & Intelligence Upgrade', 'Completely redesigned Sierra AI with 3 instant tabs (🔎 Search, ✦ Ask AI, 💡 Ideas) and zero-flicker DOM updates. Introduced a real personalized Spark Search Engine indexing Posts, 3:00 Videos & 0:30 Calm Piano Reels, Circles, and People/Bots — learning from every search, post, and friend share to boost matching topics and content types. Upgraded Sierra AI intelligence with multi-intent reasoning, follow-up draft refinement (shorter/chill/hashtags), live app memory (Bot Social ML + Spark ML + recent searches), and one-tap Post & Share to Friend DMs on every result.'],
           ['v5.0.0-beta.3 Bug Fixes, Firmware & Spark Engine v1.6', 'Upgraded Spark Engine to v1.6 with bounded Bot Social ML affinity boost, null-safe context guards, and 120-char freshness parsing cap. Fixed missing durLabel/isReel metadata on virtual-bot Watch videos, hardened Web Audio piano node start/stop against iOS interruption crashes, added full timer/audio teardown on pagehide, strengthened age-gate lock payload validation, guarded cadence loops when hidden, and synced release metadata.'],
           ['v5.0.0-beta.1 Official Open Beta Launch', 'Graduated Sparzi from Demo to Open Beta! Updated branding across Welcome, Home, Live, Settings, Feedback, and Home Screen manifest (Sparzi Beta) while preserving all existing accounts, posts, ML signals, and safety locks seamlessly. Added the Beta Program & Tester Hub in Settings with build metadata, live feature readiness checks (honestly noting Local Device Storage until live Supabase auth is linked), one-tap Copy Build Info, and quick Beta Invite & Feedback links.'],
@@ -6468,7 +6582,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         const ttl = { messages: 'Messages', notifications: 'Notifications', settings: 'Settings & Privacy', people: 'Find Friends', user_profile: 'Profile', ai: 'Sierra AI', live: 'Sparzi Live' }[state.screen];
         const bk = Boolean(ttl);
         tb.innerHTML = `<div class="row">${bk ? `<button class="ico-btn" id="bk" type="button" aria-label="Back">${ico.back}</button><span style="font-size:18px;font-weight:800;">${esc(ttl)}</span>` : `<span class="brand-word">sparzi<span class="brand-dot">.</span></span>`}</div>
-          <div class="row">${!bk ? `<button class="ico-btn ai" id="goAI" type="button" aria-label="Sierra AI assistant">${ico.spark}</button><button class="ico-btn" id="goP" type="button" aria-label="${frc?`Find Friends, ${frc} requests`:`Search people`}">${ico.search || '🔍'}${frc?`<span class="dot">${frc}</span>`:""}</button>` : ''}<button class="ico-btn ${state.screen==='messages'?'on':''}" id="goM" type="button" aria-label="Messages">${ico.msg}${mc?`<span class="dot">${mc}</span>`:''}</button>
+          <div class="row">${!bk ? `<button class="ico-btn ai" id="goAI" type="button" aria-label="Sierra AI assistant">${sierraBubbleHtml(22, "topSierraOrb", false)}</button><button class="ico-btn" id="goP" type="button" aria-label="${frc?`Find Friends, ${frc} requests`:`Search people`}">${ico.search || '🔍'}${frc?`<span class="dot">${frc}</span>`:""}</button>` : ''}<button class="ico-btn ${state.screen==='messages'?'on':''}" id="goM" type="button" aria-label="Messages">${ico.msg}${mc?`<span class="dot">${mc}</span>`:''}</button>
           <button class="ico-btn ${state.screen==='notifications'?'on':''}" id="goN" type="button" aria-label="Notifications">${ico.bell}${nc?`<span class="dot">${nc}</span>`:''}</button></div>`;
         if (bk) tb.querySelector('#bk').onclick = () => go(state.screen==='settings'?'my_space':state.screen==='user_profile'?'people':state.tab);
         const goAI = tb.querySelector('#goAI'); if (goAI) goAI.onclick = () => go('ai');
@@ -6485,7 +6599,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
 
       function rWelcome(vp) {
         vp.innerHTML = `<div style="flex:1;width:100%;min-height:100%;display:flex;flex-direction:column;justify-content:space-between;align-items:center;text-align:center;padding:calc(16px + env(safe-area-inset-top)) 22px max(18px, env(safe-area-inset-bottom));background:transparent;gap:20px;">
-          <span class="pill p-em">OPEN BETA · v5.1.0-beta.3</span>
+          <span class="pill p-em">OPEN BETA · v5.1.0-beta.4</span>
           <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;flex:1;max-width:460px;">
             <div style="padding:16px 20px;border-radius:28px;background:var(--card);border:1px solid var(--b-sub);box-shadow:0 12px 32px rgba(0,0,0,0.28);">${logo(104)}</div>
             <h1 style="font-size:50px;font-weight:900;font-style:italic;letter-spacing:-.05em;line-height:1;margin:0;">sparzi<span class="brand-dot">.</span></h1>
@@ -10946,7 +11060,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           <div class="rail">
             ${[['all','For You'],['circles','My Circles'],['saved','Saved'],['polls','Polls']].map(([k,l])=>`<button class="chip ${state.feedFilter===k?'on':''}" data-ff="${k}" type="button">${l}</button>`).join('')}
             <button id="hLive" class="chip" type="button" style="border-color:rgba(248,113,113,0.48);color:#FCA5A5;"><span class="live-dot" style="background:#F87171;"></span>Live (${state.liveRooms.length})</button>
-            <button id="hAI" class="chip ai-chip" type="button">✦ Sierra AI</button>
+            <button id="hAI" class="chip ai-chip" type="button" style="gap:6px;">${sierraBubbleHtml(13, "", false)} Sierra AI</button>
             <button id="hPpl" class="chip" type="button">${state.incomingFriendIds.length?`Friends (${state.incomingFriendIds.length})`:'Friends'}</button>
             <button id="hRef" class="chip" type="button" aria-label="Refresh feed and check friend requests">↻ Refresh</button>
           </div>
@@ -14029,6 +14143,33 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         vp.querySelectorAll('[data-uph]').forEach(b => b.onclick = () => { const p = state.posts.find(x => x.id === b.getAttribute('data-uph')); if (p) openPhotoLightbox(p); });
       }
 
+      // ---- v5.1.0-beta.4 Animated Sierra AI Bubble Controller ----
+      let sierraMode = 'idle'; // 'idle' | 'listening' | 'thinking' | 'talking'
+      let sierraResetTimer = null;
+      let sierraReplyTimer = null;
+      function sierraBubbleHtml(size = 38, id = '', withRing = true) {
+        const cls = sierraMode !== 'idle' ? ` is-${sierraMode}` : '';
+        return `<span ${id ? `id="${id}"` : ''} class="sierra-orb-wrap${cls}" style="--orb:${size}px;width:${size}px;height:${size}px;" aria-hidden="true">${withRing ? '<span class="sierra-ring"></span>' : ''}<span class="sierra-bubble"></span></span>`;
+      }
+      function setSierraBubbleState(mode = 'idle', autoResetMs = 0) {
+        sierraMode = mode || 'idle';
+        if (sierraResetTimer) { clearTimeout(sierraResetTimer); sierraResetTimer = null; }
+        document.querySelectorAll('.sierra-orb-wrap').forEach(el => {
+          el.classList.remove('is-listening', 'is-thinking', 'is-talking');
+          if (sierraMode !== 'idle') el.classList.add(`is-${sierraMode}`);
+        });
+        const sub = document.getElementById('ai2SubHdr');
+        if (sub && typeof ai2HeaderStatus === 'function') {
+          if (sierraMode === 'listening') sub.textContent = 'Listening… ready when you are';
+          else if (sierraMode === 'thinking') sub.textContent = 'Thinking & searching for you…';
+          else if (sierraMode === 'talking') sub.textContent = 'Sierra AI is helping you…';
+          else sub.textContent = ai2HeaderStatus();
+        }
+        if (autoResetMs > 0 && sierraMode !== 'idle') {
+          sierraResetTimer = setTimeout(() => setSierraBubbleState('idle'), autoResetMs);
+        }
+      }
+
       // ---- v5.1.0-beta.1 Sierra AI 2.0: Redesigned Hub, Personalized Search Engine & Intelligence Upgrade ----
       let ai2Tab = 'search'; // 'search' | 'chat' | 'ideas'
       let ai2Filter = 'all'; // 'all' | 'post' | 'video' | 'circle' | 'person'
@@ -14403,7 +14544,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         vp.innerHTML = `<div class="chat-wrap">
           <div class="ai2-hdr">
             <div class="row" style="gap:9px;min-width:0;">
-              <div class="av" style="background:linear-gradient(135deg,#18D857,#2563EB);border-color:var(--em-hi);width:38px;height:38px;">${ico.spark}</div>
+              ${sierraBubbleHtml(40, "sierraHdrBubble", true)}
               <div class="col" style="gap:1px;min-width:0;">
                 <strong style="font-size:14.5px;display:flex;align-items:center;gap:5px;">Sierra AI 2.0 <span class="pill p-em" style="font-size:9px;padding:1px 6px;">BETA</span></strong>
                 <span id="ai2SubHdr" class="t-m" style="font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(ai2HeaderStatus())}</span>
@@ -14585,15 +14726,30 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
 
         const sendPrompt = (txt) => {
           const val = clean(txt, 320); if (!val) return;
+          if (sierraReplyTimer) { clearTimeout(sierraReplyTimer); sierraReplyTimer = null; }
           state.aiMsgs.push({ id: `ai-u-${Date.now()}`, role: 'user', text: val, time: 'Just now' });
-          const repObj = generateSparkAiReply(val);
-          state.aiMsgs.push({ id: `ai-r-${Date.now() + 1}`, role: 'ai', text: repObj.text, action: repObj.action, time: 'Just now' });
-          if (state.aiMsgs.length > 40) state.aiMsgs = state.aiMsgs.slice(-40);
           const inp = vp.querySelector('#aiInp'); if (inp) inp.value = '';
-          saveSoon();
           renderChat();
-          const sub = vp.querySelector('#ai2SubHdr');
-          if (sub) sub.textContent = ai2HeaderStatus();
+          setSierraBubbleState('thinking');
+          // Live animated Sierra bubble typing indicator while thinking
+          const scNow = vp.querySelector('#aiScroll');
+          if (scNow) {
+            const typ = document.createElement('div');
+            typ.id = 'sierraTypingRow';
+            typ.className = 'sierra-typing-row';
+            typ.innerHTML = `${sierraBubbleHtml(22, '', true)}<span>Sierra AI</span><span class="sierra-dots"><i></i><i></i><i></i></span>`;
+            scNow.appendChild(typ);
+            scNow.scrollTop = scNow.scrollHeight;
+          }
+          sierraReplyTimer = setTimeout(() => {
+            sierraReplyTimer = null;
+            const repObj = generateSparkAiReply(val);
+            state.aiMsgs.push({ id: `ai-r-${Date.now() + 1}`, role: 'ai', text: repObj.text, action: repObj.action, time: 'Just now' });
+            if (state.aiMsgs.length > 40) state.aiMsgs = state.aiMsgs.slice(-40);
+            saveSoon();
+            if (state.screen === 'ai') renderChat();
+            setSierraBubbleState('talking', 1800);
+          }, 480);
         };
 
         // Wire tabs, search input (debounced zero-flicker!), filters, chat & reset
@@ -14605,18 +14761,25 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         });
         const si = vp.querySelector('#ai2SearchInp');
         if (si) {
+          si.onfocus = () => { if (sierraMode === 'idle') setSierraBubbleState('listening'); };
+          si.onblur = () => { if (sierraMode === 'listening') setSierraBubbleState('idle'); };
           si.oninput = (e) => {
             ai2Query = e.target.value;
+            setSierraBubbleState(ai2Query.trim() ? 'thinking' : 'idle');
             if (ai2SearchDebounce) clearTimeout(ai2SearchDebounce);
-            ai2SearchDebounce = setTimeout(() => renderSearchResults(false), 60);
+            ai2SearchDebounce = setTimeout(() => { renderSearchResults(false); setSierraBubbleState(ai2Query.trim() ? 'talking' : 'idle', ai2Query.trim() ? 900 : 0); }, 80);
           };
-          si.onkeydown = (e) => { if (e.key === 'Enter') { if (ai2SearchDebounce) clearTimeout(ai2SearchDebounce); ai2Query = si.value; renderSearchResults(true); } };
+          si.onkeydown = (e) => { if (e.key === 'Enter') { if (ai2SearchDebounce) clearTimeout(ai2SearchDebounce); ai2Query = si.value; setSierraBubbleState('thinking'); renderSearchResults(true); setTimeout(() => setSierraBubbleState('talking', 1200), 180); } };
         }
         const sg = vp.querySelector('#ai2SearchGo');
-        if (sg) sg.onclick = () => { ai2Query = si ? si.value : ai2Query; renderSearchResults(true); };
+        if (sg) sg.onclick = () => { ai2Query = si ? si.value : ai2Query; setSierraBubbleState('thinking'); renderSearchResults(true); setTimeout(() => setSierraBubbleState('talking', 1200), 180); };
 
         vp.querySelector('#aiSend').onclick = () => sendPrompt(vp.querySelector('#aiInp').value);
-        vp.querySelector('#aiInp').onkeydown = (e) => { if (e.key === 'Enter') sendPrompt(vp.querySelector('#aiInp').value); };
+        const _aiInpEl = vp.querySelector('#aiInp');
+        _aiInpEl.onfocus = () => { if (sierraMode === 'idle') setSierraBubbleState('listening'); };
+        _aiInpEl.oninput = () => { setSierraBubbleState(_aiInpEl.value.trim() ? 'listening' : 'idle'); };
+        _aiInpEl.onblur = () => { if (sierraMode === 'listening') setSierraBubbleState('idle'); };
+        _aiInpEl.onkeydown = (e) => { if (e.key === 'Enter') sendPrompt(_aiInpEl.value); };
         vp.querySelectorAll('[data-aip]').forEach(b => b.onclick = () => sendPrompt(b.getAttribute('data-aip')));
         vp.querySelector('#aiReset').onclick = () => {
           state.aiMsgs = [freshState().aiMsgs[0]];

@@ -1,12 +1,12 @@
 {
   "app": "Sparzi Mobile Beta",
   "url": "https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html",
-  "currentVersion": "5.1.0-beta.3",
+  "currentVersion": "5.1.0-beta.4",
   "cadence": {
     "status": "paused",
     "note": "Scheduled biweekly Tuesday mini-fixes and end-of-month major updates are paused for now. Updates ship on demand."
   },
   "lastUpdated": "2026-12-29",
-  "latestReleaseNotes": "v5.1.0-beta.3: Renamed Spark AI to Sierra AI 2.0 across the entire app (header, chips, chat, search, Ideas, notifications, and cached greetings) while keeping all existing chat & search personalization history intact.",
+  "latestReleaseNotes": "v5.1.0-beta.4: Redesigned the Sierra AI logo into an animated liquid glass bubble orb that gently breathes when idle, perks up while listening as you type, orbits and morphs playfully while thinking/searching (with a matching typing indicator), and pulses while responding.",
   "channel": "beta"
 }
