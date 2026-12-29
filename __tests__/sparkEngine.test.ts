@@ -94,8 +94,8 @@ describe('Spark Engine v1.1 — Personalized Content Ranking', () => {
     }
   });
 
-  it('exposes version 1.5 and computes strictly monotonic freshness across m/h/d/w/mo/y and full words', () => {
-    assert.equal(SPARK_ENGINE_VERSION, '1.5');
+  it('exposes version 1.6 and computes strictly monotonic freshness across m/h/d/w/mo/y and full words', () => {
+    assert.equal(SPARK_ENGINE_VERSION, '1.6');
     const labels = ['Just now', '5m ago', '30m ago', '1h ago', '6h ago', 'Recent', 'Yesterday', '2d ago', '5d ago', '1w ago', '3w ago', '2mo ago', '1y ago'];
     const scores = labels.map(parseFreshnessScore);
     for (let i = 1; i < scores.length; i += 1) {
@@ -278,5 +278,22 @@ describe('Spark Engine v1.1 — Personalized Content Ranking', () => {
     assert.ok(sigLiked.engagement > sigBase.engagement);
     const ranked = rankFeedPosts([null as unknown as typeof basePost, basePost, likedPost], ctx);
     assert.equal(ranked.length, 2);
+  });
+
+  it('applies bounded Bot Social ML affinity boost and resists malformed context/labels (v1.6)', () => {
+    const post = { ...SEED_POSTS[0], authorId: 'user-elena', audience: 'public' as const, circleId: 'c-other' };
+    const baseCtx = {
+      currentUser: { ...DEMO_PERSONAS[0], interests: null as unknown as string[] },
+      joinedCircleIds: null as unknown as Set<string>,
+      blockedUserIds: new Set<string>(),
+      mutedUserIds: new Set<string>(),
+      settings: DEFAULT_PRIVACY_SETTINGS,
+    };
+    const sigNoAff = deriveSparkSignals(post, baseCtx);
+    const sigHighAff = deriveSparkSignals(post, { ...baseCtx, botAffinityMap: { 'user-elena': 95 } });
+    assert.ok(sigHighAff.connection > sigNoAff.connection);
+    assert.ok(sigHighAff.connection <= sigNoAff.connection + 12);
+    assert.ok(sigHighAff.connection <= 100);
+    assert.equal(parseFreshnessScore('x'.repeat(500)), 18);
   });
 });

@@ -1,10 +1,10 @@
 // Sparzi Technologies
-// Spark Engine v1.5
+// Spark Engine v1.6
 // Personalized Content Ranking
 
 import type { FeedPost, PrivacySettings, UserProfile } from '../types/domain.ts';
 
-export const SPARK_ENGINE_VERSION = '1.5';
+export const SPARK_ENGINE_VERSION = '1.6';
 
 export interface SparkSignals {
   interest: number;
@@ -102,7 +102,7 @@ export interface RankedPost {
 }
 
 export function parseFreshnessScore(label: string): number {
-  const lower = String(label || '').trim().toLowerCase();
+  const lower = String(label ?? '').slice(0, 120).trim().toLowerCase();
   if (!lower || lower.includes('just now') || lower === 'now') return 100;
   if (/(^|\s)-\d+/.test(lower)) return 18;
   const secsMatch = lower.match(/(?:^|\s)(\d+)\s*(?:s|sec|secs|second|seconds)\b/);
@@ -149,6 +149,8 @@ export interface RankContext {
   mutedUserIds: Set<string>;
   friendUserIds?: Set<string>;
   customWeights?: Partial<SparkWeights> | null;
+  /** Optional Bot Social ML mutual affinity map (0..100 per authorId). */
+  botAffinityMap?: Record<string, number> | null;
   settings: PrivacySettings;
 }
 
@@ -176,22 +178,27 @@ function tagsMatchInterest(tag: string, interest: string): boolean {
 }
 
 /**
- * Derives Spark Engine v1.3 signals from real demo user context and post metadata.
+ * Derives Spark Engine v1.6 signals from user context, post metadata, and optional Bot Social ML affinity.
  */
 export function deriveSparkSignals(post: FeedPost, ctx: RankContext): SparkSignals {
-  const interests = (ctx.currentUser?.interests ?? []).map(normalizeTag).filter(Boolean);
+  const safeInterests = Array.isArray(ctx?.currentUser?.interests) ? ctx.currentUser.interests : [];
+  const interests = safeInterests.map(normalizeTag).filter(Boolean);
   const rawTags = Array.isArray(post.tags) ? post.tags : [];
   const tags = rawTags.map(normalizeTag).filter(Boolean);
   const body = String(post.body || '');
   const haystack = `${body} ${post.circleName ?? ''} ${tags.join(' ')}`.toLowerCase();
   const interestMatches = interests.filter((term) => matchesInterestTerm(haystack, term)).length;
   const tagBonus = tags.some((t) => interests.some((i) => tagsMatchInterest(t, i))) ? 20 : 0;
+  const rawAff = ctx?.botAffinityMap && typeof ctx.botAffinityMap === 'object' && Object.prototype.hasOwnProperty.call(ctx.botAffinityMap, post.authorId)
+    ? Number(ctx.botAffinityMap[post.authorId])
+    : 0;
+  const affinityBonus = Number.isFinite(rawAff) && rawAff > 0 ? Math.min(12, Math.round(rawAff * 0.12)) : 0;
   const interest = Math.min(100, 38 + interestMatches * 22 + tagBonus);
 
-  const inJoinedCircle = Boolean(post.circleId && ctx.joinedCircleIds.has(post.circleId));
-  const isFriend = Boolean(ctx.friendUserIds && ctx.friendUserIds.has(post.authorId));
-  const isOwnPost = Boolean(ctx.currentUser && post.authorId === ctx.currentUser.id);
-  const connection = isOwnPost
+  const inJoinedCircle = Boolean(post.circleId && ctx?.joinedCircleIds && typeof ctx.joinedCircleIds.has === 'function' && ctx.joinedCircleIds.has(post.circleId));
+  const isFriend = Boolean(ctx?.friendUserIds && typeof ctx.friendUserIds.has === 'function' && ctx.friendUserIds.has(post.authorId));
+  const isOwnPost = Boolean(ctx?.currentUser && post.authorId === ctx.currentUser.id);
+  const baseConnection = isOwnPost
     ? 96
     : isFriend && inJoinedCircle
       ? 95
@@ -204,6 +211,7 @@ export function deriveSparkSignals(post: FeedPost, ctx: RankContext): SparkSigna
           : post.audience === 'friends'
             ? 78
             : 44;
+  const connection = Math.min(100, baseConnection + (isOwnPost ? 0 : affinityBonus));
 
   const quality = Math.min(
     100,
