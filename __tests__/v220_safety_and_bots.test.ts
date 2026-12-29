@@ -23,10 +23,15 @@ describe('Sparzi v2.2.0 — security, safety & Devon Brooks Adult Demo', () => {
     assert.equal(DEFAULT_PRIVACY_SETTINGS.autoBotReplies, true);
   });
 
-  it('blocks phone numbers, emails, and unsafe phrases via checkMessageSafety', () => {
+  it('blocks phone numbers, emails, threats, grooming, self-harm, and unsafe phrases via checkMessageSafety', () => {
     assert.ok(checkMessageSafety('Text me at 555-867-5309'));
     assert.ok(checkMessageSafety('Email me at friend@example.com'));
     assert.ok(checkMessageSafety('send me your home address'));
+    assert.ok(checkMessageSafety("I'll hurt you after school"));
+    assert.ok(checkMessageSafety('I know where you live'));
+    assert.ok(checkMessageSafety("Don't tell your parents about our chat"));
+    assert.ok(checkMessageSafety('what school do you go to?'));
+    assert.ok(checkMessageSafety('I feel like I want to hurt myself')?.includes('988'));
     assert.equal(checkMessageSafety('Love that golden hour photo!'), null);
   });
 

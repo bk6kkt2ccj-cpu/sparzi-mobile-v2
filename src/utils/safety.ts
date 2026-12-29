@@ -143,8 +143,20 @@ export function checkMessageSafety(raw: string): string | null {
   if (/\b[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}\b/i.test(text)) {
     return 'Safety Shield: Please do not share email addresses in this demo.';
   }
-  if (/\b(kill yourself|kys|send nudes|home address|social security|credit card|ssn)\b/i.test(text)) {
-    return 'Safety Shield: That message violates Sparzi safety rules and was blocked.';
+  if (/\b(hurt\s+myself|kill\s+myself|suicide|end\s+my\s+life|self[\s-]?harm)\b/i.test(text)) {
+    return 'Safety Shield: You matter. Please talk to a trusted adult or call/text 988 (free, 24/7 crisis support).';
+  }
+  if (/\b(kill\s+yourself|kys)\b/i.test(text)) {
+    return 'Safety Shield: Self-harm encouragement or threats violate our Community Guidelines and are strictly blocked.';
+  }
+  if (/\b(i(?:'?ll|\s+will|\s+am\s+going\s+to|\s+gonna)\s+(?:kill|hurt|shoot|stab|beat\s+up|find)\s+you|beat\s+you\s+up|i\s+know\s+where\s+you\s+live|come\s+find\s+you|swat\s+you|doxx?\s+you)\b/i.test(text)) {
+    return 'Safety Shield: Threats, violence, or intimidation are strictly prohibited on Sparzi and were blocked.';
+  }
+  if (/\b(send\s+nudes|send\s+(?:me\s+)?(?:naked|sexy|explicit|private)\s+(?:pics?|photos?|videos?)|don'?t\s+tell\s+your\s+(?:parents?|mom|dad|guardian)|keep\s+this\s+a\s+secret|meet\s+me\s+alone|sextortion|what\s+school\s+do\s+you\s+go\s+to)\b/i.test(text)) {
+    return 'Safety Shield: Blocked to protect users (especially 17 & under). Never share private photos, school info, or keep secrets from trusted adults.';
+  }
+  if (/\b(home\s+address|school\s+address|social\s+security|credit\s+card|ssn|password|passcode)\b/i.test(text)) {
+    return 'Safety Shield: That message contains private or sensitive info and violates Sparzi safety rules.';
   }
   return null;
 }
