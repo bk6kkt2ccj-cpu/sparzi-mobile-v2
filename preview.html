@@ -1810,7 +1810,7 @@
   <div class="stage">
     <div id="frame" class="frame" role="application" aria-label="Sparzi Mobile 2.0">
       <header id="topbar" class="topbar" hidden></header>
-      <div id="demobar" class="demo-bar" hidden>v4.2.1 · Youth Safety Guidelines · Spark Engine v1.5</div>
+      <div id="demobar" class="demo-bar" hidden>v4.2.2 · Youth Safety Guidelines · Spark Engine v1.5</div>
       <div id="ptr" class="ptr" aria-live="polite" hidden><span class="ptr-pill"><span id="ptrRing" class="ptr-ring"><span id="ptrIco" class="ptr-ico">↓</span></span><span id="ptrTxt">Pull down to refresh…</span></span></div>
       <main id="vp" class="vp"></main>
       <nav id="tabbar" class="tabbar" aria-label="Primary tabs" hidden></nav>
@@ -4448,7 +4448,7 @@
         draft.aud = 'friends';
       }
 
-      const APP_VERSION = '4.2.1';
+      const APP_VERSION = '4.2.2';
       // ---- v2.3.4 Share Demo Link, QR Code & Invite Onboarding ----
       const SHARE_SIGNUP_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html?start=signup';
       const SHARE_DUAL_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/side-by-side.html';
@@ -5237,6 +5237,7 @@
       function openChangelog() {
         const h = document.getElementById('modalHost'); h.hidden = false;
         const items = [
+          ['v4.2.2 Paused Scheduled Release Dates', 'Removed the biweekly Tuesday mini-fix and end-of-month major update schedule lines from Settings, the Update Center modal, and release-schedule.json while keeping feedback logging and Check for Updates available anytime.'],
           ['v4.2.1 Updated Community Guidelines & Youth Threat Protection (17 & Under)', 'Updated Sparzi Community Guidelines with zero tolerance for threats, violence, bullying, grooming, exploitation, doxxing, and self-harm — with strongest protections for users 17 years old and younger. Added an in-app Community Guidelines viewer linked from Create Account, Settings, Safety Reports, and Circle Rules. Expanded active Safety Shield blocking to catch violent threats, secrecy/grooming requests, school-location queries, and supportive 988 crisis guidance for self-harm. Prioritized youth-safety & threat categories inside Safety Reports.'],
           ['v4.2.0 Birthday Inputs, 13+ Age Gate & Parent Monitoring Controls', 'Added Month / Day / Year birthday inputs in Create Account right after password, with exact calendar & leap-year validation and automatic age calculation. Enforces strict 13+ registration (birthday overrides manual age-band picks). Added a dedicated Parent / Guardian Monitoring section for age 13–17 accounts with Guardian name/email, salted PBKDF2-SHA256 4-digit Parent PIN, daily screen-time limit, and locked youth safety defaults. Added a Parent Monitor dashboard & PIN-protected controls inside Settings to view live account activity (friends, requests, DMs, posts, reports) and lock/manage safety settings. Raw birthdays are never displayed publicly.'],
           ['v4.1.3 Removed Home Feed Bounce (Kept Animated Pull-to-Refresh)', 'Removed the elastic bounce effect on the Home Feed after refreshing, returning to the normal smooth swipe-down refresh while keeping the animated dual-gradient spinner ring, shimmer bar, and clean fade-in for newly loaded posts, videos, and photos.'],
@@ -5301,60 +5302,20 @@
         h.querySelector('#mbg').onclick = (e) => { if (e.target.id === 'mbg') closeModal(); };
       }
 
-      function getNextReleaseDates() {
-        const now = new Date();
-        const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-        const fmt = (d) => d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
-        const daysTo = (d) => Math.max(0, Math.round((d - today) / 86400000));
-        // Biweekly Tuesday anchor: Dec 29, 2026
-        const anchor = new Date(2026, 11, 29);
-        let mini = new Date(anchor);
-        while (mini < today) mini.setDate(mini.getDate() + 14);
-        // End-of-month major release
-        let major = new Date(today.getFullYear(), today.getMonth() + 1, 0);
-        if (major < today) major = new Date(today.getFullYear(), today.getMonth() + 2, 0);
-        const majorFollowing = new Date(major.getFullYear(), major.getMonth() + 2, 0);
-        return {
-          miniStr: fmt(mini), miniDays: daysTo(mini),
-          majorStr: fmt(major), majorDays: daysTo(major),
-          nextMajorStr: fmt(majorFollowing)
-        };
-      }
-
       function openUpdateCenter() {
         if (!Array.isArray(state.feedback)) state.feedback = [];
-        const r = getNextReleaseDates();
         let fbCat = 'Feature';
         const draw = () => {
           const h = document.getElementById('modalHost'); h.hidden = false;
-          h.innerHTML = `<div class="modal-bg" id="mbg"><div class="modal" role="dialog" aria-modal="true" aria-label="Release Schedule and Feedback">
+          h.innerHTML = `<div class="modal-bg" id="mbg"><div class="modal" role="dialog" aria-modal="true" aria-label="Update Center and Feedback">
             <div class="rb"><h3 class="t-s">Update Center · v${APP_VERSION}</h3><button class="ico-btn" id="mclose" type="button" aria-label="Close">✕</button></div>
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-              <div style="background:var(--deep);border:1px solid var(--info-s);border-radius:14px;padding:10px;">
-                <span class="pill p-i" style="font-size:9.5px;margin-bottom:5px;">BIWEEKLY · TUE</span>
-                <strong style="display:block;font-size:13px;">Mini Bug-Fix</strong>
-                <span class="t-m" style="font-size:11px;display:block;">${esc(r.miniStr)}</span>
-                <span style="font-size:11px;color:var(--info);font-weight:700;">${r.miniDays === 0 ? 'Due today' : `in ${r.miniDays}d`}</span>
-              </div>
-              <div style="background:var(--deep);border:1px solid var(--em-brd);border-radius:14px;padding:10px;">
-                <span class="pill p-em" style="font-size:9.5px;margin-bottom:5px;">END OF MONTH</span>
-                <strong style="display:block;font-size:13px;">Major Feature</strong>
-                <span class="t-m" style="font-size:11px;display:block;">${esc(r.majorStr)}</span>
-                <span style="font-size:11px;color:var(--em-hi);font-weight:700;">${r.majorDays === 0 ? 'Due today' : `in ${r.majorDays}d`}</span>
-              </div>
-            </div>
-            <div style="background:var(--deep);border:1px solid var(--b-sub);border-radius:14px;padding:11px;display:flex;flex-direction:column;gap:5px;">
-              <strong style="font-size:13px;color:var(--em-hi);">Suggested Next Roadmap</strong>
-              <p class="t-m" style="font-size:11.5px;">• <strong style="color:var(--txt);">Next Mini (Tue):</strong> Live relative DM timestamps, offline media retry banner, search term highlights.</p>
-              <p class="t-m" style="font-size:11.5px;">• <strong style="color:var(--txt);">End-of-Month Major:</strong> Simulated DM voice notes, Circle events &amp; RSVPs, Spark AI smart post rewriter, vertical Watch mode.</p>
-              <span class="t-m" style="font-size:10.5px;">Following major: ${esc(r.nextMajorStr)}</span>
-            </div>
+            <p class="t-m" style="font-size:12px;line-height:1.42;">Updates are released on demand right now (no fixed recurring schedule).</p>
             <div style="display:flex;flex-direction:column;gap:7px;">
-              <span class="lbl" style="margin:0;">Log Feedback for Next Update (Local)</span>
+              <span class="lbl" style="margin:0;">Log Feedback for Future Updates (Local)</span>
               <div class="rail" style="gap:6px;">
                 ${['Bug Fix','Feature','Polish'].map(cat=>`<button class="chip ${fbCat===cat?'on':''}" data-fbc="${cat}" type="button" style="min-height:32px;font-size:12px;padding:0 12px;">${cat}</button>`).join('')}
               </div>
-              <textarea id="fbTxt" class="ta" maxlength="260" placeholder="Share a bug, suggestion, or feature idea for the next Tuesday / monthly update…" style="min-height:74px;"></textarea>
+              <textarea id="fbTxt" class="ta" maxlength="260" placeholder="Share a bug, suggestion, or feature idea for future Sparzi updates…" style="min-height:74px;"></textarea>
               <div class="row">
                 <button id="fbSave" class="btn btn-p btn-sm grow" type="button">Save Idea</button>
                 ${state.feedback.length ? `<button id="fbCopy" class="btn btn-s btn-sm" type="button">Copy (${state.feedback.length})</button>` : ''}
@@ -12581,9 +12542,8 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
             <span class="brand-word" style="font-size:26px;">sparzi<span class="brand-dot">.</span></span>
             <p class="t-2" style="font-style:italic;font-weight:700;color:var(--txt);">Your World. Your People. Your Spark.</p>
             <span class="t-m">Sparzi Mobile 2.0 · Update v${APP_VERSION} · Spark Engine v1.5</span>
-            ${(() => { const rd = getNextReleaseDates(); return `<span class="t-m" style="font-size:11px;color:var(--info);">Mini fixes: Tue biweekly (${esc(rd.miniStr)})</span><span class="t-m" style="font-size:11px;color:var(--em-hi);">Major update: End of month (${esc(rd.majorStr)})</span>`; })()}
             <div class="row wrap" style="justify-content:center;gap:8px;margin-top:4px;">
-              <button id="updCtr" class="chip ai-chip" type="button" style="min-height:34px;font-size:12px;">Schedule &amp; Feedback${state.feedback.length ? ` (${state.feedback.length})` : ''}</button>
+              <button id="updCtr" class="chip ai-chip" type="button" style="min-height:34px;font-size:12px;">Feedback${state.feedback.length ? ` (${state.feedback.length})` : ''}</button>
               <button id="whatsNew" class="chip" type="button" style="min-height:34px;font-size:12px;">What’s New</button>
               <button id="chkUpd" class="chip" type="button" style="min-height:34px;font-size:12px;">Check for Updates</button>
             </div>

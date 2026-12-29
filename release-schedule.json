@@ -1,47 +1,11 @@
 {
   "app": "Sparzi Mobile 2.0 Live Demo",
   "url": "https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html",
-  "currentVersion": "4.2.1",
+  "currentVersion": "4.2.2",
   "cadence": {
-    "miniBugFixUpdates": {
-      "frequency": "every_2_weeks",
-      "dayOfWeek": "Tuesday",
-      "anchorDate": "2026-12-29",
-      "scope": "Bug fixes, accessibility/mobile polish, and issue resolutions",
-      "upcomingDates": [
-        "2026-12-29",
-        "2027-01-12",
-        "2027-01-26",
-        "2027-02-09",
-        "2027-02-23"
-      ]
-    },
-    "majorFeatureUpdates": {
-      "frequency": "monthly",
-      "timing": "last_day_of_month",
-      "scope": "Major improvements and new features based on user feedback and roadmap suggestions",
-      "upcomingDates": [
-        "2026-12-31",
-        "2027-01-31",
-        "2027-02-28",
-        "2027-03-31"
-      ]
-    }
-  },
-  "suggestedBacklog": {
-    "nextMiniFixes": [
-      "Live relative reply timestamps inside open DM threads",
-      "Offline media retry banner",
-      "Search query highlight polish in Circles and Find Friends"
-    ],
-    "nextMajorFeatures": [
-      "Simulated DM voice notes",
-      "Circle events & RSVP cards",
-      "Spark AI smart post rewriter & tone selector",
-      "Full-screen vertical swipe mode in Watch"
-    ]
+    "status": "paused",
+    "note": "Scheduled biweekly Tuesday mini-fixes and end-of-month major updates are paused for now. Updates ship on demand."
   },
   "lastUpdated": "2026-12-28",
-  "latestReleaseNotes": "v4.2.1: Updated Community Guidelines & active Safety Shield protections against threats, violence, bullying, grooming, doxxing, and self-harm \u2014 with strongest protections and crisis resources for users 17 and under.",
-  "latestNotes": "v4.2.1: Updated Community Guidelines & active Safety Shield protections against threats, violence, bullying, grooming, doxxing, and self-harm \u2014 with strongest protections and crisis resources for users 17 and under."
+  "latestReleaseNotes": "v4.2.2: Removed the biweekly Tuesday mini-fix and end-of-month major update schedule lines from Settings, the Update Center modal, and release-schedule.json. Updates now ship on demand while keeping feedback logging available anytime."
 }
