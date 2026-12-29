@@ -1,6 +1,6 @@
 // Minimal network-first Service Worker scoped to preview.html only.
 // Always fetches fresh content when online; caches demo assets for offline Home Screen launch.
-const CACHE = 'sparzi-demo-pwa-v86';
+const CACHE = 'sparzi-beta-pwa-v87';
 const DEMO_ASSETS = [
   './preview.html',
   './side-by-side.html',
@@ -25,7 +25,7 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k.startsWith('sparzi-demo-pwa-') && k !== CACHE).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => (k.startsWith('sparzi-demo-pwa-') || k.startsWith('sparzi-beta-pwa-')) && k !== CACHE).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });

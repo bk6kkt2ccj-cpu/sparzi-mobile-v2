@@ -1,11 +1,12 @@
 {
-  "app": "Sparzi Mobile 2.0 Live Demo",
+  "app": "Sparzi Mobile Beta",
   "url": "https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html",
-  "currentVersion": "4.7.0",
+  "currentVersion": "5.0.0-beta.1",
   "cadence": {
     "status": "paused",
     "note": "Scheduled biweekly Tuesday mini-fixes and end-of-month major updates are paused for now. Updates ship on demand."
   },
   "lastUpdated": "2026-12-29",
-  "latestReleaseNotes": "v4.7.0: Added a warm felt-piano Web Audio synthesizer with 10 distinct peaceful & calming piano compositions for Reels (Moonlight Meadow, Rain on Glass, Golden Stillness, Twilight Harbor, Morning Dew, Quiet Pines, Cloud Drift, Starlight Lullaby, Lantern Reflection, Soft Horizon). Each Reel plays a different calming piano song, shows the song title on screen, mutes the raw video track to prevent clashing audio, and syncs cleanly with play/pause, mute, swiping, and closing."
+  "latestReleaseNotes": "v5.0.0-beta.1: Official graduation from Demo to Open Beta! Updated branding across Welcome, Home, Live, Settings, Feedback, and PWA manifest (Sparzi Beta) while preserving all existing user data, accounts, ML signals, and safety locks. Added the Open Beta Program & Tester Hub in Settings with live feature readiness checks, honest Local Device vs Supabase Cloud storage indicator, one-tap Copy Build Info, and quick bug reporting.",
+  "channel": "beta"
 }

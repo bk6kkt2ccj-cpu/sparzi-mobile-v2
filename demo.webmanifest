@@ -1,8 +1,8 @@
 {
   "id": "/sparzi-mobile-v2/preview.html",
-  "name": "Sparzi",
-  "short_name": "Sparzi",
-  "description": "Your World. Your People. Your Spark. Live synced demo for Android & iPhone.",
+  "name": "Sparzi Beta",
+  "short_name": "Sparzi Beta",
+  "description": "Sparzi Open Beta \u2014 Your World. Your People. Your Spark.",
   "start_url": "/sparzi-mobile-v2/preview.html",
   "scope": "/sparzi-mobile-v2/",
   "display": "standalone",
