@@ -1882,7 +1882,7 @@
   <div class="stage">
     <div id="frame" class="frame" role="application" aria-label="Sparzi Mobile 2.0">
       <header id="topbar" class="topbar" hidden></header>
-      <div id="demobar" class="demo-bar" hidden>BETA v5.0.0-beta.2 · Open Beta · Spark Engine v1.5</div>
+      <div id="demobar" class="demo-bar" hidden>BETA v5.0.0-beta.3 · Open Beta · Spark Engine v1.6</div>
       <div id="ptr" class="ptr" aria-live="polite" hidden><span class="ptr-pill"><span id="ptrRing" class="ptr-ring"><span id="ptrIco" class="ptr-ico">↓</span></span><span id="ptrTxt">Pull down to refresh…</span></span></div>
       <main id="vp" class="vp"></main>
       <nav id="tabbar" class="tabbar" aria-label="Primary tabs" hidden></nav>
@@ -4328,7 +4328,7 @@
       function getActiveAgeGateLock() {
         try {
           const raw = JSON.parse(localStorage.getItem(AGE_GATE_LOCK_KEY) || 'null');
-          if (!raw || !Number.isFinite(raw.until)) return null;
+          if (!raw || typeof raw !== 'object' || !Number.isFinite(raw.until) || raw.until <= 0) return null;
           if (raw.until <= Date.now()) {
             try { localStorage.removeItem(AGE_GATE_LOCK_KEY); } catch {}
             return null;
@@ -4617,9 +4617,9 @@
         draft.aud = 'friends';
       }
 
-      const APP_VERSION = '5.0.0-beta.2';
+      const APP_VERSION = '5.0.0-beta.3';
       const RELEASE_CHANNEL = 'beta';
-      const BUILD_ID = '2026.12.28-b2';
+      const BUILD_ID = '2026.12.28-b3';
       // ---- v2.3.4 Share Demo Link, QR Code & Invite Onboarding ----
       const SHARE_SIGNUP_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html?start=signup';
       const SHARE_DUAL_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/side-by-side.html';
@@ -5067,9 +5067,11 @@
         osc3.connect(g3); g3.connect(env);
         env.connect(reelPianoMaster);
 
-        osc1.start(now); osc2.start(now); osc3.start(now);
-        const end = now + durSec + 0.06;
-        osc1.stop(end); osc2.stop(end); osc3.stop(end);
+        try {
+          osc1.start(now); osc2.start(now); osc3.start(now);
+          const end = now + durSec + 0.06;
+          osc1.stop(end); osc2.stop(end); osc3.stop(end);
+        } catch {}
       }
 
       function stopReelPianoMusic() {
@@ -5636,6 +5638,7 @@
       function openChangelog() {
         const h = document.getElementById('modalHost'); h.hidden = false;
         const items = [
+          ['v5.0.0-beta.3 Bug Fixes, Firmware & Spark Engine v1.6', 'Upgraded Spark Engine to v1.6 with bounded Bot Social ML affinity boost, null-safe context guards, and 120-char freshness parsing cap. Fixed missing durLabel/isReel metadata on virtual-bot Watch videos, hardened Web Audio piano node start/stop against iOS interruption crashes, added full timer/audio teardown on pagehide, strengthened age-gate lock payload validation, guarded cadence loops when hidden, and synced release metadata.'],
           ['v5.0.0-beta.1 Official Open Beta Launch', 'Graduated Sparzi from Demo to Open Beta! Updated branding across Welcome, Home, Live, Settings, Feedback, and Home Screen manifest (Sparzi Beta) while preserving all existing accounts, posts, ML signals, and safety locks seamlessly. Added the Beta Program & Tester Hub in Settings with build metadata, live feature readiness checks (honestly noting Local Device Storage until live Supabase auth is linked), one-tap Copy Build Info, and quick Beta Invite & Feedback links.'],
           ['v4.7.0 Peaceful & Calming Piano Music for Reels', 'Added a warm felt-piano Web Audio synthesizer with 10 distinct original calming piano compositions (Moonlight Meadow, Rain on Glass, Golden Stillness, Twilight Harbor, Morning Dew, Quiet Pines, Cloud Drift, Starlight Lullaby, Lantern Reflection, Soft Horizon). Every Reel plays a different peaceful piano song with soft reverb/echo, shows the song title right on the Reel, automatically silences the underlying video track to prevent clashing audio, syncs with play/pause and the sound toggle, and cleanly fades out on swipe or close.'],
           ['v4.6.0 30-Second Reels & 3-Minute Videos', 'Updated just Reels to 30 seconds (0:30) while keeping all regular Watch and feed videos at 3 minutes (3:00 / 180s). The full-screen Reels player caps each Reel smoothly at 0:30 with a scaled 0:00–0:30 progress bar and auto-advance/loop, tags Reels as 0:30 · REEL, updates upload/Studio rules (Reels ≤ 30s, Videos up to 3:00), and cleanly relabels regular 3:00 Watch/feed videos as full videos (not Reels). Includes automatic migration for cached state.'],
@@ -6445,7 +6448,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
 
       function rWelcome(vp) {
         vp.innerHTML = `<div style="flex:1;width:100%;min-height:100%;display:flex;flex-direction:column;justify-content:space-between;align-items:center;text-align:center;padding:calc(16px + env(safe-area-inset-top)) 22px max(18px, env(safe-area-inset-bottom));background:transparent;gap:20px;">
-          <span class="pill p-em">OPEN BETA · v5.0.0-beta.2</span>
+          <span class="pill p-em">OPEN BETA · v5.0.0-beta.3</span>
           <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;flex:1;max-width:460px;">
             <div style="padding:16px 20px;border-radius:28px;background:var(--card);border:1px solid var(--b-sub);box-shadow:0 12px 32px rgba(0,0,0,0.28);">${logo(104)}</div>
             <h1 style="font-size:50px;font-weight:900;font-style:italic;letter-spacing:-.05em;line-height:1;margin:0;">sparzi<span class="brand-dot">.</span></h1>
@@ -6863,7 +6866,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         });
       }
 
-      // Sparzi Technologies — Spark Engine v1.5 (Personalized Content Ranking)
+      // Sparzi Technologies — Spark Engine v1.6 (Personalized Content Ranking)
       function sparkNormalize(value) {
         const n = Number(value);
         if (!Number.isFinite(n)) return 0;
@@ -6918,7 +6921,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         return false;
       }
       function sparkFreshness(label) {
-        const l = String(label || '').trim().toLowerCase();
+        const l = String(label ?? '').slice(0, 120).trim().toLowerCase();
         if (!l || l.includes('just now') || l === 'now') return 100;
         if (/(^|\s)-\d+/.test(l)) return 18;
         const sec = l.match(/(?:^|\s)(\d+)\s*(?:s|sec|secs|second|seconds)\b/);
@@ -7892,6 +7895,8 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
               creator: bot.displayName,
               handle: bot.handle,
               dur: 180,
+              durLabel: '3:00',
+              isReel: false,
               cat: tpl.cat,
               views: (1.1 + Math.random() * 14.5).toFixed(1) + 'K views · Just now',
               cap: `“${tpl.lines[0]}”`,
@@ -8389,7 +8394,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
       }
 
       function runCadenceChecks() {
-        if (!state.auth || !state.user || !isBotNetworkActive()) return;
+        if (document.visibilityState === 'hidden' || !state.auth || !state.user || !isBotNetworkActive()) return;
         dropTenMinFreshPack(false);
         dropAutoCircle(false);
         updateCadenceCountdowns();
@@ -10819,7 +10824,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
             <button class="pill p-em" data-sp="${p.id}" type="button" style="cursor:pointer;" aria-label="Spark score ${score.toFixed(2)}. Tap for breakdown">Spark ${score.toFixed(1)}</button>
           </div>
           ${spOpen?`<div style="background:var(--deep);border:1px solid var(--em-brd);border-radius:12px;padding:9px 11px;font-size:11.5px;color:var(--txt2);line-height:1.45;">
-            <strong style="color:var(--em-hi);display:block;margin-bottom:2px;">Spark Engine v1.5 + ML v2 · ${esc(algoName || 'Balanced Spark')} (${esc(algoCode || 'SPARK')}) · ${score.toFixed(2)} / 100</strong>
+            <strong style="color:var(--em-hi);display:block;margin-bottom:2px;">Spark Engine v1.6 + ML v2 · ${esc(algoName || 'Balanced Spark')} (${esc(algoCode || 'SPARK')}) · ${score.toFixed(2)} / 100</strong>
             Interest (${wPct('interest')}%): ${signals.interest} · Connection (${wPct('connection')}%): ${signals.connection} · Quality (${wPct('quality')}%): ${signals.quality}<br/>
             Engagement (${wPct('engagement')}%): ${signals.engagement} · Freshness (${wPct('freshness')}%): ${signals.freshness} · Discovery (${wPct('discovery')}%): ${signals.discovery}<br/>
             <strong style="color:var(--info);">ML Boost: ${boostLabel}</strong> · Format: ${esc(ml.format)}${ml.matchedTags?.length ? ` · Matched: ${esc(ml.matchedTags.map(t=>'#'+t).join(', '))}` : ' · Exploring new topics'}
@@ -13470,7 +13475,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
             <div class="col" style="gap:5px;">
               <div class="beta-check"><span>🛡️ 13+ Age-Gate Fail-Safe &amp; Parent Monitor</span><strong style="color:var(--em-hi);">Active</strong></div>
               <div class="beta-check"><span>⚡ 10m Bot Drops · 30m New Circles</span><strong style="color:var(--em-hi);">Active</strong></div>
-              <div class="beta-check"><span>🧠 Bot Social ML v1.0 &amp; Spark Engine v1.5</span><strong style="color:var(--em-hi);">Active</strong></div>
+              <div class="beta-check"><span>🧠 Bot Social ML v1.0 &amp; Spark Engine v1.6</span><strong style="color:var(--em-hi);">Active</strong></div>
               <div class="beta-check"><span>🎹 30s Calm Piano Reels · 3:00 Videos</span><strong style="color:var(--em-hi);">Active</strong></div>
               <div class="beta-check"><span>☁️ Account Storage</span><strong style="color:${hasCloudAuth() ? 'var(--em-hi)' : '#FDE047'};">${hasCloudAuth() ? 'Supabase Cloud' : 'Local Device'}</strong></div>
             </div>
@@ -13679,7 +13684,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           <section class="card" style="align-items:center;text-align:center;gap:6px;border-color:rgba(78,255,133,0.22);">
             <span class="brand-word" style="font-size:26px;">sparzi<span class="brand-dot">.</span></span>
             <p class="t-2" style="font-style:italic;font-weight:700;color:var(--txt);">Your World. Your People. Your Spark.</p>
-            <span class="t-m">Sparzi Mobile 2.0 · Update v${APP_VERSION} · Spark Engine v1.5</span>
+            <span class="t-m">Sparzi Mobile 2.0 · Update v${APP_VERSION} · Spark Engine v1.6</span>
             <div class="row wrap" style="justify-content:center;gap:8px;margin-top:4px;">
               <button id="updCtr" class="chip ai-chip" type="button" style="min-height:34px;font-size:12px;">Feedback${state.feedback.length ? ` (${state.feedback.length})` : ''}</button>
               <button id="whatsNew" class="chip" type="button" style="min-height:34px;font-size:12px;">What’s New</button>
@@ -14017,7 +14022,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         }
         if (/(spark score|algorithm|rank|engine|for you)/.test(t)) {
           const ea = getEffectiveAlgorithm(state.user); const aw = safeSparkWeights(ea?.weights); const pct = k => Math.round((aw[k] || 0) * 100);
-          return { text: `Spark Engine v1.5 (${ea?.name || 'Balanced Spark'} · ${ea?.code || 'SPARK'}) scores every eligible post out of 100:\n• Interest (${pct('interest')}%)\n• Connection (${pct('connection')}%)\n• Quality (${pct('quality')}%)\n• Engagement (${pct('engagement')}%)\n• Freshness (${pct('freshness')}%)\n• Discovery (${pct('discovery')}%)\nSpark Shield filters out blocked, unsafe, or non-age-appropriate items first!` };
+          return { text: `Spark Engine v1.6 (${ea?.name || 'Balanced Spark'} · ${ea?.code || 'SPARK'}) scores every eligible post out of 100:\n• Interest (${pct('interest')}%)\n• Connection (${pct('connection')}%)\n• Quality (${pct('quality')}%)\n• Engagement (${pct('engagement')}%)\n• Freshness (${pct('freshness')}%)\n• Discovery (${pct('discovery')}%)\nSpark Shield filters out blocked, unsafe, or non-age-appropriate items first!` };
         }
         if (/(safe|privacy|youth|teen|shield|dm)/.test(t)) {
           return { text: `Your current shields:\n• Private profile: ${state.settings.privateProfile ? 'On' : 'Off'}\n• Youth Safety Mode: ${state.settings.youthSafetyMode ? 'On' : 'Off'}\n• DM policy: ${state.settings.dmPolicy.replace(/_/g,' ')}\n• Content filter: ${state.settings.contentFilter}`, action: { type: 'settings', label: 'Adjust Privacy & Safety' } };
@@ -15021,7 +15026,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           if (manual) toast(localAdded > 0 ? `Added ${localAdded} daily bot updates!` : 'Today’s local bot feed is up to date.');
         }
       }
-      window.addEventListener('pagehide', () => { try { flushPendingSave(); } catch {} });
+      window.addEventListener('pagehide', () => { try { flushPendingSave(); stopReelPianoMusic(); pauseAllVideos(); stopActiveProcMedia(); if (typeof cadenceUiTimer !== 'undefined' && cadenceUiTimer) { clearInterval(cadenceUiTimer); cadenceUiTimer = null; } } catch {} });
       document.addEventListener('visibilitychange', () => {
         if (document.visibilityState === 'hidden') {
           try { flushPendingSave(); } catch {}
