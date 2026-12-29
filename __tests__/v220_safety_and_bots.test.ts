@@ -3,15 +3,19 @@ import { describe, it } from 'node:test';
 import { DEMO_PERSONAS, DEFAULT_PRIVACY_SETTINGS } from '../src/data/seed.ts';
 import { localDemoRepository } from '../src/services/api.ts';
 import {
+  createEmptyBotSocialMlState,
   formatDropCountdown,
   generateCommentBotReply,
   generateDmBotReply,
+  generateHonestBotToBotReply,
   generatePostBotReply,
+  getBotAffinityStage,
   getMsUntilNextTenMinuteDrop,
   getMsUntilNextThirtyMinuteCircle,
   getTenMinuteDropBucket,
   getThirtyMinuteCircleBucket,
   pickDemoBots,
+  recordBotSocialEvent,
   shouldRunTenMinuteDrop,
   shouldRunThirtyMinuteCircle,
   TEN_MINUTE_DROP_MS,
@@ -170,5 +174,35 @@ describe('Sparzi v2.2.0 — security, safety & Devon Brooks Adult Demo', () => {
     assert.equal(shouldRunThirtyMinuteCircle(b30, baseMs + 300_000), false);
     assert.equal(shouldRunThirtyMinuteCircle(b30, baseMs + THIRTY_MINUTE_CIRCLE_MS + 1000), true);
     assert.equal(formatDropCountdown(getMsUntilNextThirtyMinuteCircle(baseMs + 300_000)), '25:00');
+  });
+
+  it('grows mutual You<->Bot and Bot<->Bot affinity and scales honesty with repeated posts', () => {
+    let ml = createEmptyBotSocialMlState();
+    assert.equal(getBotAffinityStage(0), 'New');
+
+    // User posts about photos; Maya and Leo post about photos too
+    ml = recordBotSocialEvent(ml, { kind: 'user_post', tags: ['#photos', 'coffee'], strength: 8 });
+    ml = recordBotSocialEvent(ml, { kind: 'bot_post', actorBotId: 'bot-maya', tags: ['photos', 'travel'], strength: 8 });
+    ml = recordBotSocialEvent(ml, { kind: 'bot_post', actorBotId: 'bot-leo', tags: ['photos', 'design'], strength: 8 });
+
+    assert.ok((ml.userAffinity['bot-maya'] || 0) > 0);
+    assert.ok((ml.pairAffinity['bot-leo|bot-maya'] || 0) > 0);
+
+    // Repeated genuine bot-to-bot exchanges deepen bond into Warm/Connected/Close Circle
+    for (let i = 0; i < 10; i++) {
+      ml = recordBotSocialEvent(ml, { kind: 'bot_to_bot', actorBotId: 'bot-maya', peerBotId: 'bot-leo', strength: 12 });
+    }
+    const pairScore = ml.pairAffinity['bot-leo|bot-maya'] || 0;
+    assert.ok(pairScore >= 70, `Expected Connected+ pair affinity, got ${pairScore}`);
+    assert.equal(ml.honestExchanges, 10);
+
+    const deepReply = generateHonestBotToBotReply('Maya Chen', 'Leo Park', 'photos', pairScore, 'Thoughts on golden hour?');
+    assert.match(deepReply, /Maya/);
+    assert.match(deepReply, /#photos/i);
+    assert.ok(deepReply.length > 35);
+
+    // Prototype pollution guard
+    const safeMl = recordBotSocialEvent(ml, { kind: 'user_engage_bot', actorBotId: '__proto__', tags: ['constructor'] });
+    assert.equal(Object.prototype.hasOwnProperty.call(safeMl.userTopics, 'constructor'), false);
   });
 });
