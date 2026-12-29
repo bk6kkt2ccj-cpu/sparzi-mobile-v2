@@ -1773,6 +1773,32 @@
       background: rgba(255, 59, 127, 0.14);
       border-color: rgba(255, 59, 127, 0.34);
     }
+    /* v4.2.0 Birthday Grid & Parent Monitoring Card */
+    .bday-grid { display: grid; grid-template-columns: 1.35fr 0.85fr 1fr; gap: 7px; }
+    .bday-sel {
+      width: 100%; min-height: 44px; border-radius: 12px;
+      border: 1px solid var(--b-sub); background: var(--input); color: var(--txt);
+      font-family: inherit; font-size: 14px; font-weight: 600; padding: 8px 9px;
+      appearance: none; -webkit-appearance: none;
+    }
+    body.light .bday-sel { background: #F1F5F9; border-color: rgba(15, 23, 42, 0.18); color: #0B1220; }
+    .parent-box {
+      display: flex; flex-direction: column; gap: 9px;
+      padding: 12px; border-radius: 14px;
+      background: linear-gradient(180deg, rgba(56, 189, 248, 0.10), rgba(24, 216, 87, 0.06));
+      border: 1px solid rgba(56, 189, 248, 0.36);
+    }
+    body.light .parent-box {
+      background: linear-gradient(180deg, rgba(224, 242, 254, 0.90), rgba(240, 253, 244, 0.92));
+      border-color: rgba(2, 132, 199, 0.32);
+    }
+    .parent-stat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .parent-stat {
+      background: var(--deep); border: 1px solid var(--b-sub); border-radius: 11px;
+      padding: 7px 5px; text-align: center;
+    }
+    .parent-stat strong { display: block; font-size: 15px; color: var(--info); font-variant-numeric: tabular-nums; }
+    .parent-stat span { font-size: 10px; color: var(--muted); font-weight: 700; }
     body.light .cmt-lk-btn.on {
       color: #E11D62;
       background: rgba(225, 29, 98, 0.10);
@@ -1784,7 +1810,7 @@
   <div class="stage">
     <div id="frame" class="frame" role="application" aria-label="Sparzi Mobile 2.0">
       <header id="topbar" class="topbar" hidden></header>
-      <div id="demobar" class="demo-bar" hidden>v4.1.3 · Animated Refresh · Spark Engine v1.5</div>
+      <div id="demobar" class="demo-bar" hidden>v4.2.0 · Birthday & Parent Controls · Spark Engine v1.5</div>
       <div id="ptr" class="ptr" aria-live="polite" hidden><span class="ptr-pill"><span id="ptrRing" class="ptr-ring"><span id="ptrIco" class="ptr-ico">↓</span></span><span id="ptrTxt">Pull down to refresh…</span></span></div>
       <main id="vp" class="vp"></main>
       <nav id="tabbar" class="tabbar" aria-label="Primary tabs" hidden></nav>
@@ -4187,6 +4213,178 @@
       }
       toastEl.onclick = () => { toastEl.hidden = true; };
 
+      // ---- v4.2.0 Birthday Calculation, 13+ Age Gate & Parent/Guardian Monitoring ----
+      function validateBirthdayAndCalcAge(y, m, d) {
+        const yi = Number(y), mi = Number(m), di = Number(d);
+        if (!Number.isInteger(yi) || !Number.isInteger(mi) || !Number.isInteger(di)) return { valid: false, error: 'Select your full birthday (Month, Day, and Year).' };
+        const now = new Date();
+        const curY = now.getFullYear();
+        if (yi < 1900 || yi > curY || mi < 1 || mi > 12 || di < 1 || di > 31) return { valid: false, error: 'Enter a valid birthday.' };
+        const dt = new Date(yi, mi - 1, di);
+        if (dt.getFullYear() !== yi || dt.getMonth() !== mi - 1 || dt.getDate() !== di) return { valid: false, error: 'That calendar date doesn’t exist (check the day & month).' };
+        if (dt.getTime() > now.getTime()) return { valid: false, error: 'Birthday cannot be in the future.' };
+        let age = curY - yi;
+        const mDiff = (now.getMonth() + 1) - mi;
+        if (mDiff < 0 || (mDiff === 0 && now.getDate() < di)) age--;
+        const band = age < 13 ? 'under_13' : age <= 15 ? 'teen_13_15' : age <= 17 ? 'teen_16_17' : 'adult_18_plus';
+        return { valid: true, age, band, year: yi, month: mi, day: di };
+      }
+      function isParentLocked() {
+        return Boolean(state.user && state.user.parentControls && state.user.parentControls.enabled && state.user.parentControls.pinHash);
+      }
+      function openParentMonitorModal(initialSetup = false) {
+        const h = document.getElementById('modalHost');
+        const pc = (state.user && state.user.parentControls) ? state.user.parentControls : null;
+        const hasPin = Boolean(pc && pc.enabled && pc.pinHash);
+        let unlocked = !hasPin || Boolean(initialSetup);
+        let err = '';
+        let pinAttempts = 0;
+
+        const draw = () => {
+          h.hidden = false;
+          const livePc = (state.user && state.user.parentControls) || { enabled: false, guardian: '', dailyLimitMins: 45, lockSafety: true };
+          const s = state.settings;
+          const myPosts = state.user ? state.posts.filter(p => p && p.authorId === state.user.id).length : 0;
+          const friendCnt = (state.friendIds || []).length;
+          const reqCnt = (state.incomingFriendIds || []).length;
+          const dmCnt = (state.convs || []).length;
+          const repCnt = (state.reports || []).length;
+          const ageBadge = state.user?.ageYears ? `Age ${state.user.ageYears}` : (isMinorUser() ? 'Under 18' : 'Supervised');
+
+          h.innerHTML = `<div class="modal-bg" id="mbg"><div class="modal" role="dialog" aria-modal="true" aria-label="Parent and guardian controls" style="max-height:90%;gap:11px;">
+            <div class="rb"><h3 class="t-s">🛡️ Parent / Guardian Monitor</h3><button class="ico-btn" id="mclose" type="button" aria-label="Close">✕</button></div>
+            ${err ? `<div class="err">${esc(err)}</div>` : ''}
+            ${!unlocked ? `
+              <p class="t-2">Enter the 4-digit <strong>Parent Monitor PIN</strong>${livePc.guardian ? ` set for <strong>${esc(livePc.guardian)}</strong>` : ''} to view monitoring stats or change safety locks.</p>
+              <div><label class="lbl" for="pmPinIn">4-Digit Parent PIN</label><input id="pmPinIn" class="inp" type="password" inputmode="numeric" maxlength="4" placeholder="••••" autocomplete="off" style="text-align:center;font-size:20px;letter-spacing:8px;"/></div>
+              <button id="pmUnlock" class="btn btn-p btn-w" type="button">Unlock Parent Controls</button>
+              <p class="t-m" style="font-size:11px;text-align:center;">Verified locally using salted PBKDF2-SHA256.</p>
+            ` : hasPin ? `
+              <div class="rb" style="flex-wrap:wrap;gap:6px;">
+                <span class="pill p-i">${esc(ageBadge)} · Parent Monitored</span>
+                ${livePc.guardian ? `<span class="pill p-em">Guardian: ${esc(livePc.guardian)}</span>` : ''}
+              </div>
+              <div class="parent-stat-grid">
+                <div class="parent-stat"><strong>${myPosts}</strong><span>Posts</span></div>
+                <div class="parent-stat"><strong>${friendCnt}</strong><span>Friends</span></div>
+                <div class="parent-stat"><strong>${reqCnt}</strong><span>Requests</span></div>
+                <div class="parent-stat"><strong>${dmCnt}</strong><span>Chats</span></div>
+                <div class="parent-stat"><strong>${repCnt}</strong><span>Reports</span></div>
+                <div class="parent-stat"><strong>${s.screenTimeReminderMins || 'Off'}${s.screenTimeReminderMins?'m':''}</strong><span>Daily Limit</span></div>
+              </div>
+              <div class="col" style="gap:7px;">
+                <span class="lbl" style="margin:2px 0 0;">Safety Controls (PIN Protected)</span>
+                <div><span class="t-m" style="font-size:11.5px;display:block;margin-bottom:4px;">Daily Screen-Time Limit</span><div class="rail">${[[30,'30m'],[45,'45m'],[60,'60m'],[90,'90m']].map(([k,l])=>`<button class="chip ${s.screenTimeReminderMins===k?'on':''}" data-pm-st="${k}" type="button">${l}</button>`).join('')}</div></div>
+                <div><span class="t-m" style="font-size:11.5px;display:block;margin-bottom:4px;">Direct Message Policy</span><div class="rail">${[['friends_only','Friends Only'],['off','Off (Paused)']].map(([k,l])=>`<button class="chip ${s.dmPolicy===k?'on':''}" data-pm-dm="${k}" type="button">${l}</button>`).join('')}</div></div>
+                <div><span class="t-m" style="font-size:11.5px;display:block;margin-bottom:4px;">Content Filter</span><div class="rail">${[['strict','Strict'],['standard','Standard']].map(([k,l])=>`<button class="chip ${s.contentFilter===k?'on':''}" data-pm-cf="${k}" type="button">${l}</button>`).join('')}</div></div>
+                <button id="pmLockPriv" class="btn btn-s btn-sm btn-w" type="button">${(s.privateProfile && s.privatePostsAndMedia && s.youthSafetyMode) ? '✓ Private & Youth Safety Locked ON' : 'Lock Private Page, Media & Youth Safety ON'}</button>
+              </div>
+              <div class="col" style="gap:6px;padding-top:6px;border-top:1px solid var(--b-sub);">
+                <span class="t-m" style="font-size:11px;">Update 4-digit Parent PIN (optional)</span>
+                <div class="row" style="gap:6px;">
+                  <input id="pmNewPin" class="inp grow" type="password" inputmode="numeric" maxlength="4" placeholder="New 4-digit PIN" style="min-height:38px;"/>
+                  <button id="pmSavePin" class="btn btn-s btn-sm" type="button" style="min-height:38px;">Update</button>
+                </div>
+                <button id="pmDisable" class="btn btn-d btn-sm btn-w" type="button">Turn Off Parent PIN Lock</button>
+              </div>
+            ` : `
+              <p class="t-2">Set up <strong>Parent / Guardian Monitoring</strong> to lock Private Page, Friends-Only DMs, Youth Safety Mode, and daily screen-time limits behind a 4-digit Parent PIN.</p>
+              <div><label class="lbl" for="pmSetupGuard">Parent / Guardian Name or Email</label><input id="pmSetupGuard" class="inp" placeholder="e.g. parent@example.com" maxlength="60"/></div>
+              <div><label class="lbl" for="pmSetupPin">Create 4-Digit Parent PIN</label><input id="pmSetupPin" class="inp" type="password" inputmode="numeric" maxlength="4" placeholder="4 digits" autocomplete="off"/></div>
+              <div><span class="lbl">Daily Screen-Time Limit</span><div class="rail">${[[30,'30m'],[45,'45m'],[60,'60m'],[90,'90m']].map(([k,l])=>`<button class="chip ${k===45?'on':''}" data-pm-initlim="${k}" type="button">${l}</button>`).join('')}</div></div>
+              <button id="pmEnableBtn" class="btn btn-p btn-w" type="button">Enable Parent Monitoring</button>
+              <p class="t-m" style="font-size:11px;text-align:center;">Demo note: Parent PIN & monitoring settings are stored encrypted on this device only.</p>
+            `}
+            <button id="mclose2" class="btn btn-g btn-w" type="button">Done</button>
+          </div></div>`;
+          const close = () => closeModal();
+          h.querySelector('#mclose').onclick = close;
+          h.querySelector('#mclose2').onclick = close;
+          h.querySelector('#mbg').onclick = (e) => { if (e.target.id === 'mbg') close(); };
+          if (!unlocked) {
+            const inp = h.querySelector('#pmPinIn');
+            const tryUnlock = async () => {
+              const pin = String(inp?.value || '').trim();
+              if (!/^\d{4}$/.test(pin)) { err = 'Enter the 4-digit numeric Parent PIN.'; draw(); return; }
+              try {
+                const comp = await derivePwHash(pin, b64ToBuf(livePc.pinSalt));
+                if (!timingSafeEq(comp, b64ToBuf(livePc.pinHash))) {
+                  pinAttempts++;
+                  err = pinAttempts >= 3 ? 'Incorrect Parent PIN. Double-check the 4-digit PIN created at signup.' : 'Incorrect Parent PIN.';
+                  draw(); return;
+                }
+                err = ''; unlocked = true; draw();
+              } catch {
+                err = 'Could not verify PIN in this browser.'; draw();
+              }
+            };
+            h.querySelector('#pmUnlock').onclick = tryUnlock;
+            if (inp) { inp.focus(); inp.onkeydown = (ev) => { if (ev.key === 'Enter') tryUnlock(); }; }
+          } else if (hasPin) {
+            h.querySelectorAll('[data-pm-st]').forEach(b => b.onclick = () => {
+              const v = Number(b.getAttribute('data-pm-st'));
+              state.settings.screenTimeReminderMins = v;
+              state.user.parentControls.dailyLimitMins = v;
+              save(); draw(); toast(`Daily limit set to ${v}m`);
+            });
+            h.querySelectorAll('[data-pm-dm]').forEach(b => b.onclick = () => {
+              state.settings.dmPolicy = b.getAttribute('data-pm-dm');
+              save(); draw(); toast('DM policy updated');
+            });
+            h.querySelectorAll('[data-pm-cf]').forEach(b => b.onclick = () => {
+              state.settings.contentFilter = b.getAttribute('data-pm-cf');
+              save(); draw(); toast('Content filter updated');
+            });
+            h.querySelector('#pmLockPriv').onclick = () => {
+              state.settings.privateProfile = true;
+              state.settings.privatePostsAndMedia = true;
+              state.settings.youthSafetyMode = true;
+              state.settings.restrictUnknownMentions = true;
+              state.settings.dmPolicy = 'friends_only';
+              state.settings.contentFilter = 'strict';
+              syncUserMediaPrivacy(); save(); draw(); render(); toast('🔒 Youth Safety defaults locked ON');
+            };
+            h.querySelector('#pmSavePin').onclick = async () => {
+              const np = String(h.querySelector('#pmNewPin').value || '').trim();
+              if (!/^\d{4}$/.test(np)) { err = 'New Parent PIN must be exactly 4 digits.'; draw(); return; }
+              const salt = window.crypto.getRandomValues(new Uint8Array(16));
+              const hash = await derivePwHash(np, salt);
+              state.user.parentControls.pinSalt = bufToB64(salt);
+              state.user.parentControls.pinHash = bufToB64(hash);
+              err = ''; save(); toast('Parent PIN updated ✓'); draw();
+            };
+            h.querySelector('#pmDisable').onclick = () => {
+              state.user.parentControls = { enabled: false, guardian: '', dailyLimitMins: null, pinSalt: null, pinHash: null };
+              save(); close(); render(); toast('Parent PIN lock turned off');
+            };
+          } else {
+            let initLim = 45;
+            h.querySelectorAll('[data-pm-initlim]').forEach(b => b.onclick = () => {
+              initLim = Number(b.getAttribute('data-pm-initlim'));
+              h.querySelectorAll('[data-pm-initlim]').forEach(x => x.classList.toggle('on', x === b));
+            });
+            h.querySelector('#pmEnableBtn').onclick = async () => {
+              const g = clean(h.querySelector('#pmSetupGuard').value, 60);
+              const pin = String(h.querySelector('#pmSetupPin').value || '').trim();
+              if (!/^\d{4}$/.test(pin)) { err = 'Enter a 4-digit numeric Parent PIN.'; draw(); return; }
+              const salt = window.crypto.getRandomValues(new Uint8Array(16));
+              const hash = await derivePwHash(pin, salt);
+              state.user.parentControls = { enabled: true, guardian: g || 'Parent / Guardian', dailyLimitMins: initLim, pinSalt: bufToB64(salt), pinHash: bufToB64(hash), createdAt: new Date().toISOString() };
+              state.settings.privateProfile = true;
+              state.settings.privatePostsAndMedia = true;
+              state.settings.youthSafetyMode = true;
+              state.settings.restrictUnknownMentions = true;
+              state.settings.dmPolicy = 'friends_only';
+              state.settings.contentFilter = 'strict';
+              state.settings.screenTimeReminderMins = initLim;
+              syncUserMediaPrivacy();
+              save(); close(); render(); toast('🛡️ Parent Monitoring enabled & PIN-locked!');
+            };
+          }
+        };
+        draw();
+      }
+
       function isMinorUser() {
         const band = state.user?.ageBand;
         return band === 'teen_13_15' || band === 'teen_16_17';
@@ -4238,7 +4436,7 @@
         draft.aud = 'friends';
       }
 
-      const APP_VERSION = '4.1.3';
+      const APP_VERSION = '4.2.0';
       // ---- v2.3.4 Share Demo Link, QR Code & Invite Onboarding ----
       const SHARE_SIGNUP_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html?start=signup';
       const SHARE_DUAL_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/side-by-side.html';
@@ -5027,6 +5225,7 @@
       function openChangelog() {
         const h = document.getElementById('modalHost'); h.hidden = false;
         const items = [
+          ['v4.2.0 Birthday Inputs, 13+ Age Gate & Parent Monitoring Controls', 'Added Month / Day / Year birthday inputs in Create Account right after password, with exact calendar & leap-year validation and automatic age calculation. Enforces strict 13+ registration (birthday overrides manual age-band picks). Added a dedicated Parent / Guardian Monitoring section for age 13–17 accounts with Guardian name/email, salted PBKDF2-SHA256 4-digit Parent PIN, daily screen-time limit, and locked youth safety defaults. Added a Parent Monitor dashboard & PIN-protected controls inside Settings to view live account activity (friends, requests, DMs, posts, reports) and lock/manage safety settings. Raw birthdays are never displayed publicly.'],
           ['v4.1.3 Removed Home Feed Bounce (Kept Animated Pull-to-Refresh)', 'Removed the elastic bounce effect on the Home Feed after refreshing, returning to the normal smooth swipe-down refresh while keeping the animated dual-gradient spinner ring, shimmer bar, and clean fade-in for newly loaded posts, videos, and photos.'],
           ['v4.1.2 Home Feed Refresh Spring Bounce', 'Added a smooth elastic bounce animation on the Home Feed right after swiping down to refresh new posts, videos, and photos — paired with a gentle card settle and optional haptic tap while respecting Reduced Motion.'],
           ['v4.1.1 Bug Fixes, Stability Firmware & Spark Engine v1.5', 'Fixed Full-Screen Reels singleTapTimer leak when exiting early, cleared pending dmReplyTimer and typing indicator when deleting/swiping away active conversations, added touchcancel cleanup on message swipe rows so interrupted gestures never stay stuck red, added CSS.escape fallback in comment-like sync, persisted Watch subscribedCreatorIds across reloads, refreshed the Welcome screen badge to v4.1, and upgraded Spark Engine to v1.5 (null-safe post skipping, NaN/negative count clamping, comment-like engagement scoring, and hardened ML source-key guards).'],
@@ -5864,7 +6063,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
       }
 
       function rReg(vp) {
-        let age = 'adult_18_plus', pledge = true;
+        let age = 'adult_18_plus', pledge = true, parentOn = false, parentLimit = 45, parsedBday = null;
         vp.innerHTML = `<div class="pad auth-pad" style="padding-top:calc(14px + env(safe-area-inset-top));padding-bottom:max(24px, env(safe-area-inset-bottom));"><button id="rb" class="btn btn-g" style="align-self:flex-start;padding-left:0;" type="button">← Back</button>
           <div style="text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px;">${logo(54)}${invitedSignup?'<span class="pill p-em">🎉 You’re invited to try Sparzi!</span>':''}<h1 class="t-h">Create Account</h1><span class="pill ${hasCloudAuth()?'p-em':'p-w'}">${hasCloudAuth()?'CLOUD ACCOUNT · ALL DEVICES':'DEVICE ACCOUNT · ENCRYPTED'}</span></div>
           <div class="card">
@@ -5872,19 +6071,111 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
             <div><label class="lbl" for="rh">Username / Handle</label><input id="rh" class="inp" value="jordanlee.demo" maxlength="24" autocomplete="username" autocapitalize="none" spellcheck="false"/></div>
             <div><label class="lbl" for="rpw">Password (8+ characters)</label><div class="pw-wrap"><input id="rpw" class="inp" type="password" placeholder="Create a password" autocomplete="new-password" minlength="8"/><button id="rpwEye" class="pw-eye" type="button" aria-label="Show password">Show</button></div><div class="pw-meter"><span id="rpwBar" style="width:0%;background:#F87171;"></span></div><span id="rpwLbl" class="t-m" style="font-size:11px;display:block;margin-top:3px;">${hasCloudAuth()?'Hashed securely by Supabase Auth for cross-device login.':'Hashed locally with PBKDF2-SHA256 (never stored in plain text). Connect Supabase key for cross-device login.'}</span></div>
             <div><label class="lbl" for="rpw2">Confirm Password</label><input id="rpw2" class="inp" type="password" placeholder="Re-enter password" autocomplete="new-password"/></div>
-            <div><span class="lbl">Age Band (Youth Safety Gate)</span><div class="age-g">
-              <button class="age-b" data-a="under_13" type="button"><strong>Under 13</strong><span class="t-m">Paused for safety</span></button>
-              <button class="age-b" data-a="teen_13_15" type="button"><strong>13–15</strong><span class="t-m">Strict defaults</span></button>
+            <div>
+              <div class="rb" style="margin-bottom:5px;align-items:center;gap:6px;"><span class="lbl" style="margin:0;">Birthday (Age Verification)</span><span id="bdayAgePill" class="pill p-i" style="font-size:10.5px;">Enter birthday</span></div>
+              <div class="bday-grid">
+                <select id="rbM" class="bday-sel" aria-label="Birth month">
+                  <option value="">Month</option>
+                  ${['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'].map((mn,mi)=>`<option value="${mi+1}">${mn}</option>`).join('')}
+                </select>
+                <select id="rbD" class="bday-sel" aria-label="Birth day">
+                  <option value="">Day</option>
+                  ${Array.from({length:31},(_,i)=>`<option value="${i+1}">${i+1}</option>`).join('')}
+                </select>
+                <select id="rbY" class="bday-sel" aria-label="Birth year">
+                  <option value="">Year</option>
+                  ${Array.from({length:new Date().getFullYear()-1900+1},(_,i)=>new Date().getFullYear()-i).map(yr=>`<option value="${yr}">${yr}</option>`).join('')}
+                </select>
+              </div>
+              <span class="t-m" style="font-size:10.5px;display:block;margin-top:4px;">Your birthday is kept private — never shown on your profile or feed.</span>
+            </div>
+            <div><span class="lbl">Age Restriction &amp; Safety Tier</span><div class="age-g">
+              <button class="age-b" data-a="under_13" type="button"><strong>Under 13</strong><span class="t-m">Blocked for safety</span></button>
+              <button class="age-b" data-a="teen_13_15" type="button"><strong>13–15</strong><span class="t-m">Parent monitor</span></button>
               <button class="age-b" data-a="teen_16_17" type="button"><strong>16–17</strong><span class="t-m">Friends-only DMs</span></button>
               <button class="age-b on" data-a="adult_18_plus" type="button"><strong>18+</strong><span class="t-m">Private default</span></button>
             </div></div>
+            <div id="parentRegBox" class="parent-box" hidden>
+              <div class="rb" style="gap:6px;align-items:center;">
+                <strong style="font-size:13.5px;color:var(--info);">🛡️ Parent / Guardian Monitoring</strong>
+                <span id="parentReqPill" class="pill p-w" style="font-size:10px;">Age 13–15</span>
+              </div>
+              <p class="t-2" style="font-size:12px;line-height:1.4;">Parents can monitor friends, activity &amp; safety reports and lock private settings and daily time limits with a 4-digit PIN.</p>
+              <div class="tg-row" style="min-height:36px;"><span class="t-2" style="font-size:12px;font-weight:700;">Enable Parent Monitoring</span><button id="rpTog" class="sw on" type="button" role="switch" aria-checked="true"></button></div>
+              <div id="parentFields" class="col" style="gap:8px;">
+                <div><label class="lbl" for="rpGuard">Parent / Guardian Name or Email</label><input id="rpGuard" class="inp" placeholder="e.g. parent@example.com" maxlength="60" style="min-height:40px;"/></div>
+                <div><label class="lbl" for="rpPin">4-Digit Parent Monitor PIN</label><input id="rpPin" class="inp" type="password" inputmode="numeric" maxlength="4" placeholder="Create 4-digit PIN" autocomplete="off" style="min-height:40px;"/></div>
+                <div><span class="lbl">Daily Screen-Time Limit</span><div class="rail">${[[30,'30m'],[45,'45m'],[60,'60m'],[90,'90m']].map(([k,l])=>`<button class="chip ${k===45?'on':''}" data-rplim="${k}" type="button" style="min-height:30px;font-size:11.5px;">${l}</button>`).join('')}</div></div>
+                <span class="t-m" style="font-size:10.5px;">PIN is hashed locally with PBKDF2-SHA256. Email alerts turn on once backend mail is connected.</span>
+              </div>
+            </div>
             <div class="tg-row"><span class="t-2" style="font-size:12.5px;">I confirm this uses fictional info only &amp; agree to safety rules.</span><button id="ps" class="sw on" type="button" role="switch" aria-checked="true"></button></div>
             <div id="rerr" class="err" hidden></div>
             <button id="rsub" class="btn btn-p btn-w" type="button">Create &amp; Enter Sparzi</button>
           </div></div>`;
         vp.querySelector('#rb').onclick = () => go('welcome');
 
-        vp.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{age=b.getAttribute('data-a');vp.querySelectorAll('[data-a]').forEach(x=>x.classList.toggle('on',x===b));});
+        const parentBox = vp.querySelector('#parentRegBox');
+        const parentFields = vp.querySelector('#parentFields');
+        const parentTog = vp.querySelector('#rpTog');
+        const parentReqPill = vp.querySelector('#parentReqPill');
+        const bdayPill = vp.querySelector('#bdayAgePill');
+        const syncParentUi = () => {
+          const isTeen = age === 'teen_13_15' || age === 'teen_16_17';
+          const isStrict = age === 'teen_13_15';
+          parentBox.hidden = !isTeen;
+          if (isStrict) {
+            parentOn = true;
+            parentReqPill.textContent = parsedBday?.age === 13 ? 'Age 13 · Required' : 'Age 13–15 · Recommended';
+            parentReqPill.className = 'pill p-w';
+          } else if (age === 'teen_16_17') {
+            parentReqPill.textContent = 'Age 16–17 · Optional';
+            parentReqPill.className = 'pill p-i';
+          }
+          parentTog.classList.toggle('on', parentOn);
+          parentTog.setAttribute('aria-checked', String(parentOn));
+          parentFields.hidden = !parentOn;
+        };
+        const setAgeBandUi = (band) => {
+          age = band;
+          vp.querySelectorAll('[data-a]').forEach(x => x.classList.toggle('on', x.getAttribute('data-a') === band));
+          if (band === 'teen_13_15') parentOn = true;
+          else if (band === 'adult_18_plus' || band === 'under_13') parentOn = false;
+          syncParentUi();
+        };
+        const syncBday = () => {
+          const mv = vp.querySelector('#rbM').value, dv = vp.querySelector('#rbD').value, yv = vp.querySelector('#rbY').value;
+          if (!mv || !dv || !yv) { parsedBday = null; bdayPill.textContent = 'Enter birthday'; bdayPill.className = 'pill p-i'; return; }
+          const res = validateBirthdayAndCalcAge(yv, mv, dv);
+          if (!res.valid) { parsedBday = null; bdayPill.textContent = 'Invalid date'; bdayPill.className = 'pill p-d'; return; }
+          parsedBday = res;
+          if (res.age < 13) { bdayPill.textContent = `Age ${res.age} · Blocked (13+)`; bdayPill.className = 'pill p-d'; }
+          else if (res.age === 13) { bdayPill.textContent = 'Age 13 · Parent Supervised'; bdayPill.className = 'pill p-w'; }
+          else if (res.age < 18) { bdayPill.textContent = `Age ${res.age} · Under 18`; bdayPill.className = 'pill p-i'; }
+          else { bdayPill.textContent = `Age ${res.age} · 18+`; bdayPill.className = 'pill p-em'; }
+          setAgeBandUi(res.band);
+        };
+        ['#rbM','#rbD','#rbY'].forEach(sel => { vp.querySelector(sel).onchange = syncBday; });
+        parentTog.onclick = () => {
+          if (parsedBday && parsedBday.age === 13 && parentOn) {
+            toast('Parent monitoring stays on for age 13 safety accounts');
+            return;
+          }
+          parentOn = !parentOn;
+          syncParentUi();
+        };
+        vp.querySelectorAll('[data-rplim]').forEach(b => b.onclick = () => {
+          parentLimit = Number(b.getAttribute('data-rplim'));
+          vp.querySelectorAll('[data-rplim]').forEach(x => x.classList.toggle('on', x === b));
+        });
+        vp.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{
+          const pick = b.getAttribute('data-a');
+          if (parsedBday && parsedBday.band !== pick) {
+            toast(`Age band follows your birthday (Age ${parsedBday.age})`);
+            return;
+          }
+          setAgeBandUi(pick);
+        });
         const ps = vp.querySelector('#ps');
         ps.onclick = () => { pledge=!pledge; ps.classList.toggle('on',pledge); ps.setAttribute('aria-checked',String(pledge)); };
         const rpwEl = vp.querySelector('#rpw');
@@ -5913,7 +6204,18 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           if(h.length<3){e.hidden=false;e.textContent='Username needs 3+ letters, numbers, dots, or underscores.';return;}
           if(pw.length<8){e.hidden=false;e.textContent='Create a password with at least 8 characters.';return;}
           if(pw!==pw2){e.hidden=false;e.textContent='Passwords do not match.';return;}
+          const mv = vp.querySelector('#rbM').value, dv = vp.querySelector('#rbD').value, yv = vp.querySelector('#rbY').value;
+          const bRes = validateBirthdayAndCalcAge(yv, mv, dv);
+          if(!bRes.valid){e.hidden=false;e.textContent=bRes.error;return;}
+          parsedBday = bRes; age = bRes.band;
           if(age==='under_13'){e.hidden=false;e.textContent='Sparzi requires accounts to be 13+. Under-13 registration is blocked for youth safety.';return;}
+          const needsParent = (bRes.age === 13) || ((age === 'teen_13_15' || age === 'teen_16_17') && parentOn);
+          const pGuard = clean(vp.querySelector('#rpGuard')?.value || '', 60);
+          const pPin = String(vp.querySelector('#rpPin')?.value || '').trim();
+          if(needsParent){
+            if(bRes.age === 13 && !pGuard){e.hidden=false;e.textContent='For age 13 accounts, enter a parent or guardian name/email.';return;}
+            if(!/^\d{4}$/.test(pPin)){e.hidden=false;e.textContent='Enter a 4-digit numeric Parent Monitor PIN to protect this account.';return;}
+          }
           if(!pledge){e.hidden=false;e.textContent='Confirm the safety pledge to continue.';return;}
           btn.disabled = true; btn.textContent = 'Creating account…';
           try {
@@ -5933,15 +6235,41 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
             const salt = new Uint8Array(16);
             window.crypto.getRandomValues(salt);
             const hash = await derivePwHash(pw, salt);
+            let parentControls = null;
+            if (needsParent) {
+              const pSalt = new Uint8Array(16);
+              window.crypto.getRandomValues(pSalt);
+              const pHash = await derivePwHash(pPin, pSalt);
+              parentControls = {
+                enabled: true,
+                guardian: pGuard || 'Parent / Guardian',
+                dailyLimitMins: parentLimit || 45,
+                pinSalt: bufToB64(pSalt),
+                pinHash: bufToB64(pHash),
+                createdAt: new Date().toISOString()
+              };
+            }
             state.user = {
               id: uid, displayName: n, handle: h, initials,
               avatarColor: '#16A34A', avatarUrl: null,
               bio, interests: ['Design', 'Community'], ageBand: age,
+              ageYears: bRes.age,
+              birthYear: bRes.year, birthMonth: bRes.month, birthDay: bRes.day,
+              parentControls,
               followersCount: 1, followingCount: 3, sparksCount: 0,
               isCustomAccount: true, cloudBacked
             };
             state.auth = true;
             applyAge(age);
+            if (parentControls) {
+              state.settings.screenTimeReminderMins = parentControls.dailyLimitMins;
+              state.settings.dmPolicy = 'friends_only';
+              state.settings.contentFilter = 'strict';
+              state.settings.youthSafetyMode = true;
+              state.settings.privateProfile = true;
+              state.settings.privatePostsAndMedia = true;
+              state.settings.restrictUnknownMentions = true;
+            }
             state.friendIds = []; state.incomingFriendIds = []; state.outgoingFriendIds = []; state.vbotFriendReqDate = null; state.vbotFriendReqToday = 0; state.convs = freshState().convs; state.botMemory = {};
             const vault = loadVault();
             vault[h] = { handle: h, salt: bufToB64(salt), hash: bufToB64(hash), cloudBacked, createdAt: new Date().toISOString(), snapshot: captureCurrentSnapshot() };
@@ -12076,6 +12404,18 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
               })()}
             </div>
           </section>
+          <section class="card" id="parentMonCard" style="border-color:rgba(56,189,248,0.36);">
+            ${(() => {
+              const pc = state.user?.parentControls;
+              const locked = Boolean(pc && pc.enabled && pc.pinHash);
+              return `<div class="rb" style="gap:6px;flex-wrap:wrap;">
+                <h2 class="t-s" style="color:var(--info);">🛡️ Parent / Guardian Monitor</h2>
+                <span class="pill ${locked?'p-em':'p-n'}">${locked?'PIN Locked ON':'Off'}</span>
+              </div>
+              <p class="t-m" style="font-size:12px;line-height:1.4;">${locked ? `Supervised account${pc.guardian ? ` · Guardian: ${esc(pc.guardian)}` : ''}. Daily limit: <strong>${s.screenTimeReminderMins || 45}m</strong> · Friends: <strong>${state.friendIds.length}</strong> · Requests: <strong>${state.incomingFriendIds.length}</strong> · Reports: <strong>${state.reports.length}</strong>.` : 'Parents can monitor activity & lock private settings, Friends-Only DMs, and daily screen-time limits behind a 4-digit PIN.'}</p>
+              <button id="openParentMonBtn" class="btn ${locked?'btn-s':'btn-p'} btn-sm btn-w" type="button">${locked ? 'Unlock Parent Controls (PIN)' : 'Set Up Parent Monitoring'}</button>`;
+            })()}
+          </section>
           <section class="card"><h2 class="t-s" style="color:var(--em-hi);">Privacy &amp; Youth Safety</h2>
             ${(isMinorUser() || s.youthSafetyMode) ? `<div class="priv-banner">🔒 <strong>Under-18 Privacy Protection:</strong> Keeping your page, posts, photos, and videos set to <strong>Private</strong> is recommended for users under 18. You can switch these on or off anytime below.</div>` : ''}
             ${tg('privateProfile','Private page (profile)','Only approved friends can view your full profile page.')}
@@ -12218,6 +12558,11 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
             else if (k === 'privatePostsAndMedia') toast(s[k] ? '🔒 Posts, photos & videos set to Private' : 'Posts, photos & videos set to Public');
             else toast('Preference updated');
           };
+          if (turningOff && isParentLocked() && ['privateProfile','privatePostsAndMedia','youthSafetyMode','restrictUnknownMentions'].includes(k)) {
+            toast('🔒 Locked by Parent PIN — open Parent Controls to change');
+            openParentMonitorModal(false);
+            return;
+          }
           if (turningOff && isMinorUser() && (k === 'privateProfile' || k === 'privatePostsAndMedia')) {
             openMinorPrivacyConfirm(k, k === 'privateProfile' ? 'Private page (profile)' : 'Private posts, photos & videos', applyTg);
             return;
@@ -12266,9 +12611,10 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           const url = safeImgSrc(getPhotoByKey(k));
           if (url && state.user) { state.user.coverUrl = url; save(); render(); toast('Cover photo updated on My Space!'); }
         });
-        vp.querySelectorAll('[data-dm]').forEach(b=>b.onclick=()=>{s.dmPolicy=b.getAttribute('data-dm');save();render();});
-        vp.querySelectorAll('[data-cf]').forEach(b=>b.onclick=()=>{s.contentFilter=b.getAttribute('data-cf');save();render();});
-        vp.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{const v=b.getAttribute('data-st');s.screenTimeReminderMins=v?Number(v):null;save();render();});
+        const _openPm = vp.querySelector('#openParentMonBtn'); if (_openPm) _openPm.onclick = () => openParentMonitorModal(false);
+        vp.querySelectorAll('[data-dm]').forEach(b=>b.onclick=()=>{if(isParentLocked()){toast('🔒 Locked by Parent PIN');openParentMonitorModal(false);return;}s.dmPolicy=b.getAttribute('data-dm');save();render();});
+        vp.querySelectorAll('[data-cf]').forEach(b=>b.onclick=()=>{if(isParentLocked()){toast('🔒 Locked by Parent PIN');openParentMonitorModal(false);return;}s.contentFilter=b.getAttribute('data-cf');save();render();});
+        vp.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{if(isParentLocked()){toast('🔒 Locked by Parent PIN');openParentMonitorModal(false);return;}const v=b.getAttribute('data-st');s.screenTimeReminderMins=v?Number(v):null;save();render();});
         vp.querySelectorAll('[data-ub]').forEach(b=>b.onclick=()=>{state.blocked=state.blocked.filter(x=>x!==b.getAttribute('data-ub'));save();render();});
         vp.querySelectorAll('[data-um]').forEach(b=>b.onclick=()=>{state.muted=state.muted.filter(x=>x!==b.getAttribute('data-um'));save();render();});
         const mlShuffleBtn = vp.querySelector('#mlShuffleBtn'); if (mlShuffleBtn) mlShuffleBtn.onclick = () => { startFreshVideoSession(state.user); toast(`🎲 New video order · ${getUserCustomAlgorithm(state.user).code}`); go('watch'); };
