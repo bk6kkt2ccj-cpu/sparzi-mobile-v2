@@ -1,12 +1,12 @@
 {
   "app": "Sparzi Mobile Beta",
   "url": "https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html",
-  "currentVersion": "5.1.3-beta.1",
+  "currentVersion": "5.2.0-beta.1",
   "cadence": {
     "status": "paused",
     "note": "Scheduled biweekly Tuesday mini-fixes and end-of-month major updates are paused for now. Updates ship on demand."
   },
   "lastUpdated": "2026-12-29",
-  "latestReleaseNotes": "v5.1.3-beta.1: Redesigned Messages text into rounded iMessage-style mobile bubbles themed with Sparzi\u2019s emerald-to-cyan brand palette, curved tails, delivery checkmarks, frosted slate/sky received bubbles, and compact reactions/timestamps cleanly outside the bubbles.",
+  "latestReleaseNotes": "v5.2.0-beta.1: Smarter human-like Bot Conversation AI v2.0 (persona voices, time-of-day awareness, A/B choices, continuations, emoji reactions, compliments/wins, Bot Social ML warmth & 12-turn anti-repeat), cute incoming message receive chime + soft typing sound effect in Messages (with Settings previews), Spark Engine v1.7 (conversation-depth bonus, author diversity dampening, Bot Social ML affinity sync), freshDrops Youth Safety fix, null-safe guards, and expanded pagehide timer/audio teardown.",
   "channel": "beta"
 }
