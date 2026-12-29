@@ -1810,7 +1810,7 @@
   <div class="stage">
     <div id="frame" class="frame" role="application" aria-label="Sparzi Mobile 2.0">
       <header id="topbar" class="topbar" hidden></header>
-      <div id="demobar" class="demo-bar" hidden>v4.2.2 · Youth Safety Guidelines · Spark Engine v1.5</div>
+      <div id="demobar" class="demo-bar" hidden>v4.3.0 · 13+ Age-Gate Fail-Safe · Spark Engine v1.5</div>
       <div id="ptr" class="ptr" aria-live="polite" hidden><span class="ptr-pill"><span id="ptrRing" class="ptr-ring"><span id="ptrIco" class="ptr-ico">↓</span></span><span id="ptrTxt">Pull down to refresh…</span></span></div>
       <main id="vp" class="vp"></main>
       <nav id="tabbar" class="tabbar" aria-label="Primary tabs" hidden></nav>
@@ -4225,6 +4225,79 @@
       }
       toastEl.onclick = () => { toastEl.hidden = true; };
 
+      // ---- v4.3.0 Persistent 13+ Age-Gate Fail-Safe (Anti-Bypass) ----
+      const AGE_GATE_LOCK_KEY = 'sparzi_age_gate_lock_v1';
+      const AGE_GATE_LOCK_MS = 24 * 60 * 60 * 1000;
+      let sawUnder13AttemptSession = false;
+      function getActiveAgeGateLock() {
+        try {
+          const raw = JSON.parse(localStorage.getItem(AGE_GATE_LOCK_KEY) || 'null');
+          if (!raw || !Number.isFinite(raw.until)) return null;
+          if (raw.until <= Date.now()) {
+            try { localStorage.removeItem(AGE_GATE_LOCK_KEY); } catch {}
+            return null;
+          }
+          return raw;
+        } catch { return null; }
+      }
+      function setAgeGateLock(reason = 'under_13') {
+        const payload = {
+          until: Date.now() + AGE_GATE_LOCK_MS,
+          reason,
+          at: new Date().toISOString()
+        };
+        try { localStorage.setItem(AGE_GATE_LOCK_KEY, JSON.stringify(payload)); } catch {}
+        sawUnder13AttemptSession = true;
+        return payload;
+      }
+      function clearAgeGateLock() {
+        sawUnder13AttemptSession = false;
+        try { localStorage.removeItem(AGE_GATE_LOCK_KEY); } catch {}
+      }
+      function fmtLockRemaining(msLeft) {
+        const mins = Math.max(1, Math.ceil(msLeft / 60000));
+        const h = Math.floor(mins / 60), m = mins % 60;
+        return h > 0 ? `${h}h ${m}m` : `${m}m`;
+      }
+      function openParentAgeLockUnlockModal(onUnlocked) {
+        const a = 12 + Math.floor(Math.random() * 19);
+        const b = 11 + Math.floor(Math.random() * 18);
+        const ans = String(a + b);
+        let err = '';
+        const h = document.getElementById('modalHost');
+        const draw = () => {
+          h.hidden = false;
+          h.innerHTML = `<div class="modal-bg" id="mbg"><div class="modal" role="dialog" aria-modal="true" aria-label="Adult or parent verification" style="gap:10px;">
+            <div class="rb"><h3 class="t-s">🛡️ Adult / Parent Verification</h3><button class="ico-btn" id="mclose" type="button" aria-label="Close">✕</button></div>
+            <p class="t-2" style="font-size:12.5px;line-height:1.42;">This device is paused because an under-13 birthday was entered. Only a parent, guardian, or adult (18+) correcting a mistaken entry on a shared device should continue.</p>
+            ${err ? `<div class="err">${esc(err)}</div>` : ''}
+            <div><label class="lbl" for="agMath">Step 1: What is ${a} + ${b}?</label><input id="agMath" class="inp" inputmode="numeric" placeholder="Enter answer"/></div>
+            <div><label class="lbl" for="agWord">Step 2: Type ADULT to confirm you are 18+</label><input id="agWord" class="inp" placeholder="ADULT" autocapitalize="characters" autocomplete="off"/></div>
+            <div class="tg-row" style="min-height:36px;"><span class="t-2" style="font-size:12px;">I confirm I am an adult (18+) or parent/guardian.</span><button id="agConfSw" class="sw" type="button" role="switch" aria-checked="false"></button></div>
+            <button id="agUnlockBtn" class="btn btn-p btn-w" type="button">Verify &amp; Clear Device Pause</button>
+            <p class="t-m" style="font-size:10.5px;text-align:center;">Demo note: When backend auth is live, production unlocks require server-side parent email/ID verification.</p>
+          </div></div>`;
+          let conf = false;
+          const sw = h.querySelector('#agConfSw');
+          sw.onclick = () => { conf = !conf; sw.classList.toggle('on', conf); sw.setAttribute('aria-checked', String(conf)); };
+          const close = () => closeModal();
+          h.querySelector('#mclose').onclick = close;
+          h.querySelector('#mbg').onclick = (e) => { if (e.target.id === 'mbg') close(); };
+          h.querySelector('#agUnlockBtn').onclick = () => {
+            const mVal = String(h.querySelector('#agMath').value || '').trim();
+            const wVal = String(h.querySelector('#agWord').value || '').trim().toUpperCase();
+            if (mVal !== ans) { err = 'Incorrect verification answer. Please try again.'; draw(); return; }
+            if (wVal !== 'ADULT') { err = 'Type ADULT to confirm you are 18+ or a parent/guardian.'; draw(); return; }
+            if (!conf) { err = 'Turn on the adult confirmation switch to continue.'; draw(); return; }
+            clearAgeGateLock();
+            close();
+            toast('Device pause cleared by adult verification');
+            if (typeof onUnlocked === 'function') onUnlocked();
+          };
+        };
+        draw();
+      }
+
       // ---- v4.2.0 Birthday Calculation, 13+ Age Gate & Parent/Guardian Monitoring ----
       function validateBirthdayAndCalcAge(y, m, d) {
         const yi = Number(y), mi = Number(m), di = Number(d);
@@ -4448,7 +4521,7 @@
         draft.aud = 'friends';
       }
 
-      const APP_VERSION = '4.2.2';
+      const APP_VERSION = '4.3.0';
       // ---- v2.3.4 Share Demo Link, QR Code & Invite Onboarding ----
       const SHARE_SIGNUP_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html?start=signup';
       const SHARE_DUAL_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/side-by-side.html';
@@ -5237,6 +5310,7 @@
       function openChangelog() {
         const h = document.getElementById('modalHost'); h.hidden = false;
         const items = [
+          ['v4.3.0 13+ Age-Gate Fail-Safe (Anti-Bypass Protection)', 'Added a fail-closed anti-bypass safety lock in Create Account: age band no longer defaults to 18+, entering an under-13 birthday or attempting to change an under-13 entry to 13+ (or switching off the Under 13 tile to bypass) immediately pauses new account creation on this device for 24 hours across reloads and demo resets. Shows a dedicated Youth Safety Pause screen with countdown, Community Guidelines link, and a separate Adult / Parent Verification check to clear mistaken entries on shared devices. Also added evaluateAgeGateFailSafe() in the main codebase.'],
           ['v4.2.2 Paused Scheduled Release Dates', 'Removed the biweekly Tuesday mini-fix and end-of-month major update schedule lines from Settings, the Update Center modal, and release-schedule.json while keeping feedback logging and Check for Updates available anytime.'],
           ['v4.2.1 Updated Community Guidelines & Youth Threat Protection (17 & Under)', 'Updated Sparzi Community Guidelines with zero tolerance for threats, violence, bullying, grooming, exploitation, doxxing, and self-harm — with strongest protections for users 17 years old and younger. Added an in-app Community Guidelines viewer linked from Create Account, Settings, Safety Reports, and Circle Rules. Expanded active Safety Shield blocking to catch violent threats, secrecy/grooming requests, school-location queries, and supportive 988 crisis guidance for self-harm. Prioritized youth-safety & threat categories inside Safety Reports.'],
           ['v4.2.0 Birthday Inputs, 13+ Age Gate & Parent Monitoring Controls', 'Added Month / Day / Year birthday inputs in Create Account right after password, with exact calendar & leap-year validation and automatic age calculation. Enforces strict 13+ registration (birthday overrides manual age-band picks). Added a dedicated Parent / Guardian Monitoring section for age 13–17 accounts with Guardian name/email, salted PBKDF2-SHA256 4-digit Parent PIN, daily screen-time limit, and locked youth safety defaults. Added a Parent Monitor dashboard & PIN-protected controls inside Settings to view live account activity (friends, requests, DMs, posts, reports) and lock/manage safety settings. Raw birthdays are never displayed publicly.'],
@@ -6072,7 +6146,36 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
       }
 
       function rReg(vp) {
-        let age = 'adult_18_plus', pledge = true, parentOn = false, parentLimit = 45, parsedBday = null;
+        const activeLock = getActiveAgeGateLock();
+        if (activeLock) {
+          const leftStr = fmtLockRemaining(activeLock.until - Date.now());
+          const isTamper = activeLock.reason === 'tamper';
+          vp.innerHTML = `<div class="pad auth-pad" style="padding-top:calc(14px + env(safe-area-inset-top));padding-bottom:max(24px, env(safe-area-inset-bottom));">
+            <button id="rb" class="btn btn-g" style="align-self:flex-start;padding-left:0;" type="button">← Back</button>
+            <div style="text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px;margin-top:12px;">
+              ${logo(58)}
+              <span class="pill p-d">🔒 13+ FAIL-SAFE ACTIVE</span>
+              <h1 class="t-h">Account Creation Paused</h1>
+            </div>
+            <div class="card" style="gap:12px;text-align:center;border-color:rgba(251,113,133,0.42);">
+              <p class="t-2" style="color:var(--txt);font-size:14px;line-height:1.45;">${isTamper ? 'Our safety fail-safe detected an age change after an under-13 birthday was entered. To protect kids under 13, new account creation on this device is temporarily paused.' : 'Sparzi requires accounts to be <strong>13 years or older</strong>. Because an under-13 birthday was entered, new account creation on this device is paused for safety.'}</p>
+              <div style="background:var(--deep);border:1px solid var(--b-sub);border-radius:14px;padding:12px;">
+                <span class="t-m" style="font-size:11px;display:block;text-transform:uppercase;letter-spacing:.05em;">Cooldown Remaining</span>
+                <strong style="font-size:22px;color:#FB7185;font-variant-numeric:tabular-nums;">${esc(leftStr)}</strong>
+              </div>
+              <p class="t-m" style="font-size:12px;line-height:1.4;">This pause stays active even if the app is refreshed, closed, or reset. Parents and guardians can learn how Sparzi protects ages 13–17 below.</p>
+              <button id="agGuideBtn" class="btn btn-s btn-w" type="button">🛡️ Read Community Guidelines</button>
+              <button id="agBackBtn" class="btn btn-p btn-w" type="button">← Back to Welcome</button>
+              <button id="agParentUnlock" class="btn btn-g btn-sm" type="button" style="color:var(--muted);font-size:11.5px;align-self:center;margin-top:4px;">Parent / Adult? Correct a mistaken entry</button>
+            </div>
+          </div>`;
+          vp.querySelector('#rb').onclick = () => go('welcome');
+          vp.querySelector('#agBackBtn').onclick = () => go('welcome');
+          vp.querySelector('#agGuideBtn').onclick = openCommunityGuidelinesModal;
+          vp.querySelector('#agParentUnlock').onclick = () => openParentAgeLockUnlockModal(() => rReg(vp));
+          return;
+        }
+        let age = null, pledge = true, parentOn = false, parentLimit = 45, parsedBday = null, sawUnder13Local = sawUnder13AttemptSession;
         vp.innerHTML = `<div class="pad auth-pad" style="padding-top:calc(14px + env(safe-area-inset-top));padding-bottom:max(24px, env(safe-area-inset-bottom));"><button id="rb" class="btn btn-g" style="align-self:flex-start;padding-left:0;" type="button">← Back</button>
           <div style="text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px;">${logo(54)}${invitedSignup?'<span class="pill p-em">🎉 You’re invited to try Sparzi!</span>':''}<h1 class="t-h">Create Account</h1><span class="pill ${hasCloudAuth()?'p-em':'p-w'}">${hasCloudAuth()?'CLOUD ACCOUNT · ALL DEVICES':'DEVICE ACCOUNT · ENCRYPTED'}</span></div>
           <div class="card">
@@ -6102,7 +6205,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
               <button class="age-b" data-a="under_13" type="button"><strong>Under 13</strong><span class="t-m">Blocked for safety</span></button>
               <button class="age-b" data-a="teen_13_15" type="button"><strong>13–15</strong><span class="t-m">Parent monitor</span></button>
               <button class="age-b" data-a="teen_16_17" type="button"><strong>16–17</strong><span class="t-m">Friends-only DMs</span></button>
-              <button class="age-b on" data-a="adult_18_plus" type="button"><strong>18+</strong><span class="t-m">Private default</span></button>
+              <button class="age-b" data-a="adult_18_plus" type="button"><strong>18+</strong><span class="t-m">Private default</span></button>
             </div></div>
             <div id="parentRegBox" class="parent-box" hidden>
               <div class="rb" style="gap:6px;align-items:center;">
@@ -6159,8 +6262,17 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           const res = validateBirthdayAndCalcAge(yv, mv, dv);
           if (!res.valid) { parsedBday = null; bdayPill.textContent = 'Invalid date'; bdayPill.className = 'pill p-d'; return; }
           parsedBday = res;
-          if (res.age < 13) { bdayPill.textContent = `Age ${res.age} · Blocked (13+)`; bdayPill.className = 'pill p-d'; }
-          else if (res.age === 13) { bdayPill.textContent = 'Age 13 · Parent Supervised'; bdayPill.className = 'pill p-w'; }
+          if (res.age < 13) {
+            sawUnder13Local = true;
+            sawUnder13AttemptSession = true;
+            bdayPill.textContent = `Age ${res.age} · Blocked (13+)`; bdayPill.className = 'pill p-d';
+          } else if (sawUnder13Local) {
+            // Anti-bypass fail-safe: child saw <13 blocked and tried changing birthday upward to 13+
+            setAgeGateLock('tamper');
+            toast('🔒 13+ Fail-Safe triggered — account creation paused for 24h');
+            rReg(vp);
+            return;
+          } else if (res.age === 13) { bdayPill.textContent = 'Age 13 · Parent Supervised'; bdayPill.className = 'pill p-w'; }
           else if (res.age < 18) { bdayPill.textContent = `Age ${res.age} · Under 18`; bdayPill.className = 'pill p-i'; }
           else { bdayPill.textContent = `Age ${res.age} · 18+`; bdayPill.className = 'pill p-em'; }
           setAgeBandUi(res.band);
@@ -6180,8 +6292,15 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         });
         vp.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{
           const pick = b.getAttribute('data-a');
+          if (pick === 'under_13') { sawUnder13Local = true; sawUnder13AttemptSession = true; }
           if (parsedBday && parsedBday.band !== pick) {
             toast(`Age band follows your birthday (Age ${parsedBday.age})`);
+            return;
+          }
+          if (sawUnder13Local && pick !== 'under_13') {
+            setAgeGateLock('tamper');
+            toast('🔒 13+ Fail-Safe triggered — account creation paused for 24h');
+            rReg(vp);
             return;
           }
           setAgeBandUi(pick);
@@ -6215,10 +6334,22 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           if(pw.length<8){e.hidden=false;e.textContent='Create a password with at least 8 characters.';return;}
           if(pw!==pw2){e.hidden=false;e.textContent='Passwords do not match.';return;}
           const mv = vp.querySelector('#rbM').value, dv = vp.querySelector('#rbD').value, yv = vp.querySelector('#rbY').value;
+          if (getActiveAgeGateLock()) { rReg(vp); return; }
           const bRes = validateBirthdayAndCalcAge(yv, mv, dv);
           if(!bRes.valid){e.hidden=false;e.textContent=bRes.error;return;}
+          if(bRes.age < 13){
+            setAgeGateLock('under_13');
+            toast('🔒 13+ Safety Pause activated for 24 hours');
+            rReg(vp);
+            return;
+          }
+          if(sawUnder13Local || sawUnder13AttemptSession){
+            setAgeGateLock('tamper');
+            toast('🔒 13+ Fail-Safe triggered — account creation paused');
+            rReg(vp);
+            return;
+          }
           parsedBday = bRes; age = bRes.band;
-          if(age==='under_13'){e.hidden=false;e.textContent='Sparzi requires accounts to be 13+. Under-13 registration is blocked for youth safety.';return;}
           const needsParent = (bRes.age === 13) || ((age === 'teen_13_15' || age === 'teen_16_17') && parentOn);
           const pGuard = clean(vp.querySelector('#rpGuard')?.value || '', 60);
           const pPin = String(vp.querySelector('#rpPin')?.value || '').trim();
@@ -6284,6 +6415,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
             const vault = loadVault();
             vault[h] = { handle: h, salt: bufToB64(salt), hash: bufToB64(hash), cloudBacked, createdAt: new Date().toISOString(), snapshot: captureCurrentSnapshot() };
             saveVault(vault);
+            sawUnder13AttemptSession = false;
             startFreshVideoSession(state.user);
             go('home');
             toast(cloudBacked ? `Account @${h} synced to cloud!` : `Account @${h} saved securely on this device`);
