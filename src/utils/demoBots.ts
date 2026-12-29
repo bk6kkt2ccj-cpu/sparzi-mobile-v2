@@ -237,3 +237,58 @@ export function makeBotComment(
     isBot: true,
   };
 }
+
+export const TEN_MINUTE_DROP_MS = 10 * 60 * 1000;
+
+export function getTenMinuteDropBucket(nowMs: number = Date.now()): number {
+  const safe = Number.isFinite(nowMs) ? Math.max(0, nowMs) : Date.now();
+  return Math.floor(safe / TEN_MINUTE_DROP_MS);
+}
+
+export function getMsUntilNextTenMinuteDrop(nowMs: number = Date.now()): number {
+  const safe = Number.isFinite(nowMs) ? Math.max(0, nowMs) : Date.now();
+  const nextBoundary = (Math.floor(safe / TEN_MINUTE_DROP_MS) + 1) * TEN_MINUTE_DROP_MS;
+  return Math.max(0, nextBoundary - safe);
+}
+
+export function shouldRunTenMinuteDrop(
+  lastBucket: number | null | undefined,
+  nowMs: number = Date.now(),
+): boolean {
+  const cur = getTenMinuteDropBucket(nowMs);
+  if (lastBucket === null || lastBucket === undefined || !Number.isFinite(lastBucket)) {
+    return true;
+  }
+  return Math.floor(lastBucket) < cur;
+}
+
+export function formatDropCountdown(msRemaining: number): string {
+  const totalSec = Math.max(0, Math.ceil((Number.isFinite(msRemaining) ? msRemaining : 0) / 1000));
+  const m = Math.floor(totalSec / 60);
+  const s = totalSec % 60;
+  return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+}
+
+export const THIRTY_MINUTE_CIRCLE_MS = 30 * 60 * 1000;
+
+export function getThirtyMinuteCircleBucket(nowMs: number = Date.now()): number {
+  const safe = Number.isFinite(nowMs) ? Math.max(0, nowMs) : Date.now();
+  return Math.floor(safe / THIRTY_MINUTE_CIRCLE_MS);
+}
+
+export function getMsUntilNextThirtyMinuteCircle(nowMs: number = Date.now()): number {
+  const safe = Number.isFinite(nowMs) ? Math.max(0, nowMs) : Date.now();
+  const nextBoundary = (Math.floor(safe / THIRTY_MINUTE_CIRCLE_MS) + 1) * THIRTY_MINUTE_CIRCLE_MS;
+  return Math.max(0, nextBoundary - safe);
+}
+
+export function shouldRunThirtyMinuteCircle(
+  lastBucket: number | null | undefined,
+  nowMs: number = Date.now(),
+): boolean {
+  const cur = getThirtyMinuteCircleBucket(nowMs);
+  if (lastBucket === null || lastBucket === undefined || !Number.isFinite(lastBucket)) {
+    return true;
+  }
+  return Math.floor(lastBucket) < cur;
+}

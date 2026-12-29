@@ -3,10 +3,19 @@ import { describe, it } from 'node:test';
 import { DEMO_PERSONAS, DEFAULT_PRIVACY_SETTINGS } from '../src/data/seed.ts';
 import { localDemoRepository } from '../src/services/api.ts';
 import {
+  formatDropCountdown,
   generateCommentBotReply,
   generateDmBotReply,
   generatePostBotReply,
+  getMsUntilNextTenMinuteDrop,
+  getMsUntilNextThirtyMinuteCircle,
+  getTenMinuteDropBucket,
+  getThirtyMinuteCircleBucket,
   pickDemoBots,
+  shouldRunTenMinuteDrop,
+  shouldRunThirtyMinuteCircle,
+  TEN_MINUTE_DROP_MS,
+  THIRTY_MINUTE_CIRCLE_MS,
 } from '../src/utils/demoBots.ts';
 import {
   canDmUser,
@@ -143,5 +152,23 @@ describe('Sparzi v2.2.0 — security, safety & Devon Brooks Adult Demo', () => {
     assert.equal(adultOk.allowed, true);
     assert.equal(adultOk.ageBand, 'adult_18_plus');
     assert.equal(adultOk.requireParentMonitoring, false);
+  });
+
+  it('schedules fresh bot drops every 10 minutes and new Circle groups every 30 minutes', () => {
+    const baseMs = 1_800_000_000_000; // exact multiple of 30m and 10m
+    assert.equal(TEN_MINUTE_DROP_MS, 600_000);
+    assert.equal(THIRTY_MINUTE_CIRCLE_MS, 1_800_000);
+
+    const b10 = getTenMinuteDropBucket(baseMs + 90_000);
+    assert.equal(shouldRunTenMinuteDrop(null, baseMs + 90_000), true);
+    assert.equal(shouldRunTenMinuteDrop(b10, baseMs + 90_000), false);
+    assert.equal(shouldRunTenMinuteDrop(b10, baseMs + TEN_MINUTE_DROP_MS + 1000), true);
+    assert.equal(formatDropCountdown(getMsUntilNextTenMinuteDrop(baseMs + 90_000)), '08:30');
+
+    const b30 = getThirtyMinuteCircleBucket(baseMs + 300_000);
+    assert.equal(shouldRunThirtyMinuteCircle(undefined, baseMs + 300_000), true);
+    assert.equal(shouldRunThirtyMinuteCircle(b30, baseMs + 300_000), false);
+    assert.equal(shouldRunThirtyMinuteCircle(b30, baseMs + THIRTY_MINUTE_CIRCLE_MS + 1000), true);
+    assert.equal(formatDropCountdown(getMsUntilNextThirtyMinuteCircle(baseMs + 300_000)), '25:00');
   });
 });
