@@ -1,140 +1,141 @@
 {
   "schemaVersion": "1.0",
-  "date": "2026-12-28",
-  "generatedAt": "2026-12-29T06:13:39.502Z",
-  "edition": "Daily Bot Edition · Mon, Dec 28",
+  "date": "2026-12-29",
+  "generatedAt": "2026-12-29T14:35:38.210Z",
+  "edition": "Daily Bot Edition · Tue, Dec 29",
   "slots": [
     {
-      "id": "daily-2026-12-28-morning",
+      "id": "daily-2026-12-29-morning",
       "slot": "morning",
       "slotLabel": "Morning",
       "hour": 6,
       "kind": "photo",
-      "authorId": "user-elena",
-      "cid": "c-cos",
-      "cname": "Golden Hour Photos",
-      "body": "Step outside for five minutes if you can this Monday morning — the light is super clear right now!",
+      "authorId": "persona-priya",
+      "cid": "c-cal",
+      "cname": "Daily Creatives",
+      "body": "Starting Tuesday slow with a warm pour-over and my notebook before messages pile up. What’s your first win today?",
       "tags": [
+        "coffee",
         "morning",
-        "outdoors",
         "daily"
       ],
-      "photoKey": "elena_scenic",
-      "photoCaption": "Crisp Monday Horizon · Daily Photo",
+      "photoKey": "w2",
+      "photoCaption": "Tuesday Morning Coffee · Daily Photo",
       "tone": "nature",
-      "likes": 49,
-      "resparks": 10
+      "likes": 37,
+      "resparks": 9
     },
     {
-      "id": "daily-2026-12-28-poll",
+      "id": "daily-2026-12-29-poll",
       "slot": "poll",
       "slotLabel": "Daily Poll",
       "hour": 10,
       "kind": "poll",
-      "authorId": "user-leo",
-      "cid": "c-grn",
-      "cname": "Home & Garden",
-      "body": "Monday neighborhood poll — if you had a free sunny afternoon, where are you heading first?",
+      "authorId": "persona-devon",
+      "cid": "c-bld",
+      "cname": "Indie Builders",
+      "body": "Quick Tuesday community check-in — what kind of bot videos do you want to see more of next week?",
       "tags": [
         "poll",
         "community",
         "daily"
       ],
       "poll": {
-        "q": "Ideal afternoon spot?",
+        "q": "More of which clips?",
         "opts": [
           {
             "id": "a",
-            "l": "Farmers market & coffee",
-            "v": 33
+            "l": "Music & lo-fi beats",
+            "v": 26
           },
           {
             "id": "b",
-            "l": "Coastal overlook trail",
-            "v": 36
+            "l": "Nature & travel walks",
+            "v": 34
           },
           {
             "id": "c",
-            "l": "Cozy rainy desk studio",
-            "v": 24
+            "l": "Quick tech & UI tips",
+            "v": 19
           }
         ]
       },
-      "likes": 50,
-      "resparks": 11
+      "likes": 37,
+      "resparks": 6
     },
     {
-      "id": "daily-2026-12-28-midday",
+      "id": "daily-2026-12-29-midday",
       "slot": "midday",
       "slotLabel": "Midday",
       "hour": 12,
       "kind": "video",
-      "authorId": "user-tariq",
-      "cid": "c-bld",
-      "cname": "Indie Builders",
-      "title": "Monday UI Contrast Check",
-      "body": "Quick midday clip comparing Light & Dark mode readability — toggle theme in Settings to test both!",
+      "authorId": "user-hana",
+      "cid": "c-grn",
+      "cname": "Home & Garden",
+      "title": "Balcony Herb Check-In",
+      "body": "Fresh midday trim on the basil and mint crates — turn sound up for the breeze and wind chimes.",
       "tags": [
-        "design",
-        "ui",
+        "garden",
+        "lifestyle",
         "video"
       ],
-      "thumbKey": "w3",
-      "videoUrl": "./videos/ui_demo.mp4",
+      "thumbKey": "w4",
+      "videoUrl": "./videos/balcony_garden.mp4",
       "dur": 8,
       "durLabel": "0:08",
-      "cat": "Tech",
-      "cap": "“Readable contrast keeps both modes effortless.”",
-      "tone": "studio",
-      "likes": 56,
-      "resparks": 17
+      "cat": "Lifestyle",
+      "cap": "“Pinch right above a leaf node so herbs grow back fuller.”",
+      "tone": "nature",
+      "likes": 69,
+      "resparks": 18
     },
     {
-      "id": "daily-2026-12-28-evening",
+      "id": "daily-2026-12-29-evening",
       "slot": "evening",
       "slotLabel": "Evening",
       "hour": 17,
       "kind": "photo",
-      "authorId": "user-leo",
-      "cid": "c-grn",
-      "cname": "Home & Garden",
-      "body": "Watered the balcony crates right at dusk — rosemary and thyme are thriving this week.",
+      "authorId": "user-tariq",
+      "cid": "c-bld",
+      "cname": "Indie Builders",
+      "body": "Wrapping up today’s Tuesday mobile checklist before dinner. Tiny improvements add up fast!",
       "tags": [
-        "garden",
+        "tech",
         "evening",
         "daily"
       ],
-      "photoKey": "hana_garden",
-      "photoCaption": "Monday Golden Patio · Daily Photo",
+      "photoKey": "tariq_setup",
+      "photoCaption": "Tuesday Evening Build Desk · Daily Photo",
       "tone": "sunset",
-      "likes": 70,
-      "resparks": 12
+      "likes": 55,
+      "resparks": 11
     },
     {
-      "id": "daily-2026-12-28-night",
+      "id": "daily-2026-12-29-night",
       "slot": "night",
       "slotLabel": "Night",
       "hour": 21,
       "kind": "video",
-      "authorId": "persona-priya",
-      "cid": "c-cal",
-      "cname": "Daily Creatives",
-      "title": "Monday Calm Pour-Over Replay",
-      "body": "Winding down Monday with warm Rhodes chords and rising coffee steam — zero rush.",
+      "authorId": "user-kai",
+      "cid": "c-snd",
+      "cname": "Beat Makers & Music",
+      "title": "Tuesday Rainy Desk Study Loop",
+      "body": "Late-evening calm clip with window rain, soft piano chords, and warm desk lamp glow — unmute for full ambience.",
       "tags": [
-        "coffee",
-        "calm",
+        "night",
+        "rain",
+        "music",
         "video"
       ],
-      "thumbKey": "w2",
-      "videoUrl": "./videos/morning_coffee.mp4",
+      "thumbKey": "rainy_desk",
+      "videoUrl": "./videos/rainy_desk.mp4",
       "dur": 8,
       "durLabel": "0:08",
-      "cat": "Lifestyle",
-      "cap": "“Slow evenings reset everything for tomorrow.”",
-      "tone": "cafe",
-      "likes": 71,
-      "resparks": 21
+      "cat": "Music",
+      "cap": "“Pair light window rain with sparse chords to wind down.”",
+      "tone": "music",
+      "likes": 79,
+      "resparks": 20
     }
   ]
 }
