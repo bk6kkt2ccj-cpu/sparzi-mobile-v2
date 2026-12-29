@@ -100,8 +100,18 @@ describe('Sparzi v2.2.0 — security, safety & Devon Brooks Adult Demo', () => {
     const cReply = generateCommentBotReply('Love this photo so much!', post, bots[0]);
     assert.ok(cReply.length >= 10);
 
-    const dmReply = generateDmBotReply('Hey there!', bots[0].name);
+    const dmReply = generateDmBotReply('Hey there!', bots[0].name, { preferredName: 'Jordan', affinityScore: 80 });
     assert.match(dmReply, /Hey|Hi/i);
+    assert.match(dmReply, /Jordan/);
+
+    const choiceReply = generateDmBotReply('Should I get matcha or iced coffee?', bots[0].name);
+    assert.match(choiceReply, /matcha|iced coffee/i);
+
+    const contReply = generateDmBotReply('yeah', bots[0].name, { lastBotMessage: 'Do you like quiet mornings?' });
+    assert.ok(contReply.length >= 16);
+
+    const emojiReply = generateDmBotReply('😂🤣', bots[0].name);
+    assert.match(emojiReply, /laugh|cracked|backstory/i);
   });
 
   it('enforces fail-safe 13+ age gate, tamper detection, cooldown lock, and age-13 parent monitoring', () => {

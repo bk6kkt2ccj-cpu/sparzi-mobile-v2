@@ -94,8 +94,8 @@ describe('Spark Engine v1.1 — Personalized Content Ranking', () => {
     }
   });
 
-  it('exposes version 1.6 and computes strictly monotonic freshness across m/h/d/w/mo/y and full words', () => {
-    assert.equal(SPARK_ENGINE_VERSION, '1.6');
+  it('exposes version 1.7 and computes strictly monotonic freshness across m/h/d/w/mo/y and full words', () => {
+    assert.equal(SPARK_ENGINE_VERSION, '1.7');
     const labels = ['Just now', '5m ago', '30m ago', '1h ago', '6h ago', 'Recent', 'Yesterday', '2d ago', '5d ago', '1w ago', '3w ago', '2mo ago', '1y ago'];
     const scores = labels.map(parseFreshnessScore);
     for (let i = 1; i < scores.length; i += 1) {
@@ -295,5 +295,44 @@ describe('Spark Engine v1.1 — Personalized Content Ranking', () => {
     assert.ok(sigHighAff.connection <= sigNoAff.connection + 12);
     assert.ok(sigHighAff.connection <= 100);
     assert.equal(parseFreshnessScore('x'.repeat(500)), 18);
+  });
+
+  it('rewards multi-comment conversation depth and dampens repeated authors (v1.7)', () => {
+    const pSingle = {
+      ...SEED_POSTS[0],
+      id: 'p-single',
+      authorId: 'user-elena',
+      audience: 'public' as const,
+      circleId: 'c-other',
+      likesCount: 10,
+      resparkCount: 0,
+      createdAtLabel: '2m ago',
+      comments: [{ id: 'c1', authorId: 'user-tariq', authorName: 'Tariq', authorHandle: 'tariq.demo', body: 'Nice!', createdAtLabel: '1m ago', likes: 0 }],
+    };
+    const pThread = {
+      ...pSingle,
+      id: 'p-thread',
+      comments: [
+        { id: 'c1', authorId: 'user-tariq', authorName: 'Tariq', authorHandle: 'tariq.demo', body: 'Nice!', createdAtLabel: '1m ago', likes: 2 },
+        { id: 'c2', authorId: 'user-hana', authorName: 'Hana', authorHandle: 'hana.demo', body: 'Totally agree!', createdAtLabel: 'Just now', likes: 1 },
+      ],
+    };
+    const pRepeatAuthor = { ...pThread, id: 'p-repeat', authorId: 'user-elena' };
+    const pDiverseAuthor = { ...pThread, id: 'p-diverse', authorId: 'user-kai' };
+    const ctx = {
+      currentUser: DEMO_PERSONAS[0],
+      joinedCircleIds: new Set(['c-build']),
+      blockedUserIds: new Set<string>(),
+      mutedUserIds: new Set<string>(),
+      settings: DEFAULT_PRIVACY_SETTINGS,
+    };
+    assert.ok(deriveSparkSignals(pThread, ctx).engagement > deriveSparkSignals(pSingle, ctx).engagement + 10);
+    const ranked = rankFeedPosts([pThread, pRepeatAuthor, pDiverseAuthor], ctx);
+    assert.equal(ranked.length, 3);
+    // Repeated author gets dampened below the diverse author's fresh top score
+    assert.notEqual(ranked[0].post.authorId, ranked[1].post.authorId);
+    const repeatEntry = ranked.find((r) => r.post.id === 'p-repeat');
+    const diverseEntry = ranked.find((r) => r.post.id === 'p-diverse');
+    assert.ok(repeatEntry && diverseEntry && repeatEntry.score < diverseEntry.score);
   });
 });

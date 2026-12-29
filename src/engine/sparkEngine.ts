@@ -1,10 +1,10 @@
 // Sparzi Technologies
-// Spark Engine v1.6
+// Spark Engine v1.7
 // Personalized Content Ranking
 
 import type { FeedPost, PrivacySettings, UserProfile } from '../types/domain.ts';
 
-export const SPARK_ENGINE_VERSION = '1.6';
+export const SPARK_ENGINE_VERSION = '1.7';
 
 export interface SparkSignals {
   interest: number;
@@ -230,12 +230,16 @@ export function deriveSparkSignals(post: FeedPost, ctx: RankContext): SparkSigna
   const commentLikes = cmts.reduce((sum, c) => sum + Math.max(0, Number.isFinite(Number((c as { likes?: number })?.likes)) ? Number((c as { likes?: number }).likes) : 0), 0);
   const safeLikes = Math.max(0, Number.isFinite(Number(post.likesCount)) ? Number(post.likesCount) : 0);
   const safeResparts = Math.max(0, Number.isFinite(Number(post.resparkCount)) ? Number(post.resparkCount) : 0);
+  // Spark Engine v1.7: reward genuine multi-comment conversations (capped +8)
+  const uniqueCommenters = new Set(cmts.map((c) => String(c?.authorId || c?.authorName || '')).filter(Boolean)).size;
+  const depthBonus = cmts.length >= 2 ? Math.min(8, uniqueCommenters * 2 + (commentLikes > 0 ? 2 : 0)) : 0;
   const engagementRaw =
     safeLikes * 0.45 +
     safeResparts * 1.4 +
     cmts.length * 10 +
     commentLikes * 1.5 +
-    pollVotes * 0.25;
+    pollVotes * 0.25 +
+    depthBonus;
   const engagement = Math.min(100, Math.round(engagementRaw));
 
   const freshness = Math.round(parseFreshnessScore(post.createdAtLabel));
@@ -282,7 +286,7 @@ export function deriveEligibility(post: FeedPost, ctx: RankContext): Eligibility
 }
 
 /**
- * Ranks eligible posts descending by Spark Engine v1.5 score.
+ * Ranks eligible posts descending by Spark Engine v1.7 score with gentle author diversity dampening.
  * Posts failing any Spark Shield check return `null` from `calculateSparkScore` and are excluded.
  */
 export function rankFeedPosts(posts: FeedPost[], ctx: RankContext): RankedPost[] {
@@ -297,5 +301,22 @@ export function rankFeedPosts(posts: FeedPost[], ctx: RankContext): RankedPost[]
       ranked.push({ post, score, signals, eligibility });
     }
   }
-  return ranked.sort((a, b) => b.score - a.score);
+  ranked.sort((a, b) => b.score - a.score);
+  // Spark Engine v1.7: bounded author diversity dampening (-3 per repeated author, max -12, skips own posts)
+  const seenAuthor = new Map<string, number>();
+  const ownId = ctx?.currentUser?.id || '';
+  return ranked
+    .map((item) => {
+      const aid = String(item.post.authorId || '');
+      if (!aid || aid === ownId) return item;
+      const prior = seenAuthor.get(aid) ?? 0;
+      seenAuthor.set(aid, prior + 1);
+      if (prior === 0) return item;
+      const penalty = Math.min(12, prior * 3);
+      return {
+        ...item,
+        score: Math.round(Math.max(0, item.score - penalty) * 100) / 100,
+      };
+    })
+    .sort((a, b) => b.score - a.score);
 }

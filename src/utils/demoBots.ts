@@ -193,33 +193,160 @@ export function generateCommentBotReply(
   ]);
 }
 
-export function generateDmBotReply(userMessage: string, senderName: string): string {
-  const t = userMessage.toLowerCase();
-  const first = senderName.split(' ')[0] || 'Friend';
+export interface DmReplyContext {
+  lastBotMessage?: string;
+  preferredName?: string | null;
+  recentReplies?: ReadonlySet<string>;
+  affinityScore?: number;
+}
 
-  if (/\b(hi|hey|hello|sup|what's up|how are you)\b/.test(t)) {
-    return pickOne([
-      `Hey! Good to hear from you — ${first} here (Demo bot). How’s your day going?`,
-      'Hi! Always nice chatting in Sparzi. What are you up to today?',
-    ]);
+export function generateDmBotReply(
+  userMessage: string,
+  senderName: string,
+  context?: DmReplyContext,
+): string {
+  const raw = String(userMessage ?? '').trim();
+  const t = raw.toLowerCase();
+  const first = (senderName || 'Friend').trim().split(/\s+/)[0] || 'Friend';
+  const avoid = context?.recentReplies;
+  const uName = context?.preferredName ? `, ${context.preferredName}` : '';
+  const botAskedSomething = /\?/.test(String(context?.lastBotMessage ?? ''));
+  const affinity = Number.isFinite(context?.affinityScore) ? Math.max(0, Math.min(100, Number(context?.affinityScore))) : 0;
+  const isClose = affinity >= 60;
+
+  if (!raw) {
+    return `Hey${uName}! Looks like that came through blank — what were you going to say?`;
   }
-  if (/\b(photo|pic|image|video|shot|post)\b/.test(t)) {
-    return pickOne([
-      'Just checked out the latest posts — some awesome shots on the feed today!',
-      'Love when people share real moments and clips here. (Simulated reply)',
-    ]);
+
+  // A/B choice helper: "should i do X or Y?"
+  const orMatch = raw.match(/\b(?:should i|do i|would you|prefer|pick between|choose between)\s+(?:go with\s+|try\s+|pick\s+|watch\s+|eat\s+|drink\s+|do\s+)?([^?!.,;]{2,26})\s+or\s+([^?!.,;]{2,26})/i);
+  if (orMatch) {
+    const a = orMatch[1].trim();
+    const b = orMatch[2].trim();
+    const chosen = (a.length + b.length) % 2 === 0 ? a : b;
+    const alt = chosen === a ? b : a;
+    return pickOne(
+      [
+        `Ooh tough call, honestly I’d go with ${chosen} today! You can always save ${alt} for next time.`,
+        `My gut says ${chosen}${uName} — feels like the better vibe right now. Which way are you leaning?`,
+      ],
+      avoid,
+    );
   }
-  if (/\?/.test(userMessage)) {
-    return pickOne([
-      'Good question! I’m a local Demo bot right now, so replies stay on your device.',
-      'Definitely! Let’s keep chatting anytime you want to test DMs.',
-    ]);
+
+  // Compliments
+  if (/\b(you're|youre|you are|ur)\s+(so\s+)?(sweet|cool|kind|funny|nice|awesome|great|the best|smart|helpful|cute)\b|\b(love your vibe|good talking to you)\b/.test(t)) {
+    return pickOne(
+      [
+        `Stop, that actually made me smile${uName}! Same right back at you.`,
+        `Aww appreciate you saying that — honestly love chatting with you here.`,
+        `Right back at you! You always bring the best energy to this chat.`,
+      ],
+      avoid,
+    );
   }
-  return pickOne([
-    'Got your message! (Simulated demo bot reply — Supabase Realtime powers live chats.)',
-    `Sounds great! Thanks for messaging ${first} in this local demo.`,
-    'Love that! Let me know what you’re working on next.',
-  ]);
+
+  // Emotional check-in
+  if (/\b(tired|exhausted|sleepy|burnt|burnout|stressed|anxious|sad|down|rough day|bad day|overwhelmed|lonely)\b/.test(t)) {
+    return pickOne(
+      [
+        `Ugh I’m sorry it’s been that kind of day${uName}. Definitely give yourself permission to slow down tonight — want to vent or chat about something lighter?`,
+        `Sending you warm energy. Those days really drain you. Did you get even a small breather today?`,
+      ],
+      avoid,
+    );
+  }
+
+  // Wins / achievements
+  if (/\b(i finally|i passed|i finished|i got the|i landed|good news|promoted|graduated|won|hit my goal)\b/.test(t)) {
+    return pickOne(
+      [
+        `WAIT NO WAY — huge congrats${uName}!! How are you celebrating?`,
+        `Let’s goooo! You worked for that and it paid off. Seriously happy for you!`,
+      ],
+      avoid,
+    );
+  }
+
+  // Continuation phrases ("wbu", "what about you", "tell me more")
+  if (/\b(what about you|how about you|wbu|hbu|and you\??|tell me more|really\??|no way|fr\??)\b/.test(t)) {
+    return pickOne(
+      [
+        `Mostly just catching up on posts and unwinding with a warm drink — been a pretty chill day on my side!`,
+        `Honestly same energy over here! ${isClose ? 'Feels like we’re always on the same wavelength haha.' : 'Always nice checking in with friends on Sparzi.'}`,
+      ],
+      avoid,
+    );
+  }
+
+  // Short yes/no/same continuation after bot question
+  if (botAskedSomething && /^(yeah|yes|yep|yup|nah|nope|not really|same|definitely|totally|for sure|maybe|probably|iced|hot|both|dark mode|light mode)[!. ]*$/.test(t)) {
+    return pickOne(
+      [
+        `Haha knew it! That’s honestly the best answer.`,
+        `I feel that completely — it really does hit different that way.`,
+        `Solid pick${uName}! I’d probably say the exact same thing.`,
+      ],
+      avoid,
+    );
+  }
+
+  // Greetings
+  if (/^(hi|hey|heyy|heyyy|hello|yo|sup|good morning|morning|good evening|good afternoon|what's up|whats up|how are you)\b/.test(t) && raw.length < 48) {
+    return pickOne(
+      isClose
+        ? [
+            `Hey${uName}!! So good hearing from you — how’s your day been treating you?`,
+            `Hiii${uName}! Was just hoping you’d pop back on. What’s new with you?`,
+          ]
+        : [
+            `Hey${uName}! Good to hear from you — ${first} here. How’s your day going?`,
+            `Hi${uName}! Always nice chatting in Sparzi. What are you up to today?`,
+          ],
+      avoid,
+    );
+  }
+
+  // Emoji-only quick messages
+  if (/^[\p{Emoji}\s]+$/u.test(raw) && raw.length <= 12) {
+    if (/[😂🤣😆]/.test(raw)) return pickOne(['Hahaha okay that cracked me up too! What happened?', 'Now I need the backstory behind that laugh 😂'], avoid);
+    if (/[❤️💚💙💛💜🥰💕✨]/.test(raw)) return pickOne(['Aww sending good vibes right back your way 💚', 'Right back at you! Hope your day stays bright.'], avoid);
+    if (/[😢😭😔]/.test(raw)) return pickOne(['Hey, you doing okay? Always here if you wanna talk it out.', 'Sending a virtual hug — rough moment?'], avoid);
+    if (/[😴🥱]/.test(raw)) return pickOne(['Go get some real rest! Tomorrow’s a fresh start.', 'Big sleepy energy — grab a blanket and log off for a bit.'], avoid);
+    return pickOne(['Love that energy! What’s the vibe today?', 'Right there with you!'], avoid);
+  }
+
+  // Photos / videos / posts
+  if (/\b(photo|pic|image|video|reel|shot|post|bubble|sound|music|song)\b/.test(t)) {
+    return pickOne(
+      [
+        `Ooh I love that — honestly the new touches in Sparzi feel so cozy lately.`,
+        `Yes! Seeing real moments and clips from friends is the best part of the feed today.`,
+      ],
+      avoid,
+    );
+  }
+
+  // Open questions
+  if (/\?/.test(raw)) {
+    return pickOne(
+      [
+        `Honestly I’d lean toward whatever feels calmest and most fun for you right now. What’s your gut telling you?`,
+        `Good question — I think it depends on the mood! Tell me what you’re leaning toward first.`,
+      ],
+      avoid,
+    );
+  }
+
+  const snippet = raw.length > 40 ? `${raw.slice(0, 40).replace(/\s+\S*$/, '')}…` : raw;
+  return pickOne(
+    [
+      `Wait I love that — “${snippet}” is super relatable. What made you think of that today?`,
+      `Honestly really appreciate you sharing that${uName}. How’s the rest of your day shaping up?`,
+      `Totally hear you on that! Always fun actually talking like this instead of just scrolling.`,
+    ],
+    avoid,
+  );
 }
 
 export function makeBotComment(
