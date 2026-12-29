@@ -1868,7 +1868,7 @@
   <div class="stage">
     <div id="frame" class="frame" role="application" aria-label="Sparzi Mobile 2.0">
       <header id="topbar" class="topbar" hidden></header>
-      <div id="demobar" class="demo-bar" hidden>v4.6.0 · 30s Reels & 3m Videos · Spark Engine v1.5</div>
+      <div id="demobar" class="demo-bar" hidden>v4.7.0 · Peaceful Piano Reels · Spark Engine v1.5</div>
       <div id="ptr" class="ptr" aria-live="polite" hidden><span class="ptr-pill"><span id="ptrRing" class="ptr-ring"><span id="ptrIco" class="ptr-ico">↓</span></span><span id="ptrTxt">Pull down to refresh…</span></span></div>
       <main id="vp" class="vp"></main>
       <nav id="tabbar" class="tabbar" aria-label="Primary tabs" hidden></nav>
@@ -4603,7 +4603,7 @@
         draft.aud = 'friends';
       }
 
-      const APP_VERSION = '4.6.0';
+      const APP_VERSION = '4.7.0';
       // ---- v2.3.4 Share Demo Link, QR Code & Invite Onboarding ----
       const SHARE_SIGNUP_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html?start=signup';
       const SHARE_DUAL_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/side-by-side.html';
@@ -4924,16 +4924,224 @@
                 <button type="button" class="fs-ig-fol ${isFol?'on':''}" data-r-fl="${idx}">${isFol?'Subscribed':'Follow'}</button>
               </div>
               <p class="fs-ig-cap">${esc(item.caption || item.title)}</p>
-              <div class="fs-ig-audio"><span>♪</span><span>0:30 Reel · Original audio · ${esc(item.creator)}</span></div>
+              <div class="fs-ig-audio" data-r-song="${esc(getReelPianoSong(idx).id)}"><span>♪</span><span>“${esc(getReelPianoSong(idx).title)}” · Calm Piano · 0:30 Reel</span></div>
             </div>
             <div class="fs-prog-track" aria-hidden="true"><i class="fs-prog-fill" data-r-prog="${idx}"></i></div>
           </div>
         </section>`;
       }
 
+      // ---- v4.7.0 Peaceful & Calming Piano Synthesizer for Reels (10 Unique Songs) ----
+      const REEL_PIANO_SONGS = [
+        { id:'moonlight-meadow', title:'Moonlight Meadow', key:'C major', bpm:66, feel:'arpeggio',
+          chords:[[48,55,60,64],[45,52,57,60],[41,48,53,57],[43,50,55,59]],
+          melody:[[72,76,74,72],[69,72,76,74],[69,72,69,67],[67,71,74,72]] },
+        { id:'rain-on-glass', title:'Rain on Glass', key:'D major', bpm:60, feel:'nocturne',
+          chords:[[50,57,62,66],[47,54,59,62],[43,50,55,59],[45,52,57,61]],
+          melody:[[74,78,76,74],[71,74,73,69],[67,71,74,71],[69,73,76,73]] },
+        { id:'golden-stillness', title:'Golden Stillness', key:'F major', bpm:72, feel:'cradle',
+          chords:[[41,48,53,57],[48,55,60,64],[46,53,58,62],[45,52,57,60]],
+          melody:[[69,72,77,76],[72,76,79,76],[70,74,77,74],[69,72,76,72]] },
+        { id:'twilight-harbor', title:'Twilight Harbor', key:'G major', bpm:58, feel:'broken',
+          chords:[[43,50,55,59],[40,47,52,55],[48,55,60,64],[45,52,57,62]],
+          melody:[[71,74,79,76],[71,74,76,71],[72,76,79,76],[74,72,71,69]] },
+        { id:'morning-dew', title:'Morning Dew', key:'Eb major', bpm:74, feel:'arpeggio',
+          chords:[[51,58,63,67],[48,55,60,63],[44,51,56,60],[46,53,58,62]],
+          melody:[[75,79,77,75],[72,75,79,77],[72,75,72,70],[70,74,77,75]] },
+        { id:'quiet-pines', title:'Quiet Pines', key:'Bb major', bpm:64, feel:'waltz',
+          chords:[[46,53,58,62],[43,50,55,58],[51,58,63,67],[41,48,53,57]],
+          melody:[[70,74,77],[70,74,72],[75,74,70],[69,72,74]] },
+        { id:'cloud-drift', title:'Cloud Drift', key:'A major', bpm:65, feel:'cradle',
+          chords:[[45,52,57,61],[42,49,54,57],[50,57,62,66],[40,47,52,56]],
+          melody:[[73,76,78,76],[71,73,76,73],[74,78,81,78],[71,73,76,74]] },
+        { id:'starlight-lullaby', title:'Starlight Lullaby', key:'Ab major', bpm:56, feel:'nocturne',
+          chords:[[44,51,56,60],[41,48,53,56],[49,56,61,65],[43,51,55,58]],
+          melody:[[68,72,75,73],[68,72,75,72],[73,77,80,77],[75,73,72,70]] },
+        { id:'lantern-reflection', title:'Lantern Reflection', key:'E major', bpm:69, feel:'broken',
+          chords:[[40,47,52,56],[49,56,61,64],[45,52,57,61],[47,54,59,63]],
+          melody:[[76,75,73,71],[73,76,80,76],[73,76,75,73],[71,75,78,76]] },
+        { id:'soft-horizon', title:'Soft Horizon', key:'Db major', bpm:62, feel:'waltz',
+          chords:[[49,56,61,65],[46,53,58,61],[42,49,54,58],[44,51,56,60]],
+          melody:[[73,77,80],[70,73,77],[70,73,75],[72,75,77]] }
+      ];
+      let fsPianoOffset = Math.floor(Math.random() * REEL_PIANO_SONGS.length);
+      let reelPianoCtx = null, reelPianoMaster = null, reelPianoTimer = null, reelPianoActiveId = null, reelPianoStep = 0;
+
+      function getReelPianoSong(slideIdx) {
+        return REEL_PIANO_SONGS[Math.abs(Math.floor(slideIdx) + fsPianoOffset) % REEL_PIANO_SONGS.length];
+      }
+      function midiToFreq(m) { return 440 * Math.pow(2, (m - 69) / 12); }
+
+      function ensureReelPianoGraph() {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return null;
+        if (!reelPianoCtx || reelPianoCtx.state === 'closed') {
+          reelPianoCtx = new AC();
+          const master = reelPianoCtx.createGain();
+          master.gain.value = 0.0001;
+
+          // Warm felt-piano lowpass tone shaping
+          const lpf = reelPianoCtx.createBiquadFilter();
+          lpf.type = 'lowpass';
+          lpf.frequency.value = 1650;
+          lpf.Q.value = 0.5;
+
+          // Soft cozy room echo/reverb bus
+          const delay = reelPianoCtx.createDelay(1.0);
+          delay.delayTime.value = 0.36;
+          const fb = reelPianoCtx.createGain();
+          fb.gain.value = 0.28;
+          const wetLpf = reelPianoCtx.createBiquadFilter();
+          wetLpf.type = 'lowpass';
+          wetLpf.frequency.value = 1100;
+          const wetGain = reelPianoCtx.createGain();
+          wetGain.gain.value = 0.34;
+
+          master.connect(lpf);
+          lpf.connect(reelPianoCtx.destination);
+          lpf.connect(delay);
+          delay.connect(wetLpf);
+          wetLpf.connect(fb);
+          fb.connect(delay);
+          wetLpf.connect(wetGain);
+          wetGain.connect(reelPianoCtx.destination);
+
+          reelPianoMaster = master;
+        }
+        if (reelPianoCtx.state === 'suspended') {
+          try { reelPianoCtx.resume(); } catch {}
+        }
+        return { ctx: reelPianoCtx, master: reelPianoMaster };
+      }
+
+      function playFeltPianoNote(midi, durSec = 2.8, vel = 0.14, delayOffset = 0) {
+        if (!reelPianoCtx || !reelPianoMaster || reelPianoCtx.state !== 'running') return;
+        const now = reelPianoCtx.currentTime + Math.max(0, delayOffset);
+        const freq = midiToFreq(midi);
+
+        // Fundamental (warm body) + soft 2nd harmonic + gentle 3rd harmonic sparkle
+        const osc1 = reelPianoCtx.createOscillator();
+        const osc2 = reelPianoCtx.createOscillator();
+        const osc3 = reelPianoCtx.createOscillator();
+        osc1.type = 'sine';
+        osc2.type = 'triangle';
+        osc3.type = 'sine';
+        osc1.frequency.setValueAtTime(freq, now);
+        osc2.frequency.setValueAtTime(freq * 2, now);
+        osc3.frequency.setValueAtTime(freq * 3, now);
+
+        const g1 = reelPianoCtx.createGain();
+        const g2 = reelPianoCtx.createGain();
+        const g3 = reelPianoCtx.createGain();
+        const env = reelPianoCtx.createGain();
+
+        g1.gain.value = 0.72;
+        g2.gain.value = 0.16;
+        g3.gain.value = 0.05;
+
+        const peak = Math.max(0.01, Math.min(0.28, vel));
+        const atk = 0.018;
+        env.gain.setValueAtTime(0.0001, now);
+        env.gain.linearRampToValueAtTime(peak, now + atk);
+        env.gain.exponentialRampToValueAtTime(peak * 0.42, now + atk + 0.28);
+        env.gain.exponentialRampToValueAtTime(0.0001, now + durSec);
+
+        osc1.connect(g1); g1.connect(env);
+        osc2.connect(g2); g2.connect(env);
+        osc3.connect(g3); g3.connect(env);
+        env.connect(reelPianoMaster);
+
+        osc1.start(now); osc2.start(now); osc3.start(now);
+        const end = now + durSec + 0.06;
+        osc1.stop(end); osc2.stop(end); osc3.stop(end);
+      }
+
+      function stopReelPianoMusic() {
+        if (reelPianoTimer) { clearInterval(reelPianoTimer); reelPianoTimer = null; }
+        reelPianoActiveId = null;
+        if (reelPianoCtx && reelPianoMaster && reelPianoCtx.state !== 'closed') {
+          try {
+            const now = reelPianoCtx.currentTime;
+            reelPianoMaster.gain.cancelScheduledValues(now);
+            reelPianoMaster.gain.setValueAtTime(Math.max(0.0001, reelPianoMaster.gain.value), now);
+            reelPianoMaster.gain.exponentialRampToValueAtTime(0.0001, now + 0.22);
+          } catch {}
+        }
+      }
+
+      function startReelPianoForSlide(slideIdx) {
+        const host = document.getElementById('fsVideoHost');
+        if (!host || host.hidden || state.settings.audioMutedByDefault) {
+          stopReelPianoMusic();
+          return;
+        }
+        const song = getReelPianoSong(slideIdx);
+        if (reelPianoActiveId === song.id && reelPianoTimer) return;
+        stopReelPianoMusic();
+
+        const g = ensureReelPianoGraph();
+        if (!g) return;
+        reelPianoActiveId = song.id;
+        reelPianoStep = 0;
+
+        // Smooth fade-in
+        try {
+          const now = g.ctx.currentTime;
+          g.master.gain.cancelScheduledValues(now);
+          g.master.gain.setValueAtTime(0.0001, now);
+          g.master.gain.linearRampToValueAtTime(0.95, now + 0.45);
+        } catch {}
+
+        const beatMs = Math.round((60 / song.bpm) * 1000);
+        const beatsPerBar = song.feel === 'waltz' ? 3 : 4;
+
+        const playStep = () => {
+          if (!reelPianoActiveId || reelPianoActiveId !== song.id) return;
+          const hNow = document.getElementById('fsVideoHost');
+          if (!hNow || hNow.hidden || state.settings.audioMutedByDefault || document.visibilityState !== 'visible') {
+            stopReelPianoMusic();
+            return;
+          }
+          const bar = Math.floor(reelPianoStep / beatsPerBar) % song.chords.length;
+          const beat = reelPianoStep % beatsPerBar;
+          const chord = song.chords[bar];
+          const mel = song.melody[bar];
+
+          if (song.feel === 'nocturne') {
+            if (beat === 0) playFeltPianoNote(chord[0], 4.2, 0.14, 0);
+            else if (beat === 1) { playFeltPianoNote(chord[1], 3.1, 0.08, 0); playFeltPianoNote(chord[2], 3.1, 0.07, 0.09); }
+            else if (beat === 2) playFeltPianoNote(chord[3], 2.8, 0.08, 0);
+            else playFeltPianoNote(chord[2], 2.4, 0.06, 0);
+          } else if (song.feel === 'waltz') {
+            if (beat === 0) playFeltPianoNote(chord[0], 3.6, 0.14, 0);
+            else { playFeltPianoNote(chord[1], 2.2, 0.07, 0); playFeltPianoNote(chord[2], 2.2, 0.065, 0.03); }
+          } else if (song.feel === 'cradle') {
+            const n = chord[beat === 0 ? 0 : beat === 1 ? 2 : beat === 2 ? 1 : 3];
+            playFeltPianoNote(n, 3.4, beat === 0 ? 0.14 : 0.085, 0);
+          } else if (song.feel === 'broken') {
+            const order = [0, 2, 1, 3];
+            playFeltPianoNote(chord[order[beat % order.length]], 3.2, beat === 0 ? 0.14 : 0.085, 0);
+          } else {
+            // arpeggio
+            playFeltPianoNote(chord[beat % chord.length], 3.3, beat === 0 ? 0.14 : 0.09, 0);
+          }
+
+          // Gentle lyrical melody note
+          if (mel && mel[beat] !== undefined && (beat !== 3 || song.feel !== 'nocturne' || reelPianoStep % 8 === 7)) {
+            const velMel = (beat === 0 ? 0.13 : 0.10) + (Math.sin(reelPianoStep) * 0.012);
+            playFeltPianoNote(mel[beat], 3.1, velMel, 0.025);
+          }
+          reelPianoStep++;
+        };
+
+        playStep();
+        reelPianoTimer = setInterval(playStep, beatMs);
+      }
+
       function closeFullScreenReels() {
         const host = document.getElementById('fsVideoHost');
         if (fsSingleTapTimer) { clearTimeout(fsSingleTapTimer); fsSingleTapTimer = null; }
+        stopReelPianoMusic();
         if (fsReelObserver) { try { fsReelObserver.disconnect(); } catch {} fsReelObserver = null; }
         if (host) {
           host.querySelectorAll('video').forEach(v => { try { v.pause(); v.removeAttribute('src'); v.load(); } catch {} });
@@ -5000,6 +5208,7 @@
           seed.push(...more);
         }
         if (!seed.length) return;
+        fsPianoOffset = (fsPianoOffset + 1 + Math.floor(Math.random() * 5)) % REEL_PIANO_SONGS.length;
         fsReelItems = seed;
         fsActiveIdx = 0;
 
@@ -5161,9 +5370,10 @@
           state.settings.audioMutedByDefault = !state.settings.audioMutedByDefault;
           const m = state.settings.audioMutedByDefault;
           fsMuteBtn.textContent = m ? '🔇' : '🔊';
-          sc.querySelectorAll('video.fs-video').forEach(v => { v.muted = m; });
+          sc.querySelectorAll('video.fs-video').forEach(v => { v.muted = true; });
+          if (m) stopReelPianoMusic(); else startReelPianoForSlide(fsActiveIdx);
           saveSoon();
-          toast(m ? 'Reels muted' : 'Reels sound on');
+          toast(m ? 'Piano music muted' : `♪ Playing “${getReelPianoSong(fsActiveIdx).title}”`);
         };
         let lastReelTap = 0;
         if (fsSingleTapTimer) { clearTimeout(fsSingleTapTimer); fsSingleTapTimer = null; }
@@ -5194,11 +5404,14 @@
             if (host.hidden) return;
             if (vid.paused) {
               ensureVideoSrc(vid);
+              vid.muted = true;
               tryAutoPlayVideo(vid);
               if (slide) slide.classList.remove('paused');
+              startReelPianoForSlide(fsActiveIdx);
             } else {
               try { vid.pause(); } catch {}
               if (slide) slide.classList.add('paused');
+              stopReelPianoMusic();
             }
           }, 260);
         });
@@ -5254,6 +5467,8 @@
               if (en.isIntersecting && en.intersectionRatio >= 0.6) {
                 fsActiveIdx = idx;
                 syncReelWindow(idx);
+                v.muted = true;
+                startReelPianoForSlide(idx);
                 const _ci = host.querySelector('#fsCmtInp'); if (_ci) _ci.placeholder = 'Add a comment…';
                 en.target.classList.remove('paused');
                 pauseAllVideos(v);
@@ -5275,7 +5490,9 @@
           if (firstItem && firstItem.startAt > 0.2) {
             try { firstVid.currentTime = firstItem.startAt; } catch {}
           }
+          firstVid.muted = true;
           tryAutoPlayVideo(firstVid);
+          startReelPianoForSlide(0);
         }
       }
 
@@ -5403,6 +5620,7 @@
       function openChangelog() {
         const h = document.getElementById('modalHost'); h.hidden = false;
         const items = [
+          ['v4.7.0 Peaceful & Calming Piano Music for Reels', 'Added a warm felt-piano Web Audio synthesizer with 10 distinct original calming piano compositions (Moonlight Meadow, Rain on Glass, Golden Stillness, Twilight Harbor, Morning Dew, Quiet Pines, Cloud Drift, Starlight Lullaby, Lantern Reflection, Soft Horizon). Every Reel plays a different peaceful piano song with soft reverb/echo, shows the song title right on the Reel, automatically silences the underlying video track to prevent clashing audio, syncs with play/pause and the sound toggle, and cleanly fades out on swipe or close.'],
           ['v4.6.0 30-Second Reels & 3-Minute Videos', 'Updated just Reels to 30 seconds (0:30) while keeping all regular Watch and feed videos at 3 minutes (3:00 / 180s). The full-screen Reels player caps each Reel smoothly at 0:30 with a scaled 0:00–0:30 progress bar and auto-advance/loop, tags Reels as 0:30 · REEL, updates upload/Studio rules (Reels ≤ 30s, Videos up to 3:00), and cleanly relabels regular 3:00 Watch/feed videos as full videos (not Reels). Includes automatic migration for cached state.'],
           ['v4.5.0 Bot Social ML (Mutual Affinity & Honest Exchanges)', 'Introduced on-device Bot Social ML v1.0: the more you post/interact and the more bots post, the stronger mutual You↔Bot and Bot↔Bot interest grows using soft saturation damping and shared topic memory (#tags). Replies evolve from New → Curious → Warm → Connected → Close Circle, becoming more genuine, candid, and topic-aware. High-affinity peer bots drop honest Bot-to-Bot comments on fresh posts. Added affinity badges on bot comments and a live Bot Social ML dashboard card in Settings.'],
           ['v4.4.0 10-Min Fresh Bot Drops & 30-Min New Circles', 'Every 10 minutes (aligned to the clock so it also catches up on reopen), bots automatically publish a fresh 3-pack: 1 new post or interactive poll, 1 unique picture, and 1 unique video (synced to Watch). Every 30 minutes, bots also launch a brand-new Circle group with channels, rules, and a starter welcome post. Includes live MM:SS countdown bars, a non-jarring floating pill when scrolled down, and instant Drop Now / + New Now controls. Pauses cleanly in Public Mode.'],
@@ -14760,7 +14978,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
       document.addEventListener('visibilitychange', () => {
         if (document.visibilityState === 'hidden') {
           try { flushPendingSave(); } catch {}
-          try { pauseAllVideos(); stopActiveProcMedia(); } catch {}
+          try { pauseAllVideos(); stopActiveProcMedia(); stopReelPianoMusic(); } catch {}
           return;
         }
         if (document.visibilityState === 'visible' && state.auth && state.user) {
