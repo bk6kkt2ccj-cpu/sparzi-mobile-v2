@@ -413,22 +413,22 @@ export function SettingsPrivacyScreen() {
             Demo Data & Account
           </Text>
           <ActionButton
-            label="Export Demo JSON"
+            label="Export Beta JSON"
             variant="secondary"
             onPress={handleOpenExport}
-            accessibilityLabel="Preview and export demo JSON summary"
+            accessibilityLabel="Preview and export beta JSON summary"
           />
           <ActionButton
-            label="Reset Demo Data"
+            label="Reset Beta Data"
             variant="ghost"
             onPress={() => setResetModalOpen(true)}
-            accessibilityLabel="Reset demo data to defaults"
+            accessibilityLabel="Reset beta data to defaults"
           />
           <ActionButton
-            label="Sign Out"
+            label="Sign Out of Beta"
             variant="danger"
             onPress={() => dispatch({ type: 'LOGOUT' })}
-            accessibilityLabel="Sign out of demo account"
+            accessibilityLabel="Sign out of beta account"
           />
         </View>
 
@@ -518,7 +518,7 @@ export function SettingsPrivacyScreen() {
               { backgroundColor: palette.cardSurface, borderColor: palette.borderStrong },
             ]}
           >
-            <Text style={[typeScale.title, { color: palette.textPrimary }]}>Reset Demo Data?</Text>
+            <Text style={[typeScale.title, { color: palette.textPrimary }]}>Reset Beta Data?</Text>
             <Text style={[typeScale.body, { color: palette.textSecondary }]}>
               This restores seed posts, Circles, messages, settings, and clears local reports and
               blocks.
