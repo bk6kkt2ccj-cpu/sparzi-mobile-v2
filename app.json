@@ -1,8 +1,8 @@
 {
   "expo": {
-    "name": "Sparzi",
+    "name": "Sparzi Beta",
     "slug": "sparzi-mobile-v2",
-    "version": "3.0.0",
+    "version": "5.0.0-beta.1",
     "orientation": "default",
     "userInterfaceStyle": "dark",
     "backgroundColor": "#080D18",
@@ -16,7 +16,7 @@
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.sparzi.mobile.v2",
-      "buildNumber": "2",
+      "buildNumber": "3",
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false
       },
