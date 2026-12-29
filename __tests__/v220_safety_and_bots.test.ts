@@ -27,6 +27,11 @@ import {
   STANDARD_VIDEO_MAX_DURATION_SEC,
 } from '../src/utils/mediaPicker.ts';
 import {
+  getReelPianoSong,
+  midiToFreq,
+  REEL_PIANO_SONGS,
+} from '../src/utils/reelPiano.ts';
+import {
   canDmUser,
   checkMessageSafety,
   evaluateAgeGateFailSafe,
@@ -219,5 +224,20 @@ describe('Sparzi v2.2.0 — security, safety & Devon Brooks Adult Demo', () => {
     assert.deepEqual(classifyVideoDuration(31), { kind: 'video', isReel: false, maxAllowedSec: 180 });
     assert.deepEqual(classifyVideoDuration(180), { kind: 'video', isReel: false, maxAllowedSec: 180 });
     assert.deepEqual(classifyVideoDuration(181), { kind: 'too_long', isReel: false, maxAllowedSec: 180 });
+  });
+
+  it('assigns a different peaceful calming piano song to each Reel slide', () => {
+    assert.equal(REEL_PIANO_SONGS.length, 10);
+    const titles = new Set(REEL_PIANO_SONGS.map((s) => s.title));
+    assert.equal(titles.size, REEL_PIANO_SONGS.length);
+    assert.equal(midiToFreq(69), 440);
+    for (let i = 0; i < 20; i++) {
+      const a = getReelPianoSong(i, 3);
+      const b = getReelPianoSong(i + 1, 3);
+      assert.notEqual(a.id, b.id);
+      assert.ok(a.bpm >= 50 && a.bpm <= 80);
+      a.chords.flat().forEach((n) => assert.ok(n >= 36 && n <= 84));
+      a.melody.flat().forEach((n) => assert.ok(n >= 60 && n <= 88));
+    }
   });
 });
