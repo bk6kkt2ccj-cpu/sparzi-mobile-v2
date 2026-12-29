@@ -1,12 +1,12 @@
 {
   "app": "Sparzi Mobile Beta",
   "url": "https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html",
-  "currentVersion": "5.2.0-beta.1",
+  "currentVersion": "5.2.1-beta.1",
   "cadence": {
     "status": "paused",
     "note": "Scheduled biweekly Tuesday mini-fixes and end-of-month major updates are paused for now. Updates ship on demand."
   },
   "lastUpdated": "2026-12-29",
-  "latestReleaseNotes": "v5.2.0-beta.1: Smarter human-like Bot Conversation AI v2.0 (persona voices, time-of-day awareness, A/B choices, continuations, emoji reactions, compliments/wins, Bot Social ML warmth & 12-turn anti-repeat), cute incoming message receive chime + soft typing sound effect in Messages (with Settings previews), Spark Engine v1.7 (conversation-depth bonus, author diversity dampening, Bot Social ML affinity sync), freshDrops Youth Safety fix, null-safe guards, and expanded pagehide timer/audio teardown.",
+  "latestReleaseNotes": "v5.2.1-beta.1: Performance, smoothness & anti-crash firmware update \u2014 content-visibility: auto on scrolling cards, removed 60fps GPU backdrop-filter readback from animated Sierra AI bubbles & high-opacity bars, auto-released offscreen video decoders (max 2 live buffers for iOS/Android RAM safety), disconnected observers on tab switches, added automatic storage bounds & debounced vault snapshots, eliminated idle countdown DOM churn, and strengthened pagehide cleanup.",
   "channel": "beta"
 }

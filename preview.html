@@ -136,7 +136,7 @@
     .topbar {
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
       padding: calc(8px + env(safe-area-inset-top)) calc(14px + env(safe-area-inset-right)) 8px calc(14px + env(safe-area-inset-left));
-      background: rgba(17, 24, 39, 0.96); backdrop-filter: blur(10px); border-bottom: 1px solid rgba(148, 163, 184, 0.15); flex-shrink: 0;
+      background: rgba(17, 24, 39, 0.98); border-bottom: 1px solid rgba(148, 163, 184, 0.15); flex-shrink: 0;
     }
     .brand-word { font-size: 27px; font-weight: 900; font-style: italic; letter-spacing: -.05em; }
     .brand-dot { color: #4EFF85; font-style: normal; }
@@ -167,7 +167,7 @@
       display: grid; grid-template-columns: repeat(5, 1fr); align-items: center;
       width: 100%; margin: 0; padding: 6px calc(6px + env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) calc(6px + env(safe-area-inset-left));
       border-radius: 0;
-      background: rgba(15, 20, 30, 0.98); backdrop-filter: blur(10px);
+      background: rgba(15, 20, 30, 0.99);
       border-top: 1px solid rgba(148, 163, 184, 0.18);
       flex-shrink: 0;
     }
@@ -973,6 +973,7 @@
       background: rgba(239, 68, 68, 0.92); color: #FFF; font-size: 10.5px; font-weight: 900; letter-spacing: 0.4px;
       box-shadow: 0 2px 10px rgba(239, 68, 68, 0.45);
     }
+    #vp article.card { content-visibility: auto; contain-intrinsic-size: auto 360px; }
     .live-dot { width: 7px; height: 7px; border-radius: 99px; background: #FFF; animation: livePulse 1.3s ease-in-out infinite; }
     .live-card {
       width: 218px; flex-shrink: 0; padding: 0; overflow: hidden; border-radius: 18px;
@@ -989,15 +990,14 @@
       border-radius: 56% 44% 52% 48% / 48% 55% 45% 52%;
       border: 1.5px solid rgba(255, 255, 255, 0.58);
       background: radial-gradient(circle at 32% 28%, rgba(255,255,255,0.22) 0%, rgba(255,255,255,0.02) 42%, rgba(78,255,133,0.06) 72%, rgba(56,189,248,0.16) 100%);
-      backdrop-filter: blur(2px);
-      -webkit-backdrop-filter: blur(2px);
+      /* GPU-fast crystal glass without 60fps backdrop readback */
       box-shadow:
         0 0 12px rgba(255, 255, 255, 0.14),
         inset 0 0 8px rgba(255, 255, 255, 0.24),
         inset 3px 4px 10px rgba(78, 255, 133, 0.20),
         inset -4px -5px 11px rgba(56, 189, 248, 0.26);
       animation: sierraFloat 4.2s ease-in-out infinite, sierraMorph 6.4s ease-in-out infinite;
-      will-change: transform, border-radius, box-shadow;
+      will-change: transform;
       flex-shrink: 0;
     }
     body.light .sierra-bubble {
@@ -2272,7 +2272,7 @@
   <div class="stage">
     <div id="frame" class="frame" role="application" aria-label="Sparzi Mobile 2.0">
       <header id="topbar" class="topbar" hidden></header>
-      <div id="demobar" class="demo-bar" hidden>BETA v5.2.0-beta.1 · Smarter Bot AI · Spark Engine v1.7</div>
+      <div id="demobar" class="demo-bar" hidden>BETA v5.2.1-beta.1 · Smooth Perf Firmware · Spark Engine v1.7</div>
       <div id="ptr" class="ptr" aria-live="polite" hidden><span class="ptr-pill"><span id="ptrRing" class="ptr-ring"><span id="ptrIco" class="ptr-ico">↓</span></span><span id="ptrTxt">Pull down to refresh…</span></span></div>
       <main id="vp" class="vp"></main>
       <nav id="tabbar" class="tabbar" aria-label="Primary tabs" hidden></nav>
@@ -3231,14 +3231,85 @@
         if (_saveTimer) return;
         _saveTimer = setTimeout(() => { _saveTimer = null; if (_saveDirty) { _saveDirty = false; save(); } }, delayMs);
       };
+      let _vaultSnapTimer = null;
+      let _vaultSnapDirty = false;
+      const scheduleVaultSnapshot = () => {
+        if (!state.auth || !state.user || !state.user.isCustomAccount) return;
+        _vaultSnapDirty = true;
+        if (_vaultSnapTimer) return;
+        _vaultSnapTimer = setTimeout(() => {
+          _vaultSnapTimer = null;
+          if (_vaultSnapDirty) {
+            _vaultSnapDirty = false;
+            try { persistActiveAccountSnapshot(); } catch {}
+          }
+        }, 1200);
+      };
+      const flushVaultSnapshot = () => {
+        if (_vaultSnapTimer) { clearTimeout(_vaultSnapTimer); _vaultSnapTimer = null; }
+        if (_vaultSnapDirty) {
+          _vaultSnapDirty = false;
+          try { persistActiveAccountSnapshot(); } catch {}
+        }
+      };
+      function trimStateForStorage() {
+        try {
+          const uid = state.user?.id || '';
+          const pinId = state.user?.pinnedPostId || '';
+          if (Array.isArray(state.notifs) && state.notifs.length > 100) {
+            state.notifs = state.notifs.slice(0, 100);
+          }
+          if (Array.isArray(state.convs)) {
+            state.convs.forEach(c => {
+              if (c && Array.isArray(c.msgs) && c.msgs.length > 120) {
+                c.msgs = c.msgs.slice(-120);
+              }
+            });
+          }
+          if (Array.isArray(state.posts) && state.posts.length > 160) {
+            const keep = [];
+            const extra = [];
+            for (const p of state.posts) {
+              if (!p) continue;
+              const protectedPost = p.authorId === uid || p.id === pinId || p.saved || p.liked || p.resparked || (Array.isArray(p.comments) && p.comments.length > 0 && p.authorId === uid);
+              if (protectedPost) keep.push(p);
+              else extra.push(p);
+            }
+            const allowExtra = Math.max(40, 160 - keep.length);
+            state.posts = [...keep, ...extra.slice(0, allowExtra)];
+          }
+          if (Array.isArray(state.watch) && state.watch.length > 70) {
+            const keepW = [];
+            const extraW = [];
+            for (const w of state.watch) {
+              if (!w) continue;
+              if (w.creatorId === uid || w.isUserPost || w.saved || w.idbKey) keepW.push(w);
+              else extraW.push(w);
+            }
+            state.watch = [...keepW, ...extraW.slice(0, Math.max(20, 70 - keepW.length))];
+          }
+          if (Array.isArray(state.circles) && state.circles.length > 50) {
+            const keepC = [];
+            const extraC = [];
+            for (const c of state.circles) {
+              if (!c) continue;
+              if (c.joined || !String(c.id || '').startsWith('c-auto-')) keepC.push(c);
+              else extraC.push(c);
+            }
+            state.circles = [...keepC, ...extraC.slice(0, Math.max(12, 50 - keepC.length))];
+          }
+        } catch {}
+      }
       const flushPendingSave = () => {
         if (_saveTimer) { clearTimeout(_saveTimer); _saveTimer = null; }
         if (_saveDirty) { _saveDirty = false; save(); }
+        flushVaultSnapshot();
       };
       const save = () => {
         if (_saveTimer) { clearTimeout(_saveTimer); _saveTimer = null; }
         _saveDirty = false;
         try {
+          trimStateForStorage();
           const cleanPosts = state.posts.map(p => {
             if (!p || !p.media) return p;
             if (p.media.idbKey) {
@@ -3260,7 +3331,7 @@
             localStorage.setItem(KEY, JSON.stringify(payload));
           } catch {
             // Only strip embedded media from the persisted copy if KEY itself hit quota; never wipe active in-memory posts
-            const textOnly = cleanPosts.map(p => (p.media ? Object.assign({}, p, { media: null }) : p));
+            const textOnly = cleanPosts.slice(0, 75).map(p => (p && p.media ? Object.assign({}, p, { media: null }) : p));
             try {
               localStorage.setItem(KEY, JSON.stringify(Object.assign({}, state, { posts: textOnly, watch: cleanWatch })));
               if (!quotaWarned && typeof toast === 'function') {
@@ -3269,7 +3340,7 @@
               }
             } catch {}
           }
-          try { persistActiveAccountSnapshot(); } catch {}
+          scheduleVaultSnapshot();
           if (syncChan) { try { syncChan.postMessage({ type: 'sync', from: TAB_ID, ts: Date.now() }); } catch {} }
         } catch {}
       };
@@ -3289,7 +3360,7 @@
             state.posts.forEach(lp => { if (lp.media && String(lp.media.uri || '').startsWith('blob:')) blobMap[lp.id] = lp.media; });
             state.posts = inc.posts.map(ip => (blobMap[ip.id] && !ip.media) ? Object.assign({}, ip, { media: blobMap[ip.id] }) : ip);
           }
-          if (Array.isArray(inc.notifs)) state.notifs = inc.notifs;
+          if (Array.isArray(inc.notifs)) state.notifs = inc.notifs.slice(0, 100);
           if (Array.isArray(inc.convs)) state.convs = inc.convs;
           if (Array.isArray(inc.friendIds)) state.friendIds = inc.friendIds;
           if (Array.isArray(inc.incomingFriendIds)) state.incomingFriendIds = inc.incomingFriendIds;
@@ -5008,9 +5079,9 @@
         draft.aud = 'friends';
       }
 
-      const APP_VERSION = '5.2.0-beta.1';
+      const APP_VERSION = '5.2.1-beta.1';
       const RELEASE_CHANNEL = 'beta';
-      const BUILD_ID = '2026.12.29-b13';
+      const BUILD_ID = '2026.12.29-b14';
       // ---- v2.3.4 Share Demo Link, QR Code & Invite Onboarding ----
       const SHARE_SIGNUP_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html?start=signup';
       const SHARE_DUAL_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/side-by-side.html';
@@ -6029,6 +6100,7 @@
       function openChangelog() {
         const h = document.getElementById('modalHost'); h.hidden = false;
         const items = [
+          ['v5.2.1-beta.1 Performance, Smoothness & Anti-Crash Firmware Update', 'Eliminated mobile lag and crash risks across the app: added offscreen layout/paint skipping (content-visibility: auto) on feed cards, removed 60fps GPU backdrop-filter readback from animated Sierra AI bubbles and nearly-opaque header/tab bars, automatically released offscreen video decoder buffers while scrolling (max 2 live decoders for iOS/Android RAM safety), disconnected lingering IntersectionObservers when switching tabs, debounced heavy account vault snapshots, added automatic storage bounds on posts/notifications/messages/watch/circles so localStorage stays fast forever, reduced idle countdown DOM churn, and strengthened pagehide teardown.'],
           ['v5.2.0-beta.1 Smarter Bot AI, Message Receive/Typing Sounds & Spark Engine v1.7', 'Upgraded bot AI to Conversation AI v2.0 for warmer, more human-like replies with personality-driven voices, time-of-day awareness, A/B choice recommendations, short follow-up continuity, emoji reactions, compliments/wins recognition, Bot Social ML warmth scaling, and 12-turn anti-repeat memory. Added a cute incoming-message chime whenever a reply arrives plus a gentle soft bubble-tap typing sound while composing in Messages (with Receive & Typing preview buttons in Settings). Upgraded Spark Engine to v1.7 with conversation-depth engagement bonuses, bounded author diversity dampening, and live Bot Social ML affinity boosting in Home Feed ranking. Fixed a freshDrops Youth Safety tag check gap, added null-safe post/friend guards, cleaned up leftover Demo bot chat tags, and expanded pagehide timer & audio cleanup for smooth crash-free performance.'],
           ['v5.1.3-beta.1 Mobile Instant-Message Chat Bubbles', 'Redesigned chat messages into sleek, rounded iMessage-style mobile bubbles themed with Sparzi’s emerald-to-cyan brand palette. Your sent bubbles feature a glossy emerald-teal gradient with a curved corner tail and delivery checkmark; received bubbles feature soft frosted slate/sky glass with a subtle tail. Moved timestamps and compact reactions cleanly outside the bubble for a true native texting feel across Dark and Light modes.'],
           ['v5.1.2-beta.1 Cute Interactive Sound Effects', 'Added warm, playful Web Audio sound effects for posting (rising marimba sparkle), liking posts & comments (cute bubble-pop + chime), submitting comments (double droplet chime), reposting (bouncy loop chime), sending messages/shares to friends (silk bloop-up), and swiping down to refresh the Home Feed (sparkling swirl). Includes a Cute Sound Effects toggle and tap-to-preview buttons in Settings.'],
@@ -8641,11 +8713,13 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           if (old) old.remove();
           return;
         }
+        const label = `✨ ${pendingTenMinCount} new bot ${pendingTenMinCount === 1 ? 'drop' : 'drops'} · Tap to view`;
+        if (old && old.textContent === label) return;
         const btn = old || document.createElement('button');
         btn.id = 'tenMinDropPill';
         btn.type = 'button';
         btn.className = 'new-drop-pill';
-        btn.innerHTML = `✨ ${pendingTenMinCount} new bot ${pendingTenMinCount === 1 ? 'drop' : 'drops'} · Tap to view`;
+        btn.textContent = label;
         btn.onclick = () => {
           pendingTenMinCount = 0;
           btn.remove();
@@ -8864,6 +8938,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
       }
 
       function updateCadenceCountdowns() {
+        if (state.screen !== 'home' && state.screen !== 'circles' && state.screen !== 'settings') return;
         const nowMs = Date.now();
         const t10 = document.getElementById('tenMinCountdown');
         const t10s = document.getElementById('vbTenMinCd');
@@ -10848,11 +10923,22 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
                   const p = v.play();
                   if (p && typeof p.catch === 'function') p.catch(() => {});
                 } catch {}
-              } else if (!en.isIntersecting && !v.paused) {
-                try { v.pause(); } catch {}
+              } else if (!en.isIntersecting) {
+                if (!v.paused) { try { v.pause(); } catch {} }
+                // Release decoded hardware video buffers promptly when scrolled away (prevents mobile RAM bloat/crashes)
+                const rr = v.getBoundingClientRect();
+                if ((rr.bottom < -180 || rr.top > window.innerHeight + 180) && typeof releaseVideoEl === 'function') {
+                  releaseVideoEl(v);
+                }
+                // Enforce soft cap of at most 2 loaded offscreen <video> buffers in feed/watch
+                const loaded = Array.from(document.querySelectorAll('#vp video.bot-video')).filter(x => x.getAttribute('src'));
+                if (loaded.length > 2) {
+                  loaded.sort((a, b) => Math.abs(b.getBoundingClientRect().top) - Math.abs(a.getBoundingClientRect().top));
+                  loaded.slice(0, loaded.length - 2).forEach(x => { if (x.paused && typeof releaseVideoEl === 'function') releaseVideoEl(x); });
+                }
               }
             });
-          }, { threshold: [0.1, 0.65] });
+          }, { threshold: [0, 0.1, 0.65] });
         }
         root.querySelectorAll('video.bot-video').forEach(v => inlineAutoplayObserver.observe(v));
       }
@@ -15763,6 +15849,13 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         if (typeof closeActiveProcFs === 'function') closeActiveProcFs();
         if (typeof stopActiveProcMedia === 'function') stopActiveProcMedia();
         const vp = document.getElementById('vp');
+        if (state.screen !== 'home') {
+          if (typeof disconnectFeedObservers === 'function') disconnectFeedObservers();
+          const _dp = document.getElementById('tenMinDropPill');
+          if (_dp) _dp.remove();
+        }
+        if (state.screen !== 'watch' && typeof disconnectWatchObserver === 'function') disconnectWatchObserver();
+        if (typeof _procCvObserver !== 'undefined' && _procCvObserver) { try { _procCvObserver.disconnect(); } catch {} }
         if (typeof releaseVideosIn === 'function' && vp) releaseVideosIn(vp);
         renderChrome();
         ({ welcome:rWelcome, registration:rReg, login:rLogin, home:rHome, watch:rWatch, create:rCreate, circles:rCircles, my_space:rProfile, messages:rMessages, notifications:rNotifs, settings:rSettings, people:rPeople, user_profile:rUserProfile, ai:rAi, live:rLive }[state.screen] || rWelcome)(vp);
@@ -16152,7 +16245,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           if (manual) toast(localAdded > 0 ? `Added ${localAdded} daily bot updates!` : 'Today’s local bot feed is up to date.');
         }
       }
-      window.addEventListener('pagehide', () => { try { clearBotTimers(); if (state && state.typingConv) state.typingConv = null; flushPendingSave(); stopReelPianoMusic(); pauseAllVideos(); stopActiveProcMedia(); if (typeof cadenceUiTimer !== 'undefined' && cadenceUiTimer) { clearInterval(cadenceUiTimer); cadenceUiTimer = null; } if (typeof botNetworkTimer !== 'undefined' && botNetworkTimer) { clearInterval(botNetworkTimer); botNetworkTimer = null; } if (typeof playTimer !== 'undefined' && playTimer) { clearInterval(playTimer); playTimer = null; } if (typeof liveTimer !== 'undefined' && liveTimer) { clearInterval(liveTimer); liveTimer = null; } if (typeof dailySyncTimer !== 'undefined' && dailySyncTimer) { clearInterval(dailySyncTimer); dailySyncTimer = null; } if (sparziSfxCtx && sparziSfxCtx.state === 'running') { const p = sparziSfxCtx.suspend(); if (p && typeof p.catch === 'function') p.catch(() => {}); } } catch {} });
+      window.addEventListener('pagehide', () => { try { clearBotTimers(); if (state && state.typingConv) state.typingConv = null; flushPendingSave(); stopReelPianoMusic(); pauseAllVideos(); stopActiveProcMedia(); if (typeof disconnectFeedObservers === 'function') disconnectFeedObservers(); if (typeof disconnectWatchObserver === 'function') disconnectWatchObserver(); if (typeof _procCvObserver !== 'undefined' && _procCvObserver) { try { _procCvObserver.disconnect(); } catch {} } if (typeof cadenceUiTimer !== 'undefined' && cadenceUiTimer) { clearInterval(cadenceUiTimer); cadenceUiTimer = null; } if (typeof botNetworkTimer !== 'undefined' && botNetworkTimer) { clearInterval(botNetworkTimer); botNetworkTimer = null; } if (typeof playTimer !== 'undefined' && playTimer) { clearInterval(playTimer); playTimer = null; } if (typeof liveTimer !== 'undefined' && liveTimer) { clearInterval(liveTimer); liveTimer = null; } if (typeof dailySyncTimer !== 'undefined' && dailySyncTimer) { clearInterval(dailySyncTimer); dailySyncTimer = null; } if (sparziSfxCtx && sparziSfxCtx.state === 'running') { const p = sparziSfxCtx.suspend(); if (p && typeof p.catch === 'function') p.catch(() => {}); } } catch {} });
       document.addEventListener('visibilitychange', () => {
         if (document.visibilityState === 'hidden') {
           try { flushPendingSave(); } catch {}
