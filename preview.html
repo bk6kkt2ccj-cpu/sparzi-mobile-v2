@@ -530,9 +530,91 @@
     body.kb-open .demo-bar { display: none !important; }
     body.in-chat .toast.chat { bottom: calc(108px + env(safe-area-inset-bottom)); }
     body.kb-open.in-chat .toast.chat { bottom: 62px; }
-    .bub { max-width: 82%; padding: 10px 13px; border-radius: 17px; font-size: 14px; line-height: 1.4; }
-    .b-me { align-self: flex-end; background: var(--em-dark); color: #FFF; border-bottom-right-radius: 4px; }
-    .b-th { align-self: flex-start; background: var(--card); border: 1px solid var(--b-sub); border-bottom-left-radius: 4px; }
+    /* v5.1.3-beta.1 True Mobile Instant-Message Bubbles (Sparzi Color Theme) */
+    .msg-grp { display: flex; flex-direction: column; gap: 3px; max-width: 80%; animation: msgBubbleIn .24s cubic-bezier(.22,1,.36,1) both; }
+    .msg-grp.me { align-self: flex-end; align-items: flex-end; }
+    .msg-grp.th { align-self: flex-start; align-items: flex-start; }
+    @keyframes msgBubbleIn {
+      from { opacity: 0; transform: translateY(8px) scale(0.95); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .bub {
+      position: relative; max-width: 82%; padding: 10px 15px; border-radius: 22px;
+      font-size: 14.5px; line-height: 1.42; letter-spacing: -0.005em; word-break: break-word;
+    }
+    .msg-grp .bub { max-width: 100%; }
+    .b-me {
+      align-self: flex-end;
+      background: linear-gradient(135deg, #16A34A 0%, #0EA874 52%, #0284C7 100%);
+      color: #FFFFFF; border: none; border-bottom-right-radius: 7px;
+      box-shadow: 0 5px 16px rgba(16, 185, 129, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.30);
+    }
+    .b-me::after {
+      content: ''; position: absolute; bottom: 0; right: -5px; width: 12px; height: 14px;
+      background: #0284C7;
+      border-bottom-left-radius: 12px;
+      clip-path: polygon(0 0, 55% 0, 100% 100%, 0 100%);
+      pointer-events: none;
+    }
+    body.light .b-me {
+      background: linear-gradient(135deg, #16A34A 0%, #0D9488 55%, #0284C7 100%);
+      box-shadow: 0 4px 14px rgba(14, 165, 233, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.34);
+    }
+    .b-th {
+      align-self: flex-start;
+      background: linear-gradient(135deg, rgba(30, 41, 68, 0.96), rgba(20, 32, 56, 0.96));
+      color: #F1F5F9; border: 1px solid rgba(56, 189, 248, 0.22); border-bottom-left-radius: 7px;
+      box-shadow: 0 4px 14px rgba(2, 6, 23, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+    .b-th::after {
+      content: ''; position: absolute; bottom: 0; left: -5px; width: 12px; height: 14px;
+      background: rgba(25, 36, 62, 0.96);
+      border-left: 1px solid rgba(56, 189, 248, 0.20);
+      border-bottom: 1px solid rgba(56, 189, 248, 0.20);
+      border-bottom-right-radius: 12px;
+      clip-path: polygon(45% 0, 100% 0, 100% 100%, 0 100%);
+      pointer-events: none;
+    }
+    body.light .b-th {
+      background: linear-gradient(135deg, #EEF6FF 0%, #ECFEFF 55%, #ECFDF5 100%);
+      color: #0F172A; border: 1px solid rgba(14, 165, 233, 0.22);
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    }
+    body.light .b-th::after {
+      background: #EEF6FF;
+      border-color: rgba(14, 165, 233, 0.22);
+    }
+    .msg-meta-row {
+      display: flex; align-items: center; gap: 6px; padding: 1px 4px 0;
+      flex-wrap: wrap;
+    }
+    .msg-grp.me .msg-meta-row { justify-content: flex-end; }
+    .msg-time {
+      font-size: 10px; color: var(--muted); font-weight: 600; letter-spacing: .01em;
+      white-space: nowrap;
+    }
+    .msg-check { color: #38BDF8; font-weight: 900; margin-left: 2px; font-size: 10.5px; }
+    .msg-rx-pill {
+      display: inline-flex; align-items: center; gap: 2px;
+      min-height: 24px; padding: 1px 7px; border-radius: 999px;
+      font-size: 11px; line-height: 1; cursor: pointer;
+      border: 1px solid rgba(148, 163, 184, 0.24);
+      background: rgba(15, 23, 42, 0.55); color: var(--txt);
+      transition: transform .12s ease, background .15s ease, border-color .15s ease;
+    }
+    .msg-rx-pill:active { transform: scale(0.9); }
+    .msg-rx-pill.on {
+      border-color: rgba(78, 255, 133, 0.55);
+      background: rgba(24, 216, 87, 0.18);
+    }
+    body.light .msg-rx-pill {
+      background: #FFFFFF; border-color: rgba(15, 23, 42, 0.12);
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+    }
+    body.light .msg-rx-pill.on {
+      background: rgba(22, 163, 74, 0.14); border-color: rgba(22, 163, 74, 0.42);
+    }
+    .bub.typing-bub { padding: 12px 16px; }
     .react-bar { display: flex; gap: 5px; margin-top: 6px; flex-wrap: wrap; }
     .react-c { border: 1px solid var(--b-sub); background: var(--deep); color: var(--txt); border-radius: 999px; font-size: 12px; min-height: 30px; padding: 3px 10px; cursor: pointer; display: inline-flex; align-items: center; }
     .react-c.on { border-color: var(--em-hi); background: var(--em-soft); }
@@ -2190,7 +2272,7 @@
   <div class="stage">
     <div id="frame" class="frame" role="application" aria-label="Sparzi Mobile 2.0">
       <header id="topbar" class="topbar" hidden></header>
-      <div id="demobar" class="demo-bar" hidden>BETA v5.1.2-beta.1 · Cute Sound Effects · Spark Engine v1.6</div>
+      <div id="demobar" class="demo-bar" hidden>BETA v5.1.3-beta.1 · Mobile Chat Bubbles · Spark Engine v1.6</div>
       <div id="ptr" class="ptr" aria-live="polite" hidden><span class="ptr-pill"><span id="ptrRing" class="ptr-ring"><span id="ptrIco" class="ptr-ico">↓</span></span><span id="ptrTxt">Pull down to refresh…</span></span></div>
       <main id="vp" class="vp"></main>
       <nav id="tabbar" class="tabbar" aria-label="Primary tabs" hidden></nav>
@@ -4926,9 +5008,9 @@
         draft.aud = 'friends';
       }
 
-      const APP_VERSION = '5.1.2-beta.1';
+      const APP_VERSION = '5.1.3-beta.1';
       const RELEASE_CHANNEL = 'beta';
-      const BUILD_ID = '2026.12.29-b11';
+      const BUILD_ID = '2026.12.29-b12';
       // ---- v2.3.4 Share Demo Link, QR Code & Invite Onboarding ----
       const SHARE_SIGNUP_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html?start=signup';
       const SHARE_DUAL_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/side-by-side.html';
@@ -5947,6 +6029,7 @@
       function openChangelog() {
         const h = document.getElementById('modalHost'); h.hidden = false;
         const items = [
+          ['v5.1.3-beta.1 Mobile Instant-Message Chat Bubbles', 'Redesigned chat messages into sleek, rounded iMessage-style mobile bubbles themed with Sparzi’s emerald-to-cyan brand palette. Your sent bubbles feature a glossy emerald-teal gradient with a curved corner tail and delivery checkmark; received bubbles feature soft frosted slate/sky glass with a subtle tail. Moved timestamps and compact reactions cleanly outside the bubble for a true native texting feel across Dark and Light modes.'],
           ['v5.1.2-beta.1 Cute Interactive Sound Effects', 'Added warm, playful Web Audio sound effects for posting (rising marimba sparkle), liking posts & comments (cute bubble-pop + chime), submitting comments (double droplet chime), reposting (bouncy loop chime), sending messages/shares to friends (silk bloop-up), and swiping down to refresh the Home Feed (sparkling swirl). Includes a Cute Sound Effects toggle and tap-to-preview buttons in Settings.'],
           ['v5.1.1-beta.1 Animated App Logo Launch Screen', 'Added an edge-to-edge first-paint launch screen displaying the glowing Sparzi S + Spark logo, wordmark, and smooth emerald-blue shimmer bar whenever you reopen the app after closing it. Matches your saved Dark/Light theme on frame 0 and fades smoothly into your Home Feed once ready, with Reduced Motion support and a fail-safe auto-dismiss timer.'],
           ['v5.1.0-beta.4 Animated Sierra AI Bubble Logo', 'Redesigned the Sierra AI logo into a glowing liquid glass bubble orb across the top bar, Home chip, Sierra AI 2.0 header, and live typing indicator. The bubble gently breathes when idle, perks up and tilts when listening as you type, orbits and morphs playfully while thinking/searching, and pulses smoothly while responding. Respects Reduced Motion accessibility settings.'],
@@ -6839,7 +6922,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
 
       function rWelcome(vp) {
         vp.innerHTML = `<div style="flex:1;width:100%;min-height:100%;display:flex;flex-direction:column;justify-content:space-between;align-items:center;text-align:center;padding:calc(16px + env(safe-area-inset-top)) 22px max(18px, env(safe-area-inset-bottom));background:transparent;gap:20px;">
-          <span class="pill p-em">OPEN BETA · v5.1.2-beta.1</span>
+          <span class="pill p-em">OPEN BETA · v5.1.3-beta.1</span>
           <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;flex:1;max-width:460px;">
             <div style="padding:16px 20px;border-radius:28px;background:var(--card);border:1px solid var(--b-sub);box-shadow:0 12px 32px rgba(0,0,0,0.28);">${logo(104)}</div>
             <h1 style="font-size:50px;font-weight:900;font-style:italic;letter-spacing:-.05em;line-height:1;margin:0;">sparzi<span class="brand-dot">.</span></h1>
@@ -13593,10 +13676,15 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
               })()}
             </div>
             <div id="csc" class="chat-scroll">
-              ${act.msgs.map(m=>{const me=m.sid===state.user.id;return `<div class="bub ${me?'b-me':'b-th'}"><div>${esc(m.body)}</div>
-                <div class="react-bar">${['💚','✨','👍'].map(e=>{const f=m.rx.find(r=>r.e===e);return `<button class="react-c ${f?.me?'on':''}" data-rm="${m.id}" data-re="${e}" type="button">${e}${f?` ${f.c}`:''}</button>`;}).join('')}</div>
-                <div style="font-size:10px;opacity:.7;margin-top:3px;">${esc(m.time)}</div></div>`;}).join('')}
-              ${state.typingConv===act.id?`<div class="bub b-th" aria-label="${esc(act.name)} is typing"><div class="typing-dots"><span></span><span></span><span></span></div></div>`:''}
+              ${act.msgs.map(m=>{const me=m.sid===state.user.id;return `<div class="msg-grp ${me?'me':'th'}">
+                <div class="bub ${me?'b-me':'b-th'}">${esc(m.body)}</div>
+                <div class="msg-meta-row">
+                  ${me ? `<span class="msg-time">${esc(m.time)}<span class="msg-check" aria-label="Delivered">✓✓</span></span>` : ''}
+                  ${['💚','✨','👍'].map(e=>{const f=(m.rx||[]).find(r=>r.e===e);return `<button class="msg-rx-pill ${f?.me?'on':''}" data-rm="${m.id}" data-re="${e}" type="button" aria-label="React ${e}">${e}${f?`<span>${f.c}</span>`:''}</button>`;}).join('')}
+                  ${!me ? `<span class="msg-time">${esc(m.time)}</span>` : ''}
+                </div>
+              </div>`;}).join('')}
+              ${state.typingConv===act.id?`<div class="msg-grp th"><div class="bub b-th typing-bub" aria-label="${esc(act.name)} is typing"><div class="typing-dots"><span></span><span></span><span></span></div></div></div>`:''}
             </div>
             <div class="chat-dock">
               ${(() => {
@@ -14889,7 +14977,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           if (!sc) return;
           sc.innerHTML = state.aiMsgs.map(msg => {
             const me = msg.role === 'user';
-            return `<div class="bub ${me ? 'b-me' : 'b-th'}" style="${me ? '' : 'border-color:var(--em-brd);'}">
+            return `<div class="bub ${me ? 'b-me' : 'b-th'}" style="${me ? '' : 'border-color:var(--em-brd);'}" >
               <div style="white-space:pre-line;">${esc(msg.text)}</div>
               ${msg.action ? `<button class="btn btn-p btn-sm" data-aia="${msg.id}" type="button" style="margin-top:8px;min-height:34px;font-size:12px;">${esc(msg.action.label)}</button>` : ''}
               <div style="font-size:10px;opacity:.72;margin-top:4px;">${me ? 'You' : 'Sierra AI 2.0 · on-device'} · ${esc(msg.time || 'Now')}</div>
