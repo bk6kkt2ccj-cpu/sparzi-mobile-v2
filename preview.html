@@ -2060,13 +2060,137 @@
       background: rgba(225, 29, 98, 0.10);
       border-color: rgba(225, 29, 98, 0.28);
     }
-  </style>
+    /* v5.1.1-beta.1 First-Paint Animated App Launch Splash Screen */
+    .app-splash {
+      position: fixed; inset: 0; z-index: 9999;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: calc(20px + env(safe-area-inset-top)) 24px max(26px, env(safe-area-inset-bottom));
+      background: radial-gradient(circle at 50% 42%, #11223E 0%, #080D18 68%, #050811 100%);
+      opacity: 1; transform: scale(1);
+      transition: opacity 0.42s ease, transform 0.42s ease;
+    }
+    html.splash-light .app-splash, body.light .app-splash {
+      background: radial-gradient(circle at 50% 42%, #F0FDF4 0%, #FFFFFF 65%, #F1F5F9 100%);
+    }
+    .app-splash.hiding { opacity: 0; transform: scale(1.045); pointer-events: none; }
+    .splash-center {
+      display: flex; flex-direction: column; align-items: center; gap: 14px;
+      animation: splashPop 0.58s cubic-bezier(.22,1,.36,1) both;
+    }
+    .splash-icon-wrap {
+      position: relative; display: flex; align-items: center; justify-content: center;
+      width: 124px; height: 124px; border-radius: 34px;
+      background: linear-gradient(145deg, rgba(20, 34, 62, 0.92), rgba(9, 15, 29, 0.96));
+      border: 1.5px solid rgba(78, 255, 133, 0.34);
+      box-shadow: 0 18px 46px rgba(0, 0, 0, 0.55), 0 0 38px rgba(56, 189, 248, 0.22);
+    }
+    html.splash-light .splash-icon-wrap, body.light .splash-icon-wrap {
+      background: linear-gradient(145deg, #0F172A, #1E293B);
+      border-color: rgba(22, 163, 74, 0.36);
+      box-shadow: 0 18px 40px rgba(15, 23, 42, 0.22), 0 0 32px rgba(14, 165, 233, 0.20);
+    }
+    .splash-halo {
+      position: absolute; inset: -10px; border-radius: 40px;
+      border: 1.5px solid rgba(78, 255, 133, 0.32);
+      animation: splashHalo 1.6s ease-out infinite;
+    }
+    .splash-word {
+      font-size: 40px; font-weight: 900; font-style: italic; letter-spacing: -0.05em; line-height: 1;
+      color: #F8FAFC; margin: 2px 0 0;
+    }
+    html.splash-light .splash-word, body.light .splash-word { color: #0F172A; }
+    .splash-word span { color: #4EFF85; }
+    html.splash-light .splash-word span, body.light .splash-word span { color: #16A34A; }
+    .splash-pill {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 4px 12px; border-radius: 999px; font-size: 10.5px; font-weight: 800; letter-spacing: .06em;
+      background: rgba(78, 255, 133, 0.14); color: #86EFAC; border: 1px solid rgba(78, 255, 133, 0.35);
+    }
+    html.splash-light .splash-pill, body.light .splash-pill {
+      background: rgba(22, 163, 74, 0.10); color: #166534; border-color: rgba(22, 163, 74, 0.30);
+    }
+    .splash-foot {
+      position: absolute; left: 0; right: 0; bottom: max(26px, env(safe-area-inset-bottom));
+      display: flex; flex-direction: column; align-items: center; gap: 10px;
+    }
+    .splash-bar {
+      width: 112px; height: 3.5px; border-radius: 999px; overflow: hidden;
+      background: rgba(148, 163, 184, 0.22);
+    }
+    .splash-bar > i {
+      display: block; height: 100%; width: 46%; border-radius: 999px;
+      background: linear-gradient(90deg, #00C6FF, #4EFF85);
+      animation: splashSlide 1.05s ease-in-out infinite;
+    }
+    .splash-from { font-size: 11px; font-weight: 700; color: rgba(203, 213, 225, 0.68); letter-spacing: .03em; }
+    html.splash-light .splash-from, body.light .splash-from { color: #64748B; }
+    @keyframes splashPop {
+      from { opacity: 0; transform: scale(0.84) translateY(10px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    @keyframes splashHalo {
+      0% { transform: scale(0.96); opacity: 0.75; }
+      100% { transform: scale(1.18); opacity: 0; }
+    }
+    @keyframes splashSlide {
+      0% { transform: translateX(-110%); }
+      100% { transform: translateX(240%); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .splash-center, .splash-halo, .splash-bar > i { animation: none !important; }
+      .app-splash { transition: opacity 0.2s ease; }
+    }
+    </style>
 </head>
 <body>
+  <div id="appSplash" class="app-splash" role="status" aria-live="polite" aria-label="Opening Sparzi">
+    <div class="splash-center">
+      <div class="splash-icon-wrap">
+        <span class="splash-halo" aria-hidden="true"></span>
+        <svg width="86" height="74" viewBox="0 0 120 104" role="img" aria-label="Sparzi logo">
+          <defs>
+            <linearGradient id="spTop" x1="0" y1="0" x2="1" y2="0.6"><stop offset="0%" stop-color="#00C6FF"/><stop offset="55%" stop-color="#0066FF"/><stop offset="100%" stop-color="#1CE84A"/></linearGradient>
+            <linearGradient id="spBot" x1="0" y1="0.2" x2="1" y2="0.8"><stop offset="0%" stop-color="#0077FF"/><stop offset="50%" stop-color="#0CC43B"/><stop offset="100%" stop-color="#6BFF63"/></linearGradient>
+          </defs>
+          <path d="M92 24C80 12 46 10 27 25C16 33 17 48 31 54C42 58 63 59 73 63C66 49 48 48 42 42C37 37 44 29 59 29C71 29 83 32 90 36C96 31 95 27 92 24Z" fill="url(#spTop)"/>
+          <path d="M25 78C39 92 73 94 92 78C103 68 101 52 85 46C73 41 53 41 44 37C51 52 70 53 77 60C82 65 75 74 59 74C46 74 34 70 26 65C20 71 21 75 25 78Z" fill="url(#spBot)"/>
+          <path d="M96 4 L99.5 16.5 L112 20 L99.5 23.5 L96 36 L92.5 23.5 L80 20 L92.5 16.5 Z" fill="#FFFFFF"/>
+        </svg>
+      </div>
+      <div class="splash-word">sparzi<span>.</span></div>
+      <span class="splash-pill">OPEN BETA</span>
+    </div>
+    <div class="splash-foot">
+      <div class="splash-bar" aria-hidden="true"><i></i></div>
+      <span class="splash-from">Sparzi Technologies</span>
+    </div>
+  </div>
+  <script>
+    (function(){
+      try {
+        var st = JSON.parse(localStorage.getItem('sparzi_mobile_v2_preview_state') || '{}');
+        var th = st && st.settings && st.settings.theme;
+        if (th === 'light' || (th === 'auto' && window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches)) {
+          document.documentElement.classList.add('splash-light');
+        }
+      } catch (e) {}
+      var hide = function(){
+        var el = document.getElementById('appSplash');
+        if (!el || el.dataset.done) return;
+        el.dataset.done = '1';
+        el.classList.add('hiding');
+        setTimeout(function(){ if (el && el.parentNode) el.parentNode.removeChild(el); }, 460);
+      };
+      window.__hideAppSplash = hide;
+      // Show cleanly for ~1.15s on reopen, with hard fail-safe at 2.4s
+      setTimeout(hide, 1150);
+      setTimeout(hide, 2400);
+    })();
+  </script>
   <div class="stage">
     <div id="frame" class="frame" role="application" aria-label="Sparzi Mobile 2.0">
       <header id="topbar" class="topbar" hidden></header>
-      <div id="demobar" class="demo-bar" hidden>BETA v5.1.0-beta.6 · Clear Sierra Bubble · Spark Engine v1.6</div>
+      <div id="demobar" class="demo-bar" hidden>BETA v5.1.1-beta.1 · App Launch Splash · Spark Engine v1.6</div>
       <div id="ptr" class="ptr" aria-live="polite" hidden><span class="ptr-pill"><span id="ptrRing" class="ptr-ring"><span id="ptrIco" class="ptr-ico">↓</span></span><span id="ptrTxt">Pull down to refresh…</span></span></div>
       <main id="vp" class="vp"></main>
       <nav id="tabbar" class="tabbar" aria-label="Primary tabs" hidden></nav>
@@ -4801,9 +4925,9 @@
         draft.aud = 'friends';
       }
 
-      const APP_VERSION = '5.1.0-beta.6';
+      const APP_VERSION = '5.1.1-beta.1';
       const RELEASE_CHANNEL = 'beta';
-      const BUILD_ID = '2026.12.29-b9';
+      const BUILD_ID = '2026.12.29-b10';
       // ---- v2.3.4 Share Demo Link, QR Code & Invite Onboarding ----
       const SHARE_SIGNUP_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html?start=signup';
       const SHARE_DUAL_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/side-by-side.html';
@@ -5822,6 +5946,7 @@
       function openChangelog() {
         const h = document.getElementById('modalHost'); h.hidden = false;
         const items = [
+          ['v5.1.1-beta.1 Animated App Logo Launch Screen', 'Added an edge-to-edge first-paint launch screen displaying the glowing Sparzi S + Spark logo, wordmark, and smooth emerald-blue shimmer bar whenever you reopen the app after closing it. Matches your saved Dark/Light theme on frame 0 and fades smoothly into your Home Feed once ready, with Reduced Motion support and a fail-safe auto-dismiss timer.'],
           ['v5.1.0-beta.4 Animated Sierra AI Bubble Logo', 'Redesigned the Sierra AI logo into a glowing liquid glass bubble orb across the top bar, Home chip, Sierra AI 2.0 header, and live typing indicator. The bubble gently breathes when idle, perks up and tilts when listening as you type, orbits and morphs playfully while thinking/searching, and pulses smoothly while responding. Respects Reduced Motion accessibility settings.'],
           ['v5.1.0-beta.1 Sierra AI 2.0 Redesign, Search Engine & Intelligence Upgrade', 'Completely redesigned Sierra AI with 3 instant tabs (🔎 Search, ✦ Ask AI, 💡 Ideas) and zero-flicker DOM updates. Introduced a real personalized Spark Search Engine indexing Posts, 3:00 Videos & 0:30 Calm Piano Reels, Circles, and People/Bots — learning from every search, post, and friend share to boost matching topics and content types. Upgraded Sierra AI intelligence with multi-intent reasoning, follow-up draft refinement (shorter/chill/hashtags), live app memory (Bot Social ML + Spark ML + recent searches), and one-tap Post & Share to Friend DMs on every result.'],
           ['v5.0.0-beta.3 Bug Fixes, Firmware & Spark Engine v1.6', 'Upgraded Spark Engine to v1.6 with bounded Bot Social ML affinity boost, null-safe context guards, and 120-char freshness parsing cap. Fixed missing durLabel/isReel metadata on virtual-bot Watch videos, hardened Web Audio piano node start/stop against iOS interruption crashes, added full timer/audio teardown on pagehide, strengthened age-gate lock payload validation, guarded cadence loops when hidden, and synced release metadata.'],
@@ -6634,7 +6759,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
 
       function rWelcome(vp) {
         vp.innerHTML = `<div style="flex:1;width:100%;min-height:100%;display:flex;flex-direction:column;justify-content:space-between;align-items:center;text-align:center;padding:calc(16px + env(safe-area-inset-top)) 22px max(18px, env(safe-area-inset-bottom));background:transparent;gap:20px;">
-          <span class="pill p-em">OPEN BETA · v5.1.0-beta.6</span>
+          <span class="pill p-em">OPEN BETA · v5.1.1-beta.1</span>
           <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;flex:1;max-width:460px;">
             <div style="padding:16px 20px;border-radius:28px;background:var(--card);border:1px solid var(--b-sub);box-shadow:0 12px 32px rgba(0,0,0,0.28);">${logo(104)}</div>
             <h1 style="font-size:50px;font-weight:900;font-style:italic;letter-spacing:-.05em;line-height:1;margin:0;">sparzi<span class="brand-dot">.</span></h1>

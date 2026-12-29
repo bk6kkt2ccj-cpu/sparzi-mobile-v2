@@ -1,12 +1,12 @@
 {
   "app": "Sparzi Mobile Beta",
   "url": "https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html",
-  "currentVersion": "5.1.0-beta.6",
+  "currentVersion": "5.1.1-beta.1",
   "cadence": {
     "status": "paused",
     "note": "Scheduled biweekly Tuesday mini-fixes and end-of-month major updates are paused for now. Updates ship on demand."
   },
   "lastUpdated": "2026-12-29",
-  "latestReleaseNotes": "v5.1.0-beta.6: Updated Settings action buttons and dialogs from Demo to Beta (Export Beta JSON Snapshot, Reset Beta Data, Sign Out of Beta, Beta Data Snapshot, and Safety Log (Beta)).",
+  "latestReleaseNotes": "v5.1.1-beta.1: Added an edge-to-edge first-paint launch screen displaying the glowing Sparzi S + Spark logo, wordmark, and smooth shimmer bar whenever you reopen the app after closing it. Matches your saved Dark/Light theme on frame 0 and fades smoothly into your Home Feed.",
   "channel": "beta"
 }
