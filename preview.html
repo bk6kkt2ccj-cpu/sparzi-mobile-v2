@@ -2222,7 +2222,78 @@
       .splash-center, .splash-halo, .splash-bar > i { animation: none !important; }
       .app-splash { transition: opacity 0.2s ease; }
     }
-    </style>
+  
+    /* v5.2.2-beta.1 Translucent Frosted Top & Bottom Bars (content scrolls cleanly behind both bars) */
+    body.has-glass-bars .topbar {
+      position: absolute !important;
+      top: 0 !important;
+      left: 0 !important;
+      right: 0 !important;
+      z-index: 32 !important;
+      background: rgba(10, 17, 32, 0.56) !important;
+      -webkit-backdrop-filter: blur(18px) saturate(165%) !important;
+      backdrop-filter: blur(18px) saturate(165%) !important;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.11) !important;
+      box-shadow: 0 2px 14px rgba(0, 0, 0, 0.18) !important;
+    }
+    body.light.has-glass-bars .topbar {
+      background: rgba(255, 255, 255, 0.62) !important;
+      border-bottom-color: rgba(15, 23, 42, 0.10) !important;
+      box-shadow: 0 2px 12px rgba(15, 23, 42, 0.06) !important;
+    }
+    body.has-glass-bars .demo-bar {
+      position: absolute !important;
+      top: var(--topbar-h, 52px) !important;
+      left: 0 !important;
+      right: 0 !important;
+      z-index: 31 !important;
+      background: rgba(10, 17, 32, 0.44) !important;
+      -webkit-backdrop-filter: blur(14px) saturate(150%) !important;
+      backdrop-filter: blur(14px) saturate(150%) !important;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+    }
+    body.light.has-glass-bars .demo-bar {
+      background: rgba(248, 250, 252, 0.52) !important;
+      border-bottom-color: rgba(15, 23, 42, 0.07) !important;
+    }
+    body.has-glass-bars .tabbar,
+    body.has-glass-bars .plat-android .tabbar,
+    body.has-glass-bars.dock-compact .tabbar,
+    body.has-glass-bars.dock-compact .plat-android .tabbar,
+    .plat-android body.has-glass-bars.dock-compact .tabbar {
+      position: absolute !important;
+      top: auto !important;
+      left: 0 !important;
+      right: 0 !important;
+      bottom: 0 !important;
+      z-index: 32 !important;
+      background: rgba(10, 17, 32, 0.58) !important;
+      -webkit-backdrop-filter: blur(18px) saturate(165%) !important;
+      backdrop-filter: blur(18px) saturate(165%) !important;
+      border-top: 1px solid rgba(255, 255, 255, 0.12) !important;
+      box-shadow: 0 -4px 18px rgba(0, 0, 0, 0.22) !important;
+    }
+    body.light.has-glass-bars .tabbar,
+    body.light.has-glass-bars .plat-android .tabbar,
+    body.light.has-glass-bars.dock-compact .tabbar {
+      background: rgba(255, 255, 255, 0.66) !important;
+      border-top-color: rgba(15, 23, 42, 0.10) !important;
+      box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.07) !important;
+    }
+    body.has-glass-bars .ptr {
+      position: absolute !important;
+      top: var(--top-chrome-h, 72px) !important;
+      left: 0 !important;
+      right: 0 !important;
+      z-index: 29 !important;
+    }
+    body.has-glass-bars #vp {
+      padding-top: var(--top-chrome-h, 72px) !important;
+      padding-bottom: var(--bot-chrome-h, 64px) !important;
+      scroll-padding-top: var(--top-chrome-h, 72px) !important;
+      scroll-padding-bottom: var(--bot-chrome-h, 64px) !important;
+    }
+  </style>
 </head>
 <body>
   <div id="appSplash" class="app-splash" role="status" aria-live="polite" aria-label="Opening Sparzi">
@@ -2272,7 +2343,7 @@
   <div class="stage">
     <div id="frame" class="frame" role="application" aria-label="Sparzi Mobile 2.0">
       <header id="topbar" class="topbar" hidden></header>
-      <div id="demobar" class="demo-bar" hidden>BETA v5.2.1-beta.1 · Smooth Perf Firmware · Spark Engine v1.7</div>
+      <div id="demobar" class="demo-bar" hidden>BETA v5.2.2-beta.1 · Translucent Glass Bars · Spark Engine v1.7</div>
       <div id="ptr" class="ptr" aria-live="polite" hidden><span class="ptr-pill"><span id="ptrRing" class="ptr-ring"><span id="ptrIco" class="ptr-ico">↓</span></span><span id="ptrTxt">Pull down to refresh…</span></span></div>
       <main id="vp" class="vp"></main>
       <nav id="tabbar" class="tabbar" aria-label="Primary tabs" hidden></nav>
@@ -5079,9 +5150,9 @@
         draft.aud = 'friends';
       }
 
-      const APP_VERSION = '5.2.1-beta.1';
+      const APP_VERSION = '5.2.2-beta.1';
       const RELEASE_CHANNEL = 'beta';
-      const BUILD_ID = '2026.12.29-b14';
+      const BUILD_ID = '2026.12.29-b15';
       // ---- v2.3.4 Share Demo Link, QR Code & Invite Onboarding ----
       const SHARE_SIGNUP_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html?start=signup';
       const SHARE_DUAL_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/side-by-side.html';
@@ -6100,6 +6171,7 @@
       function openChangelog() {
         const h = document.getElementById('modalHost'); h.hidden = false;
         const items = [
+          ['v5.2.2-beta.1 Translucent Glass Top & Bottom Bars', 'Made the top bar, slim beta strip, and bottom navigation bar subtly translucent frosted glass so you can see posts, photos, videos, and cards smoothly scrolling right behind them across Dark and Light modes. Dynamically measures exact top/bottom bar heights for iPhone Dynamic Island, notched, and Android screens so content never gets covered at rest.'],
           ['v5.2.1-beta.1 Performance, Smoothness & Anti-Crash Firmware Update', 'Eliminated mobile lag and crash risks across the app: added offscreen layout/paint skipping (content-visibility: auto) on feed cards, removed 60fps GPU backdrop-filter readback from animated Sierra AI bubbles and nearly-opaque header/tab bars, automatically released offscreen video decoder buffers while scrolling (max 2 live decoders for iOS/Android RAM safety), disconnected lingering IntersectionObservers when switching tabs, debounced heavy account vault snapshots, added automatic storage bounds on posts/notifications/messages/watch/circles so localStorage stays fast forever, reduced idle countdown DOM churn, and strengthened pagehide teardown.'],
           ['v5.2.0-beta.1 Smarter Bot AI, Message Receive/Typing Sounds & Spark Engine v1.7', 'Upgraded bot AI to Conversation AI v2.0 for warmer, more human-like replies with personality-driven voices, time-of-day awareness, A/B choice recommendations, short follow-up continuity, emoji reactions, compliments/wins recognition, Bot Social ML warmth scaling, and 12-turn anti-repeat memory. Added a cute incoming-message chime whenever a reply arrives plus a gentle soft bubble-tap typing sound while composing in Messages (with Receive & Typing preview buttons in Settings). Upgraded Spark Engine to v1.7 with conversation-depth engagement bonuses, bounded author diversity dampening, and live Bot Social ML affinity boosting in Home Feed ranking. Fixed a freshDrops Youth Safety tag check gap, added null-safe post/friend guards, cleaned up leftover Demo bot chat tags, and expanded pagehide timer & audio cleanup for smooth crash-free performance.'],
           ['v5.1.3-beta.1 Mobile Instant-Message Chat Bubbles', 'Redesigned chat messages into sleek, rounded iMessage-style mobile bubbles themed with Sparzi’s emerald-to-cyan brand palette. Your sent bubbles feature a glossy emerald-teal gradient with a curved corner tail and delivery checkmark; received bubbles feature soft frosted slate/sky glass with a subtle tail. Moved timestamps and compact reactions cleanly outside the bubble for a true native texting feel across Dark and Light modes.'],
@@ -6974,6 +7046,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         document.body.classList.toggle('in-chat', inActiveChat);
         document.body.classList.toggle('in-live', inActiveLive);
         document.body.classList.toggle('in-ai', inActiveAi);
+        document.body.classList.toggle('has-glass-bars', !hideDock);
         if (hideDock && typeof resetDockCompact === 'function') resetDockCompact();
         const tb = document.getElementById('topbar'), db = document.getElementById('demobar'), nav = document.getElementById('tabbar');
         tb.hidden = isAuth || inActiveChat; db.hidden = hideDock; nav.hidden = hideDock;
@@ -7001,7 +7074,27 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           return `<button class="tab ${on?'on':''}" data-t="${id}" type="button" role="tab" aria-selected="${on}" aria-label="${lb||'Create Post'}"><span class="tab-i ${id==='create'?'plus':''}">${ic}</span>${lb?`<span>${lb}</span>`:''}</button>`;
         }).join('');
         nav.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>go(b.getAttribute('data-t')));
+        if (typeof syncChromeInsets === 'function') requestAnimationFrame(syncChromeInsets);
       }
+      function syncChromeInsets() {
+        const rootSt = document.documentElement.style;
+        if (!document.body.classList.contains('has-glass-bars')) {
+          rootSt.removeProperty('--topbar-h');
+          rootSt.removeProperty('--top-chrome-h');
+          rootSt.removeProperty('--bot-chrome-h');
+          return;
+        }
+        const tb = document.getElementById('topbar');
+        const db = document.getElementById('demobar');
+        const nav = document.getElementById('tabbar');
+        const th = (tb && !tb.hidden) ? Math.ceil(tb.getBoundingClientRect().height) : 0;
+        const dh = (db && !db.hidden) ? Math.ceil(db.getBoundingClientRect().height) : 0;
+        const nh = (nav && !nav.hidden) ? Math.ceil(nav.getBoundingClientRect().height) : 0;
+        if (th > 0) rootSt.setProperty('--topbar-h', `${th}px`);
+        if (th + dh > 0) rootSt.setProperty('--top-chrome-h', `${th + dh}px`);
+        if (nh > 0) rootSt.setProperty('--bot-chrome-h', `${nh}px`);
+      }
+      window.addEventListener('resize', () => { requestAnimationFrame(syncChromeInsets); }, { passive: true });
 
       function rWelcome(vp) {
         vp.innerHTML = `<div style="flex:1;width:100%;min-height:100%;display:flex;flex-direction:column;justify-content:space-between;align-items:center;text-align:center;padding:calc(16px + env(safe-area-inset-top)) 22px max(18px, env(safe-area-inset-bottom));background:transparent;gap:20px;">
