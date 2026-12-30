@@ -8101,6 +8101,10 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
             hint.textContent = termsAccepted ? `Accepted · Effective ${TERMS_VERSION}` : `Required before creating your account · v${TERMS_VERSION}`;
             hint.style.color = termsAccepted ? 'var(--em-hi)' : '';
           }
+          if (termsAccepted) {
+            const errEl = vp.querySelector('#rerr');
+            if (errEl && /Terms & Conditions/i.test(errEl.textContent || '')) errEl.hidden = true;
+          }
         };
         const rtLink = vp.querySelector('#rTermsLink');
         if (rtLink) rtLink.onclick = () => openTermsModal({ onAccept: () => setTermsAcceptedUi(true) });
