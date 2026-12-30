@@ -1,12 +1,12 @@
 {
   "app": "Sparzi Mobile Beta",
   "url": "https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html",
-  "currentVersion": "5.4.2-beta.1",
+  "currentVersion": "5.4.3-beta.1",
   "cadence": {
     "status": "paused",
     "note": "Scheduled biweekly Tuesday mini-fixes and end-of-month major updates are paused for now. Updates ship on demand."
   },
   "lastUpdated": "2026-12-29",
-  "latestReleaseNotes": "v5.4.2-beta.1: Smoothness, bug fixes & anti-crash update \u2014 stopped idle 60fps hue-rotate/morph on Sierra AI bubbles, GPU-tuned translucent bars, debounced tab-switch saves & Home search with null-focus crash fix, rAF-throttled scroll & visualViewport listeners, cached chrome-inset writes, Live Room DOM cap & background pause, expanded storage bounds, full pagehide/visibilitychange timer teardown & resume, and synced Welcome beta version badge.",
+  "latestReleaseNotes": "v5.4.3-beta.1: Redesigned the Instant, Photo, Video, and Live quick-action buttons with flat, colorful custom SVG icons inside color-coordinated rounded badges for Dark and Light modes.",
   "channel": "beta"
 }

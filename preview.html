@@ -276,8 +276,31 @@
     .fb-comp-top { display: flex; align-items: center; gap: 10px; width: 100%; background: none; border: none; padding: 0; cursor: pointer; text-align: left; }
     .fb-comp-pill { flex: 1; background: var(--elev); color: var(--txt2); font-size: 14.5px; font-weight: 500; padding: 10px 15px; border-radius: 999px; border: 1px solid rgba(148, 163, 184, 0.14); }
     .fb-comp-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; border-top: 1px solid var(--b-sub); padding-top: 7px; }
-    .fb-comp-act { min-height: 36px; border: none; background: transparent; color: var(--txt2); border-radius: 10px; font-size: 12.5px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; gap: 5px; cursor: pointer; }
-    .fb-comp-act:active { background: var(--elev); }
+    .fb-comp-act { min-height: 38px; border: none; background: transparent; color: var(--txt); border-radius: 12px; font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; gap: 5px; cursor: pointer; padding: 2px 3px; white-space: nowrap; transition: background .14s ease, transform .12s ease; }
+    .fb-comp-act:active { background: var(--elev); transform: scale(0.95); }
+    .fb-comp-act .qa-ico { width: 24px; height: 24px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .fb-comp-act .qa-ico svg { width: 16px; height: 16px; display: block; }
+    .fb-comp-act.qa-instant .qa-ico { background: #2D230B; border: 1px solid rgba(251, 191, 36, 0.34); }
+    .fb-comp-act.qa-photo .qa-ico   { background: #0B2920; border: 1px solid rgba(52, 211, 153, 0.34); }
+    .fb-comp-act.qa-video .qa-ico   { background: #13213D; border: 1px solid rgba(96, 165, 250, 0.34); }
+    .fb-comp-act.qa-live .qa-ico    { background: #2F121D; border: 1px solid rgba(251, 113, 133, 0.34); }
+    .fb-comp-act.qa-instant { color: #FDE68A; }
+    .fb-comp-act.qa-photo   { color: #A7F3D0; }
+    .fb-comp-act.qa-video   { color: #BFDBFE; }
+    .fb-comp-act.qa-live    { color: #FECDD3; }
+    body.light .fb-comp-act.qa-instant .qa-ico { background: #FEF3C7; border-color: rgba(245, 158, 11, 0.36); }
+    body.light .fb-comp-act.qa-photo .qa-ico   { background: #DCFCE7; border-color: rgba(16, 185, 129, 0.36); }
+    body.light .fb-comp-act.qa-video .qa-ico   { background: #DBEAFE; border-color: rgba(59, 130, 246, 0.36); }
+    body.light .fb-comp-act.qa-live .qa-ico    { background: #FFE4E6; border-color: rgba(244, 63, 94, 0.36); }
+    body.light .fb-comp-act.qa-instant { color: #B45309; }
+    body.light .fb-comp-act.qa-photo   { color: #047857; }
+    body.light .fb-comp-act.qa-video   { color: #1D4ED8; }
+    body.light .fb-comp-act.qa-live    { color: #BE123C; }
+    @media (max-width: 365px) {
+      .fb-comp-act { font-size: 11px; gap: 4px; }
+      .fb-comp-act .qa-ico { width: 22px; height: 22px; border-radius: 7px; }
+      .fb-comp-act .qa-ico svg { width: 14px; height: 14px; }
+    }
     .yt-thumb { position: relative; width: 100%; aspect-ratio: 16 / 9; background: #090D14; overflow: hidden; cursor: pointer; }
     .yt-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .video-shell { position: relative; width: 100%; aspect-ratio: 16 / 9; background: #090D14; overflow: hidden; }
@@ -2492,7 +2515,7 @@
   <div class="stage">
     <div id="frame" class="frame" role="application" aria-label="Sparzi Mobile 2.0">
       <header id="topbar" class="topbar" hidden></header>
-      <div id="demobar" class="demo-bar" hidden aria-hidden="true">BETA v5.4.2-beta.1 · Spark Engine v1.7</div>
+      <div id="demobar" class="demo-bar" hidden aria-hidden="true">BETA v5.4.3-beta.1 · Spark Engine v1.7</div>
       <div id="ptr" class="ptr" aria-live="polite" hidden><span class="ptr-pill"><span id="ptrRing" class="ptr-ring"><span id="ptrIco" class="ptr-ico">↓</span></span><span id="ptrTxt">Pull down to refresh…</span></span></div>
       <main id="vp" class="vp"></main>
       <nav id="tabbar" class="tabbar" aria-label="Primary tabs" hidden></nav>
@@ -5559,9 +5582,9 @@
         draft.aud = 'friends';
       }
 
-      const APP_VERSION = '5.4.2-beta.1';
+      const APP_VERSION = '5.4.3-beta.1';
       const RELEASE_CHANNEL = 'beta';
-      const BUILD_ID = '2026.12.29-b25';
+      const BUILD_ID = '2026.12.29-b26';
       // ---- v2.3.4 Share Demo Link, QR Code & Invite Onboarding ----
       const SHARE_SIGNUP_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html?start=signup';
       const SHARE_DUAL_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/side-by-side.html';
@@ -6590,6 +6613,7 @@
       function openChangelog() {
         const h = document.getElementById('modalHost'); h.hidden = false;
         const items = [
+          ['v5.4.3-beta.1 Flat Colorful Instant, Photo, Video & Live Icons', 'Redesigned the Instant, Photo, Video, and Live quick-action buttons on the Home composer with crisp custom flat SVG icons inside color-coordinated rounded badges (amber lightning, emerald-mint landscape photo, blue-violet video cam, and coral-red live broadcast waves) with matching Dark & Light mode labels so they stand out cleanly on every phone.'],
           ['v5.4.2-beta.1 Smoothness, Bug Fixes & Anti-Crash Update', 'Big performance & stability tune-up across mobile devices: stopped idle 60fps hue-rotate & border-radius morphing on Sierra AI rainbow bubbles (keeps full shimmer when listening, thinking, or talking), tuned translucent top & bottom glass bars with compositor promotion for ~3× lighter GPU blur cost, switched tab navigation to debounced background saves for instant tap response, debounced Home Feed search with a null-focus crash fix, rAF-throttled Home infinite scroll & visualViewport listeners, cached chrome-inset style writes, capped Live Room chat DOM nodes & paused Live ticks when backgrounded, expanded storage bounds (aiMsgs/feedback/seenVideos), added full timer teardown & clean resume across pagehide/visibilitychange, and synced the Welcome screen beta badge version.'],
           ['v5.4.1-beta.1 Cleaner Sierra AI Chat Layout', 'Removed the quick-prompt chip bar beneath the Search, Ask Sierra AI, and Ideas tabs so the Sierra AI chat box moves cleanly right up under the tabs with more breathing room for conversations.'],
           ['v5.4.0-beta.1 Sierra AI 3.0 — Smarter Reasoning & Streaming Performance', 'Major upgrade to Sierra AI 3.0 (fast on-device intelligence): added ChatGPT-style word-by-word streaming responses, one-tap Copy buttons, dynamic contextual follow-up chips, cached search corpus for faster typing & discovery, a safe built-in math calculator & unit converter (°F/°C, mi/km, lbs/kg), A-vs-B comparison breakdowns, text rewriting & polishing, 30-second Reel script blueprints, ready-to-post interactive Poll generation, richer multi-turn draft refinement (shorter/longer/funnier/emojis/chill/inspirational/Reel script), live Circle & video recommendations, and a complete Sparzi feature guide — while keeping all safety shields active.'],
@@ -12120,10 +12144,10 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
               <span class="fb-comp-pill">What’s on your mind?</span>
             </button>
             <div class="fb-comp-row fb-comp-row-4">
-              <button id="hQInstant" class="fb-comp-act" type="button"><span style="color:#FACC15;">⚡</span> Instant</button>
-              <button id="hQPhoto" class="fb-comp-act" type="button"><span style="color:#4ADE80;">📷</span> Photo</button>
-              <button id="hQVid" class="fb-comp-act" type="button"><span style="color:#60A5FA;">🎥</span> Video</button>
-              <button id="hQLive" class="fb-comp-act" type="button"><span style="color:#F87171;">🔴</span> Live</button>
+              <button id="hQInstant" class="fb-comp-act qa-instant" type="button"><span class="qa-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M13.6 2.5L5.2 13h5.6l-1.4 8.5L18.8 10.6h-5.8L13.6 2.5z" fill="#FBBF24"/><path d="M13.6 2.5L5.2 13h4.2l4.2-10.5z" fill="#FEF08A"/><circle cx="19" cy="5" r="2" fill="#FB923C"/><circle cx="5.2" cy="19.2" r="1.4" fill="#F59E0B"/></svg></span><span>Instant</span></button>
+              <button id="hQPhoto" class="fb-comp-act qa-photo" type="button"><span class="qa-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><rect x="2.5" y="4" width="19" height="16" rx="4.2" fill="#10B981"/><rect x="4.5" y="6" width="15" height="9" rx="2" fill="#38BDF8"/><circle cx="8.6" cy="9.4" r="2.1" fill="#FDE047"/><path d="M4.5 16l4.6-4.7 3.2 3.2 2.4-2.3 4.8 4.6v1.2a2 2 0 01-2 2h-11a2 2 0 01-2-2V16z" fill="#6EE7B7"/><path d="M4.5 18.2l3.8-3.6 2.8 2.8 4.4-4 4 3.9v.7a2 2 0 01-2 2h-11a2 2 0 01-2-2v.2z" fill="#059669"/></svg></span><span>Photo</span></button>
+              <button id="hQVid" class="fb-comp-act qa-video" type="button"><span class="qa-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><rect x="2.2" y="5.5" width="14.2" height="13" rx="3.6" fill="#3B82F6"/><path d="M16.4 10.2l4.7-2.7a1.1 1.1 0 011.6 1v7a1.1 1.1 0 01-1.6 1l-4.7-2.7v-3.6z" fill="#8B5CF6"/><path d="M7.6 9.3l5 2.7-5 2.7V9.3z" fill="#FFFFFF"/><circle cx="5.4" cy="8.4" r="1.2" fill="#F472B6"/></svg></span><span>Video</span></button>
+              <button id="hQLive" class="fb-comp-act qa-live" type="button"><span class="qa-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M5.6 6.4a8.8 8.8 0 000 11.2M18.4 6.4a8.8 8.8 0 010 11.2" stroke="#FB7185" stroke-width="2.1" stroke-linecap="round"/><path d="M8.5 9.1a4.7 4.7 0 000 5.8M15.5 9.1a4.7 4.7 0 010 5.8" stroke="#F43F5E" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="12" r="2.8" fill="#FF3B5C"/><circle cx="12" cy="12" r="1.1" fill="#FFE4E6"/></svg></span><span>Live</span></button>
             </div>
           </div>
           <div class="rail">
