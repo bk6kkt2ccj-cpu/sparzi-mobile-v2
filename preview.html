@@ -2374,7 +2374,7 @@
   <div class="stage">
     <div id="frame" class="frame" role="application" aria-label="Sparzi Mobile 2.0">
       <header id="topbar" class="topbar" hidden></header>
-      <div id="demobar" class="demo-bar" hidden aria-hidden="true">BETA v5.3.0-beta.1 · Spark Engine v1.7</div>
+      <div id="demobar" class="demo-bar" hidden aria-hidden="true">BETA v5.3.1-beta.1 · Spark Engine v1.7</div>
       <div id="ptr" class="ptr" aria-live="polite" hidden><span class="ptr-pill"><span id="ptrRing" class="ptr-ring"><span id="ptrIco" class="ptr-ico">↓</span></span><span id="ptrTxt">Pull down to refresh…</span></span></div>
       <main id="vp" class="vp"></main>
       <nav id="tabbar" class="tabbar" aria-label="Primary tabs" hidden></nav>
@@ -5429,9 +5429,9 @@
         draft.aud = 'friends';
       }
 
-      const APP_VERSION = '5.3.0-beta.1';
+      const APP_VERSION = '5.3.1-beta.1';
       const RELEASE_CHANNEL = 'beta';
-      const BUILD_ID = '2026.12.29-b20';
+      const BUILD_ID = '2026.12.29-b21';
       // ---- v2.3.4 Share Demo Link, QR Code & Invite Onboarding ----
       const SHARE_SIGNUP_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html?start=signup';
       const SHARE_DUAL_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/side-by-side.html';
@@ -6450,6 +6450,7 @@
       function openChangelog() {
         const h = document.getElementById('modalHost'); h.hidden = false;
         const items = [
+          ['v5.3.1-beta.1 Settings Button Cleanup', 'Removed the Open Android + iPhone Side-by-Side button from Settings and moved Deactivate Account into its place directly below Save to Phone Home Screen.'],
           ['v5.3.0-beta.1 Uninstall-Safe Login Saving & 2-Step Deactivate Account', 'Upgraded Create Account and Log In to semantic credential forms with OS Password Manager support (iCloud Keychain / Google Password Manager via PasswordCredential API) so your username and password can be remembered even after deleting and reinstalling the beta app. Added Encrypted Account Backup & Restore (PBKDF2-hashed, zero plaintext password) on Log In and in Settings so your account and posts can also be restored anytime without cloud keys. Added a reversible Deactivate Account button in Settings with Two-Step Verification: Step 1 reviews what happens & optional reason; Step 2 requires typing DEACTIVATE plus verifying your password (PBKDF2) or a 4-digit security code for demo personas. Logging back in reactivates your account automatically.'],
           ['v5.2.6-beta.1 Seamless Home Feed Top Edge', 'Removed the gap and double hairline between the top header bar and the “What’s on your mind?” composer card on the Home Feed so the top of the feed sits flush and clean on mobile.'],
           ['v5.2.5-beta.1 Cleaner Header (Removed Recent Updates Bar)', 'Removed the thin version/recent-updates bar beneath the top header so the Home Feed and app pages feel cleaner and show more content. Version, build info, and release notes remain available in Settings → Beta Program & Tester Hub and Update Center.'],
@@ -14778,10 +14779,9 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           </section>
           <div class="col" style="gap:9px;">
             <button id="instSet" class="btn btn-p btn-w" type="button">Save to Phone Home Screen (Android / iPhone)</button>
-            ${IS_EMBED ? '' : '<a href="./side-by-side.html" class="btn btn-s btn-w" style="text-decoration:none;">Open Android + iPhone Side-by-Side</a>'}
+            <button id="deactBtn" class="btn btn-s btn-w" type="button" style="border-color:rgba(251,191,36,0.52);color:#FCD34D;background:rgba(245,158,11,0.10);">⏸ Deactivate Account</button>
             <button id="exp" class="btn btn-s btn-w" type="button">Export Beta JSON Snapshot</button>
             <button id="rst" class="btn btn-s btn-w" type="button">Reset Beta Data</button>
-            <button id="deactBtn" class="btn btn-s btn-w" type="button" style="border-color:rgba(251,191,36,0.52);color:#FCD34D;background:rgba(245,158,11,0.10);">⏸ Deactivate Account</button>
             <button id="out" class="btn btn-d btn-w" type="button">Sign Out of Beta</button>
           </div>
         </div>`;
