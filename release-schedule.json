@@ -1,12 +1,12 @@
 {
   "app": "Sparzi Mobile Beta",
   "url": "https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html",
-  "currentVersion": "5.4.0-beta.1",
+  "currentVersion": "5.4.1-beta.1",
   "cadence": {
     "status": "paused",
     "note": "Scheduled biweekly Tuesday mini-fixes and end-of-month major updates are paused for now. Updates ship on demand."
   },
   "lastUpdated": "2026-12-29",
-  "latestReleaseNotes": "v5.4.0-beta.1: Sierra AI 3.0 \u2014 ChatGPT-style word-by-word streaming, one-tap Copy buttons, dynamic follow-up chips, cached search corpus for faster typing, safe built-in calculator & unit converter, A-vs-B comparison helper, text polishing, 30s Reel scripts, interactive Poll generator, richer multi-turn draft refinement, live Circle picks, and complete Sparzi feature guide.",
+  "latestReleaseNotes": "v5.4.1-beta.1: Removed the quick-prompt chip bar beneath the Search, Ask Sierra AI, and Ideas tabs so the Sierra AI chat box moves cleanly right up under the tabs.",
   "channel": "beta"
 }

@@ -2490,7 +2490,7 @@
   <div class="stage">
     <div id="frame" class="frame" role="application" aria-label="Sparzi Mobile 2.0">
       <header id="topbar" class="topbar" hidden></header>
-      <div id="demobar" class="demo-bar" hidden aria-hidden="true">BETA v5.4.0-beta.1 · Spark Engine v1.7</div>
+      <div id="demobar" class="demo-bar" hidden aria-hidden="true">BETA v5.4.1-beta.1 · Spark Engine v1.7</div>
       <div id="ptr" class="ptr" aria-live="polite" hidden><span class="ptr-pill"><span id="ptrRing" class="ptr-ring"><span id="ptrIco" class="ptr-ico">↓</span></span><span id="ptrTxt">Pull down to refresh…</span></span></div>
       <main id="vp" class="vp"></main>
       <nav id="tabbar" class="tabbar" aria-label="Primary tabs" hidden></nav>
@@ -5545,9 +5545,9 @@
         draft.aud = 'friends';
       }
 
-      const APP_VERSION = '5.4.0-beta.1';
+      const APP_VERSION = '5.4.1-beta.1';
       const RELEASE_CHANNEL = 'beta';
-      const BUILD_ID = '2026.12.29-b23';
+      const BUILD_ID = '2026.12.29-b24';
       // ---- v2.3.4 Share Demo Link, QR Code & Invite Onboarding ----
       const SHARE_SIGNUP_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html?start=signup';
       const SHARE_DUAL_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/side-by-side.html';
@@ -6566,6 +6566,7 @@
       function openChangelog() {
         const h = document.getElementById('modalHost'); h.hidden = false;
         const items = [
+          ['v5.4.1-beta.1 Cleaner Sierra AI Chat Layout', 'Removed the quick-prompt chip bar beneath the Search, Ask Sierra AI, and Ideas tabs so the Sierra AI chat box moves cleanly right up under the tabs with more breathing room for conversations.'],
           ['v5.4.0-beta.1 Sierra AI 3.0 — Smarter Reasoning & Streaming Performance', 'Major upgrade to Sierra AI 3.0 (fast on-device intelligence): added ChatGPT-style word-by-word streaming responses, one-tap Copy buttons, dynamic contextual follow-up chips, cached search corpus for faster typing & discovery, a safe built-in math calculator & unit converter (°F/°C, mi/km, lbs/kg), A-vs-B comparison breakdowns, text rewriting & polishing, 30-second Reel script blueprints, ready-to-post interactive Poll generation, richer multi-turn draft refinement (shorter/longer/funnier/emojis/chill/inspirational/Reel script), live Circle & video recommendations, and a complete Sparzi feature guide — while keeping all safety shields active.'],
           ['v5.3.2-beta.1 Sierra AI Greeting & Rainbow Chat Bubbles', 'Updated Sierra AI’s welcome bubble message and styled Sierra AI chat bubbles to match the iridescent rainbow bubble logo across Dark and Light modes.'],
           ['v5.3.1-beta.1 Settings Button Cleanup', 'Removed the Open Android + iPhone Side-by-Side button from Settings and moved Deactivate Account into its place directly below Save to Phone Home Screen.'],
@@ -15826,7 +15827,6 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
       function rAi(vp) {
         if (Array.isArray(state.aiMsgs)) state.aiMsgs.forEach(m => { if (!m || m.role !== 'ai' || typeof m.text !== 'string') return; if (m.text.includes('Spark AI')) m.text = m.text.replace(/Spark AI/g, 'Sierra AI'); if (m.id === 'ai-0') { m.text = "Hey! I'm Sierra AI, your creative, youth-safe virtual helper. Ask me post ideas, hashtags, Circle picks, and video ideas."; m.time = 'Now'; } });
         const m = ensureSparkSearchMl();
-        const prompts = ['Write a post about ' + ai2Suggestions(1)[0], 'Suggest #tags', 'Explain Spark Score', 'Find a Circle', 'Safety tips', 'Make it shorter'];
         const kindIcon = { post: '✎', video: '🎬', circle: '🫧', person: '👤' };
 
         vp.innerHTML = `<div class="chat-wrap">
@@ -15858,10 +15858,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           </div>
 
           <div id="ai2PaneChat" style="display:${ai2Tab==='chat'?'flex':'none'};flex-direction:column;flex:1;min-height:0;">
-            <div class="rail" style="padding:7px 12px;background:var(--deep);border-bottom:1px solid var(--b-sub);flex-shrink:0;">
-              ${prompts.map(pr => `<button class="chip ai-chip" data-aip="${esc(pr)}" type="button" style="min-height:32px;font-size:11.5px;padding:0 11px;">${esc(pr)}</button>`).join('')}
-            </div>
-            <div id="aiScroll" class="chat-scroll"></div>
+            <div id="aiScroll" class="chat-scroll" style="padding-top:8px;"></div>
             <div id="aiDock" class="ai-dock">
               <input id="aiInp" class="inp" placeholder="Ask Sierra AI to draft, search, or refine…" autocomplete="off" style="min-height:44px;border-radius:999px;font-size:16px;padding:10px 14px;flex:1;min-width:0;"/>
               <button id="aiSend" class="btn btn-p btn-sm" style="min-height:44px;padding:0 16px;flex-shrink:0;" type="button">Ask</button>
@@ -16111,7 +16108,6 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         _aiInpEl.oninput = () => { setSierraBubbleState(_aiInpEl.value.trim() ? 'listening' : 'idle'); };
         _aiInpEl.onblur = () => { if (sierraMode === 'listening') setSierraBubbleState('idle'); };
         _aiInpEl.onkeydown = (e) => { if (e.key === 'Enter') sendPrompt(_aiInpEl.value); };
-        vp.querySelectorAll('[data-aip]').forEach(b => b.onclick = () => sendPrompt(b.getAttribute('data-aip')));
         vp.querySelector('#aiReset').onclick = () => {
           state.aiMsgs = [freshState().aiMsgs[0]];
           state.sparkSearchMl = null;
