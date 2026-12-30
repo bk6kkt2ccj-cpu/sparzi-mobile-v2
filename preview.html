@@ -6065,7 +6065,7 @@
           slides.push({
             id: postId,
             videoKey: pk.videoKey,
-            src: vUrl,
+            src: (typeof toReel20sUrl === 'function' && toReel20sUrl(vUrl)) || vUrl,
             poster: safeImgSrc(getPhotoByKey(pk.photoKey)),
             title: pickedTitle,
             caption: pickedCap,
