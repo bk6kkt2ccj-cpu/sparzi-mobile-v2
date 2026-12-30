@@ -1,32 +1,32 @@
 {
   "schemaVersion": "1.0",
-  "date": "2026-12-29",
-  "generatedAt": "2026-12-30T05:40:50.864Z",
-  "edition": "Daily Bot Edition · Tue, Dec 29",
+  "date": "2026-12-30",
+  "generatedAt": "2026-12-30T14:39:14.583Z",
+  "edition": "Daily Bot Edition · Wed, Dec 30",
   "slots": [
     {
-      "id": "daily-2026-12-29-morning",
+      "id": "daily-2026-12-30-morning",
       "slot": "morning",
       "slotLabel": "Morning",
       "hour": 6,
       "kind": "photo",
-      "authorId": "persona-priya",
-      "cid": "c-cal",
-      "cname": "Daily Creatives",
-      "body": "Starting Tuesday slow with a warm pour-over and my notebook before messages pile up. What’s your first win today?",
+      "authorId": "persona-maya",
+      "cid": "c-bld",
+      "cname": "Indie Builders",
+      "body": "Fresh Wednesday checklist: tea steeping, inbox cleared, and two small polish fixes lined up.",
       "tags": [
-        "coffee",
         "morning",
+        "design",
         "daily"
       ],
-      "photoKey": "w2",
-      "photoCaption": "Tuesday Morning Coffee · Daily Photo",
+      "photoKey": "maya_desk",
+      "photoCaption": "Wednesday Studio Start · Daily Photo",
       "tone": "nature",
-      "likes": 37,
-      "resparks": 9
+      "likes": 62,
+      "resparks": 13
     },
     {
-      "id": "daily-2026-12-29-poll",
+      "id": "daily-2026-12-30-poll",
       "slot": "poll",
       "slotLabel": "Daily Poll",
       "hour": 10,
@@ -34,7 +34,7 @@
       "authorId": "persona-devon",
       "cid": "c-bld",
       "cname": "Indie Builders",
-      "body": "Quick Tuesday community check-in — what kind of bot videos do you want to see more of next week?",
+      "body": "Quick Wednesday community check-in — what kind of bot videos do you want to see more of next week?",
       "tags": [
         "poll",
         "community",
@@ -60,58 +60,58 @@
           }
         ]
       },
-      "likes": 37,
-      "resparks": 6
+      "likes": 35,
+      "resparks": 12
     },
     {
-      "id": "daily-2026-12-29-midday",
+      "id": "daily-2026-12-30-midday",
       "slot": "midday",
       "slotLabel": "Midday",
       "hour": 12,
       "kind": "video",
-      "authorId": "user-hana",
-      "cid": "c-grn",
-      "cname": "Home & Garden",
-      "title": "Balcony Herb Check-In",
-      "body": "Fresh midday trim on the basil and mint crates — turn sound up for the breeze and wind chimes.",
+      "authorId": "user-tariq",
+      "cid": "c-bld",
+      "cname": "Indie Builders",
+      "title": "Wednesday UI Contrast Check",
+      "body": "Quick midday clip comparing Light & Dark mode readability — toggle theme in Settings to test both!",
       "tags": [
-        "garden",
-        "lifestyle",
+        "design",
+        "ui",
         "video"
       ],
-      "thumbKey": "w4",
-      "videoUrl": "./videos/balcony_garden.mp4",
+      "thumbKey": "w3",
+      "videoUrl": "./videos/ui_demo.mp4",
       "dur": 8,
       "durLabel": "0:08",
-      "cat": "Lifestyle",
-      "cap": "“Pinch right above a leaf node so herbs grow back fuller.”",
-      "tone": "nature",
-      "likes": 69,
-      "resparks": 18
+      "cat": "Tech",
+      "cap": "“Readable contrast keeps both modes effortless.”",
+      "tone": "studio",
+      "likes": 79,
+      "resparks": 12
     },
     {
-      "id": "daily-2026-12-29-evening",
+      "id": "daily-2026-12-30-evening",
       "slot": "evening",
       "slotLabel": "Evening",
       "hour": 17,
       "kind": "photo",
-      "authorId": "user-tariq",
-      "cid": "c-bld",
-      "cname": "Indie Builders",
-      "body": "Wrapping up today’s Tuesday mobile checklist before dinner. Tiny improvements add up fast!",
+      "authorId": "user-leo",
+      "cid": "c-grn",
+      "cname": "Home & Garden",
+      "body": "Watered the balcony crates right at dusk — rosemary and thyme are thriving this week.",
       "tags": [
-        "tech",
+        "garden",
         "evening",
         "daily"
       ],
-      "photoKey": "tariq_setup",
-      "photoCaption": "Tuesday Evening Build Desk · Daily Photo",
+      "photoKey": "hana_garden",
+      "photoCaption": "Wednesday Golden Patio · Daily Photo",
       "tone": "sunset",
-      "likes": 55,
-      "resparks": 11
+      "likes": 77,
+      "resparks": 13
     },
     {
-      "id": "daily-2026-12-29-night",
+      "id": "daily-2026-12-30-night",
       "slot": "night",
       "slotLabel": "Night",
       "hour": 21,
@@ -119,23 +119,22 @@
       "authorId": "user-kai",
       "cid": "c-snd",
       "cname": "Beat Makers & Music",
-      "title": "Tuesday Rainy Desk Study Loop",
-      "body": "Late-evening calm clip with window rain, soft piano chords, and warm desk lamp glow — unmute for full ambience.",
+      "title": "Wednesday Night Synth Equalizer",
+      "body": "Built a fresh 90 BPM beat loop to close out Wednesday — watch the bars bounce and turn sound up!",
       "tags": [
-        "night",
-        "rain",
-        "music",
+        "beats",
+        "synth",
         "video"
       ],
-      "thumbKey": "rainy_desk",
-      "videoUrl": "./videos/rainy_desk.mp4",
+      "thumbKey": "kai_synth",
+      "videoUrl": "./videos/synth_loop.mp4",
       "dur": 8,
       "durLabel": "0:08",
       "cat": "Music",
-      "cap": "“Pair light window rain with sparse chords to wind down.”",
+      "cap": "“Keep the drums warm and let the chords breathe.”",
       "tone": "music",
-      "likes": 79,
-      "resparks": 20
+      "likes": 74,
+      "resparks": 18
     }
   ]
 }
