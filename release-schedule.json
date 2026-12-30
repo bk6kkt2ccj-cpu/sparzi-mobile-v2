@@ -1,12 +1,12 @@
 {
   "app": "Sparzi Mobile Beta",
   "url": "https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html",
-  "currentVersion": "5.8.0-beta.1",
+  "currentVersion": "5.8.1-beta.1",
   "cadence": {
     "status": "paused",
     "note": "Scheduled biweekly Tuesday mini-fixes and end-of-month major updates are paused for now. Updates ship on demand."
   },
   "lastUpdated": "2026-12-30",
-  "latestReleaseNotes": "v5.8.0-beta.1: Conversation AI v3.0 (warmer, human-like bot replies with pets, fitness, advice, live day/time & natural follow-ups), upgraded cute 4-note sparkling incoming message chime (reliable while typing in Messages & Circle chat), bug fixes/stability firmware (caret preservation, 120-message cap, timer leak cleanup), and Spark Engine v1.8 firmware update.",
+  "latestReleaseNotes": "v5.8.1-beta.1: Added 20 new distinct My Space Cover Photo presets (30 total), including 7 brand-new 16:9 scenic covers and 13 curated lifestyle & studio covers inside a scrollable picker.",
   "channel": "beta"
 }

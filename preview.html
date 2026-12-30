@@ -394,7 +394,7 @@
     .cov-prev-img { width: 100%; height: 96px; object-fit: cover; display: block; }
     .cov-prev-grad { width: 100%; height: 96px; background: linear-gradient(135deg,#0B1A33 0%,#0E3F38 55%,#14532D 100%); }
     .cov-prev-av { position: absolute; left: 12px; bottom: 10px; border: 3px solid var(--card); box-shadow: 0 4px 12px rgba(0,0,0,0.45); }
-    .cov-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+    .cov-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; max-height: 296px; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 2px 3px 2px 0; scrollbar-width: thin; }
     .cov-opt { position: relative; border: 2px solid transparent; border-radius: 10px; overflow: hidden; padding: 0; background: var(--deep); cursor: pointer; aspect-ratio: 16 / 9; }
     .cov-opt img { width: 100%; height: 100%; object-fit: cover; display: block; }
     @keyframes spDot { 0%, 60%, 100% { transform: translateY(0); opacity: .4; } 30% { transform: translateY(-4px); opacity: 1; } }
@@ -2704,7 +2704,7 @@
   <div class="stage">
     <div id="frame" class="frame" role="application" aria-label="Sparzi Mobile 2.0">
       <header id="topbar" class="topbar" hidden></header>
-      <div id="demobar" class="demo-bar" hidden aria-hidden="true">BETA v5.8.0-beta.1 · Spark Engine v1.8</div>
+      <div id="demobar" class="demo-bar" hidden aria-hidden="true">BETA v5.8.1-beta.1 · Spark Engine v1.8</div>
       <div id="ptr" class="ptr" aria-live="polite" hidden><span class="ptr-pill"><span id="ptrRing" class="ptr-ring"><span id="ptrIco" class="ptr-ico" aria-hidden="true"><svg width="16" height="14" viewBox="0 0 120 104" aria-hidden="true"><defs><linearGradient id="ptrSbT" x1="0" y1="0" x2="1" y2="0.6"><stop offset="0%" stop-color="#00C6FF"/><stop offset="55%" stop-color="#0066FF"/><stop offset="100%" stop-color="#1CE84A"/></linearGradient><linearGradient id="ptrSgB" x1="0" y1="0.2" x2="1" y2="0.8"><stop offset="0%" stop-color="#0077FF"/><stop offset="50%" stop-color="#0CC43B"/><stop offset="100%" stop-color="#6BFF63"/></linearGradient></defs><path d="M92 24C80 12 46 10 27 25C16 33 17 48 31 54C42 58 63 59 73 63C66 49 48 48 42 42C37 37 44 29 59 29C71 29 83 32 90 36C96 31 95 27 92 24Z" fill="url(#ptrSbT)"/><path d="M25 78C39 92 73 94 92 78C103 68 101 52 85 46C73 41 53 41 44 37C51 52 70 53 77 60C82 65 75 74 59 74C46 74 34 70 26 65C20 71 21 75 25 78Z" fill="url(#ptrSgB)"/><path class="ptr-logo-star" d="M96 4 L99.5 16.5 L112 20 L99.5 23.5 L96 36 L92.5 23.5 L80 20 L92.5 16.5 Z"/></svg></span></span><span id="ptrTxt">Pull down to refresh…</span></span></div>
       <main id="vp" class="vp"></main>
       <nav id="tabbar" class="tabbar" aria-label="Primary tabs" hidden></nav>
@@ -3241,7 +3241,14 @@
         'motion_city_nights': './photos/motion_city_nights.jpg',
         'motion_weekend_life': './photos/motion_weekend_life.jpg',
         'motion_wellness_calm': './photos/motion_wellness_calm.jpg',
-        'motion_creators_cut': './photos/motion_creators_cut.jpg'
+        'motion_creators_cut': './photos/motion_creators_cut.jpg',
+        'starry_galaxy': './photos/starry_galaxy.jpg',
+        'tropical_lagoon': './photos/tropical_lagoon.jpg',
+        'lavender_meadow': './photos/lavender_meadow.jpg',
+        'autumn_forest': './photos/autumn_forest.jpg',
+        'desert_dunes': './photos/desert_dunes.jpg',
+        'snowy_cabin': './photos/snowy_cabin.jpg',
+        'neon_skyline': './photos/neon_skyline.jpg'
       };
       const REEL_3M_URLS = [
         './videos/reel_golden_escape.mp4',
@@ -3393,7 +3400,27 @@
         { key: 'aurora_lake', label: 'Aurora Lake' },
         { key: 'coastal_surf', label: 'Coastal Surf' },
         { key: 'cherry_blossoms', label: 'Cherry Blossoms' },
-        { key: 'mountain_camp', label: 'Alpine Camp' }
+        { key: 'mountain_camp', label: 'Alpine Camp' },
+        { key: 'starry_galaxy', label: 'Starry Milky Way' },
+        { key: 'tropical_lagoon', label: 'Tropical Lagoon' },
+        { key: 'lavender_meadow', label: 'Lavender Meadow' },
+        { key: 'autumn_forest', label: 'Autumn Forest' },
+        { key: 'desert_dunes', label: 'Golden Dunes' },
+        { key: 'snowy_cabin', label: 'Winter Cabin' },
+        { key: 'neon_skyline', label: 'Neon Skyline' },
+        { key: 'tokyo_rain', label: 'Rainy Street Lights' },
+        { key: 'golden_retriever', label: 'Golden Pup' },
+        { key: 'artisan_pizza', label: 'Artisan Pizza' },
+        { key: 'street_skate', label: 'Sunset Skate' },
+        { key: 'matcha_bakery', label: 'Matcha Bakery' },
+        { key: 'vinyl_lounge', label: 'Vinyl Lounge' },
+        { key: 'home_workout', label: 'Morning Studio' },
+        { key: 'maya_desk', label: 'Designer Desk' },
+        { key: 'tariq_setup', label: 'Minimal Setup' },
+        { key: 'kai_synth', label: 'Lo-Fi Synth' },
+        { key: 'w2', label: 'Sunlit Café' },
+        { key: 'w3', label: 'Creator Journal' },
+        { key: 'w4', label: 'Sky Blossoms' }
       ];
       function renderUserCoverBanner(u, h = 128) {
         const customUrl = u && u.coverUrl ? safeImgSrc(u.coverUrl) : null;
@@ -5867,9 +5894,9 @@
         draft.aud = 'friends';
       }
 
-      const APP_VERSION = '5.8.0-beta.1';
+      const APP_VERSION = '5.8.1-beta.1';
       const RELEASE_CHANNEL = 'beta';
-      const BUILD_ID = '2026.12.30-b36';
+      const BUILD_ID = '2026.12.30-b37';
       // ---- v2.3.4 Share Demo Link, QR Code & Invite Onboarding ----
       const SHARE_SIGNUP_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html?start=signup';
       const SHARE_DUAL_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/side-by-side.html';
@@ -6913,6 +6940,7 @@
       function openChangelog() {
         const h = document.getElementById('modalHost'); h.hidden = false;
         const items = [
+          ['v5.8.1-beta.1 20 New My Space Cover Photo Presets', 'Added 20 new distinct My Space Cover Photo presets (30 total) — including 7 brand-new 16:9 scenic covers (Starry Milky Way, Tropical Lagoon, Lavender Meadow, Autumn Forest, Golden Dunes, Winter Cabin & Neon Skyline) plus 13 curated lifestyle & studio covers — inside a smooth scrollable cover picker grid with live preset count.'],
           ['v5.8.0-beta.1 Conversation AI v3.0, Cute Receive Chime, Bug Fixes & Spark Engine v1.8', 'Upgraded bot AI to Conversation AI v3.0 with warmer, more human-like replies across pets, fitness, nerves/advice, family/friends, live day/time awareness, and natural follow-ups (no robotic echoing). Upgraded the cute incoming message sound effect to a sparkling 4-note marimba-bell chime that unlocks reliably while typing in Messages and Circle chat. Firmware fixes: preserved cursor position when a message arrives mid-typing, capped DM histories at 120 messages to prevent storage bloat/slowdowns, tracked Circle chat reply timers for clean teardown, and upgraded Spark Engine to v1.8 with null/NaN-safe weight normalization.'],
           ['v5.7.4-beta.1 Ocean Sapphire App Logo Background', 'Refined the Sparzi app icon background (Home Screen icons, favicons, startup splash, and Welcome logo tile) to a rich Ocean Sapphire Blue (#1E4FD6 → #123699 → #0B2261) with soft cyan and emerald edge glows that harmonize with both ribbon colors on the S while letting the vibrant original electric-blue-to-green S and white sparkle pop crisply.'],
           ['v5.7.3-beta.1 Sky Blue App Logo Background', 'Updated the official Sparzi app icon background (Home Screen icon, favicons, startup splash logo, and Welcome logo tile) to a fresh, luminous sky blue gradient while keeping the signature blue-to-green S and white sparkle crisp and high-contrast.'],
@@ -15319,7 +15347,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
                   ${me.coverUrl ? `<button id="setCovClr" class="btn btn-s btn-sm" type="button">Remove</button>` : ''}
                   <input id="setCovFile" type="file" accept="image/*" hidden/>
                 </div>
-                <span class="t-m" style="font-size:11px;">Or choose a cover preset</span>
+                <span class="t-m" style="font-size:11px;">Or choose a cover preset (${COVER_PRESETS.length})</span>
                 <div class="cov-grid">
                   ${COVER_PRESETS.map(cp => {
                     const pSrc = safeImgSrc(getPhotoByKey(cp.key));
