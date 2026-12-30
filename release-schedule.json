@@ -1,12 +1,12 @@
 {
   "app": "Sparzi Mobile Beta",
   "url": "https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html",
-  "currentVersion": "5.8.1-beta.1",
+  "currentVersion": "5.8.2-beta.1",
   "cadence": {
     "status": "paused",
     "note": "Scheduled biweekly Tuesday mini-fixes and end-of-month major updates are paused for now. Updates ship on demand."
   },
   "lastUpdated": "2026-12-30",
-  "latestReleaseNotes": "v5.8.1-beta.1: Added 20 new distinct My Space Cover Photo presets (30 total), including 7 brand-new 16:9 scenic covers and 13 curated lifestyle & studio covers inside a scrollable picker.",
+  "latestReleaseNotes": "v5.8.2-beta.1: Updated the Home button (and top sparzi. logo) to always scroll smoothly to the top of the Home Feed from anywhere in the app.",
   "channel": "beta"
 }
