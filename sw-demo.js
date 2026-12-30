@@ -1,6 +1,6 @@
 // Minimal network-first Service Worker scoped to preview.html only.
 // Always fetches fresh content when online; caches demo assets for offline Home Screen launch.
-const CACHE = 'sparzi-beta-pwa-v137';
+const CACHE = 'sparzi-beta-pwa-v138';
 const DEMO_ASSETS = [
   './preview.html',
   './side-by-side.html',
