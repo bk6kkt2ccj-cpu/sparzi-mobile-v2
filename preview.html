@@ -2649,7 +2649,7 @@
   <div class="stage">
     <div id="frame" class="frame" role="application" aria-label="Sparzi Mobile 2.0">
       <header id="topbar" class="topbar" hidden></header>
-      <div id="demobar" class="demo-bar" hidden aria-hidden="true">BETA v5.7.0-beta.1 · Spark Engine v1.7</div>
+      <div id="demobar" class="demo-bar" hidden aria-hidden="true">BETA v5.7.1-beta.1 · Spark Engine v1.7</div>
       <div id="ptr" class="ptr" aria-live="polite" hidden><span class="ptr-pill"><span id="ptrRing" class="ptr-ring"><span id="ptrIco" class="ptr-ico" aria-hidden="true"><svg width="16" height="14" viewBox="0 0 120 104" aria-hidden="true"><defs><linearGradient id="ptrSbT" x1="0" y1="0" x2="1" y2="0.6"><stop offset="0%" stop-color="#00C6FF"/><stop offset="55%" stop-color="#0066FF"/><stop offset="100%" stop-color="#1CE84A"/></linearGradient><linearGradient id="ptrSgB" x1="0" y1="0.2" x2="1" y2="0.8"><stop offset="0%" stop-color="#0077FF"/><stop offset="50%" stop-color="#0CC43B"/><stop offset="100%" stop-color="#6BFF63"/></linearGradient></defs><path d="M92 24C80 12 46 10 27 25C16 33 17 48 31 54C42 58 63 59 73 63C66 49 48 48 42 42C37 37 44 29 59 29C71 29 83 32 90 36C96 31 95 27 92 24Z" fill="url(#ptrSbT)"/><path d="M25 78C39 92 73 94 92 78C103 68 101 52 85 46C73 41 53 41 44 37C51 52 70 53 77 60C82 65 75 74 59 74C46 74 34 70 26 65C20 71 21 75 25 78Z" fill="url(#ptrSgB)"/><path class="ptr-logo-star" d="M96 4 L99.5 16.5 L112 20 L99.5 23.5 L96 36 L92.5 23.5 L80 20 L92.5 16.5 Z"/></svg></span></span><span id="ptrTxt">Pull down to refresh…</span></span></div>
       <main id="vp" class="vp"></main>
       <nav id="tabbar" class="tabbar" aria-label="Primary tabs" hidden></nav>
@@ -3592,7 +3592,7 @@
               <figcaption class="post-photo-cap" style="flex-direction:column;align-items:stretch;gap:4px;">
                 <div style="display:flex;align-items:center;gap:6px;min-width:0;"><span>🎬</span><span style="font-weight:700;color:var(--txt);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${cap}</span></div>
                 <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
-                  <span class="video-meta-badge">Real Vlog · ${esc(vpInfo.durLabel || '3:00')} · Sound</span>
+                  <span class="video-meta-badge">4K UHD · Real Vlog · ${esc(vpInfo.durLabel || '3:00')} · Sound</span>
                   <div class="row" style="gap:8px;">
                     <button type="button" class="btn btn-g" style="min-height:26px;padding:0 4px;font-size:11.5px;font-weight:800;color:var(--info);" data-fs-vid="${esc(p.id)}">⛶ Full Screen</button>
                     <button type="button" class="btn btn-g" style="min-height:26px;padding:0 4px;font-size:11.5px;font-weight:800;color:var(--em-hi);" data-open-watch="${esc(vpInfo.watchId || '')}">Watch →</button>
@@ -5812,9 +5812,9 @@
         draft.aud = 'friends';
       }
 
-      const APP_VERSION = '5.7.0-beta.1';
+      const APP_VERSION = '5.7.1-beta.1';
       const RELEASE_CHANNEL = 'beta';
-      const BUILD_ID = '2026.12.29-b31';
+      const BUILD_ID = '2026.12.29-b32';
       // ---- v2.3.4 Share Demo Link, QR Code & Invite Onboarding ----
       const SHARE_SIGNUP_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html?start=signup';
       const SHARE_DUAL_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/side-by-side.html';
@@ -6431,7 +6431,7 @@
         host.innerHTML = `<div class="fs-reel-host" role="dialog" aria-modal="true" aria-label="Instagram-style Reels">
           <div class="fs-ig-hdr">
             <button id="fsClose" class="fs-back-btn" type="button" aria-label="Back">← Back</button>
-            <span class="fs-ig-title">Reels · 0:20</span>
+            <span class="fs-ig-title">Reels · 0:20 · 4K</span>
             <button id="fsMuteBtn" class="fs-mute-btn" type="button" aria-label="Toggle sound">${state.settings.audioMutedByDefault ? '🔇' : '🔊'}</button>
           </div>
           <div id="fsReelScroll" class="fs-reel-scroll">
@@ -6845,6 +6845,7 @@
       function openChangelog() {
         const h = document.getElementById('modalHost'); h.hidden = false;
         const items = [
+          ['v5.7.1-beta.1 4K UHD Videos & Vertical Reels', 'Upgraded all 6 real-people 3:00 Watch vlogs to true 3840×2160 4K UHD (24fps, H.264 High, faststart, unique stereo piano soundtracks) and all 6 vertical 0:20 Reels to 2160×3840 4K UHD with crisp 1280×720 HD poster frames.'],
           ['v5.7.0-beta.1 Real-Life People Videos & Vertical 0:20 Reels', 'Replaced all 6 Watch videos with realistic multi-shot 3:00 day-in-my-life vlogs featuring real people sharing moments together (Sunset Beach Walk with Friends, Morning Coffee & Café Hangout, Cooking Dinner Together, Sunny Park Day with My Dog, Park Picnic & Art Studio Day, and Living Room Guitar & Music Jam) — paired with 6 matching vertical 0:20 Reels and unique calming solo piano soundtracks. Kept all 12 animated bot picture cards on the Home Feed.'],
           ['v5.6.0-beta.1 New 3:00 Animated Videos, 0:20 Animated Reels & More Animated Bot Pictures', 'Replaced all 6 Watch & feed videos with brand-new colorful 2D animated 3-minute (3:00 / 180s) MP4 videos with evolving stereo ambient soundscapes (Sunset Coast Sail, Rainy Night Window, Neon Skyline Drive, Lantern Lotus Pond, Sunny Balloon Festival & Beat Studio Equalizer). Added 6 matching vertical 20-second (0:20) animated Reels for Full-Screen Reels and lowered Reel length strictly to 0:20 while keeping full videos at 3:00. Also added 12 vibrant looping animated bot pictures (Aurora Over Pine Lake, Steaming Matcha Cafe, Sunset Sailboat Breeze, Rainy Neon Window, Floating Sky Lanterns, Sakura Petal Drift, Starry Mountain Camp, Neon Synth Sunset, Sunny Balloon Festival, Moonlit Ocean Jellyfish, Golden Autumn Park & Cosmic Rocket Launch) that bots actively post to the Home Feed, 10-minute drops, and pull-to-refresh batches!'],
           ['v5.5.0-beta.1 Bold & Colorful Seasonal Pins in Circles', 'Replaced the Challenges section in Circles (both the Hub filter chip and every Circle’s Quest tab) with 12 unique, bold, colorful holiday Seasonal Pins — one custom enamel-style SVG pin for every month (New Year Spark, Love & Hearts, Lucky Clover, Bloom & Joy, Sunlit Petals, Solstice & Pride, Starburst Pop, Golden Wave, Harvest Crisp, Spooky Glow, Thankful Feast, and Holiday Glow). Highlights this month’s featured pin, lets you claim pins (+25 XP), equip your favorite pin on your Circles streak card, filter by All 12 / This Season / Collected, and share a seasonal post with one tap!'],
@@ -12971,7 +12972,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
                 <div class="row" style="gap:5px;flex-wrap:wrap;align-items:center;">
                   <h2 style="font-size:14.5px;font-weight:800;line-height:1.25;">${esc(w.title)}</h2>
                   ${vUrl ? `<span class="video-meta-badge">${esc(w.durLabel || fmtDur(w.dur || 180))} · Sound</span>` : ''}
-                  ${(w.isReel || (Number(w.dur) > 0 && Number(w.dur) <= REEL_MAX_SEC)) ? `<span class="reel-len-pill">0:20 · REEL</span>` : `<span class="video-meta-badge watch-3m-pill">3:00 VIDEO</span>`}
+                  ${(w.isReel || (Number(w.dur) > 0 && Number(w.dur) <= REEL_MAX_SEC)) ? `<span class="reel-len-pill">0:20 · REEL</span>` : `<span class="video-meta-badge watch-3m-pill">4K · 3:00</span>`}
                   ${w.isInstant ? `<span class="instant-badge">⚡ INSTANT</span>` : ''}
                   ${w.editSummary ? `<span class="edit-badge">${esc(w.editSummary)}</span>` : ''}
                   ${recScore !== null ? `<span class="pill p-em" style="padding:1px 6px;font-size:9.5px;">Spark ${recScore.toFixed(1)}</span>` : ''}

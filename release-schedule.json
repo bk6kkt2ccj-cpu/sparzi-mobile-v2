@@ -1,12 +1,12 @@
 {
   "app": "Sparzi Mobile Beta",
   "url": "https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html",
-  "currentVersion": "5.7.0-beta.1",
+  "currentVersion": "5.7.1-beta.1",
   "cadence": {
     "status": "paused",
     "note": "Scheduled biweekly Tuesday mini-fixes and end-of-month major updates are paused for now. Updates ship on demand."
   },
   "lastUpdated": "2026-12-29",
-  "latestReleaseNotes": "v5.7.0-beta.1: Replaced all 6 Watch videos with realistic multi-shot 3:00 day-in-my-life vlogs featuring real people and upgraded all 6 vertical 0:20 Reels with authentic real-people lifestyle clips and unique peaceful piano soundtracks.",
+  "latestReleaseNotes": "v5.7.1-beta.1: Upgraded all 6 real-people 3:00 Watch vlogs to true 3840x2160 4K UHD (24fps, H.264 High) and all 6 vertical 0:20 Reels to 2160x3840 4K UHD with 1280x720 HD poster frames.",
   "channel": "beta"
 }
