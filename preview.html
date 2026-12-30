@@ -2502,6 +2502,62 @@
       cursor: pointer; min-height: 26px; white-space: nowrap;
     }
     body.light .sierra-fup-chip { background: rgba(255, 255, 255, 0.85); color: #1E293B; border-color: rgba(99, 102, 241, 0.35); }
+    /* v5.5.0-beta.1 Bold & Colorful Seasonal Pins (replaces Challenges in Circles) */
+    .spn-hero {
+      position: relative; overflow: hidden;
+      display: flex; flex-direction: column; gap: 11px;
+      padding: 14px; border-radius: 18px;
+      border: 1.5px solid var(--pin-brd, var(--em-brd));
+      background: var(--pin-bg-dk, var(--card));
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.24);
+    }
+    body.light .spn-hero {
+      background: var(--pin-bg-lt, #FFFFFF);
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08);
+    }
+    .spn-hero-top { display: flex; align-items: center; gap: 13px; }
+    .spn-badge-wrap { position: relative; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .spn-badge-wrap svg { display: block; }
+    .spn-chk {
+      position: absolute; right: -2px; bottom: -2px;
+      width: 20px; height: 20px; border-radius: 999px;
+      background: #10B981; color: #FFFFFF; border: 2px solid var(--card);
+      font-size: 11px; font-weight: 900; display: flex; align-items: center; justify-content: center;
+    }
+    body.light .spn-chk { border-color: #FFFFFF; }
+    .spn-chip-bar { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    .spn-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .spn-card {
+      position: relative; display: flex; flex-direction: column; align-items: center; text-align: center;
+      gap: 6px; padding: 12px 10px 10px; border-radius: 16px;
+      background: var(--card); border: 1.5px solid var(--b-sub);
+      transition: transform .14s ease, border-color .16s ease;
+    }
+    .spn-card:active { transform: scale(0.98); }
+    .spn-card.is-now { border-color: var(--pin-brd, #4EFF85); background: var(--pin-bg-dk, var(--card)); }
+    .spn-card.is-eq { border-color: #FACC15; box-shadow: 0 0 0 1px rgba(250, 204, 21, 0.35); }
+    body.light .spn-card { background: #FFFFFF; border-color: rgba(15, 23, 42, 0.10); }
+    body.light .spn-card.is-now { background: var(--pin-bg-lt, #FFFFFF); border-color: var(--pin-brd, #10B981); }
+    body.light .spn-card.is-eq { border-color: #F59E0B; box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.30); }
+    .spn-mon {
+      font-size: 9.5px; font-weight: 900; letter-spacing: .06em; text-transform: uppercase;
+      padding: 2px 7px; border-radius: 999px;
+      color: #FFFFFF; background: var(--pin-accent, #10B981);
+    }
+    .spn-name { font-size: 13px; font-weight: 800; color: var(--txt); line-height: 1.18; }
+    .spn-hol { font-size: 10.5px; color: var(--txt2); line-height: 1.25; min-height: 26px; display: flex; align-items: center; justify-content: center; }
+    .spn-acts { display: flex; gap: 5px; width: 100%; margin-top: 2px; }
+    .spn-acts .btn { min-height: 30px; padding: 0 8px; font-size: 11px; border-radius: 999px; flex: 1; white-space: nowrap; }
+    .spn-eq-pill {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 3px 9px 3px 5px; border-radius: 999px;
+      background: var(--elev); border: 1px solid var(--b-sub);
+      font-size: 11px; font-weight: 800; color: var(--txt); cursor: pointer;
+    }
+    .spn-eq-pill svg { display: block; flex-shrink: 0; }
+    @media (max-width: 350px) {
+      .spn-grid { grid-template-columns: 1fr; }
+    }
   </style>
 </head>
 <body>
@@ -2552,7 +2608,7 @@
   <div class="stage">
     <div id="frame" class="frame" role="application" aria-label="Sparzi Mobile 2.0">
       <header id="topbar" class="topbar" hidden></header>
-      <div id="demobar" class="demo-bar" hidden aria-hidden="true">BETA v5.4.5-beta.1 · Spark Engine v1.7</div>
+      <div id="demobar" class="demo-bar" hidden aria-hidden="true">BETA v5.5.0-beta.1 · Spark Engine v1.7</div>
       <div id="ptr" class="ptr" aria-live="polite" hidden><span class="ptr-pill"><span id="ptrRing" class="ptr-ring"><span id="ptrIco" class="ptr-ico" aria-hidden="true"><svg width="16" height="14" viewBox="0 0 120 104" aria-hidden="true"><defs><linearGradient id="ptrSbT" x1="0" y1="0" x2="1" y2="0.6"><stop offset="0%" stop-color="#00C6FF"/><stop offset="55%" stop-color="#0066FF"/><stop offset="100%" stop-color="#1CE84A"/></linearGradient><linearGradient id="ptrSgB" x1="0" y1="0.2" x2="1" y2="0.8"><stop offset="0%" stop-color="#0077FF"/><stop offset="50%" stop-color="#0CC43B"/><stop offset="100%" stop-color="#6BFF63"/></linearGradient></defs><path d="M92 24C80 12 46 10 27 25C16 33 17 48 31 54C42 58 63 59 73 63C66 49 48 48 42 42C37 37 44 29 59 29C71 29 83 32 90 36C96 31 95 27 92 24Z" fill="url(#ptrSbT)"/><path d="M25 78C39 92 73 94 92 78C103 68 101 52 85 46C73 41 53 41 44 37C51 52 70 53 77 60C82 65 75 74 59 74C46 74 34 70 26 65C20 71 21 75 25 78Z" fill="url(#ptrSgB)"/><path class="ptr-logo-star" d="M96 4 L99.5 16.5 L112 20 L99.5 23.5 L96 36 L92.5 23.5 L80 20 L92.5 16.5 Z"/></svg></span></span><span id="ptrTxt">Pull down to refresh…</span></span></div>
       <main id="vp" class="vp"></main>
       <nav id="tabbar" class="tabbar" aria-label="Primary tabs" hidden></nav>
@@ -5619,9 +5675,9 @@
         draft.aud = 'friends';
       }
 
-      const APP_VERSION = '5.4.5-beta.1';
+      const APP_VERSION = '5.5.0-beta.1';
       const RELEASE_CHANNEL = 'beta';
-      const BUILD_ID = '2026.12.29-b28';
+      const BUILD_ID = '2026.12.29-b29';
       // ---- v2.3.4 Share Demo Link, QR Code & Invite Onboarding ----
       const SHARE_SIGNUP_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html?start=signup';
       const SHARE_DUAL_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/side-by-side.html';
@@ -6650,6 +6706,7 @@
       function openChangelog() {
         const h = document.getElementById('modalHost'); h.hidden = false;
         const items = [
+          ['v5.5.0-beta.1 Bold & Colorful Seasonal Pins in Circles', 'Replaced the Challenges section in Circles (both the Hub filter chip and every Circle’s Quest tab) with 12 unique, bold, colorful holiday Seasonal Pins — one custom enamel-style SVG pin for every month (New Year Spark, Love & Hearts, Lucky Clover, Bloom & Joy, Sunlit Petals, Solstice & Pride, Starburst Pop, Golden Wave, Harvest Crisp, Spooky Glow, Thankful Feast, and Holiday Glow). Highlights this month’s featured pin, lets you claim pins (+25 XP), equip your favorite pin on your Circles streak card, filter by All 12 / This Season / Collected, and share a seasonal post with one tap!'],
           ['v5.4.5-beta.1 Sparzi Logo in Swipe-Down Refresh', 'Replaced the arrow inside the swipe-down refresh pill with the official Sparzi S app logo — crisp and upright inside the rotating dual-gradient ring across pulling, ready, and refreshing states in both Dark and Light modes.'],
           ['v5.4.4-beta.1 Fixed Swipe-Down Pull-to-Refresh Animation', 'Fixed the swipe-down refresh gesture so the entire feed glides smoothly downward with your finger (no bounce, zero lag) while a sleek floating pill with a rotating dual-gradient ring & shimmer bar slides out beneath the top bar. Fixed the conflicting CSS height transition, opaque cover bar, double-flipped ready arrow, and added horizontal-swipe axis locking plus overscroll-behavior-y containment so iOS and Android gestures feel silky-smooth.'],
           ['v5.4.3-beta.1 Flat Colorful Instant, Photo, Video & Live Icons', 'Redesigned the Instant, Photo, Video, and Live quick-action buttons on the Home composer with crisp custom flat SVG icons inside color-coordinated rounded badges (amber lightning, emerald-mint landscape photo, blue-violet video cam, and coral-red live broadcast waves) with matching Dark & Light mode labels so they stand out cleanly on every phone.'],
@@ -13570,27 +13627,192 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         botReplyTimers.push(t);
       }
 
+      // ---- v5.5.0-beta.1 Bold & Colorful Monthly Seasonal Pins (replaces Challenges in Circles) ----
+      let seasonalPinFilter = 'all'; // 'all' | 'season' | 'collected'
+      const SEASONAL_PINS = [
+        { id: 'pin-jan', m: 0, mon: 'JAN', name: 'New Year Spark', hol: 'New Year · MLK Day', season: 'winter', tag: 'newyear', accent: '#2563EB', rim: '#60A5FA', bg: '#0E2457', bgDk: 'linear-gradient(135deg, rgba(37,99,235,0.22), rgba(6,182,212,0.16))', bgLt: 'linear-gradient(135deg, #DBEAFE, #CFFAFE)', brd: 'rgba(96,165,250,0.52)', post: 'Kicking off January with the New Year Spark pin! What’s one fresh goal you’re excited about? #newyear #january #sparzi' },
+        { id: 'pin-feb', m: 1, mon: 'FEB', name: 'Love & Hearts', hol: 'Valentine’s Day', season: 'winter', tag: 'valentines', accent: '#E11D48', rim: '#FB7185', bg: '#4C0D26', bgDk: 'linear-gradient(135deg, rgba(225,29,72,0.24), rgba(236,72,153,0.18))', bgLt: 'linear-gradient(135deg, #FFE4E6, #FCE7F3)', brd: 'rgba(251,113,133,0.55)', post: 'Sharing extra kindness with the Love & Hearts pin this February! Tag someone who makes you smile. #valentines #february #sparzi' },
+        { id: 'pin-mar', m: 2, mon: 'MAR', name: 'Lucky Clover', hol: 'St. Patrick’s · Spring', season: 'spring', tag: 'spring', accent: '#059669', rim: '#4ADE80', bg: '#053B28', bgDk: 'linear-gradient(135deg, rgba(5,150,105,0.24), rgba(132,204,22,0.16))', bgLt: 'linear-gradient(135deg, #DCFCE7, #ECFCCB)', brd: 'rgba(74,222,128,0.55)', post: 'Claimed my Lucky Clover pin for March! Ready for green leaves and sunny walks. #stpatricks #spring #sparzi' },
+        { id: 'pin-apr', m: 3, mon: 'APR', name: 'Bloom & Joy', hol: 'Easter · Earth Day', season: 'spring', tag: 'earthday', accent: '#DB2777', rim: '#F472B6', bg: '#163547', bgDk: 'linear-gradient(135deg, rgba(14,165,233,0.22), rgba(236,72,153,0.18))', bgLt: 'linear-gradient(135deg, #E0F2FE, #FCE7F3)', brd: 'rgba(244,114,182,0.52)', post: 'Fresh spring vibes with the Bloom & Joy pin! Happy Easter & Earth Day to every Circle. #earthday #spring #sparzi' },
+        { id: 'pin-may', m: 4, mon: 'MAY', name: 'Sunlit Petals', hol: 'Mother’s Day · Memorial', season: 'spring', tag: 'may', accent: '#EA580C', rim: '#FBBF24', bg: '#3B1F24', bgDk: 'linear-gradient(135deg, rgba(244,63,94,0.20), rgba(251,191,36,0.18))', bgLt: 'linear-gradient(135deg, #FFE4E6, #FEF3C7)', brd: 'rgba(251,191,36,0.55)', post: 'Showing off the Sunlit Petals pin this May! Drop your favorite spring flower or sunny spot. #may #blooms #sparzi' },
+        { id: 'pin-jun', m: 5, mon: 'JUN', name: 'Solstice & Pride', hol: 'Pride · Juneteenth · Summer', season: 'summer', tag: 'pride', accent: '#8B5CF6', rim: '#FDE047', bg: '#26154A', bgDk: 'linear-gradient(135deg, rgba(139,92,246,0.24), rgba(56,189,248,0.18), rgba(244,114,182,0.16))', bgLt: 'linear-gradient(135deg, #EDE9FE, #E0F2FE, #FCE7F3)', brd: 'rgba(192,132,252,0.58)', post: 'Celebrating Pride, Juneteenth, and summer solstice with the Solstice & Pride pin! #pride #juneteenth #sparzi' },
+        { id: 'pin-jul', m: 6, mon: 'JUL', name: 'Starburst Pop', hol: 'Independence Day', season: 'summer', tag: 'july4th', accent: '#DC2626', rim: '#60A5FA', bg: '#132459', bgDk: 'linear-gradient(135deg, rgba(220,38,38,0.22), rgba(37,99,235,0.22))', bgLt: 'linear-gradient(135deg, #FEE2E2, #DBEAFE)', brd: 'rgba(96,165,250,0.56)', post: 'Fireworks and summer nights with the Starburst Pop pin! What’s your favorite July memory? #july4th #summer #sparzi' },
+        { id: 'pin-aug', m: 7, mon: 'AUG', name: 'Golden Wave', hol: 'Late Summer · Beach', season: 'summer', tag: 'summer', accent: '#0891B2', rim: '#FBBF24', bg: '#0A3347', bgDk: 'linear-gradient(135deg, rgba(8,145,178,0.24), rgba(249,115,22,0.18))', bgLt: 'linear-gradient(135deg, #CFFAFE, #FFEDD5)', brd: 'rgba(34,211,238,0.54)', post: 'Catching the last golden rays of summer with the Golden Wave pin! #summer #beach #sparzi' },
+        { id: 'pin-sep', m: 8, mon: 'SEP', name: 'Harvest Crisp', hol: 'Labor Day · Autumn', season: 'fall', tag: 'autumn', accent: '#D97706', rim: '#F59E0B', bg: '#3E1D0C', bgDk: 'linear-gradient(135deg, rgba(234,88,12,0.24), rgba(245,158,11,0.18))', bgLt: 'linear-gradient(135deg, #FFEDD5, #FEF3C7)', brd: 'rgba(251,146,60,0.56)', post: 'Sweater weather unlocked with the Harvest Crisp pin! Team hot cider or pumpkin latte? #autumn #september #sparzi' },
+        { id: 'pin-oct', m: 9, mon: 'OCT', name: 'Spooky Glow', hol: 'Halloween', season: 'fall', tag: 'halloween', accent: '#7C3AED', rim: '#FB923C', bg: '#2B1445', bgDk: 'linear-gradient(135deg, rgba(124,58,237,0.26), rgba(249,115,22,0.20))', bgLt: 'linear-gradient(135deg, #F3E8FF, #FFEDD5)', brd: 'rgba(251,146,60,0.58)', post: 'Happy spooky season! Rocking the Spooky Glow pin for Halloween — share your best costume idea! #halloween #october #sparzi' },
+        { id: 'pin-nov', m: 10, mon: 'NOV', name: 'Thankful Feast', hol: 'Thanksgiving · Veterans', season: 'fall', tag: 'thanksgiving', accent: '#9D174D', rim: '#F59E0B', bg: '#3F1426', bgDk: 'linear-gradient(135deg, rgba(157,23,77,0.24), rgba(217,119,6,0.18))', bgLt: 'linear-gradient(135deg, #FCE7F3, #FEF3C7)', brd: 'rgba(245,158,11,0.56)', post: 'Grateful for this amazing community with the Thankful Feast pin! What are you thankful for? #thanksgiving #gratitude #sparzi' },
+        { id: 'pin-dec', m: 11, mon: 'DEC', name: 'Holiday Glow', hol: 'Christmas · Hanukkah · Kwanzaa · NYE', season: 'winter', tag: 'holidays', accent: '#16A34A', rim: '#FACC15', bg: '#0E3323', bgDk: 'linear-gradient(135deg, rgba(22,163,74,0.24), rgba(239,68,68,0.18), rgba(250,204,21,0.14))', bgLt: 'linear-gradient(135deg, #DCFCE7, #FEE2E2, #FEF9C3)', brd: 'rgba(250,204,21,0.62)', post: 'Rocking December’s Holiday Glow pin! Wishing everyone warm lights, joy & cozy vibes. #holidays #december #sparzi' }
+      ];
+      const SEASONAL_PIN_ART = {
+        'pin-jan': '<path d="M50 18l5.5 19.5L75 30 62 46l17 9.5L59 59l3 20-12-16-12 16 3-20-20-3.5L38 46 25 30l19.5 7.5z" fill="#FACC15"/><path d="M50 28l4 13 13 4-13 4-4 13-4-13-13-4 13-4z" fill="#FFFFFF"/><circle cx="24" cy="24" r="3.6" fill="#38BDF8"/><circle cx="77" cy="25" r="3.2" fill="#F472B6"/><circle cx="76" cy="74" r="3.5" fill="#4ADE80"/>',
+        'pin-feb': '<path d="M50 76C27 61 18 48 18 35c0-10 8-17 17-17 6 0 11 3.5 15 8.5C54 21.5 59 18 65 18c9 0 17 7 17 17 0 13-9 26-32 41z" fill="#FF3B7F"/><path d="M50 67C35 56 28 46 28 37c0-6 4.5-10.5 10-10.5 4.2 0 7.7 2.5 12 7.5 4.3-5 7.8-7.5 12-7.5 5.5 0 10 4.5 10 10.5 0 9-7 19-22 30z" fill="#FB7185"/><circle cx="35" cy="34" r="3.5" fill="#FFE4E6"/><circle cx="73" cy="23" r="3.2" fill="#FDE047"/><circle cx="24" cy="68" r="2.8" fill="#FDE047"/>',
+        'pin-mar': '<path d="M50 50c-8-2-19-10-19-21 0-7.5 6-12 12-12 4.5 0 7 3.2 7 7 0-3.8 2.5-7 7-7 6 0 12 4.5 12 12 0 11-11 19-19 21z" fill="#22C55E"/><path d="M50 50c2-8 10-19 21-19 7.5 0 12 6 12 12 0 4.5-3.2 7-7 7 3.8 0 7 2.5 7 7 0 6-4.5 12-12 12-11 0-19-11-21-19z" fill="#16A34A"/><path d="M50 50c-2 8-10 19-21 19-7.5 0-12-6-12-12 0-4.5 3.2-7 7-7-3.8 0-7-2.5-7-7 0-6 4.5-12 12-12 11 0 19 11 21 19z" fill="#4ADE80"/><path d="M48 53l-3 26c0 1.8 1.5 3 3.2 3s3.2-1.2 3-3l-1.5-26z" fill="#15803D"/><circle cx="50" cy="49" r="5" fill="#FACC15"/><circle cx="76" cy="24" r="3" fill="#FDE047"/>',
+        'pin-apr': '<path d="M35 76c0-18 5-28 15-28s15 10 15 28H35z" fill="#10B981"/><path d="M50 52c-12 0-21-10-21-24 0-3 4-4 8 0l5 5 8-11 8 11 5-5c4-4 8-3 8 0 0 14-9 24-21 24z" fill="#F472B6"/><path d="M50 50c-8 0-13-7-13-16l7 4 6-10 6 10 7-4c0 9-5 16-13 16z" fill="#FBCFE8"/><circle cx="30" cy="70" r="8" fill="#38BDF8"/><path d="M23 70h14" stroke="#FDE047" stroke-width="3"/><circle cx="71" cy="70" r="8" fill="#FACC15"/><path d="M64 70h14" stroke="#EC4899" stroke-width="3"/>',
+        'pin-may': '<g fill="#FBBF24"><circle cx="50" cy="24" r="10"/><circle cx="72" cy="36" r="10"/><circle cx="72" cy="60" r="10"/><circle cx="50" cy="72" r="10"/><circle cx="28" cy="60" r="10"/><circle cx="28" cy="36" r="10"/></g><g fill="#F43F5E"><circle cx="50" cy="28" r="7"/><circle cx="68" cy="38" r="7"/><circle cx="68" cy="58" r="7"/><circle cx="50" cy="68" r="7"/><circle cx="32" cy="58" r="7"/><circle cx="32" cy="38" r="7"/></g><circle cx="50" cy="48" r="13" fill="#FFFFFF"/><circle cx="50" cy="48" r="9" fill="#14B8A6"/><circle cx="46" cy="44" r="2.6" fill="#CCFBF1"/>',
+        'pin-jun': '<path d="M18 68a32 32 0 0164 0" fill="none" stroke="#EF4444" stroke-width="6.5" stroke-linecap="round"/><path d="M24 68a26 26 0 0152 0" fill="none" stroke="#F97316" stroke-width="6" stroke-linecap="round"/><path d="M30 68a20 20 0 0140 0" fill="none" stroke="#FACC15" stroke-width="5.5" stroke-linecap="round"/><path d="M36 68a14 14 0 0128 0" fill="none" stroke="#22C55E" stroke-width="5" stroke-linecap="round"/><path d="M41 68a9 9 0 0118 0" fill="none" stroke="#3B82F6" stroke-width="4.5" stroke-linecap="round"/><circle cx="50" cy="68" r="6" fill="#A855F7"/><circle cx="77" cy="24" r="6" fill="#FDE047"/><circle cx="24" cy="26" r="3.2" fill="#FFFFFF"/>',
+        'pin-jul': '<path d="M50 16l9.6 20.5 22.4 3-16.4 15.6 4.1 22.3L50 66.6 30.3 77.4l4.1-22.3L18 39.5l22.4-3L50 16z" fill="#EF4444"/><path d="M50 26l6.2 13.2 14.5 2-10.6 10.1 2.7 14.4L50 58.7l-12.8 7 2.7-14.4L29.3 41.2l14.5-2L50 26z" fill="#FFFFFF"/><path d="M50 35l3.5 7.4 8.2 1.1-6 5.7 1.5 8.2L50 53.4l-7.2 4 1.5-8.2-6-5.7 8.2-1.1L50 35z" fill="#2563EB"/><circle cx="24" cy="23" r="3.4" fill="#FDE047"/><circle cx="77" cy="23" r="3.4" fill="#38BDF8"/><circle cx="50" cy="83" r="2.8" fill="#FDE047"/>',
+        'pin-aug': '<circle cx="54" cy="36" r="16" fill="#F97316"/><circle cx="54" cy="36" r="11" fill="#FACC15"/><path d="M16 56c10-10 21-10 31 0s22 10 37-2v22c-10 8-22 12-34 12S24 84 16 74V56z" fill="#06B6D4"/><path d="M16 64c12-8 23-8 34 0s22 8 34-1v13c-10 8-22 12-34 12S24 84 16 74V64z" fill="#0284C7"/><path d="M26 55c7-5 15-5 21 0" fill="none" stroke="#ECFEFF" stroke-width="3.2" stroke-linecap="round"/><circle cx="27" cy="30" r="3" fill="#FEF08A"/>',
+        'pin-sep': '<path d="M50 16l6 15 11-5-4 15 16-3-9 13 7 6-18 6 2 8-11-3-11 3 2-8-18-6 7-6-9-13 16 3-4-15 11 5z" fill="#F97316"/><path d="M50 26l4 10 7-3-3 10 10-2-5 8-13 7-13-7-5-8 10 2-3-10 7 3z" fill="#FACC15"/><path d="M50 38v40" stroke="#7C2D12" stroke-width="4" stroke-linecap="round"/><circle cx="26" cy="28" r="3" fill="#FDE047"/><circle cx="75" cy="27" r="3.4" fill="#EF4444"/>',
+        'pin-oct': '<path d="M46 25c0-6 5-9 10-7" fill="none" stroke="#84CC16" stroke-width="5" stroke-linecap="round"/><ellipse cx="50" cy="54" rx="28" ry="22" fill="#F97316"/><ellipse cx="50" cy="54" rx="14" ry="22" fill="#FB923C"/><polygon points="36,46 43,53 33,53" fill="#2E1065"/><polygon points="64,46 67,53 57,53" fill="#2E1065"/><path d="M36 62l5 5 5-4 4 4 4-4 5 4 5-5c-3 7-9 10-14 10s-11-3-14-10z" fill="#FDE047"/><circle cx="24" cy="26" r="3.4" fill="#A3E635"/><circle cx="77" cy="27" r="3.2" fill="#FDE047"/>',
+        'pin-nov': '<g fill="#FBBF24"><ellipse cx="38" cy="36" rx="6" ry="11" transform="rotate(-24 38 36)"/><ellipse cx="62" cy="36" rx="6" ry="11" transform="rotate(24 62 36)"/><ellipse cx="35" cy="52" rx="6" ry="10" transform="rotate(-38 35 52)"/><ellipse cx="65" cy="52" rx="6" ry="10" transform="rotate(38 65 52)"/><ellipse cx="50" cy="26" rx="6" ry="12"/></g><path d="M50 28v48" stroke="#92400E" stroke-width="4" stroke-linecap="round"/><rect x="38" y="61" width="24" height="6" rx="3" fill="#F43F5E"/><circle cx="43" cy="72" r="4.5" fill="#FB7185"/><circle cx="57" cy="72" r="4.5" fill="#FDE047"/><circle cx="50" cy="76" r="4.5" fill="#EF4444"/>',
+        'pin-dec': '<rect x="44" y="68" width="12" height="12" rx="2.5" fill="#92400E"/><polygon points="50,18 24,54 38,54 22,71 78,71 62,54 76,54" fill="#22C55E"/><polygon points="50,24 31,50 69,50" fill="#4ADE80"/><path d="M50 11l3.2 6.8 7.3 1-5.4 5 1.3 7.2L50 27.5 43.6 31l1.3-7.2-5.4-5 7.3-1z" fill="#FACC15"/><circle cx="41" cy="46" r="4" fill="#EF4444"/><circle cx="59" cy="45" r="3.8" fill="#3B82F6"/><circle cx="37" cy="63" r="4.2" fill="#FACC15"/><circle cx="52" cy="60" r="4" fill="#F472B6"/><circle cx="64" cy="64" r="3.8" fill="#38BDF8"/>'
+      };
+      function getCurrentMonthPin() {
+        const m = new Date().getMonth();
+        return SEASONAL_PINS[m] || SEASONAL_PINS[11];
+      }
+      function ensureSeasonalPins() {
+        if (!state.seasonalPins || typeof state.seasonalPins !== 'object') {
+          state.seasonalPins = { collected: [], equipped: null };
+        }
+        const sp = state.seasonalPins;
+        if (!Array.isArray(sp.collected)) sp.collected = [];
+        const valid = new Set(SEASONAL_PINS.map(p => p.id));
+        sp.collected = Array.from(new Set(sp.collected.filter(id => valid.has(id))));
+        if (sp.equipped && !valid.has(sp.equipped)) sp.equipped = null;
+        return sp;
+      }
+      function renderSeasonalPinSvg(pin, size = 56) {
+        const art = SEASONAL_PIN_ART[pin.id] || SEASONAL_PIN_ART['pin-dec'];
+        return `<svg width="${size}" height="${size}" viewBox="0 0 100 100" role="img" aria-label="${esc(pin.name)} (${esc(pin.mon)}) pin">
+          <circle cx="50" cy="50" r="46" fill="${pin.bg}" stroke="${pin.rim}" stroke-width="6"/>
+          <circle cx="50" cy="50" r="40" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="2"/>
+          ${art}
+          <path d="M22 33a30 30 0 0146-12" fill="none" stroke="rgba(255,255,255,0.28)" stroke-width="3.5" stroke-linecap="round"/>
+        </svg>`;
+      }
+      function getSeasonKey(monthIdx) {
+        if (monthIdx === 11 || monthIdx <= 1) return 'winter';
+        if (monthIdx <= 4) return 'spring';
+        if (monthIdx <= 7) return 'summer';
+        return 'fall';
+      }
+      function renderSeasonalPinsPanel() {
+        const sp = ensureSeasonalPins();
+        const curPin = getCurrentMonthPin();
+        const curSeason = getSeasonKey(curPin.m);
+        const curDone = sp.collected.includes(curPin.id);
+        const curEq = sp.equipped === curPin.id;
+        const seasonLabel = { winter: 'Winter', spring: 'Spring', summer: 'Summer', fall: 'Autumn' }[curSeason];
+        const filteredPins = SEASONAL_PINS.filter(pin => {
+          if (seasonalPinFilter === 'season') return pin.season === curSeason;
+          if (seasonalPinFilter === 'collected') return sp.collected.includes(pin.id);
+          return true;
+        });
+        const pct = Math.round((sp.collected.length / SEASONAL_PINS.length) * 100);
+        return `
+          <div class="spn-hero" style="--pin-brd:${curPin.brd};--pin-bg-dk:${curPin.bgDk};--pin-bg-lt:${curPin.bgLt};--pin-accent:${curPin.accent};">
+            <div class="rb">
+              <span class="spn-mon" style="background:${curPin.accent};">★ ${esc(curPin.mon)} Featured Pin</span>
+              <span class="pill p-i" style="font-variant-numeric:tabular-nums;">${sp.collected.length}/12 Collected · ${pct}%</span>
+            </div>
+            <div class="spn-hero-top">
+              <div class="spn-badge-wrap">
+                ${renderSeasonalPinSvg(curPin, 76)}
+                ${curDone ? `<span class="spn-chk" aria-label="Collected">✓</span>` : ''}
+              </div>
+              <div class="col grow" style="gap:3px;min-width:0;">
+                <strong style="font-size:18px;color:var(--txt);line-height:1.15;">${esc(curPin.name)}</strong>
+                <span class="t-2" style="font-size:12px;font-weight:700;">${esc(curPin.hol)}</span>
+                <span class="t-m" style="font-size:11px;">Bold collectible enamel pin for ${esc(curPin.mon)} — claim it &amp; wear it in Circles!</span>
+              </div>
+            </div>
+            <div class="c-xp-bar" aria-label="Seasonal pin collection progress"><i style="width:${pct}%;"></i></div>
+            <div class="row" style="gap:7px;">
+              <button class="btn ${curDone ? 'btn-s' : 'btn-p'} btn-sm grow" data-pin-claim="${esc(curPin.id)}" type="button">${curDone ? (curEq ? '★ Equipped' : 'Equip Pin') : 'Claim Pin (+25 XP)'}</button>
+              <button class="btn btn-s btn-sm" data-pin-post="${esc(curPin.id)}" type="button">✎ Post #${esc(curPin.tag)}</button>
+            </div>
+          </div>
+          <div class="spn-chip-bar" role="tablist" aria-label="Filter seasonal pins">
+            <button class="chip ${seasonalPinFilter==='all'?'on':''}" data-pinf="all" type="button" style="min-height:30px;font-size:11.5px;padding:0 11px;">All 12 Months</button>
+            <button class="chip ${seasonalPinFilter==='season'?'on':''}" data-pinf="season" type="button" style="min-height:30px;font-size:11.5px;padding:0 11px;">${seasonLabel} (3)</button>
+            <button class="chip ${seasonalPinFilter==='collected'?'on':''}" data-pinf="collected" type="button" style="min-height:30px;font-size:11.5px;padding:0 11px;">Collected (${sp.collected.length})</button>
+          </div>
+          ${filteredPins.length ? `<div class="spn-grid">
+            ${filteredPins.map(pin => {
+              const isNow = pin.id === curPin.id;
+              const isDone = sp.collected.includes(pin.id);
+              const isEq = sp.equipped === pin.id;
+              return `<article class="spn-card ${isNow?'is-now':''} ${isEq?'is-eq':''}" style="--pin-brd:${pin.brd};--pin-bg-dk:${pin.bgDk};--pin-bg-lt:${pin.bgLt};--pin-accent:${pin.accent};">
+                <span class="spn-mon">${esc(pin.mon)}${isNow ? ' · NOW' : ''}</span>
+                <div class="spn-badge-wrap">
+                  ${renderSeasonalPinSvg(pin, 58)}
+                  ${isDone ? `<span class="spn-chk" style="width:18px;height:18px;font-size:10px;" aria-label="Collected">✓</span>` : ''}
+                </div>
+                <strong class="spn-name">${esc(pin.name)}</strong>
+                <span class="spn-hol">${esc(pin.hol)}</span>
+                <div class="spn-acts">
+                  <button class="btn ${isEq ? 'btn-p' : (isDone ? 'btn-s' : 'btn-p')}" data-pin-claim="${esc(pin.id)}" type="button">${isEq ? '★ Worn' : (isDone ? 'Equip' : 'Claim')}</button>
+                  <button class="btn btn-s" data-pin-post="${esc(pin.id)}" type="button" aria-label="Share ${esc(pin.name)}">Post</button>
+                </div>
+              </article>`;
+            }).join('')}
+          </div>` : `<div class="card" style="text-align:center;"><p class="t-m">No seasonal pins collected yet — tap <strong>Claim Pin (+25 XP)</strong> on ${esc(curPin.name)} above to start your collection!</p></div>`}`;
+      }
+      function bindSeasonalPinsHandlers(vp) {
+        vp.querySelectorAll('[data-pinf]').forEach(b => b.onclick = () => {
+          seasonalPinFilter = b.getAttribute('data-pinf') || 'all';
+          render();
+        });
+        vp.querySelectorAll('[data-pin-claim]').forEach(b => b.onclick = () => {
+          const id = b.getAttribute('data-pin-claim');
+          const pin = SEASONAL_PINS.find(p => p.id === id);
+          if (!pin) return;
+          const sp = ensureSeasonalPins();
+          if (!sp.collected.includes(id)) {
+            sp.collected.push(id);
+            sp.equipped = id;
+            awardCircleXp(25, 'qEngaged', true);
+            playCuteSfx('like');
+            save(); render();
+            toast(`Claimed & equipped ${pin.name} (${pin.mon}) pin! +25 XP`);
+          } else {
+            sp.equipped = (sp.equipped === id) ? null : id;
+            playCuteSfx('like');
+            save(); render();
+            toast(sp.equipped ? `Wearing ${pin.name} (${pin.mon}) pin!` : `Removed ${pin.name} pin`);
+          }
+        });
+        vp.querySelectorAll('[data-pin-post]').forEach(b => b.onclick = () => {
+          const pin = SEASONAL_PINS.find(p => p.id === b.getAttribute('data-pin-post'));
+          if (!pin) return;
+          const sp = ensureSeasonalPins();
+          if (!sp.collected.includes(pin.id)) {
+            sp.collected.push(pin.id);
+            sp.equipped = pin.id;
+            awardCircleXp(25, 'qEngaged', true);
+          }
+          draft.body = pin.post;
+          draft.tags = `${pin.tag} seasonalpin sparzi`;
+          save();
+          go('create');
+          toast(`Loaded ${pin.name} pin post!`);
+        });
+      }
+
       function renderCircleStreakCard() {
         const m = ensureCirclesV2State();
+        const sp = ensureSeasonalPins();
+        const eqPin = sp.equipped ? SEASONAL_PINS.find(p => p.id === sp.equipped) : null;
         const tier = getCircleTier(m.xp);
         const pct = Math.min(100, Math.round(((m.xp - tier.base) / Math.max(1, tier.next - tier.base)) * 100));
         const doneCount = (m.qVisited ? 1 : 0) + (m.qPosted ? 1 : 0) + (m.qEngaged ? 1 : 0);
         return `<div class="c-streak" id="cStreakCard">
           <div class="rb">
-            <div class="row" style="gap:8px;">
+            <div class="row" style="gap:8px;min-width:0;">
               <span style="font-size:20px;" aria-hidden="true">🔥</span>
-              <div class="col" style="gap:1px;">
+              <div class="col" style="gap:1px;min-width:0;">
                 <strong style="font-size:14px;">${m.streak}-Day Circle Streak · ${esc(tier.name)}</strong>
-                <span class="t-m" style="font-size:11.5px;">${m.xp} XP · ${doneCount}/3 daily check-ins done</span>
+                <span class="t-m" style="font-size:11.5px;">${m.xp} XP · ${doneCount}/3 daily check-ins · ${sp.collected.length}/12 pins</span>
               </div>
             </div>
-            <span class="pill p-em" style="font-variant-numeric:tabular-nums;">${pct}%</span>
+            ${eqPin ? `<button class="spn-eq-pill" id="cStreakPinBtn" type="button" title="Wearing ${esc(eqPin.name)} pin">${renderSeasonalPinSvg(eqPin, 18)}<span>${esc(eqPin.mon)}</span></button>` : `<span class="pill p-em" style="font-variant-numeric:tabular-nums;">${pct}%</span>`}
           </div>
           <div class="c-xp-bar" aria-label="Circle XP progress"><i style="width:${pct}%;"></i></div>
           <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;">
             <div class="c-quest ${m.qVisited ? 'done' : ''}">${m.qVisited ? '✓' : '○'} Visit</div>
             <div class="c-quest ${m.qPosted ? 'done' : ''}">${m.qPosted ? '✓' : '○'} Post / Chat</div>
-            <div class="c-quest ${m.qEngaged ? 'done' : ''}">${m.qEngaged ? '✓' : '○'} Challenge / RSVP</div>
+            <div class="c-quest ${m.qEngaged ? 'done' : ''}">${m.qEngaged ? '✓' : '○'} Pin / RSVP</div>
           </div>
         </div>`;
       }
@@ -13622,10 +13844,10 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
               tabBody = `
                 ${showWelcome ? `<div class="card" style="border-color:var(--em-brd);background:var(--em-soft);gap:8px;">
                   <div class="rb"><strong style="font-size:13.5px;color:var(--em-hi);">👋 Welcome to ${esc(c.name)}!</strong><button id="cWelHide" class="btn-g" style="border:none;font-size:11.5px;padding:0;min-height:24px;color:var(--txt2);cursor:pointer;" type="button">Dismiss</button></div>
-                  <p class="t-2" style="font-size:12.5px;">Start strong: introduce yourself in chat, join the weekly challenge, or RSVP to an upcoming hangout.</p>
+                  <p class="t-2" style="font-size:12.5px;">Start strong: introduce yourself in chat, claim this month’s seasonal pin, or RSVP to an upcoming hangout.</p>
                   <div class="row wrap" style="gap:6px;">
                     <button id="cWelChat" class="btn btn-p btn-sm" type="button">💬 Say Hi in #general</button>
-                    <button id="cWelCh" class="btn btn-s btn-sm" type="button">🏆 Weekly Challenge</button>
+                    <button id="cWelCh" class="btn btn-s btn-sm" type="button">★ Seasonal Pins</button>
                   </div>
                 </div>` : ''}
                 ${cLive ? `<button id="cJumpLive" class="card" type="button" style="text-align:left;cursor:pointer;border-color:rgba(248,113,113,0.5);background:rgba(248,113,113,0.08);width:100%;">
@@ -13683,23 +13905,9 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
                   </article>`;
                 }).join('') : `<div class="card" style="text-align:center;"><p class="t-m">No posts in ${esc(circleChannelFilter)} yet — kick things off above!</p></div>`}
               `;
-            } else if (circleTab === 'challenges') {
-              const pct = chData ? Math.min(100, Math.round((chData.participants / Math.max(1, chData.goal)) * 100)) : 0;
-              tabBody = chData ? `<div class="card" style="border-color:var(--em-brd);gap:11px;">
-                <div class="rb"><span class="pill p-em">🏆 Weekly Challenge</span><span class="pill p-i">${esc(chData.ends)}</span></div>
-                <h2 class="t-s" style="font-size:18px;">${esc(chData.title)}</h2>
-                <p class="t-2" style="color:var(--txt);">${esc(chData.prompt)}</p>
-                <div class="col" style="gap:5px;">
-                  <div class="rb"><span class="t-m">${chData.participants} / ${chData.goal} members joined</span><strong style="font-size:12px;color:var(--em-hi);">${pct}%</strong></div>
-                  <div class="c-xp-bar"><i style="width:${pct}%;"></i></div>
-                </div>
-                <div class="row">
-                  <button id="cChDone" class="btn ${chData.done?'btn-s':'btn-p'} btn-sm grow" type="button">${chData.done ? '✓ Completed (+25 XP)' : `Complete (+${chData.reward} XP)`}</button>
-                  <button id="cChShare" class="btn btn-s btn-sm" type="button">Share #${esc(chData.tag)}</button>
-                </div>
-              </div>
-              <div class="card" style="gap:6px;"><strong style="font-size:13px;color:var(--em-hi);">Why Challenges Matter</strong><p class="t-2" style="font-size:12.5px;">Weekly prompts give new members an easy first post and keep returning members building streaks together — with zero ad pressure.</p></div>`
-              : `<div class="card"><p class="t-m">New challenge dropping soon!</p></div>`;
+            } else if (circleTab === 'pins' || circleTab === 'challenges') {
+              circleTab = 'pins';
+              tabBody = renderSeasonalPinsPanel();
             } else if (circleTab === 'events') {
               tabBody = `<button id="cEvNew" class="btn btn-p btn-sm btn-w" type="button">+ Create Circle Event (+15 XP)</button>
                 ${cEvents.length ? cEvents.map(ev => `<div class="card" style="gap:10px;">
@@ -13793,7 +14001,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
                 </div>
               </div>
               <div class="c-subtabs" role="tablist" aria-label="Circle sections">
-                ${[['feed','Feed'],['challenges','Quest'],['events','Events'],['members','People'],['chat','Chat'],['rules','Rules']].map(([k, lb]) => `<button class="c-subtab ${circleTab===k?'on':''}" data-ctab="${k}" type="button" role="tab" aria-selected="${circleTab===k}">${lb}</button>`).join('')}
+                ${[['feed','Feed'],['pins','Pins'],['events','Events'],['members','People'],['chat','Chat'],['rules','Rules']].map(([k, lb]) => `<button class="c-subtab ${circleTab===k?'on':''}" data-ctab="${k}" type="button" role="tab" aria-selected="${circleTab===k}">${lb}</button>`).join('')}
               </div>
               ${tabBody}
             </div>`;
@@ -13819,7 +14027,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
             // Welcome card buttons
             const wHide = vp.querySelector('#cWelHide'); if (wHide) wHide.onclick = () => { if (!m.welcomedIds.includes(c.id)) m.welcomedIds.push(c.id); saveSoon(); render(); };
             const wChat = vp.querySelector('#cWelChat'); if (wChat) wChat.onclick = () => { circleTab = 'chat'; circleChatChannel = '#general'; render(); };
-            const wCh = vp.querySelector('#cWelCh'); if (wCh) wCh.onclick = () => { circleTab = 'challenges'; render(); };
+            const wCh = vp.querySelector('#cWelCh'); if (wCh) wCh.onclick = () => { circleTab = 'pins'; render(); };
             const jLive = vp.querySelector('#cJumpLive'); if (jLive && cLive) jLive.onclick = () => { state.selLive = cLive.id; state.liveTab = 'rooms'; go('live'); };
 
             // Feed handlers
@@ -13885,22 +14093,8 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
               }
             });
 
-            // Challenge handlers
-            const chDone = vp.querySelector('#cChDone');
-            if (chDone && chData) chDone.onclick = () => {
-              chData.done = !chData.done;
-              chData.participants = Math.max(1, chData.participants + (chData.done ? 1 : -1));
-              if (chData.done) awardCircleXp(chData.reward, 'qEngaged', true);
-              save(); render();
-              toast(chData.done ? `Challenge complete! +${chData.reward} XP` : 'Challenge unmarked');
-            };
-            const chShare = vp.querySelector('#cChShare');
-            if (chShare && chData) chShare.onclick = () => {
-              circleDraftText = `Joining the ${chData.title}! #${chData.tag} `;
-              circleTab = 'feed';
-              render();
-              const ta = document.getElementById('cPostTxt'); if (ta) ta.focus();
-            };
+            // Seasonal Pins handlers (replaces Challenges)
+            bindSeasonalPinsHandlers(vp);
 
             // Event handlers
             const evNew = vp.querySelector('#cEvNew'); if (evNew) evNew.onclick = () => openCreateEventModal(c);
@@ -13981,20 +14175,9 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         };
 
         let hubBody = '';
-        if (filterMode === 'challenges') {
-          const allCh = state.circles.map(c => ({ c, ch: state.circleChallenges[c.id] })).filter(x => x.ch);
-          hubBody = allCh.map(({ c, ch }) => {
-            const pct = Math.min(100, Math.round((ch.participants / Math.max(1, ch.goal)) * 100));
-            return `<article class="card" style="gap:9px;">
-              <div class="rb"><strong style="font-size:13px;color:var(--em-hi);">${esc(c.name)}</strong><span class="pill p-i">${esc(ch.ends)}</span></div>
-              <h2 class="t-s">${esc(ch.title)}</h2>
-              <p class="t-2" style="font-size:13px;">${esc(ch.prompt)}</p>
-              <div class="c-xp-bar"><i style="width:${pct}%;"></i></div>
-              <div class="rb"><span class="t-m" style="font-size:11.5px;">${ch.participants}/${ch.goal} joined</span>
-                <div class="row" style="gap:6px;"><button class="btn ${ch.done?'btn-s':'btn-p'} btn-sm" data-hch-done="${esc(c.id)}" type="button">${ch.done?'✓ Done':`+${ch.reward} XP`}</button><button class="btn btn-s btn-sm" data-hch-open="${esc(c.id)}" type="button">Open →</button></div>
-              </div>
-            </article>`;
-          }).join('');
+        if (filterMode === 'pins' || filterMode === 'challenges') {
+          state.circleFilter = 'pins';
+          hubBody = renderSeasonalPinsPanel();
         } else if (filterMode === 'events') {
           hubBody = (state.circleEvents || []).map(ev => {
             const c = state.circles.find(x => x.id === ev.cid);
@@ -14044,10 +14227,10 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
             <button class="chip ${filterMode==='all'?'on':''}" data-cf="all" type="button">Discover</button>
             <button class="chip ${filterMode==='joined'?'on':''}" data-cf="joined" type="button">My Circles (${state.circles.filter(c=>c.joined).length})</button>
             <button class="chip ${filterMode==='trending'?'on':''}" data-cf="trending" type="button">🔥 Trending</button>
-            <button class="chip ${filterMode==='challenges'?'on':''}" data-cf="challenges" type="button">🏆 Challenges</button>
+            <button class="chip ${(filterMode==='pins'||filterMode==='challenges')?'on':''}" data-cf="pins" type="button" style="gap:5px;">${renderSeasonalPinSvg(getCurrentMonthPin(), 16)}<span>Seasonal Pins</span></button>
             <button class="chip ${filterMode==='events'?'on':''}" data-cf="events" type="button">📅 Events</button>
           </div>
-          ${filterMode !== 'challenges' && filterMode !== 'events' ? `<input id="cq" class="inp" placeholder="Search Circles, topics, or #channels…" value="${esc(state.circleQuery)}" style="min-height:42px;border-radius:999px;padding:8px 15px;"/>` : ''}
+          ${filterMode !== 'pins' && filterMode !== 'challenges' && filterMode !== 'events' ? `<input id="cq" class="inp" placeholder="Search Circles, topics, or #channels…" value="${esc(state.circleQuery)}" style="min-height:42px;border-radius:999px;padding:8px 15px;"/>` : ''}
           ${hubBody}
         </div>`;
 
@@ -14062,13 +14245,8 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           if (c) { c.joined = !c.joined; c.members += c.joined ? 1 : -1; if (c.joined) awardCircleXp(10, 'qVisited', true); saveSoon(); render(); toast(c.joined ? `Joined ${c.name}` : `Left ${c.name}`); }
         });
         vp.querySelectorAll('[data-co]').forEach(b => b.onclick = () => { state.selCircle = b.getAttribute('data-co'); circleTab = 'feed'; circleChannelFilter = 'all'; render(); });
-        vp.querySelectorAll('[data-hch-done]').forEach(b => b.onclick = () => {
-          const ch = state.circleChallenges[b.getAttribute('data-hch-done')]; if (!ch) return;
-          ch.done = !ch.done; ch.participants = Math.max(1, ch.participants + (ch.done ? 1 : -1));
-          if (ch.done) awardCircleXp(ch.reward, 'qEngaged', true);
-          save(); render(); toast(ch.done ? `Challenge complete! +${ch.reward} XP` : 'Challenge unmarked');
-        });
-        vp.querySelectorAll('[data-hch-open]').forEach(b => b.onclick = () => { state.selCircle = b.getAttribute('data-hch-open'); circleTab = 'challenges'; render(); });
+        const spStreakBtn = vp.querySelector('#cStreakPinBtn'); if (spStreakBtn) spStreakBtn.onclick = () => { state.circleFilter = 'pins'; render(); };
+        bindSeasonalPinsHandlers(vp);
         vp.querySelectorAll('[data-hev-rsvp]').forEach(b => b.onclick = () => {
           const ev = state.circleEvents.find(x => x.id === b.getAttribute('data-hev-rsvp')); if (!ev) return;
           ev.going = !ev.going; ev.rsvps = Math.max(0, ev.rsvps + (ev.going ? 1 : -1));
