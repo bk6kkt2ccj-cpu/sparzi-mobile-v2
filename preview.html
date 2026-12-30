@@ -2425,6 +2425,21 @@
     body.light #aiScroll .bub.sierra-chat-ai .sierra-chat-meta {
       color: rgba(51, 65, 85, 0.78);
     }
+    /* v5.4.0-beta.1 Sierra AI 3.0 Copy button & Follow-Up chips */
+    .sierra-copy-btn {
+      background: rgba(255, 255, 255, 0.10); border: 1px solid rgba(255, 255, 255, 0.18);
+      color: inherit; font-size: 10px; font-weight: 700; border-radius: 999px;
+      padding: 2px 8px; cursor: pointer; min-height: 20px; line-height: 1;
+    }
+    body.light .sierra-copy-btn { background: rgba(15, 23, 42, 0.06); border-color: rgba(15, 23, 42, 0.14); }
+    .sierra-fups { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; padding-top: 7px; border-top: 1px solid rgba(255, 255, 255, 0.12); }
+    body.light .sierra-fups { border-top-color: rgba(15, 23, 42, 0.10); }
+    .sierra-fup-chip {
+      background: rgba(255, 255, 255, 0.10); border: 1px solid rgba(192, 132, 252, 0.40);
+      color: #F8FAFC; border-radius: 999px; padding: 4px 10px; font-size: 11px; font-weight: 700;
+      cursor: pointer; min-height: 26px; white-space: nowrap;
+    }
+    body.light .sierra-fup-chip { background: rgba(255, 255, 255, 0.85); color: #1E293B; border-color: rgba(99, 102, 241, 0.35); }
   </style>
 </head>
 <body>
@@ -2475,7 +2490,7 @@
   <div class="stage">
     <div id="frame" class="frame" role="application" aria-label="Sparzi Mobile 2.0">
       <header id="topbar" class="topbar" hidden></header>
-      <div id="demobar" class="demo-bar" hidden aria-hidden="true">BETA v5.3.2-beta.1 · Spark Engine v1.7</div>
+      <div id="demobar" class="demo-bar" hidden aria-hidden="true">BETA v5.4.0-beta.1 · Spark Engine v1.7</div>
       <div id="ptr" class="ptr" aria-live="polite" hidden><span class="ptr-pill"><span id="ptrRing" class="ptr-ring"><span id="ptrIco" class="ptr-ico">↓</span></span><span id="ptrTxt">Pull down to refresh…</span></span></div>
       <main id="vp" class="vp"></main>
       <nav id="tabbar" class="tabbar" aria-label="Primary tabs" hidden></nav>
@@ -5530,9 +5545,9 @@
         draft.aud = 'friends';
       }
 
-      const APP_VERSION = '5.3.2-beta.1';
+      const APP_VERSION = '5.4.0-beta.1';
       const RELEASE_CHANNEL = 'beta';
-      const BUILD_ID = '2026.12.29-b22';
+      const BUILD_ID = '2026.12.29-b23';
       // ---- v2.3.4 Share Demo Link, QR Code & Invite Onboarding ----
       const SHARE_SIGNUP_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html?start=signup';
       const SHARE_DUAL_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/side-by-side.html';
@@ -6551,6 +6566,7 @@
       function openChangelog() {
         const h = document.getElementById('modalHost'); h.hidden = false;
         const items = [
+          ['v5.4.0-beta.1 Sierra AI 3.0 — Smarter Reasoning & Streaming Performance', 'Major upgrade to Sierra AI 3.0 (fast on-device intelligence): added ChatGPT-style word-by-word streaming responses, one-tap Copy buttons, dynamic contextual follow-up chips, cached search corpus for faster typing & discovery, a safe built-in math calculator & unit converter (°F/°C, mi/km, lbs/kg), A-vs-B comparison breakdowns, text rewriting & polishing, 30-second Reel script blueprints, ready-to-post interactive Poll generation, richer multi-turn draft refinement (shorter/longer/funnier/emojis/chill/inspirational/Reel script), live Circle & video recommendations, and a complete Sparzi feature guide — while keeping all safety shields active.'],
           ['v5.3.2-beta.1 Sierra AI Greeting & Rainbow Chat Bubbles', 'Updated Sierra AI’s welcome bubble message and styled Sierra AI chat bubbles to match the iridescent rainbow bubble logo across Dark and Light modes.'],
           ['v5.3.1-beta.1 Settings Button Cleanup', 'Removed the Open Android + iPhone Side-by-Side button from Settings and moved Deactivate Account into its place directly below Save to Phone Home Screen.'],
           ['v5.3.0-beta.1 Uninstall-Safe Login Saving & 2-Step Deactivate Account', 'Upgraded Create Account and Log In to semantic credential forms with OS Password Manager support (iCloud Keychain / Google Password Manager via PasswordCredential API) so your username and password can be remembered even after deleting and reinstalling the beta app. Added Encrypted Account Backup & Restore (PBKDF2-hashed, zero plaintext password) on Log In and in Settings so your account and posts can also be restored anytime without cloud keys. Added a reversible Deactivate Account button in Settings with Two-Step Verification: Step 1 reviews what happens & optional reason; Step 2 requires typing DEACTIVATE plus verifying your password (PBKDF2) or a 4-digit security code for demo personas. Logging back in reactivates your account automatically.'],
@@ -15285,7 +15301,15 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         else if (actKind === 'post') m.totalPostsFromSearch++;
         saveSoon();
       }
+      let _ai2CorpusCache = null;
+      let _ai2CorpusSig = '';
+      let _ai2CorpusAt = 0;
+      let _sierraStreamTimer = null;
+      function ai2StopStream() { if (_sierraStreamTimer) { clearInterval(_sierraStreamTimer); _sierraStreamTimer = null; } }
       function ai2BuildCorpus() {
+        const now = Date.now();
+        const sig = `${(state.posts||[]).length}|${(state.watch||[]).length}|${(state.circles||[]).length}|${state.posts?.[0]?.id||''}`;
+        if (_ai2CorpusCache && _ai2CorpusSig === sig && (now - _ai2CorpusAt) < 4000) return _ai2CorpusCache;
         const docs = [];
         // Posts
         (state.posts || []).slice(0, 60).forEach(p => {
@@ -15345,6 +15369,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
             popularity: 45
           });
         });
+        _ai2CorpusCache = docs; _ai2CorpusSig = sig; _ai2CorpusAt = now;
         return docs;
       }
       function ai2Search(query, filter = 'all', limit = 16) {
@@ -15480,99 +15505,321 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         return `${m.totalSearches} searches · ${m.totalShares} shares · Focus: #${top[0]}`;
       }
 
-      // Upgraded Multi-Intent Sierra AI 2.0 Intelligence Engine
+      // ---- v5.4.0-beta.1 Sierra AI 3.0 — Enhanced On-Device Reasoning Engine ----
+      function sierraSafeMath(expr) {
+        const cleaned = String(expr || '').trim();
+        if (!cleaned || cleaned.length > 80 || !/^[\d\s+\-*/().%]+$/.test(cleaned)) return null;
+        const tokens = cleaned.match(/\d+(?:\.\d+)?|[+\-*/()%]/g);
+        if (!tokens || !tokens.length) return null;
+        let pos = 0;
+        const peek = () => tokens[pos];
+        const consume = () => tokens[pos++];
+        const primary = () => {
+          const tok = peek();
+          if (tok === undefined) throw new Error('eof');
+          if (tok === '+') { consume(); return primary(); }
+          if (tok === '-') { consume(); return -primary(); }
+          if (tok === '(') { consume(); const v = addSub(); if (consume() !== ')') throw new Error('p'); return v; }
+          consume();
+          const n = Number(tok);
+          if (!Number.isFinite(n)) throw new Error('nan');
+          return n;
+        };
+        const mulDiv = () => {
+          let left = primary();
+          while (peek() === '*' || peek() === '/' || peek() === '%') {
+            const op = consume(), right = primary();
+            if ((op === '/' || op === '%') && right === 0) throw new Error('div0');
+            left = op === '*' ? left * right : op === '/' ? left / right : left % right;
+          }
+          return left;
+        };
+        const addSub = () => {
+          let left = mulDiv();
+          while (peek() === '+' || peek() === '-') {
+            const op = consume(), right = mulDiv();
+            left = op === '+' ? left + right : left - right;
+          }
+          return left;
+        };
+        try {
+          const res = addSub();
+          if (pos !== tokens.length || !Number.isFinite(res)) return null;
+          return Math.round(res * 10000) / 10000;
+        } catch { return null; }
+      }
+      function sierraUnitConvert(raw) {
+        const low = String(raw || '').toLowerCase();
+        const tm = low.match(/(-?\d+(?:\.\d+)?)\s*(?:°|deg(?:rees?)?\s*)?(f|fahrenheit|c|celsius)\s*(?:to|in|into)\s*(?:°|deg(?:rees?)?\s*)?(f|fahrenheit|c|celsius)/);
+        if (tm) {
+          const v = Number(tm[1]), f = tm[2][0], to = tm[3][0];
+          if (f === 'f' && to === 'c') return `${v}°F = ${Math.round((((v - 32) * 5) / 9) * 10) / 10}°C`;
+          if (f === 'c' && to === 'f') return `${v}°C = ${Math.round(((v * 9) / 5 + 32) * 10) / 10}°F`;
+        }
+        const dm = low.match(/(\d+(?:\.\d+)?)\s*(mi|mile|miles|km|kilometer|kilometers)\s*(?:to|in|into)\s*(mi|mile|miles|km|kilometer|kilometers)/);
+        if (dm) {
+          const v = Number(dm[1]), f = dm[2].startsWith('m') ? 'mi' : 'km', to = dm[3].startsWith('m') ? 'mi' : 'km';
+          if (f === 'mi' && to === 'km') return `${v} miles = ${Math.round(v * 1.60934 * 100) / 100} km`;
+          if (f === 'km' && to === 'mi') return `${v} km = ${Math.round(v * 0.621371 * 100) / 100} miles`;
+        }
+        const wm = low.match(/(\d+(?:\.\d+)?)\s*(lb|lbs|pound|pounds|kg|kilogram|kilograms)\s*(?:to|in|into)\s*(lb|lbs|pound|pounds|kg|kilogram|kilograms)/);
+        if (wm) {
+          const v = Number(wm[1]), f = wm[2].startsWith('k') ? 'kg' : 'lb', to = wm[3].startsWith('k') ? 'kg' : 'lb';
+          if (f === 'lb' && to === 'kg') return `${v} lbs = ${Math.round(v * 0.453592 * 100) / 100} kg`;
+          if (f === 'kg' && to === 'lb') return `${v} kg = ${Math.round(v * 2.20462 * 100) / 100} lbs`;
+        }
+        return null;
+      }
       function generateSparkAiReply(raw) {
         const textRaw = String(raw || '').trim();
         const t = textRaw.toLowerCase();
         const m = ensureSparkSearchMl();
-        const topLearned = ai2Suggestions(3);
+        const topLearned = ai2Suggestions(4);
+        const topTopic = topLearned[0] || 'sunset';
 
-        // Safety & privacy shield
+        // 1. Safety & Privacy Shield (fail-safe youth protection)
         if (/(\b\d{3}[-.\s]?\d{3}[-.\s]?\d{4}\b|\b\S+@\S+\.\S+\b)/.test(textRaw)) {
-          return { text: 'Safety Shield: Please don’t share phone numbers, emails, or personal info! Sparzi keeps chats private and safe.', action: { type: 'settings', label: 'Review Safety Settings' } };
+          return {
+            text: 'Safety Shield: Please don’t share phone numbers, emails, or personal contact info. Sparzi keeps chats private and youth-safe.',
+            action: { type: 'settings', label: 'Review Safety Settings' },
+            followUps: ['Safety tips', 'How Spark Shield works']
+          };
         }
-        if (/(hurt myself|suicide|self.?harm)/.test(t)) {
-          return { text: 'You matter. If you’re having a hard time, please reach out to a trusted adult or call/text 988 (free, 24/7 crisis support).', action: { type: 'settings', label: 'Safety & Support' } };
+        if (/(hurt myself|suicide|self.?harm|kill myself)/.test(t)) {
+          return {
+            text: 'You matter, and you don’t have to carry this alone. Please reach out to a trusted adult, friend, or call/text 988 (free, confidential, 24/7 crisis support).',
+            action: { type: 'settings', label: 'Safety & Support' },
+            followUps: ['Safety tips']
+          };
         }
 
-        // Follow-up refinement memory ("make it shorter", "more chill", "add hashtags", "another")
-        if (m.lastDraft && /(shorter|concise|brief|chill|calm|friendly|hashtag|more tag|rewrite|another|polish)/.test(t)) {
+        // 2. Safe Built-In Math Calculator (no eval)
+        const mathCand = textRaw.replace(/^(?:what(?:'s| is)|calculate|compute|solve|eval)\s+/i, '').replace(/\?+$/, '').replace(/×/g, '*').replace(/÷/g, '/').replace(/\bx\b/gi, '*').trim();
+        if (/[\d]\s*[+\-*/%]\s*[\d(]/.test(mathCand) && /^[\d\s+\-*/().%]+$/.test(mathCand)) {
+          const val = sierraSafeMath(mathCand);
+          if (val !== null) {
+            return {
+              text: `Here’s the calculation:\n• ${mathCand} = ${val}\n\nNeed another calculation or a quick unit conversion?`,
+              followUps: ['Convert 72 F to C', 'Convert 5 miles to km', `Write a post about ${topTopic}`]
+            };
+          }
+        }
+
+        // 3. Unit Conversions (°F/°C, mi/km, lbs/kg)
+        const unitAns = sierraUnitConvert(textRaw);
+        if (unitAns) {
+          return {
+            text: `Converted:\n• ${unitAns}\n\nWant to convert another measurement or brainstorm a post?`,
+            followUps: ['Convert 10 km to miles', 'Convert 20 C to F', '30s Reel script']
+          };
+        }
+
+        // 4. Multi-turn Draft Refinements (shorter/longer/funnier/emojis/chill/inspirational/Reel/hashtags/fresh)
+        if (m.lastDraft && /(shorter|concise|brief|longer|expand|detail|funn(?:y|ier)|humor|playful|witty|emoji|emojis|chill|calm|cozy|inspir|motivat|reel|script|hashtag|more tag|rewrite|another|polish|try again)/.test(t) && !/(?:write|draft|create)\s+(?:a\s+)?(?:post|poll|bio|reel)/i.test(t)) {
           let body = m.lastDraft.body;
-          let tags = m.lastDraft.tags;
+          let tags = m.lastDraft.tags || `${topTopic} sparzi`;
+          const topic = m.lastDraft.topic || topTopic;
           if (/shorter|concise|brief/.test(t)) {
-            body = body.split(/[.!?]/)[0].trim() + '.';
-          } else if (/chill|calm/.test(t)) {
+            const first = body.split(/(?<=[.!?])\s+/)[0] || body;
+            body = first.length > 96 ? `${first.slice(0, 92).replace(/\s+\S*$/, '')}.` : first;
+          } else if (/longer|expand|detail/.test(t)) {
+            body = `${body} Honestly, it’s the little details around ${topic} that stick with you — drop your favorite take below!`;
+          } else if (/funn(?:y|ier)|humor|playful|witty/.test(t)) {
+            body = `${body.replace(/[.!?]+$/, '')}. Not to be dramatic, but I think I just peaked today 😂`;
+          } else if (/emoji|emojis/.test(t)) {
+            body = `✨ ${body.replace(/[.!?]+$/, '')} 💚🔥`;
+          } else if (/chill|calm|cozy/.test(t)) {
             body = `Slowing down for a minute — ${body.charAt(0).toLowerCase() + body.slice(1)}`;
+          } else if (/inspir|motivat/.test(t)) {
+            body = `Quick reminder today: ${body} Small moments add up faster than you think.`;
+          } else if (/reel|script/.test(t)) {
+            body = `30-Second Reel Script (#${topic}):\n• 0:00–0:03 Hook: Open mid-motion showing ${topic}.\n• 0:03–0:18 Story: 3 quick clips of the vibe & best detail.\n• 0:18–0:30 Wrap: Calm piano + “Would you try this?”`;
           } else if (/hashtag|more tag/.test(t)) {
             tags = Array.from(new Set([...ai2Tokenize(tags), ...topLearned, 'sparzi'])).slice(0, 5).join(' ');
           } else {
-            body = `Fresh angle: ${body} What’s your honest take?`;
+            body = `Fresh angle on ${topic}: ${body.split(/(?<=[.!?])\s+/)[0]} What’s your honest take?`;
           }
-          m.lastDraft = { body, tags, tone: m.lastDraft.tone || 'cafe' };
+          m.lastDraft = { body, tags, tone: m.lastDraft.tone || 'cafe', topic };
+          saveSoon();
           return {
-            text: `Refined draft based on our chat:\n“${body}”\n#${tags.split(' ').join(' #')}`,
-            action: { type: 'use_draft', label: 'Open Refined Draft', draftBody: body, tags, tone: m.lastDraft.tone }
+            text: `Updated version ready:\n\n${body}\n\n#${tags.split(/\s+/).filter(Boolean).join(' #')}`,
+            action: { type: 'use_draft', label: 'Use Draft in Create Post', draftBody: body, tags, tone: m.lastDraft.tone },
+            followUps: ['Make it shorter', 'Make it funnier', 'Add emojis', 'Turn into 30s Reel']
           };
         }
 
-        // Multi-intent: Write/draft a post about a specific topic!
+        // 5. A vs B Comparisons & Decisions
+        const cmp = textRaw.match(/(?:should i|compare|difference between|pros and cons of)\s+([^?!.,;]{2,28})\s+(?:vs\.?|versus|or|and)\s+([^?!.,;]{2,28})/i);
+        if (cmp) {
+          const a = cmp[1].trim(), b = cmp[2].trim();
+          m.lastTopic = ai2CleanTok(a) || topTopic;
+          return {
+            text: `${a} vs. ${b} — quick breakdown:\n• ${a}: Best for fast impact and a clean, focused vibe.\n• ${b}: Better for extra depth, storytelling, or replay value.\n• Recommendation: Lead with whichever matches your mood today, and save the other as a follow-up!`,
+            action: { type: 'use_poll', label: `Create Poll: ${a.slice(0,12)} vs ${b.slice(0,12)}`, pollQ: `Which do you prefer: ${a} or ${b}?`, pollO1: a.slice(0, 28), pollO2: b.slice(0, 28), tags: `${m.lastTopic} poll sparzi` },
+            followUps: [`Write a post about ${a}`, `Create a poll about ${a}`, 'Make it shorter']
+          };
+        }
+
+        // 6. Rewrite / Polish / Grammar / Summarize
+        const rw = textRaw.match(/^(?:rewrite|polish|fix grammar|improve|make nicer|summarize)\s*[:\-]\s*(.+)$/is);
+        if (rw) {
+          const polished = rw[1].trim().charAt(0).toUpperCase() + rw[1].trim().slice(1).replace(/\s+/g, ' ').replace(/[.!?]*$/, '.');
+          m.lastDraft = { body: polished, tags: `${topTopic} sparzi`, tone: 'cafe', topic: topTopic };
+          saveSoon();
+          return {
+            text: `Here’s a cleaner, smoother version:\n\n“${polished}”\n\nWant me to make it shorter, warmer, funnier, or add hashtags?`,
+            action: { type: 'use_draft', label: 'Use in Create Post', draftBody: polished, tags: `${topTopic} sparzi`, tone: 'cafe' },
+            followUps: ['Make it shorter', 'Make it funnier', 'Add emojis', 'Add hashtags']
+          };
+        }
+
+        // 7. 30-Second Reel / Video Script Blueprint
+        if (/(reel|video idea|video script|script|short video)/.test(t)) {
+          const vm = textRaw.match(/(?:about|on|for)\s+([a-z0-9\s]{2,28})/i);
+          const topic = vm ? clean(vm[1], 24) : (m.lastTopic || topTopic);
+          const tok = ai2CleanTok(topic.split(/\s+/)[0]) || topTopic;
+          const tags = Array.from(new Set([tok, 'reels', 'video', 'sparzi'])).join(' ');
+          m.lastTopic = tok;
+          m.lastDraft = { body: `Quick 30s ${topic} reel — sound on for the calm piano! What do you think?`, tags, tone: 'sunset', topic: tok };
+          ai2RecordQuery(topic, [tok]);
+          return {
+            text: `30-Second Reel Blueprint — ${topic}:\n• 0:00–0:03 Hook: Open mid-motion with a bold visual of ${topic}.\n• 0:03–0:18 Story: Cut 3 smooth clips showing setup, best detail & reaction.\n• 0:18–0:30 Wrap: End with “Would you try this?” + calm piano backing.`,
+            action: { type: 'use_draft', label: 'Start Reel Caption', draftBody: m.lastDraft.body, tags, tone: 'sunset' },
+            followUps: ['Make it funnier', 'Add emojis', 'Suggest #hashtags', 'Write a post idea']
+          };
+        }
+
+        // 8. Interactive Poll Generator
+        if (/\bpoll\b/.test(t)) {
+          const pm = textRaw.match(/(?:about|on|for|:)\s*([^?!.]{2,30})/i);
+          const topic = pm ? clean(pm[1], 26) : (m.lastTopic || topTopic);
+          const tok = ai2CleanTok(topic.split(/\s+/)[0]) || topTopic;
+          m.lastTopic = tok;
+          return {
+            text: `Poll ready for #${tok}:\n• Question: What’s your #1 vibe for ${topic}?\n• Option 1: Simple & cozy\n• Option 2: All-out creative\n\nTap below to open it right inside Create Post!`,
+            action: { type: 'use_poll', label: 'Load Poll in Create Post', pollQ: `What’s your #1 vibe for ${topic}?`, pollO1: 'Simple & cozy', pollO2: 'All-out creative', tags: `${tok} poll sparzi` },
+            followUps: ['Write a post idea', '30s Reel script', 'Suggest #hashtags']
+          };
+        }
+
+        // 9. Post Drafting & Creative Writing
         const draftMatch = textRaw.match(/(?:write|draft|create|idea for|caption for).*?(?:about|on|for)\s+([a-z0-9\s]{2,32})/i);
-        if (draftMatch || /(write a post|post idea|caption|draft)/.test(t)) {
-          const topicRaw = draftMatch ? clean(draftMatch[1], 24) : topLearned[0];
-          const topicTok = ai2CleanTok(topicRaw.split(/\s+/)[0]) || topLearned[0];
+        if (draftMatch || /(write a post|post idea|caption|draft|brainstorm)/.test(t)) {
+          const topicRaw = draftMatch ? clean(draftMatch[1], 26) : (m.lastTopic || topTopic);
+          const topicTok = ai2CleanTok(topicRaw.split(/\s+/)[0]) || topTopic;
           const body = `Taking a second to appreciate ${topicRaw} today — honestly makes the whole day feel lighter. What’s one ${topicTok} moment you’d recommend?`;
-          const tags = Array.from(new Set([topicTok, ...topLearned.slice(0, 2), 'sparzi'])).join(' ');
-          m.lastDraft = { body, tags, tone: topicTok.includes('music') ? 'music' : topicTok.includes('garden') ? 'nature' : 'cafe' };
+          const tags = Array.from(new Set([topicTok, ...topLearned.slice(0, 2), 'sparzi'])).slice(0, 4).join(' ');
+          const tone = topicTok.includes('music') ? 'music' : topicTok.includes('garden') ? 'nature' : 'cafe';
+          m.lastTopic = topicTok;
+          m.lastDraft = { body, tags, tone, topic: topicTok };
           ai2RecordQuery(topicRaw, [topicTok]);
           return {
-            text: `Tailored draft for #${topicTok} (personalized from your activity):\n“${body}”\n\nAsk me “make it shorter”, “more chill”, or “add hashtags” to refine it!`,
-            action: { type: 'use_draft', label: 'Use Draft in Create Post', draftBody: body, tags, tone: m.lastDraft.tone }
+            text: `Here’s a ready-to-share post for #${topicTok}:\n\n“${body}”\n\nTell me to make it shorter, longer, funnier, calmer, add emojis, or turn it into a 30s Reel!`,
+            action: { type: 'use_draft', label: 'Use Draft in Create Post', draftBody: body, tags, tone },
+            followUps: ['Make it shorter', 'Make it funnier', 'Add emojis', 'Turn into 30s Reel']
           };
         }
 
-        if (/(tag|hashtag)/.test(t)) {
-          const tags = Array.from(new Set([...ai2Tokenize(textRaw), ...topLearned, 'community', 'sparzi'])).slice(0, 5);
+        // 10. Bio / Profile Writer
+        if (/\bbio\b/.test(t)) {
+          const nm = state.user?.displayName || 'Creator';
+          const interests = (state.user?.interests || topLearned).slice(0, 3).join(' · ');
+          const bio = `${nm} ✨ Sharing ${interests.toLowerCase()} moments, honest ideas & cozy vibes on Sparzi.`;
           return {
-            text: `Smart hashtags matched to your interests & searches:\n${tags.map(x => '#' + x).join(' ')}`,
-            action: { type: 'use_tags', label: 'Add #Tags to Post', tags: tags.join(' ') }
+            text: `Here’s a crisp Sparzi bio idea:\n\n“${bio}”\n\nWant a funnier, shorter, or more minimalist vibe?`,
+            followUps: ['Make it shorter', 'Write a post idea', 'Suggest #hashtags']
           };
         }
 
+        // 11. Smart Hashtags
+        if (/(tag|hashtag)/.test(t)) {
+          const tags = Array.from(new Set([...ai2Tokenize(textRaw).filter(w => !['tag','tags','hashtag','hashtags','suggest','give'].includes(w)), ...topLearned, 'community', 'sparzi'])).slice(0, 5);
+          return {
+            text: `Balanced hashtag pack (broad + niche):\n${tags.map(x => '#' + x).join(' ')}\n\nTip: 3–4 focused tags perform strongest in Spark Engine v1.7.`,
+            action: { type: 'use_tags', label: 'Add #Tags to Post', tags: tags.join(' ') },
+            followUps: ['Write a post idea', '30s Reel script', 'Create a poll']
+          };
+        }
+
+        // 12. Real Circle Recommendations (reads live state.circles)
+        if (/(circle|group|community)/.test(t)) {
+          const circles = Array.isArray(state.circles) ? state.circles.slice(0, 3) : [];
+          if (circles.length) {
+            const list = circles.map(c => `• ${c.name} (${c.members || 0} members)`).join('\n');
+            return {
+              text: `Top Circles to explore right now:\n${list}\n\nNew Circles automatically open every 30 minutes to keep things fresh!`,
+              action: { type: 'open_circle', label: `Open ${circles[0].name}`, cid: circles[0].id },
+              followUps: [`Write a post about ${topTopic}`, 'Create a poll', '30s Reel script']
+            };
+          }
+        }
+
+        // 13. Spark Engine / Algorithm Explainer
         if (/(spark score|algorithm|ranking|engine)/.test(t)) {
           const ea = (typeof getEffectiveAlgorithm === 'function') ? getEffectiveAlgorithm(state.user) : null;
           return {
-            text: `Spark Engine v1.7 + Bot Social ML:\n• Active Lens: ${ea?.name || 'Balanced Spark'}\n• Uses interest match, circle/friend bond, quality, engagement, freshness, and bounded Bot Social ML affinity (+0–12).\n• Zero hidden ad trackers or cross-site surveillance.`,
-            action: { type: 'open_search', label: 'Explore Personalized Search', query: topLearned[0] }
+            text: `Spark Engine v1.7 + Bot Social ML:\n• Active Lens: ${ea?.name || 'Balanced Spark'}\n• Scores interest match, circle/friend bond, media quality, conversation depth, freshness, and bounded Bot Social ML affinity (+0–12).\n• Author diversity dampening keeps one creator from flooding your feed.\n• Zero hidden ad trackers or cross-site surveillance.`,
+            action: { type: 'open_search', label: 'Explore Personalized Search', query: topTopic },
+            followUps: ['Write a post idea', 'Safety tips', 'Find a Circle']
           };
         }
 
-        if (/(safe|privacy|youth|teen|shield|dm|guideline)/.test(t)) {
+        // 14. Sparzi App Guide (sounds, bubbles, backup, deactivate, safety)
+        if (/(deactivate|backup|password|rainbow|sound|piano|privacy|youth|teen|shield|guideline|age gate)/.test(t)) {
           return {
-            text: `Your Sparzi Safety Shields:\n• Private profile: ${state.settings.privateProfile ? 'On' : 'Off'}\n• Youth Safety Mode: ${state.settings.youthSafetyMode ? 'On' : 'Off'}\n• 13+ Age-Gate Fail-Safe: Active\n• DM policy: ${state.settings.dmPolicy.replace(/_/g,' ')}`,
-            action: { type: 'settings', label: 'Open Safety Settings' }
+            text: `Sparzi Guide & Your Current Shields:\n• Private profile: ${state.settings.privateProfile ? 'On' : 'Off'} · Youth Safety: ${state.settings.youthSafetyMode ? 'On' : 'Off'}\n• 13+ Age-Gate Fail-Safe: Active\n• Cute sounds (incl. Send, Receive & Typing): Settings → Accessibility\n• Login persistence: iCloud/Google Password Manager + Encrypted Account Backup in Settings\n• Deactivate Account: Settings → Two-Step Verified (log back in anytime to reactivate!)`,
+            action: { type: 'settings', label: 'Open Settings & Privacy' },
+            followUps: ['Explain Spark Score', 'Find a Circle', 'Write a post idea']
+          };
+        }
+
+        // 15. How-To / Plans / Advice / Routines
+        if (/(how do i|how to|tips for|advice|plan|routine|study|workout|checklist)/.test(t)) {
+          return {
+            text: `Simple 3-step game plan:\n1. Start tiny: Pick the single easiest step you can finish in 5 minutes.\n2. Stay focused: Mute distractions and knock out one milestone at a time.\n3. Share progress: Post a quick update to a Circle — positive feedback boosts momentum!\n\nTell me your exact goal and I’ll tailor the plan.`,
+            followUps: ['Write a post idea', 'Create a poll', '30s Reel script']
           };
         }
 
         if (/(live|stream)/.test(t)) {
-          return { text: 'Live rooms are running now — jump into a calm chat or start your own live moment.', action: { type: 'open_live', label: 'Open Live Rooms' } };
+          return {
+            text: 'Live rooms are active right now — join a chill conversation or start your own live moment.',
+            action: { type: 'open_live', label: 'Open Live Rooms' },
+            followUps: ['Write a post idea', 'Find a Circle']
+          };
         }
 
-        // Intelligent live search fallback: query the real personalized Search Engine and return the top match!
+        // 16. Greetings & Identity
+        if (/^(hi|hey|hello|yo|sup|good morning|good afternoon|good evening|who are you|what can you do|thanks|thank you)\b/.test(t)) {
+          if (/thank/.test(t)) {
+            return {
+              text: 'Anytime! Always happy to help you create, search, and stay safe on Sparzi.',
+              followUps: [`Write a post about ${topTopic}`, '30s Reel script', 'What is 24 * 17?']
+            };
+          }
+          return {
+            text: `Hey! I’m Sierra AI 3.0 — running fast right on your device. I can help you:\n• Write posts, captions, polls, bios & 30s Reel scripts\n• Refine drafts (shorter, longer, funnier, calmer, emojis)\n• Solve math, convert units & compare A vs. B choices\n• Find matching posts, videos, Circles & people on Sparzi`,
+            followUps: [`Write a post about ${topTopic}`, '30s Reel script', 'What is 24 * 17?', 'Suggest #hashtags']
+          };
+        }
+
+        // 17. Live Personalized Search Fallback
         const hits = ai2Search(textRaw, 'all', 3);
         if (hits.length > 0) {
           ai2RecordQuery(textRaw, hits[0].doc.tags || []);
           const lines = hits.map((h, i) => `${i + 1}. [${h.doc.kind.toUpperCase()} · ${h.pct}%] ${h.doc.title}`);
-          const topDoc = hits[0].doc;
           return {
-            text: `I searched Sparzi for “${clean(textRaw, 48)}” and found ${hits.length} personalized ${hits.length === 1 ? 'match' : 'matches'}:\n${lines.join('\n')}\n\nTap below to share the top result or view all matches in Search!`,
-            action: { type: 'open_search', label: `Open All Results for “${clean(textRaw, 22)}”`, query: textRaw },
-            topDoc
+            text: `I searched Sparzi for “${clean(textRaw, 48)}” and found ${hits.length} personalized ${hits.length === 1 ? 'match' : 'matches'}:\n${lines.join('\n')}\n\nTap below to explore all results, or ask me to write a post about it!`,
+            action: { type: 'open_search', label: `Open All Results for “${clean(textRaw, 20)}”`, query: textRaw },
+            followUps: [`Write a post about ${clean(textRaw, 20)}`, '30s Reel script', 'Suggest #hashtags'],
+            topDoc: hits[0].doc
           };
         }
 
         return {
-          text: `Sierra AI 2.0 (on-device): Try searching for “${topLearned[0]}”, asking me to “write a post about ${topLearned[0]}”, “find a Circle”, or switching to the 🔎 Search tab to discover & share content with friends!`,
-          action: { type: 'open_search', label: `Search “${topLearned[0]}”`, query: topLearned[0] }
+          text: `Here’s how I can help with “${clean(textRaw, 50)}”:\n• Ask me to write a post, caption, poll, or 30s Reel script about it\n• Ask for pros & cons, a 3-step plan, or math/unit conversions\n• Or tap below to search Sparzi!`,
+          action: { type: 'open_search', label: `Search “${topTopic}”`, query: topTopic },
+          followUps: [`Write a post about ${topTopic}`, '30s Reel script', 'Convert 72 F to C', 'Create a poll']
         };
       }
 
@@ -15587,7 +15834,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
             <div class="row" style="gap:9px;min-width:0;">
               ${sierraBubbleHtml(40, "sierraHdrBubble", true)}
               <div class="col" style="gap:1px;min-width:0;">
-                <strong style="font-size:14.5px;display:flex;align-items:center;gap:5px;">Sierra AI 2.0 <span class="pill p-em" style="font-size:9px;padding:1px 6px;">BETA</span></strong>
+                <strong style="font-size:14.5px;display:flex;align-items:center;gap:5px;">Sierra AI 3.0 <span class="pill p-em" style="font-size:9px;padding:1px 6px;">BETA</span></strong>
                 <span id="ai2SubHdr" class="t-m" style="font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(ai2HeaderStatus())}</span>
               </div>
             </div>
@@ -15679,24 +15926,40 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           if (fb) fb.onclick = () => { switchTab('chat'); sendPrompt(`Write a post about ${ai2Query}`); };
         };
 
-        const renderChat = () => {
+        const renderChat = (streamLast = false) => {
           const sc = vp.querySelector('#aiScroll');
           if (!sc) return;
-          sc.innerHTML = state.aiMsgs.map(msg => {
+          const lastIdx = state.aiMsgs.length - 1;
+          sc.innerHTML = state.aiMsgs.map((msg, idx) => {
             const me = msg.role === 'user';
-            return `<div class="bub ${me ? 'b-me sierra-chat-me' : 'b-th sierra-chat-ai'}">
-              <div style="white-space:pre-line;">${esc(msg.text)}</div>
+            const isLastAi = !me && idx === lastIdx;
+            const showFups = isLastAi && Array.isArray(msg.followUps) && msg.followUps.length > 0 && !streamLast;
+            return `<div class="bub ${me ? 'b-me sierra-chat-me' : 'b-th sierra-chat-ai'}" data-aim="${esc(msg.id)}">
+              <div class="sierra-txt" style="white-space:pre-line;">${esc(streamLast && isLastAi ? '' : msg.text)}</div>
               ${msg.action ? `<button class="btn btn-p btn-sm" data-aia="${msg.id}" type="button" style="margin-top:8px;min-height:34px;font-size:12px;">${esc(msg.action.label)}</button>` : ''}
-              <div class="sierra-chat-meta">${me ? `You • ${esc(msg.time || 'Now')}` : `Sierra AI 2.0 • on-device • ${esc(msg.time || 'Now')}`}</div>
+              <div class="sierra-chat-meta" style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+                <span>${me ? `You • ${esc(msg.time || 'Now')}` : `Sierra AI 3.0 • on-device • ${esc(msg.time || 'Now')}`}</span>
+                ${!me ? `<button type="button" class="sierra-copy-btn" data-aicp="${esc(msg.id)}" aria-label="Copy response">Copy</button>` : ''}
+              </div>
+              ${showFups ? `<div class="sierra-fups">${msg.followUps.map(f => `<button type="button" class="sierra-fup-chip" data-aif="${esc(f)}">${esc(f)}</button>`).join('')}</div>` : ''}
             </div>`;
           }).join('');
           sc.scrollTop = sc.scrollHeight;
-          sc.querySelectorAll('[data-aia]').forEach(b => b.onclick = () => {
-            const msg = state.aiMsgs.find(x => x.id === b.getAttribute('data-aia'));
-            const act = msg && msg.action; if (!act) return;
-            if (act.type === 'use_draft') { draft.body = act.draftBody || draft.body; draft.tags = act.tags || draft.tags; if (!draft.media && act.tone) draft.tone = act.tone; go('create'); toast('Draft copied to Create Post'); }
-            else if (act.type === 'use_tags') { draft.tags = act.tags || draft.tags; go('create'); toast('Hashtags added to Create Post'); }
-            else if (act.type === 'open_circle') { state.selCircle = act.cid; go('circles'); }
+          const bindChatEvents = () => {
+            sc.querySelectorAll('[data-aicp]').forEach(b => b.onclick = () => {
+              const msg = state.aiMsgs.find(x => x.id === b.getAttribute('data-aicp'));
+              if (!msg) return;
+              if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(msg.text).catch(() => {});
+              toast('Copied Sierra AI response!');
+            });
+            sc.querySelectorAll('[data-aif]').forEach(b => b.onclick = () => sendPrompt(b.getAttribute('data-aif')));
+            sc.querySelectorAll('[data-aia]').forEach(b => b.onclick = () => {
+              const msg = state.aiMsgs.find(x => x.id === b.getAttribute('data-aia'));
+              const act = msg && msg.action; if (!act) return;
+              if (act.type === 'use_draft') { draft.body = act.draftBody || draft.body; draft.tags = act.tags || draft.tags; if (!draft.media && act.tone) draft.tone = act.tone; go('create'); toast('Draft copied to Create Post'); }
+              else if (act.type === 'use_poll') { draft.pollOn = true; draft.pq = act.pollQ || ''; draft.po1 = act.pollO1 || ''; draft.po2 = act.pollO2 || ''; draft.tags = act.tags || draft.tags; go('create'); toast('Poll loaded into Create Post!'); }
+              else if (act.type === 'use_tags') { draft.tags = act.tags || draft.tags; go('create'); toast('Hashtags added to Create Post'); }
+              else if (act.type === 'open_circle') { state.selCircle = act.cid; go('circles'); }
             else if (act.type === 'open_live') { state.liveTab = 'rooms'; state.selLive = null; go('live'); }
             else if (act.type === 'open_live_id') { state.selLive = act.lid; state.liveTab = 'rooms'; go('live'); }
             else if (act.type === 'settings') { go('settings'); }
@@ -15707,7 +15970,33 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
               switchTab('search');
               renderSearchResults(false);
             }
-          });
+            });
+          };
+          bindChatEvents();
+          if (streamLast && lastIdx >= 0 && state.aiMsgs[lastIdx].role === 'ai') {
+            ai2StopStream();
+            const msg = state.aiMsgs[lastIdx];
+            const el = sc.querySelector(`[data-aim="${msg.id}"] .sierra-txt`);
+            const full = String(msg.text || '');
+            if (!el || (state.settings && state.settings.reducedMotion) || full.length < 18) {
+              renderChat(false);
+              return;
+            }
+            const words = full.split(/(\s+)/);
+            let wi = 0;
+            let acc = '';
+            _sierraStreamTimer = setInterval(() => {
+              if (state.screen !== 'ai') { ai2StopStream(); return; }
+              const step = Math.min(3, words.length - wi);
+              for (let k = 0; k < step; k++) acc += words[wi++];
+              el.textContent = acc + (wi < words.length ? ' ▍' : '');
+              sc.scrollTop = sc.scrollHeight;
+              if (wi >= words.length) {
+                ai2StopStream();
+                renderChat(false);
+              }
+            }, 22);
+          }
         };
 
         const renderIdeas = () => {
@@ -15767,30 +16056,31 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
 
         const sendPrompt = (txt) => {
           const val = clean(txt, 320); if (!val) return;
+          ai2StopStream();
           if (sierraReplyTimer) { clearTimeout(sierraReplyTimer); sierraReplyTimer = null; }
           state.aiMsgs.push({ id: `ai-u-${Date.now()}`, role: 'user', text: val, time: 'Just now' });
           const inp = vp.querySelector('#aiInp'); if (inp) inp.value = '';
-          renderChat();
+          renderChat(false);
           setSierraBubbleState('thinking');
-          // Live animated Sierra bubble typing indicator while thinking
           const scNow = vp.querySelector('#aiScroll');
           if (scNow) {
             const typ = document.createElement('div');
             typ.id = 'sierraTypingRow';
             typ.className = 'sierra-typing-row';
-            typ.innerHTML = `${sierraBubbleHtml(22, '', true)}<span>Sierra AI</span><span class="sierra-dots"><i></i><i></i><i></i></span>`;
+            typ.innerHTML = `${sierraBubbleHtml(22, '', true)}<span>Sierra AI 3.0</span><span class="sierra-dots"><i></i><i></i><i></i></span>`;
             scNow.appendChild(typ);
             scNow.scrollTop = scNow.scrollHeight;
           }
           sierraReplyTimer = setTimeout(() => {
             sierraReplyTimer = null;
             const repObj = generateSparkAiReply(val);
-            state.aiMsgs.push({ id: `ai-r-${Date.now() + 1}`, role: 'ai', text: repObj.text, action: repObj.action, time: 'Just now' });
+            state.aiMsgs.push({ id: `ai-r-${Date.now() + 1}`, role: 'ai', text: repObj.text, action: repObj.action, followUps: repObj.followUps || [], time: 'Just now' });
             if (state.aiMsgs.length > 40) state.aiMsgs = state.aiMsgs.slice(-40);
             saveSoon();
-            if (state.screen === 'ai') renderChat();
-            setSierraBubbleState('talking', 1800);
-          }, 480);
+            try { playCuteSfx('receive'); } catch {}
+            if (state.screen === 'ai') renderChat(true);
+            setSierraBubbleState('talking', 1600);
+          }, 240);
         };
 
         // Wire tabs, search input (debounced zero-flicker!), filters, chat & reset
@@ -15829,7 +16119,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           ensureSparkSearchMl();
           save();
           rAi(vp);
-          toast('Sierra AI 2.0 memory & search cleared');
+          toast('Sierra AI 3.0 memory & search cleared');
         };
 
         // Initial render of active tab
@@ -16753,7 +17043,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           if (manual) toast(localAdded > 0 ? `Added ${localAdded} daily bot updates!` : 'Today’s local bot feed is up to date.');
         }
       }
-      window.addEventListener('pagehide', () => { try { clearBotTimers(); if (state && state.typingConv) state.typingConv = null; flushPendingSave(); stopReelPianoMusic(); pauseAllVideos(); stopActiveProcMedia(); if (typeof disconnectFeedObservers === 'function') disconnectFeedObservers(); if (typeof disconnectWatchObserver === 'function') disconnectWatchObserver(); if (typeof _procCvObserver !== 'undefined' && _procCvObserver) { try { _procCvObserver.disconnect(); } catch {} } if (typeof cadenceUiTimer !== 'undefined' && cadenceUiTimer) { clearInterval(cadenceUiTimer); cadenceUiTimer = null; } if (typeof botNetworkTimer !== 'undefined' && botNetworkTimer) { clearInterval(botNetworkTimer); botNetworkTimer = null; } if (typeof playTimer !== 'undefined' && playTimer) { clearInterval(playTimer); playTimer = null; } if (typeof liveTimer !== 'undefined' && liveTimer) { clearInterval(liveTimer); liveTimer = null; } if (typeof dailySyncTimer !== 'undefined' && dailySyncTimer) { clearInterval(dailySyncTimer); dailySyncTimer = null; } if (sparziSfxCtx && sparziSfxCtx.state === 'running') { const p = sparziSfxCtx.suspend(); if (p && typeof p.catch === 'function') p.catch(() => {}); } } catch {} });
+      window.addEventListener('pagehide', () => { try { if (typeof ai2StopStream === 'function') ai2StopStream(); if (sierraReplyTimer) { clearTimeout(sierraReplyTimer); sierraReplyTimer = null; } clearBotTimers(); if (state && state.typingConv) state.typingConv = null; flushPendingSave(); stopReelPianoMusic(); pauseAllVideos(); stopActiveProcMedia(); if (typeof disconnectFeedObservers === 'function') disconnectFeedObservers(); if (typeof disconnectWatchObserver === 'function') disconnectWatchObserver(); if (typeof _procCvObserver !== 'undefined' && _procCvObserver) { try { _procCvObserver.disconnect(); } catch {} } if (typeof cadenceUiTimer !== 'undefined' && cadenceUiTimer) { clearInterval(cadenceUiTimer); cadenceUiTimer = null; } if (typeof botNetworkTimer !== 'undefined' && botNetworkTimer) { clearInterval(botNetworkTimer); botNetworkTimer = null; } if (typeof playTimer !== 'undefined' && playTimer) { clearInterval(playTimer); playTimer = null; } if (typeof liveTimer !== 'undefined' && liveTimer) { clearInterval(liveTimer); liveTimer = null; } if (typeof dailySyncTimer !== 'undefined' && dailySyncTimer) { clearInterval(dailySyncTimer); dailySyncTimer = null; } if (sparziSfxCtx && sparziSfxCtx.state === 'running') { const p = sparziSfxCtx.suspend(); if (p && typeof p.catch === 'function') p.catch(() => {}); } } catch {} });
       document.addEventListener('visibilitychange', () => {
         if (document.visibilityState === 'hidden') {
           try { flushPendingSave(); } catch {}
