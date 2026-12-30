@@ -6905,12 +6905,15 @@
       }, true);
       function scrollHomeToTop(instant = false) {
         const vp = document.getElementById('vp');
-        if (!vp) return;
         const rm = document.body.classList.contains('rm') || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-        try {
-          if (instant || rm || typeof vp.scrollTo !== 'function') vp.scrollTop = 0;
-          else vp.scrollTo({ top: 0, behavior: 'smooth' });
-        } catch { vp.scrollTop = 0; }
+        const topBehavior = (instant || rm) ? 'auto' : 'smooth';
+        if (vp) {
+          try {
+            if (instant || rm || typeof vp.scrollTo !== 'function') vp.scrollTop = 0;
+            else vp.scrollTo({ top: 0, behavior: topBehavior });
+          } catch { vp.scrollTop = 0; }
+        }
+        try { window.scrollTo({ top: 0, behavior: topBehavior }); } catch { try { window.scrollTo(0, 0); } catch {} }
         if (typeof resetDockCompact === 'function') resetDockCompact();
       }
       function goHomeAndTop() {
@@ -7888,7 +7891,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         const frc = state.incomingFriendIds.filter(id=>!bl.has(id)).length;
         const ttl = { messages: 'Messages', notifications: 'Notifications', settings: 'Settings & Privacy', people: 'Find Friends', user_profile: 'Profile', ai: 'Sierra AI', live: 'Sparzi Live' }[state.screen];
         const bk = Boolean(ttl);
-        tb.innerHTML = `<div class="row">${bk ? `<button class="ico-btn" id="bk" type="button" aria-label="Back">${ico.back}</button><span style="font-size:18px;font-weight:800;">${esc(ttl)}</span>` : `<button type="button" id="brandHomeBtn" class="brand-word" aria-label="Home — scroll to top" style="background:none;border:none;padding:0;margin:0;cursor:pointer;text-align:left;line-height:inherit;">sparzi<span class="brand-dot">.</span></button>`}</div>
+        tb.innerHTML = `<div class="row">${bk ? `<button class="ico-btn" id="bk" type="button" aria-label="Back">${ico.back}</button><span style="font-size:18px;font-weight:800;">${esc(ttl)}</span>` : `<button type="button" id="brandHomeBtn" class="brand-word" aria-label="Home — scroll to top" style="background:none;border:none;padding:0;margin:0;cursor:pointer;text-align:left;line-height:inherit;color:var(--txt);font-family:inherit;-webkit-appearance:none;appearance:none;">sparzi<span class="brand-dot">.</span></button>`}</div>
           <div class="row">${!bk ? `<button class="ico-btn ai" id="goAI" type="button" aria-label="Sierra AI assistant">${sierraBubbleHtml(22, "topSierraOrb", false)}</button><button class="ico-btn" id="goP" type="button" aria-label="${frc?`Find Friends, ${frc} requests`:`Search people`}">${ico.search || '🔍'}${frc?`<span class="dot">${frc}</span>`:""}</button>` : ''}<button class="ico-btn ${state.screen==='messages'?'on':''}" id="goM" type="button" aria-label="Messages">${ico.msg}${mc?`<span class="dot">${mc}</span>`:''}</button>
           <button class="ico-btn ${state.screen==='notifications'?'on':''}" id="goN" type="button" aria-label="Notifications">${ico.bell}${nc?`<span class="dot">${nc}</span>`:''}</button></div>`;
         if (bk) tb.querySelector('#bk').onclick = () => go(state.screen==='settings'?'my_space':state.screen==='user_profile'?'people':state.tab);
