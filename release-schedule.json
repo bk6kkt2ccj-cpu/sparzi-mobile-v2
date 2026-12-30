@@ -1,12 +1,12 @@
 {
   "app": "Sparzi Mobile Beta",
   "url": "https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html",
-  "currentVersion": "5.8.2-beta.1",
+  "currentVersion": "5.8.3-beta.1",
   "cadence": {
     "status": "paused",
     "note": "Scheduled biweekly Tuesday mini-fixes and end-of-month major updates are paused for now. Updates ship on demand."
   },
   "lastUpdated": "2026-12-30",
-  "latestReleaseNotes": "v5.8.2-beta.1: Updated the Home button (and top sparzi. logo) to always scroll smoothly to the top of the Home Feed from anywhere in the app.",
+  "latestReleaseNotes": "v5.8.3-beta.1: Enabled required Terms & Conditions acceptance during Create Account (with full scrollable modal, one-tap Accept, and saved consent record) plus Settings \u2192 Privacy & Youth Safety access.",
   "channel": "beta"
 }

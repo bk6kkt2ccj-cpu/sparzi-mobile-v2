@@ -2704,7 +2704,7 @@
   <div class="stage">
     <div id="frame" class="frame" role="application" aria-label="Sparzi Mobile 2.0">
       <header id="topbar" class="topbar" hidden></header>
-      <div id="demobar" class="demo-bar" hidden aria-hidden="true">BETA v5.8.2-beta.1 · Spark Engine v1.8</div>
+      <div id="demobar" class="demo-bar" hidden aria-hidden="true">BETA v5.8.3-beta.1 · Spark Engine v1.8</div>
       <div id="ptr" class="ptr" aria-live="polite" hidden><span class="ptr-pill"><span id="ptrRing" class="ptr-ring"><span id="ptrIco" class="ptr-ico" aria-hidden="true"><svg width="16" height="14" viewBox="0 0 120 104" aria-hidden="true"><defs><linearGradient id="ptrSbT" x1="0" y1="0" x2="1" y2="0.6"><stop offset="0%" stop-color="#00C6FF"/><stop offset="55%" stop-color="#0066FF"/><stop offset="100%" stop-color="#1CE84A"/></linearGradient><linearGradient id="ptrSgB" x1="0" y1="0.2" x2="1" y2="0.8"><stop offset="0%" stop-color="#0077FF"/><stop offset="50%" stop-color="#0CC43B"/><stop offset="100%" stop-color="#6BFF63"/></linearGradient></defs><path d="M92 24C80 12 46 10 27 25C16 33 17 48 31 54C42 58 63 59 73 63C66 49 48 48 42 42C37 37 44 29 59 29C71 29 83 32 90 36C96 31 95 27 92 24Z" fill="url(#ptrSbT)"/><path d="M25 78C39 92 73 94 92 78C103 68 101 52 85 46C73 41 53 41 44 37C51 52 70 53 77 60C82 65 75 74 59 74C46 74 34 70 26 65C20 71 21 75 25 78Z" fill="url(#ptrSgB)"/><path class="ptr-logo-star" d="M96 4 L99.5 16.5 L112 20 L99.5 23.5 L96 36 L92.5 23.5 L80 20 L92.5 16.5 Z"/></svg></span></span><span id="ptrTxt">Pull down to refresh…</span></span></div>
       <main id="vp" class="vp"></main>
       <nav id="tabbar" class="tabbar" aria-label="Primary tabs" hidden></nav>
@@ -5894,9 +5894,9 @@
         draft.aud = 'friends';
       }
 
-      const APP_VERSION = '5.8.2-beta.1';
+      const APP_VERSION = '5.8.3-beta.1';
       const RELEASE_CHANNEL = 'beta';
-      const BUILD_ID = '2026.12.30-b38';
+      const BUILD_ID = '2026.12.30-b39';
       // ---- v2.3.4 Share Demo Link, QR Code & Invite Onboarding ----
       const SHARE_SIGNUP_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html?start=signup';
       const SHARE_DUAL_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/side-by-side.html';
@@ -6976,6 +6976,7 @@
       function openChangelog() {
         const h = document.getElementById('modalHost'); h.hidden = false;
         const items = [
+          ['v5.8.3-beta.1 Required Terms & Conditions During Account Setup', 'Added a full scrollable Terms & Conditions modal (effective 2026-12-30) and a required acceptance switch during Create Account. Users must explicitly review and accept the Terms before an account can be created (consent timestamp & version saved on the account). Also added quick access under Settings → Privacy & Youth Safety.'],
           ['v5.8.2-beta.1 Home Button Auto Scroll-to-Top', 'Updated the Home button (and the top sparzi. logo) so pressing it always takes you smoothly to the very top of the Home Feed — gliding directly to the top without flickering when already on Home, and resetting scroll cleanly to the top when switching back from any other screen.'],
           ['v5.8.1-beta.1 20 New My Space Cover Photo Presets', 'Added 20 new distinct My Space Cover Photo presets (30 total) — including 7 brand-new 16:9 scenic covers (Starry Milky Way, Tropical Lagoon, Lavender Meadow, Autumn Forest, Golden Dunes, Winter Cabin & Neon Skyline) plus 13 curated lifestyle & studio covers — inside a smooth scrollable cover picker grid with live preset count.'],
           ['v5.8.0-beta.1 Conversation AI v3.0, Cute Receive Chime, Bug Fixes & Spark Engine v1.8', 'Upgraded bot AI to Conversation AI v3.0 with warmer, more human-like replies across pets, fitness, nerves/advice, family/friends, live day/time awareness, and natural follow-ups (no robotic echoing). Upgraded the cute incoming message sound effect to a sparkling 4-note marimba-bell chime that unlocks reliably while typing in Messages and Circle chat. Firmware fixes: preserved cursor position when a message arrives mid-typing, capped DM histories at 120 messages to prevent storage bloat/slowdowns, tracked Circle chat reply timers for clean teardown, and upgraded Spark Engine to v1.8 with null/NaN-safe weight normalization.'],
@@ -7416,6 +7417,39 @@
           }
         };
         draw();
+      }
+
+      const TERMS_VERSION = '2026-12-30';
+      function openTermsModal(opts = {}) {
+        const onAccept = typeof opts.onAccept === 'function' ? opts.onAccept : null;
+        const h = document.getElementById('modalHost'); h.hidden = false;
+        h.innerHTML = `<div class="modal-bg" id="mbg"><div class="modal" role="dialog" aria-modal="true" aria-label="Terms and Conditions" style="max-height:90%;gap:10px;">
+          <div class="rb" style="flex-shrink:0;"><h3 class="t-s">📜 Terms &amp; Conditions</h3><button class="ico-btn" id="mclose" type="button" aria-label="Close">✕</button></div>
+          <div class="priv-banner" style="font-size:11.5px;line-height:1.4;"><strong>Effective ${TERMS_VERSION} · Sparzi Open Beta:</strong> Please review these Terms &amp; Conditions before creating your account. By turning on the Terms switch or tapping <em>Accept</em>, you agree to follow them.</div>
+          <div class="col" style="gap:8px;overflow-y:auto;font-size:12.5px;line-height:1.45;color:var(--txt2);padding-right:2px;">
+            <div style="background:var(--deep);border:1px solid var(--b-sub);border-radius:12px;padding:9px 11px;"><strong style="color:var(--txt);">1. Eligibility &amp; Age Safety (13+)</strong><br/>You must be at least 13 years old to create a Sparzi account. Attempting to bypass age verification triggers a 24-hour safety pause. Age 13 accounts require active Parent / Guardian Monitoring with a 4-digit PIN.</div>
+            <div style="background:var(--deep);border:1px solid var(--b-sub);border-radius:12px;padding:9px 11px;"><strong style="color:var(--txt);">2. Open Beta Service</strong><br/>Sparzi is currently an Open Beta experience. Features, ranking models (Spark Engine), Sierra AI, and simulated community bots may update over time. Use fictional profile details during beta testing.</div>
+            <div style="background:var(--deep);border:1px solid var(--b-sub);border-radius:12px;padding:9px 11px;"><strong style="color:var(--txt);">3. Account Security &amp; Control</strong><br/>Keep your password private and use your device password manager or Settings backup if desired. You may sign out, export your data snapshot, or deactivate your account at any time using two-step verification.</div>
+            <div style="background:var(--deep);border:1px solid var(--b-sub);border-radius:12px;padding:9px 11px;"><strong style="color:var(--txt);">4. Conduct &amp; Zero Tolerance for Harm</strong><br/>Threats, violence, harassment, bullying, hate speech, impersonation, grooming, doxxing, or harmful behavior toward any user (especially ages 17 and under) are strictly prohibited and may lead to content removal or account suspension.</div>
+            <div style="background:var(--deep);border:1px solid var(--b-sub);border-radius:12px;padding:9px 11px;"><strong style="color:var(--txt);">5. Your Content &amp; Moderation</strong><br/>You retain ownership of original content you post, and grant Sparzi a limited license to display it inside your selected privacy audience (Private, Friends, or Public). Content violating these terms or our Community Guidelines may be filtered or removed.</div>
+            <div style="background:var(--deep);border:1px solid var(--b-sub);border-radius:12px;padding:9px 11px;"><strong style="color:var(--txt);">6. Privacy &amp; Zero Ad Trackers</strong><br/>Sparzi Beta runs with zero third-party ad trackers. Local account preferences and beta state are stored on your device unless cloud sync is explicitly enabled.</div>
+            <div style="background:var(--deep);border:1px solid var(--b-sub);border-radius:12px;padding:9px 11px;"><strong style="color:var(--txt);">7. AI Assistants &amp; Beta Bots</strong><br/>Automated beta bot accounts and Sierra AI help keep the beta lively and spark creative ideas. AI suggestions and bot conversations are for creativity and entertainment — do not share sensitive personal secrets.</div>
+            <div style="background:var(--deep);border:1px solid var(--b-sub);border-radius:12px;padding:9px 11px;"><strong style="color:var(--txt);">8. Updates to These Terms</strong><br/>We may update these Terms as Sparzi evolves toward public launch. Material changes will be reflected by updating the effective date above and inside Settings &amp; Privacy.</div>
+          </div>
+          <div class="col" style="gap:7px;flex-shrink:0;">
+            ${onAccept ? `<button id="mTermsAccept" class="btn btn-p btn-w" type="button">✓ Accept Terms &amp; Conditions</button>` : ''}
+            <div class="row" style="gap:8px;">
+              <button id="mTermsGuide" class="btn btn-s" style="flex:1;" type="button">🛡️ Guidelines</button>
+              <button id="mTermsClose" class="btn btn-s" style="flex:1;" type="button">${onAccept ? 'Close' : 'Done'}</button>
+            </div>
+          </div>
+        </div></div>`;
+        h.querySelector('#mclose').onclick = closeModal;
+        h.querySelector('#mTermsClose').onclick = closeModal;
+        h.querySelector('#mTermsGuide').onclick = openCommunityGuidelinesModal;
+        const accBtn = h.querySelector('#mTermsAccept');
+        if (accBtn && onAccept) accBtn.onclick = () => { onAccept(); closeModal(); };
+        h.querySelector('#mbg').onclick = (e) => { if (e.target.id === 'mbg') closeModal(); };
       }
 
       function openCommunityGuidelinesModal() {
@@ -7996,7 +8030,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           vp.querySelector('#agParentUnlock').onclick = () => openParentAgeLockUnlockModal(() => rReg(vp));
           return;
         }
-        let age = null, pledge = true, parentOn = false, parentLimit = 45, parsedBday = null, sawUnder13Local = sawUnder13AttemptSession;
+        let age = null, pledge = true, termsAccepted = false, parentOn = false, parentLimit = 45, parsedBday = null, sawUnder13Local = sawUnder13AttemptSession;
         vp.innerHTML = `<div class="pad auth-pad" style="padding-top:calc(14px + env(safe-area-inset-top));padding-bottom:max(24px, env(safe-area-inset-bottom));"><button id="rb" class="btn btn-g" style="align-self:flex-start;padding-left:0;" type="button">← Back</button>
           <div style="text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px;">${logo(54)}${invitedSignup?'<span class="pill p-em">🎉 You’re invited to try Sparzi!</span>':''}<h1 class="t-h">Create Account</h1><span class="pill ${hasCloudAuth()?'p-em':'p-w'}">${hasCloudAuth()?'CLOUD ACCOUNT · ALL DEVICES':'DEVICE ACCOUNT · ENCRYPTED'}</span></div>
           <form id="regForm" class="card" action="https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html" method="post" autocomplete="on" novalidate>
@@ -8042,6 +8076,13 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
                 <span class="t-m" style="font-size:10.5px;">PIN is hashed locally with PBKDF2-SHA256. Email alerts turn on once backend mail is connected.</span>
               </div>
             </div>
+            <div id="rTermsRow" class="tg-row" style="align-items:center;border:1px solid var(--b-sub);border-radius:12px;padding:9px 10px;background:var(--deep);transition:border-color .18s ease;">
+              <div class="col" style="gap:2px;flex:1;min-width:0;">
+                <span class="t-2" style="font-size:12.5px;line-height:1.38;">I have read &amp; agree to the <button id="rTermsLink" type="button" style="background:none;border:none;color:var(--info);font-weight:800;padding:0;cursor:pointer;text-decoration:underline;font-size:12.5px;">Terms &amp; Conditions</button>.</span>
+                <span id="rTermsHint" class="t-m" style="font-size:10.5px;">Required before creating your account · v${TERMS_VERSION}</span>
+              </div>
+              <button id="rTermsSw" class="sw" type="button" role="switch" aria-checked="false" aria-label="Accept Terms and Conditions"></button>
+            </div>
             <div class="tg-row"><span class="t-2" style="font-size:12.5px;">I confirm this uses fictional info only &amp; agree to our <button id="rGuideLink" type="button" style="background:none;border:none;color:var(--info);font-weight:800;padding:0;cursor:pointer;text-decoration:underline;font-size:12.5px;">Community Guidelines</button>.</span><button id="ps" class="sw on" type="button" role="switch" aria-checked="true"></button></div>
             <div id="rerr" class="err" hidden></div>
             <button id="rsub" class="btn btn-p btn-w" type="submit">Create &amp; Enter Sparzi</button>
@@ -8049,6 +8090,22 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           </form></div>`;
         vp.querySelector('#rb').onclick = () => go('welcome');
         const rgl = vp.querySelector('#rGuideLink'); if (rgl) rgl.onclick = openCommunityGuidelinesModal;
+        const setTermsAcceptedUi = (val) => {
+          termsAccepted = Boolean(val);
+          const sw = vp.querySelector('#rTermsSw');
+          const row = vp.querySelector('#rTermsRow');
+          const hint = vp.querySelector('#rTermsHint');
+          if (sw) { sw.classList.toggle('on', termsAccepted); sw.setAttribute('aria-checked', String(termsAccepted)); }
+          if (row) row.style.borderColor = termsAccepted ? 'var(--em-brd)' : 'var(--b-sub)';
+          if (hint) {
+            hint.textContent = termsAccepted ? `Accepted · Effective ${TERMS_VERSION}` : `Required before creating your account · v${TERMS_VERSION}`;
+            hint.style.color = termsAccepted ? 'var(--em-hi)' : '';
+          }
+        };
+        const rtLink = vp.querySelector('#rTermsLink');
+        if (rtLink) rtLink.onclick = () => openTermsModal({ onAccept: () => setTermsAcceptedUi(true) });
+        const rtSw = vp.querySelector('#rTermsSw');
+        if (rtSw) rtSw.onclick = () => setTermsAcceptedUi(!termsAccepted);
 
         const parentBox = vp.querySelector('#parentRegBox');
         const parentFields = vp.querySelector('#parentFields');
@@ -8179,6 +8236,12 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
             if(bRes.age === 13 && !pGuard){e.hidden=false;e.textContent='For age 13 accounts, enter a parent or guardian name/email.';return;}
             if(!/^\d{4}$/.test(pPin)){e.hidden=false;e.textContent='Enter a 4-digit numeric Parent Monitor PIN to protect this account.';return;}
           }
+          if(!termsAccepted){
+            e.hidden=false;e.textContent='Please review and accept the Terms & Conditions to create your account.';
+            const rRow = vp.querySelector('#rTermsRow');
+            if (rRow) { rRow.style.borderColor = '#F59E0B'; rRow.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+            return;
+          }
           if(!pledge){e.hidden=false;e.textContent='Confirm the safety pledge to continue.';return;}
           btn.disabled = true; btn.textContent = 'Creating account…';
           try {
@@ -8220,7 +8283,8 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
               birthYear: bRes.year, birthMonth: bRes.month, birthDay: bRes.day,
               parentControls,
               followersCount: 1, followingCount: 3, sparksCount: 0,
-              isCustomAccount: true, cloudBacked
+              isCustomAccount: true, cloudBacked,
+              termsAccepted: true, termsVersion: TERMS_VERSION, termsAcceptedAt: new Date().toISOString()
             };
             state.auth = true;
             applyAge(age);
@@ -15409,7 +15473,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
               <button id="openParentMonBtn" class="btn ${locked?'btn-s':'btn-p'} btn-sm btn-w" type="button">${locked ? 'Unlock Parent Controls (PIN)' : 'Set Up Parent Monitoring'}</button>`;
             })()}
           </section>
-          <section class="card"><div class="rb" style="gap:6px;flex-wrap:wrap;"><h2 class="t-s" style="color:var(--em-hi);">Privacy &amp; Youth Safety</h2><button id="setGuideBtn" class="chip" type="button" style="min-height:28px;padding:0 10px;font-size:11px;">🛡️ Guidelines</button></div>
+          <section class="card"><div class="rb" style="gap:6px;flex-wrap:wrap;"><h2 class="t-s" style="color:var(--em-hi);">Privacy &amp; Youth Safety</h2><div class="row" style="gap:5px;"><button id="setTermsBtn" class="chip" type="button" style="min-height:28px;padding:0 10px;font-size:11px;">📜 Terms</button><button id="setGuideBtn" class="chip" type="button" style="min-height:28px;padding:0 10px;font-size:11px;">🛡️ Guidelines</button></div></div>
             ${(isMinorUser() || s.youthSafetyMode) ? `<div class="priv-banner">🔒 <strong>Under-18 Privacy Protection:</strong> Keeping your page, posts, photos, and videos set to <strong>Private</strong> is recommended for users under 18. You can switch these on or off anytime below.</div>` : ''}
             ${tg('privateProfile','Private page (profile)','Only approved friends can view your full profile page.')}
             ${tg('privatePostsAndMedia','Private posts, photos &amp; videos','Keep all your posts, pictures, and videos visible to approved friends only.')}
@@ -15658,6 +15722,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         });
         const _openPm = vp.querySelector('#openParentMonBtn'); if (_openPm) _openPm.onclick = () => openParentMonitorModal(false);
         const _setGd = vp.querySelector('#setGuideBtn'); if (_setGd) _setGd.onclick = openCommunityGuidelinesModal;
+        const _setTm = vp.querySelector('#setTermsBtn'); if (_setTm) _setTm.onclick = () => openTermsModal();
         vp.querySelectorAll('[data-dm]').forEach(b=>b.onclick=()=>{if(isParentLocked()){toast('🔒 Locked by Parent PIN');openParentMonitorModal(false);return;}s.dmPolicy=b.getAttribute('data-dm');save();render();});
         vp.querySelectorAll('[data-cf]').forEach(b=>b.onclick=()=>{if(isParentLocked()){toast('🔒 Locked by Parent PIN');openParentMonitorModal(false);return;}s.contentFilter=b.getAttribute('data-cf');save();render();});
         vp.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{if(isParentLocked()){toast('🔒 Locked by Parent PIN');openParentMonitorModal(false);return;}const v=b.getAttribute('data-st');s.screenTimeReminderMins=v?Number(v):null;save();render();});
