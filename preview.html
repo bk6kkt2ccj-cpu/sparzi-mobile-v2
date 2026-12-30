@@ -2599,6 +2599,61 @@
     @keyframes apSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
     @keyframes apWave { 0%,100% { transform: translateX(0); } 50% { transform: translateX(-18px); } }
     body.rm .anim-pic-stage * { animation: none !important; }
+  
+    /* v5.7.2-beta.1 Flat & translucent Reels icons (zero heavy circle overlays) */
+    .fs-ig-scrim-top { height: 92px; background: linear-gradient(180deg, rgba(0,0,0,0.38), transparent); }
+    .fs-ig-scrim-bot { height: 220px; background: linear-gradient(0deg, rgba(0,0,0,0.58), rgba(0,0,0,0.22) 52%, transparent); }
+    .fs-ig-hdr .fs-back-btn {
+      min-height: 36px; padding: 0 13px 0 9px;
+      background: rgba(0, 0, 0, 0.16); border: 1px solid rgba(255, 255, 255, 0.22);
+      color: rgba(255, 255, 255, 0.90); font-weight: 700; font-size: 13px;
+      backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
+      box-shadow: none;
+    }
+    .fs-ig-title { font-size: 15px; font-weight: 800; color: rgba(255, 255, 255, 0.88); text-shadow: 0 1px 6px rgba(0,0,0,0.45); }
+    .fs-mute-btn {
+      width: 36px; height: 36px;
+      background: rgba(0, 0, 0, 0.16); border: 1px solid rgba(255, 255, 255, 0.22);
+      color: rgba(255, 255, 255, 0.90);
+      backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
+      box-shadow: none;
+    }
+    .fs-mute-btn svg, .fs-ig-hdr .fs-back-btn svg { display: block; flex-shrink: 0; }
+    .fs-ig-rail { right: calc(6px + env(safe-area-inset-right)); bottom: calc(80px + env(safe-area-inset-bottom)); gap: 10px; }
+    .fs-ig-act { gap: 1px; padding: 0; color: rgba(255, 255, 255, 0.88); text-shadow: 0 1px 4px rgba(0,0,0,0.55); -webkit-tap-highlight-color: transparent; }
+    .fs-ig-act:active { transform: scale(0.88); }
+    .fs-ig-ico {
+      width: 44px; height: 40px; border-radius: 0;
+      background: transparent !important; border: none !important;
+      backdrop-filter: none !important; -webkit-backdrop-filter: none !important;
+      box-shadow: none !important;
+      color: rgba(255, 255, 255, 0.86);
+      filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.52));
+      transition: transform 0.14s ease, color 0.14s ease, opacity 0.14s ease;
+    }
+    .fs-ig-ico svg { width: 25px; height: 25px; display: block; }
+    .fs-ig-act.on-like .fs-ig-ico { background: transparent !important; border: none !important; color: rgba(255, 59, 127, 0.94); }
+    .fs-ig-act.on-save .fs-ig-ico { background: transparent !important; border: none !important; color: rgba(250, 204, 21, 0.94); }
+    .fs-ig-lbl { font-size: 11px; font-weight: 700; color: rgba(255, 255, 255, 0.86); text-shadow: 0 1px 4px rgba(0,0,0,0.55); letter-spacing: 0.01em; }
+    .fs-ig-fol {
+      background: rgba(255, 255, 255, 0.10); border: 1px solid rgba(255, 255, 255, 0.52);
+      color: rgba(255, 255, 255, 0.92); font-weight: 700;
+      backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
+    }
+    .fs-ig-fol.on { background: rgba(78, 255, 133, 0.18); border-color: rgba(78, 255, 133, 0.72); color: rgba(134, 255, 174, 0.95); }
+    .fs-cmt-bar {
+      background: rgba(0, 0, 0, 0.22); border: 1px solid rgba(255, 255, 255, 0.20);
+      backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+    }
+    .fs-cmt-bar input::placeholder { color: rgba(255, 255, 255, 0.62); }
+    .fs-cmt-bar button {
+      background: rgba(34, 197, 94, 0.78); color: #FFFFFF; font-weight: 700;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+    }
+    .fs-play-ind {
+      background: rgba(0, 0, 0, 0.22); border: 1.5px solid rgba(255, 255, 255, 0.68);
+      backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
+    }
   </style>
 </head>
 <body>
@@ -2649,7 +2704,7 @@
   <div class="stage">
     <div id="frame" class="frame" role="application" aria-label="Sparzi Mobile 2.0">
       <header id="topbar" class="topbar" hidden></header>
-      <div id="demobar" class="demo-bar" hidden aria-hidden="true">BETA v5.7.1-beta.1 · Spark Engine v1.7</div>
+      <div id="demobar" class="demo-bar" hidden aria-hidden="true">BETA v5.7.2-beta.1 · Spark Engine v1.7</div>
       <div id="ptr" class="ptr" aria-live="polite" hidden><span class="ptr-pill"><span id="ptrRing" class="ptr-ring"><span id="ptrIco" class="ptr-ico" aria-hidden="true"><svg width="16" height="14" viewBox="0 0 120 104" aria-hidden="true"><defs><linearGradient id="ptrSbT" x1="0" y1="0" x2="1" y2="0.6"><stop offset="0%" stop-color="#00C6FF"/><stop offset="55%" stop-color="#0066FF"/><stop offset="100%" stop-color="#1CE84A"/></linearGradient><linearGradient id="ptrSgB" x1="0" y1="0.2" x2="1" y2="0.8"><stop offset="0%" stop-color="#0077FF"/><stop offset="50%" stop-color="#0CC43B"/><stop offset="100%" stop-color="#6BFF63"/></linearGradient></defs><path d="M92 24C80 12 46 10 27 25C16 33 17 48 31 54C42 58 63 59 73 63C66 49 48 48 42 42C37 37 44 29 59 29C71 29 83 32 90 36C96 31 95 27 92 24Z" fill="url(#ptrSbT)"/><path d="M25 78C39 92 73 94 92 78C103 68 101 52 85 46C73 41 53 41 44 37C51 52 70 53 77 60C82 65 75 74 59 74C46 74 34 70 26 65C20 71 21 75 25 78Z" fill="url(#ptrSgB)"/><path class="ptr-logo-star" d="M96 4 L99.5 16.5 L112 20 L99.5 23.5 L96 36 L92.5 23.5 L80 20 L92.5 16.5 Z"/></svg></span></span><span id="ptrTxt">Pull down to refresh…</span></span></div>
       <main id="vp" class="vp"></main>
       <nav id="tabbar" class="tabbar" aria-label="Primary tabs" hidden></nav>
@@ -5812,9 +5867,9 @@
         draft.aud = 'friends';
       }
 
-      const APP_VERSION = '5.7.1-beta.1';
+      const APP_VERSION = '5.7.2-beta.1';
       const RELEASE_CHANNEL = 'beta';
-      const BUILD_ID = '2026.12.29-b32';
+      const BUILD_ID = '2026.12.29-b33';
       // ---- v2.3.4 Share Demo Link, QR Code & Invite Onboarding ----
       const SHARE_SIGNUP_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html?start=signup';
       const SHARE_DUAL_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/side-by-side.html';
@@ -6095,6 +6150,19 @@
         if (num >= 1000) return (num/1000).toFixed(1).replace(/\.0$/,'') + 'K';
         return String(num);
       }
+      // Flat translucent SVG icons for Full-Screen Reels
+      const REEL_SVGS = {
+        back: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>',
+        soundOn: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>',
+        soundOff: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5L6 9H2v6h4l5 4V5z"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>',
+        heart: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>',
+        heartFill: '<svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>',
+        comment: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>',
+        share: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>',
+        save: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>',
+        saveFill: '<svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>',
+        flag: '<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>'
+      };
       function renderReelSlideHtml(item, idx) {
         const u = item.creatorId ? findUser(item.creatorId) : null;
         const ini = String(item.creator || 'SP').split(/\s+/).map(x=>x[0]).join('').slice(0,2).toUpperCase();
@@ -6111,23 +6179,23 @@
             <div class="fs-ig-scrim-bot" aria-hidden="true"></div>
             <div class="fs-ig-rail" aria-label="Reel actions">
               <button type="button" class="fs-ig-act ${item.liked?'on-like':''}" data-r-lk="${idx}" aria-label="Like reel">
-                <span class="fs-ig-ico">${item.liked?'♥':'♡'}</span>
+                <span class="fs-ig-ico">${item.liked?REEL_SVGS.heartFill:REEL_SVGS.heart}</span>
                 <span class="fs-ig-lbl">${fmtReelCount(item.likes)}</span>
               </button>
               <button type="button" class="fs-ig-act" data-r-cm="${idx}" aria-label="Comment on reel">
-                <span class="fs-ig-ico">💬</span>
+                <span class="fs-ig-ico">${REEL_SVGS.comment}</span>
                 <span class="fs-ig-lbl" data-r-cm-cnt="${idx}">${fmtReelCount(cmtCnt)}</span>
               </button>
               <button type="button" class="fs-ig-act" data-r-sh="${idx}" aria-label="Share reel">
-                <span class="fs-ig-ico">↗</span>
+                <span class="fs-ig-ico">${REEL_SVGS.share}</span>
                 <span class="fs-ig-lbl">Share</span>
               </button>
               <button type="button" class="fs-ig-act ${item.saved?'on-save':''}" data-r-sv="${idx}" aria-label="Save reel">
-                <span class="fs-ig-ico">${item.saved?'★':'☆'}</span>
+                <span class="fs-ig-ico">${item.saved?REEL_SVGS.saveFill:REEL_SVGS.save}</span>
                 <span class="fs-ig-lbl">Save</span>
               </button>
               <button type="button" class="fs-ig-act" data-r-rp="${idx}" aria-label="Report reel">
-                <span class="fs-ig-ico">⚑</span>
+                <span class="fs-ig-ico" style="opacity:0.76;">${REEL_SVGS.flag}</span>
               </button>
             </div>
             <div class="fs-ig-info">
@@ -6430,9 +6498,9 @@
         host.hidden = false;
         host.innerHTML = `<div class="fs-reel-host" role="dialog" aria-modal="true" aria-label="Instagram-style Reels">
           <div class="fs-ig-hdr">
-            <button id="fsClose" class="fs-back-btn" type="button" aria-label="Back">← Back</button>
+            <button id="fsClose" class="fs-back-btn" type="button" aria-label="Back">${REEL_SVGS.back}<span>Back</span></button>
             <span class="fs-ig-title">Reels · 0:20 · 4K</span>
-            <button id="fsMuteBtn" class="fs-mute-btn" type="button" aria-label="Toggle sound">${state.settings.audioMutedByDefault ? '🔇' : '🔊'}</button>
+            <button id="fsMuteBtn" class="fs-mute-btn" type="button" aria-label="Toggle sound">${state.settings.audioMutedByDefault ? REEL_SVGS.soundOff : REEL_SVGS.soundOn}</button>
           </div>
           <div id="fsReelScroll" class="fs-reel-scroll">
             ${fsReelItems.map((it, idx) => renderReelSlideHtml(it, idx)).join('')}
@@ -6453,7 +6521,7 @@
             if (real) { real.liked = it.liked; real.likes = it.likes; if (typeof recordSparkMl === 'function') recordSparkMl(real, it.liked ? 'like' : 'unlike', it.liked ? 2.2 : -1.2); save(); }
             btn.classList.toggle('on-like', it.liked);
             const ic = btn.querySelector('.fs-ig-ico'); const lb = btn.querySelector('.fs-ig-lbl');
-            if (ic) ic.textContent = it.liked ? '♥' : '♡';
+            if (ic) ic.innerHTML = it.liked ? REEL_SVGS.heartFill : REEL_SVGS.heart;
             if (lb) lb.textContent = fmtReelCount(it.likes);
             pulseBtnAnim(btn, 'anim-like', it.liked ? '♥' : '', '#FF3B7F');
             if (it.liked) refreshUpcomingReels(i);
@@ -6469,7 +6537,7 @@
             const real = (typeof ensurePersistedPost === 'function' ? ensurePersistedPost(it.id) : null) || (typeof findAnyPostOrWatch === 'function' ? findAnyPostOrWatch(it.id) : null);
             if (real) { real.saved = it.saved; if (typeof recordSparkMl === 'function') recordSparkMl(real, it.saved ? 'save' : 'unsave', it.saved ? 3.8 : -1.5); saveSoon(); }
             btn.classList.toggle('on-save', it.saved);
-            const ic = btn.querySelector('.fs-ig-ico'); if (ic) ic.textContent = it.saved ? '★' : '☆';
+            const ic = btn.querySelector('.fs-ig-ico'); if (ic) ic.innerHTML = it.saved ? REEL_SVGS.saveFill : REEL_SVGS.save;
             pulseBtnAnim(btn, 'anim-friend', it.saved ? '★' : '', '#FACC15');
             toast(it.saved ? 'Saved! Updating upcoming recs…' : 'Removed from Saved');
             if (it.saved) refreshUpcomingReels(i);
@@ -6584,7 +6652,7 @@
         if (fsMuteBtn) fsMuteBtn.onclick = () => {
           state.settings.audioMutedByDefault = !state.settings.audioMutedByDefault;
           const m = state.settings.audioMutedByDefault;
-          fsMuteBtn.textContent = m ? '🔇' : '🔊';
+          fsMuteBtn.innerHTML = m ? REEL_SVGS.soundOff : REEL_SVGS.soundOn;
           sc.querySelectorAll('video.fs-video').forEach(v => { v.muted = true; });
           if (m) stopReelPianoMusic(); else startReelPianoForSlide(fsActiveIdx);
           saveSoon();
@@ -6845,6 +6913,7 @@
       function openChangelog() {
         const h = document.getElementById('modalHost'); h.hidden = false;
         const items = [
+          ['v5.7.2-beta.1 Flat & Translucent Reels Icons', 'Redesigned all Full-Screen Reels controls (like, comment, share, save, report, back, and sound toggle) with clean flat, translucent vector SVG icons and removed the dark circle backgrounds so nothing interferes with video viewing.'],
           ['v5.7.1-beta.1 4K UHD Videos & Vertical Reels', 'Upgraded all 6 real-people 3:00 Watch vlogs to true 3840×2160 4K UHD (24fps, H.264 High, faststart, unique stereo piano soundtracks) and all 6 vertical 0:20 Reels to 2160×3840 4K UHD with crisp 1280×720 HD poster frames.'],
           ['v5.7.0-beta.1 Real-Life People Videos & Vertical 0:20 Reels', 'Replaced all 6 Watch videos with realistic multi-shot 3:00 day-in-my-life vlogs featuring real people sharing moments together (Sunset Beach Walk with Friends, Morning Coffee & Café Hangout, Cooking Dinner Together, Sunny Park Day with My Dog, Park Picnic & Art Studio Day, and Living Room Guitar & Music Jam) — paired with 6 matching vertical 0:20 Reels and unique calming solo piano soundtracks. Kept all 12 animated bot picture cards on the Home Feed.'],
           ['v5.6.0-beta.1 New 3:00 Animated Videos, 0:20 Animated Reels & More Animated Bot Pictures', 'Replaced all 6 Watch & feed videos with brand-new colorful 2D animated 3-minute (3:00 / 180s) MP4 videos with evolving stereo ambient soundscapes (Sunset Coast Sail, Rainy Night Window, Neon Skyline Drive, Lantern Lotus Pond, Sunny Balloon Festival & Beat Studio Equalizer). Added 6 matching vertical 20-second (0:20) animated Reels for Full-Screen Reels and lowered Reel length strictly to 0:20 while keeping full videos at 3:00. Also added 12 vibrant looping animated bot pictures (Aurora Over Pine Lake, Steaming Matcha Cafe, Sunset Sailboat Breeze, Rainy Neon Window, Floating Sky Lanterns, Sakura Petal Drift, Starry Mountain Camp, Neon Synth Sunset, Sunny Balloon Festival, Moonlit Ocean Jellyfish, Golden Autumn Park & Cosmic Rocket Launch) that bots actively post to the Home Feed, 10-minute drops, and pull-to-refresh batches!'],
