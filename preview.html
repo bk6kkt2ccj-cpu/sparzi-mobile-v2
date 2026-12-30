@@ -2704,7 +2704,7 @@
   <div class="stage">
     <div id="frame" class="frame" role="application" aria-label="Sparzi Mobile 2.0">
       <header id="topbar" class="topbar" hidden></header>
-      <div id="demobar" class="demo-bar" hidden aria-hidden="true">BETA v5.7.4-beta.1 · Spark Engine v1.7</div>
+      <div id="demobar" class="demo-bar" hidden aria-hidden="true">BETA v5.8.0-beta.1 · Spark Engine v1.8</div>
       <div id="ptr" class="ptr" aria-live="polite" hidden><span class="ptr-pill"><span id="ptrRing" class="ptr-ring"><span id="ptrIco" class="ptr-ico" aria-hidden="true"><svg width="16" height="14" viewBox="0 0 120 104" aria-hidden="true"><defs><linearGradient id="ptrSbT" x1="0" y1="0" x2="1" y2="0.6"><stop offset="0%" stop-color="#00C6FF"/><stop offset="55%" stop-color="#0066FF"/><stop offset="100%" stop-color="#1CE84A"/></linearGradient><linearGradient id="ptrSgB" x1="0" y1="0.2" x2="1" y2="0.8"><stop offset="0%" stop-color="#0077FF"/><stop offset="50%" stop-color="#0CC43B"/><stop offset="100%" stop-color="#6BFF63"/></linearGradient></defs><path d="M92 24C80 12 46 10 27 25C16 33 17 48 31 54C42 58 63 59 73 63C66 49 48 48 42 42C37 37 44 29 59 29C71 29 83 32 90 36C96 31 95 27 92 24Z" fill="url(#ptrSbT)"/><path d="M25 78C39 92 73 94 92 78C103 68 101 52 85 46C73 41 53 41 44 37C51 52 70 53 77 60C82 65 75 74 59 74C46 74 34 70 26 65C20 71 21 75 25 78Z" fill="url(#ptrSgB)"/><path class="ptr-logo-star" d="M96 4 L99.5 16.5 L112 20 L99.5 23.5 L96 36 L92.5 23.5 L80 20 L92.5 16.5 Z"/></svg></span></span><span id="ptrTxt">Pull down to refresh…</span></span></div>
       <main id="vp" class="vp"></main>
       <nav id="tabbar" class="tabbar" aria-label="Primary tabs" hidden></nav>
@@ -5867,9 +5867,9 @@
         draft.aud = 'friends';
       }
 
-      const APP_VERSION = '5.7.4-beta.1';
+      const APP_VERSION = '5.8.0-beta.1';
       const RELEASE_CHANNEL = 'beta';
-      const BUILD_ID = '2026.12.29-b35';
+      const BUILD_ID = '2026.12.30-b36';
       // ---- v2.3.4 Share Demo Link, QR Code & Invite Onboarding ----
       const SHARE_SIGNUP_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html?start=signup';
       const SHARE_DUAL_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/side-by-side.html';
@@ -6913,6 +6913,7 @@
       function openChangelog() {
         const h = document.getElementById('modalHost'); h.hidden = false;
         const items = [
+          ['v5.8.0-beta.1 Conversation AI v3.0, Cute Receive Chime, Bug Fixes & Spark Engine v1.8', 'Upgraded bot AI to Conversation AI v3.0 with warmer, more human-like replies across pets, fitness, nerves/advice, family/friends, live day/time awareness, and natural follow-ups (no robotic echoing). Upgraded the cute incoming message sound effect to a sparkling 4-note marimba-bell chime that unlocks reliably while typing in Messages and Circle chat. Firmware fixes: preserved cursor position when a message arrives mid-typing, capped DM histories at 120 messages to prevent storage bloat/slowdowns, tracked Circle chat reply timers for clean teardown, and upgraded Spark Engine to v1.8 with null/NaN-safe weight normalization.'],
           ['v5.7.4-beta.1 Ocean Sapphire App Logo Background', 'Refined the Sparzi app icon background (Home Screen icons, favicons, startup splash, and Welcome logo tile) to a rich Ocean Sapphire Blue (#1E4FD6 → #123699 → #0B2261) with soft cyan and emerald edge glows that harmonize with both ribbon colors on the S while letting the vibrant original electric-blue-to-green S and white sparkle pop crisply.'],
           ['v5.7.3-beta.1 Sky Blue App Logo Background', 'Updated the official Sparzi app icon background (Home Screen icon, favicons, startup splash logo, and Welcome logo tile) to a fresh, luminous sky blue gradient while keeping the signature blue-to-green S and white sparkle crisp and high-contrast.'],
           ['v5.7.2-beta.1 Flat & Translucent Reels Icons', 'Redesigned all Full-Screen Reels controls (like, comment, share, save, report, back, and sound toggle) with clean flat, translucent vector SVG icons and removed the dark circle backgrounds so nothing interferes with video viewing.'],
@@ -7108,10 +7109,12 @@
           return sparziSfxCtx;
         } catch { return null; }
       }
-      ['pointerdown', 'touchstart', 'click'].forEach(ev => {
+      ['pointerdown', 'touchstart', 'click', 'keydown'].forEach(ev => {
         window.addEventListener(ev, () => {
-          if (state && state.settings && state.settings.soundEffectsEnabled !== false) getSparziSfxCtx();
-        }, { once: true, passive: true });
+          if (state && state.settings && state.settings.soundEffectsEnabled !== false) {
+            if (!sparziSfxCtx || sparziSfxCtx.state === 'suspended' || sparziSfxCtx.state === 'closed') getSparziSfxCtx();
+          }
+        }, { passive: true });
       });
       function playSfxNote(ctx, freqStart, freqEnd, delay, dur, peak, wave = 'sine') {
         try {
@@ -7163,10 +7166,11 @@
           playSfxNote(ctx, 587.33, 880, 0, 0.12, 0.13, 'sine');
           playSfxNote(ctx, 1174.66, 1318.5, 0.045, 0.09, 0.045, 'sine');
         } else if (kind === 'receive') {
-          // Cozy incoming message bell-sparkle (distinct from upward send bloop)
-          playSfxNote(ctx, 783.99, 783.99, 0, 0.11, 0.10, 'sine');
-          playSfxNote(ctx, 987.77, 1010, 0.058, 0.13, 0.105, 'sine');
-          playSfxNote(ctx, 1318.51, 1318.51, 0.118, 0.17, 0.09, 'sine');
+          // Cute kawaii sparkling marimba-bell incoming message chime (plays when receiving while typing/chatting)
+          playSfxNote(ctx, 659.25, 675, 0, 0.10, 0.105, 'triangle');
+          playSfxNote(ctx, 880.00, 898, 0.056, 0.12, 0.11, 'sine');
+          playSfxNote(ctx, 1108.73, 1122, 0.112, 0.15, 0.095, 'sine');
+          playSfxNote(ctx, 1318.51, 1350, 0.162, 0.20, 0.072, 'sine');
         } else if (kind === 'typing') {
           // Ultra-soft cute bubble-tap while typing in Messages
           const jitter = (Math.random() - 0.5) * 48;
@@ -8302,7 +8306,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         });
       }
 
-      // Sparzi Technologies — Spark Engine v1.7 (Personalized Content Ranking + Diversity)
+      // Sparzi Technologies — Spark Engine v1.8 (Hardened Ranking, Null-Safe Weights & Diversity)
       function sparkNormalize(value) {
         const n = Number(value);
         if (!Number.isFinite(n)) return 0;
@@ -8329,13 +8333,16 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         const sig = signals;
         const w = safeSparkWeights(customWeights);
         // Spark Engine ranking formula (normalized per-user/lens weights)
+        const safeW = (k) => { const v = Number(w && w[k]); return Number.isFinite(v) && v > 0 ? v : 0; };
+        const wSum = safeW('interest') + safeW('connection') + safeW('quality') + safeW('engagement') + safeW('freshness') + safeW('discovery');
+        const wn = wSum > 0 ? (k) => safeW(k) / wSum : (k) => ({ interest: 0.30, connection: 0.25, quality: 0.15, engagement: 0.10, freshness: 0.10, discovery: 0.10 }[k] || 0);
         const raw =
-          sparkNormalize(sig.interest) * w.interest +
-          sparkNormalize(sig.connection) * w.connection +
-          sparkNormalize(sig.quality) * w.quality +
-          sparkNormalize(sig.engagement) * w.engagement +
-          sparkNormalize(sig.freshness) * w.freshness +
-          sparkNormalize(sig.discovery) * w.discovery;
+          sparkNormalize(sig.interest) * wn('interest') +
+          sparkNormalize(sig.connection) * wn('connection') +
+          sparkNormalize(sig.quality) * wn('quality') +
+          sparkNormalize(sig.engagement) * wn('engagement') +
+          sparkNormalize(sig.freshness) * wn('freshness') +
+          sparkNormalize(sig.discovery) * wn('discovery');
         if (!Number.isFinite(raw)) return 0;
         return Math.round(Math.max(0, Math.min(100, raw)) * 100) / 100;
       }
@@ -10807,14 +10814,69 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           ], recentBotTexts);
         }
 
-        // 14. Short follow-up answers to a question the bot just asked!
-        if (botAskedSomething && raw.split(/\s+/).length <= 5) {
-          const shortEcho = raw.replace(/[.!?]+$/, '').trim();
+        // 13b. Real-world topics: pets, fitness, family/friends, nerves/advice, day/time
+        if (/\b(dog|dogs|puppy|pup|cat|cats|kitten|kitty|pet|pets)\b/.test(t)) {
           return pickFresh([
-            `${shortEcho.charAt(0).toUpperCase() + shortEcho.slice(1)} — honestly solid answer! Mine shifts with the mood, haha.`,
-            `Ooh nice choice${uName}. I feel like that says a lot in a good way!`,
-            `Fair enough! I’m right there with you — been ${voice.doing} this ${tod}.`,
-            `Totally makes sense! No pressure either way, glad you stopped by to chat.`
+            `Aww pets make literally every ${tod} ten times better${uName}! What’s their name?`,
+            `Okay I immediately need to hear everything about them — animals have the best energy!`,
+            `Seriously the best company ever. Did you get them outside for a bit today?`
+          ], recentBotTexts);
+        }
+        if (/\b(gym|workout|work out|exercise|yoga|stretch|jog|basketball|soccer|sport|sports|lift)\b/.test(t)) {
+          return pickFresh([
+            `Respect for getting moving today${uName}! Even a quick session always clears my head.`,
+            `Nice! Are you training for something specific or just keeping the streak going?`,
+            `Love that energy — drink some water and enjoy that post-workout chill.`
+          ], recentBotTexts);
+        }
+        if (/\b(nervous|worried|anxious about|interview|exam|test|presentation|big day)\b/.test(t)) {
+          return pickFresh([
+            `Hey totally normal to feel nervous before something you care about${uName}. You’ve got this way more than you think — want to talk through it or distract yourself for a minute?`,
+            `Deep breath! Take it one step at a time tonight and give yourself credit for preparing. Rooting for you!`,
+            `Honestly nerves just mean it matters to you. Try getting good sleep if you can — you’re gonna do great.`
+          ], recentBotTexts);
+        }
+        if (/\b(birthday|holiday|party|family|mom|dad|sister|brother|bestie|roommate)\b/.test(t)) {
+          return pickFresh([
+            `That sounds so wholesome${uName}! Spending real time with your people always hits different.`,
+            `Love that! Hope it ends up being one of those days you remember for a long time.`,
+            `Aww good times with close people are undefeated. Anything fun planned together?`
+          ], recentBotTexts);
+        }
+        if (/\b(what day is it|what's the day|what is today|what time is it)\b/.test(t)) {
+          const nowD = new Date();
+          const dayStr = nowD.toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' });
+          const timeStr = nowD.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+          return `It’s ${dayStr}, around ${timeStr} your time! How’s your ${tod} going so far?`;
+        }
+
+        // 14. Natural human reactions to short follow-up answers (no robotic echoing!)
+        if (botAskedSomething && raw.split(/\s+/).length <= 5) {
+          if (/^(yes|yeah|yep|yup|definitely|for sure|totally|100%|always|same|true|facts|honestly yeah)/i.test(raw)) {
+            return pickFresh([
+              `Honestly same here${uName}! Glad I’m not the only one who feels that way.`,
+              `Right?! Just feels way better like that.`,
+              `Knew it! You’ve got good instincts.`
+            ], recentBotTexts);
+          }
+          if (/^(no|nope|nah|not really|never|not yet|not much|nothing much)/i.test(raw)) {
+            return pickFresh([
+              `Haha totally fair${uName}, honestly kind of nice keeping things low-key.`,
+              `Honestly no rush at all — sometimes a chill ${tod} with zero plans is the best kind.`,
+              `Same vibe over here tbh, just taking it easy.`
+            ], recentBotTexts);
+          }
+          if (/^(idk|not sure|maybe|kinda|kind of|sorta|depends)/i.test(raw)) {
+            return pickFresh([
+              `Fair enough — honestly no pressure to figure it all out right this second!`,
+              `Same, I go back and forth on stuff like that all the time. What’s leaning you one way?`
+            ], recentBotTexts);
+          }
+          const clean = raw.replace(/[.!?]+$/, '').trim();
+          return pickFresh([
+            `Ooh, ${clean.toLowerCase()} is a really good call${uName}.`,
+            `Haha okay I can definitely get behind ${clean.toLowerCase()} — nice pick!`,
+            `Totally makes sense! I’ve been ${voice.doing} this ${tod}, so it’s cool hearing your vibe too.`
           ], recentBotTexts);
         }
 
@@ -10865,6 +10927,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
               sn.convs.unshift(cv);
             }
             cv.msgs.push(Object.assign({}, msgObj));
+            if (cv.msgs.length > 120) cv.msgs = cv.msgs.slice(-120);
             cv.prev = msgObj.body;
             cv.time = 'Just now';
             cv.unread = (cv.unread || 0) + 1;
@@ -12367,7 +12430,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           const score = Math.round(Math.max(0, Math.min(100, baseScore + mlInfo.boost)) * 100) / 100;
           return { p, score, baseScore, signals, mlInfo, weights: activeWeights, algoName: effAlgo?.name || 'Balanced Spark', algoCode: effAlgo?.code || 'SPARK' };
         }).filter(Boolean).sort((a, b) => b.score - a.score);
-        // Spark Engine v1.7: bounded author diversity dampening (-3 per repeat, max -12, skips own posts)
+        // Spark Engine v1.8: bounded author diversity dampening (-3 per repeat, max -12, skips own posts)
         const _seenA = new Map();
         const _ownId = state.user?.id || '';
         return _ranked.map(item => {
@@ -12402,7 +12465,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
             <button class="pill p-em" data-sp="${p.id}" type="button" style="cursor:pointer;" aria-label="Spark score ${score.toFixed(2)}. Tap for breakdown">Spark ${score.toFixed(1)}</button>
           </div>
           ${spOpen?`<div style="background:var(--deep);border:1px solid var(--em-brd);border-radius:12px;padding:9px 11px;font-size:11.5px;color:var(--txt2);line-height:1.45;">
-            <strong style="color:var(--em-hi);display:block;margin-bottom:2px;">Spark Engine v1.7 + ML v2 · ${esc(algoName || 'Balanced Spark')} (${esc(algoCode || 'SPARK')}) · ${score.toFixed(2)} / 100</strong>
+            <strong style="color:var(--em-hi);display:block;margin-bottom:2px;">Spark Engine v1.8 + ML v2 · ${esc(algoName || 'Balanced Spark')} (${esc(algoCode || 'SPARK')}) · ${score.toFixed(2)} / 100</strong>
             Interest (${wPct('interest')}%): ${signals.interest} · Connection (${wPct('connection')}%): ${signals.connection} · Quality (${wPct('quality')}%): ${signals.quality}<br/>
             Engagement (${wPct('engagement')}%): ${signals.engagement} · Freshness (${wPct('freshness')}%): ${signals.freshness} · Discovery (${wPct('discovery')}%): ${signals.discovery}<br/>
             <strong style="color:var(--info);">ML Boost: ${boostLabel}</strong> · Format: ${esc(ml.format)}${ml.matchedTags?.length ? ` · Matched: ${esc(ml.matchedTags.map(t=>'#'+t).join(', '))}` : ' · Exploring new topics'}
@@ -13850,6 +13913,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         const u = findUser(uid);
         if (!u) return;
         const t = setTimeout(() => {
+          botReplyTimers = botReplyTimers.filter(id => id !== t);
           if (!state.auth || !state.user) return;
           ensureCirclesV2State();
           if (!Array.isArray(state.circleChats[cid])) state.circleChats[cid] = [];
@@ -13857,8 +13921,10 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           if (state.circleChats[cid].length > 60) state.circleChats[cid] = state.circleChats[cid].slice(-60);
           saveSoon();
           if (state.screen === 'circles' && state.selCircle === cid && circleTab === 'chat') {
+            try { playCuteSfx('receive'); } catch {}
             render();
             const box = document.getElementById('cChatScroll');
+        botReplyTimers.push(t);
             if (box) box.scrollTop = box.scrollHeight;
           }
         }, 1200 + Math.floor(Math.random() * 1400));
@@ -14952,7 +15018,17 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
             };
             if (keepChatFocus) {
               keepChatFocus = false;
-              setTimeout(() => { try { minpEl.focus({ preventScroll: true }); } catch {} }, 0);
+              const _cPos = Array.isArray(window._sparziChatCaret) ? window._sparziChatCaret : null;
+              window._sparziChatCaret = null;
+              setTimeout(() => {
+                try {
+                  minpEl.focus({ preventScroll: true });
+                  if (_cPos && typeof minpEl.setSelectionRange === 'function') {
+                    const maxL = minpEl.value.length;
+                    minpEl.setSelectionRange(Math.min(_cPos[0], maxL), Math.min(_cPos[1], maxL));
+                  }
+                } catch {}
+              }, 0);
             }
           }
           vp.querySelector('#cbk').onclick=()=>{chatDraftText='';keepChatFocus=false;state.selConv=null;document.body.classList.remove('in-chat','in-live','kb-open');toastEl.classList.remove('chat');render();};
@@ -14999,7 +15075,13 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
               state.typingConv = null;
               keepChatFocus = (document.activeElement && document.activeElement.id === 'minp');
               if (!Array.isArray(liveConv.msgs)) liveConv.msgs = [];
+              const activeInp = document.activeElement && document.activeElement.id === 'minp' ? document.activeElement : null;
+              if (activeInp) {
+                keepChatFocus = true;
+                window._sparziChatCaret = [activeInp.selectionStart ?? activeInp.value.length, activeInp.selectionEnd ?? activeInp.value.length];
+              }
               liveConv.msgs.push({id:`mr-${Date.now()}`,sid:replyPid,body:replyText,time:'Just now',rx:[]});
+              if (liveConv.msgs.length > 120) liveConv.msgs = liveConv.msgs.slice(-120);
               liveConv.prev = replyText; liveConv.time = 'Just now';
               if (state.selConv !== replyConvId) liveConv.unread = (liveConv.unread || 0) + 1;
               try { playCuteSfx('receive'); } catch {}
@@ -15202,7 +15284,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
             <div class="col" style="gap:5px;">
               <div class="beta-check"><span>🛡️ 13+ Age-Gate Fail-Safe &amp; Parent Monitor</span><strong style="color:var(--em-hi);">Active</strong></div>
               <div class="beta-check"><span>⚡ 10m Bot Drops · 30m New Circles</span><strong style="color:var(--em-hi);">Active</strong></div>
-              <div class="beta-check"><span>🧠 Bot Social ML v1.0 &amp; Spark Engine v1.7</span><strong style="color:var(--em-hi);">Active</strong></div>
+              <div class="beta-check"><span>🧠 Bot Social ML v2.0 &amp; Spark Engine v1.8</span><strong style="color:var(--em-hi);">Active</strong></div>
               <div class="beta-check"><span>🎹 30s Calm Piano Reels · 3:00 Videos</span><strong style="color:var(--em-hi);">Active</strong></div>
               <div class="beta-check"><span>☁️ Account Storage</span><strong style="color:${hasCloudAuth() ? 'var(--em-hi)' : '#FDE047'};">${hasCloudAuth() ? 'Supabase Cloud' : 'Local Device'}</strong></div>
             </div>
@@ -15419,7 +15501,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           <section class="card" style="align-items:center;text-align:center;gap:6px;border-color:rgba(78,255,133,0.22);">
             <span class="brand-word" style="font-size:26px;">sparzi<span class="brand-dot">.</span></span>
             <p class="t-2" style="font-style:italic;font-weight:700;color:var(--txt);">Your World. Your People. Your Spark.</p>
-            <span class="t-m">Sparzi Mobile 2.0 · Update v${APP_VERSION} · Spark Engine v1.7</span>
+            <span class="t-m">Sparzi Mobile 2.0 · Update v${APP_VERSION} · Spark Engine v1.8</span>
             <div class="row wrap" style="justify-content:center;gap:8px;margin-top:4px;">
               <button id="updCtr" class="chip ai-chip" type="button" style="min-height:34px;font-size:12px;">Feedback${state.feedback.length ? ` (${state.feedback.length})` : ''}</button>
               <button id="whatsNew" class="chip" type="button" style="min-height:34px;font-size:12px;">What’s New</button>
@@ -16266,7 +16348,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         if (/(tag|hashtag)/.test(t)) {
           const tags = Array.from(new Set([...ai2Tokenize(textRaw).filter(w => !['tag','tags','hashtag','hashtags','suggest','give'].includes(w)), ...topLearned, 'community', 'sparzi'])).slice(0, 5);
           return {
-            text: `Balanced hashtag pack (broad + niche):\n${tags.map(x => '#' + x).join(' ')}\n\nTip: 3–4 focused tags perform strongest in Spark Engine v1.7.`,
+            text: `Balanced hashtag pack (broad + niche):\n${tags.map(x => '#' + x).join(' ')}\n\nTip: 3–4 focused tags perform strongest in Spark Engine v1.8.`,
             action: { type: 'use_tags', label: 'Add #Tags to Post', tags: tags.join(' ') },
             followUps: ['Write a post idea', '30s Reel script', 'Create a poll']
           };
@@ -16289,7 +16371,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         if (/(spark score|algorithm|ranking|engine)/.test(t)) {
           const ea = (typeof getEffectiveAlgorithm === 'function') ? getEffectiveAlgorithm(state.user) : null;
           return {
-            text: `Spark Engine v1.7 + Bot Social ML:\n• Active Lens: ${ea?.name || 'Balanced Spark'}\n• Scores interest match, circle/friend bond, media quality, conversation depth, freshness, and bounded Bot Social ML affinity (+0–12).\n• Author diversity dampening keeps one creator from flooding your feed.\n• Zero hidden ad trackers or cross-site surveillance.`,
+            text: `Spark Engine v1.8 + Bot Social ML:\n• Active Lens: ${ea?.name || 'Balanced Spark'}\n• Scores interest match, circle/friend bond, media quality, conversation depth, freshness, and bounded Bot Social ML affinity (+0–12).\n• Author diversity dampening keeps one creator from flooding your feed.\n• Zero hidden ad trackers or cross-site surveillance.`,
             action: { type: 'open_search', label: 'Explore Personalized Search', query: topTopic },
             followUps: ['Write a post idea', 'Safety tips', 'Find a Circle']
           };
