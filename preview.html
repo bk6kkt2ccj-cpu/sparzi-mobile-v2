@@ -983,7 +983,7 @@
     /* v5.1.0-beta.4 Animated Sierra AI Bubble Logo */
     .sierra-orb-wrap {
       position: relative; display: inline-flex; align-items: center; justify-content: center;
-      flex-shrink: 0; pointer-events: none;
+      flex-shrink: 0; pointer-events: none; contain: layout style;
     }
     @keyframes sierraRainbow {
       0% { filter: hue-rotate(0deg) saturate(1.12); }
@@ -1004,14 +1004,14 @@
           rgba(129, 140, 248, 0.90),
           rgba(192, 132, 252, 0.90),
           rgba(255, 77, 141, 0.88));
-      /* GPU-fast iridescent rainbow soap bubble without 60fps backdrop readback */
+      /* GPU-fast iridescent rainbow soap bubble (idle uses transform-only float; active states shimmer) */
       box-shadow:
         0 0 12px rgba(192, 132, 252, 0.36),
         0 0 5px rgba(56, 189, 248, 0.28),
         inset 0 0 8px rgba(255, 255, 255, 0.55),
         inset 3px 4px 9px rgba(255, 77, 141, 0.36),
         inset -4px -5px 10px rgba(56, 189, 248, 0.42);
-      animation: sierraFloat 4.2s ease-in-out infinite, sierraMorph 6.4s ease-in-out infinite, sierraRainbow 8.5s linear infinite;
+      animation: sierraFloat 4.2s ease-in-out infinite;
       will-change: transform;
       flex-shrink: 0;
     }
@@ -2246,23 +2246,24 @@
       .app-splash { transition: opacity 0.2s ease; }
     }
   
-    /* v5.2.2-beta.1 Translucent Frosted Top & Bottom Bars (content scrolls cleanly behind both bars) */
+    /* v5.2.2-beta.1 Translucent Frosted Top & Bottom Bars (GPU-tuned in v5.4.2-beta.1) */
     body.has-glass-bars .topbar {
       position: absolute !important;
       top: 0 !important;
       left: 0 !important;
       right: 0 !important;
       z-index: 32 !important;
-      background: rgba(10, 17, 32, 0.56) !important;
-      -webkit-backdrop-filter: blur(18px) saturate(165%) !important;
-      backdrop-filter: blur(18px) saturate(165%) !important;
+      background: rgba(10, 17, 32, 0.60) !important;
+      -webkit-backdrop-filter: blur(10px) saturate(128%) !important;
+      backdrop-filter: blur(10px) saturate(128%) !important;
       border-bottom: 1px solid rgba(255, 255, 255, 0.11) !important;
-      box-shadow: 0 2px 14px rgba(0, 0, 0, 0.18) !important;
+      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.16) !important;
+      transform: translateZ(0);
     }
     body.light.has-glass-bars .topbar {
-      background: rgba(255, 255, 255, 0.62) !important;
+      background: rgba(255, 255, 255, 0.66) !important;
       border-bottom-color: rgba(15, 23, 42, 0.10) !important;
-      box-shadow: 0 2px 12px rgba(15, 23, 42, 0.06) !important;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.06) !important;
     }
     body.has-glass-bars .demo-bar {
       position: absolute !important;
@@ -2270,13 +2271,13 @@
       left: 0 !important;
       right: 0 !important;
       z-index: 31 !important;
-      background: rgba(10, 17, 32, 0.44) !important;
-      -webkit-backdrop-filter: blur(14px) saturate(150%) !important;
-      backdrop-filter: blur(14px) saturate(150%) !important;
+      background: rgba(10, 17, 32, 0.48) !important;
+      -webkit-backdrop-filter: blur(8px) saturate(120%) !important;
+      backdrop-filter: blur(8px) saturate(120%) !important;
       border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
     }
     body.light.has-glass-bars .demo-bar {
-      background: rgba(248, 250, 252, 0.52) !important;
+      background: rgba(248, 250, 252, 0.56) !important;
       border-bottom-color: rgba(15, 23, 42, 0.07) !important;
     }
     body.has-glass-bars .tabbar,
@@ -2290,11 +2291,12 @@
       right: 0 !important;
       bottom: 0 !important;
       z-index: 32 !important;
-      background: rgba(10, 17, 32, 0.58) !important;
-      -webkit-backdrop-filter: blur(18px) saturate(165%) !important;
-      backdrop-filter: blur(18px) saturate(165%) !important;
+      background: rgba(10, 17, 32, 0.62) !important;
+      -webkit-backdrop-filter: blur(10px) saturate(128%) !important;
+      backdrop-filter: blur(10px) saturate(128%) !important;
       border-top: 1px solid rgba(255, 255, 255, 0.12) !important;
-      box-shadow: 0 -4px 18px rgba(0, 0, 0, 0.22) !important;
+      box-shadow: 0 -4px 14px rgba(0, 0, 0, 0.20) !important;
+      transform: translateZ(0);
     }
     body.light.has-glass-bars .tabbar,
     body.light.has-glass-bars .plat-android .tabbar,
@@ -2490,7 +2492,7 @@
   <div class="stage">
     <div id="frame" class="frame" role="application" aria-label="Sparzi Mobile 2.0">
       <header id="topbar" class="topbar" hidden></header>
-      <div id="demobar" class="demo-bar" hidden aria-hidden="true">BETA v5.4.1-beta.1 · Spark Engine v1.7</div>
+      <div id="demobar" class="demo-bar" hidden aria-hidden="true">BETA v5.4.2-beta.1 · Spark Engine v1.7</div>
       <div id="ptr" class="ptr" aria-live="polite" hidden><span class="ptr-pill"><span id="ptrRing" class="ptr-ring"><span id="ptrIco" class="ptr-ico">↓</span></span><span id="ptrTxt">Pull down to refresh…</span></span></div>
       <main id="vp" class="vp"></main>
       <nav id="tabbar" class="tabbar" aria-label="Primary tabs" hidden></nav>
@@ -3680,6 +3682,7 @@
       let keepChatFocus = false;
       let liveTimer = null;
       let dmReplyTimer = null;
+      let _fqDebounce = null;
       let botReplyTimers = [];
       let quotaWarned = false;
       function clearBotTimers() {
@@ -3763,6 +3766,17 @@
               else extraC.push(c);
             }
             state.circles = [...keepC, ...extraC.slice(0, Math.max(12, 50 - keepC.length))];
+          }
+          if (Array.isArray(state.aiMsgs) && state.aiMsgs.length > 40) {
+            const firstAi = state.aiMsgs[0];
+            const tail = state.aiMsgs.slice(-39);
+            state.aiMsgs = (firstAi && firstAi.id === 'ai-0' && tail[0]?.id !== 'ai-0') ? [firstAi, ...tail] : state.aiMsgs.slice(-40);
+          }
+          if (Array.isArray(state.feedback) && state.feedback.length > 50) {
+            state.feedback = state.feedback.slice(0, 50);
+          }
+          if (Array.isArray(state.seenVideos) && state.seenVideos.length > 120) {
+            state.seenVideos = state.seenVideos.slice(-120);
           }
         } catch {}
       }
@@ -5545,9 +5559,9 @@
         draft.aud = 'friends';
       }
 
-      const APP_VERSION = '5.4.1-beta.1';
+      const APP_VERSION = '5.4.2-beta.1';
       const RELEASE_CHANNEL = 'beta';
-      const BUILD_ID = '2026.12.29-b24';
+      const BUILD_ID = '2026.12.29-b25';
       // ---- v2.3.4 Share Demo Link, QR Code & Invite Onboarding ----
       const SHARE_SIGNUP_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html?start=signup';
       const SHARE_DUAL_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/side-by-side.html';
@@ -6548,8 +6562,18 @@
         if (next !== 'circles') state.selCircle = null;
         if (next !== 'watch') { clearInterval(playTimer); state.playingId = null; disconnectWatchObserver(); }
         if (next !== 'live') { clearInterval(liveTimer); liveTimer = null; state.selLive = null; document.body.classList.remove('in-live'); }
-        if (next !== 'ai') document.body.classList.remove('in-ai');
-        if (next !== 'home') { document.getElementById('vp').onscroll = null; disconnectFeedObservers(); }
+        if (next !== 'ai') {
+          document.body.classList.remove('in-ai');
+          if (typeof ai2StopStream === 'function') ai2StopStream();
+          if (typeof sierraReplyTimer !== 'undefined' && sierraReplyTimer) { clearTimeout(sierraReplyTimer); sierraReplyTimer = null; }
+          if (typeof ai2SearchDebounce !== 'undefined' && ai2SearchDebounce) { clearTimeout(ai2SearchDebounce); ai2SearchDebounce = null; }
+        }
+        if (next !== 'home') {
+          const vpEl = document.getElementById('vp');
+          if (vpEl) vpEl.onscroll = null;
+          if (typeof _fqDebounce !== 'undefined' && _fqDebounce) { clearTimeout(_fqDebounce); _fqDebounce = null; }
+          disconnectFeedObservers();
+        }
         if (next !== 'my_space') state.previewAsStranger = false;
         if (next === 'people') refreshCloudProfiles();
         if (next === 'ai' || (next === 'live' && state.selLive) || (next === 'messages' && state.selConv)) {
@@ -6558,14 +6582,15 @@
         }
         state.screen = next;
         toastEl.classList.toggle('chat', (state.screen === 'messages' && Boolean(state.selConv)) || state.screen === 'ai' || (state.screen === 'live' && Boolean(state.selLive)));
-        save(); render();
-        document.getElementById('vp').scrollTop = 0;
+        saveSoon(350); render();
+        const _vpTop = document.getElementById('vp'); if (_vpTop) _vpTop.scrollTop = 0;
         if (typeof resetDockCompact === 'function') resetDockCompact();
       }
 
       function openChangelog() {
         const h = document.getElementById('modalHost'); h.hidden = false;
         const items = [
+          ['v5.4.2-beta.1 Smoothness, Bug Fixes & Anti-Crash Update', 'Big performance & stability tune-up across mobile devices: stopped idle 60fps hue-rotate & border-radius morphing on Sierra AI rainbow bubbles (keeps full shimmer when listening, thinking, or talking), tuned translucent top & bottom glass bars with compositor promotion for ~3× lighter GPU blur cost, switched tab navigation to debounced background saves for instant tap response, debounced Home Feed search with a null-focus crash fix, rAF-throttled Home infinite scroll & visualViewport listeners, cached chrome-inset style writes, capped Live Room chat DOM nodes & paused Live ticks when backgrounded, expanded storage bounds (aiMsgs/feedback/seenVideos), added full timer teardown & clean resume across pagehide/visibilitychange, and synced the Welcome screen beta badge version.'],
           ['v5.4.1-beta.1 Cleaner Sierra AI Chat Layout', 'Removed the quick-prompt chip bar beneath the Search, Ask Sierra AI, and Ideas tabs so the Sierra AI chat box moves cleanly right up under the tabs with more breathing room for conversations.'],
           ['v5.4.0-beta.1 Sierra AI 3.0 — Smarter Reasoning & Streaming Performance', 'Major upgrade to Sierra AI 3.0 (fast on-device intelligence): added ChatGPT-style word-by-word streaming responses, one-tap Copy buttons, dynamic contextual follow-up chips, cached search corpus for faster typing & discovery, a safe built-in math calculator & unit converter (°F/°C, mi/km, lbs/kg), A-vs-B comparison breakdowns, text rewriting & polishing, 30-second Reel script blueprints, ready-to-post interactive Poll generation, richer multi-turn draft refinement (shorter/longer/funnier/emojis/chill/inspirational/Reel script), live Circle & video recommendations, and a complete Sparzi feature guide — while keeping all safety shields active.'],
           ['v5.3.2-beta.1 Sierra AI Greeting & Rainbow Chat Bubbles', 'Updated Sierra AI’s welcome bubble message and styled Sierra AI chat bubbles to match the iridescent rainbow bubble logo across Dark and Light modes.'],
@@ -7480,12 +7505,16 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         nav.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>go(b.getAttribute('data-t')));
         if (typeof syncChromeInsets === 'function') requestAnimationFrame(syncChromeInsets);
       }
+      let _lastTbH = -1, _lastTopH = -1, _lastBotH = -1;
       function syncChromeInsets() {
         const rootSt = document.documentElement.style;
         if (!document.body.classList.contains('has-glass-bars')) {
-          rootSt.removeProperty('--topbar-h');
-          rootSt.removeProperty('--top-chrome-h');
-          rootSt.removeProperty('--bot-chrome-h');
+          if (_lastTbH !== 0 || _lastTopH !== 0 || _lastBotH !== 0) {
+            rootSt.removeProperty('--topbar-h');
+            rootSt.removeProperty('--top-chrome-h');
+            rootSt.removeProperty('--bot-chrome-h');
+            _lastTbH = 0; _lastTopH = 0; _lastBotH = 0;
+          }
           return;
         }
         const tb = document.getElementById('topbar');
@@ -7494,15 +7523,16 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         const th = (tb && !tb.hidden) ? Math.ceil(tb.getBoundingClientRect().height) : 0;
         const dh = (db && !db.hidden) ? Math.ceil(db.getBoundingClientRect().height) : 0;
         const nh = (nav && !nav.hidden) ? Math.ceil(nav.getBoundingClientRect().height) : 0;
-        if (th > 0) rootSt.setProperty('--topbar-h', `${th}px`);
-        if (th + dh > 0) rootSt.setProperty('--top-chrome-h', `${th + dh}px`);
-        if (nh > 0) rootSt.setProperty('--bot-chrome-h', `${nh}px`);
+        const topSum = th + dh;
+        if (th > 0 && th !== _lastTbH) { rootSt.setProperty('--topbar-h', `${th}px`); _lastTbH = th; }
+        if (topSum > 0 && topSum !== _lastTopH) { rootSt.setProperty('--top-chrome-h', `${topSum}px`); _lastTopH = topSum; }
+        if (nh > 0 && nh !== _lastBotH) { rootSt.setProperty('--bot-chrome-h', `${nh}px`); _lastBotH = nh; }
       }
       window.addEventListener('resize', () => { requestAnimationFrame(syncChromeInsets); }, { passive: true });
 
       function rWelcome(vp) {
         vp.innerHTML = `<div style="flex:1;width:100%;min-height:100%;display:flex;flex-direction:column;justify-content:space-between;align-items:center;text-align:center;padding:calc(16px + env(safe-area-inset-top)) 22px max(18px, env(safe-area-inset-bottom));background:transparent;gap:20px;">
-          <span class="pill p-em">OPEN BETA · v5.1.3-beta.1</span>
+          <span class="pill p-em">OPEN BETA · v${esc(APP_VERSION)}</span>
           <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;flex:1;max-width:460px;">
             <div style="padding:16px 20px;border-radius:28px;background:var(--card);border:1px solid var(--b-sub);box-shadow:0 12px 32px rgba(0,0,0,0.28);">${logo(104)}</div>
             <h1 style="font-size:50px;font-weight:900;font-style:italic;letter-spacing:-.05em;line-height:1;margin:0;">sparzi<span class="brand-dot">.</span></h1>
@@ -9455,18 +9485,21 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
 
       function updateCadenceCountdowns() {
         if (state.screen !== 'home' && state.screen !== 'circles' && state.screen !== 'settings') return;
-        const nowMs = Date.now();
         const t10 = document.getElementById('tenMinCountdown');
         const t10s = document.getElementById('vbTenMinCd');
         const t30 = document.getElementById('circleDropCountdown');
         const t30s = document.getElementById('vbCircleCd');
-        const s10 = isBotNetworkActive() ? fmtMmSs(getMsToNextTenMin(nowMs)) : 'Paused';
-        const s30 = isBotNetworkActive() ? fmtMmSs(getMsToNextThirtyMin(nowMs)) : 'Paused';
-        if (t10) t10.textContent = s10;
-        if (t10s) t10s.textContent = s10;
-        if (t30) t30.textContent = s30;
-        if (t30s) t30s.textContent = s30;
-        showNewDropPill();
+        if (t10 || t10s || t30 || t30s) {
+          const nowMs = Date.now();
+          const active = isBotNetworkActive();
+          const s10 = active ? fmtMmSs(getMsToNextTenMin(nowMs)) : 'Paused';
+          const s30 = active ? fmtMmSs(getMsToNextThirtyMin(nowMs)) : 'Paused';
+          if (t10 && t10.textContent !== s10) t10.textContent = s10;
+          if (t10s && t10s.textContent !== s10) t10s.textContent = s10;
+          if (t30 && t30.textContent !== s30) t30.textContent = s30;
+          if (t30s && t30s.textContent !== s30) t30s.textContent = s30;
+        }
+        if (pendingTenMinCount > 0 || document.getElementById('tenMinDropPill')) showNewDropPill();
       }
 
       function runCadenceChecks() {
@@ -9478,10 +9511,12 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
 
       function startCadenceUiTimer() {
         if (cadenceUiTimer) { clearInterval(cadenceUiTimer); cadenceUiTimer = null; }
+        let cadenceTick = 0;
         cadenceUiTimer = setInterval(() => {
           if (document.visibilityState !== 'visible') return;
+          cadenceTick++;
           updateCadenceCountdowns();
-          if (state.auth && state.user && isBotNetworkActive()) {
+          if (cadenceTick % 10 === 0 && state.auth && state.user && isBotNetworkActive()) {
             const nowMs = Date.now();
             if (state.lastTenMinBucket === null || Math.floor(state.lastTenMinBucket) < getTenMinBucket(nowMs)) {
               dropTenMinFreshPack(false);
@@ -12339,10 +12374,15 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
             infObserver.observe(sent);
           }
         }
+        let _infScrollRaf = 0;
         vp.onscroll = canInf ? () => {
-          if (state.screen !== 'home' || infLoading) return;
-          if (vp.scrollHeight <= vp.clientHeight + 40) return;
-          if (vp.scrollHeight - (vp.scrollTop + vp.clientHeight) <= 750) triggerInf();
+          if (_infScrollRaf || state.screen !== 'home' || infLoading) return;
+          _infScrollRaf = requestAnimationFrame(() => {
+            _infScrollRaf = 0;
+            if (state.screen !== 'home' || infLoading) return;
+            if (vp.scrollHeight <= vp.clientHeight + 40) return;
+            if (vp.scrollHeight - (vp.scrollTop + vp.clientHeight) <= 750) triggerInf();
+          });
         } : null;
         const infMoreBtn = vp.querySelector('#infMore');
         if (infMoreBtn) infMoreBtn.onclick = triggerInf;
@@ -12350,7 +12390,18 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         if (mlTuneBtn) mlTuneBtn.onclick = () => openSparkLensModal();
 
         vp.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{const st=state.stories.find(x=>x.id===b.getAttribute('data-st'));if(st)openStory(st);});
-        vp.querySelector('#fq').oninput=(e)=>{state.feedQuery=e.target.value;render();const el=vp.querySelector('#fq');el.focus();el.setSelectionRange(el.value.length,el.value.length);};
+        const fqInp = vp.querySelector('#fq');
+        if (fqInp) fqInp.oninput = (e) => {
+          state.feedQuery = e.target.value;
+          if (typeof _fqDebounce !== 'undefined' && _fqDebounce) clearTimeout(_fqDebounce);
+          _fqDebounce = setTimeout(() => {
+            _fqDebounce = null;
+            if (state.screen !== 'home') return;
+            render();
+            const el = vp.querySelector('#fq');
+            if (el) { el.focus(); try { el.setSelectionRange(el.value.length, el.value.length); } catch {} }
+          }, 140);
+        };
         const fqClr = vp.querySelector('#fqClr'); if (fqClr) fqClr.onclick = () => { state.feedQuery = ''; rHome(vp); };
         const hQuick = vp.querySelector('#hQuick'); if (hQuick) hQuick.onclick=()=>go('create');
         const hQPhoto = vp.querySelector('#hQPhoto'); if (hQPhoto) hQPhoto.onclick=()=>{ go('create'); setTimeout(()=>{ const el=document.getElementById('pImgIn'); if(el) el.click(); }, 80); };
@@ -16230,6 +16281,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           let ticks = 0;
           liveTimer = setInterval(() => {
             if (state.screen !== 'live' || state.selLive !== active.id) { clearInterval(liveTimer); liveTimer = null; return; }
+            if (document.visibilityState !== 'visible') return;
             ticks++;
             active.startedSec++;
             const tEl = document.getElementById('lvTimer'); if (tEl) tEl.textContent = fmtDur(active.startedSec);
@@ -16247,7 +16299,9 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
               const row = document.createElement('div');
               row.style.cssText = 'font-size:13px;line-height:1.35;background:var(--card);border:1px solid var(--b-sub);border-radius:12px;padding:6px 10px;';
               row.innerHTML = `<strong style="color:var(--em-hi);">${esc(u)}:</strong> ${esc(line)}`;
-              chatEl.appendChild(row); chatEl.scrollTop = chatEl.scrollHeight;
+              chatEl.appendChild(row);
+              while (chatEl.children.length > 45) chatEl.firstChild.remove();
+              chatEl.scrollTop = chatEl.scrollHeight;
               spawnFloat(['💚','✨','🔥'][Math.floor(Math.random() * 3)]);
             }
           }, 1000);
@@ -16661,7 +16715,8 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         const sc = document.getElementById('csc');
         if (sc) sc.scrollTop = sc.scrollHeight;
       };
-      const syncViewport = () => {
+      let _syncVpRaf = 0, _lastVpH = -1, _lastVpTop = -1, _lastKbOpen = null;
+      const _applySyncViewport = () => {
         const vv = window.visualViewport;
         if (!vv) return;
         const h = Math.round(vv.height);
@@ -16669,6 +16724,8 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         const focusedInp = document.activeElement && (document.activeElement.tagName === 'INPUT' || document.activeElement.tagName === 'TEXTAREA');
         if (!focusedInp) maxSeenWinH = Math.max(window.innerHeight, h);
         const kbOpen = Boolean(focusedInp) && (h < (maxSeenWinH - 110) || document.activeElement.id === 'minp');
+        if (kbOpen === _lastKbOpen && h === _lastVpH && top === _lastVpTop) return;
+        _lastKbOpen = kbOpen; _lastVpH = h; _lastVpTop = top;
         document.body.classList.toggle('kb-open', kbOpen);
         if (kbOpen) {
           document.documentElement.style.setProperty('--app-dvh', `${h}px`);
@@ -16685,6 +16742,10 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         } else if (document.body.classList.contains('in-ai')) {
           requestAnimationFrame(() => { const el = document.getElementById('aiScroll'); if (el) el.scrollTop = el.scrollHeight; });
         }
+      };
+      const syncViewport = () => {
+        if (_syncVpRaf) return;
+        _syncVpRaf = requestAnimationFrame(() => { _syncVpRaf = 0; _applySyncViewport(); });
       };
       // ---- v3.1.2 Scroll-Shrinking Main Bottom Bar (Swipe up -> compact, Swipe down -> normal) ----
       let lastDockScrollY = 0;
@@ -16726,9 +16787,9 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         }, { passive: true });
       }
       if (window.visualViewport) {
-        syncViewport();
-        window.visualViewport.addEventListener('resize', syncViewport);
-        window.visualViewport.addEventListener('scroll', syncViewport);
+        _applySyncViewport();
+        window.visualViewport.addEventListener('resize', syncViewport, { passive: true });
+        window.visualViewport.addEventListener('scroll', syncViewport, { passive: true });
       }
       document.addEventListener('focusin', (e) => {
         const t = e.target;
@@ -17039,16 +17100,48 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           if (manual) toast(localAdded > 0 ? `Added ${localAdded} daily bot updates!` : 'Today’s local bot feed is up to date.');
         }
       }
-      window.addEventListener('pagehide', () => { try { if (typeof ai2StopStream === 'function') ai2StopStream(); if (sierraReplyTimer) { clearTimeout(sierraReplyTimer); sierraReplyTimer = null; } clearBotTimers(); if (state && state.typingConv) state.typingConv = null; flushPendingSave(); stopReelPianoMusic(); pauseAllVideos(); stopActiveProcMedia(); if (typeof disconnectFeedObservers === 'function') disconnectFeedObservers(); if (typeof disconnectWatchObserver === 'function') disconnectWatchObserver(); if (typeof _procCvObserver !== 'undefined' && _procCvObserver) { try { _procCvObserver.disconnect(); } catch {} } if (typeof cadenceUiTimer !== 'undefined' && cadenceUiTimer) { clearInterval(cadenceUiTimer); cadenceUiTimer = null; } if (typeof botNetworkTimer !== 'undefined' && botNetworkTimer) { clearInterval(botNetworkTimer); botNetworkTimer = null; } if (typeof playTimer !== 'undefined' && playTimer) { clearInterval(playTimer); playTimer = null; } if (typeof liveTimer !== 'undefined' && liveTimer) { clearInterval(liveTimer); liveTimer = null; } if (typeof dailySyncTimer !== 'undefined' && dailySyncTimer) { clearInterval(dailySyncTimer); dailySyncTimer = null; } if (sparziSfxCtx && sparziSfxCtx.state === 'running') { const p = sparziSfxCtx.suspend(); if (p && typeof p.catch === 'function') p.catch(() => {}); } } catch {} });
+      window.addEventListener('pagehide', () => {
+        try {
+          if (typeof ai2StopStream === 'function') ai2StopStream();
+          if (typeof sierraReplyTimer !== 'undefined' && sierraReplyTimer) { clearTimeout(sierraReplyTimer); sierraReplyTimer = null; }
+          if (typeof ai2SearchDebounce !== 'undefined' && ai2SearchDebounce) { clearTimeout(ai2SearchDebounce); ai2SearchDebounce = null; }
+          if (typeof _fqDebounce !== 'undefined' && _fqDebounce) { clearTimeout(_fqDebounce); _fqDebounce = null; }
+          if (typeof dockScrollRaf !== 'undefined' && dockScrollRaf) { cancelAnimationFrame(dockScrollRaf); dockScrollRaf = 0; }
+          if (typeof _syncVpRaf !== 'undefined' && _syncVpRaf) { cancelAnimationFrame(_syncVpRaf); _syncVpRaf = 0; }
+          if (typeof scrubTimer !== 'undefined' && scrubTimer) { clearInterval(scrubTimer); scrubTimer = null; }
+          if (typeof activeRecTimer !== 'undefined' && activeRecTimer) { clearInterval(activeRecTimer); activeRecTimer = null; }
+          clearBotTimers();
+          if (state && state.typingConv) state.typingConv = null;
+          flushPendingSave();
+          stopReelPianoMusic();
+          pauseAllVideos();
+          stopActiveProcMedia();
+          if (typeof disconnectFeedObservers === 'function') disconnectFeedObservers();
+          if (typeof disconnectWatchObserver === 'function') disconnectWatchObserver();
+          if (typeof _procCvObserver !== 'undefined' && _procCvObserver) { try { _procCvObserver.disconnect(); } catch {} }
+          if (typeof cadenceUiTimer !== 'undefined' && cadenceUiTimer) { clearInterval(cadenceUiTimer); cadenceUiTimer = null; }
+          if (typeof botNetworkTimer !== 'undefined' && botNetworkTimer) { clearInterval(botNetworkTimer); botNetworkTimer = null; }
+          if (typeof playTimer !== 'undefined' && playTimer) { clearInterval(playTimer); playTimer = null; }
+          if (typeof liveTimer !== 'undefined' && liveTimer) { clearInterval(liveTimer); liveTimer = null; }
+          if (typeof dailySyncTimer !== 'undefined' && dailySyncTimer) { clearInterval(dailySyncTimer); dailySyncTimer = null; }
+          if (sparziSfxCtx && sparziSfxCtx.state === 'running') { const p = sparziSfxCtx.suspend(); if (p && typeof p.catch === 'function') p.catch(() => {}); }
+        } catch {}
+      });
       document.addEventListener('visibilitychange', () => {
         if (document.visibilityState === 'hidden') {
           try { flushPendingSave(); } catch {}
+          try { if (typeof ai2StopStream === 'function') ai2StopStream(); } catch {}
           try { pauseAllVideos(); stopActiveProcMedia(); stopReelPianoMusic(); } catch {}
+          try { if (typeof cadenceUiTimer !== 'undefined' && cadenceUiTimer) { clearInterval(cadenceUiTimer); cadenceUiTimer = null; } } catch {}
+          try { if (typeof botNetworkTimer !== 'undefined' && botNetworkTimer) { clearInterval(botNetworkTimer); botNetworkTimer = null; } } catch {}
+          try { if (typeof dailySyncTimer !== 'undefined' && dailySyncTimer) { clearInterval(dailySyncTimer); dailySyncTimer = null; } } catch {}
           return;
         }
         if (document.visibilityState === 'visible' && state.auth && state.user) {
           syncDailyBotFeed(false);
           runCadenceChecks();
+          if (!cadenceUiTimer) startCadenceUiTimer();
+          if (!botNetworkTimer) startBotNetworkPulse();
           if (!dailySyncTimer) dailySyncTimer = setInterval(() => { if (state.auth && state.user && document.visibilityState === 'visible') syncDailyBotFeed(false); }, 5 * 60 * 1000);
         }
       });
