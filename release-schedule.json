@@ -1,12 +1,12 @@
 {
   "app": "Sparzi Mobile Beta",
   "url": "https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html",
-  "currentVersion": "5.7.3-beta.1",
+  "currentVersion": "5.7.4-beta.1",
   "cadence": {
     "status": "paused",
     "note": "Scheduled biweekly Tuesday mini-fixes and end-of-month major updates are paused for now. Updates ship on demand."
   },
   "lastUpdated": "2026-12-29",
-  "latestReleaseNotes": "v5.7.3-beta.1: Updated the Sparzi app icon background (icon.svg, PNG icons, splash & Welcome logo tiles) to a vibrant sky blue gradient.",
+  "latestReleaseNotes": "v5.7.4-beta.1: Refined the Sparzi app logo background to a rich Ocean Sapphire Blue (#1E4FD6 -> #123699 -> #0B2261) with soft cyan and emerald glows tailored to both colors of the S.",
   "channel": "beta"
 }

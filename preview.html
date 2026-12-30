@@ -11,11 +11,11 @@
   <meta name="theme-color" content="#0A1120" />
   <meta name="referrer" content="no-referrer" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://xmgtvxfbkjvwvbkvlhch.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self';" />
-  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=sky" />
-  <link rel="apple-touch-icon-precomposed" sizes="180x180" href="./apple-touch-icon.png?v=sky" />
-  <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png?v=sky" />
-  <link rel="icon" type="image/png" sizes="16x16" href="./favicon-16.png?v=sky" />
-  <link rel="icon" type="image/svg+xml" href="./icon.svg?v=sky" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=sapphire" />
+  <link rel="apple-touch-icon-precomposed" sizes="180x180" href="./apple-touch-icon.png?v=sapphire" />
+  <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png?v=sapphire" />
+  <link rel="icon" type="image/png" sizes="16x16" href="./favicon-16.png?v=sapphire" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg?v=sapphire" />
   <link rel="manifest" href="./demo.webmanifest" />
   <title>Sparzi Beta — Your World. Your People. Your Spark.</title>
   <style>
@@ -2249,8 +2249,8 @@
     .splash-icon-wrap {
       position: relative; display: flex; align-items: center; justify-content: center;
       width: 124px; height: 124px; border-radius: 34px;
-      background: linear-gradient(165deg, #7DD3FC 0%, #38BDF8 50%, #0EA5E9 100%);
-      border: 1.5px solid rgba(255, 255, 255, 0.55);
+      background: radial-gradient(circle at 24% 18%, rgba(56, 189, 248, 0.45), transparent 58%), radial-gradient(circle at 76% 82%, rgba(16, 185, 129, 0.32), transparent 54%), linear-gradient(165deg, #1E4FD6 0%, #123699 52%, #0B2261 100%);
+      border: 1.5px solid rgba(124, 235, 255, 0.42);
       box-shadow: 0 18px 46px rgba(0, 0, 0, 0.55), 0 0 38px rgba(56, 189, 248, 0.22);
     }
     html.splash-light .splash-icon-wrap, body.light .splash-icon-wrap {
@@ -2704,7 +2704,7 @@
   <div class="stage">
     <div id="frame" class="frame" role="application" aria-label="Sparzi Mobile 2.0">
       <header id="topbar" class="topbar" hidden></header>
-      <div id="demobar" class="demo-bar" hidden aria-hidden="true">BETA v5.7.3-beta.1 · Spark Engine v1.7</div>
+      <div id="demobar" class="demo-bar" hidden aria-hidden="true">BETA v5.7.4-beta.1 · Spark Engine v1.7</div>
       <div id="ptr" class="ptr" aria-live="polite" hidden><span class="ptr-pill"><span id="ptrRing" class="ptr-ring"><span id="ptrIco" class="ptr-ico" aria-hidden="true"><svg width="16" height="14" viewBox="0 0 120 104" aria-hidden="true"><defs><linearGradient id="ptrSbT" x1="0" y1="0" x2="1" y2="0.6"><stop offset="0%" stop-color="#00C6FF"/><stop offset="55%" stop-color="#0066FF"/><stop offset="100%" stop-color="#1CE84A"/></linearGradient><linearGradient id="ptrSgB" x1="0" y1="0.2" x2="1" y2="0.8"><stop offset="0%" stop-color="#0077FF"/><stop offset="50%" stop-color="#0CC43B"/><stop offset="100%" stop-color="#6BFF63"/></linearGradient></defs><path d="M92 24C80 12 46 10 27 25C16 33 17 48 31 54C42 58 63 59 73 63C66 49 48 48 42 42C37 37 44 29 59 29C71 29 83 32 90 36C96 31 95 27 92 24Z" fill="url(#ptrSbT)"/><path d="M25 78C39 92 73 94 92 78C103 68 101 52 85 46C73 41 53 41 44 37C51 52 70 53 77 60C82 65 75 74 59 74C46 74 34 70 26 65C20 71 21 75 25 78Z" fill="url(#ptrSgB)"/><path class="ptr-logo-star" d="M96 4 L99.5 16.5 L112 20 L99.5 23.5 L96 36 L92.5 23.5 L80 20 L92.5 16.5 Z"/></svg></span></span><span id="ptrTxt">Pull down to refresh…</span></span></div>
       <main id="vp" class="vp"></main>
       <nav id="tabbar" class="tabbar" aria-label="Primary tabs" hidden></nav>
@@ -5867,9 +5867,9 @@
         draft.aud = 'friends';
       }
 
-      const APP_VERSION = '5.7.3-beta.1';
+      const APP_VERSION = '5.7.4-beta.1';
       const RELEASE_CHANNEL = 'beta';
-      const BUILD_ID = '2026.12.29-b34';
+      const BUILD_ID = '2026.12.29-b35';
       // ---- v2.3.4 Share Demo Link, QR Code & Invite Onboarding ----
       const SHARE_SIGNUP_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html?start=signup';
       const SHARE_DUAL_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/side-by-side.html';
@@ -6913,6 +6913,7 @@
       function openChangelog() {
         const h = document.getElementById('modalHost'); h.hidden = false;
         const items = [
+          ['v5.7.4-beta.1 Ocean Sapphire App Logo Background', 'Refined the Sparzi app icon background (Home Screen icons, favicons, startup splash, and Welcome logo tile) to a rich Ocean Sapphire Blue (#1E4FD6 → #123699 → #0B2261) with soft cyan and emerald edge glows that harmonize with both ribbon colors on the S while letting the vibrant original electric-blue-to-green S and white sparkle pop crisply.'],
           ['v5.7.3-beta.1 Sky Blue App Logo Background', 'Updated the official Sparzi app icon background (Home Screen icon, favicons, startup splash logo, and Welcome logo tile) to a fresh, luminous sky blue gradient while keeping the signature blue-to-green S and white sparkle crisp and high-contrast.'],
           ['v5.7.2-beta.1 Flat & Translucent Reels Icons', 'Redesigned all Full-Screen Reels controls (like, comment, share, save, report, back, and sound toggle) with clean flat, translucent vector SVG icons and removed the dark circle backgrounds so nothing interferes with video viewing.'],
           ['v5.7.1-beta.1 4K UHD Videos & Vertical Reels', 'Upgraded all 6 real-people 3:00 Watch vlogs to true 3840×2160 4K UHD (24fps, H.264 High, faststart, unique stereo piano soundtracks) and all 6 vertical 0:20 Reels to 2160×3840 4K UHD with crisp 1280×720 HD poster frames.'],
@@ -7866,7 +7867,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         vp.innerHTML = `<div style="flex:1;width:100%;min-height:100%;display:flex;flex-direction:column;justify-content:space-between;align-items:center;text-align:center;padding:calc(16px + env(safe-area-inset-top)) 22px max(18px, env(safe-area-inset-bottom));background:transparent;gap:20px;">
           <span class="pill p-em">OPEN BETA · v${esc(APP_VERSION)}</span>
           <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;flex:1;max-width:460px;">
-            <div style="padding:16px 20px;border-radius:28px;background:linear-gradient(165deg,#7DD3FC 0%,#38BDF8 50%,#0EA5E9 100%);border:1.5px solid rgba(255,255,255,0.55);box-shadow:0 14px 36px rgba(14,165,233,0.34);">${logo(104)}</div>
+            <div style="padding:16px 20px;border-radius:28px;background:radial-gradient(circle at 24% 18%,rgba(56,189,248,0.45),transparent 58%),radial-gradient(circle at 76% 82%,rgba(16,185,129,0.32),transparent 54%),linear-gradient(165deg,#1E4FD6 0%,#123699 52%,#0B2261 100%);border:1.5px solid rgba(124,235,255,0.42);box-shadow:0 16px 40px rgba(18,54,153,0.48);">${logo(104)}</div>
             <h1 style="font-size:50px;font-weight:900;font-style:italic;letter-spacing:-.05em;line-height:1;margin:0;">sparzi<span class="brand-dot">.</span></h1>
             <p style="color:var(--txt);font-weight:700;font-size:17px;line-height:1.35;">Your World. Your People. Your Spark.</p>
             <p class="t-2" style="max-width:340px;">Connect with friends, share photos, watch videos, and join communities — all in one place.</p>
