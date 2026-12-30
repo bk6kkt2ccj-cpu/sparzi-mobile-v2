@@ -1,12 +1,12 @@
 {
   "app": "Sparzi Mobile Beta",
   "url": "https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html",
-  "currentVersion": "5.2.6-beta.1",
+  "currentVersion": "5.3.0-beta.1",
   "cadence": {
     "status": "paused",
     "note": "Scheduled biweekly Tuesday mini-fixes and end-of-month major updates are paused for now. Updates ship on demand."
   },
   "lastUpdated": "2026-12-29",
-  "latestReleaseNotes": "v5.2.6-beta.1: Removed the gap and double hairline between the top header bar and the Home Feed composer card for a flush, seamless mobile top edge.",
+  "latestReleaseNotes": "v5.3.0-beta.1: Uninstall-safe login persistence (semantic forms + PasswordCredential API for iCloud Keychain / Google Password Manager + Encrypted Account Backup/Restore on Log In and Settings) and a reversible Deactivate Account button in Settings protected by Two-Step Verification (Step 1: review & reason; Step 2: type DEACTIVATE + password or 4-digit code).",
   "channel": "beta"
 }

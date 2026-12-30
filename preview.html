@@ -2374,7 +2374,7 @@
   <div class="stage">
     <div id="frame" class="frame" role="application" aria-label="Sparzi Mobile 2.0">
       <header id="topbar" class="topbar" hidden></header>
-      <div id="demobar" class="demo-bar" hidden aria-hidden="true">BETA v5.2.6-beta.1 · Spark Engine v1.7</div>
+      <div id="demobar" class="demo-bar" hidden aria-hidden="true">BETA v5.3.0-beta.1 · Spark Engine v1.7</div>
       <div id="ptr" class="ptr" aria-live="polite" hidden><span class="ptr-pill"><span id="ptrRing" class="ptr-ring"><span id="ptrIco" class="ptr-ico">↓</span></span><span id="ptrTxt">Pull down to refresh…</span></span></div>
       <main id="vp" class="vp"></main>
       <nav id="tabbar" class="tabbar" aria-label="Primary tabs" hidden></nav>
@@ -2411,6 +2411,254 @@
         } catch {
           return false;
         }
+      }
+      // ---- v5.3.0-beta.1 Uninstall-Safe Credential Saving & 2-Step Deactivate Account ----
+      const AUTH_FORM_ORIGIN = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html';
+      function saveOsCredential(handle, password, displayName) {
+        try {
+          if (typeof PasswordCredential === 'function' && navigator.credentials && typeof navigator.credentials.store === 'function') {
+            const cred = new PasswordCredential({ id: String(handle || ''), password: String(password || ''), name: String(displayName || handle || '') });
+            const res = navigator.credentials.store(cred);
+            if (res && typeof res.catch === 'function') res.catch(() => {});
+          }
+        } catch {}
+      }
+      function trySilentOsCredential(onFill) {
+        try {
+          if (typeof PasswordCredential === 'function' && navigator.credentials && typeof navigator.credentials.get === 'function') {
+            navigator.credentials.get({ password: true, mediation: 'silent' }).then(cred => {
+              if (cred && cred.id && cred.password && typeof onFill === 'function') onFill(cred.id, cred.password);
+            }).catch(() => {});
+          }
+        } catch {}
+      }
+      function exportAccountBackup() {
+        try {
+          if (!state.auth || !state.user) { toast('Sign in first to save a backup.'); return; }
+          if (!state.user.isCustomAccount) { toast('Create an account with a username & password first to back it up.'); return; }
+          persistActiveAccountSnapshot();
+          const h = String(state.user.handle || '').toLowerCase();
+          const vault = loadVault();
+          const rec = vault[h];
+          if (!rec || !rec.salt || !rec.hash) { toast('No saved encrypted credential found for this account.'); return; }
+          const bundle = {
+            format: 'sparzi-account-backup-v1',
+            exportedAt: new Date().toISOString(),
+            appVersion: APP_VERSION,
+            handle: h,
+            record: rec
+          };
+          const blob = new Blob([JSON.stringify(bundle, null, 2)], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `sparzi-account-${h.replace(/[^a-z0-9._-]/g, '_')}.json`;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(() => { try { URL.revokeObjectURL(url); } catch {} }, 2500);
+          toast('Encrypted account backup saved! Store it in Files, iCloud, or Google Drive.');
+        } catch {
+          toast('Could not export account backup.');
+        }
+      }
+      function triggerRestoreAccountBackup(onDone) {
+        const inp = document.createElement('input');
+        inp.type = 'file';
+        inp.accept = '.json,application/json';
+        inp.onchange = async () => {
+          const file = inp.files && inp.files[0];
+          if (!file) return;
+          if (file.size > 4 * 1024 * 1024) { toast('Backup file is too large (max 4 MB).'); return; }
+          try {
+            const parsed = JSON.parse(await file.text());
+            if (!parsed || parsed.format !== 'sparzi-account-backup-v1' || !parsed.record) {
+              toast('Invalid Sparzi account backup file.');
+              return;
+            }
+            const h = String(parsed.handle || parsed.record.handle || '').trim().toLowerCase().replace(/[^a-z0-9._]/g, '');
+            const rec = parsed.record;
+            if (h.length < 3 || !rec.salt || !rec.hash || typeof rec.salt !== 'string' || typeof rec.hash !== 'string') {
+              toast('Backup file is missing encrypted login data.');
+              return;
+            }
+            const v = loadVault();
+            v[h] = Object.assign({}, rec, { handle: h, restoredAt: new Date().toISOString() });
+            saveVault(v);
+            toast(`Restored @${h}! Sign in with your password.`);
+            if (typeof onDone === 'function') onDone(h);
+          } catch {
+            toast('Could not read backup file.');
+          }
+        };
+        inp.click();
+      }
+      function isHandleDeactivated(handle) {
+        const h = String(handle || '').toLowerCase();
+        if (!h) return false;
+        const dh = Array.isArray(state.deactivatedHandles) ? state.deactivatedHandles : [];
+        return dh.includes(h);
+      }
+      function performAccountDeactivation(reason = 'Taking a break') {
+        const curUser = state.user;
+        if (!curUser) return;
+        const h = String(curUser.handle || '').toLowerCase();
+        try {
+          if (curUser.isCustomAccount && h) {
+            persistActiveAccountSnapshot();
+            const v = loadVault();
+            if (v[h]) {
+              v[h].deactivated = true;
+              v[h].deactivatedAt = new Date().toISOString();
+              v[h].deactivationReason = clean(reason, 60);
+              if (v[h].snapshot && v[h].snapshot.user) v[h].snapshot.user.deactivated = true;
+              saveVault(v);
+            }
+          }
+          if (h) {
+            state.deactivatedHandles = Array.isArray(state.deactivatedHandles) ? state.deactivatedHandles : [];
+            if (!state.deactivatedHandles.includes(h)) state.deactivatedHandles.push(h);
+          }
+        } catch {}
+        stopInstantCamera(); pauseAllVideos(); cloudLogout();
+        if (typeof mlSaveTimer !== 'undefined' && mlSaveTimer) { clearTimeout(mlSaveTimer); mlSaveTimer = null; }
+        closeFullScreenReels(); clearInterval(playTimer); clearInterval(liveTimer); liveTimer = null; clearFriendTimers(); clearBotTimers(); clearBotNetworkTimer(); resetEndlessSession();
+        closeModal(); toastEl.classList.remove('chat'); document.body.classList.remove('in-chat','in-live','in-ai','kb-open'); if (typeof resetDockCompact === 'function') resetDockCompact();
+        cleanupDraftMedia(draft.media);
+        chatDraftText=''; keepChatFocus=false; fbDraftText=''; fbDraftRating=0; fbDraftCat='Feature'; actFeedCollapsed=false;
+        invitedSignup=false; activeLightboxPostId=null; openSparks={}; infLoading=false;
+        draft={ body:'', aud:'circles', cid:'c-build', tone:'none', tags:'', pollOn:false, pq:'', po1:'', po2:'', media:null, alt:'', postToReels:true };
+        liveDraft={ title:'', cid:'c-build', tone:'cafe', aud:'circles', caps:true, shield:true };
+        state.auth=false; state.user=null; state.typingConv=null;
+        state.playingId=null; state.selConv=null; state.selCircle=null; state.selProfile=null; state.selLive=null;
+        if (typeof msAnthemPlaying !== 'undefined') msAnthemPlaying = false;
+        if (typeof msgSelectMode !== 'undefined') { msgSelectMode = false; msgSelectedIds.clear(); }
+        state.tab='home'; state.peopleQuery=''; state.peopleTab='all'; state.sparkLens=null; state.myActFilter='all';
+        go('welcome');
+        toast(`Account @${h || 'account'} deactivated — log back in anytime to reactivate.`);
+      }
+      function openDeactivateModal() {
+        const curUser = state.user;
+        if (!curUser) return;
+        const hKey = String(curUser.handle || '').toLowerCase();
+        const vaultRec = curUser.isCustomAccount ? loadVault()[hKey] : null;
+        const hasPwHash = Boolean(vaultRec && vaultRec.salt && vaultRec.hash);
+        const verifyCode = String(1000 + Math.floor(Math.random() * 9000));
+        let selReason = 'Taking a break';
+        let step = 1;
+        const reasons = ['Taking a break', 'Privacy', 'Testing beta', 'Other'];
+        const h = document.getElementById('modalHost'); h.hidden = false;
+
+        const renderStep = () => {
+          if (step === 1) {
+            h.innerHTML = `<div class="modal-bg" id="mbg"><div class="modal" role="dialog" aria-modal="true" aria-label="Deactivate Account Step 1 of 2">
+              <div class="rb"><div class="col" style="gap:2px;"><span class="pill p-w" style="align-self:flex-start;font-size:10px;">STEP 1 OF 2 · REVIEW</span><h3 class="t-s" style="color:#FBBF24;">⏸ Deactivate Account?</h3></div><button class="ico-btn" id="mclose" type="button" aria-label="Close">✕</button></div>
+              <p class="t-2" style="font-size:13px;line-height:1.45;">Deactivating <strong>@${esc(curUser.handle || 'account')}</strong> hides your profile from Find Friends, pauses incoming messages, and signs you out.</p>
+              <div class="card" style="padding:10px 12px;gap:4px;background:rgba(16,185,129,0.08);border-color:rgba(78,255,133,0.28);">
+                <strong style="font-size:12px;color:var(--em-hi);">✓ Your account is NOT deleted</strong>
+                <span class="t-m" style="font-size:11.5px;line-height:1.38;">Your username, encrypted password, posts, circles, and settings stay safe. Log back in anytime to reactivate instantly.</span>
+              </div>
+              <div>
+                <span class="lbl" style="margin-bottom:5px;display:block;">Reason (optional)</span>
+                <div class="row wrap" style="gap:6px;">
+                  ${reasons.map(r => `<button type="button" class="chip ${r===selReason?'on':''}" data-dr="${esc(r)}" style="min-height:32px;font-size:11.5px;padding:0 10px;">${esc(r)}</button>`).join('')}
+                </div>
+              </div>
+              <div class="row" style="gap:8px;margin-top:4px;">
+                <button id="deactCancel" class="btn btn-s grow" type="button">Cancel</button>
+                <button id="deactNext" class="btn btn-p grow" type="button" style="background:linear-gradient(135deg,#F59E0B,#D97706);color:#09111E;">Continue to Step 2 →</button>
+              </div>
+            </div></div>`;
+            h.querySelector('#mclose').onclick = closeModal;
+            h.querySelector('#deactCancel').onclick = closeModal;
+            h.querySelector('#mbg').onclick = (e) => { if (e.target.id === 'mbg') closeModal(); };
+            h.querySelectorAll('[data-dr]').forEach(btn => btn.onclick = () => {
+              selReason = btn.getAttribute('data-dr');
+              h.querySelectorAll('[data-dr]').forEach(x => x.classList.toggle('on', x === btn));
+            });
+            h.querySelector('#deactNext').onclick = () => { step = 2; renderStep(); };
+          } else {
+            h.innerHTML = `<div class="modal-bg" id="mbg"><div class="modal" role="dialog" aria-modal="true" aria-label="Deactivate Account Step 2 of 2 Verification">
+              <div class="rb"><div class="col" style="gap:2px;"><span class="pill p-d" style="align-self:flex-start;font-size:10px;">STEP 2 OF 2 · VERIFY</span><h3 class="t-s" style="color:#FBBF24;">🔒 Confirm Deactivation</h3></div><button class="ico-btn" id="mclose" type="button" aria-label="Close">✕</button></div>
+              <p class="t-2" style="font-size:12.5px;line-height:1.4;">Complete both checks below to confirm you want to deactivate <strong>@${esc(curUser.handle || 'account')}</strong>.</p>
+              <div>
+                <label class="lbl" for="deactWord">Check 1: Type <strong>DEACTIVATE</strong></label>
+                <input id="deactWord" class="inp" type="text" placeholder="DEACTIVATE" autocapitalize="characters" autocomplete="off" spellcheck="false"/>
+              </div>
+              ${hasPwHash ? `
+                <div>
+                  <label class="lbl" for="deactSecret">Check 2: Enter your account password</label>
+                  <input id="deactSecret" class="inp" type="password" placeholder="Enter your password" autocomplete="current-password"/>
+                </div>
+              ` : `
+                <div>
+                  <div class="rb" style="align-items:center;margin-bottom:4px;">
+                    <label class="lbl" for="deactSecret" style="margin:0;">Check 2: Enter verification code</label>
+                    <span class="pill p-i" id="deactCodeBadge" style="font-size:12px;letter-spacing:2px;font-variant-numeric:tabular-nums;">${verifyCode}</span>
+                  </div>
+                  <input id="deactSecret" class="inp" type="text" inputmode="numeric" maxlength="4" placeholder="Type the 4-digit code above" autocomplete="off" style="text-align:center;letter-spacing:6px;font-weight:800;"/>
+                </div>
+              `}
+              <div id="deactErr" class="err" hidden></div>
+              <div class="row" style="gap:8px;margin-top:4px;">
+                <button id="deactBack" class="btn btn-s" type="button" style="flex-shrink:0;">← Back</button>
+                <button id="deactConfirm" class="btn btn-d grow" type="button" style="background:rgba(245,158,11,0.20);border-color:rgba(251,191,36,0.72);color:#FCD34D;">Confirm &amp; Deactivate</button>
+              </div>
+            </div></div>`;
+            h.querySelector('#mclose').onclick = closeModal;
+            h.querySelector('#deactBack').onclick = () => { step = 1; renderStep(); };
+            h.querySelector('#mbg').onclick = (e) => { if (e.target.id === 'mbg') closeModal(); };
+            const errEl = h.querySelector('#deactErr');
+            const confirmBtn = h.querySelector('#deactConfirm');
+            confirmBtn.onclick = async () => {
+              errEl.hidden = true;
+              const word = String(h.querySelector('#deactWord').value || '').trim().toUpperCase();
+              const sec = String(h.querySelector('#deactSecret').value || '').trim();
+              if (word !== 'DEACTIVATE') {
+                errEl.hidden = false;
+                errEl.textContent = 'Check 1 failed: please type DEACTIVATE exactly to continue.';
+                h.querySelector('#deactWord').focus();
+                return;
+              }
+              if (hasPwHash) {
+                if (!sec) {
+                  errEl.hidden = false;
+                  errEl.textContent = 'Check 2 failed: enter your account password to verify.';
+                  h.querySelector('#deactSecret').focus();
+                  return;
+                }
+                confirmBtn.disabled = true;
+                confirmBtn.textContent = 'Verifying…';
+                try {
+                  const computed = await derivePwHash(sec, b64ToBuf(vaultRec.salt));
+                  if (!timingSafeEq(computed, b64ToBuf(vaultRec.hash))) {
+                    errEl.hidden = false;
+                    errEl.textContent = 'Incorrect password. Account was NOT deactivated.';
+                    confirmBtn.disabled = false;
+                    confirmBtn.textContent = 'Confirm & Deactivate';
+                    return;
+                  }
+                } catch {
+                  errEl.hidden = false;
+                  errEl.textContent = 'Could not verify password right now.';
+                  confirmBtn.disabled = false;
+                  confirmBtn.textContent = 'Confirm & Deactivate';
+                  return;
+                }
+              } else {
+                if (sec !== verifyCode) {
+                  errEl.hidden = false;
+                  errEl.textContent = `Check 2 failed: enter the 4-digit code (${verifyCode}) to confirm.`;
+                  h.querySelector('#deactSecret').focus();
+                  return;
+                }
+              }
+              performAccountDeactivation(selReason);
+            };
+            setTimeout(() => { try { h.querySelector('#deactWord')?.focus(); } catch {} }, 60);
+          }
+        };
+        renderStep();
       }
       function bufToB64(bytes) {
         let bin = '';
@@ -5181,9 +5429,9 @@
         draft.aud = 'friends';
       }
 
-      const APP_VERSION = '5.2.6-beta.1';
+      const APP_VERSION = '5.3.0-beta.1';
       const RELEASE_CHANNEL = 'beta';
-      const BUILD_ID = '2026.12.29-b19';
+      const BUILD_ID = '2026.12.29-b20';
       // ---- v2.3.4 Share Demo Link, QR Code & Invite Onboarding ----
       const SHARE_SIGNUP_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html?start=signup';
       const SHARE_DUAL_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/side-by-side.html';
@@ -6202,6 +6450,7 @@
       function openChangelog() {
         const h = document.getElementById('modalHost'); h.hidden = false;
         const items = [
+          ['v5.3.0-beta.1 Uninstall-Safe Login Saving & 2-Step Deactivate Account', 'Upgraded Create Account and Log In to semantic credential forms with OS Password Manager support (iCloud Keychain / Google Password Manager via PasswordCredential API) so your username and password can be remembered even after deleting and reinstalling the beta app. Added Encrypted Account Backup & Restore (PBKDF2-hashed, zero plaintext password) on Log In and in Settings so your account and posts can also be restored anytime without cloud keys. Added a reversible Deactivate Account button in Settings with Two-Step Verification: Step 1 reviews what happens & optional reason; Step 2 requires typing DEACTIVATE plus verifying your password (PBKDF2) or a 4-digit security code for demo personas. Logging back in reactivates your account automatically.'],
           ['v5.2.6-beta.1 Seamless Home Feed Top Edge', 'Removed the gap and double hairline between the top header bar and the “What’s on your mind?” composer card on the Home Feed so the top of the feed sits flush and clean on mobile.'],
           ['v5.2.5-beta.1 Cleaner Header (Removed Recent Updates Bar)', 'Removed the thin version/recent-updates bar beneath the top header so the Home Feed and app pages feel cleaner and show more content. Version, build info, and release notes remain available in Settings → Beta Program & Tester Hub and Update Center.'],
           ['v5.2.4-beta.1 Ask Sierra AI Button Rename', 'Updated every Ask AI button and review modal label across Sierra AI 2.0, Create Post, Photo Editor, Video Trimmer, and Instant Post to say Ask Sierra AI, keeping single-line button sizing clean on mobile.'],
@@ -7197,10 +7446,10 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         let age = null, pledge = true, parentOn = false, parentLimit = 45, parsedBday = null, sawUnder13Local = sawUnder13AttemptSession;
         vp.innerHTML = `<div class="pad auth-pad" style="padding-top:calc(14px + env(safe-area-inset-top));padding-bottom:max(24px, env(safe-area-inset-bottom));"><button id="rb" class="btn btn-g" style="align-self:flex-start;padding-left:0;" type="button">← Back</button>
           <div style="text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px;">${logo(54)}${invitedSignup?'<span class="pill p-em">🎉 You’re invited to try Sparzi!</span>':''}<h1 class="t-h">Create Account</h1><span class="pill ${hasCloudAuth()?'p-em':'p-w'}">${hasCloudAuth()?'CLOUD ACCOUNT · ALL DEVICES':'DEVICE ACCOUNT · ENCRYPTED'}</span></div>
-          <div class="card">
-            <div><label class="lbl" for="rn">Fictional Display Name</label><input id="rn" class="inp" value="Jordan Lee" maxlength="40"/></div>
-            <div><label class="lbl" for="rh">Username / Handle</label><input id="rh" class="inp" value="jordanlee.demo" maxlength="24" autocomplete="username" autocapitalize="none" spellcheck="false"/></div>
-            <div><label class="lbl" for="rpw">Password (8+ characters)</label><div class="pw-wrap"><input id="rpw" class="inp" type="password" placeholder="Create a password" autocomplete="new-password" minlength="8"/><button id="rpwEye" class="pw-eye" type="button" aria-label="Show password">Show</button></div><div class="pw-meter"><span id="rpwBar" style="width:0%;background:#F87171;"></span></div><span id="rpwLbl" class="t-m" style="font-size:11px;display:block;margin-top:3px;">${hasCloudAuth()?'Hashed securely by Supabase Auth for cross-device login.':'Hashed locally with PBKDF2-SHA256 (never stored in plain text). Connect Supabase key for cross-device login.'}</span></div>
+          <form id="regForm" class="card" action="https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html" method="post" autocomplete="on" novalidate>
+            <div><label class="lbl" for="rn">Fictional Display Name</label><input id="rn" name="name" class="inp" value="Jordan Lee" maxlength="40" autocomplete="name"/></div>
+            <div><label class="lbl" for="rh">Username / Handle</label><input id="rh" name="username" class="inp" value="jordanlee.demo" maxlength="24" autocomplete="username" autocapitalize="none" spellcheck="false"/></div>
+            <div><label class="lbl" for="rpw">Password (8+ characters)</label><div class="pw-wrap"><input id="rpw" name="password" class="inp" type="password" placeholder="Create a password" autocomplete="new-password" minlength="8"/><button id="rpwEye" class="pw-eye" type="button" aria-label="Show password">Show</button></div><div class="pw-meter"><span id="rpwBar" style="width:0%;background:#F87171;"></span></div><span id="rpwLbl" class="t-m" style="font-size:11px;display:block;margin-top:3px;">${hasCloudAuth()?'Hashed securely by Supabase Auth for cross-device login.':'Hashed locally with PBKDF2-SHA256 (never stored in plain text). Connect Supabase key for cross-device login.'}</span></div>
             <div><label class="lbl" for="rpw2">Confirm Password</label><input id="rpw2" class="inp" type="password" placeholder="Re-enter password" autocomplete="new-password"/></div>
             <div>
               <div class="rb" style="margin-bottom:5px;align-items:center;gap:6px;"><span class="lbl" style="margin:0;">Birthday (Age Verification)</span><span id="bdayAgePill" class="pill p-i" style="font-size:10.5px;">Enter birthday</span></div>
@@ -7242,8 +7491,9 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
             </div>
             <div class="tg-row"><span class="t-2" style="font-size:12.5px;">I confirm this uses fictional info only &amp; agree to our <button id="rGuideLink" type="button" style="background:none;border:none;color:var(--info);font-weight:800;padding:0;cursor:pointer;text-decoration:underline;font-size:12.5px;">Community Guidelines</button>.</span><button id="ps" class="sw on" type="button" role="switch" aria-checked="true"></button></div>
             <div id="rerr" class="err" hidden></div>
-            <button id="rsub" class="btn btn-p btn-w" type="button">Create &amp; Enter Sparzi</button>
-          </div></div>`;
+            <button id="rsub" class="btn btn-p btn-w" type="submit">Create &amp; Enter Sparzi</button>
+            <p class="t-m" style="font-size:10.5px;text-align:center;line-height:1.38;">💡 Save your login in <strong>iCloud Passwords</strong> or <strong>Google Password Manager</strong> when prompted — plus export a backup in Settings — so it stays remembered even if you delete the beta app.</p>
+          </form></div>`;
         vp.querySelector('#rb').onclick = () => go('welcome');
         const rgl = vp.querySelector('#rGuideLink'); if (rgl) rgl.onclick = openCommunityGuidelinesModal;
 
@@ -7340,7 +7590,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           vp.querySelector('#rpwBar').style.background = st.color;
           vp.querySelector('#rpwLbl').textContent = rpwEl.value ? `Password strength: ${st.label}` : (hasCloudAuth() ? 'Hashed securely by Supabase Auth for cross-device login.' : 'Hashed locally with PBKDF2-SHA256 (never stored in plain text).');
         };
-        vp.querySelector('#rsub').onclick = async () => {
+        const handleRegSubmit = async (ev) => { if (ev && ev.preventDefault) ev.preventDefault();
           const e = vp.querySelector('#rerr');
           const btn = vp.querySelector('#rsub');
           e.hidden = true;
@@ -7434,6 +7684,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
             const vault = loadVault();
             vault[h] = { handle: h, salt: bufToB64(salt), hash: bufToB64(hash), cloudBacked, createdAt: new Date().toISOString(), snapshot: captureCurrentSnapshot() };
             saveVault(vault);
+            saveOsCredential(h, pw, n);
             sawUnder13AttemptSession = false;
             startFreshVideoSession(state.user);
             go('home');
@@ -7444,25 +7695,29 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
             btn.disabled = false; btn.textContent = 'Create & Enter Sparzi';
           }
         };
+        vp.querySelector('#regForm').onsubmit = handleRegSubmit;
+        vp.querySelector('#rsub').onclick = (ev) => { if (ev) ev.preventDefault(); handleRegSubmit(ev); };
       }
 
       function rLogin(vp) {
         const savedHandles = Object.keys(loadVault()).sort();
         vp.innerHTML = `<div class="pad auth-pad" style="padding-top:calc(14px + env(safe-area-inset-top));padding-bottom:max(24px, env(safe-area-inset-bottom));"><button id="lb" class="btn btn-g" style="align-self:flex-start;padding-left:0;" type="button">← Back</button>
           <div style="text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px;">${logo(56)}<h1 class="t-h">Log In</h1><span class="pill ${hasCloudAuth()?'p-em':'p-i'}">${hasCloudAuth()?'CLOUD SYNCED · ALL DEVICES':'USERNAME & PASSWORD'}</span></div>
-          <div class="card">
-            <div><label class="lbl" for="lh">Username / Handle</label><input id="lh" class="inp" placeholder="e.g. jordanlee.demo" value="${esc(savedHandles[0]||'')}" maxlength="24" autocomplete="username" autocapitalize="none" spellcheck="false"/></div>
-            <div><label class="lbl" for="lpw">Password</label><div class="pw-wrap"><input id="lpw" class="inp" type="password" placeholder="Enter your password" autocomplete="current-password"/><button id="lpwEye" class="pw-eye" type="button" aria-label="Show password">Show</button></div></div>
+          <form id="loginForm" class="card" action="https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html" method="post" autocomplete="on" novalidate>
+            <div><label class="lbl" for="lh">Username / Handle</label><input id="lh" name="username" class="inp" placeholder="e.g. jordanlee.demo" value="${esc(savedHandles[0]||'')}" maxlength="24" autocomplete="username" autocapitalize="none" spellcheck="false"/></div>
+            <div><label class="lbl" for="lpw">Password</label><div class="pw-wrap"><input id="lpw" name="password" class="inp" type="password" placeholder="Enter your password" autocomplete="current-password"/><button id="lpwEye" class="pw-eye" type="button" aria-label="Show password">Show</button></div></div>
             ${savedHandles.length ? `<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;"><span class="t-m" style="font-size:11px;">Saved here:</span>${savedHandles.map(h => `<button type="button" class="chip" style="min-height:28px;padding:0 10px;font-size:11px;" data-fill-h="${esc(h)}">@${esc(h)}</button>`).join('')}</div>` : ''}
             <div id="lerr" class="err" hidden></div>
-            <button id="lsub" class="btn btn-p btn-w" type="button">Sign In</button>
-            <div class="row" style="justify-content:center;gap:14px;padding-top:2px;">
-              <button id="lForgotPw" class="btn-g" type="button" style="border:none;background:none;color:var(--info);font-size:12.5px;font-weight:700;cursor:pointer;min-height:28px;padding:0;">Forgot password?</button>
+            <button id="lsub" class="btn btn-p btn-w" type="submit">Sign In</button>
+            <div class="row" style="justify-content:center;gap:12px;padding-top:2px;flex-wrap:wrap;">
+              <button id="lForgotPw" class="btn-g" type="button" style="border:none;background:none;color:var(--info);font-size:12px;font-weight:700;cursor:pointer;min-height:28px;padding:0;">Forgot password?</button>
               <span class="t-m" style="opacity:.45;">·</span>
-              <button id="lForgotUn" class="btn-g" type="button" style="border:none;background:none;color:var(--info);font-size:12.5px;font-weight:700;cursor:pointer;min-height:28px;padding:0;">Forgot username?</button>
+              <button id="lForgotUn" class="btn-g" type="button" style="border:none;background:none;color:var(--info);font-size:12px;font-weight:700;cursor:pointer;min-height:28px;padding:0;">Forgot username?</button>
+              <span class="t-m" style="opacity:.45;">·</span>
+              <button id="lRestoreBak" class="btn-g" type="button" style="border:none;background:none;color:var(--em-hi);font-size:12px;font-weight:700;cursor:pointer;min-height:28px;padding:0;">Restore backup</button>
             </div>
-            <p class="t-m" style="font-size:11px;text-align:center;line-height:1.4;">${hasCloudAuth()?'Connected to Supabase Cloud — log in on any iPhone, iPad, or Android with your username & password.':'Currently saved encrypted on this device only (PBKDF2). Cross-device login turns on automatically once Supabase anon key is attached.'}</p>
-          </div>
+            <p class="t-m" style="font-size:11px;text-align:center;line-height:1.4;">${hasCloudAuth()?'Connected to Supabase Cloud — log in on any iPhone, iPad, or Android with your username & password.':'Supports iCloud / Google Password Manager autofill + encrypted backups so logins survive deleting the beta app. Automatic cloud sync activates once Supabase key is linked.'}</p>
+          </form>
           <div class="auth-div">Or try a demo persona</div>
           ${PERSONAS.map(p=>`<button class="card" data-p="${p.id}" type="button" style="text-align:left;cursor:pointer;width:100%;"><div class="row" style="gap:12px;">
             <div class="grow col" style="gap:2px;"><strong style="font-size:15px;color:var(--txt);">${esc(p.displayName)}</strong><span class="t-m">@${esc(p.handle)}</span><span class="pill ${p.ageBand==='adult_18_plus'?'p-em':'p-i'}" style="align-self:flex-start;margin-top:2px;">${p.ageBand==='adult_18_plus'?'Adult Demo':'Teen Safety Defaults'}</span></div>
@@ -7472,6 +7727,8 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         vp.querySelector('#lb').onclick = () => go('welcome');
         const fgPw = vp.querySelector('#lForgotPw'); if (fgPw) fgPw.onclick = () => openForgotModal('password');
         const fgUn = vp.querySelector('#lForgotUn'); if (fgUn) fgUn.onclick = () => openForgotModal('username');
+        const rbBtn = vp.querySelector('#lRestoreBak'); if (rbBtn) rbBtn.onclick = () => triggerRestoreAccountBackup(() => render());
+        trySilentOsCredential((id, pwVal) => { const lhEl = vp.querySelector('#lh'); const lpEl = vp.querySelector('#lpw'); if (lhEl && !lhEl.value) lhEl.value = id; if (lpEl && !lpEl.value) lpEl.value = pwVal; });
         const lpw = vp.querySelector('#lpw');
         vp.querySelector('#lpwEye').onclick = () => {
           const show = lpw.type === 'password';
@@ -7482,7 +7739,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           vp.querySelector('#lh').value = b.getAttribute('data-fill-h');
           lpw.focus();
         });
-        const doLogin = async () => {
+        const doLogin = async (ev) => { if (ev && ev.preventDefault) ev.preventDefault();
           const e = vp.querySelector('#lerr');
           const btn = vp.querySelector('#lsub');
           e.hidden = true;
@@ -7532,22 +7789,33 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
               throw new Error('Incorrect password. Please try again.');
             }
             loginAttempts = 0;
+            const wasDeactivated = Boolean(rec.deactivated || isHandleDeactivated(h));
+            if (wasDeactivated) {
+              rec.deactivated = false;
+              delete rec.deactivatedAt;
+              if (rec.snapshot && rec.snapshot.user) delete rec.snapshot.user.deactivated;
+              vault[h] = rec;
+              saveVault(vault);
+              if (Array.isArray(state.deactivatedHandles)) state.deactivatedHandles = state.deactivatedHandles.filter(x => x !== h);
+            }
             applyAccountSnapshot(rec.snapshot);
+            saveOsCredential(h, pw, state.user?.displayName || h);
             state.auth = true;
             startFreshVideoSession(state.user);
             go('home');
-            toast(`Welcome back, ${state.user.displayName}!`);
+            toast(wasDeactivated ? `Welcome back, ${state.user.displayName}! Your account has been reactivated.` : `Welcome back, ${state.user.displayName}!`);
           } catch (err) {
             e.hidden = false;
             e.textContent = (err && err.message) ? err.message : 'Sign-in failed.';
             btn.disabled = false; btn.textContent = 'Sign In';
           }
         };
-        vp.querySelector('#lsub').onclick = doLogin;
-        lpw.onkeydown = (ev) => { if (ev.key === 'Enter') doLogin(); };
+        vp.querySelector('#loginForm').onsubmit = doLogin;
+        vp.querySelector('#lsub').onclick = (ev) => { if (ev) ev.preventDefault(); doLogin(ev); };
+        lpw.onkeydown = (ev) => { if (ev.key === 'Enter') { ev.preventDefault(); doLogin(ev); } };
         vp.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{
           const p = PERSONAS.find(x=>x.id===b.getAttribute('data-p'));
-          if(p){ state.user=Object.assign({},p); state.auth=true; applyAge(p.ageBand); startFreshVideoSession(state.user); go('home'); toast(`${p.displayName} · ${getUserCustomAlgorithm(p).shortName} loaded!`); }
+          if(p){ const ph = String(p.handle||'').toLowerCase(); const wasD = isHandleDeactivated(ph); if (wasD) state.deactivatedHandles = state.deactivatedHandles.filter(x => x !== ph); state.user=Object.assign({},p); state.auth=true; applyAge(p.ageBand); startFreshVideoSession(state.user); go('home'); toast(wasD ? `Welcome back, ${p.displayName}! Account reactivated.` : `${p.displayName} · ${getUserCustomAlgorithm(p).shortName} loaded!`); }
         });
       }
 
@@ -10063,7 +10331,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         const v = loadVault();
         for (const h of Object.keys(v)) {
           const rec = v[h];
-          if (rec && rec.snapshot && rec.snapshot.user && rec.snapshot.user.id === targetUid) {
+          if (rec && !rec.deactivated && rec.snapshot && rec.snapshot.user && rec.snapshot.user.id === targetUid) {
             const sn = rec.snapshot;
             sn.convs = Array.isArray(sn.convs) ? sn.convs : freshState().convs;
             let cv = sn.convs.find(c => c.pid === senderUser.id);
@@ -10218,9 +10486,10 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
       DIRECTORY.forEach(u => { u.isBot = true; });
       let cloudProfilesCache = [];
       function mapVaultRecord(rec) {
+        if (!rec || rec.deactivated) return null;
         const snap = rec && rec.snapshot;
         const u = snap && snap.user;
-        if (!u || !u.id) return null;
+        if (!u || !u.id || u.deactivated) return null;
         const postsCount = Array.isArray(snap.myPosts) ? snap.myPosts.length : 0;
         const st = snap.settings || {};
         return {
@@ -10313,6 +10582,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         const base = getAllDirectoryUsers().filter(u => {
           if (meId && u.id === meId) return false;
           if (meHandle && String(u.handle || '').toLowerCase() === meHandle) return false;
+          if (isHandleDeactivated(u.handle)) return false;
           if (!cleanQ) return true;
           const kindWords = u.isBot ? 'bot demo bot ai automated friend' : 'member user account person real friend';
           return `${u.displayName} ${u.handle} ${u.bio} ${u.loc} ${(u.interests||[]).join(' ')} ${kindWords}`.toLowerCase().includes(cleanQ);
@@ -14452,8 +14722,12 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
                 ${vs.active ? `<div class="row" style="gap:6px;"><button id="vbPhotoBtn" class="btn btn-s btn-sm grow" type="button">📸 Real Photo</button><button id="vbVideoBtn" class="btn btn-s btn-sm grow" type="button">🎬 3:00 Reel</button></div><div class="row" style="gap:6px;"><button id="vbProcPicBtn" class="btn btn-s btn-sm grow" type="button">🎨 Next #1M Pic</button><button id="vbProcVidBtn" class="btn btn-s btn-sm grow" type="button">🎞 3:00 #1M Reel</button></div>` : ''}`;
             })()}
           </section>
-          <section class="card"><h2 class="t-s" style="color:var(--em-hi);">Account Storage Status</h2>
-            <p class="t-2" style="font-size:12.5px;">${state.user?.cloudBacked ? '<strong>Cloud Synced (Supabase):</strong> Log in from any iPhone, iPad, or Android with your username &amp; password.' : (state.user?.isCustomAccount ? '<strong>Saved on this device (PBKDF2 encrypted):</strong> Your account, bio, avatar, posts &amp; settings survive Sign Out here. Cross-device login turns on once the Supabase anon key is connected.' : '<strong>Demo Persona:</strong> Create an account with a username &amp; password to save your profile across sign-outs.')}</p>
+          <section class="card"><h2 class="t-s" style="color:var(--em-hi);">Account Storage &amp; Recovery</h2>
+            <p class="t-2" style="font-size:12.5px;">${state.user?.cloudBacked ? '<strong>Cloud Synced (Supabase):</strong> Log in from any iPhone, iPad, or Android with your username &amp; password.' : (state.user?.isCustomAccount ? '<strong>Device Vault (PBKDF2 encrypted) + Password Manager ready:</strong> Deleting a Home Screen app clears device storage, so save your login in <strong>iCloud Passwords / Google Password Manager</strong> and export an encrypted backup file below to restore your account anytime.' : '<strong>Demo Persona:</strong> Create an account with a username &amp; password to save your login in your phone’s Password Manager or export an encrypted backup.')}</p>
+            <div class="row" style="gap:8px;flex-wrap:wrap;">
+              <button id="expAcctBak" class="btn btn-s btn-sm grow" type="button">🔐 Save Account Backup</button>
+              <button id="impAcctBak" class="btn btn-s btn-sm grow" type="button">📥 Restore Backup</button>
+            </div>
           </section>
           <section class="card"><div class="rb"><h2 class="t-s" style="color:var(--em-hi);">Feedback &amp; Feature Requests</h2>${state.feedback.length?`<span class="pill p-em">${state.feedback.length}</span>`:''}</div>
             <p class="t-2" style="font-size:12.5px;">Help improve Sparzi! Share bugs, design notes, or new features you’d love to see.</p>
@@ -14507,6 +14781,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
             ${IS_EMBED ? '' : '<a href="./side-by-side.html" class="btn btn-s btn-w" style="text-decoration:none;">Open Android + iPhone Side-by-Side</a>'}
             <button id="exp" class="btn btn-s btn-w" type="button">Export Beta JSON Snapshot</button>
             <button id="rst" class="btn btn-s btn-w" type="button">Reset Beta Data</button>
+            <button id="deactBtn" class="btn btn-s btn-w" type="button" style="border-color:rgba(251,191,36,0.52);color:#FCD34D;background:rgba(245,158,11,0.10);">⏸ Deactivate Account</button>
             <button id="out" class="btn btn-d btn-w" type="button">Sign Out of Beta</button>
           </div>
         </div>`;
@@ -14623,6 +14898,9 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         };
         const instSet = vp.querySelector('#instSet'); if (instSet) instSet.onclick = openInstall;
         vp.querySelector('#exp').onclick=openExport;
+        const _eab = vp.querySelector('#expAcctBak'); if (_eab) _eab.onclick = exportAccountBackup;
+        const _iab = vp.querySelector('#impAcctBak'); if (_iab) _iab.onclick = () => triggerRestoreAccountBackup(() => render());
+        const _dbtn = vp.querySelector('#deactBtn'); if (_dbtn) _dbtn.onclick = openDeactivateModal;
         vp.querySelector('#rst').onclick=()=>{
           stopInstantCamera(); pauseAllVideos(); cloudLogout();
           if (typeof mlSaveTimer !== 'undefined' && mlSaveTimer) { clearTimeout(mlSaveTimer); mlSaveTimer = null; }
