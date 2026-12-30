@@ -1,12 +1,12 @@
 {
   "app": "Sparzi Mobile Beta",
   "url": "https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html",
-  "currentVersion": "5.3.1-beta.1",
+  "currentVersion": "5.3.2-beta.1",
   "cadence": {
     "status": "paused",
     "note": "Scheduled biweekly Tuesday mini-fixes and end-of-month major updates are paused for now. Updates ship on demand."
   },
   "lastUpdated": "2026-12-29",
-  "latestReleaseNotes": "v5.3.1-beta.1: Removed the Open Android + iPhone Side-by-Side button from Settings and placed Deactivate Account directly beneath Save to Phone Home Screen.",
+  "latestReleaseNotes": "v5.3.2-beta.1: Updated Sierra AI\u2019s welcome bubble message and styled Sierra AI chat bubbles to match the iridescent rainbow bubble logo across Dark and Light modes.",
   "channel": "beta"
 }
