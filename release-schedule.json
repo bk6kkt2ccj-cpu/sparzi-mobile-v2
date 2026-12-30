@@ -1,12 +1,12 @@
 {
   "app": "Sparzi Mobile Beta",
   "url": "https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html",
-  "currentVersion": "5.4.3-beta.1",
+  "currentVersion": "5.4.4-beta.1",
   "cadence": {
     "status": "paused",
     "note": "Scheduled biweekly Tuesday mini-fixes and end-of-month major updates are paused for now. Updates ship on demand."
   },
   "lastUpdated": "2026-12-29",
-  "latestReleaseNotes": "v5.4.3-beta.1: Redesigned the Instant, Photo, Video, and Live quick-action buttons with flat, colorful custom SVG icons inside color-coordinated rounded badges for Dark and Light modes.",
+  "latestReleaseNotes": "v5.4.4-beta.1: Fixed the swipe-down pull-to-refresh feature so the feed glides smoothly downward with your finger (no bounce, zero lag) alongside a floating pill with a rotating dual-gradient ring & shimmer bar. Fixed conflicting CSS height transition, opaque overlay bar, double-flipped ready arrow, and added horizontal-swipe axis locking plus overscroll containment.",
   "channel": "beta"
 }

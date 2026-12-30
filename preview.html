@@ -145,20 +145,20 @@
       color: #4EFF85; background: rgba(24, 216, 87, 0.08); border-bottom: 1px solid rgba(78, 255, 133, 0.16); flex-shrink: 0;
     }
     .ptr {
-      height: 0; overflow: hidden; flex-shrink: 0; display: flex; align-items: center; justify-content: center; gap: 8px;
-      background: linear-gradient(180deg, rgba(24,216,87,0.14), rgba(11,15,23,0.92));
-      color: var(--em-hi); font-size: 12px; font-weight: 800; letter-spacing: 0.2px;
-      border-bottom: 1px solid transparent; transition: height .18s ease, opacity .18s ease; opacity: 0;
+      position: relative; height: 58px; overflow: visible; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      pointer-events: none; opacity: 0; transform: translate3d(0, -100%, 0);
+      background: transparent; border-bottom: none;
+      transition: transform .24s cubic-bezier(0.22, 1, 0.36, 1), opacity .18s ease;
     }
-    .ptr.pulling { transition: none; opacity: 1; border-bottom-color: rgba(78,255,133,0.28); }
-    .ptr.ready { color: #FFFFFF; background: linear-gradient(180deg, rgba(24,216,87,0.28), rgba(11,15,23,0.96)); border-bottom-color: var(--em-brd); }
-    .ptr.loading { height: 48px; opacity: 1; border-bottom-color: var(--em-brd); }
-    .ptr-ico { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; font-size: 14px; font-weight: 900; transition: transform .16s ease; }
+    .ptr.pulling { transition: none; opacity: 1; }
+    .ptr.loading { opacity: 1; transform: translate3d(0, 0, 0); }
+    .ptr.closing { opacity: 0; transform: translate3d(0, -100%, 0); transition: transform .24s cubic-bezier(0.4, 0, 0.2, 1), opacity .18s ease; }
+    .ptr-ico { display: inline-flex; align-items: center; justify-content: center; width: 14px; height: 14px; font-size: 12px; font-weight: 900; line-height: 1; transition: transform .18s cubic-bezier(0.22, 1, 0.36, 1); }
     .ptr.ready .ptr-ico { transform: rotate(180deg); }
-    .ptr.loading .ptr-ico { animation: ptrSpin .75s linear infinite; }
     @keyframes ptrSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
     .vp {
-      flex: 1; min-height: 0; width: 100%; overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; display: flex; flex-direction: column;
+      flex: 1; min-height: 0; width: 100%; overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; overscroll-behavior-y: contain; display: flex; flex-direction: column;
       background: var(--base);
     }
     .pad { flex: 1 0 auto; width: 100%; padding: 14px calc(16px + env(safe-area-inset-right)) calc(24px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left)); display: flex; flex-direction: column; gap: 12px; }
@@ -1947,40 +1947,67 @@
       .tabbar { display: flex !important; justify-content: center !important; gap: 18px !important; }
       .tabbar .tab { width: 92px; }
     }
-    /* Animated Dual-Gradient Pull-to-Refresh Ring */
-    .ptr {
-      background: var(--base) !important;
-      border-bottom: 1px solid transparent !important;
-      transition: height .2s ease, opacity .18s ease !important;
+    /* v5.4.4-beta.1 Smooth GPU Swipe-Down Pull-to-Refresh (zero bounce) */
+    .vp > .pad {
+      transition: transform .26s cubic-bezier(0.22, 1, 0.36, 1);
     }
+    body.ptr-dragging .vp > .pad {
+      transition: none !important;
+      will-change: transform;
+    }
+    .ptr {
+      background: transparent !important;
+      border-bottom: none !important;
+    }
+    .ptr.pulling { transition: none !important; }
     .ptr.loading {
-      height: 54px !important;
       opacity: 1 !important;
-      background: linear-gradient(90deg, rgba(24,216,87,0.08), rgba(56,189,248,0.12), rgba(24,216,87,0.08)) !important;
-      background-size: 200% 100% !important;
-      animation: ptrShimmer 1.2s ease infinite !important;
-      border-bottom-color: var(--b-sub) !important;
+      transform: translate3d(0, 0, 0) !important;
+      transition: transform .26s cubic-bezier(0.22, 1, 0.36, 1), opacity .18s ease !important;
+    }
+    .ptr.closing {
+      opacity: 0 !important;
+      transform: translate3d(0, -100%, 0) !important;
+      transition: transform .22s cubic-bezier(0.4, 0, 0.2, 1), opacity .18s ease !important;
     }
     .ptr-pill {
+      position: relative; overflow: hidden;
       display: inline-flex; align-items: center; gap: 8px;
-      padding: 5px 13px; border-radius: 999px;
-      background: var(--card); border: 1px solid var(--b-sub);
-      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.22);
+      padding: 6px 14px; border-radius: 999px;
+      background: rgba(15, 23, 42, 0.94); border: 1px solid rgba(148, 163, 184, 0.24);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
       font-size: 11.5px; font-weight: 800; color: var(--txt);
+      transform-origin: center top;
+      transition: transform .18s cubic-bezier(0.22, 1, 0.36, 1), border-color .16s ease, box-shadow .16s ease;
     }
-    body.light .ptr-pill { background: #FFFFFF; box-shadow: 0 4px 12px rgba(15, 23, 42, 0.10); }
+    .ptr.pulling .ptr-pill { transition: border-color .16s ease, box-shadow .16s ease; }
+    .ptr.ready .ptr-pill {
+      border-color: rgba(78, 255, 133, 0.58);
+      box-shadow: 0 6px 20px rgba(24, 216, 87, 0.24);
+    }
+    .ptr.loading .ptr-pill::after {
+      content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 2px;
+      background: linear-gradient(90deg, transparent, #4EFF85, #38BDF8, transparent);
+      background-size: 180% 100%;
+      animation: ptrShimmer .95s linear infinite;
+    }
+    body.light .ptr-pill { background: rgba(255, 255, 255, 0.97); border-color: rgba(15, 23, 42, 0.12); box-shadow: 0 6px 16px rgba(15, 23, 42, 0.12); }
+    body.light .ptr.ready .ptr-pill { border-color: rgba(16, 185, 129, 0.55); box-shadow: 0 6px 18px rgba(16, 185, 129, 0.20); }
     .ptr-ring {
       width: 22px; height: 22px; border-radius: 999px;
       display: inline-flex; align-items: center; justify-content: center;
-      border: 2.5px solid rgba(78, 255, 133, 0.22);
+      border: 2.5px solid rgba(78, 255, 133, 0.24);
       border-top-color: #4EFF85;
       border-right-color: #38BDF8;
       color: var(--em-hi);
-      transition: transform .12s ease;
+      transition: transform .12s ease, border-color .16s ease, box-shadow .16s ease;
     }
-    .ptr.ready .ptr-ring { border-color: #4EFF85; box-shadow: 0 0 10px rgba(78, 255, 133, 0.48); }
+    .ptr.pulling .ptr-ring { transition: border-color .16s ease, box-shadow .16s ease; }
+    .ptr.ready .ptr-ring { border-color: #4EFF85; box-shadow: 0 0 10px rgba(78, 255, 133, 0.45); }
     .ptr.loading .ptr-ring { animation: ptrSpin .72s linear infinite; }
     .ptr-ico { width: auto; height: auto; font-size: 12px; line-height: 1; font-weight: 900; }
+    body.rm .vp > .pad, body.rm .ptr { transition: none !important; }
+    body.rm .ptr.loading .ptr-ring, body.rm .ptr.loading .ptr-pill::after { animation: none !important; }
     @keyframes ptrShimmer { 0% { background-position: 100% 0; } 100% { background-position: -100% 0; } }
     @keyframes feedFreshIn {
       from { opacity: 0; transform: translateY(-10px) scale(0.985); }
@@ -2515,7 +2542,7 @@
   <div class="stage">
     <div id="frame" class="frame" role="application" aria-label="Sparzi Mobile 2.0">
       <header id="topbar" class="topbar" hidden></header>
-      <div id="demobar" class="demo-bar" hidden aria-hidden="true">BETA v5.4.3-beta.1 · Spark Engine v1.7</div>
+      <div id="demobar" class="demo-bar" hidden aria-hidden="true">BETA v5.4.4-beta.1 · Spark Engine v1.7</div>
       <div id="ptr" class="ptr" aria-live="polite" hidden><span class="ptr-pill"><span id="ptrRing" class="ptr-ring"><span id="ptrIco" class="ptr-ico">↓</span></span><span id="ptrTxt">Pull down to refresh…</span></span></div>
       <main id="vp" class="vp"></main>
       <nav id="tabbar" class="tabbar" aria-label="Primary tabs" hidden></nav>
@@ -5582,9 +5609,9 @@
         draft.aud = 'friends';
       }
 
-      const APP_VERSION = '5.4.3-beta.1';
+      const APP_VERSION = '5.4.4-beta.1';
       const RELEASE_CHANNEL = 'beta';
-      const BUILD_ID = '2026.12.29-b26';
+      const BUILD_ID = '2026.12.29-b27';
       // ---- v2.3.4 Share Demo Link, QR Code & Invite Onboarding ----
       const SHARE_SIGNUP_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html?start=signup';
       const SHARE_DUAL_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/side-by-side.html';
@@ -6613,6 +6640,7 @@
       function openChangelog() {
         const h = document.getElementById('modalHost'); h.hidden = false;
         const items = [
+          ['v5.4.4-beta.1 Fixed Swipe-Down Pull-to-Refresh Animation', 'Fixed the swipe-down refresh gesture so the entire feed glides smoothly downward with your finger (no bounce, zero lag) while a sleek floating pill with a rotating dual-gradient ring & shimmer bar slides out beneath the top bar. Fixed the conflicting CSS height transition, opaque cover bar, double-flipped ready arrow, and added horizontal-swipe axis locking plus overscroll-behavior-y containment so iOS and Android gestures feel silky-smooth.'],
           ['v5.4.3-beta.1 Flat Colorful Instant, Photo, Video & Live Icons', 'Redesigned the Instant, Photo, Video, and Live quick-action buttons on the Home composer with crisp custom flat SVG icons inside color-coordinated rounded badges (amber lightning, emerald-mint landscape photo, blue-violet video cam, and coral-red live broadcast waves) with matching Dark & Light mode labels so they stand out cleanly on every phone.'],
           ['v5.4.2-beta.1 Smoothness, Bug Fixes & Anti-Crash Update', 'Big performance & stability tune-up across mobile devices: stopped idle 60fps hue-rotate & border-radius morphing on Sierra AI rainbow bubbles (keeps full shimmer when listening, thinking, or talking), tuned translucent top & bottom glass bars with compositor promotion for ~3× lighter GPU blur cost, switched tab navigation to debounced background saves for instant tap response, debounced Home Feed search with a null-focus crash fix, rAF-throttled Home infinite scroll & visualViewport listeners, cached chrome-inset style writes, capped Live Room chat DOM nodes & paused Live ticks when backgrounded, expanded storage bounds (aiMsgs/feedback/seenVideos), added full timer teardown & clean resume across pagehide/visibilitychange, and synced the Welcome screen beta badge version.'],
           ['v5.4.1-beta.1 Cleaner Sierra AI Chat Layout', 'Removed the quick-prompt chip bar beneath the Search, Ask Sierra AI, and Ideas tabs so the Sierra AI chat box moves cleanly right up under the tabs with more breathing room for conversations.'],
@@ -7506,7 +7534,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         tb.style.display = (isAuth || inActiveChat) ? 'none' : '';
         db.style.display = 'none';
         nav.style.display = hideDock ? 'none' : '';
-        if (isAuth) { tb.innerHTML = ''; nav.innerHTML = ''; const pt = document.getElementById('ptr'); if (pt) { pt.hidden = true; pt.style.height = '0px'; pt.classList.remove('pulling','ready','loading'); } return; }
+        if (isAuth) { tb.innerHTML = ''; nav.innerHTML = ''; const pt = document.getElementById('ptr'); if (pt) { pt.hidden = true; pt.style.transform = ''; pt.style.opacity = ''; pt.classList.remove('pulling','ready','loading','closing'); } document.body.classList.remove('ptr-dragging'); return; }
         const bl = new Set(state.blocked);
         const mc = state.convs.reduce((s,c)=>s+(bl.has(c.pid)?0:c.unread),0);
         const nc = state.notifs.filter(n=>!n.read).length;
@@ -16532,6 +16560,14 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         created.push(...order);
         return created;
       }
+      function setPtrFeedShift(px) {
+        const vpEl = document.getElementById('vp');
+        if (!vpEl) return;
+        const inner = vpEl.querySelector(':scope > .pad');
+        if (!inner) return;
+        if (px > 0) inner.style.transform = `translate3d(0, ${px.toFixed(1)}px, 0)`;
+        else inner.style.transform = '';
+      }
       function triggerDemoRefresh() {
         playCuteSfx('refresh');
         let dailyRefreshReq = null;
@@ -16543,19 +16579,25 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         const isAuth = state.auth && state.user && !['welcome','registration','login'].includes(state.screen);
         if (!isAuth) return;
         const ptrEl = document.getElementById('ptr');
+        const ptrPill = ptrEl ? ptrEl.querySelector('.ptr-pill') : null;
         const ptrIco = document.getElementById('ptrIco');
         const ptrTxt = document.getElementById('ptrTxt');
+        const ptrRing = document.getElementById('ptrRing');
         ptrBusy = true;
+        document.body.classList.remove('ptr-dragging');
         if (ptrEl) {
           ptrEl.hidden = false;
-          ptrEl.classList.remove('pulling', 'ready');
+          ptrEl.classList.remove('pulling', 'ready', 'closing');
+          ptrEl.style.transform = '';
+          ptrEl.style.opacity = '';
+          if (ptrPill) ptrPill.style.transform = '';
+          void ptrEl.offsetWidth;
           ptrEl.classList.add('loading');
-          ptrEl.style.height = '48px';
-          const _pr = document.getElementById('ptrRing');
-          if (_pr) { _pr.style.transform = ''; _pr.style.opacity = '1'; }
+          if (ptrRing) { ptrRing.style.transform = ''; ptrRing.style.opacity = '1'; }
           if (ptrIco) ptrIco.textContent = '';
           if (ptrTxt) ptrTxt.textContent = state.screen === 'watch' ? 'Loading fresh bot video & requests…' : 'Refreshing new posts, videos & photos…';
         }
+        setPtrFeedShift(58);
         setTimeout(() => {
           if (state.settings.autoDailyUpdates) applyDailyEdition(buildLocalDailyEdition(new Date()), { force: false });
           const reqUser = dailyRefreshReq;
@@ -16573,6 +16615,14 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           render();
           const vpNow = document.getElementById('vp');
           if (vpNow) vpNow.scrollTop = 0;
+          // Hold slide-down cleanly while freshly loaded posts settle in
+          const freshInner = vpNow ? vpNow.querySelector(':scope > .pad') : null;
+          if (freshInner) {
+            freshInner.style.transition = 'none';
+            freshInner.style.transform = 'translate3d(0, 58px, 0)';
+            void freshInner.offsetWidth;
+            freshInner.style.transition = '';
+          }
           if (state.screen === 'home') {
             document.querySelectorAll('#feedStream > article.card').forEach((card, idx) => {
               if (idx < 4) { card.classList.add('feed-fresh-in'); card.style.animationDelay = `${idx * 45}ms`; }
@@ -16594,91 +16644,172 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           setTimeout(() => {
             if (ptrEl) {
               ptrEl.classList.remove('loading', 'ready', 'pulling');
-              ptrEl.style.height = '0px';
-              setTimeout(() => { if (!ptrBusy) ptrEl.hidden = true; }, 190);
+              ptrEl.classList.add('closing');
             }
+            setPtrFeedShift(0);
+            setTimeout(() => {
+              if (!ptrBusy && ptrEl) {
+                ptrEl.classList.remove('closing');
+                ptrEl.style.transform = '';
+                ptrEl.style.opacity = '';
+                if (ptrPill) ptrPill.style.transform = '';
+                if (ptrIco) ptrIco.textContent = '↓';
+                ptrEl.hidden = true;
+              }
+            }, 240);
             ptrBusy = false;
-          }, 260);
-        }, 420);
+          }, 280);
+        }, 460);
       }
-      // Swipe-down Pull-to-Refresh (Touch + Pointer drag) on top-level scrollable feeds
+      // Swipe-down Pull-to-Refresh (Touch + Pointer drag) with smooth feed slide-down animation
       (function initPullToRefresh() {
         const PTR_SCREENS = new Set(['home', 'people', 'notifications', 'circles', 'watch']);
         const THRESH = 68;
-        let startY = null, pullDist = 0, activeDrag = false;
+        let startX = null, startY = null, pullDist = 0, activeDrag = false, axisLocked = null, wasReady = false;
         const vpEl = document.getElementById('vp');
         const ptrEl = document.getElementById('ptr');
+        const ptrPill = ptrEl ? ptrEl.querySelector('.ptr-pill') : null;
         const ptrIco = document.getElementById('ptrIco');
         const ptrTxt = document.getElementById('ptrTxt');
         function canPull() {
-          return !ptrBusy && state.auth && state.user && PTR_SCREENS.has(state.screen) && vpEl.scrollTop <= 1;
+          return !ptrBusy && state.auth && state.user && PTR_SCREENS.has(state.screen) && vpEl && vpEl.scrollTop <= 1;
         }
         function showPull(dist) {
-          const clamped = Math.min(96, Math.max(0, dist));
+          const clamped = Math.min(130, Math.max(0, dist));
+          const feedShift = Math.min(82, clamped * 0.65);
           const prog = Math.min(1, clamped / THRESH);
-          const h = Math.round(clamped * 0.66);
+          const isReady = clamped >= THRESH;
+          const slideY = Math.min(0, feedShift - 58);
           const pr = document.getElementById('ptrRing');
-          ptrEl.hidden = false;
-          ptrEl.classList.add('pulling');
-          ptrEl.classList.toggle('ready', clamped >= THRESH);
-          ptrEl.style.height = h + 'px';
+          document.body.classList.add('ptr-dragging');
+          if (ptrEl) {
+            ptrEl.hidden = false;
+            ptrEl.classList.remove('closing', 'loading');
+            ptrEl.classList.add('pulling');
+            ptrEl.classList.toggle('ready', isReady);
+            ptrEl.style.transform = `translate3d(0, ${slideY.toFixed(1)}px, 0)`;
+            ptrEl.style.opacity = String(Math.min(1, prog * 1.15).toFixed(2));
+          }
+          if (ptrPill) {
+            ptrPill.style.transform = `scale(${(0.86 + prog * 0.14).toFixed(3)})`;
+          }
           if (pr) {
-            pr.style.transform = `scale(${(0.58 + prog * 0.42).toFixed(2)}) rotate(${Math.round(prog * 220)}deg)`;
-            pr.style.opacity = String(Math.max(0.35, prog).toFixed(2));
+            pr.style.transform = `rotate(${Math.round(prog * 270)}deg)`;
+            pr.style.opacity = String(Math.max(0.45, prog).toFixed(2));
           }
-          if (ptrIco) ptrIco.textContent = clamped >= THRESH ? '↑' : '↓';
-          if (ptrTxt) ptrTxt.textContent = clamped >= THRESH ? 'Release for fresh posts, videos & photos!' : 'Pull down to refresh…';
+          // Keep '↓' so CSS .ptr.ready .ptr-ico { transform: rotate(180deg); } smoothly flips it up
+          if (ptrIco && ptrIco.textContent !== '↓') ptrIco.textContent = '↓';
+          if (ptrTxt) ptrTxt.textContent = isReady ? 'Release to refresh…' : 'Pull down to refresh…';
+          setPtrFeedShift(feedShift);
+          if (isReady && !wasReady) {
+            wasReady = true;
+            try { if (navigator.vibrate) navigator.vibrate(8); } catch {}
+          } else if (!isReady) {
+            wasReady = false;
+          }
         }
-        function resetPull() {
-          if (!ptrBusy) {
+        function resetPull(animateClose = true) {
+          document.body.classList.remove('ptr-dragging');
+          if (!ptrBusy && ptrEl) {
+            const hadPull = ptrEl.classList.contains('pulling');
             ptrEl.classList.remove('pulling', 'ready');
-            ptrEl.style.height = '0px';
-            setTimeout(() => { if (!ptrBusy && !activeDrag) ptrEl.hidden = true; }, 190);
+            if (hadPull && animateClose) {
+              ptrEl.classList.add('closing');
+              ptrEl.style.transform = '';
+              ptrEl.style.opacity = '';
+              setPtrFeedShift(0);
+              setTimeout(() => {
+                if (!ptrBusy && !activeDrag) {
+                  ptrEl.classList.remove('closing');
+                  if (ptrPill) ptrPill.style.transform = '';
+                  ptrEl.hidden = true;
+                }
+              }, 240);
+            } else {
+              ptrEl.classList.remove('closing');
+              ptrEl.style.transform = '';
+              ptrEl.style.opacity = '';
+              if (ptrPill) ptrPill.style.transform = '';
+              setPtrFeedShift(0);
+              ptrEl.hidden = true;
+            }
           }
-          startY = null; pullDist = 0; activeDrag = false;
+          startX = null; startY = null; pullDist = 0; activeDrag = false; axisLocked = null; wasReady = false;
         }
         vpEl.addEventListener('touchstart', (e) => {
           if (!canPull() || e.touches.length !== 1) return;
+          if (e.target && e.target.closest && e.target.closest('input,textarea,select')) return;
+          startX = e.touches[0].clientX;
           startY = e.touches[0].clientY;
           pullDist = 0;
+          axisLocked = null;
+          wasReady = false;
           activeDrag = true;
         }, { passive: true });
         vpEl.addEventListener('touchmove', (e) => {
-          if (!activeDrag || startY === null || !canPull()) { resetPull(); return; }
+          if (!activeDrag || startY === null) return;
+          if (!canPull()) { resetPull(true); return; }
+          const dx = e.touches[0].clientX - startX;
           const dy = e.touches[0].clientY - startY;
-          if (dy <= 0) { resetPull(); return; }
+          if (axisLocked === null) {
+            if (Math.abs(dx) < 6 && Math.abs(dy) < 6) return;
+            axisLocked = (dy > 0 && Math.abs(dy) > Math.abs(dx) * 1.15) ? 'y' : 'x';
+          }
+          if (axisLocked !== 'y') {
+            if (axisLocked === 'x' && pullDist === 0) { activeDrag = false; startY = null; }
+            return;
+          }
+          if (dy <= 0) { resetPull(true); return; }
           pullDist = dy;
-          if (dy > 8) {
+          if (dy > 6) {
             showPull(dy);
             if (e.cancelable) e.preventDefault();
           }
         }, { passive: false });
         vpEl.addEventListener('touchend', () => {
-          const triggered = activeDrag && pullDist >= THRESH && canPull();
-          resetPull();
-          if (triggered) triggerDemoRefresh();
+          const triggered = activeDrag && axisLocked === 'y' && pullDist >= THRESH && canPull();
+          if (triggered) {
+            startX = null; startY = null; pullDist = 0; activeDrag = false; axisLocked = null; wasReady = false;
+            document.body.classList.remove('ptr-dragging');
+            triggerDemoRefresh();
+          } else {
+            resetPull(true);
+          }
         }, { passive: true });
-        vpEl.addEventListener('touchcancel', resetPull, { passive: true });
+        vpEl.addEventListener('touchcancel', () => resetPull(true), { passive: true });
         // Pointer drag fallback for desktop / side-by-side mouse testing
         vpEl.addEventListener('pointerdown', (e) => {
           if (e.pointerType !== 'mouse' || e.button !== 0 || !canPull()) return;
-          if (e.target && e.target.closest && e.target.closest('button,input,textarea,a,select,video')) return;
+          if (e.target && e.target.closest && e.target.closest('button,input,textarea,a,select,video,.rail')) return;
+          startX = e.clientX;
           startY = e.clientY;
           pullDist = 0;
+          axisLocked = null;
+          wasReady = false;
           activeDrag = true;
         });
         vpEl.addEventListener('pointermove', (e) => {
           if (!activeDrag || e.pointerType !== 'mouse' || startY === null || !canPull()) return;
+          const dx = e.clientX - startX;
           const dy = e.clientY - startY;
-          if (dy <= 0) return;
+          if (axisLocked === null) {
+            if (Math.abs(dx) < 6 && Math.abs(dy) < 6) return;
+            axisLocked = (dy > 0 && Math.abs(dy) > Math.abs(dx) * 1.15) ? 'y' : 'x';
+          }
+          if (axisLocked !== 'y' || dy <= 0) return;
           pullDist = dy;
-          if (dy > 10) showPull(dy);
+          if (dy > 8) showPull(dy);
         });
         window.addEventListener('pointerup', () => {
           if (!activeDrag) return;
-          const triggered = pullDist >= THRESH && canPull();
-          resetPull();
-          if (triggered) triggerDemoRefresh();
+          const triggered = axisLocked === 'y' && pullDist >= THRESH && canPull();
+          if (triggered) {
+            startX = null; startY = null; pullDist = 0; activeDrag = false; axisLocked = null; wasReady = false;
+            document.body.classList.remove('ptr-dragging');
+            triggerDemoRefresh();
+          } else {
+            resetPull(true);
+          }
         });
       })();
 
