@@ -273,6 +273,8 @@
     .post-photo-cap { padding: 9px 14px; font-size: 12.5px; line-height: 1.42; color: var(--txt2); border-top: 1px solid rgba(148, 163, 184, 0.12); background: rgba(15, 20, 30, 0.92); display: flex; align-items: flex-start; gap: 6px; }
     body.light .post-photo-cap { background: rgba(248, 250, 252, 0.98); color: #334155; border-top-color: rgba(15, 23, 42, 0.08); }
     body.light .post-photo-card { background: #F1F5F9; }
+    .watch-3m-pill { background: rgba(56,189,248,0.14); color: #BAE6FD; border-color: rgba(56,189,248,0.34); }
+    body.light .watch-3m-pill { background: rgba(2,132,199,0.12); color: #0369A1; border-color: rgba(2,132,199,0.35); }
     .card > .post-photo-card:last-child { margin-bottom: -14px; border-bottom: none; }
     .fb-comp-card { background: var(--card); border: 1px solid var(--b-sub); border-radius: 16px; padding: 12px 12px 8px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 2px 12px rgba(0, 0, 0, 0.20); }
     .fb-comp-top { display: flex; align-items: center; gap: 10px; width: 100%; background: none; border: none; padding: 0; cursor: pointer; text-align: left; }
@@ -12969,7 +12971,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
                 <div class="row" style="gap:5px;flex-wrap:wrap;align-items:center;">
                   <h2 style="font-size:14.5px;font-weight:800;line-height:1.25;">${esc(w.title)}</h2>
                   ${vUrl ? `<span class="video-meta-badge">${esc(w.durLabel || fmtDur(w.dur || 180))} · Sound</span>` : ''}
-                  ${(w.isReel || (Number(w.dur) > 0 && Number(w.dur) <= REEL_MAX_SEC)) ? `<span class="reel-len-pill">0:20 · REEL</span>` : `<span class="video-meta-badge" style="background:rgba(56,189,248,0.14);color:#BAE6FD;border-color:rgba(56,189,248,0.34);">3:00 VIDEO</span>`}
+                  ${(w.isReel || (Number(w.dur) > 0 && Number(w.dur) <= REEL_MAX_SEC)) ? `<span class="reel-len-pill">0:20 · REEL</span>` : `<span class="video-meta-badge watch-3m-pill">3:00 VIDEO</span>`}
                   ${w.isInstant ? `<span class="instant-badge">⚡ INSTANT</span>` : ''}
                   ${w.editSummary ? `<span class="edit-badge">${esc(w.editSummary)}</span>` : ''}
                   ${recScore !== null ? `<span class="pill p-em" style="padding:1px 6px;font-size:9.5px;">Spark ${recScore.toFixed(1)}</span>` : ''}
