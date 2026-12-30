@@ -1912,8 +1912,7 @@
     @media (max-width: 767px) {
       #feedStream, #watchStream { gap: 0 !important; }
       #feedStream > article.card,
-      #watchStream > article.card,
-      .fb-comp-card {
+      #watchStream > article.card {
         margin-left: calc(-12px - env(safe-area-inset-left));
         margin-right: calc(-12px - env(safe-area-inset-right));
         width: calc(100% + 24px + env(safe-area-inset-left) + env(safe-area-inset-right));
@@ -1926,8 +1925,7 @@
         box-shadow: none !important;
       }
       body.light #feedStream > article.card,
-      body.light #watchStream > article.card,
-      body.light .fb-comp-card {
+      body.light #watchStream > article.card {
         background: #FFFFFF !important;
         border-top-color: rgba(15, 23, 42, 0.08) !important;
         border-bottom: 6px solid #E4E6EB !important;
@@ -2382,10 +2380,21 @@
       scroll-padding-top: var(--top-chrome-h, 72px) !important;
       scroll-padding-bottom: var(--bot-chrome-h, 64px) !important;
     }
-    /* v5.2.6-beta.1 Flush Home Feed top edge — zero gap/double-border between topbar & composer */
+    /* v5.9.2-beta.1 Rounded inset Home composer bar matching the rest of the Home bars */
     @media (max-width: 767px) {
-      .pad.home-pad { padding-top: 0 !important; }
-      .pad.home-pad > .fb-comp-card:first-child { border-top: none !important; }
+      .pad.home-pad { padding-top: 8px !important; }
+      .pad.home-pad > .fb-comp-card:first-child {
+        margin: 0 !important;
+        width: 100% !important;
+        border-radius: 20px !important;
+        border: 1px solid rgba(255, 255, 255, 0.09) !important;
+        box-shadow: var(--glass-rim), var(--glass-shadow) !important;
+      }
+      body.light .pad.home-pad > .fb-comp-card:first-child {
+        background: #FFFFFF !important;
+        border-color: rgba(15, 23, 42, 0.09) !important;
+        box-shadow: 0 2px 10px rgba(15, 23, 42, 0.06) !important;
+      }
     }
     body.has-glass-bars .topbar {
       padding-bottom: 6px !important;
@@ -2704,7 +2713,7 @@
   <div class="stage">
     <div id="frame" class="frame" role="application" aria-label="Sparzi Mobile 2.0">
       <header id="topbar" class="topbar" hidden></header>
-      <div id="demobar" class="demo-bar" hidden aria-hidden="true">BETA v5.9.1-beta.1 · Spark Engine v1.8</div>
+      <div id="demobar" class="demo-bar" hidden aria-hidden="true">BETA v5.9.2-beta.1 · Spark Engine v1.8</div>
       <div id="ptr" class="ptr" aria-live="polite" hidden><span class="ptr-pill"><span id="ptrRing" class="ptr-ring"><span id="ptrIco" class="ptr-ico" aria-hidden="true"><svg width="16" height="14" viewBox="0 0 120 104" aria-hidden="true"><defs><linearGradient id="ptrSbT" x1="0" y1="0" x2="1" y2="0.6"><stop offset="0%" stop-color="#00C6FF"/><stop offset="55%" stop-color="#0066FF"/><stop offset="100%" stop-color="#1CE84A"/></linearGradient><linearGradient id="ptrSgB" x1="0" y1="0.2" x2="1" y2="0.8"><stop offset="0%" stop-color="#0077FF"/><stop offset="50%" stop-color="#0CC43B"/><stop offset="100%" stop-color="#6BFF63"/></linearGradient></defs><path d="M92 24C80 12 46 10 27 25C16 33 17 48 31 54C42 58 63 59 73 63C66 49 48 48 42 42C37 37 44 29 59 29C71 29 83 32 90 36C96 31 95 27 92 24Z" fill="url(#ptrSbT)"/><path d="M25 78C39 92 73 94 92 78C103 68 101 52 85 46C73 41 53 41 44 37C51 52 70 53 77 60C82 65 75 74 59 74C46 74 34 70 26 65C20 71 21 75 25 78Z" fill="url(#ptrSgB)"/><path class="ptr-logo-star" d="M96 4 L99.5 16.5 L112 20 L99.5 23.5 L96 36 L92.5 23.5 L80 20 L92.5 16.5 Z"/></svg></span></span><span id="ptrTxt">Pull down to refresh…</span></span></div>
       <main id="vp" class="vp"></main>
       <nav id="tabbar" class="tabbar" aria-label="Primary tabs" hidden></nav>
@@ -5894,9 +5903,9 @@
         draft.aud = 'friends';
       }
 
-      const APP_VERSION = '5.9.1-beta.1';
+      const APP_VERSION = '5.9.2-beta.1';
       const RELEASE_CHANNEL = 'beta';
-      const BUILD_ID = '2026.12.30-b43';
+      const BUILD_ID = '2026.12.30-b44';
       // ---- v2.3.4 Share Demo Link, QR Code & Invite Onboarding ----
       const SHARE_SIGNUP_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html?start=signup';
       const SHARE_DUAL_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/side-by-side.html';
@@ -6976,6 +6985,7 @@
       function openChangelog() {
         const h = document.getElementById('modalHost'); h.hidden = false;
         const items = [
+          ['v5.9.2-beta.1 Rounded Home Composer Bar', 'Updated the “What’s on your mind?” composer bar (with Instant, Photo, Video & Live) on the Home Feed to a rounded inset card matching the Search bar, Daily Bot Feed, and Spark ML v2 bars below it in both Dark and Light modes.'],
           ['v5.9.1-beta.1 Welcome Links & Button Spacing', 'Added interactive Privacy Policy · Legal · Accessibility · Support links directly below Create Account and Log In on the Welcome screen, and nudged both buttons slightly lower for balanced visual spacing.'],
           ['v5.9.0-beta.1 Sierra AI 4.0 Personal Virtual Assistant', 'Upgraded Sierra AI to a warmer, more human-sounding personal assistant with persistent memory (name & safe preferences), personal reminders/to-do list, quick notes, live Sparzi daily briefings (unread DMs, notifications, friend requests, feed highlights), mood-aware empathy, natural multi-turn follow-ups, friend message drafting, tip/split math, expanded unit conversions (cm/in, ft/m, cups/ml, oz/g), date/time/countdowns, and updated 20-second Reel blueprints — all fast & private on-device.'],
           ['v5.8.5-beta.1 Centered Welcome Buttons', 'Moved the Create Account and Log In buttons up below the welcome tagline so they sit comfortably centered on the screen while keeping Share Beta & QR and the footer anchored cleanly at the bottom.'],

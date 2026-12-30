@@ -1,12 +1,12 @@
 {
   "app": "Sparzi Mobile Beta",
   "url": "https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html",
-  "currentVersion": "5.9.1-beta.1",
+  "currentVersion": "5.9.2-beta.1",
   "cadence": {
     "status": "paused",
     "note": "Scheduled biweekly Tuesday mini-fixes and end-of-month major updates are paused for now. Updates ship on demand."
   },
   "lastUpdated": "2026-12-30",
-  "latestReleaseNotes": "v5.9.1-beta.1: Added interactive Privacy Policy \u00b7 Legal \u00b7 Accessibility \u00b7 Support links under Create Account and Log In on the Welcome screen, and moved both buttons slightly lower for balanced spacing.",
+  "latestReleaseNotes": "v5.9.2-beta.1: Updated the Home Feed composer bar (\u201cWhat\u2019s on your mind?\u201d + Instant/Photo/Video/Live) into a rounded inset card (20px radius, aligned 12px side margins) matching the rest of the bars in both Dark and Light modes.",
   "channel": "beta"
 }
