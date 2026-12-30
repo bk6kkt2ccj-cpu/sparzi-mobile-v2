@@ -1,12 +1,12 @@
 {
   "app": "Sparzi Mobile Beta",
   "url": "https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html",
-  "currentVersion": "5.5.0-beta.1",
+  "currentVersion": "5.6.0-beta.1",
   "cadence": {
     "status": "paused",
     "note": "Scheduled biweekly Tuesday mini-fixes and end-of-month major updates are paused for now. Updates ship on demand."
   },
   "lastUpdated": "2026-12-29",
-  "latestReleaseNotes": "v5.5.0-beta.1: Replaced Challenges in Circles (both the Hub tab and each Circle\u2019s inner Quest tab) with 12 bold, colorful monthly Seasonal Pins matching each month\u2019s holidays \u2014 claim pins (+25 XP), equip your active pin on your streak card, filter by All 12 / Season / Collected, and share a seasonal post.",
+  "latestReleaseNotes": "v5.6.0-beta.1: Replaced all 6 Watch videos with colorful 2D animated 3:00 videos (with synthesized stereo audio) and upgraded all 6 Reels to vertical 0:20 animated clips. Added 12 looping animated bot picture scenes to the Home Feed across seeded posts, refresh batches, 10-minute fresh packs, and virtual bot posting.",
   "channel": "beta"
 }

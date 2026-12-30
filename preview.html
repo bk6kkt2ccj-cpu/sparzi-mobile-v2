@@ -2558,6 +2558,43 @@
     @media (max-width: 350px) {
       .spn-grid { grid-template-columns: 1fr; }
     }
+    /* v5.6.0-beta.1 Animated Bot Pictures (GPU-composited SVG/CSS loops, pauses under reduced motion) */
+    .anim-pic-stage {
+      position: relative; width: 100%; aspect-ratio: 4 / 3; max-height: 360px;
+      overflow: hidden; background: #0B1224; contain: layout style paint;
+    }
+    .anim-pic-stage svg { width: 100%; height: 100%; display: block; }
+    .anim-pic-badge {
+      position: absolute; top: 10px; left: 10px; z-index: 2;
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 3px 9px; border-radius: 999px;
+      background: rgba(15, 23, 42, 0.78); border: 1px solid rgba(250, 204, 21, 0.55);
+      color: #FEF08A; font-size: 10px; font-weight: 900; letter-spacing: .04em;
+    }
+    .ap-float { animation: apFloat 4.2s ease-in-out infinite; }
+    .ap-float-b { animation: apFloatB 5.4s ease-in-out infinite; }
+    .ap-drift-x { animation: apDriftX 11s linear infinite; }
+    .ap-drift-x-s { animation: apDriftX 17s linear infinite; }
+    .ap-rise { animation: apRise 7s linear infinite; }
+    .ap-rise-s { animation: apRise 9.5s linear infinite; }
+    .ap-fall { animation: apFall 3.8s linear infinite; }
+    .ap-fall-s { animation: apFall 6.2s linear infinite; }
+    .ap-pulse { animation: apPulse 2.8s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+    .ap-twinkle { animation: apTwinkle 2.2s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+    .ap-sway { animation: apSway 4.8s ease-in-out infinite; transform-box: fill-box; transform-origin: center bottom; }
+    .ap-spin { animation: apSpin 14s linear infinite; transform-box: fill-box; transform-origin: center; }
+    .ap-wave { animation: apWave 5s ease-in-out infinite; }
+    @keyframes apFloat { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+    @keyframes apFloatB { 0%,100% { transform: translate(0, 0); } 50% { transform: translate(7px, -8px); } }
+    @keyframes apDriftX { 0% { transform: translateX(-60px); } 100% { transform: translateX(460px); } }
+    @keyframes apRise { 0% { transform: translateY(40px); opacity: 0; } 15% { opacity: 1; } 85% { opacity: 1; } 100% { transform: translateY(-230px); opacity: 0; } }
+    @keyframes apFall { 0% { transform: translate(0, -30px); opacity: 0; } 12% { opacity: 1; } 88% { opacity: 1; } 100% { transform: translate(-28px, 320px); opacity: 0; } }
+    @keyframes apPulse { 0%,100% { transform: scale(1); opacity: 0.85; } 50% { transform: scale(1.14); opacity: 1; } }
+    @keyframes apTwinkle { 0%,100% { opacity: 0.28; transform: scale(0.8); } 50% { opacity: 1; transform: scale(1.22); } }
+    @keyframes apSway { 0%,100% { transform: rotate(-6deg); } 50% { transform: rotate(6deg); } }
+    @keyframes apSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    @keyframes apWave { 0%,100% { transform: translateX(0); } 50% { transform: translateX(-18px); } }
+    body.rm .anim-pic-stage * { animation: none !important; }
   </style>
 </head>
 <body>
@@ -2608,7 +2645,7 @@
   <div class="stage">
     <div id="frame" class="frame" role="application" aria-label="Sparzi Mobile 2.0">
       <header id="topbar" class="topbar" hidden></header>
-      <div id="demobar" class="demo-bar" hidden aria-hidden="true">BETA v5.5.0-beta.1 · Spark Engine v1.7</div>
+      <div id="demobar" class="demo-bar" hidden aria-hidden="true">BETA v5.6.0-beta.1 · Spark Engine v1.7</div>
       <div id="ptr" class="ptr" aria-live="polite" hidden><span class="ptr-pill"><span id="ptrRing" class="ptr-ring"><span id="ptrIco" class="ptr-ico" aria-hidden="true"><svg width="16" height="14" viewBox="0 0 120 104" aria-hidden="true"><defs><linearGradient id="ptrSbT" x1="0" y1="0" x2="1" y2="0.6"><stop offset="0%" stop-color="#00C6FF"/><stop offset="55%" stop-color="#0066FF"/><stop offset="100%" stop-color="#1CE84A"/></linearGradient><linearGradient id="ptrSgB" x1="0" y1="0.2" x2="1" y2="0.8"><stop offset="0%" stop-color="#0077FF"/><stop offset="50%" stop-color="#0CC43B"/><stop offset="100%" stop-color="#6BFF63"/></linearGradient></defs><path d="M92 24C80 12 46 10 27 25C16 33 17 48 31 54C42 58 63 59 73 63C66 49 48 48 42 42C37 37 44 29 59 29C71 29 83 32 90 36C96 31 95 27 92 24Z" fill="url(#ptrSbT)"/><path d="M25 78C39 92 73 94 92 78C103 68 101 52 85 46C73 41 53 41 44 37C51 52 70 53 77 60C82 65 75 74 59 74C46 74 34 70 26 65C20 71 21 75 25 78Z" fill="url(#ptrSgB)"/><path class="ptr-logo-star" d="M96 4 L99.5 16.5 L112 20 L99.5 23.5 L96 36 L92.5 23.5 L80 20 L92.5 16.5 Z"/></svg></span></span><span id="ptrTxt">Pull down to refresh…</span></span></div>
       <main id="vp" class="vp"></main>
       <nav id="tabbar" class="tabbar" aria-label="Primary tabs" hidden></nav>
@@ -3213,6 +3250,69 @@
         if (s.includes('/reel_') && s.endsWith('.mp4')) return safeVideoSrc(s);
         return null;
       }
+      const ANIM_REEL_20S_URLS = [
+        './videos/anim_reel_golden_escape.mp4',
+        './videos/anim_reel_cozy_focus.mp4',
+        './videos/anim_reel_city_nights.mp4',
+        './videos/anim_reel_weekend_life.mp4',
+        './videos/anim_reel_wellness_calm.mp4',
+        './videos/anim_reel_creators_cut.mp4'
+      ];
+      function toReel20sUrl(url) {
+        if (!url) return null;
+        const s = String(url);
+        if (s.includes('/anim_reel_') && s.endsWith('.mp4')) return safeVideoSrc(s);
+        const m = s.match(/\/reel_(golden_escape|cozy_focus|city_nights|wellness_calm|weekend_life|creators_cut)\.mp4$/);
+        if (m) return safeVideoSrc(`./videos/anim_reel_${m[1]}.mp4`);
+        return null;
+      }
+      // ---- v5.6.0-beta.1 12 Colorful Animated Bot Pictures (GPU SVG/CSS Loops) ----
+      const ANIM_PIC_SCENES = [
+        { key:'ap_aurora', cid:'c-sky', cname:'Golden Hour Photos', title:'Aurora Over Pine Lake', cap:'Animated northern lights drifting over a calm pine lake', tags:['aurora','animated','nightsky','nature'], tone:'nature',
+          body:'Just dropped an animated northern lights picture over Pine Lake — watch those glowing ribbons drift!',
+          svg:'<defs><linearGradient id="apaG" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#041527"/><stop offset="65%" stop-color="#0C4A6E"/><stop offset="100%" stop-color="#0F172A"/></linearGradient></defs><rect width="400" height="300" fill="url(#apaG)"/><circle class="ap-twinkle" cx="56" cy="40" r="2.8" fill="#FEF08A"/><circle class="ap-twinkle" cx="150" cy="28" r="2.4" fill="#FFFFFF" style="animation-delay:.7s"/><circle class="ap-twinkle" cx="275" cy="36" r="3" fill="#67E8F9" style="animation-delay:1.2s"/><circle class="ap-twinkle" cx="348" cy="54" r="2.5" fill="#FFFFFF" style="animation-delay:.4s"/><path class="ap-wave" d="M-20 112 Q90 62 200 106 T430 88" fill="none" stroke="#4ADE80" stroke-width="26" stroke-linecap="round" opacity=".52"/><path class="ap-wave" d="M-10 132 Q110 82 220 124 T430 106" fill="none" stroke="#A78BFA" stroke-width="18" stroke-linecap="round" opacity=".46" style="animation-delay:.9s"/><polygon points="0,210 68,142 135,210" fill="#064E3B"/><polygon points="95,210 175,126 260,210" fill="#022C22"/><polygon points="220,210 315,134 400,210" fill="#064E3B"/><rect y="208" width="400" height="92" fill="#0B2D45"/><rect class="ap-pulse" x="90" y="226" width="140" height="6" rx="3" fill="#4ADE80" opacity=".45"/><rect class="ap-pulse" x="145" y="246" width="180" height="5" rx="2.5" fill="#38BDF8" opacity=".40" style="animation-delay:.6s"/>' },
+        { key:'ap_matcha', cid:'c-calm', cname:'Daily Creatives', title:'Steaming Matcha Cafe', cap:'Animated iced & hot matcha morning cafe vibes', tags:['matcha','cafe','animated','cozy'], tone:'cafe',
+          body:'Cozy morning break with a fresh animated matcha cafe moment — watch the warm steam curl upward!',
+          svg:'<defs><linearGradient id="apmG" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1E293B"/><stop offset="100%" stop-color="#065F46"/></linearGradient></defs><rect width="400" height="300" fill="url(#apmG)"/><path d="M0 32 Q100 58 200 32 T400 32" fill="none" stroke="#475569" stroke-width="2"/><circle class="ap-twinkle" cx="64" cy="45" r="7" fill="#FDE047"/><circle class="ap-twinkle" cx="148" cy="52" r="6" fill="#FDBA74" style="animation-delay:.6s"/><circle class="ap-twinkle" cx="252" cy="46" r="7" fill="#FDE047" style="animation-delay:1.1s"/><circle class="ap-twinkle" cx="338" cy="39" r="6" fill="#F9A8D4" style="animation-delay:.3s"/><rect y="218" width="400" height="82" fill="#78350F"/><rect y="218" width="400" height="14" fill="#B45309"/><circle class="ap-rise" cx="182" cy="172" r="10" fill="#E2E8F0" opacity=".6"/><circle class="ap-rise-s" cx="204" cy="166" r="12" fill="#F8FAFC" opacity=".55" style="animation-delay:1.5s"/><circle class="ap-rise" cx="222" cy="174" r="9" fill="#DCFCE7" opacity=".55" style="animation-delay:3s"/><path d="M250 166 A24 24 0 0 1 250 208" fill="none" stroke="#F8FAFC" stroke-width="10"/><rect x="148" y="148" width="106" height="86" rx="18" fill="#F8FAFC"/><ellipse cx="201" cy="148" rx="53" ry="12" fill="#4ADE80"/><ellipse cx="201" cy="148" rx="34" ry="6" fill="#BBF7D0"/><rect x="172" y="182" width="58" height="18" rx="9" fill="#10B981"/><circle class="ap-pulse" cx="92" cy="188" r="22" fill="#F59E0B"/><circle cx="92" cy="188" r="14" fill="#FEF08A"/>' },
+        { key:'ap_sail', cid:'c-sky', cname:'Golden Hour Photos', title:'Sunset Sailboat Breeze', cap:'Animated sailboat gliding across glowing sunset waves', tags:['ocean','sunset','animated','travel'], tone:'sunset',
+          body:'Sending coastal sunset energy with this animated sailboat picture — waves gently rolling!',
+          svg:'<defs><linearGradient id="apsG" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1E3A8A"/><stop offset="52%" stop-color="#DB2777"/><stop offset="100%" stop-color="#FBBF24"/></linearGradient></defs><rect width="400" height="186" fill="url(#apsG)"/><circle class="ap-pulse" cx="290" cy="118" r="46" fill="#FDBA74" opacity=".45"/><circle cx="290" cy="118" r="32" fill="#FEF08A"/><g class="ap-drift-x"><ellipse cx="0" cy="60" rx="34" ry="12" fill="#FED7AA"/><ellipse cx="-16" cy="52" rx="18" ry="12" fill="#FFF7ED"/><ellipse cx="14" cy="54" rx="16" ry="11" fill="#FFF7ED"/></g><rect y="180" width="400" height="120" fill="#0891B2"/><path class="ap-wave" d="M-20 198 Q60 182 140 198 T300 198 T460 198 V300 H-20Z" fill="#06B6D4"/><path class="ap-wave" d="M-20 226 Q70 212 160 226 T340 226 T460 226 V300 H-20Z" fill="#0E7490" style="animation-delay:1s"/><g class="ap-drift-x-s"><g class="ap-float"><polygon points="0,196 58,196 46,214 10,214" fill="#FFFFFF"/><rect x="8" y="203" width="44" height="4" fill="#F43F5E"/><line x1="29" y1="196" x2="29" y2="128" stroke="#FFFFFF" stroke-width="3"/><polygon points="29,130 60,186 31,186" fill="#FEF9C3"/><polygon points="27,138 6,184 27,184" fill="#38BDF8"/></g></g>' },
+        { key:'ap_rain', cid:'c-build', cname:'Indie Builders', title:'Rainy Neon Window', cap:'Animated neon city rain falling past a cozy window', tags:['rain','neon','animated','city'], tone:'studio',
+          body:'Rainy evening focus mode! Watch those bright neon drops slide down the city window.',
+          svg:'<defs><linearGradient id="aprG" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#0F172A"/><stop offset="100%" stop-color="#312E81"/></linearGradient></defs><rect width="400" height="300" fill="url(#aprG)"/><rect x="36" y="24" width="328" height="218" rx="18" fill="#0B1120" stroke="#475569" stroke-width="8"/><circle class="ap-pulse" cx="110" cy="180" r="24" fill="#F472B6" opacity=".6"/><circle class="ap-pulse" cx="210" cy="162" r="30" fill="#38BDF8" opacity=".55" style="animation-delay:.8s"/><circle class="ap-pulse" cx="300" cy="190" r="22" fill="#FACC15" opacity=".55" style="animation-delay:1.4s"/><rect class="ap-fall" x="80" y="0" width="3" height="24" rx="1.5" fill="#7DD3FC"/><rect class="ap-fall" x="148" y="-30" width="3" height="22" rx="1.5" fill="#38BDF8" style="animation-delay:.8s"/><rect class="ap-fall" x="218" y="-10" width="3" height="26" rx="1.5" fill="#A5F3FC" style="animation-delay:1.4s"/><rect class="ap-fall" x="282" y="-40" width="3" height="22" rx="1.5" fill="#7DD3FC" style="animation-delay:.4s"/><rect class="ap-fall" x="328" y="-20" width="3" height="24" rx="1.5" fill="#F472B6" style="animation-delay:1.9s"/><rect x="196" y="24" width="8" height="218" fill="#334155"/><rect x="36" y="130" width="328" height="8" fill="#334155"/><rect y="242" width="400" height="58" fill="#1E293B"/>' },
+        { key:'ap_lanterns', cid:'c-calm', cname:'Daily Creatives', title:'Floating Sky Lanterns', cap:'Animated glowing lanterns floating through twilight', tags:['lanterns','animated','calm','evening'], tone:'sunset',
+          body:'Peaceful animated sky lanterns drifting upward — take a calm breath and make a wish!',
+          svg:'<defs><linearGradient id="aplG" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1E1B4B"/><stop offset="62%" stop-color="#6B21A8"/><stop offset="100%" stop-color="#EC4899"/></linearGradient></defs><rect width="400" height="300" fill="url(#aplG)"/><circle class="ap-twinkle" cx="62" cy="48" r="2.8" fill="#FFFFFF"/><circle class="ap-twinkle" cx="195" cy="36" r="2.5" fill="#FEF08A" style="animation-delay:.9s"/><circle class="ap-twinkle" cx="332" cy="52" r="2.8" fill="#FFFFFF" style="animation-delay:.4s"/><g class="ap-rise"><ellipse cx="88" cy="240" rx="16" ry="20" fill="#FB923C"/><ellipse cx="88" cy="238" rx="9" ry="12" fill="#FEF08A"/></g><g class="ap-rise-s" style="animation-delay:1.5s"><ellipse cx="196" cy="260" rx="22" ry="27" fill="#F59E0B"/><ellipse cx="196" cy="257" rx="12" ry="16" fill="#FEF9C3"/></g><g class="ap-rise" style="animation-delay:2.8s"><ellipse cx="308" cy="250" rx="17" ry="22" fill="#F472B6"/><ellipse cx="308" cy="248" rx="10" ry="13" fill="#FEF08A"/></g><g class="ap-rise-s" style="animation-delay:4.2s"><ellipse cx="144" cy="255" rx="13" ry="16" fill="#FACC15"/><ellipse cx="144" cy="253" rx="7" ry="9" fill="#FFFFFF"/></g><path d="M0 250 Q110 218 220 248 T400 232 V300 H0Z" fill="#0F172A"/>' },
+        { key:'ap_sakura', cid:'c-green', cname:'Home & Garden', title:'Sakura Petal Drift', cap:'Animated cherry blossom petals floating in spring light', tags:['sakura','spring','animated','flowers'], tone:'nature',
+          body:'Soft pink cherry blossom petals floating right across the feed — spring mood all year!',
+          svg:'<defs><linearGradient id="apkG" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#38BDF8"/><stop offset="100%" stop-color="#FCE7F3"/></linearGradient></defs><rect width="400" height="300" fill="url(#apkG)"/><circle class="ap-pulse" cx="315" cy="70" r="34" fill="#FEF08A" opacity=".85"/><path d="M0 78 Q120 40 245 96" fill="none" stroke="#78350F" stroke-width="14" stroke-linecap="round"/><circle cx="72" cy="60" r="26" fill="#F472B6"/><circle cx="132" cy="54" r="30" fill="#F9A8D4"/><circle cx="192" cy="82" r="24" fill="#F472B6"/><circle cx="242" cy="94" r="18" fill="#FBCFE8"/><ellipse class="ap-fall" cx="95" cy="70" rx="8" ry="5" fill="#F472B6"/><ellipse class="ap-fall-s" cx="185" cy="60" rx="9" ry="5" fill="#EC4899" style="animation-delay:1s"/><ellipse class="ap-fall" cx="275" cy="80" rx="7" ry="4.5" fill="#FBCFE8" style="animation-delay:2.1s"/><ellipse class="ap-fall-s" cx="330" cy="40" rx="8" ry="5" fill="#F472B6" style="animation-delay:1.6s"/><rect y="246" width="400" height="54" fill="#4ADE80"/>' },
+        { key:'ap_camp', cid:'c-sky', cname:'Golden Hour Photos', title:'Starry Mountain Camp', cap:'Animated glowing campfire and shooting star under alpine peaks', tags:['camping','stars','animated','outdoors'], tone:'sunset',
+          body:'Warm animated campfire vibes tonight — keep an eye out for the glowing embers drifting up!',
+          svg:'<defs><linearGradient id="apcG" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#020617"/><stop offset="100%" stop-color="#1E3A8A"/></linearGradient></defs><rect width="400" height="300" fill="url(#apcG)"/><circle class="ap-twinkle" cx="60" cy="46" r="2.8" fill="#FFFFFF"/><circle class="ap-twinkle" cx="144" cy="64" r="2.4" fill="#FEF08A" style="animation-delay:.6s"/><circle class="ap-twinkle" cx="290" cy="40" r="3" fill="#FFFFFF" style="animation-delay:1.2s"/><circle class="ap-twinkle" cx="352" cy="78" r="2.4" fill="#38BDF8" style="animation-delay:.3s"/><circle cx="88" cy="76" r="22" fill="#FEF9C3"/><polygon points="0,235 120,108 240,235" fill="#1E293B"/><polygon points="150,235 280,96 400,235" fill="#0F172A"/><rect y="232" width="400" height="68" fill="#064E3B"/><polygon points="104,238 158,158 212,238" fill="#F59E0B"/><polygon points="134,238 158,192 182,238" fill="#7C2D12"/><circle class="ap-pulse" cx="272" cy="222" r="24" fill="#FB923C" opacity=".45"/><polygon class="ap-sway" points="256,238 272,196 288,238" fill="#F97316"/><polygon class="ap-pulse" points="262,238 272,210 282,238" fill="#FDE047"/><circle class="ap-rise" cx="268" cy="195" r="3.5" fill="#FEF08A"/><circle class="ap-rise-s" cx="280" cy="200" r="3" fill="#FB923C" style="animation-delay:1.8s"/>' },
+        { key:'ap_synth', cid:'c-sound', cname:'Beat Makers & Music', title:'Neon Synth Sunset', cap:'Animated retro synth horizon & pulsing sun', tags:['synth','music','animated','retro'], tone:'music',
+          body:'Turn the imaginary bass up — animated neon synth sunset fresh from the beat makers lounge!',
+          svg:'<defs><linearGradient id="apyG" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1E1B4B"/><stop offset="65%" stop-color="#9333EA"/><stop offset="100%" stop-color="#EC4899"/></linearGradient></defs><rect width="400" height="190" fill="url(#apyG)"/><circle class="ap-pulse" cx="200" cy="148" r="56" fill="#FACC15"/><rect x="130" y="138" width="140" height="6" fill="#C026D3"/><rect x="130" y="156" width="140" height="8" fill="#A21CAF"/><rect x="130" y="172" width="140" height="9" fill="#86198F"/><rect y="186" width="400" height="114" fill="#0F0728"/><g stroke="#22D3EE" stroke-width="2" opacity=".75"><line x1="0" y1="206" x2="400" y2="206"/><line x1="0" y1="230" x2="400" y2="230"/><line x1="0" y1="262" x2="400" y2="262"/><line x1="200" y1="186" x2="20" y2="300"/><line x1="200" y1="186" x2="120" y2="300"/><line x1="200" y1="186" x2="200" y2="300"/><line x1="200" y1="186" x2="280" y2="300"/><line x1="200" y1="186" x2="380" y2="300"/></g><circle class="ap-float" cx="72" cy="70" r="5" fill="#4ADE80"/><circle class="ap-float-b" cx="328" cy="64" r="6" fill="#38BDF8"/>' },
+        { key:'ap_balloons', cid:'c-calm', cname:'Daily Creatives', title:'Sunny Balloon Festival', cap:'Animated rainbow hot-air balloons drifting over green hills', tags:['balloons','colorful','animated','sky'], tone:'nature',
+          body:'Brightening the Home Feed with colorful animated hot-air balloons floating over the hills!',
+          svg:'<defs><linearGradient id="apbG" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#38BDF8"/><stop offset="100%" stop-color="#E0F2FE"/></linearGradient></defs><rect width="400" height="300" fill="url(#apbG)"/><g class="ap-drift-x"><ellipse cx="0" cy="66" rx="34" ry="14" fill="#FFFFFF"/><ellipse cx="18" cy="56" rx="20" ry="13" fill="#FFFFFF"/></g><g class="ap-float"><ellipse cx="102" cy="112" rx="30" ry="34" fill="#F43F5E"/><ellipse cx="102" cy="112" rx="13" ry="34" fill="#FACC15"/><rect x="94" y="150" width="16" height="12" rx="2" fill="#92400E"/></g><g class="ap-float-b" style="animation-delay:.8s"><ellipse cx="218" cy="86" rx="34" ry="38" fill="#8B5CF6"/><ellipse cx="218" cy="86" rx="15" ry="38" fill="#38BDF8"/><rect x="210" y="128" width="16" height="12" rx="2" fill="#92400E"/></g><g class="ap-float" style="animation-delay:1.5s"><ellipse cx="324" cy="126" rx="26" ry="30" fill="#F97316"/><ellipse cx="324" cy="126" rx="12" ry="30" fill="#4ADE80"/><rect x="317" y="160" width="14" height="10" rx="2" fill="#92400E"/></g><path d="M0 228 Q110 194 230 226 T400 212 V300 H0Z" fill="#22C55E"/><path d="M0 258 Q140 232 280 262 T400 246 V300 H0Z" fill="#16A34A"/>' },
+        { key:'ap_jelly', cid:'c-green', cname:'Home & Garden', title:'Moonlit Ocean Jellyfish', cap:'Animated glowing jellyfish floating in deep turquoise water', tags:['ocean','glow','animated','calm'], tone:'nature',
+          body:'Mesmerizing animated glowing jellyfish drifting through the deep sea — instant calm energy.',
+          svg:'<defs><linearGradient id="apjG" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#082F49"/><stop offset="100%" stop-color="#0F172A"/></linearGradient></defs><rect width="400" height="300" fill="url(#apjG)"/><circle class="ap-rise" cx="76" cy="240" r="6" fill="#67E8F9" opacity=".6"/><circle class="ap-rise-s" cx="204" cy="260" r="8" fill="#A5F3FC" opacity=".5" style="animation-delay:1.4s"/><circle class="ap-rise" cx="328" cy="250" r="5" fill="#F9A8D4" opacity=".6" style="animation-delay:2.6s"/><g class="ap-float"><path d="M116 146 Q116 96 164 96 Q212 96 212 146 Z" fill="#22D3EE" opacity=".9"/><path d="M128 146 Q128 110 164 110 Q200 110 200 146 Z" fill="#A5F3FC" opacity=".75"/><path class="ap-sway" d="M134 146 Q124 188 140 218" fill="none" stroke="#67E8F9" stroke-width="4" stroke-linecap="round"/><path class="ap-sway" d="M164 146 Q174 194 156 226" fill="none" stroke="#22D3EE" stroke-width="4" stroke-linecap="round"/><path class="ap-sway" d="M192 146 Q202 184 186 212" fill="none" stroke="#A5F3FC" stroke-width="4" stroke-linecap="round"/></g><g class="ap-float-b" style="animation-delay:.9s"><path d="M242 186 Q242 148 278 148 Q314 148 314 186 Z" fill="#F472B6" opacity=".88"/><path class="ap-sway" d="M260 186 Q254 218 266 238" fill="none" stroke="#FBCFE8" stroke-width="3.5" stroke-linecap="round"/><path class="ap-sway" d="M294 186 Q302 216 290 236" fill="none" stroke="#F472B6" stroke-width="3.5" stroke-linecap="round"/></g>' },
+        { key:'ap_autumn', cid:'c-green', cname:'Home & Garden', title:'Golden Autumn Park', cap:'Animated warm falling leaves past a glowing park lamp', tags:['autumn','cozy','animated','park'], tone:'sunset',
+          body:'Watch the golden autumn leaves drift slowly past the glowing lamp — instant cozy mood!',
+          svg:'<defs><linearGradient id="aptG" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#431407"/><stop offset="62%" stop-color="#C2410C"/><stop offset="100%" stop-color="#F59E0B"/></linearGradient></defs><rect width="400" height="300" fill="url(#aptG)"/><rect x="190" y="92" width="12" height="162" fill="#1F2937"/><circle class="ap-pulse" cx="196" cy="84" r="36" fill="#FDE047" opacity=".45"/><circle cx="196" cy="84" r="16" fill="#FEF9C3"/><ellipse class="ap-fall" cx="80" cy="40" rx="10" ry="6" fill="#F97316"/><ellipse class="ap-fall-s" cx="150" cy="20" rx="11" ry="6" fill="#EF4444" style="animation-delay:1.2s"/><ellipse class="ap-fall" cx="255" cy="30" rx="10" ry="5.5" fill="#FACC15" style="animation-delay:2.2s"/><ellipse class="ap-fall-s" cx="335" cy="50" rx="11" ry="6" fill="#FB923C" style="animation-delay:.7s"/><path d="M0 242 Q120 220 240 242 T400 232 V300 H0Z" fill="#7C2D12"/>' },
+        { key:'ap_rocket', cid:'c-build', cname:'Indie Builders', title:'Cosmic Rocket Launch', cap:'Animated colorful rocket cruising past twinkling planets', tags:['space','rocket','animated','creative'], tone:'music',
+          body:'Blast off into the feed! Just posted this colorful animated rocket zooming past Saturn.',
+          svg:'<defs><linearGradient id="apr2G" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#090D24"/><stop offset="100%" stop-color="#31106B"/></linearGradient></defs><rect width="400" height="300" fill="url(#apr2G)"/><circle class="ap-twinkle" cx="48" cy="54" r="3" fill="#FFFFFF"/><circle class="ap-twinkle" cx="160" cy="38" r="2.6" fill="#FDE047" style="animation-delay:.8s"/><circle class="ap-twinkle" cx="348" cy="44" r="3.2" fill="#38BDF8" style="animation-delay:.3s"/><circle class="ap-twinkle" cx="290" cy="224" r="2.8" fill="#F472B6" style="animation-delay:1.4s"/><circle cx="310" cy="112" r="32" fill="#FB923C"/><ellipse cx="310" cy="112" rx="54" ry="12" fill="none" stroke="#FDE047" stroke-width="6" transform="rotate(-18 310 112)"/><g class="ap-float"><polygon class="ap-pulse" points="164,200 182,250 200,200" fill="#FACC15"/><polygon points="150,192 162,158 172,192" fill="#F43F5E"/><polygon points="192,192 202,158 214,192" fill="#F43F5E"/><path d="M182 78 Q210 124 204 198 H160 Q154 124 182 78 Z" fill="#F8FAFC"/><path d="M182 78 Q198 104 201 124 H163 Q166 104 182 78 Z" fill="#3B82F6"/><circle cx="182" cy="148" r="13" fill="#38BDF8" stroke="#1E3A8A" stroke-width="4"/></g>' }
+      ];
+      function getAnimPicByKey(key) {
+        return ANIM_PIC_SCENES.find(s => s.key === key) || null;
+      }
+      function renderAnimPicCardHtml(key, altCap) {
+        const sc = getAnimPicByKey(key) || ANIM_PIC_SCENES[0];
+        const cap = esc(altCap || sc.cap || sc.title);
+        return `<figure class="post-photo-card"><div class="anim-pic-stage" role="img" aria-label="${cap}"><span class="anim-pic-badge">✦ ANIMATED</span><svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${sc.svg}</svg></div><figcaption class="post-photo-cap"><span>✨</span><span>${cap}</span></figcaption></figure>`;
+      }
       const LIVE_THUMBS = { 'lv-1': 'w1', 'lv-2': 'tariq_setup', 'lv-3': 'kai_synth' };
       const CIRCLE_COVERS = { 'c-build': 'tariq_setup', 'c-sky': 'elena_scenic', 'c-sound': 'kai_synth', 'c-green': 'hana_garden', 'c-calm': 'w2' };
       function getPhotoByKey(key) {
@@ -3471,6 +3571,7 @@
       }
       function postPhotoHtml(p) {
         if (p.media) return mediaHtml(p.media);
+        if (p.animPicKey) return renderAnimPicCardHtml(p.animPicKey, p.photoCaption || p.mediaLbl);
         if (p.procMedia && p.procMedia.id) return renderProcMediaCardHtml(p);
         if (p.videoPreview) {
           const vpInfo = p.videoPreview;
@@ -3487,7 +3588,7 @@
               <figcaption class="post-photo-cap" style="flex-direction:column;align-items:stretch;gap:4px;">
                 <div style="display:flex;align-items:center;gap:6px;min-width:0;"><span>🎬</span><span style="font-weight:700;color:var(--txt);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${cap}</span></div>
                 <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
-                  <span class="video-meta-badge">Motion Reel · 24fps · ${esc(vpInfo.durLabel || '3:00')} · Sound</span>
+                  <span class="video-meta-badge">Animated Video · ${esc(vpInfo.durLabel || '3:00')} · Sound</span>
                   <div class="row" style="gap:8px;">
                     <button type="button" class="btn btn-g" style="min-height:26px;padding:0 4px;font-size:11.5px;font-weight:800;color:var(--info);" data-fs-vid="${esc(p.id)}">⛶ Full Screen</button>
                     <button type="button" class="btn btn-g" style="min-height:26px;padding:0 4px;font-size:11.5px;font-weight:800;color:var(--em-hi);" data-open-watch="${esc(vpInfo.watchId || '')}">Watch →</button>
@@ -3587,19 +3688,23 @@
             { id: 'c-calm', name: 'Daily Creatives', cat: 'Art & Lifestyle', desc: 'Sketchbooks, coffee spots, journaling & everyday inspiration.', members: 2765, joined: true, tone: 'cafe', rules: ['Supportive tone always'], channels: ['#weekly-wins'] }
           ],
           posts: [
+            { id: 'post-ap-1', authorId: 'user-hana', name: 'Hana Sato', handle: 'hana.demo', initials: 'HS', color: '#14B8A6', cid: 'c-sky', cname: 'Golden Hour Photos', body: 'Just dropped an animated northern lights picture over Pine Lake — watch those glowing ribbons drift!', tags: ['aurora', 'animated', 'nightsky', 'nature'], animPicKey: 'ap_aurora', photoCaption: 'Aurora Over Pine Lake · Animated', tone: 'nature', mediaLbl: 'Aurora Over Pine Lake', time: '2m ago', likes: 84, liked: false, resparks: 14, resparked: false, saved: false, comments: [], isBotAuthor: true },
             { id: 'post-201', authorId: 'persona-maya', name: 'Maya Lin', handle: 'mayalin.demo', initials: 'ML', color: '#16A34A', cid: 'c-build', cname: 'Indie Builders', body: 'Just rolled out Sparzi v2.1 — a cleaner social feed inspired by the best of Facebook, Instagram, and YouTube. What do you think of the new look?', tags: ['sparzi', 'design', 'community'], tone: 'cafe', mediaLbl: 'Sparzi v2.1 Social Layout', time: '6m ago', likes: 118, liked: true, likedBy: [{ id: 'user-hana', name: 'Hana Sato', initials: 'HS', color: '#14B8A6', time: '2m ago', isBot: true }, { id: 'user-elena', name: 'Elena Ortiz', initials: 'EO', color: '#0EA5E9', time: '4m ago', isBot: true }, { id: 'user-tariq', name: 'Tariq Hassan', initials: 'TH', color: '#10B981', time: '5m ago', isBot: true }], resparks: 24, resparked: false, sharedBy: [{ id: 'user-elena', name: 'Elena Ortiz', initials: 'EO', color: '#0EA5E9', time: '3m ago', isBot: true, kind: 'share' }, { id: 'persona-priya', name: 'Priya Nair', initials: 'PN', color: '#0D9488', time: '5m ago', isBot: true, kind: 'repost' }], saved: true, poll: { q: 'Which feature do you use most?', voted: null, opts: [{ id: 'o1', l: 'Feed & Groups', v: 42 }, { id: 'o2', l: 'Photos & Stories', v: 29 }, { id: 'o3', l: 'Watch & Live Video', v: 54 }] }, comments: [{ authorId: 'user-tariq', name: 'Tariq Hassan', time: '3m ago', body: 'So much cleaner — feels like a real everyday social app!', isBot: true }] },
+            { id: 'post-ap-2', authorId: 'user-elena', name: 'Elena Ortiz', handle: 'elena.demo', initials: 'EO', color: '#0EA5E9', cid: 'c-sky', cname: 'Golden Hour Photos', body: 'Sending coastal sunset energy with this animated sailboat picture — waves gently rolling!', tags: ['ocean', 'sunset', 'animated', 'travel'], animPicKey: 'ap_sail', photoCaption: 'Sunset Sailboat Breeze · Animated', tone: 'sunset', mediaLbl: 'Sunset Sailboat Breeze', time: '14m ago', likes: 129, liked: false, resparks: 22, resparked: false, saved: false, comments: [], isBotAuthor: true },
             { id: 'post-202', authorId: 'user-elena', name: 'Elena Ortiz', handle: 'elena.demo', initials: 'EO', color: '#0EA5E9', cid: 'c-sky', cname: 'Golden Hour Photos', body: 'Early morning drive along the green hills before the traffic picked up. Nothing beats fresh air and a camera roll full of views.', tags: ['photography', 'travel', 'outdoors'], tone: 'sunset', mediaLbl: 'Morning Ridge Drive', time: '24m ago', likes: 146, liked: false, resparks: 19, resparked: false, saved: false, comments: [] },
+            { id: 'post-ap-3', authorId: 'persona-priya', name: 'Priya Nair', handle: 'priya.demo', initials: 'PN', color: '#0D9488', cid: 'c-calm', cname: 'Daily Creatives', body: 'Peaceful animated sky lanterns drifting upward — take a calm breath and make a wish!', tags: ['lanterns', 'animated', 'calm', 'evening'], animPicKey: 'ap_lanterns', photoCaption: 'Floating Sky Lanterns · Animated', tone: 'sunset', mediaLbl: 'Floating Sky Lanterns', time: '38m ago', likes: 162, liked: false, resparks: 29, resparked: false, saved: false, comments: [], isBotAuthor: true },
             { id: 'post-203', authorId: 'user-tariq', name: 'Tariq Hassan', handle: 'tariq.demo', initials: 'TH', color: '#10B981', cid: 'c-build', cname: 'Indie Builders', body: 'Dark interfaces need generous contrast and clean spacing so photos, videos, and chats stay super readable all day.', tags: ['accessibility', 'ui', 'tech'], tone: 'studio', mediaLbl: 'Morning Desk Setup', time: '1h ago', likes: 93, liked: false, resparks: 11, resparked: false, saved: true, comments: [] },
+            { id: 'post-ap-4', authorId: 'user-kai', name: 'Kai Novak', handle: 'kai.demo', initials: 'KN', color: '#3B82F6', cid: 'c-sound', cname: 'Beat Makers & Music', body: 'Turn the imaginary bass up — animated neon synth sunset fresh from the beat makers lounge!', tags: ['synth', 'music', 'animated', 'retro'], animPicKey: 'ap_synth', photoCaption: 'Neon Synth Sunset · Animated', tone: 'music', mediaLbl: 'Neon Synth Sunset', time: '1h ago', likes: 105, liked: false, resparks: 17, resparked: false, saved: false, comments: [], isBotAuthor: true },
             { id: 'post-204', authorId: 'user-hana', name: 'Hana Sato', handle: 'hana.demo', initials: 'HS', color: '#14B8A6', cid: 'c-green', cname: 'Home & Garden', body: 'Rooftop basil and mint hit harvest height! Free seed envelopes at the community hub Saturday.', tags: ['garden', 'lifestyle', 'food'], tone: 'nature', mediaLbl: 'Rooftop Herb Garden', time: '2h ago', likes: 214, liked: false, resparks: 31, resparked: false, saved: false, comments: [] },
             { id: 'post-205', authorId: 'user-kai', name: 'Kai Novak', handle: 'kai.demo', initials: 'KN', color: '#3B82F6', cid: 'c-sound', cname: 'Beat Makers & Music', body: 'Put together a 60-second lo-fi chord progression while rain tapped against the window. Perfect for studying.', tags: ['music', 'lofi', 'audio'], tone: 'music', mediaLbl: 'Rainy Day Beat · 1:00', time: '3h ago', likes: 78, liked: false, resparks: 9, resparked: false, saved: false, comments: [] }
           ],
           watch: [
-            { id: 'w-1', creatorId: 'user-elena', title: 'Golden Escape: Ocean Waves, Aurora & Calm (3:00 Video)', creator: 'Elena Ortiz', handle: 'elena.demo', dur: 180, durLabel: '3:00', isReel: false, thumbKey: 'motion_golden_escape', videoUrl: './videos/reel_golden_escape.mp4', cat: 'Travel', views: '14.2K views · 2d ago', cap: '“Full-motion 24fps 3-minute reel: rolling ocean waves, glowing aurora, falling petals & calming halos.”', likes: 1640, liked: false, saved: true, follow: true, tone: 'sunset' },
-            { id: 'w-2', creatorId: 'persona-priya', title: 'Cozy Focus: City Rain, Calm & Aurora (3:00 Video)', creator: 'Priya Nair', handle: 'priya.demo', dur: 180, durLabel: '3:00', isReel: false, thumbKey: 'motion_cozy_focus', videoUrl: './videos/reel_cozy_focus.mp4', cat: 'Lifestyle', views: '11.8K views · 3d ago', cap: '“3 full minutes of rainy alleys, warm desk glow, matcha & soft ambient chords.”', likes: 1280, liked: true, saved: false, follow: false, tone: 'cafe' },
-            { id: 'w-3', creatorId: 'user-tariq', title: 'After Hours: Moving Traffic, Rain & Synth (3:00 Video)', creator: 'Tariq Hassan', handle: 'tariq.demo', dur: 180, durLabel: '3:00', isReel: false, thumbKey: 'motion_city_nights', videoUrl: './videos/reel_city_nights.mp4', cat: 'City', views: '12.5K views · 4d ago', cap: '“From rooftop golden hour through neon drizzle, skatepark dusk & aurora night skies.”', likes: 1390, liked: false, saved: false, follow: true, tone: 'studio' },
-            { id: 'w-4', creatorId: 'user-hana', title: 'Calm Reset: Breathing Halos & Aurora (3:00 Video)', creator: 'Hana Sato', handle: 'hana.demo', dur: 180, durLabel: '3:00', isReel: false, thumbKey: 'motion_wellness_calm', videoUrl: './videos/reel_wellness_calm.mp4', cat: 'Wellness', views: '10.6K views · 5d ago', cap: '“Three tranquil minutes of sunlit mobility, cherry blossoms, surf & alpine stillness.”', likes: 1320, liked: false, saved: false, follow: false, tone: 'nature' },
-            { id: 'w-5', creatorId: 'user-leo', title: 'Weekend Drift: Falling Petals & Waves (3:00 Video)', creator: 'Leo Martinez', handle: 'leo.demo', dur: 180, durLabel: '3:00', isReel: false, thumbKey: 'motion_weekend_life', videoUrl: './videos/reel_weekend_life.mp4', cat: 'Lifestyle', views: '15.9K views · 1w ago', cap: '“Park zoomies, farmers markets, croissants, wood-fired pizza & coastal breezes.”', likes: 1840, liked: false, saved: false, follow: true, tone: 'nature' },
-            { id: 'w-6', creatorId: 'user-kai', title: 'Creators’ Cut: Synth Grid & Live EQ (3:00 Video)', creator: 'Kai Novak', handle: 'kai.demo', dur: 180, durLabel: '3:00', isReel: false, thumbKey: 'motion_creators_cut', videoUrl: './videos/reel_creators_cut.mp4', cat: 'Music', views: '9.7K views · 1w ago', cap: '“Vinyl warmth, rainy drizzle, coffee breaks & twilight inspiration — evolving audio.”', likes: 1120, liked: false, saved: false, follow: false, tone: 'music' }
+            { id: 'w-1', creatorId: 'user-elena', title: 'Sunset Coast Sail (3:00 Animated Video)', creator: 'Elena Ortiz', handle: 'elena.demo', dur: 180, durLabel: '3:00', isReel: false, thumbKey: 'motion_golden_escape', videoUrl: './videos/reel_golden_escape.mp4', cat: 'Travel', views: '14.2K views · 2d ago', cap: '“3-minute colorful 2D animated ocean sunset with a gliding sailboat, rolling waves, drifting clouds & flapping gulls.”', likes: 1640, liked: false, saved: true, follow: true, tone: 'sunset' },
+            { id: 'w-2', creatorId: 'persona-priya', title: 'Rainy Night Window (3:00 Animated Video)', creator: 'Priya Nair', handle: 'priya.demo', dur: 180, durLabel: '3:00', isReel: false, thumbKey: 'motion_cozy_focus', videoUrl: './videos/reel_cozy_focus.mp4', cat: 'Lifestyle', views: '11.8K views · 3d ago', cap: '“3-minute cozy animated rainy window with steaming matcha, swaying plant, glowing bokeh & drifting fireflies.”', likes: 1280, liked: true, saved: false, follow: false, tone: 'cafe' },
+            { id: 'w-3', creatorId: 'user-tariq', title: 'Neon Skyline Drive (3:00 Animated Video)', creator: 'Tariq Hassan', handle: 'tariq.demo', dur: 180, durLabel: '3:00', isReel: false, thumbKey: 'motion_city_nights', videoUrl: './videos/reel_city_nights.mp4', cat: 'City', views: '12.5K views · 4d ago', cap: '“3-minute animated twilight city skyline with cruising cars, glowing headlights, twinkling windows & a blinking blimp.”', likes: 1390, liked: false, saved: false, follow: true, tone: 'studio' },
+            { id: 'w-4', creatorId: 'user-hana', title: 'Lantern Lotus Pond (3:00 Animated Video)', creator: 'Hana Sato', handle: 'hana.demo', dur: 180, durLabel: '3:00', isReel: false, thumbKey: 'motion_wellness_calm', videoUrl: './videos/reel_wellness_calm.mp4', cat: 'Wellness', views: '10.6K views · 5d ago', cap: '“3-minute peaceful animated pond with floating lanterns, aurora ribbons, breathing ripples & swaying lotus petals.”', likes: 1320, liked: false, saved: false, follow: false, tone: 'nature' },
+            { id: 'w-5', creatorId: 'user-leo', title: 'Sunny Balloon Festival (3:00 Animated Video)', creator: 'Leo Martinez', handle: 'leo.demo', dur: 180, durLabel: '3:00', isReel: false, thumbKey: 'motion_weekend_life', videoUrl: './videos/reel_weekend_life.mp4', cat: 'Lifestyle', views: '15.9K views · 1w ago', cap: '“3-minute bright animated meadow with floating hot-air balloons, spinning windmill, warm sun rays & fluttering butterflies.”', likes: 1840, liked: false, saved: false, follow: true, tone: 'nature' },
+            { id: 'w-6', creatorId: 'user-kai', title: 'Beat Studio Equalizer (3:00 Animated Video)', creator: 'Kai Novak', handle: 'kai.demo', dur: 180, durLabel: '3:00', isReel: false, thumbKey: 'motion_creators_cut', videoUrl: './videos/reel_creators_cut.mp4', cat: 'Music', views: '9.7K views · 1w ago', cap: '“3-minute animated music studio with spinning vinyl, pulsing soundwave rings, orbiting sparkles & a 14-bar equalizer.”', likes: 1120, liked: false, saved: false, follow: false, tone: 'music' }
           ],
           convs: [
             { id: 'cv-1', pid: 'user-elena', name: 'Elena Ortiz', handle: 'elena.demo', initials: 'EO', color: '#0EA5E9', rel: 'Friend', unread: 2, prev: 'Are you coming on Saturday’s photo walk?', time: '4m ago', msgs: [
@@ -3785,6 +3890,34 @@
             });
             merged.settings.audioMutedByDefault = false;
             merged.videoVersion = '3.5.0-motion';
+            try { localStorage.setItem(KEY, JSON.stringify(merged)); } catch {}
+          }
+          if (parsed.videoVersion !== '5.6.0-anim-v1') {
+            const freshAnimById = new Map(base.watch.map(w => [w.id, w]));
+            merged.watch = (Array.isArray(merged.watch) ? merged.watch : base.watch).map(w => {
+              if (!w) return w;
+              if (w.isUserVideo) {
+                const d = Number(w.dur) || 0;
+                return Object.assign({}, w, { isReel: d > 0 && d <= 20 });
+              }
+              const upd = freshAnimById.get(w.id);
+              if (upd) return Object.assign({}, w, { title: upd.title, cap: upd.cap, videoUrl: upd.videoUrl, dur: 180, durLabel: '3:00', isReel: false });
+              return Object.assign({}, w, { dur: 180, durLabel: '3:00', isReel: false });
+            });
+            const existingPids = new Set((Array.isArray(merged.posts) ? merged.posts : []).map(p => p && p.id));
+            const animSeeds = base.posts.filter(p => p && p.animPicKey && !existingPids.has(p.id));
+            if (animSeeds.length) {
+              merged.posts = [...animSeeds, ...(Array.isArray(merged.posts) ? merged.posts : [])];
+            }
+            merged.posts = (Array.isArray(merged.posts) ? merged.posts : base.posts).map(p => {
+              if (p && p.videoPreview) {
+                return Object.assign({}, p, {
+                  videoPreview: Object.assign({}, p.videoPreview, { dur: 180, durLabel: '3:00', isReel: false })
+                });
+              }
+              return p;
+            });
+            merged.videoVersion = '5.6.0-anim-v1';
             try { localStorage.setItem(KEY, JSON.stringify(merged)); } catch {}
           }
           return merged;
@@ -5067,8 +5200,8 @@
 
       // ---- v2.6.0 Longer Videos (30s–2:00, up to 150 MB) + IndexedDB Persistence ----
       const VIDEO_MAX_BYTES = 150 * 1024 * 1024;
-      const REEL_MAX_SEC = 30; // Reels strictly 30 seconds (0:30)
-      const VIDEO_REEL_MIN_SEC = 30; // legacy alias
+      const REEL_MAX_SEC = 20; // Reels strictly 20 seconds (0:20)
+      const VIDEO_REEL_MIN_SEC = 20; // legacy alias
       const VIDEO_MAX_SEC = 180; // Regular Watch/feed videos stay 3:00
       const VIDEO_HARD_MAX_SEC = 185; // slight grace for 3:00.x phone exports // slight grace for 2:00.x phone exports
       const IDB_NAME = 'sparzi_media_idb_v1';
@@ -5249,11 +5382,11 @@
             im.src = u;
             return;
           }
-          if (file.size > VIDEO_MAX_BYTES) { resolve({ error: `Video is too large (${Math.round(file.size / 1048576)} MB). Max size is 150 MB (up to 3:00 HD video, or 0:30 Reel).` }); return; }
+          if (file.size > VIDEO_MAX_BYTES) { resolve({ error: `Video is too large (${Math.round(file.size / 1048576)} MB). Max size is 150 MB (up to 3:00 HD video, or 0:20 Reel).` }); return; }
           (async () => {
             const dur = await probeVideoDuration(file);
             if (dur !== null && dur > VIDEO_HARD_MAX_SEC) {
-              resolve({ error: `This video is ${fmtDur(dur)} — Sparzi supports regular videos up to 3:00 (180 seconds) and Reels up to 0:30 (30 seconds). Trim it slightly in Photos and try again.` });
+              resolve({ error: `This video is ${fmtDur(dur)} — Sparzi supports regular videos up to 3:00 (180 seconds) and Reels up to 0:20 (20 seconds). Trim it slightly in Photos and try again.` });
               return;
             }
             const roundedDur = dur !== null ? Math.max(1, Math.round(dur)) : null;
@@ -5675,9 +5808,9 @@
         draft.aud = 'friends';
       }
 
-      const APP_VERSION = '5.5.0-beta.1';
+      const APP_VERSION = '5.6.0-beta.1';
       const RELEASE_CHANNEL = 'beta';
-      const BUILD_ID = '2026.12.29-b29';
+      const BUILD_ID = '2026.12.29-b30';
       // ---- v2.3.4 Share Demo Link, QR Code & Invite Onboarding ----
       const SHARE_SIGNUP_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html?start=signup';
       const SHARE_DUAL_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/side-by-side.html';
@@ -5827,7 +5960,8 @@
           const artEl = v.closest('article.card');
           const id = fallbackId || v.getAttribute('data-vid-pid') || v.getAttribute('data-wid') || artEl?.querySelector('[data-lk]')?.getAttribute('data-lk') || artEl?.querySelector('[data-wl]')?.getAttribute('data-wl') || `vid-${Date.now()}`;
           const obj = (typeof findAnyPostOrWatch === 'function') ? findAnyPostOrWatch(id) : null;
-          const src = safeVideoSrc(v.currentSrc || v.getAttribute('src') || '');
+          const rawV = safeVideoSrc(v.currentSrc || v.getAttribute('src') || v.getAttribute('data-vid-src') || '');
+          const src = (!(obj && obj.isUserVideo) && typeof toReel20sUrl === 'function' && toReel20sUrl(rawV)) || rawV;
           if (!src) return null;
           return {
             id,
@@ -5852,7 +5986,8 @@
         }
         const o = srcElOrObj;
         const tKey = o.videoPreview?.thumbKey || o.thumbKey || (typeof WATCH_THUMBS !== 'undefined' ? WATCH_THUMBS[o.id] : null);
-        const src = safeVideoSrc(o.media?.uri || o.videoPreview?.videoUrl || o.videoUrl || (typeof getBotVideoUrl === 'function' ? getBotVideoUrl(tKey || o.id) : null));
+        const rawSrc = safeVideoSrc(o.media?.uri || o.videoPreview?.videoUrl || o.videoUrl || (typeof getBotVideoUrl === 'function' ? getBotVideoUrl(tKey || o.id) : null));
+        const src = (!o.isUserVideo && typeof toReel20sUrl === 'function' && toReel20sUrl(rawSrc)) || rawSrc;
         if (!src) return null;
         return {
           id: o.id,
@@ -5998,7 +6133,7 @@
                 <button type="button" class="fs-ig-fol ${isFol?'on':''}" data-r-fl="${idx}">${isFol?'Subscribed':'Follow'}</button>
               </div>
               <p class="fs-ig-cap">${esc(item.caption || item.title)}</p>
-              <div class="fs-ig-audio" data-r-song="${esc(getReelPianoSong(idx).id)}"><span>♪</span><span>“${esc(getReelPianoSong(idx).title)}” · Calm Piano · 0:30 Reel</span></div>
+              <div class="fs-ig-audio" data-r-song="${esc(getReelPianoSong(idx).id)}"><span>♪</span><span>“${esc(getReelPianoSong(idx).title)}” · Calm Piano · 0:20 Reel</span></div>
             </div>
             <div class="fs-prog-track" aria-hidden="true"><i class="fs-prog-fill" data-r-prog="${idx}"></i></div>
           </div>
@@ -6292,7 +6427,7 @@
         host.innerHTML = `<div class="fs-reel-host" role="dialog" aria-modal="true" aria-label="Instagram-style Reels">
           <div class="fs-ig-hdr">
             <button id="fsClose" class="fs-back-btn" type="button" aria-label="Back">← Back</button>
-            <span class="fs-ig-title">Reels · 0:30</span>
+            <span class="fs-ig-title">Reels · 0:20</span>
             <button id="fsMuteBtn" class="fs-mute-btn" type="button" aria-label="Toggle sound">${state.settings.audioMutedByDefault ? '🔇' : '🔊'}</button>
           </div>
           <div id="fsReelScroll" class="fs-reel-scroll">
@@ -6374,7 +6509,7 @@
               const vi = Number(vid.getAttribute('data-reel-vid'));
               const bar = host.querySelector(`[data-r-prog="${vi}"]`);
               const rawDur = Number.isFinite(vid.duration) && vid.duration > 0 ? vid.duration : REEL_MAX_SEC;
-              const effDur = Math.min(rawDur, REEL_MAX_SEC); // Reels strictly capped at 30s (0:30)
+              const effDur = Math.min(rawDur, REEL_MAX_SEC); // Reels strictly capped at 20s (0:20)
               if (bar && effDur > 0) {
                 bar.style.width = `${Math.min(100, (vid.currentTime / effDur) * 100).toFixed(1)}%`;
               }
@@ -6706,6 +6841,7 @@
       function openChangelog() {
         const h = document.getElementById('modalHost'); h.hidden = false;
         const items = [
+          ['v5.6.0-beta.1 New 3:00 Animated Videos, 0:20 Animated Reels & More Animated Bot Pictures', 'Replaced all 6 Watch & feed videos with brand-new colorful 2D animated 3-minute (3:00 / 180s) MP4 videos with evolving stereo ambient soundscapes (Sunset Coast Sail, Rainy Night Window, Neon Skyline Drive, Lantern Lotus Pond, Sunny Balloon Festival & Beat Studio Equalizer). Added 6 matching vertical 20-second (0:20) animated Reels for Full-Screen Reels and lowered Reel length strictly to 0:20 while keeping full videos at 3:00. Also added 12 vibrant looping animated bot pictures (Aurora Over Pine Lake, Steaming Matcha Cafe, Sunset Sailboat Breeze, Rainy Neon Window, Floating Sky Lanterns, Sakura Petal Drift, Starry Mountain Camp, Neon Synth Sunset, Sunny Balloon Festival, Moonlit Ocean Jellyfish, Golden Autumn Park & Cosmic Rocket Launch) that bots actively post to the Home Feed, 10-minute drops, and pull-to-refresh batches!'],
           ['v5.5.0-beta.1 Bold & Colorful Seasonal Pins in Circles', 'Replaced the Challenges section in Circles (both the Hub filter chip and every Circle’s Quest tab) with 12 unique, bold, colorful holiday Seasonal Pins — one custom enamel-style SVG pin for every month (New Year Spark, Love & Hearts, Lucky Clover, Bloom & Joy, Sunlit Petals, Solstice & Pride, Starburst Pop, Golden Wave, Harvest Crisp, Spooky Glow, Thankful Feast, and Holiday Glow). Highlights this month’s featured pin, lets you claim pins (+25 XP), equip your favorite pin on your Circles streak card, filter by All 12 / This Season / Collected, and share a seasonal post with one tap!'],
           ['v5.4.5-beta.1 Sparzi Logo in Swipe-Down Refresh', 'Replaced the arrow inside the swipe-down refresh pill with the official Sparzi S app logo — crisp and upright inside the rotating dual-gradient ring across pulling, ready, and refreshing states in both Dark and Light modes.'],
           ['v5.4.4-beta.1 Fixed Swipe-Down Pull-to-Refresh Animation', 'Fixed the swipe-down refresh gesture so the entire feed glides smoothly downward with your finger (no bounce, zero lag) while a sleek floating pill with a rotating dual-gradient ring & shimmer bar slides out beneath the top bar. Fixed the conflicting CSS height transition, opaque cover bar, double-flipped ready arrow, and added horizontal-swipe axis locking plus overscroll-behavior-y containment so iOS and Android gestures feel silky-smooth.'],
@@ -9022,10 +9158,35 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         const postId = `vpost-${nowTs}-${Math.floor(Math.random() * 9999)}`;
         let mode = forceType;
         if (!mode) {
-          const rot = ['photo', 'proc_photo', 'video', 'proc_video'];
+          const rot = ['anim_pic', 'photo', 'anim_pic', 'video', 'proc_photo', 'proc_video'];
           const idx = Math.max(0, Math.floor(Number(state.vbotProcModeIdx || 0)));
           mode = rot[idx % rot.length];
           state.vbotProcModeIdx = idx + 1;
+        }
+        if (mode === 'anim_pic' && typeof ANIM_PIC_SCENES !== 'undefined' && ANIM_PIC_SCENES.length) {
+          const apIdx = Math.max(0, Math.floor(Number(state.vbotAnimPicIdx || 0)));
+          const sc = ANIM_PIC_SCENES[apIdx % ANIM_PIC_SCENES.length];
+          state.vbotAnimPicIdx = apIdx + 1;
+          const post = {
+            id: postId, authorId: bot.id, name: bot.displayName, handle: bot.handle, initials: bot.initials, color: bot.color,
+            cid: sc.cid, cname: sc.cname, body: sc.body, tags: sc.tags.slice(),
+            animPicKey: sc.key, photoCaption: `${sc.title} · Animated`, mediaLbl: sc.title, tone: sc.tone,
+            time: 'Just now', sortTs: nowTs,
+            likes: 12 + (apIdx * 7) % 68, liked: false, likedBy: [],
+            resparks: 3 + (apIdx * 3) % 16, resparked: false, sharedBy: [], saved: false, comments: [],
+            isBotAuthor: true, isVirtualBotPost: true, vbMediaType: 'anim_pic', vbMediaKey: sc.key
+          };
+          state.posts.unshift(post);
+          let vCnt = 0;
+          state.posts = state.posts.filter(p => {
+            if (p && String(p.id).startsWith('vpost-')) {
+              vCnt++;
+              return vCnt <= 24 || (p.comments && p.comments.length > 0) || p.liked || p.saved || p.resparked;
+            }
+            return true;
+          });
+          if (!silent) toast(`✨ New animated picture “${sc.title}” from ${bot.displayName}!`);
+          return post;
         }
         if (mode === 'proc_photo' || mode === 'proc_video') {
           const spec = drawNextProcMedia(mode === 'proc_video' ? 'video' : 'photo');
@@ -9454,7 +9615,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         state.posts.unshift(textPost);
 
         // 2. Fresh Unique Picture (alternates real photo deck & 1-of-500K procedural art)
-        const picMode = (dropIdx % 2 === 0) ? 'photo' : 'proc_photo';
+        const picMode = (dropIdx % 3 === 0) ? 'anim_pic' : (dropIdx % 3 === 1 ? 'photo' : 'proc_photo');
         const picPost = spawnVirtualBotPost(true, picMode);
         if (picPost) {
           picPost.id = `tenmin-pic-${nowMs}-${Math.floor(Math.random() * 9999)}`;
@@ -12805,7 +12966,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
                 <div class="row" style="gap:5px;flex-wrap:wrap;align-items:center;">
                   <h2 style="font-size:14.5px;font-weight:800;line-height:1.25;">${esc(w.title)}</h2>
                   ${vUrl ? `<span class="video-meta-badge">${esc(w.durLabel || fmtDur(w.dur || 180))} · Sound</span>` : ''}
-                  ${(w.isReel || (Number(w.dur) > 0 && Number(w.dur) <= REEL_MAX_SEC)) ? `<span class="reel-len-pill">0:30 · REEL</span>` : `<span class="video-meta-badge" style="background:rgba(56,189,248,0.14);color:#BAE6FD;border-color:rgba(56,189,248,0.34);">3:00 VIDEO</span>`}
+                  ${(w.isReel || (Number(w.dur) > 0 && Number(w.dur) <= REEL_MAX_SEC)) ? `<span class="reel-len-pill">0:20 · REEL</span>` : `<span class="video-meta-badge" style="background:rgba(56,189,248,0.14);color:#BAE6FD;border-color:rgba(56,189,248,0.34);">3:00 VIDEO</span>`}
                   ${w.isInstant ? `<span class="instant-badge">⚡ INSTANT</span>` : ''}
                   ${w.editSummary ? `<span class="edit-badge">${esc(w.editSummary)}</span>` : ''}
                   ${recScore !== null ? `<span class="pill p-em" style="padding:1px 6px;font-size:9.5px;">Spark ${recScore.toFixed(1)}</span>` : ''}
@@ -13191,7 +13352,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
             ${draft.media ? `<div class="card" style="background:var(--deep);border-color:var(--em-brd);gap:8px;padding:10px;">
               ${mediaHtml(Object.assign({}, draft.media, { alt: draft.alt }))}
               ${draft.media.type === 'video' ? `<div class="rb" style="flex-wrap:wrap;gap:6px;padding:4px 2px;">
-                <span class="t-m" style="font-size:11.5px;">${draft.media.dur ? `Length: <strong style="color:var(--txt);">${esc(draft.media.durLabel)}</strong>` : 'Length: Ready'}${draft.media.sizeMb ? ` · ${draft.media.sizeMb} MB` : ''} · ${draft.media.isReel ? '<strong style="color:var(--em-hi);">Reel (0:30 max) ✓</strong>' : 'Full Video (up to 3:00)'}</span>
+                <span class="t-m" style="font-size:11.5px;">${draft.media.dur ? `Length: <strong style="color:var(--txt);">${esc(draft.media.durLabel)}</strong>` : 'Length: Ready'}${draft.media.sizeMb ? ` · ${draft.media.sizeMb} MB` : ''} · ${draft.media.isReel ? '<strong style="color:var(--em-hi);">Reel (0:20 max) ✓</strong>' : 'Full Video (up to 3:00)'}</span>
               </div>
               <div class="tg-row" style="min-height:38px;"><span class="lbl" style="margin:0;font-size:12px;">Also post to Reels (Full-Screen Auto-Scroll)</span><button id="pReelTgl" class="sw ${draft.postToReels !== false ? 'on' : ''}" type="button" role="switch" aria-checked="${draft.postToReels !== false}"></button></div>` : ''}
               <input id="pAlt" class="inp" maxlength="140" value="${esc(draft.alt)}" placeholder="Optional alt text / caption…" style="min-height:40px;padding:7px 11px;"/>
@@ -13200,7 +13361,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
                 <button id="askAiMed" class="btn btn-s btn-sm askai-btn" type="button">✦ Ask Sierra AI</button>
                 <button id="rmMed" class="btn btn-s btn-sm" type="button">Remove</button>
               </div>
-            </div>` : `<p class="t-m" style="font-size:11px;text-align:center;margin:-4px 0 0;">Reels: <strong>0:30 (30s)</strong> · Videos: up to <strong>3:00 (150 MB)</strong> · Saved locally on this device</p>`}
+            </div>` : `<p class="t-m" style="font-size:11px;text-align:center;margin:-4px 0 0;">Reels: <strong>0:20 (20s)</strong> · Videos: up to <strong>3:00 (150 MB)</strong> · Saved locally on this device</p>`}
             <div><div class="rb" style="margin-bottom:5px;"><span class="lbl" style="margin:0;">Audience</span>${state.settings.privatePostsAndMedia?'<span class="priv-tag">🔒 Private by default</span>':''}</div><div class="rail">${[['friends','🔒 Friends Only'],['circles','Circle'],['public','Public']].map(([k,l])=>`<button class="chip ${draft.aud===k?'on':''}" data-aud="${k}" type="button">${l}</button>`).join('')}</div></div>
             <div><span class="lbl">Add to Circle</span><div class="rail">${state.circles.map(c=>`<button class="chip ${draft.cid===c.id?'on':''}" data-cid="${c.id}" type="button">${esc(c.name)}</button>`).join('')}</div></div>
             <div><span class="lbl">Background Card</span><div class="rail">${[['none','None'],['cafe','Café'],['sunset','Sunset'],['studio','Studio'],['nature','Garden'],['music','Music']].map(([k,l])=>`<button class="chip ${draft.tone===k?'on':''}" data-tn="${k}" type="button">${l}</button>`).join('')}</div></div>
@@ -13249,7 +13410,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           const f = ev.target.files && ev.target.files[0]; if (!f) return;
           const er = vp.querySelector('#cerr'); if (er) er.hidden = true;
           const isVidPick = (f.type || '').startsWith('video/') || /\.(mp4|mov|m4v|webm|ogg)$/i.test(f.name);
-          if (isVidPick) toast('Checking length (Reels 0:30 · Videos 3:00)…');
+          if (isVidPick) toast('Checking length (Reels 0:20 · Videos 3:00)…');
           const res = await processPreviewFile(f);
           ev.target.value = '';
           if (res.error) { if (er) { er.hidden = false; er.textContent = res.error; } return; }
@@ -15077,7 +15238,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
                 </div>
                 <div class="rb" id="vbMediaDeckStatus" style="padding:8px 11px;border-radius:12px;background:rgba(76,201,255,0.08);border:1px solid rgba(76,201,255,0.24);font-size:11.5px;gap:8px;">
                   <span style="color:var(--txt2);">Photos &amp; 3:00 reels</span>
-                  <strong style="white-space:nowrap;color:var(--info);">${mc.photoUsed}/${mc.photoTotal} photos · 6× 3:00 videos · 0:30 Reels</strong>
+                  <strong style="white-space:nowrap;color:var(--info);">${mc.photoUsed}/${mc.photoTotal} photos · 6× 3:00 animated videos · 6× 0:20 Reels · 12 animated pics</strong>
                 </div>
                 <div class="rb" id="vbProcMediaStatus" style="padding:8px 11px;border-radius:12px;background:rgba(139,92,246,0.10);border:1px solid rgba(167,139,250,0.32);font-size:11.5px;gap:8px;">
                   <span style="color:var(--txt2);">1M procedural catalog</span>
@@ -16294,8 +16455,8 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           const topics = ai2Suggestions(4);
           const ideas = topics.map((tp, i) => ({
             topic: tp,
-            title: i === 0 ? `Share your favorite #${tp} moment` : i === 1 ? `Quick #${tp} tip or poll` : i === 2 ? `Ask your Circle about #${tp}` : `Fresh #${tp} photo or 0:30 Reel`,
-            body: i === 0 ? `Still loving #${tp} this week — honestly one of the highlights of my day. Drop yours below!` : i === 1 ? `Hot take on #${tp}: keeping it simple beats overthinking it every time. Agree or disagree?` : i === 2 ? `Anyone else exploring #${tp} lately? Share your best recommendation for the feed!` : `Captured a quick #${tp} update today — turning sound up for the 0:30 calm piano Reel!`,
+            title: i === 0 ? `Share your favorite #${tp} moment` : i === 1 ? `Quick #${tp} tip or poll` : i === 2 ? `Ask your Circle about #${tp}` : `Fresh #${tp} animated pic or 0:20 Reel`,
+            body: i === 0 ? `Still loving #${tp} this week — honestly one of the highlights of my day. Drop yours below!` : i === 1 ? `Hot take on #${tp}: keeping it simple beats overthinking it every time. Agree or disagree?` : i === 2 ? `Anyone else exploring #${tp} lately? Share your best recommendation for the feed!` : `Captured a quick #${tp} update today — turning sound up for the 0:20 calm piano Reel!`,
             tags: `${tp} sparzi community`
           }));
           box.innerHTML = `<div class="card" style="border-color:var(--em-brd);gap:6px;">
@@ -16744,7 +16905,16 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           time: '2m ago', likes: textTpl.likes + Math.floor(Math.random() * 9), liked: false, resparks: textTpl.resparks, resparked: false, saved: false, comments: [],
           isRefreshed: true
         };
-        const order = (c % 3 === 0) ? [photoPost, videoPost, textPost] : (c % 3 === 1) ? [videoPost, photoPost, textPost] : [textPost, photoPost, videoPost];
+        const animSc = (typeof ANIM_PIC_SCENES !== 'undefined' && ANIM_PIC_SCENES.length) ? ANIM_PIC_SCENES[c % ANIM_PIC_SCENES.length] : null;
+        const animPost = animSc ? {
+          id: 'refresh-ap-' + now + '-' + c,
+          authorId: photoTpl.authorId, name: photoTpl.name, handle: photoTpl.handle, initials: photoTpl.initials, color: photoTpl.color,
+          cid: animSc.cid, cname: animSc.cname, body: animSc.body, tags: [...animSc.tags],
+          animPicKey: animSc.key, photoCaption: `${animSc.title} · Animated`, tone: animSc.tone, mediaLbl: animSc.title,
+          time: 'Just now', likes: 16 + (c * 5) % 40, liked: false, resparks: 4 + c % 9, resparked: false, saved: false, comments: [],
+          isRefreshed: true, isBotAuthor: true
+        } : null;
+        const order = (c % 3 === 0) ? [animPost, videoPost, photoPost, textPost].filter(Boolean) : (c % 3 === 1) ? [videoPost, animPost, photoPost, textPost].filter(Boolean) : [textPost, animPost, photoPost, videoPost].filter(Boolean);
         state.posts.unshift(...order);
         created.push(...order);
         return created;
