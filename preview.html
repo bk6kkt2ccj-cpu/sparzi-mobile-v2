@@ -2704,7 +2704,7 @@
   <div class="stage">
     <div id="frame" class="frame" role="application" aria-label="Sparzi Mobile 2.0">
       <header id="topbar" class="topbar" hidden></header>
-      <div id="demobar" class="demo-bar" hidden aria-hidden="true">BETA v5.8.5-beta.1 · Spark Engine v1.8</div>
+      <div id="demobar" class="demo-bar" hidden aria-hidden="true">BETA v5.9.0-beta.1 · Spark Engine v1.8</div>
       <div id="ptr" class="ptr" aria-live="polite" hidden><span class="ptr-pill"><span id="ptrRing" class="ptr-ring"><span id="ptrIco" class="ptr-ico" aria-hidden="true"><svg width="16" height="14" viewBox="0 0 120 104" aria-hidden="true"><defs><linearGradient id="ptrSbT" x1="0" y1="0" x2="1" y2="0.6"><stop offset="0%" stop-color="#00C6FF"/><stop offset="55%" stop-color="#0066FF"/><stop offset="100%" stop-color="#1CE84A"/></linearGradient><linearGradient id="ptrSgB" x1="0" y1="0.2" x2="1" y2="0.8"><stop offset="0%" stop-color="#0077FF"/><stop offset="50%" stop-color="#0CC43B"/><stop offset="100%" stop-color="#6BFF63"/></linearGradient></defs><path d="M92 24C80 12 46 10 27 25C16 33 17 48 31 54C42 58 63 59 73 63C66 49 48 48 42 42C37 37 44 29 59 29C71 29 83 32 90 36C96 31 95 27 92 24Z" fill="url(#ptrSbT)"/><path d="M25 78C39 92 73 94 92 78C103 68 101 52 85 46C73 41 53 41 44 37C51 52 70 53 77 60C82 65 75 74 59 74C46 74 34 70 26 65C20 71 21 75 25 78Z" fill="url(#ptrSgB)"/><path class="ptr-logo-star" d="M96 4 L99.5 16.5 L112 20 L99.5 23.5 L96 36 L92.5 23.5 L80 20 L92.5 16.5 Z"/></svg></span></span><span id="ptrTxt">Pull down to refresh…</span></span></div>
       <main id="vp" class="vp"></main>
       <nav id="tabbar" class="tabbar" aria-label="Primary tabs" hidden></nav>
@@ -5894,9 +5894,9 @@
         draft.aud = 'friends';
       }
 
-      const APP_VERSION = '5.8.5-beta.1';
+      const APP_VERSION = '5.9.0-beta.1';
       const RELEASE_CHANNEL = 'beta';
-      const BUILD_ID = '2026.12.30-b41';
+      const BUILD_ID = '2026.12.30-b42';
       // ---- v2.3.4 Share Demo Link, QR Code & Invite Onboarding ----
       const SHARE_SIGNUP_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html?start=signup';
       const SHARE_DUAL_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/side-by-side.html';
@@ -6976,6 +6976,7 @@
       function openChangelog() {
         const h = document.getElementById('modalHost'); h.hidden = false;
         const items = [
+          ['v5.9.0-beta.1 Sierra AI 4.0 Personal Virtual Assistant', 'Upgraded Sierra AI to a warmer, more human-sounding personal assistant with persistent memory (name & safe preferences), personal reminders/to-do list, quick notes, live Sparzi daily briefings (unread DMs, notifications, friend requests, feed highlights), mood-aware empathy, natural multi-turn follow-ups, friend message drafting, tip/split math, expanded unit conversions (cm/in, ft/m, cups/ml, oz/g), date/time/countdowns, and updated 20-second Reel blueprints — all fast & private on-device.'],
           ['v5.8.5-beta.1 Centered Welcome Buttons', 'Moved the Create Account and Log In buttons up below the welcome tagline so they sit comfortably centered on the screen while keeping Share Beta & QR and the footer anchored cleanly at the bottom.'],
           ['v5.8.4-beta.1 Cleaner Welcome Screen', 'Removed the Friends & Feed, Photos & Stories, and Watch & Live pills, the Enter Beta button, and the Side-by-Side button from the Welcome screen for a cleaner sign-in and account setup experience.'],
           ['v5.8.3-beta.1 Required Terms & Conditions During Account Setup', 'Added a full scrollable Terms & Conditions modal (effective 2026-12-30) and a required acceptance switch during Create Account. Users must explicitly review and accept the Terms before an account can be created (consent timestamp & version saved on the account). Also added quick access under Settings → Privacy & Youth Safety.'],
@@ -15963,8 +15964,8 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         const sub = document.getElementById('ai2SubHdr');
         if (sub && typeof ai2HeaderStatus === 'function') {
           if (sierraMode === 'listening') sub.textContent = 'Listening… ready when you are';
-          else if (sierraMode === 'thinking') sub.textContent = 'Thinking & searching for you…';
-          else if (sierraMode === 'talking') sub.textContent = 'Sierra AI is helping you…';
+          else if (sierraMode === 'thinking') sub.textContent = 'Thinking it through for you…';
+          else if (sierraMode === 'talking') sub.textContent = 'Sierra AI is here with you…';
           else sub.textContent = ai2HeaderStatus();
         }
         if (autoResetMs > 0 && sierraMode !== 'idle') {
@@ -16246,11 +16247,101 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
       }
       function ai2HeaderStatus() {
         const m = ensureSparkSearchMl();
+        const mem = ensureSierraMemory();
+        const openTasks = mem.reminders.filter(r => !r.done).length;
         const top = ai2Suggestions(2);
+        if (openTasks > 0) return `${openTasks} ${openTasks === 1 ? 'task' : 'tasks'} · ${m.totalSearches} searches · #${top[0]}`;
+        if (mem.preferredName) return `Helping ${mem.preferredName} · ${m.totalSearches} searches · #${top[0]}`;
         return `${m.totalSearches} searches · ${m.totalShares} shares · Focus: #${top[0]}`;
       }
 
-      // ---- v5.4.0-beta.1 Sierra AI 3.0 — Enhanced On-Device Reasoning Engine ----
+      // ---- v5.9.0-beta.1 Sierra AI 4.0 — Human Personal Virtual Assistant Engine ----
+      const SIERRA_PICK_LAST = {};
+      function sierraPick(key, options) {
+        if (!Array.isArray(options) || !options.length) return '';
+        if (options.length === 1) return options[0];
+        const prev = SIERRA_PICK_LAST[key];
+        const pool = options.filter((_, i) => i !== prev);
+        const idx = Math.floor(Math.random() * pool.length);
+        const chosen = pool[idx];
+        SIERRA_PICK_LAST[key] = options.indexOf(chosen);
+        return chosen;
+      }
+      function ensureSierraMemory() {
+        if (!state.sierraMemory || typeof state.sierraMemory !== 'object') {
+          state.sierraMemory = {
+            version: '4.0',
+            preferredName: '',
+            facts: [],
+            reminders: [],
+            notes: [],
+            recentTurns: [],
+            lastIntent: '',
+            lastMood: '',
+            lastTopic: '',
+            lastJokeIdx: -1,
+            lastFactIdx: -1,
+            lastTipIdx: -1
+          };
+        }
+        const sm = state.sierraMemory;
+        if (typeof sm.preferredName !== 'string') sm.preferredName = '';
+        sm.preferredName = sm.preferredName.slice(0, 28);
+        if (!Array.isArray(sm.facts)) sm.facts = [];
+        if (!Array.isArray(sm.reminders)) sm.reminders = [];
+        if (!Array.isArray(sm.notes)) sm.notes = [];
+        if (!Array.isArray(sm.recentTurns)) sm.recentTurns = [];
+        sm.facts = sm.facts.filter(f => f && typeof f.text === 'string').slice(-24);
+        sm.reminders = sm.reminders.filter(r => r && typeof r.text === 'string').slice(-30);
+        sm.notes = sm.notes.filter(n => n && typeof n.text === 'string').slice(-24);
+        sm.recentTurns = sm.recentTurns.filter(x => x && typeof x === 'object').slice(-10);
+        if (typeof sm.lastIntent !== 'string') sm.lastIntent = '';
+        if (typeof sm.lastMood !== 'string') sm.lastMood = '';
+        if (typeof sm.lastTopic !== 'string') sm.lastTopic = '';
+        return sm;
+      }
+      function sierraName() {
+        const sm = ensureSierraMemory();
+        if (sm.preferredName && sm.preferredName.trim()) return sm.preferredName.trim();
+        const dn = String(state.user?.displayName || '').trim();
+        if (!dn || dn.toLowerCase() === 'creator' || dn.toLowerCase() === 'sparzi user') return '';
+        return dn.split(/\s+/)[0].slice(0, 20);
+      }
+      function sierraMaybeName(prob = 0.45) {
+        const nm = sierraName();
+        return (nm && Math.random() < prob) ? nm : '';
+      }
+      function sierraDayPart() {
+        const h = new Date().getHours();
+        if (h < 5) return 'late night';
+        if (h < 12) return 'morning';
+        if (h < 17) return 'afternoon';
+        if (h < 22) return 'evening';
+        return 'night';
+      }
+      function sierraHasPii(s) {
+        return /(\b\d{3}[-.\s]?\d{3}[-.\s]?\d{4}\b|\b\S+@\S+\.\S+\b|\b(?:ssn|social security|credit card|password|passcode|pin number)\b)/i.test(String(s || ''));
+      }
+      function sierraRememberFact(factText) {
+        const sm = ensureSierraMemory();
+        const cleaned = clean(String(factText || '').replace(/\s+/g, ' ').replace(/[.!?]+$/, ''), 110);
+        if (!cleaned || cleaned.length < 3 || sierraHasPii(cleaned)) return false;
+        const low = cleaned.toLowerCase();
+        if (sm.facts.some(f => f.text.toLowerCase() === low)) return false;
+        sm.facts.push({ id: `sf-${Date.now()}-${Math.floor(Math.random()*999)}`, text: cleaned, at: new Date().toLocaleDateString() });
+        if (sm.facts.length > 24) sm.facts = sm.facts.slice(-24);
+        saveSoon();
+        return true;
+      }
+      function sierraRecordTurn(intent, topic, mood, snippet) {
+        const sm = ensureSierraMemory();
+        sm.lastIntent = intent || sm.lastIntent;
+        if (topic) sm.lastTopic = topic;
+        if (mood) sm.lastMood = mood;
+        sm.recentTurns.push({ intent: intent || 'chat', topic: topic || '', mood: mood || '', snippet: clean(snippet || '', 60), at: Date.now() });
+        if (sm.recentTurns.length > 10) sm.recentTurns = sm.recentTurns.slice(-10);
+        saveSoon();
+      }
       function sierraSafeMath(expr) {
         const cleaned = String(expr || '').trim();
         if (!cleaned || cleaned.length > 80 || !/^[\d\s+\-*/().%]+$/.test(cleaned)) return null;
@@ -16313,54 +16404,572 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           if (f === 'lb' && to === 'kg') return `${v} lbs = ${Math.round(v * 0.453592 * 100) / 100} kg`;
           if (f === 'kg' && to === 'lb') return `${v} kg = ${Math.round(v * 2.20462 * 100) / 100} lbs`;
         }
+        const lm = low.match(/(\d+(?:\.\d+)?)\s*(cm|centimeters?|in|inch|inches)\s*(?:to|in|into)\s*(cm|centimeters?|in|inch|inches)/);
+        if (lm) {
+          const v = Number(lm[1]), f = lm[2].startsWith('c') ? 'cm' : 'in', to = lm[3].startsWith('c') ? 'cm' : 'in';
+          if (f === 'in' && to === 'cm') return `${v} in = ${Math.round(v * 2.54 * 100) / 100} cm`;
+          if (f === 'cm' && to === 'in') return `${v} cm = ${Math.round((v / 2.54) * 100) / 100} in`;
+        }
+        const hm = low.match(/(\d+(?:\.\d+)?)\s*(ft|foot|feet|m|meter|meters)\s*(?:to|in|into)\s*(ft|foot|feet|m|meter|meters)/);
+        if (hm) {
+          const v = Number(hm[1]), f = hm[2].startsWith('f') ? 'ft' : 'm', to = hm[3].startsWith('f') ? 'ft' : 'm';
+          if (f === 'ft' && to === 'm') return `${v} ft = ${Math.round(v * 0.3048 * 100) / 100} m`;
+          if (f === 'm' && to === 'ft') return `${v} m = ${Math.round(v * 3.28084 * 100) / 100} ft`;
+        }
+        const km = low.match(/(\d+(?:\.\d+)?)\s*(cup|cups|ml|milliliters?)\s*(?:to|in|into)\s*(cup|cups|ml|milliliters?)/);
+        if (km) {
+          const v = Number(km[1]), f = km[2].startsWith('c') ? 'cup' : 'ml', to = km[3].startsWith('c') ? 'cup' : 'ml';
+          if (f === 'cup' && to === 'ml') return `${v} ${v === 1 ? 'cup' : 'cups'} = ${Math.round(v * 236.588)} ml`;
+          if (f === 'ml' && to === 'cup') return `${v} ml = ${Math.round((v / 236.588) * 100) / 100} cups`;
+        }
+        const ozm = low.match(/(\d+(?:\.\d+)?)\s*(oz|ounce|ounces|g|gram|grams)\s*(?:to|in|into)\s*(oz|ounce|ounces|g|gram|grams)/);
+        if (ozm) {
+          const v = Number(ozm[1]), f = ozm[2].startsWith('o') ? 'oz' : 'g', to = ozm[3].startsWith('o') ? 'oz' : 'g';
+          if (f === 'oz' && to === 'g') return `${v} oz = ${Math.round(v * 28.3495 * 10) / 10} g`;
+          if (f === 'g' && to === 'oz') return `${v} g = ${Math.round((v / 28.3495) * 100) / 100} oz`;
+        }
         return null;
       }
+      function sierraFormatReminders(sm) {
+        if (!sm.reminders.length) return '';
+        return sm.reminders.map((r, i) => `${r.done ? '✅' : '▫️'} ${i + 1}. ${r.text}${r.due ? ` (${r.due})` : ''}`).join('\n');
+      }
+      function sierraBuildBriefing() {
+        const nm = sierraName();
+        const dp = sierraDayPart();
+        const greet = dp === 'morning' ? 'Good morning' : dp === 'afternoon' ? 'Good afternoon' : dp === 'evening' ? 'Good evening' : 'Hey';
+        const unreadDms = (state.convs || []).reduce((sum, c) => sum + (Number(c?.unread) || 0), 0);
+        const dmSenders = (state.convs || []).filter(c => (Number(c?.unread) || 0) > 0).map(c => c.name.split(' ')[0]).slice(0, 3);
+        const unreadNotifs = (state.notifs || []).filter(n => n && !n.read).length;
+        const reqCount = Array.isArray(state.incomingFriendIds) ? state.incomingFriendIds.length : 0;
+        const sm = ensureSierraMemory();
+        const openTasks = sm.reminders.filter(r => !r.done);
+        const latestPost = (state.posts || []).find(p => p && p.name && p.body);
+        const lines = [];
+        lines.push(unreadDms > 0
+          ? `• Messages: ${unreadDms} unread (${dmSenders.join(', ')}${unreadDms > dmSenders.length ? '…' : ''})`
+          : '• Messages: All caught up!');
+        lines.push(unreadNotifs > 0
+          ? `• Notifications: ${unreadNotifs} new waiting for you`
+          : '• Notifications: Zero unread right now');
+        if (reqCount > 0) lines.push(`• Friend requests: ${reqCount} ${reqCount === 1 ? 'person wants' : 'people want'} to connect`);
+        lines.push(openTasks.length > 0
+          ? `• Your list: ${openTasks.length} open ${openTasks.length === 1 ? 'task' : 'tasks'} (next: “${clean(openTasks[0].text, 38)}”)`
+          : '• Your list: Clear — nothing pending!');
+        if (latestPost) lines.push(`• Fresh on Home: ${latestPost.name} posted about “${clean(latestPost.mediaLbl || latestPost.body, 40)}”`);
+        lines.push(`• Circles: ${(state.circles || []).length} active communities`);
+        const action = unreadDms > 0
+          ? { type: 'open_messages', label: `Open Messages (${unreadDms})` }
+          : reqCount > 0
+            ? { type: 'open_people', label: 'View Friend Requests' }
+            : unreadNotifs > 0
+              ? { type: 'open_notifications', label: 'Open Notifications' }
+              : { type: 'open_home', label: 'Go to Home Feed' };
+        return {
+          text: `${greet}${nm ? `, ${nm}` : ''}! Here’s your quick Sparzi catch-up:\n\n${lines.join('\n')}\n\nWhat do you want to tackle first?`,
+          action,
+          followUps: openTasks.length ? ['Show my reminders', 'Write a post idea', 'Plan my day'] : ['Remind me to check in tonight', 'Write a post idea', 'Find a Circle']
+        };
+      }
+      const SIERRA_JOKES = [
+        'Why did the scarecrow win an award? Because he was outstanding in his field — honestly, respect the hustle. 😄',
+        'I told my friend I was reading a book on anti-gravity. Now I literally can’t put it down.',
+        'Why don’t skeletons fight each other? They just don’t have the guts for it.',
+        'What do you call fake spaghetti? An impasta. (I’ll see myself out 😂)',
+        'Why did the bicycle fall over? It was two-tired — relatable on a weekday, honestly.'
+      ];
+      const SIERRA_FACTS = [
+        'Octopuses have three hearts — and two of them actually stop beating when they swim. Pretty wild.',
+        'Honey never truly spoils! Archaeologists have found edible honey inside tombs thousands of years old.',
+        'Bananas are technically berries, while strawberries aren’t. Botany loves keeping us guessing.',
+        'A day on Venus is longer than a year on Venus — it spins super slowly compared to its orbit.',
+        'Sea otters hold hands while they sleep so they don’t drift apart. Peak cozy energy.'
+      ];
       function generateSparkAiReply(raw) {
         const textRaw = String(raw || '').trim();
-        const t = textRaw.toLowerCase();
+        const t = textRaw.toLowerCase().trim();
         const m = ensureSparkSearchMl();
+        const sm = ensureSierraMemory();
         const topLearned = ai2Suggestions(4);
-        const topTopic = topLearned[0] || 'sunset';
+        const topTopic = sm.lastTopic || topLearned[0] || 'sunset';
+        const nm = sierraMaybeName(0.5);
+        const nmTag = nm ? `, ${nm}` : '';
+        const finish = (intent, reply, extra = {}) => {
+          sierraRecordTurn(intent, extra.topic || '', extra.mood || '', textRaw);
+          return reply;
+        };
 
         // 1. Safety & Privacy Shield (fail-safe youth protection)
-        if (/(\b\d{3}[-.\s]?\d{3}[-.\s]?\d{4}\b|\b\S+@\S+\.\S+\b)/.test(textRaw)) {
-          return {
-            text: 'Safety Shield: Please don’t share phone numbers, emails, or personal contact info. Sparzi keeps chats private and youth-safe.',
+        if (sierraHasPii(textRaw)) {
+          return finish('safety', {
+            text: `Just looking out for you${nmTag} — please don’t share phone numbers, emails, passwords, or private contact info in chat. I’m here to help while keeping your info totally safe.`,
             action: { type: 'settings', label: 'Review Safety Settings' },
-            followUps: ['Safety tips', 'How Spark Shield works']
-          };
+            followUps: ['How Spark Shield works', 'Catch me up']
+          });
         }
-        if (/(hurt myself|suicide|self.?harm|kill myself)/.test(t)) {
-          return {
-            text: 'You matter, and you don’t have to carry this alone. Please reach out to a trusted adult, friend, or call/text 988 (free, confidential, 24/7 crisis support).',
-            action: { type: 'settings', label: 'Safety & Support' },
-            followUps: ['Safety tips']
-          };
+        if (/(hurt myself|suicide|self.?harm|kill myself|end my life|want to die)/.test(t)) {
+          return finish('support_crisis', {
+            text: `Hey${nmTag} — I’m really glad you spoke up, and you don’t have to carry this alone. You matter more than you know.\n\nPlease talk to a trusted adult, parent, school counselor, or close friend right now, or call/text **988** (free, private, 24/7 support in the US & Canada — or text HOME to 741741).`,
+            action: { type: 'settings', label: 'Safety & Support Info' },
+            followUps: ['Can we talk softly?', 'Safety tips']
+          }, { mood: 'distress' });
         }
 
-        // 2. Safe Built-In Math Calculator (no eval)
+        // 2. Name & Personal Memory Controls
+        const nameMatch = textRaw.match(/^(?:call me|my name is|you can call me|i go by)\s+([a-z][a-z'\-]{1,22})$/i);
+        if (nameMatch) {
+          const picked = nameMatch[1].charAt(0).toUpperCase() + nameMatch[1].slice(1);
+          sm.preferredName = picked;
+          saveSoon();
+          return finish('set_name', {
+            text: sierraPick('setname', [
+              `Got it — I’ll call you ${picked} from now on! Nice to properly know you, ${picked}. What’s on your mind today?`,
+              `Love that — ${picked} it is! I’ll remember that. Anything I can help you with right now, ${picked}?`
+            ]),
+            followUps: ['Catch me up', 'Remind me to stretch later', 'Plan my day']
+          });
+        }
+        if (/(forget everything|clear (?:my )?memory|wipe (?:my )?memory|forget all facts)/.test(t)) {
+          sm.facts = [];
+          sm.reminders = [];
+          sm.notes = [];
+          sm.preferredName = '';
+          sm.lastMood = '';
+          sm.lastIntent = '';
+          saveSoon();
+          return finish('forget_all', {
+            text: 'All wiped clean — I cleared your saved name, facts, notes, and reminders. Fresh start whenever you’re ready!',
+            followUps: ['Catch me up', 'Write a post idea']
+          });
+        }
+        const forgetMatch = textRaw.match(/^forget\s+(?:that\s+|about\s+)?(.{2,60})$/i);
+        if (forgetMatch) {
+          const needle = forgetMatch[1].trim().toLowerCase().replace(/[.!?]+$/, '');
+          const before = sm.facts.length + sm.notes.length;
+          sm.facts = sm.facts.filter(f => !f.text.toLowerCase().includes(needle));
+          sm.notes = sm.notes.filter(n => !n.text.toLowerCase().includes(needle));
+          saveSoon();
+          const removed = before - (sm.facts.length + sm.notes.length);
+          return finish('forget_one', {
+            text: removed > 0
+              ? `Done — I forgot anything matching “${clean(needle, 32)}” (${removed} ${removed === 1 ? 'item' : 'items'} removed).`
+              : `I didn’t have anything saved matching “${clean(needle, 32)}”. Want to see what I remember instead?`,
+            followUps: ['What do you remember about me?', 'Show my reminders']
+          });
+        }
+        if (/(what do you remember|my memory|what do you know about me|saved facts)/.test(t)) {
+          const lines = [];
+          if (sm.preferredName) lines.push(`• Preferred name: ${sm.preferredName}`);
+          sm.facts.forEach(f => lines.push(`• ${f.text}`));
+          if (!lines.length && !sm.reminders.length && !sm.notes.length) {
+            return finish('show_memory', {
+              text: `We’re just getting started${nmTag}! You can say things like “Call me Alex”, “Remember I love iced matcha”, or “Remind me to study at 6pm” and I’ll keep track for you.`,
+              followUps: ['Remember I love cozy music', 'Remind me to drink water', 'Catch me up']
+            });
+          }
+          const extra = [];
+          const _openR = sm.reminders.filter(r => !r.done).length;
+          if (_openR > 0) extra.push(`${_openR} open ${_openR === 1 ? 'reminder' : 'reminders'}`);
+          if (sm.notes.length) extra.push(`${sm.notes.length} saved ${sm.notes.length === 1 ? 'note' : 'notes'}`);
+          return finish('show_memory', {
+            text: `Here’s what I remember about you${nmTag}:\n${lines.length ? lines.join('\n') : '• No personal facts saved yet'}${extra.length ? `\n\nPlus I’m holding ${extra.join(' and ')} for you.` : ''}\n\nSay “forget …” anytime to remove something.`,
+            followUps: ['Show my reminders', 'Show my notes', 'Catch me up']
+          });
+        }
+        const remFact = textRaw.match(/^(?:remember(?:\s+that)?|don'?t forget(?:\s+that)?|keep in mind(?:\s+that)?)\s+(.{3,100})$/i);
+        if (remFact && !/^to\s+/i.test(remFact[1].trim())) {
+          const fact = remFact[1].trim();
+          const saved = sierraRememberFact(fact);
+          return finish('save_fact', {
+            text: saved
+              ? `Locked in${nmTag} — I’ll remember “${clean(fact, 80)}”. Anything else you want me to keep in mind?`
+              : `Got that already noted${nmTag} (or I skipped it to keep private info safe)! Want to check what I remember?`,
+            followUps: ['What do you remember about me?', 'Catch me up']
+          });
+        }
+
+        // 3. Personal Reminders & To-Do List Manager
+        const clearDone = /(clear|delete|remove)\s+(?:all\s+)?(?:completed|done)\s*(?:tasks?|reminders?|items?|list)?/.test(t);
+        if (clearDone) {
+          const before = sm.reminders.length;
+          sm.reminders = sm.reminders.filter(r => !r.done);
+          saveSoon();
+          const gone = before - sm.reminders.length;
+          return finish('reminders_clear_done', {
+            text: gone > 0
+              ? `Nice and tidy — cleared ${gone} completed ${gone === 1 ? 'task' : 'tasks'}. ${sm.reminders.length ? `Here’s what’s left:\n${sierraFormatReminders(sm)}` : 'Your list is wide open now!'}`
+              : 'You don’t have any completed tasks to clear right now.',
+            followUps: ['Show my reminders', 'Catch me up']
+          });
+        }
+        if (/(clear|delete|remove)\s+(?:all|every)\s+(?:my\s+)?(?:reminders?|tasks?|to[\s-]?dos?)/.test(t)) {
+          sm.reminders = [];
+          saveSoon();
+          return finish('reminders_clear_all', {
+            text: 'Cleared your entire to-do & reminder list — clean slate!',
+            followUps: ['Remind me to relax today', 'Catch me up']
+          });
+        }
+        const doneMatch = textRaw.match(/^(?:mark|check off|complete|finish|done with|i finished|i did)\s+(.{1,60})$/i);
+        if (doneMatch && sm.reminders.length) {
+          const target = doneMatch[1].trim().replace(/\s+(?:as\s+)?(?:done|complete|finished)$/i, '').replace(/^#/, '');
+          let hit = null;
+          if (/^\d+$/.test(target)) {
+            const idx = Number(target) - 1;
+            if (idx >= 0 && idx < sm.reminders.length) hit = sm.reminders[idx];
+          } else {
+            const lowT = target.toLowerCase();
+            hit = sm.reminders.find(r => !r.done && r.text.toLowerCase().includes(lowT)) || sm.reminders.find(r => r.text.toLowerCase().includes(lowT));
+          }
+          if (hit) {
+            hit.done = true;
+            saveSoon();
+            const left = sm.reminders.filter(r => !r.done).length;
+            return finish('reminder_done', {
+              text: `Awesome job knocking out “${hit.text}”${nmTag}! ${left ? `You’ve got ${left} left on your list:\n${sierraFormatReminders(sm)}` : 'That was the last thing on your list — you crushed it! 🎉'}`,
+              followUps: left ? ['Show my reminders', 'Clear completed tasks'] : ['Catch me up', 'Plan my day']
+            });
+          }
+        }
+        const delRem = textRaw.match(/^(?:delete|remove)\s+(?:reminder|task|item)?\s*#?(\d+)$/i);
+        if (delRem && sm.reminders.length) {
+          const idx = Number(delRem[1]) - 1;
+          if (idx >= 0 && idx < sm.reminders.length) {
+            const [rem] = sm.reminders.splice(idx, 1);
+            saveSoon();
+            return finish('reminder_del', {
+              text: `Removed “${rem.text}” from your list. ${sm.reminders.length ? `\n${sierraFormatReminders(sm)}` : 'Your list is empty now.'}`,
+              followUps: ['Show my reminders', 'Catch me up']
+            });
+          }
+        }
+        const addRem = textRaw.match(/^(?:remind me(?:\s+to)?|add\s+reminder\s*:?|to[\s-]?do\s*:?|add\s+task\s*:?|add\s+(?!hashtags?|emojis?)(.+?)\s+to\s+(?:my\s+)?(?:list|to[\s-]?do|tasks?|reminders?))\s*(.*)$/i);
+        if (addRem) {
+          const bodyRaw = (addRem[1] ? `${addRem[1]} ${addRem[2] || ''}` : addRem[2]).trim();
+          const dueM = bodyRaw.match(/\s+(?:at|by|on|tomorrow|tonight|this evening|this afternoon|later|in\s+\d+\s*(?:min|mins|minutes?|hr|hrs|hours?))\s*([^,.!?]{0,24})$/i);
+          let due = '';
+          let taskTxt = bodyRaw;
+          if (dueM) {
+            due = clean(dueM[0].trim(), 28);
+            taskTxt = bodyRaw.slice(0, dueM.index).trim() || bodyRaw;
+          }
+          taskTxt = clean(taskTxt.replace(/^to\s+/i, '').replace(/[.!?]+$/, ''), 90);
+          if (taskTxt && taskTxt.length >= 2) {
+            sm.reminders.push({ id: `rm-${Date.now()}`, text: taskTxt, due, done: false, at: Date.now() });
+            if (sm.reminders.length > 30) sm.reminders = sm.reminders.slice(-30);
+            saveSoon();
+            const openCnt = sm.reminders.filter(r => !r.done).length;
+            return finish('reminder_add', {
+              text: `Got it on your list${nmTag}!\n• ${taskTxt}${due ? ` (${due})` : ''}\n\nYou now have ${openCnt} open ${openCnt === 1 ? 'item' : 'items'} saved right on your device. Just tell me “mark ${sm.reminders.length} done” when you finish it!`,
+              followUps: ['Show my reminders', `Mark ${sm.reminders.length} done`, 'Catch me up']
+            });
+          }
+        }
+        if (/(show|view|check|list|what(?:'s| is) on|read)\s+(?:my\s+)?(?:reminders?|to[\s-]?dos?|tasks?|list)|^(?:my\s+)?(?:reminders?|to[\s-]?dos?|tasks?)\??$/i.test(t)) {
+          if (!sm.reminders.length) {
+            return finish('reminders_show', {
+              text: `Your list is totally clear right now${nmTag}! Want to add something? Just say “Remind me to …” or “Add … to my list.”`,
+              followUps: ['Remind me to drink water', 'Remind me to check messages at 6pm', 'Catch me up']
+            });
+          }
+          const openCnt = sm.reminders.filter(r => !r.done).length;
+          return finish('reminders_show', {
+            text: `Here’s your list (${openCnt} open · ${sm.reminders.length} total):\n${sierraFormatReminders(sm)}\n\nSay “mark 1 done” or “clear completed tasks” anytime.`,
+            followUps: [`Mark 1 done`, 'Clear completed tasks', 'Catch me up']
+          });
+        }
+
+        // 4. Quick Personal Notes
+        const addNote = textRaw.match(/^(?:save (?:a )?note\s*:?|note\s*:|take a note\s*:?|write down\s*:?)\s*(.{2,140})$/i);
+        if (addNote) {
+          const nt = clean(addNote[1].trim(), 130);
+          if (!sierraHasPii(nt)) {
+            sm.notes.push({ id: `nt-${Date.now()}`, text: nt, at: new Date().toLocaleDateString() });
+            if (sm.notes.length > 24) sm.notes = sm.notes.slice(-24);
+            saveSoon();
+            return finish('note_add', {
+              text: `Saved that note for you${nmTag}:\n“${nt}”\n\nAsk “show my notes” anytime you want it back.`,
+              followUps: ['Show my notes', 'Write a post idea', 'Catch me up']
+            });
+          }
+        }
+        if (/(show|view|read|list|check)\s+(?:my\s+)?notes?|^my notes\??$/i.test(t)) {
+          if (!sm.notes.length) {
+            return finish('notes_show', {
+              text: `No notes saved yet${nmTag}. Try saying “Note: weekend picnic ideas” whenever a thought pops up!`,
+              followUps: ['Note: try a new café this week', 'Catch me up']
+            });
+          }
+          return finish('notes_show', {
+            text: `Your saved notes (${sm.notes.length}):\n${sm.notes.map((n, i) => `${i + 1}. ${n.text}`).join('\n')}`,
+            followUps: ['Show my reminders', 'Catch me up']
+          });
+        }
+
+        // 5. Live Sparzi Daily Briefing / Catch-Up
+        if (/(catch me up|daily briefing|my briefing|morning briefing|what(?:'s| is) new|what did i miss|unread messages?|any messages?|any notifications?|summarize my feed|status update)/.test(t)) {
+          return finish('briefing', sierraBuildBriefing());
+        }
+
+        // 6. Time, Date & Countdowns
+        if (/(what time|current time|time is it|what day|today'?s date|what(?:'s| is) the date)/.test(t)) {
+          const now = new Date();
+          const timeStr = now.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+          const dateStr = now.toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+          return finish('time', {
+            text: `It’s **${timeStr}** on **${dateStr}**${nmTag}. Hope your ${sierraDayPart()} is going smoothly!`,
+            followUps: ['Catch me up', 'Show my reminders', 'How many days until the weekend?']
+          });
+        }
+        const daysUntil = t.match(/how many days (?:until|till|left until|to)\s+(.+?)[\?\.!]*$/i);
+        if (daysUntil) {
+          const target = daysUntil[1].trim().replace(/^the\s+/, '');
+          const now = new Date();
+          const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+          let tgt = null, label = target;
+          const wd = ['sunday','monday','tuesday','wednesday','thursday','friday','saturday'];
+          const wi = wd.findIndex(d => target.startsWith(d));
+          if (target.includes('weekend') || target.startsWith('saturday')) {
+            const diff = (6 - now.getDay() + 7) % 7 || 7;
+            tgt = new Date(startOfToday.getTime() + diff * 86400000); label = 'the weekend';
+          } else if (wi >= 0) {
+            const diff = (wi - now.getDay() + 7) % 7 || 7;
+            tgt = new Date(startOfToday.getTime() + diff * 86400000); label = wd[wi][0].toUpperCase() + wd[wi].slice(1);
+          } else if (target.includes('new year')) {
+            tgt = new Date(now.getFullYear() + 1, 0, 1); label = `New Year’s Day ${now.getFullYear() + 1}`;
+          } else if (target.includes('christmas')) {
+            let y = now.getFullYear(); tgt = new Date(y, 11, 25); if (tgt < startOfToday) tgt = new Date(y + 1, 11, 25); label = 'Christmas';
+          } else if (target.includes('halloween')) {
+            let y = now.getFullYear(); tgt = new Date(y, 9, 31); if (tgt < startOfToday) tgt = new Date(y + 1, 9, 31); label = 'Halloween';
+          } else if (target.includes('valentine')) {
+            let y = now.getFullYear(); tgt = new Date(y, 1, 14); if (tgt < startOfToday) tgt = new Date(y + 1, 1, 14); label = 'Valentine’s Day';
+          }
+          if (tgt) {
+            const d = Math.round((tgt - startOfToday) / 86400000);
+            return finish('countdown', {
+              text: d === 0 ? `${label} is literally today! 🎉` : d === 1 ? `${label} is **tomorrow** — just 1 day away!` : `There ${d === 1 ? 'is' : 'are'} **${d} days** until ${label}.`,
+              followUps: ['Catch me up', 'Show my reminders', 'Plan my weekend']
+            });
+          }
+        }
+
+        // 7. Tip & Bill Split Calculator
+        const tipM = textRaw.match(/(\d+(?:\.\d+)?)\s*%\s*tip\s*(?:on|for)?\s*\$?(\d+(?:\.\d+)?)/i);
+        if (tipM) {
+          const pct = Number(tipM[1]), amt = Number(tipM[2]);
+          const tip = Math.round(amt * (pct / 100) * 100) / 100;
+          const total = Math.round((amt + tip) * 100) / 100;
+          return finish('math_tip', {
+            text: `Quick breakdown for $${amt.toFixed(2)} at ${pct}%:\n• Tip: $${tip.toFixed(2)}\n• Total: $${total.toFixed(2)}`,
+            followUps: [`Split $${total.toFixed(2)} 2 ways`, 'Catch me up']
+          });
+        }
+        const splitM = textRaw.match(/split\s*\$?(\d+(?:\.\d+)?)\s*(?:between|by|among|into)?\s*(\d+)\s*(?:ways?|people|friends)?/i);
+        if (splitM && Number(splitM[2]) > 0) {
+          const amt = Number(splitM[1]), ways = Number(splitM[2]);
+          const each = Math.round((amt / ways) * 100) / 100;
+          return finish('math_split', {
+            text: `Splitting $${amt.toFixed(2)} across ${ways} ${ways === 1 ? 'person' : 'people'} comes out to **$${each.toFixed(2)} each**.`,
+            followUps: [`20% tip on $${amt.toFixed(2)}`, 'Catch me up']
+          });
+        }
+
+        // 8. Safe Built-In Math Calculator (no eval)
         const mathCand = textRaw.replace(/^(?:what(?:'s| is)|calculate|compute|solve|eval)\s+/i, '').replace(/\?+$/, '').replace(/×/g, '*').replace(/÷/g, '/').replace(/\bx\b/gi, '*').trim();
         if (/[\d]\s*[+\-*/%]\s*[\d(]/.test(mathCand) && /^[\d\s+\-*/().%]+$/.test(mathCand)) {
           const val = sierraSafeMath(mathCand);
           if (val !== null) {
-            return {
-              text: `Here’s the calculation:\n• ${mathCand} = ${val}\n\nNeed another calculation or a quick unit conversion?`,
-              followUps: ['Convert 72 F to C', 'Convert 5 miles to km', `Write a post about ${topTopic}`]
-            };
+            return finish('math', {
+              text: `${mathCand} = **${val}**${nmTag}.\n\nWant me to run another one or convert a unit?`,
+              followUps: ['Convert 72 F to C', '20% tip on $48', 'Convert 2 cups to ml']
+            });
           }
         }
 
-        // 3. Unit Conversions (°F/°C, mi/km, lbs/kg)
+        // 9. Expanded Unit Conversions (°F/°C, mi/km, lbs/kg, in/cm, ft/m, cups/ml, oz/g)
         const unitAns = sierraUnitConvert(textRaw);
         if (unitAns) {
-          return {
-            text: `Converted:\n• ${unitAns}\n\nWant to convert another measurement or brainstorm a post?`,
-            followUps: ['Convert 10 km to miles', 'Convert 20 C to F', '30s Reel script']
-          };
+          return finish('convert', {
+            text: `That comes out to **${unitAns}**.`,
+            followUps: ['Convert 10 km to miles', 'Convert 20 C to F', 'Convert 12 oz to g']
+          });
         }
 
-        // 4. Multi-turn Draft Refinements (shorter/longer/funnier/emojis/chill/inspirational/Reel/hashtags/fresh)
-        if (m.lastDraft && /(shorter|concise|brief|longer|expand|detail|funn(?:y|ier)|humor|playful|witty|emoji|emojis|chill|calm|cozy|inspir|motivat|reel|script|hashtag|more tag|rewrite|another|polish|try again)/.test(t) && !/(?:write|draft|create)\s+(?:a\s+)?(?:post|poll|bio|reel)/i.test(t)) {
+        // 10. Coin Flip / Random Number / Jokes / Fun Facts / Motivation
+        if (/(flip a coin|heads or tails|coin flip)/.test(t)) {
+          const res = Math.random() < 0.5 ? 'Heads' : 'Tails';
+          return finish('coin', { text: `Flipping… it landed on **${res}**!`, followUps: ['Flip a coin', 'Pick a number 1 to 10'] });
+        }
+        const rngM = t.match(/pick a (?:random )?number (?:between |from )?(\d+)\s*(?:to|and|-)\s*(\d+)/);
+        if (rngM) {
+          const lo = Math.min(Number(rngM[1]), Number(rngM[2])), hi = Math.max(Number(rngM[1]), Number(rngM[2]));
+          const pick = lo + Math.floor(Math.random() * (hi - lo + 1));
+          return finish('rng', { text: `I’m feeling **${pick}**!`, followUps: ['Flip a coin', 'Tell me a joke'] });
+        }
+        if (/(tell me a joke|make me laugh|say something funny|\bjoke\b)/.test(t)) {
+          sm.lastJokeIdx = (sm.lastJokeIdx + 1) % SIERRA_JOKES.length;
+          saveSoon();
+          return finish('joke', {
+            text: SIERRA_JOKES[sm.lastJokeIdx],
+            followUps: ['Another one!', 'Tell me a fun fact', 'Catch me up']
+          });
+        }
+        if (/(fun fact|random fact|interesting fact|teach me something|did you know)/.test(t)) {
+          sm.lastFactIdx = (sm.lastFactIdx + 1) % SIERRA_FACTS.length;
+          saveSoon();
+          return finish('fact', {
+            text: `Here’s a cool one: ${SIERRA_FACTS[sm.lastFactIdx]}`,
+            followUps: ['Another one!', 'Tell me a joke', `Write a post about ${topTopic}`]
+          });
+        }
+
+        // 11. Subtle Auto-Memory for Safe Natural Shares ("my dog is named ...", "i love ...")
+        const petAuto = textRaw.match(/\bmy\s+(dog|cat|puppy|kitten|pet|rabbit|bird|hamster)(?:'s\s+name\s+is|\s+is\s+named|\s+is\s+called)\s+([a-z][a-z'\-]{1,18})/i);
+        if (petAuto) sierraRememberFact(`Has a ${petAuto[1].toLowerCase()} named ${petAuto[2].charAt(0).toUpperCase() + petAuto[2].slice(1)}`);
+        const favAuto = textRaw.match(/\bmy\s+fav(?:orite|ourite)\s+([a-z\s]{2,18})\s+is\s+([a-z0-9\s'\-]{2,26})/i);
+        if (favAuto) sierraRememberFact(`Favorite ${favAuto[1].trim().toLowerCase()} is ${favAuto[2].trim()}`);
+
+        // 12. Real Human Empathy & Everyday Mood Check-Ins
+        if (/(stressed|overwhelmed|anxious|nervous|freaking out|panicking|worried|big test|exam tomorrow|job interview)/.test(t)) {
+          const aboutExam = /(test|exam|quiz|interview|presentation|speech)/.test(t);
+          return finish('mood_stress', {
+            text: aboutExam
+              ? `It makes total sense to feel nervous before something you care about${nmTag}. Try taking one slow breath in for 4, hold for 4, out for 6 — then pick just **one** small thing to review so it feels manageable.\n\nWant me to help break down a quick 15-minute study plan, or just chat it out?`
+              : sierraPick('stress', [
+                  `Take a breath with me for a second${nmTag} — sounds like you’re carrying a lot right now. You don’t have to solve everything tonight. Want to offload your top 2 things onto a list so I can hold them for you?`,
+                  `I hear you${nmTag}, feeling overwhelmed is exhausting. What’s the heaviest thing on your plate right now? We can shrink it into one tiny step together.`
+                ]),
+            followUps: ['Make a quick 15-min plan', 'Add a task to my list', 'Tell me a joke']
+          }, { mood: 'stressed' });
+        }
+        if (/(tired|exhausted|sleepy|burnt out|burned out|drained|can'?t sleep|insomnia|rough sleep|long day)/.test(t)) {
+          return finish('mood_tired', {
+            text: sierraPick('tired', [
+              `Long one, huh${nmTag}? Honestly, you don’t have to push through everything at 100% right now. Grab a sip of water, drop your shoulders, and give yourself permission to slow down tonight.`,
+              `That drained feeling hits hard. If you can, wrap up only the one must-do and leave the rest for tomorrow — I can put it on your reminder list so you don’t keep looping on it.`
+            ]),
+            followUps: ['Remind me tomorrow morning', 'Watch a calm 20s Reel', 'Give me a relaxing idea']
+          }, { mood: 'tired' });
+        }
+        if (/(feeling sad|really sad|feeling down|lonely|miss my|had a bad day|rough day|bummed out|heartbroken|crying)/.test(t)) {
+          return finish('mood_sad', {
+            text: `I’m really sorry today’s been heavy${nmTag}. You don’t have to force a smile or rush fixing it — I’m happy to just sit here and listen if you want to vent, or I can distract you with something light.`,
+            followUps: ['Let me vent', 'Tell me a fun fact', 'Tell me a joke']
+          }, { mood: 'sad' });
+        }
+        if (/(excited|so happy|great day|best day|good news|i passed|i won|got the job|got accepted|proud of myself|nailed it)/.test(t)) {
+          return finish('mood_happy', {
+            text: sierraPick('happy', [
+              `YESSS!! Seriously proud of you${nmTag} 🎉 You earned every bit of that — soak it in! Tell me all about it, or want to celebrate with a quick post for your friends?`,
+              `That literally made my day to hear${nmTag}! 🙌 Big congrats — what’s the highlight you’re most excited about?`
+            ]),
+            followUps: ['Draft a celebratory post', 'Draft a text to a friend', 'Catch me up']
+          }, { mood: 'happy' });
+        }
+        if (/(i'?m bored|so bored|nothing to do|entertain me)/.test(t)) {
+          return finish('mood_bored', {
+            text: sierraPick('bored', [
+              `Let’s fix that${nmTag}! We can: (1) check out fresh Circles & 20s Reels, (2) brainstorm a fun poll to stir up your feed, or (3) play a quick round of trivia/fun facts. What sounds best?`,
+              `Slow ${sierraDayPart()}? Want a cool fun fact, a fresh 20s Reel to watch, or a quick creative prompt for your Circle?`
+            ]),
+            action: { type: 'open_watch', label: 'Watch 20s Reels' },
+            followUps: ['Tell me a fun fact', 'Create a poll', 'Find a Circle']
+          }, { mood: 'bored' });
+        }
+        if (/(what should i eat|hungry|dinner idea|lunch idea|breakfast idea|snack idea|meal idea)/.test(t)) {
+          const dp = sierraDayPart();
+          const meal = dp === 'morning'
+            ? '• Quick: Greek yogurt bowl with berries & honey\n• Cozy: Avocado toast with a soft egg\n• Grab-and-go: Peanut butter banana smoothie'
+            : dp === 'afternoon'
+              ? '• Fresh: Crispy wrap with veggies & hummus\n• Warm: Grilled cheese + tomato soup\n• Fast: Rice bowl with edamame, egg & sesame sauce'
+              : '• Comfort: Garlic butter pasta with parmesan & spinach\n• Easy: Sheet-pan tacos or quesadillas\n• Cozy: Ramen upgraded with a soft egg & scallions';
+          return finish('food', {
+            text: `For a ${dp} craving${nmTag}, here are 3 easy wins:\n${meal}\n\nCraving sweet, savory, or super fast?`,
+            followUps: ['Something super fast', 'Compare pasta vs tacos', 'Add groceries to my list']
+          });
+        }
+        if (/(motivat|pep talk|encourage me|believe in me|i can'?t do this|procrastinat)/.test(t)) {
+          return finish('motivate', {
+            text: `Listen${nmTag}: you don’t need a massive burst of motivation right now — just **5 honest minutes** to break the seal. Progress beats perfection every single time, and you’ve handled hard days before.\n\nWhat’s one tiny thing you can start right this second?`,
+            followUps: ['Make a quick 15-min plan', 'Add a task to my list', 'Catch me up']
+          });
+        }
+
+        // 13. Draft a Message / Text / Reply to a Friend
+        const msgDraft = textRaw.match(/(?:draft|write|help me write|help me send)\s+(?:a\s+)?(?:nice\s+|sweet\s+|short\s+|funny\s+|polite\s+)?(?:text|message|dm|reply|birthday message|apology)(?:\s+to\s+([a-z0-9\s]{1,22}))?(?:\s+(?:saying|about|for)\s+(.{2,80}))?/i);
+        if (msgDraft) {
+          const who = msgDraft[1] ? msgDraft[1].trim() : '';
+          const topic = msgDraft[2] ? msgDraft[2].trim().replace(/[.!?]+$/, '') : '';
+          const isBday = /birthday/i.test(t);
+          const isApology = /apology|sorry/i.test(t);
+          let body = isBday
+            ? `Happy birthday${who ? ` ${who}` : ''}! Hope your day is full of good food, laughs, and zero stress — so grateful to know you! 🎉`
+            : isApology
+              ? `Hey${who ? ` ${who}` : ''}, I’ve been thinking about earlier and I’m really sorry for how that came across. You matter a lot to me — hope we’re good.`
+              : topic
+                ? `Hey${who ? ` ${who}` : ''}! Just wanted to reach out about ${topic} — hope you’re having a really good ${sierraDayPart()}! Let me know what you think 😊`
+                : `Hey${who ? ` ${who}` : ''}! Was just thinking about you — how’s your ${sierraDayPart()} going?`;
+          sm.lastDraftText = body;
+          return finish('draft_msg', {
+            text: `Here’s a natural draft you can tweak or copy:\n\n“${body}”\n\nWant me to make it shorter, warmer, or funnier?`,
+            action: { type: 'open_messages', label: 'Open Messages' },
+            followUps: ['Make it shorter', 'Make it funnier', 'Add emojis']
+          });
+        }
+
+        // 14. Smart Multi-Turn Follow-Ups ("yes", "another one", "tell me more", "that helped")
+        if (/^(another( one)?|one more|more please|keep going|give me another)[!.\?]*$/.test(t)) {
+          if (sm.lastIntent === 'joke') {
+            sm.lastJokeIdx = (sm.lastJokeIdx + 1) % SIERRA_JOKES.length;
+            saveSoon();
+            return finish('joke', { text: SIERRA_JOKES[sm.lastJokeIdx], followUps: ['Another one!', 'Tell me a fun fact'] });
+          }
+          if (sm.lastIntent === 'fact') {
+            sm.lastFactIdx = (sm.lastFactIdx + 1) % SIERRA_FACTS.length;
+            saveSoon();
+            return finish('fact', { text: SIERRA_FACTS[sm.lastFactIdx], followUps: ['Another one!', 'Tell me a joke'] });
+          }
+          if (sm.lastIntent === 'post_draft' || sm.lastIntent === 'draft_refine') {
+            const fresh = `Honestly, little ${topTopic} moments are undefeated lately. What’s one thing making your week better?`;
+            m.lastDraft = { body: fresh, tags: `${topTopic} sparzi`, tone: 'cafe', topic: topTopic };
+            saveSoon();
+            return finish('post_draft', {
+              text: `Here’s another angle:\n\n“${fresh}”`,
+              action: { type: 'use_draft', label: 'Use Draft in Create Post', draftBody: fresh, tags: m.lastDraft.tags, tone: 'cafe' },
+              followUps: ['Make it shorter', 'Make it funnier', 'Add emojis']
+            }, { topic: topTopic });
+          }
+        }
+        if (/^(that helped|feel better|feeling better|appreciate (it|you)|you'?re the best|love you sierra|you'?re awesome)[!.\?]*$/.test(t)) {
+          return finish('warm_ack', {
+            text: sierraPick('warm', [
+              `Aww, really glad I could help${nmTag} 💚 I’m always right here whenever you need a hand, an idea, or just someone to bounce thoughts off.`,
+              `Anytime${nmTag}! Seriously happy to hear that. Let me know whenever you need me!`
+            ]),
+            followUps: ['Catch me up', 'Show my reminders', 'Write a post idea']
+          });
+        }
+        if (/^(yes|yeah|yep|sure|okay|ok|sounds good|go ahead|tell me more|let me vent|please)[!.\?]*$/.test(t)) {
+          if (sm.lastMood === 'sad' || sm.lastMood === 'stressed' || t === 'let me vent') {
+            return finish('listen', {
+              text: `I’m listening${nmTag} — lay it out however it comes out. No judgment at all.`,
+              followUps: ['Remind me to rest tonight', 'Tell me a joke']
+            }, { mood: sm.lastMood });
+          }
+          if (sm.lastIntent === 'briefing') {
+            return finish('reminders_show', {
+              text: sm.reminders.length ? `Here’s your list:\n${sierraFormatReminders(sm)}` : 'Your list is wide open — tell me anything you want me to track!',
+              followUps: ['Write a post idea', 'Find a Circle']
+            });
+          }
+          return finish('follow_yes', {
+            text: `Awesome${nmTag}! What sounds most helpful right now — catching up on Sparzi, checking your to-do list, or creating something fun together?`,
+            followUps: ['Catch me up', 'Show my reminders', `Write a post about ${topTopic}`]
+          });
+        }
+
+        // 15. Multi-turn Draft Refinements (shorter/longer/funnier/emojis/chill/inspirational/20s Reel/hashtags)
+        if (m.lastDraft && /(shorter|concise|brief|longer|expand|detail|funn(?:y|ier)|humor|playful|witty|emoji|emojis|chill|calm|cozy|inspir|motivat|reel|script|hashtag|more tag|rewrite|polish|try again)/.test(t) && !/(?:write|draft|create)\s+(?:a\s+)?(?:post|poll|bio|reel|text|message)/i.test(t)) {
           let body = m.lastDraft.body;
           let tags = m.lastDraft.tags || `${topTopic} sparzi`;
           const topic = m.lastDraft.topic || topTopic;
@@ -16378,7 +16987,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           } else if (/inspir|motivat/.test(t)) {
             body = `Quick reminder today: ${body} Small moments add up faster than you think.`;
           } else if (/reel|script/.test(t)) {
-            body = `30-Second Reel Script (#${topic}):\n• 0:00–0:03 Hook: Open mid-motion showing ${topic}.\n• 0:03–0:18 Story: 3 quick clips of the vibe & best detail.\n• 0:18–0:30 Wrap: Calm piano + “Would you try this?”`;
+            body = `20-Second Reel Script (#${topic}):\n• 0:00–0:03 Hook: Open mid-motion showing ${topic}.\n• 0:03–0:13 Story: 3 smooth clips of the vibe & best detail.\n• 0:13–0:20 Wrap: Calm piano + “Would you try this?”`;
           } else if (/hashtag|more tag/.test(t)) {
             tags = Array.from(new Set([...ai2Tokenize(tags), ...topLearned, 'sparzi'])).slice(0, 5).join(' ');
           } else {
@@ -16386,186 +16995,217 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           }
           m.lastDraft = { body, tags, tone: m.lastDraft.tone || 'cafe', topic };
           saveSoon();
-          return {
-            text: `Updated version ready:\n\n${body}\n\n#${tags.split(/\s+/).filter(Boolean).join(' #')}`,
+          return finish('draft_refine', {
+            text: `Tweaked it for you:\n\n${body}\n\n#${tags.split(/\s+/).filter(Boolean).join(' #')}`,
             action: { type: 'use_draft', label: 'Use Draft in Create Post', draftBody: body, tags, tone: m.lastDraft.tone },
-            followUps: ['Make it shorter', 'Make it funnier', 'Add emojis', 'Turn into 30s Reel']
-          };
+            followUps: ['Make it shorter', 'Make it funnier', 'Add emojis', 'Turn into 20s Reel']
+          }, { topic });
         }
 
-        // 5. A vs B Comparisons & Decisions
+        // 16. A vs B Comparisons & Decisions
         const cmp = textRaw.match(/(?:should i|compare|difference between|pros and cons of)\s+([^?!.,;]{2,28})\s+(?:vs\.?|versus|or|and)\s+([^?!.,;]{2,28})/i);
         if (cmp) {
           const a = cmp[1].trim(), b = cmp[2].trim();
           m.lastTopic = ai2CleanTok(a) || topTopic;
-          return {
-            text: `${a} vs. ${b} — quick breakdown:\n• ${a}: Best for fast impact and a clean, focused vibe.\n• ${b}: Better for extra depth, storytelling, or replay value.\n• Recommendation: Lead with whichever matches your mood today, and save the other as a follow-up!`,
+          return finish('compare', {
+            text: `Here’s how I’d weigh **${a}** vs. **${b}**${nmTag}:\n• **${a}** — wins for quick energy and keeping things simple.\n• **${b}** — wins if you want more comfort, depth, or replay value.\n\nIf you’re still torn, go with your gut on the one that sounds easiest right now — or let your friends vote!`,
             action: { type: 'use_poll', label: `Create Poll: ${a.slice(0,12)} vs ${b.slice(0,12)}`, pollQ: `Which do you prefer: ${a} or ${b}?`, pollO1: a.slice(0, 28), pollO2: b.slice(0, 28), tags: `${m.lastTopic} poll sparzi` },
-            followUps: [`Write a post about ${a}`, `Create a poll about ${a}`, 'Make it shorter']
-          };
+            followUps: [`Write a post about ${a}`, 'Flip a coin', 'Catch me up']
+          }, { topic: m.lastTopic });
         }
 
-        // 6. Rewrite / Polish / Grammar / Summarize
+        // 17. Rewrite / Polish / Grammar / Summarize
         const rw = textRaw.match(/^(?:rewrite|polish|fix grammar|improve|make nicer|summarize)\s*[:\-]\s*(.+)$/is);
         if (rw) {
           const polished = rw[1].trim().charAt(0).toUpperCase() + rw[1].trim().slice(1).replace(/\s+/g, ' ').replace(/[.!?]*$/, '.');
           m.lastDraft = { body: polished, tags: `${topTopic} sparzi`, tone: 'cafe', topic: topTopic };
           saveSoon();
-          return {
-            text: `Here’s a cleaner, smoother version:\n\n“${polished}”\n\nWant me to make it shorter, warmer, funnier, or add hashtags?`,
+          return finish('polish', {
+            text: `Smoothed that out for you:\n\n“${polished}”\n\nWant me to make it shorter, warmer, funnier, or add hashtags?`,
             action: { type: 'use_draft', label: 'Use in Create Post', draftBody: polished, tags: `${topTopic} sparzi`, tone: 'cafe' },
             followUps: ['Make it shorter', 'Make it funnier', 'Add emojis', 'Add hashtags']
-          };
+          });
         }
 
-        // 7. 30-Second Reel / Video Script Blueprint
+        // 18. 20-Second Reel / Video Script Blueprint (synced to actual 0:20 Reels!)
         if (/(reel|video idea|video script|script|short video)/.test(t)) {
           const vm = textRaw.match(/(?:about|on|for)\s+([a-z0-9\s]{2,28})/i);
-          const topic = vm ? clean(vm[1], 24) : (m.lastTopic || topTopic);
+          const topic = vm ? clean(vm[1], 24) : topTopic;
           const tok = ai2CleanTok(topic.split(/\s+/)[0]) || topTopic;
           const tags = Array.from(new Set([tok, 'reels', 'video', 'sparzi'])).join(' ');
           m.lastTopic = tok;
-          m.lastDraft = { body: `Quick 30s ${topic} reel — sound on for the calm piano! What do you think?`, tags, tone: 'sunset', topic: tok };
+          m.lastDraft = { body: `Quick 20s ${topic} reel — sound on for the calm piano! What do you think?`, tags, tone: 'sunset', topic: tok };
           ai2RecordQuery(topic, [tok]);
-          return {
-            text: `30-Second Reel Blueprint — ${topic}:\n• 0:00–0:03 Hook: Open mid-motion with a bold visual of ${topic}.\n• 0:03–0:18 Story: Cut 3 smooth clips showing setup, best detail & reaction.\n• 0:18–0:30 Wrap: End with “Would you try this?” + calm piano backing.`,
+          return finish('reel_script', {
+            text: `20-Second Reel Blueprint — ${topic}:\n• 0:00–0:03 Hook: Open mid-motion with a crisp visual of ${topic}.\n• 0:03–0:13 Story: 3 smooth shots — setup, best detail & real reaction.\n• 0:13–0:20 Wrap: End with “Would you try this?” + calm piano backing.`,
             action: { type: 'use_draft', label: 'Start Reel Caption', draftBody: m.lastDraft.body, tags, tone: 'sunset' },
             followUps: ['Make it funnier', 'Add emojis', 'Suggest #hashtags', 'Write a post idea']
-          };
+          }, { topic: tok });
         }
 
-        // 8. Interactive Poll Generator
+        // 19. Interactive Poll Generator
         if (/\bpoll\b/.test(t)) {
           const pm = textRaw.match(/(?:about|on|for|:)\s*([^?!.]{2,30})/i);
-          const topic = pm ? clean(pm[1], 26) : (m.lastTopic || topTopic);
+          const topic = pm ? clean(pm[1], 26) : topTopic;
           const tok = ai2CleanTok(topic.split(/\s+/)[0]) || topTopic;
           m.lastTopic = tok;
-          return {
-            text: `Poll ready for #${tok}:\n• Question: What’s your #1 vibe for ${topic}?\n• Option 1: Simple & cozy\n• Option 2: All-out creative\n\nTap below to open it right inside Create Post!`,
+          return finish('poll', {
+            text: `Fun poll ready for #${tok}:\n• Question: What’s your #1 vibe for ${topic}?\n• Option 1: Simple & cozy\n• Option 2: All-out creative\n\nTap below to load it right into Create Post!`,
             action: { type: 'use_poll', label: 'Load Poll in Create Post', pollQ: `What’s your #1 vibe for ${topic}?`, pollO1: 'Simple & cozy', pollO2: 'All-out creative', tags: `${tok} poll sparzi` },
-            followUps: ['Write a post idea', '30s Reel script', 'Suggest #hashtags']
-          };
+            followUps: ['Write a post idea', '20s Reel script', 'Suggest #hashtags']
+          }, { topic: tok });
         }
 
-        // 9. Post Drafting & Creative Writing
+        // 20. Post Drafting & Creative Writing
         const draftMatch = textRaw.match(/(?:write|draft|create|idea for|caption for).*?(?:about|on|for)\s+([a-z0-9\s]{2,32})/i);
-        if (draftMatch || /(write a post|post idea|caption|draft|brainstorm)/.test(t)) {
-          const topicRaw = draftMatch ? clean(draftMatch[1], 26) : (m.lastTopic || topTopic);
+        if (draftMatch || /(write a post|post idea|caption|draft|brainstorm|celebratory post)/.test(t)) {
+          const isCeleb = /celebrat/.test(t);
+          const topicRaw = isCeleb ? 'good news' : (draftMatch ? clean(draftMatch[1], 26) : topTopic);
           const topicTok = ai2CleanTok(topicRaw.split(/\s+/)[0]) || topTopic;
-          const body = `Taking a second to appreciate ${topicRaw} today — honestly makes the whole day feel lighter. What’s one ${topicTok} moment you’d recommend?`;
+          const body = isCeleb
+            ? `Had to share a quick win today — feeling really grateful and proud of how far things have come! 🎉 What’s one win you’re celebrating this week?`
+            : `Taking a second to appreciate ${topicRaw} today — honestly makes the whole day feel lighter. What’s one ${topicTok} moment you’d recommend?`;
           const tags = Array.from(new Set([topicTok, ...topLearned.slice(0, 2), 'sparzi'])).slice(0, 4).join(' ');
           const tone = topicTok.includes('music') ? 'music' : topicTok.includes('garden') ? 'nature' : 'cafe';
           m.lastTopic = topicTok;
           m.lastDraft = { body, tags, tone, topic: topicTok };
           ai2RecordQuery(topicRaw, [topicTok]);
-          return {
-            text: `Here’s a ready-to-share post for #${topicTok}:\n\n“${body}”\n\nTell me to make it shorter, longer, funnier, calmer, add emojis, or turn it into a 30s Reel!`,
+          return finish('post_draft', {
+            text: `Here’s a ready-to-share post${nmTag}:\n\n“${body}”\n\nTell me if you want it shorter, funnier, calmer, with emojis, or turned into a 20s Reel!`,
             action: { type: 'use_draft', label: 'Use Draft in Create Post', draftBody: body, tags, tone },
-            followUps: ['Make it shorter', 'Make it funnier', 'Add emojis', 'Turn into 30s Reel']
-          };
+            followUps: ['Make it shorter', 'Make it funnier', 'Add emojis', 'Turn into 20s Reel']
+          }, { topic: topicTok });
         }
 
-        // 10. Bio / Profile Writer
+        // 21. Bio / Profile Writer
         if (/\bbio\b/.test(t)) {
-          const nm = state.user?.displayName || 'Creator';
+          const disp = sm.preferredName || state.user?.displayName || 'Creator';
           const interests = (state.user?.interests || topLearned).slice(0, 3).join(' · ');
-          const bio = `${nm} ✨ Sharing ${interests.toLowerCase()} moments, honest ideas & cozy vibes on Sparzi.`;
-          return {
-            text: `Here’s a crisp Sparzi bio idea:\n\n“${bio}”\n\nWant a funnier, shorter, or more minimalist vibe?`,
+          const bio = `${disp} ✨ Sharing ${interests.toLowerCase()} moments, honest ideas & cozy vibes on Sparzi.`;
+          return finish('bio', {
+            text: `Here’s a clean Sparzi bio idea:\n\n“${bio}”\n\nWant something shorter, funnier, or more minimalist?`,
             followUps: ['Make it shorter', 'Write a post idea', 'Suggest #hashtags']
-          };
+          });
         }
 
-        // 11. Smart Hashtags
+        // 22. Smart Hashtags
         if (/(tag|hashtag)/.test(t)) {
           const tags = Array.from(new Set([...ai2Tokenize(textRaw).filter(w => !['tag','tags','hashtag','hashtags','suggest','give'].includes(w)), ...topLearned, 'community', 'sparzi'])).slice(0, 5);
-          return {
-            text: `Balanced hashtag pack (broad + niche):\n${tags.map(x => '#' + x).join(' ')}\n\nTip: 3–4 focused tags perform strongest in Spark Engine v1.8.`,
+          return finish('hashtags', {
+            text: `Balanced hashtag pack for you:\n${tags.map(x => '#' + x).join(' ')}\n\nTip: 3–4 focused tags tend to perform best in Spark Engine v1.8.`,
             action: { type: 'use_tags', label: 'Add #Tags to Post', tags: tags.join(' ') },
-            followUps: ['Write a post idea', '30s Reel script', 'Create a poll']
-          };
+            followUps: ['Write a post idea', '20s Reel script', 'Create a poll']
+          });
         }
 
-        // 12. Real Circle Recommendations (reads live state.circles)
+        // 23. Real Circle Recommendations (reads live state.circles)
         if (/(circle|group|community)/.test(t)) {
           const circles = Array.isArray(state.circles) ? state.circles.slice(0, 3) : [];
           if (circles.length) {
             const list = circles.map(c => `• ${c.name} (${c.members || 0} members)`).join('\n');
-            return {
-              text: `Top Circles to explore right now:\n${list}\n\nNew Circles automatically open every 30 minutes to keep things fresh!`,
+            return finish('circles', {
+              text: `Here are a few Circles buzzing right now:\n${list}\n\nNew Circles automatically open every 30 minutes to keep things fresh!`,
               action: { type: 'open_circle', label: `Open ${circles[0].name}`, cid: circles[0].id },
-              followUps: [`Write a post about ${topTopic}`, 'Create a poll', '30s Reel script']
-            };
+              followUps: [`Write a post about ${topTopic}`, 'Create a poll', '20s Reel script']
+            });
           }
         }
 
-        // 13. Spark Engine / Algorithm Explainer
+        // 24. Spark Engine / Algorithm Explainer
         if (/(spark score|algorithm|ranking|engine)/.test(t)) {
           const ea = (typeof getEffectiveAlgorithm === 'function') ? getEffectiveAlgorithm(state.user) : null;
-          return {
-            text: `Spark Engine v1.8 + Bot Social ML:\n• Active Lens: ${ea?.name || 'Balanced Spark'}\n• Scores interest match, circle/friend bond, media quality, conversation depth, freshness, and bounded Bot Social ML affinity (+0–12).\n• Author diversity dampening keeps one creator from flooding your feed.\n• Zero hidden ad trackers or cross-site surveillance.`,
+          return finish('engine', {
+            text: `Spark Engine v1.8 + Bot Social ML:\n• Active Lens: ${ea?.name || 'Balanced Spark'}\n• Scores interest match, circle/friend bond, media quality, conversation depth, freshness, and bounded Bot Social ML affinity (+0–12).\n• Author diversity keeps one creator from flooding your feed.\n• Zero hidden ad trackers or cross-site tracking.`,
             action: { type: 'open_search', label: 'Explore Personalized Search', query: topTopic },
             followUps: ['Write a post idea', 'Safety tips', 'Find a Circle']
-          };
+          });
         }
 
-        // 14. Sparzi App Guide (sounds, bubbles, backup, deactivate, safety)
-        if (/(deactivate|backup|password|rainbow|sound|piano|privacy|youth|teen|shield|guideline|age gate)/.test(t)) {
-          return {
-            text: `Sparzi Guide & Your Current Shields:\n• Private profile: ${state.settings.privateProfile ? 'On' : 'Off'} · Youth Safety: ${state.settings.youthSafetyMode ? 'On' : 'Off'}\n• 13+ Age-Gate Fail-Safe: Active\n• Cute sounds (incl. Send, Receive & Typing): Settings → Accessibility\n• Login persistence: iCloud/Google Password Manager + Encrypted Account Backup in Settings\n• Deactivate Account: Settings → Two-Step Verified (log back in anytime to reactivate!)`,
+        // 25. Sparzi App Guide
+        if (/(deactivate|backup|password|rainbow|sound|piano|privacy|youth|teen|shield|guideline|age gate|terms)/.test(t)) {
+          return finish('guide', {
+            text: `Here’s your quick Sparzi guide & active shields:\n• Private profile: ${state.settings.privateProfile ? 'On' : 'Off'} · Youth Safety: ${state.settings.youthSafetyMode ? 'On' : 'Off'}\n• 13+ Age-Gate Fail-Safe & Terms acceptance: Active\n• Cute sounds (Send, Receive & Typing): Settings → Accessibility\n• Login persistence: Password Manager + Encrypted Account Backup in Settings\n• Deactivate Account: Settings → Two-Step Verified (log back in anytime to reactivate!)`,
             action: { type: 'settings', label: 'Open Settings & Privacy' },
-            followUps: ['Explain Spark Score', 'Find a Circle', 'Write a post idea']
-          };
+            followUps: ['Explain Spark Score', 'Catch me up', 'Write a post idea']
+          });
         }
 
-        // 15. How-To / Plans / Advice / Routines
-        if (/(how do i|how to|tips for|advice|plan|routine|study|workout|checklist)/.test(t)) {
-          return {
-            text: `Simple 3-step game plan:\n1. Start tiny: Pick the single easiest step you can finish in 5 minutes.\n2. Stay focused: Mute distractions and knock out one milestone at a time.\n3. Share progress: Post a quick update to a Circle — positive feedback boosts momentum!\n\nTell me your exact goal and I’ll tailor the plan.`,
-            followUps: ['Write a post idea', 'Create a poll', '30s Reel script']
-          };
+        // 26. Plans / Routines / Weekend / Study / Workout Coaching
+        if (/(how do i|how to|tips for|advice|plan|routine|study|workout|checklist|weekend|15-min|relaxing idea)/.test(t)) {
+          const plan = /weekend/.test(t)
+            ? 'Simple weekend reset:\n1. One fun thing (photo walk, café, or catch up with a friend)\n2. One tiny reset (tidy desk or laundry in 20 min)\n3. One pure rest block — cozy movie, calm music, zero guilt!'
+            : /study|exam|quiz|15-min/.test(t)
+              ? '15-minute focus sprint:\n1. Pick just **1** chapter or problem set\n2. Silence pings and set a 15-min timer\n3. Jot 3 quick bullet takeaways — then take a 3-min stretch!'
+              : /workout|exercise|fitness/.test(t)
+                ? 'No-pressure movement plan:\n1. 3-min warm-up (shoulder rolls, light march)\n2. 10 min of whatever feels good (walk, stretches, bodyweight)\n3. Drink water & note how much lighter you feel after!'
+                : /relax/.test(t)
+                  ? 'Low-effort reset ideas:\n• Put on a cozy 20s Reel with calm piano\n• Make something warm (tea, cocoa, or ramen)\n• Step outside for 3 quiet minutes of fresh air'
+                  : 'Here’s a simple 3-step game plan:\n1. Start tiny: pick the easiest 5-minute first step.\n2. Cut the noise: focus on just that one milestone.\n3. Celebrate progress: want me to add it to your reminder list so we track it together?';
+          return finish('plan', {
+            text: plan,
+            followUps: ['Remind me to start in 10 min', 'Show my reminders', 'Catch me up']
+          });
         }
 
         if (/(live|stream)/.test(t)) {
-          return {
-            text: 'Live rooms are active right now — join a chill conversation or start your own live moment.',
+          return finish('live', {
+            text: 'Live rooms are hanging out right now — want to drop into one?',
             action: { type: 'open_live', label: 'Open Live Rooms' },
-            followUps: ['Write a post idea', 'Find a Circle']
-          };
+            followUps: ['Catch me up', 'Find a Circle']
+          });
         }
 
-        // 16. Greetings & Identity
-        if (/^(hi|hey|hello|yo|sup|good morning|good afternoon|good evening|who are you|what can you do|thanks|thank you)\b/.test(t)) {
-          if (/thank/.test(t)) {
-            return {
-              text: 'Anytime! Always happy to help you create, search, and stay safe on Sparzi.',
-              followUps: [`Write a post about ${topTopic}`, '30s Reel script', 'What is 24 * 17?']
-            };
+        // 27. Greetings, Small Talk & Identity
+        if (/^(hi|hey|hello|yo|sup|good morning|good afternoon|good evening|how are you|how'?s it going|what'?s up|who are you|what can you do|thanks|thank you|thx|ty)\b/.test(t)) {
+          if (/thank|thx|ty/.test(t)) {
+            return finish('thanks', {
+              text: sierraPick('thanks', [
+                `Of course${nmTag}! Happy to help anytime.`,
+                `You’re so welcome${nmTag}! Just holler if you need anything else.`
+              ]),
+              followUps: ['Catch me up', 'Show my reminders', `Write a post about ${topTopic}`]
+            });
           }
-          return {
-            text: `Hey! I’m Sierra AI 3.0 — running fast right on your device. I can help you:\n• Write posts, captions, polls, bios & 30s Reel scripts\n• Refine drafts (shorter, longer, funnier, calmer, emojis)\n• Solve math, convert units & compare A vs. B choices\n• Find matching posts, videos, Circles & people on Sparzi`,
-            followUps: [`Write a post about ${topTopic}`, '30s Reel script', 'What is 24 * 17?', 'Suggest #hashtags']
-          };
+          if (/how are you|how'?s it going|what'?s up/.test(t)) {
+            const openCnt = sm.reminders.filter(r => !r.done).length;
+            return finish('smalltalk', {
+              text: sierraPick('howareya', [
+                `Doing great${nmTag}, just hanging out and ready to help! How’s your ${sierraDayPart()} going?${openCnt ? ` (By the way, you’ve got ${openCnt} ${openCnt === 1 ? 'task' : 'tasks'} on your list whenever you want them.)` : ''}`,
+                `Pretty awesome over here${nmTag}! How are you feeling today — busy, chill, or somewhere in between?`
+              ]),
+              followUps: ['Catch me up', 'Show my reminders', 'Tell me a joke']
+            });
+          }
+          const dp = sierraDayPart();
+          const openCnt = sm.reminders.filter(r => !r.done).length;
+          return finish('greeting', {
+            text: `${dp === 'morning' ? 'Good morning' : dp === 'afternoon' ? 'Good afternoon' : dp === 'evening' ? 'Good evening' : 'Hey'}${nm ? `, ${nm}` : ''}! I’m **Sierra AI 4.0** — your personal assistant right inside Sparzi.\n\nI can:\n• Catch you up on unread messages, notifications & your feed\n• Remember your name, notes, reminders & to-do list\n• Chat through your day, draft texts/posts/polls & 20s Reels\n• Do math, tips, bill splits, unit conversions & countdowns\n\nWhat’s on your mind${openCnt ? ` (${openCnt} open ${openCnt === 1 ? 'task' : 'tasks'} saved)` : ''}?`,
+            followUps: ['Catch me up', 'Show my reminders', `Write a post about ${topTopic}`, 'Tell me a fun fact']
+          });
         }
 
-        // 17. Live Personalized Search Fallback
+        // 28. Live Personalized Search Fallback (warmer phrasing)
         const hits = ai2Search(textRaw, 'all', 3);
         if (hits.length > 0) {
           ai2RecordQuery(textRaw, hits[0].doc.tags || []);
           const lines = hits.map((h, i) => `${i + 1}. [${h.doc.kind.toUpperCase()} · ${h.pct}%] ${h.doc.title}`);
-          return {
-            text: `I searched Sparzi for “${clean(textRaw, 48)}” and found ${hits.length} personalized ${hits.length === 1 ? 'match' : 'matches'}:\n${lines.join('\n')}\n\nTap below to explore all results, or ask me to write a post about it!`,
-            action: { type: 'open_search', label: `Open All Results for “${clean(textRaw, 20)}”`, query: textRaw },
-            followUps: [`Write a post about ${clean(textRaw, 20)}`, '30s Reel script', 'Suggest #hashtags'],
+          return finish('search_fallback', {
+            text: `I looked around Sparzi for “${clean(textRaw, 48)}” and spotted ${hits.length} good ${hits.length === 1 ? 'match' : 'matches'}:\n${lines.join('\n')}\n\nWant to open them, or should I write a post about it?`,
+            action: { type: 'open_search', label: `Open Results for “${clean(textRaw, 20)}”`, query: textRaw },
+            followUps: [`Write a post about ${clean(textRaw, 20)}`, '20s Reel script', 'Catch me up'],
             topDoc: hits[0].doc
-          };
+          });
         }
 
-        return {
-          text: `Here’s how I can help with “${clean(textRaw, 50)}”:\n• Ask me to write a post, caption, poll, or 30s Reel script about it\n• Ask for pros & cons, a 3-step plan, or math/unit conversions\n• Or tap below to search Sparzi!`,
+        // 29. Human Conversational Fallback (instead of cold robot menu)
+        return finish('fallback', {
+          text: sierraPick('fb', [
+            `I’m right with you on “${clean(textRaw, 44)}”${nmTag}! Want me to turn that into a reminder, save it as a note, brainstorm a post/poll about it, or just talk it through?`,
+            `Interesting thought${nmTag} — tell me a little more about what you’re aiming for with “${clean(textRaw, 40)}”. I can help plan it, save a note, or draft something to share!`
+          ]),
           action: { type: 'open_search', label: `Search “${topTopic}”`, query: topTopic },
-          followUps: [`Write a post about ${topTopic}`, '30s Reel script', 'Convert 72 F to C', 'Create a poll']
-        };
+          followUps: ['Catch me up', 'Remind me to drink water', `Write a post about ${topTopic}`, 'Tell me a joke']
+        });
       }
 
       function rAi(vp) {
@@ -16578,7 +17218,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
             <div class="row" style="gap:9px;min-width:0;">
               ${sierraBubbleHtml(40, "sierraHdrBubble", true)}
               <div class="col" style="gap:1px;min-width:0;">
-                <strong style="font-size:14.5px;display:flex;align-items:center;gap:5px;">Sierra AI 3.0 <span class="pill p-em" style="font-size:9px;padding:1px 6px;">BETA</span></strong>
+                <strong style="font-size:14.5px;display:flex;align-items:center;gap:5px;">Sierra AI 4.0 <span class="pill p-em" style="font-size:9px;padding:1px 6px;">BETA</span></strong>
                 <span id="ai2SubHdr" class="t-m" style="font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(ai2HeaderStatus())}</span>
               </div>
             </div>
@@ -16604,7 +17244,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           <div id="ai2PaneChat" style="display:${ai2Tab==='chat'?'flex':'none'};flex-direction:column;flex:1;min-height:0;">
             <div id="aiScroll" class="chat-scroll" style="padding-top:8px;"></div>
             <div id="aiDock" class="ai-dock">
-              <input id="aiInp" class="inp" placeholder="Ask Sierra AI to draft, search, or refine…" autocomplete="off" style="min-height:44px;border-radius:999px;font-size:16px;padding:10px 14px;flex:1;min-width:0;"/>
+              <input id="aiInp" class="inp" placeholder="Ask, remind, or chat with Sierra…" autocomplete="off" style="min-height:44px;border-radius:999px;font-size:16px;padding:10px 14px;flex:1;min-width:0;"/>
               <button id="aiSend" class="btn btn-p btn-sm" style="min-height:44px;padding:0 16px;flex-shrink:0;" type="button">Ask</button>
             </div>
           </div>
@@ -16676,10 +17316,10 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
             const isLastAi = !me && idx === lastIdx;
             const showFups = isLastAi && Array.isArray(msg.followUps) && msg.followUps.length > 0 && !streamLast;
             return `<div class="bub ${me ? 'b-me sierra-chat-me' : 'b-th sierra-chat-ai'}" data-aim="${esc(msg.id)}">
-              <div class="sierra-txt" style="white-space:pre-line;">${esc(streamLast && isLastAi ? '' : msg.text)}</div>
+              <div class="sierra-txt" style="white-space:pre-line;">${streamLast && isLastAi ? '' : esc(msg.text).replace(/\*\*([^*\r\n]+)\*\*/g, '<strong>$1</strong>')}</div>
               ${msg.action ? `<button class="btn btn-p btn-sm" data-aia="${msg.id}" type="button" style="margin-top:8px;min-height:34px;font-size:12px;">${esc(msg.action.label)}</button>` : ''}
               <div class="sierra-chat-meta" style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
-                <span>${me ? `You • ${esc(msg.time || 'Now')}` : `Sierra AI 3.0 • on-device • ${esc(msg.time || 'Now')}`}</span>
+                <span>${me ? `You • ${esc(msg.time || 'Now')}` : `Sierra AI 4.0 • on-device • ${esc(msg.time || 'Now')}`}</span>
                 ${!me ? `<button type="button" class="sierra-copy-btn" data-aicp="${esc(msg.id)}" aria-label="Copy response">Copy</button>` : ''}
               </div>
               ${showFups ? `<div class="sierra-fups">${msg.followUps.map(f => `<button type="button" class="sierra-fup-chip" data-aif="${esc(f)}">${esc(f)}</button>`).join('')}</div>` : ''}
@@ -16704,6 +17344,11 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
             else if (act.type === 'open_live') { state.liveTab = 'rooms'; state.selLive = null; go('live'); }
             else if (act.type === 'open_live_id') { state.selLive = act.lid; state.liveTab = 'rooms'; go('live'); }
             else if (act.type === 'settings') { go('settings'); }
+            else if (act.type === 'open_messages') { go('messages'); }
+            else if (act.type === 'open_notifications') { go('notifications'); }
+            else if (act.type === 'open_people') { state.peopleTab = 'requests'; go('people'); }
+            else if (act.type === 'open_home') { if (typeof goHomeAndTop === 'function') goHomeAndTop(); else go('home'); }
+            else if (act.type === 'open_watch') { go('watch'); }
             else if (act.type === 'open_search') {
               ai2Query = act.query || '';
               const si = vp.querySelector('#ai2SearchInp');
@@ -16730,7 +17375,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
               if (state.screen !== 'ai') { ai2StopStream(); return; }
               const step = Math.min(3, words.length - wi);
               for (let k = 0; k < step; k++) acc += words[wi++];
-              el.textContent = acc + (wi < words.length ? ' ▍' : '');
+              el.textContent = acc.replace(/\*\*/g, '') + (wi < words.length ? ' ▍' : '');
               sc.scrollTop = sc.scrollHeight;
               if (wi >= words.length) {
                 ai2StopStream();
@@ -16808,7 +17453,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
             const typ = document.createElement('div');
             typ.id = 'sierraTypingRow';
             typ.className = 'sierra-typing-row';
-            typ.innerHTML = `${sierraBubbleHtml(22, '', true)}<span>Sierra AI 3.0</span><span class="sierra-dots"><i></i><i></i><i></i></span>`;
+            typ.innerHTML = `${sierraBubbleHtml(22, '', true)}<span>Sierra AI 4.0</span><span class="sierra-dots"><i></i><i></i><i></i></span>`;
             scNow.appendChild(typ);
             scNow.scrollTop = scNow.scrollHeight;
           }
@@ -16819,9 +17464,13 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
             if (state.aiMsgs.length > 40) state.aiMsgs = state.aiMsgs.slice(-40);
             saveSoon();
             try { playCuteSfx('receive'); } catch {}
-            if (state.screen === 'ai') renderChat(true);
+            if (state.screen === 'ai') {
+              renderChat(true);
+              const subHdr = vp.querySelector('#ai2SubHdr');
+              if (subHdr) subHdr.textContent = ai2HeaderStatus();
+            }
             setSierraBubbleState('talking', 1600);
-          }, 240);
+          }, 360 + Math.floor(Math.random() * 220));
         };
 
         // Wire tabs, search input (debounced zero-flicker!), filters, chat & reset
@@ -16859,7 +17508,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           ensureSparkSearchMl();
           save();
           rAi(vp);
-          toast('Sierra AI 3.0 memory & search cleared');
+          toast('Chat cleared — saved reminders & notes are kept');
         };
 
         // Initial render of active tab
