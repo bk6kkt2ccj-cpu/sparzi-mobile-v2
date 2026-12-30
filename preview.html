@@ -1994,20 +1994,27 @@
     body.light .ptr-pill { background: rgba(255, 255, 255, 0.97); border-color: rgba(15, 23, 42, 0.12); box-shadow: 0 6px 16px rgba(15, 23, 42, 0.12); }
     body.light .ptr.ready .ptr-pill { border-color: rgba(16, 185, 129, 0.55); box-shadow: 0 6px 18px rgba(16, 185, 129, 0.20); }
     .ptr-ring {
+      position: relative;
       width: 22px; height: 22px; border-radius: 999px;
       display: inline-flex; align-items: center; justify-content: center;
+      color: var(--em-hi);
+      transition: opacity .16s ease, box-shadow .16s ease;
+    }
+    .ptr-ring::before {
+      content: ''; position: absolute; inset: 0; border-radius: 999px;
       border: 2.5px solid rgba(78, 255, 133, 0.24);
       border-top-color: #4EFF85;
       border-right-color: #38BDF8;
-      color: var(--em-hi);
-      transition: transform .12s ease, border-color .16s ease, box-shadow .16s ease;
+      transform: rotate(var(--ptr-rot, 0deg));
+      transition: border-color .16s ease;
     }
-    .ptr.pulling .ptr-ring { transition: border-color .16s ease, box-shadow .16s ease; }
-    .ptr.ready .ptr-ring { border-color: #4EFF85; box-shadow: 0 0 10px rgba(78, 255, 133, 0.45); }
-    .ptr.loading .ptr-ring { animation: ptrSpin .72s linear infinite; }
-    .ptr-ico { width: auto; height: auto; font-size: 12px; line-height: 1; font-weight: 900; }
+    .ptr.pulling .ptr-ring::before { transition: border-color .16s ease; }
+    .ptr.ready .ptr-ring { box-shadow: 0 0 10px rgba(78, 255, 133, 0.45); }
+    .ptr.ready .ptr-ring::before { border-color: #4EFF85; }
+    .ptr.loading .ptr-ring::before { animation: ptrSpin .72s linear infinite; }
+    .ptr-ico { position: relative; z-index: 1; width: auto; height: auto; font-size: 12px; line-height: 1; font-weight: 900; }
     body.rm .vp > .pad, body.rm .ptr { transition: none !important; }
-    body.rm .ptr.loading .ptr-ring, body.rm .ptr.loading .ptr-pill::after { animation: none !important; }
+    body.rm .ptr.loading .ptr-ring::before, body.rm .ptr.loading .ptr-pill::after { animation: none !important; }
     @keyframes ptrShimmer { 0% { background-position: 100% 0; } 100% { background-position: -100% 0; } }
     @keyframes feedFreshIn {
       from { opacity: 0; transform: translateY(-10px) scale(0.985); }
@@ -16694,7 +16701,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
             ptrPill.style.transform = `scale(${(0.86 + prog * 0.14).toFixed(3)})`;
           }
           if (pr) {
-            pr.style.transform = `rotate(${Math.round(prog * 270)}deg)`;
+            pr.style.setProperty('--ptr-rot', `${Math.round(prog * 270)}deg`);
             pr.style.opacity = String(Math.max(0.45, prog).toFixed(2));
           }
           // Keep '↓' so CSS .ptr.ready .ptr-ico { transform: rotate(180deg); } smoothly flips it up
