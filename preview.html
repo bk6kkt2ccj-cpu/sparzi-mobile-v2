@@ -2704,7 +2704,7 @@
   <div class="stage">
     <div id="frame" class="frame" role="application" aria-label="Sparzi Mobile 2.0">
       <header id="topbar" class="topbar" hidden></header>
-      <div id="demobar" class="demo-bar" hidden aria-hidden="true">BETA v5.9.0-beta.1 · Spark Engine v1.8</div>
+      <div id="demobar" class="demo-bar" hidden aria-hidden="true">BETA v5.9.1-beta.1 · Spark Engine v1.8</div>
       <div id="ptr" class="ptr" aria-live="polite" hidden><span class="ptr-pill"><span id="ptrRing" class="ptr-ring"><span id="ptrIco" class="ptr-ico" aria-hidden="true"><svg width="16" height="14" viewBox="0 0 120 104" aria-hidden="true"><defs><linearGradient id="ptrSbT" x1="0" y1="0" x2="1" y2="0.6"><stop offset="0%" stop-color="#00C6FF"/><stop offset="55%" stop-color="#0066FF"/><stop offset="100%" stop-color="#1CE84A"/></linearGradient><linearGradient id="ptrSgB" x1="0" y1="0.2" x2="1" y2="0.8"><stop offset="0%" stop-color="#0077FF"/><stop offset="50%" stop-color="#0CC43B"/><stop offset="100%" stop-color="#6BFF63"/></linearGradient></defs><path d="M92 24C80 12 46 10 27 25C16 33 17 48 31 54C42 58 63 59 73 63C66 49 48 48 42 42C37 37 44 29 59 29C71 29 83 32 90 36C96 31 95 27 92 24Z" fill="url(#ptrSbT)"/><path d="M25 78C39 92 73 94 92 78C103 68 101 52 85 46C73 41 53 41 44 37C51 52 70 53 77 60C82 65 75 74 59 74C46 74 34 70 26 65C20 71 21 75 25 78Z" fill="url(#ptrSgB)"/><path class="ptr-logo-star" d="M96 4 L99.5 16.5 L112 20 L99.5 23.5 L96 36 L92.5 23.5 L80 20 L92.5 16.5 Z"/></svg></span></span><span id="ptrTxt">Pull down to refresh…</span></span></div>
       <main id="vp" class="vp"></main>
       <nav id="tabbar" class="tabbar" aria-label="Primary tabs" hidden></nav>
@@ -5894,9 +5894,9 @@
         draft.aud = 'friends';
       }
 
-      const APP_VERSION = '5.9.0-beta.1';
+      const APP_VERSION = '5.9.1-beta.1';
       const RELEASE_CHANNEL = 'beta';
-      const BUILD_ID = '2026.12.30-b42';
+      const BUILD_ID = '2026.12.30-b43';
       // ---- v2.3.4 Share Demo Link, QR Code & Invite Onboarding ----
       const SHARE_SIGNUP_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html?start=signup';
       const SHARE_DUAL_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/side-by-side.html';
@@ -6976,6 +6976,7 @@
       function openChangelog() {
         const h = document.getElementById('modalHost'); h.hidden = false;
         const items = [
+          ['v5.9.1-beta.1 Welcome Links & Button Spacing', 'Added interactive Privacy Policy · Legal · Accessibility · Support links directly below Create Account and Log In on the Welcome screen, and nudged both buttons slightly lower for balanced visual spacing.'],
           ['v5.9.0-beta.1 Sierra AI 4.0 Personal Virtual Assistant', 'Upgraded Sierra AI to a warmer, more human-sounding personal assistant with persistent memory (name & safe preferences), personal reminders/to-do list, quick notes, live Sparzi daily briefings (unread DMs, notifications, friend requests, feed highlights), mood-aware empathy, natural multi-turn follow-ups, friend message drafting, tip/split math, expanded unit conversions (cm/in, ft/m, cups/ml, oz/g), date/time/countdowns, and updated 20-second Reel blueprints — all fast & private on-device.'],
           ['v5.8.5-beta.1 Centered Welcome Buttons', 'Moved the Create Account and Log In buttons up below the welcome tagline so they sit comfortably centered on the screen while keeping Share Beta & QR and the footer anchored cleanly at the bottom.'],
           ['v5.8.4-beta.1 Cleaner Welcome Screen', 'Removed the Friends & Feed, Photos & Stories, and Watch & Live pills, the Enter Beta button, and the Side-by-Side button from the Welcome screen for a cleaner sign-in and account setup experience.'],
@@ -7452,6 +7453,74 @@
         h.querySelector('#mTermsGuide').onclick = openCommunityGuidelinesModal;
         const accBtn = h.querySelector('#mTermsAccept');
         if (accBtn && onAccept) accBtn.onclick = () => { onAccept(); closeModal(); };
+        h.querySelector('#mbg').onclick = (e) => { if (e.target.id === 'mbg') closeModal(); };
+      }
+
+      function openWelcomeInfoModal(kind = 'privacy') {
+        const h = document.getElementById('modalHost'); h.hidden = false;
+        const defs = {
+          privacy: {
+            title: 'Privacy Policy',
+            icon: '🔒',
+            banner: 'Sparzi Open Beta is built for privacy first: zero real PII collected, zero ad trackers, and zero data selling.',
+            cards: [
+              ['1. What Stays on Your Device', 'Your beta profile, posts, messages, Sierra AI reminders/notes, and saved preferences are stored locally on your device unless you link cloud sync.'],
+              ['2. Youth Safety &amp; 13+ Protection', 'Under-13 account creation is blocked with an active fail-safe. Ages 13–17 receive strict default privacy and DM safety shields, with Parent Monitoring for age 13.'],
+              ['3. No Third-Party Ad Tracking', 'Sparzi does not run cross-site surveillance trackers or sell personal activity to advertisers. Spark Engine personalization stays transparently controlled by you.'],
+              ['4. Your Control', 'You can export an encrypted backup, adjust privacy toggles, reset beta data, or deactivate your account anytime inside Settings &amp; Privacy.']
+            ],
+            extraBtn: ''
+          },
+          legal: {
+            title: 'Legal',
+            icon: '⚖️',
+            banner: `Sparzi Open Beta · v${esc(APP_VERSION)} · Effective ${TERMS_VERSION}.`,
+            cards: [
+              ['Open Beta Notice', 'Sparzi is currently an Open Beta mobile web experience provided as-is while features evolve toward public launch. Please use fictional details during beta testing.'],
+              ['AI &amp; Community Bots', 'Sierra AI and automated community bots provide creative assistance and lively conversation. Do not share sensitive secrets, passwords, or private contact info.'],
+              ['Safety &amp; Enforcement', 'All accounts must follow our Community Guidelines and Terms &amp; Conditions, including zero tolerance for threats, bullying, or harm toward users 17 and younger.']
+            ],
+            extraBtn: '<div class="row" style="gap:8px;"><button id="wiTerms" class="btn btn-p" style="flex:1;min-height:42px;font-size:13px;" type="button">📜 Terms</button><button id="wiGuide" class="btn btn-s" style="flex:1;min-height:42px;font-size:13px;" type="button">🛡️ Guidelines</button></div>'
+          },
+          accessibility: {
+            title: 'Accessibility',
+            icon: '♿',
+            banner: 'Sparzi is designed to feel clear, comfortable, and easy to navigate on both iPhone and Android.',
+            cards: [
+              ['Visual Clarity &amp; Contrast', 'Full Dark Mode and Light Mode palettes crafted for crisp readability, generous touch targets, and clear active states across every screen.'],
+              ['Motion &amp; Comfort', 'Respects reduced-motion preferences so transitions, animations, and feeds stay calm and comfortable for sensitive eyes.'],
+              ['Screen Readers &amp; Audio', 'Semantic labels on primary controls plus optional gentle sound cues for posting, liking, and messaging (toggle anytime in Settings → Accessibility).']
+            ],
+            extraBtn: ''
+          },
+          support: {
+            title: 'Support',
+            icon: '💬',
+            banner: 'Need a hand with Sparzi Open Beta? Here are quick ways to get help right away.',
+            cards: [
+              ['Login &amp; Account Recovery', 'Use Forgot Username or Password on the Log In screen, or restore an Encrypted Account Backup inside Settings if you reinstalled the app.'],
+              ['App Updates on Phone', 'To pull the latest Open Beta build, force-close Sparzi completely and reopen it from your Home Screen icon.'],
+              ['Safety &amp; Urgent Help', 'For threats, harassment, or unsafe content, use Report directly on any post or profile. In a crisis, reach out to a trusted adult or call/text 988 (24/7, free &amp; confidential).']
+            ],
+            extraBtn: '<div class="row" style="gap:8px;"><button id="wiTerms" class="btn btn-s" style="flex:1;min-height:42px;font-size:13px;" type="button">📜 Terms</button><button id="wiGuide" class="btn btn-s" style="flex:1;min-height:42px;font-size:13px;" type="button">🛡️ Guidelines</button></div>'
+          }
+        };
+        const d = defs[kind] || defs.privacy;
+        h.innerHTML = `<div class="modal-bg" id="mbg"><div class="modal" role="dialog" aria-modal="true" aria-label="${esc(d.title)}" style="max-height:88%;gap:10px;">
+          <div class="rb" style="flex-shrink:0;"><h3 class="t-s">${d.icon} ${esc(d.title)}</h3><button class="ico-btn" id="mclose" type="button" aria-label="Close">✕</button></div>
+          <div class="priv-banner" style="font-size:12px;line-height:1.42;">${d.banner}</div>
+          <div class="col" style="gap:8px;overflow-y:auto;font-size:12.5px;line-height:1.45;color:var(--txt2);">
+            ${d.cards.map(([t, b]) => `<div style="background:var(--deep);border:1px solid var(--b-sub);border-radius:12px;padding:10px 11px;"><strong style="color:var(--txt);display:block;margin-bottom:2px;">${t}</strong>${b}</div>`).join('')}
+          </div>
+          <div class="col" style="gap:7px;flex-shrink:0;">
+            ${d.extraBtn}
+            <button id="wiDone" class="btn btn-s btn-w" type="button">Done</button>
+          </div>
+        </div></div>`;
+        h.querySelector('#mclose').onclick = closeModal;
+        h.querySelector('#wiDone').onclick = closeModal;
+        const tBtn = h.querySelector('#wiTerms'); if (tBtn) tBtn.onclick = () => openTermsModal();
+        const gBtn = h.querySelector('#wiGuide'); if (gBtn) gBtn.onclick = () => openCommunityGuidelinesModal();
         h.querySelector('#mbg').onclick = (e) => { if (e.target.id === 'mbg') closeModal(); };
       }
 
@@ -7973,16 +8042,25 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
       function rWelcome(vp) {
         vp.innerHTML = `<div style="flex:1;width:100%;min-height:100%;display:flex;flex-direction:column;justify-content:space-between;align-items:center;text-align:center;padding:calc(16px + env(safe-area-inset-top)) 22px max(18px, env(safe-area-inset-bottom));background:transparent;gap:20px;">
           <span class="pill p-em">OPEN BETA · v${esc(APP_VERSION)}</span>
-          <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;flex:1;width:100%;max-width:460px;">
+          <div style="display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:56px;flex:1;width:100%;max-width:460px;padding-bottom:40px;">
             <div style="display:flex;flex-direction:column;align-items:center;gap:14px;">
               <div style="padding:16px 20px;border-radius:28px;background:radial-gradient(circle at 24% 18%,rgba(56,189,248,0.45),transparent 58%),radial-gradient(circle at 76% 82%,rgba(16,185,129,0.32),transparent 54%),linear-gradient(165deg,#1E4FD6 0%,#123699 52%,#0B2261 100%);border:1.5px solid rgba(124,235,255,0.42);box-shadow:0 16px 40px rgba(18,54,153,0.48);">${logo(104)}</div>
               <h1 style="font-size:50px;font-weight:900;font-style:italic;letter-spacing:-.05em;line-height:1;margin:0;">sparzi<span class="brand-dot">.</span></h1>
               <p style="color:var(--txt);font-weight:700;font-size:17px;line-height:1.35;">Your World. Your People. Your Spark.</p>
               <p class="t-2" style="max-width:340px;">Connect with friends, share photos, watch videos, and join communities — all in one place.</p>
             </div>
-            <div class="col" style="gap:10px;width:100%;max-width:420px;">
+            <div class="col" style="gap:10px;width:100%;max-width:420px;align-items:center;">
               <button id="wR" class="btn btn-p btn-w" type="button" style="min-height:52px;font-size:16px;">Create Account</button>
               <button id="wL" class="btn btn-s btn-w" type="button" style="min-height:50px;font-size:15.5px;">Log In</button>
+              <nav aria-label="Legal and support links" style="display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px 6px;margin-top:6px;font-size:11.5px;color:var(--muted);line-height:1.4;">
+                <button type="button" data-wi="privacy" style="background:none;border:0;padding:2px 2px;margin:0;color:var(--muted);font:inherit;cursor:pointer;">Privacy Policy</button>
+                <span aria-hidden="true">·</span>
+                <button type="button" data-wi="legal" style="background:none;border:0;padding:2px 2px;margin:0;color:var(--muted);font:inherit;cursor:pointer;">Legal</button>
+                <span aria-hidden="true">·</span>
+                <button type="button" data-wi="accessibility" style="background:none;border:0;padding:2px 2px;margin:0;color:var(--muted);font:inherit;cursor:pointer;">Accessibility</button>
+                <span aria-hidden="true">·</span>
+                <button type="button" data-wi="support" style="background:none;border:0;padding:2px 2px;margin:0;color:var(--muted);font:inherit;cursor:pointer;">Support</button>
+              </nav>
             </div>
           </div>
           <div class="col" style="gap:9px;width:100%;max-width:420px;align-items:center;">
@@ -7993,6 +8071,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         </div>`;
         vp.querySelector('#wR').onclick = () => go('registration');
         vp.querySelector('#wL').onclick = () => go('login');
+        vp.querySelectorAll('[data-wi]').forEach(btn => btn.onclick = () => openWelcomeInfoModal(btn.getAttribute('data-wi')));
         const wShare = vp.querySelector('#wShare'); if (wShare) wShare.onclick = openShareDemoModal;
         const wInst = vp.querySelector('#wInst');
         if (wInst && !isStandalone() && !IS_EMBED) { wInst.hidden = false; wInst.textContent = PLATFORM === 'android' ? '⊕ Install on Android' : '⊕ Save to Home Screen'; wInst.onclick = openInstall; }
