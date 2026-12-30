@@ -16738,7 +16738,8 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         }
         vpEl.addEventListener('touchstart', (e) => {
           if (!canPull() || e.touches.length !== 1) return;
-          if (e.target && e.target.closest && e.target.closest('input,textarea,select')) return;
+          const _tCtrl = e.target && e.target.closest ? e.target.closest('input,textarea,select') : null;
+          if (_tCtrl && (_tCtrl.tagName !== 'INPUT' || document.activeElement === _tCtrl)) return;
           startX = e.touches[0].clientX;
           startY = e.touches[0].clientY;
           pullDist = 0;
