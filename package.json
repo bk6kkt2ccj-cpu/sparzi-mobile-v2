@@ -1,7 +1,7 @@
 {
   "name": "sparzi-mobile-v2",
-  "version": "5.19.0-beta.1",
-  "description": "Sparzi Mobile Beta (5.19.0-beta.1) — Open Beta · React Native + TypeScript + Expo Web",
+  "version": "5.19.1-beta.1",
+  "description": "Sparzi Mobile Beta (5.19.1-beta.1) — Open Beta · React Native + TypeScript + Expo Web",
   "main": "node_modules/expo/AppEntry.js",
   "private": true,
   "scripts": {
@@ -14,7 +14,8 @@
     "start:full": "npm run export:web && npm run server",
     "typecheck": "tsc --noEmit",
     "test": "node --experimental-strip-types --test __tests__/*.test.ts",
-    "test:api": "node --test __tests__/api.integration.test.mjs"
+    "test:api": "node --test __tests__/api.integration.test.mjs",
+    "check:store": "node scripts/store-readiness-check.mjs"
   },
   "dependencies": {
     "@expo/metro-runtime": "~4.0.1",
