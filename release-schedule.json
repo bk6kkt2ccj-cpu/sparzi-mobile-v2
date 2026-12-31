@@ -1,12 +1,12 @@
 {
   "app": "Sparzi Mobile Beta",
   "url": "https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html",
-  "currentVersion": "5.14.1-beta.1",
+  "currentVersion": "5.15.0-beta.1",
   "cadence": {
     "status": "paused",
     "note": "Scheduled biweekly Tuesday mini-fixes and end-of-month major updates are paused for now. Updates ship on demand."
   },
   "lastUpdated": "2026-12-30",
-  "latestReleaseNotes": "v5.14.1-beta.1: Replaced the default shield emoji on the Sierra AI Kids Mode pill and modal header with a custom flat, colorful, kid-friendly smiling shield SVG logo (sky-blue shield, happy smile, rosy cheeks, and sparkling yellow star) inside a clean flat pill styled for both Dark and Light modes.",
+  "latestReleaseNotes": "v5.15.0-beta.1: Added a 4-digit Parental Consent PIN code (salted PBKDF2-SHA256) directly inside Sierra AI Kids Mode so parents/guardians can set or reuse their Parent Monitor PIN to lock Kids Mode ON, approve toggling it OFF with verified consent, or update the PIN anytime.",
   "channel": "beta"
 }

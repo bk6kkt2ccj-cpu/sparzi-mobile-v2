@@ -2997,7 +2997,7 @@
   <div class="stage">
     <div id="frame" class="frame" role="application" aria-label="Sparzi Mobile 2.0">
       <header id="topbar" class="topbar" hidden></header>
-      <div id="demobar" class="demo-bar" hidden aria-hidden="true">BETA v5.14.1-beta.1 · Spark Engine v1.8</div>
+      <div id="demobar" class="demo-bar" hidden aria-hidden="true">BETA v5.15.0-beta.1 · Spark Engine v1.8</div>
       <div id="ptr" class="ptr" aria-live="polite" hidden><span class="ptr-pill"><span id="ptrRing" class="ptr-ring"><span id="ptrIco" class="ptr-ico" aria-hidden="true"><svg width="16" height="14" viewBox="0 0 120 104" aria-hidden="true"><defs><linearGradient id="ptrSbT" x1="0" y1="0" x2="1" y2="0.6"><stop offset="0%" stop-color="#00C6FF"/><stop offset="55%" stop-color="#0066FF"/><stop offset="100%" stop-color="#1CE84A"/></linearGradient><linearGradient id="ptrSgB" x1="0" y1="0.2" x2="1" y2="0.8"><stop offset="0%" stop-color="#0077FF"/><stop offset="50%" stop-color="#0CC43B"/><stop offset="100%" stop-color="#6BFF63"/></linearGradient></defs><path d="M92 24C80 12 46 10 27 25C16 33 17 48 31 54C42 58 63 59 73 63C66 49 48 48 42 42C37 37 44 29 59 29C71 29 83 32 90 36C96 31 95 27 92 24Z" fill="url(#ptrSbT)"/><path d="M25 78C39 92 73 94 92 78C103 68 101 52 85 46C73 41 53 41 44 37C51 52 70 53 77 60C82 65 75 74 59 74C46 74 34 70 26 65C20 71 21 75 25 78Z" fill="url(#ptrSgB)"/><path class="ptr-logo-star" d="M96 4 L99.5 16.5 L112 20 L99.5 23.5 L96 36 L92.5 23.5 L80 20 L92.5 16.5 Z"/></svg></span></span><span id="ptrTxt">Pull down to refresh…</span></span></div>
       <main id="vp" class="vp"></main>
       <nav id="tabbar" class="tabbar" aria-label="Primary tabs" hidden></nav>
@@ -4147,7 +4147,7 @@
             privateProfile: true, privatePostsAndMedia: true, dmPolicy: 'circles_and_friends', contentFilter: 'standard',
             restrictUnknownMentions: true, hideOnlineStatus: false, screenTimeReminderMins: 60,
             reducedMotion: false, highContrastBoost: false, captionsAlwaysOn: true,
-            youthSafetyMode: false, sierraKidsMode: false, audioMutedByDefault: false, autoBotReplies: true, autoDailyUpdates: true, botMemoryEnabled: true, botNetworkEnabled: true, sparkMlEnabled: true, botSocialMlEnabled: true, soundEffectsEnabled: true, autoPlayNext: true, theme: 'dark'
+            youthSafetyMode: false, sierraKidsMode: false, sierraKidsParentApproved: false, audioMutedByDefault: false, autoBotReplies: true, autoDailyUpdates: true, botMemoryEnabled: true, botNetworkEnabled: true, sparkMlEnabled: true, botSocialMlEnabled: true, soundEffectsEnabled: true, autoPlayNext: true, theme: 'dark'
           },
           stories: [
             { id: 'st-1', name: 'Elena', initials: 'EO', color: '#0EA5E9', title: 'Road Trip Stop', body: 'Pulled over at the green ridge lookout — best morning coffee view of the trip!', tone: 'sunset', photoKey: 'elena_scenic', time: '8m ago', seen: false },
@@ -6198,6 +6198,8 @@
               state.settings.privateProfile = true;
               state.settings.privatePostsAndMedia = true;
               state.settings.youthSafetyMode = true;
+              state.settings.sierraKidsMode = true;
+              state.settings.sierraKidsParentApproved = false;
               state.settings.restrictUnknownMentions = true;
               state.settings.dmPolicy = 'friends_only';
               state.settings.contentFilter = 'strict';
@@ -6232,6 +6234,8 @@
               state.settings.privateProfile = true;
               state.settings.privatePostsAndMedia = true;
               state.settings.youthSafetyMode = true;
+              state.settings.sierraKidsMode = true;
+              state.settings.sierraKidsParentApproved = false;
               state.settings.restrictUnknownMentions = true;
               state.settings.dmPolicy = 'friends_only';
               state.settings.contentFilter = 'strict';
@@ -6296,9 +6300,9 @@
         draft.aud = 'friends';
       }
 
-      const APP_VERSION = '5.14.1-beta.1';
+      const APP_VERSION = '5.15.0-beta.1';
       const RELEASE_CHANNEL = 'beta';
-      const BUILD_ID = '2026.12.30-b59';
+      const BUILD_ID = '2026.12.30-b60';
       // ---- v2.3.4 Share Demo Link, QR Code & Invite Onboarding ----
       const SHARE_SIGNUP_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html?start=signup';
       const SHARE_DUAL_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/side-by-side.html';
@@ -7419,6 +7423,7 @@
       function openChangelog() {
         const h = document.getElementById('modalHost'); h.hidden = false;
         const items = [
+          ['v5.15.0-beta.1 Parental Consent PIN for Sierra AI Kids Mode', 'Added a 4-digit Parental Consent PIN code (salted PBKDF2-SHA256) directly inside Sierra AI Kids Mode. Parents/guardians can set or reuse their existing Parent Monitor PIN to lock Kids Mode ON, approve turning it OFF with verified consent, or change the PIN anytime — with clean 17 & under defaults.'],
           ['v5.14.1-beta.1 Flat Kid-Friendly Kids Mode Logo', 'Replaced the default shield emoji on the Sierra AI Kids Mode button and modal header with a custom flat, colorful, kid-friendly smiling shield SVG logo (bright sky-blue shield, cheerful smile, rosy cheeks, and sparkling yellow star) inside a soft flat pill designed cleanly for both Dark and Light modes.'],
           ['v5.14.0-beta.1 Sierra AI Kids Mode (17 & Under)', 'Removed the Location and Reset buttons from Ask Sierra AI and replaced them with Sierra AI Kids Mode (17− Safe), designed specifically for users 17 years old and younger to enforce Sparzi Community Guidelines. Automatically locked ON for ages 17 & under and Parent-Locked accounts (optional toggle for 18+), actively blocking bullying, hate speech, threats, violence, weapons, grooming, explicit topics, dangerous dares, substances, catfishing, PII/school info, and external location/web links while keeping supportive 988 crisis help and a direct Community Guidelines viewer.'],
           ['v5.13.1-beta.1 Silky 120fps Bounce PTR & Auto-Reset Sierra AI', 'Made swipe-down pull-to-refresh noticeably smoother and bouncier using rAF-throttled rubber-band drag updates, eliminated extra forced reflows, added a richer multi-bounce damped spring on page reload (66px → -16px → +10px → -4.5px → +1.8px → 0px), lively logo wiggle-bounce, glowing pulse halo, and bouncier card entrances. Also enabled automatic Ask Sierra AI chat reset whenever you leave the Sierra AI tab, background, close, or reopen the app (saved reminders, notes & location stay safe).'],
@@ -17278,12 +17283,18 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         sm.location = { enabled: false, lat: null, lon: null, city: '', region: '', label: '', source: '', updatedAt: 0 };
         saveSoon(400);
       }
+      function hasSierraParentPin() {
+        const pc = state.user && state.user.parentControls;
+        return Boolean(pc && pc.enabled && pc.pinHash && pc.pinSalt);
+      }
       function isSierraKidsModeLocked() {
-        return Boolean(isMinorUser() || isParentLocked());
+        return Boolean(isMinorUser() || hasSierraParentPin());
       }
       function isSierraKidsModeActive() {
-        if (isSierraKidsModeLocked()) return true;
-        return Boolean((state.settings && state.settings.sierraKidsMode) || (state.settings && state.settings.youthSafetyMode));
+        const s = state.settings || {};
+        if (hasSierraParentPin() && s.sierraKidsParentApproved === true && s.sierraKidsMode === false) return false;
+        if (isMinorUser() || hasSierraParentPin()) return true;
+        return Boolean(s.sierraKidsMode || s.youthSafetyMode);
       }
       function sierraKidsGuidelineCheck(raw) {
         const txt = String(raw || '');
@@ -17342,61 +17353,220 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
       function openSierraKidsModeModal() {
         const h = document.getElementById('modalHost');
         if (!h) return;
-        const locked = isSierraKidsModeLocked();
-        const active = isSierraKidsModeActive();
-        h.hidden = false;
-        h.innerHTML = `<div id="mbg" class="modal-bg"><div class="modal" role="dialog" aria-modal="true" aria-label="Sierra AI Kids Mode for 17 and under">
-          <div class="mhdr" style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:nowrap;">
-            <h2 class="t-s" style="display:flex;align-items:center;gap:6px;margin:0;white-space:nowrap;font-size:15.5px;min-width:0;">${kidsModeLogoSvg(24, active)}<span>Sierra AI Kids Mode</span> <span class="pill ${active?'p-em':'p-n'}" style="font-size:9px;padding:1px 6px;flex-shrink:0;">17−</span></h2>
-            <button id="mcl" type="button" aria-label="Close" style="width:32px;height:32px;border-radius:999px;border:1px solid var(--b-sub);background:var(--elev);color:var(--txt);font-size:14px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;">✕</button>
-          </div>
-          <div class="col" style="gap:10px;">
-            <div class="priv-banner" style="margin:0;">
-              <strong>${active ? (locked ? 'Locked ON for your protection' : 'Kids Mode is currently ON') : 'Kids Mode is currently OFF (18+ Account)'}</strong><br/>
-              <span style="font-size:12px;">Built to keep kids <strong>17 years old and younger</strong> safe from anything that breaks Sparzi’s Community Guidelines.</span>
-            </div>
-            <ul style="margin:0;padding-left:18px;font-size:12.5px;line-height:1.5;color:var(--txt2);display:flex;flex-direction:column;gap:4px;">
-              <li>Blocks <strong>bullying, hate speech, rumors &amp; harassment</strong></li>
-              <li>Blocks <strong>threats, violence, weapons &amp; unsafe dares</strong></li>
-              <li>Blocks <strong>grooming, explicit topics &amp; stranger meetups</strong></li>
-              <li>Blocks <strong>vaping, alcohol &amp; drug</strong> encouragement</li>
-              <li>Protects <strong>phone, email, school &amp; location privacy</strong></li>
-              <li>Keeps searches <strong>safe &amp; on-device</strong> (no unverified external links)</li>
-              <li>Shows free, confidential <strong>988 / 741741</strong> crisis support anytime</li>
-            </ul>
-            <div class="rb" style="padding:10px 12px;border-radius:14px;background:var(--deep);border:1px solid var(--b-sub);gap:10px;">
-              <div class="col" style="gap:1px;">
-                <strong style="font-size:13px;">Kids Mode (17 &amp; Under)</strong>
-                <span class="t-m" style="font-size:11px;">${locked ? 'Required ON for ages 17 & under / Parent Lock' : 'Toggle strict youth-safe Community Guidelines filter'}</span>
+        let pinUnlocked = false;
+        let pinErr = '';
+        let pinAttempts = 0;
+
+        const draw = () => {
+          const hasPin = hasSierraParentPin();
+          const pc = (state.user && state.user.parentControls) || {};
+          const minor = isMinorUser();
+          const active = isSierraKidsModeActive();
+          const approvedOff = hasPin && !active && Boolean(state.settings && state.settings.sierraKidsParentApproved);
+          const statusTitle = active
+            ? (hasPin ? 'Protected by Parent Consent PIN' : (minor ? 'ON for Ages 17 & Under' : 'Kids Mode is currently ON'))
+            : (approvedOff ? 'Parent Consent Approved · Kids Mode OFF' : 'Kids Mode is currently OFF (18+ Account)');
+
+          const pinSectionHtml = !hasPin ? `
+            <div class="col" style="gap:7px;padding:11px;border-radius:16px;background:var(--deep);border:1px solid var(--b-sub);">
+              <div class="rb" style="gap:6px;">
+                <strong style="font-size:13px;">🔐 Parental Consent PIN</strong>
+                <span class="pill p-i" style="font-size:9px;padding:1px 6px;">Set Up</span>
               </div>
-              <button id="kmToggle" type="button" role="switch" aria-checked="${active ? 'true' : 'false'}" class="sw ${active ? 'on' : ''}" ${locked ? 'disabled style="opacity:0.62;cursor:not-allowed;"' : ''} aria-label="Toggle Sierra AI Kids Mode"></button>
+              <p class="t-m" style="font-size:11.5px;line-height:1.35;">${minor ? 'Ask a parent or guardian to create a 4-digit PIN to lock &amp; manage Kids Mode consent.' : 'Optional: create a 4-digit Parent PIN to lock Kids Mode ON with parental consent.'}</p>
+              <input id="kmGuardIn" class="inp" placeholder="Parent / Guardian name (optional)" maxlength="50" style="min-height:38px;font-size:13px;"/>
+              <div class="row" style="gap:6px;">
+                <input id="kmPinNew" class="inp grow" type="password" inputmode="numeric" maxlength="4" placeholder="4-digit PIN" autocomplete="off" style="min-height:40px;text-align:center;letter-spacing:0.5px;font-size:13px;"/>
+                <input id="kmPinConf" class="inp grow" type="password" inputmode="numeric" maxlength="4" placeholder="Confirm PIN" autocomplete="off" style="min-height:40px;text-align:center;letter-spacing:0.5px;font-size:13px;"/>
+              </div>
+              <button id="kmSetPinBtn" class="btn btn-p btn-sm btn-w" type="button">Save Parent PIN &amp; Lock Kids Mode</button>
+              <span class="t-m" style="font-size:10px;text-align:center;">Encrypted on this device with salted PBKDF2-SHA256.</span>
+            </div>` : (!pinUnlocked ? `
+            <div class="col" style="gap:7px;padding:11px;border-radius:16px;background:var(--deep);border:1px solid var(--b-sub);">
+              <div class="rb" style="gap:6px;">
+                <strong style="font-size:13px;">🔐 Parent Consent PIN Required</strong>
+                <span class="pill p-em" style="font-size:9px;padding:1px 6px;">Locked</span>
+              </div>
+              <p class="t-m" style="font-size:11.5px;line-height:1.35;">Enter the 4-digit Parent PIN${pc.guardian ? ` for <strong>${esc(pc.guardian)}</strong>` : ''} to change Kids Mode consent or update the PIN.</p>
+              <div class="row" style="gap:6px;">
+                <input id="kmPinUnlockIn" class="inp grow" type="password" inputmode="numeric" maxlength="4" placeholder="••••" autocomplete="off" style="min-height:40px;text-align:center;font-size:18px;letter-spacing:6px;"/>
+                <button id="kmPinUnlockBtn" class="btn btn-p btn-sm" type="button" style="min-height:40px;padding:0 16px;flex-shrink:0;">Unlock</button>
+              </div>
+              <span class="t-m" style="font-size:10px;text-align:center;">Verified locally using salted PBKDF2-SHA256.</span>
+            </div>` : `
+            <div class="col" style="gap:8px;padding:11px;border-radius:16px;background:rgba(16,185,129,0.08);border:1px solid rgba(52,211,153,0.42);">
+              <div class="rb" style="gap:6px;">
+                <strong style="font-size:13px;color:var(--em-hi);">✓ Parent Consent Unlocked</strong>
+                <button id="kmRelockBtn" class="chip" type="button" style="min-height:24px;font-size:10.5px;padding:0 9px;">Lock</button>
+              </div>
+              <div class="rb" style="gap:10px;">
+                <div class="col" style="gap:1px;">
+                  <strong style="font-size:12.5px;">Kids Mode (17 &amp; Under)</strong>
+                  <span class="t-m" style="font-size:11px;">${active ? 'Active — turn off only with parent approval' : 'Off by parent consent — tap to re-enable'}</span>
+                </div>
+                <button id="kmToggle" type="button" role="switch" aria-checked="${active ? 'true' : 'false'}" class="sw ${active ? 'on' : ''}" aria-label="Toggle Sierra AI Kids Mode with parent consent"></button>
+              </div>
+              <div class="row" style="gap:6px;padding-top:6px;border-top:1px solid var(--b-sub);">
+                <input id="kmChangePinIn" class="inp grow" type="password" inputmode="numeric" maxlength="4" placeholder="New 4-digit PIN" autocomplete="off" style="min-height:36px;text-align:center;letter-spacing:0.5px;font-size:13px;"/>
+                <button id="kmChangePinBtn" class="btn btn-s btn-sm" type="button" style="min-height:36px;padding:0 12px;flex-shrink:0;">Update PIN</button>
+              </div>
+            </div>`);
+
+          h.hidden = false;
+          h.innerHTML = `<div id="mbg" class="modal-bg"><div class="modal" role="dialog" aria-modal="true" aria-label="Sierra AI Kids Mode for 17 and under" style="max-height:88vh;overflow-y:auto;">
+            <div class="mhdr" style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:nowrap;">
+              <h2 class="t-s" style="display:flex;align-items:center;gap:6px;margin:0;white-space:nowrap;font-size:15.5px;min-width:0;">${kidsModeLogoSvg(24, active)}<span>Sierra AI Kids Mode</span> <span class="pill ${active?'p-em':'p-n'}" style="font-size:9px;padding:1px 6px;flex-shrink:0;">17−</span></h2>
+              <button id="mcl" type="button" aria-label="Close" style="width:32px;height:32px;border-radius:999px;border:1px solid var(--b-sub);background:var(--elev);color:var(--txt);font-size:14px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;">✕</button>
             </div>
-            <div class="row wrap" style="gap:8px;">
-              <button id="kmGuideBtn" class="btn btn-s btn-sm" style="flex:1.15;min-width:140px;white-space:nowrap;font-size:12px;" type="button">📜 Guidelines</button>
-              <button id="kmDone" class="btn btn-p btn-sm" style="flex:1;min-width:110px;" type="button">Done</button>
+            <div class="col" style="gap:10px;">
+              ${pinErr ? `<div class="err" role="alert">${esc(pinErr)}</div>` : ''}
+              <div class="priv-banner" style="margin:0;">
+                <strong>${statusTitle}</strong><br/>
+                <span style="font-size:12px;">Built to keep kids <strong>17 years old and younger</strong> safe from anything that breaks Sparzi’s Community Guidelines.</span>
+              </div>
+              <ul style="margin:0;padding-left:18px;font-size:12px;line-height:1.45;color:var(--txt2);display:flex;flex-direction:column;gap:3px;">
+                <li>Blocks <strong>bullying, hate speech, rumors &amp; harassment</strong></li>
+                <li>Blocks <strong>threats, violence, weapons &amp; unsafe dares</strong></li>
+                <li>Blocks <strong>grooming, explicit topics &amp; stranger meetups</strong></li>
+                <li>Blocks <strong>vaping, alcohol, drugs</strong> &amp; <strong>PII/location</strong> leaks</li>
+                <li>Shows free, confidential <strong>988 / 741741</strong> crisis support anytime</li>
+              </ul>
+              ${pinSectionHtml}
+              ${(!hasPin && !minor) ? `
+                <div class="rb" style="padding:10px 12px;border-radius:14px;background:var(--deep);border:1px solid var(--b-sub);gap:10px;">
+                  <div class="col" style="gap:1px;">
+                    <strong style="font-size:13px;">Kids Mode (18+ Optional)</strong>
+                    <span class="t-m" style="font-size:11px;">Toggle strict youth-safe Community Guidelines filter</span>
+                  </div>
+                  <button id="kmToggleAdult" type="button" role="switch" aria-checked="${active ? 'true' : 'false'}" class="sw ${active ? 'on' : ''}" aria-label="Toggle Sierra AI Kids Mode"></button>
+                </div>` : ''}
+              <div class="row wrap" style="gap:8px;">
+                <button id="kmGuideBtn" class="btn btn-s btn-sm" style="flex:1.15;min-width:130px;white-space:nowrap;font-size:12px;" type="button">📜 Guidelines</button>
+                <button id="kmDone" class="btn btn-p btn-sm" style="flex:1;min-width:100px;" type="button">Done</button>
+              </div>
             </div>
-          </div>
-        </div></div>`;
-        h.querySelector('#mcl').onclick = closeModal;
-        h.querySelector('#kmDone').onclick = closeModal;
-        h.querySelector('#mbg').onclick = (e) => { if (e.target.id === 'mbg') closeModal(); };
-        h.querySelector('#kmGuideBtn').onclick = () => {
-          closeModal();
-          if (typeof openCommunityGuidelinesModal === 'function') openCommunityGuidelinesModal();
-        };
-        const tg = h.querySelector('#kmToggle');
-        if (tg && !locked) {
-          tg.onclick = () => {
-            const next = !isSierraKidsModeActive();
-            state.settings.sierraKidsMode = next;
-            state.settings.youthSafetyMode = next;
-            if (next && typeof sierraClearLocation === 'function') sierraClearLocation();
-            save();
-            refreshSierraKidsUi();
-            toast(next ? '🛡️ Sierra AI Kids Mode (17−) turned ON' : 'Kids Mode turned OFF (standard Safety Shield stays ON)');
-            openSierraKidsModeModal();
+          </div></div>`;
+
+          h.querySelector('#mcl').onclick = closeModal;
+          h.querySelector('#kmDone').onclick = closeModal;
+          h.querySelector('#mbg').onclick = (e) => { if (e.target.id === 'mbg') closeModal(); };
+          h.querySelector('#kmGuideBtn').onclick = () => {
+            closeModal();
+            if (typeof openCommunityGuidelinesModal === 'function') openCommunityGuidelinesModal();
           };
-        }
+
+          const setPinBtn = h.querySelector('#kmSetPinBtn');
+          if (setPinBtn) {
+            setPinBtn.onclick = async () => {
+              const g = clean(h.querySelector('#kmGuardIn')?.value || '', 50);
+              const p1 = String(h.querySelector('#kmPinNew')?.value || '').trim();
+              const p2 = String(h.querySelector('#kmPinConf')?.value || '').trim();
+              if (!/^\d{4}$/.test(p1)) { pinErr = 'Enter a 4-digit numeric Parent PIN.'; draw(); return; }
+              if (p1 !== p2) { pinErr = 'Both 4-digit Parent PINs must match.'; draw(); return; }
+              if (!state.user) { pinErr = 'Please sign in first to save a Parent PIN.'; draw(); return; }
+              try {
+                const salt = window.crypto.getRandomValues(new Uint8Array(16));
+                const hash = await derivePwHash(p1, salt);
+                state.user.parentControls = Object.assign({}, state.user.parentControls || {}, {
+                  enabled: true,
+                  guardian: g || 'Parent / Guardian',
+                  dailyLimitMins: state.settings.screenTimeReminderMins || 45,
+                  pinSalt: bufToB64(salt),
+                  pinHash: bufToB64(hash),
+                  kidsModePinEnabled: true,
+                  updatedAt: new Date().toISOString()
+                });
+                state.settings.sierraKidsMode = true;
+                state.settings.youthSafetyMode = true;
+                state.settings.sierraKidsParentApproved = false;
+                if (typeof sierraClearLocation === 'function') sierraClearLocation();
+                pinErr = '';
+                pinUnlocked = false;
+                save();
+                refreshSierraKidsUi();
+                toast('🔐 Parent Consent PIN saved — Kids Mode locked ON!');
+                draw();
+              } catch {
+                pinErr = 'Could not save PIN in this browser.'; draw();
+              }
+            };
+          }
+
+          const unlockBtn = h.querySelector('#kmPinUnlockBtn');
+          if (unlockBtn) {
+            const uInp = h.querySelector('#kmPinUnlockIn');
+            const tryUnlock = async () => {
+              const pin = String(uInp?.value || '').trim();
+              if (!/^\d{4}$/.test(pin)) { pinErr = 'Enter the 4-digit numeric Parent PIN.'; draw(); return; }
+              try {
+                const comp = await derivePwHash(pin, b64ToBuf(pc.pinSalt));
+                if (!timingSafeEq(comp, b64ToBuf(pc.pinHash))) {
+                  pinAttempts++;
+                  pinErr = pinAttempts >= 3 ? 'Incorrect Parent PIN (3+ tries). Ask your parent/guardian for the 4-digit PIN.' : 'Incorrect Parent PIN.';
+                  draw(); return;
+                }
+                pinErr = ''; pinAttempts = 0; pinUnlocked = true;
+                draw();
+              } catch {
+                pinErr = 'Could not verify Parent PIN in this browser.'; draw();
+              }
+            };
+            unlockBtn.onclick = tryUnlock;
+            if (uInp) uInp.onkeydown = (ev) => { if (ev.key === 'Enter') tryUnlock(); };
+          }
+
+          const relockBtn = h.querySelector('#kmRelockBtn');
+          if (relockBtn) relockBtn.onclick = () => { pinUnlocked = false; pinErr = ''; draw(); };
+
+          const kmTg = h.querySelector('#kmToggle');
+          if (kmTg) {
+            kmTg.onclick = () => {
+              const next = !isSierraKidsModeActive();
+              state.settings.sierraKidsMode = next;
+              state.settings.youthSafetyMode = next;
+              state.settings.sierraKidsParentApproved = !next;
+              if (state.user && state.user.parentControls) {
+                state.user.parentControls.kidsConsentUpdatedAt = new Date().toISOString();
+              }
+              if (next && typeof sierraClearLocation === 'function') sierraClearLocation();
+              save();
+              refreshSierraKidsUi();
+              toast(next ? 'Kids Mode locked ON' : 'Parent consent saved — Kids Mode turned OFF');
+              draw();
+            };
+          }
+
+          const chgPinBtn = h.querySelector('#kmChangePinBtn');
+          if (chgPinBtn) {
+            chgPinBtn.onclick = async () => {
+              const np = String(h.querySelector('#kmChangePinIn')?.value || '').trim();
+              if (!/^\d{4}$/.test(np)) { pinErr = 'New Parent PIN must be exactly 4 digits.'; draw(); return; }
+              const salt = window.crypto.getRandomValues(new Uint8Array(16));
+              const hash = await derivePwHash(np, salt);
+              state.user.parentControls.pinSalt = bufToB64(salt);
+              state.user.parentControls.pinHash = bufToB64(hash);
+              pinErr = '';
+              save();
+              toast('Parent Consent PIN updated ✓');
+              draw();
+            };
+          }
+
+          const adultTg = h.querySelector('#kmToggleAdult');
+          if (adultTg) {
+            adultTg.onclick = () => {
+              const next = !isSierraKidsModeActive();
+              state.settings.sierraKidsMode = next;
+              state.settings.youthSafetyMode = next;
+              if (next && typeof sierraClearLocation === 'function') sierraClearLocation();
+              save();
+              refreshSierraKidsUi();
+              toast(next ? 'Sierra AI Kids Mode (17−) turned ON' : 'Kids Mode turned OFF (standard Safety Shield stays ON)');
+              draw();
+            };
+          }
+        };
+        draw();
       }
       function sierraRefreshLocUi() {
         refreshSierraKidsUi();
