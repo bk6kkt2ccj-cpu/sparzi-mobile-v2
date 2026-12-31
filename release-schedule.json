@@ -1,12 +1,12 @@
 {
   "app": "Sparzi Mobile Beta",
   "url": "https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html",
-  "currentVersion": "5.10.1-beta.1",
+  "currentVersion": "5.10.2-beta.1",
   "cadence": {
     "status": "paused",
     "note": "Scheduled biweekly Tuesday mini-fixes and end-of-month major updates are paused for now. Updates ship on demand."
   },
   "lastUpdated": "2026-12-30",
-  "latestReleaseNotes": "v5.10.1-beta.1: Sierra AI now gives smart, category-aware suggestions right after searching Google or Google Maps (refined search chips, open-now & review tips, weather advice, and one-tap Sparzi post/poll/Reel ideas).",
+  "latestReleaseNotes": "v5.10.2-beta.1: Fixed Sierra AI follow-up suggestion chips overflowing past the chat bubble and screen edge, eliminated duplicate words (like \u201cbest rated rated\u201d), and shortened chat suggestion pills so every chip fits cleanly inside the bubble.",
   "channel": "beta"
 }

@@ -2507,12 +2507,13 @@
       padding: 2px 8px; cursor: pointer; min-height: 20px; line-height: 1;
     }
     body.light .sierra-copy-btn { background: rgba(15, 23, 42, 0.06); border-color: rgba(15, 23, 42, 0.14); }
-    .sierra-fups { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; padding-top: 7px; border-top: 1px solid rgba(255, 255, 255, 0.12); }
+    .sierra-fups { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(255, 255, 255, 0.12); width: 100%; max-width: 100%; box-sizing: border-box; }
     body.light .sierra-fups { border-top-color: rgba(15, 23, 42, 0.10); }
     .sierra-fup-chip {
       background: rgba(255, 255, 255, 0.10); border: 1px solid rgba(192, 132, 252, 0.40);
-      color: #F8FAFC; border-radius: 999px; padding: 4px 10px; font-size: 11px; font-weight: 700;
-      cursor: pointer; min-height: 26px; white-space: nowrap;
+      color: #F8FAFC; border-radius: 14px; padding: 5px 10px; font-size: 11px; font-weight: 700;
+      cursor: pointer; min-height: 28px; max-width: 100%; white-space: normal;
+      text-align: left; line-height: 1.25; overflow-wrap: anywhere; box-sizing: border-box;
     }
     body.light .sierra-fup-chip { background: rgba(255, 255, 255, 0.85); color: #1E293B; border-color: rgba(99, 102, 241, 0.35); }
     /* v5.5.0-beta.1 Bold & Colorful Seasonal Pins (replaces Challenges in Circles) */
@@ -2713,7 +2714,7 @@
   <div class="stage">
     <div id="frame" class="frame" role="application" aria-label="Sparzi Mobile 2.0">
       <header id="topbar" class="topbar" hidden></header>
-      <div id="demobar" class="demo-bar" hidden aria-hidden="true">BETA v5.10.1-beta.1 · Spark Engine v1.8</div>
+      <div id="demobar" class="demo-bar" hidden aria-hidden="true">BETA v5.10.2-beta.1 · Spark Engine v1.8</div>
       <div id="ptr" class="ptr" aria-live="polite" hidden><span class="ptr-pill"><span id="ptrRing" class="ptr-ring"><span id="ptrIco" class="ptr-ico" aria-hidden="true"><svg width="16" height="14" viewBox="0 0 120 104" aria-hidden="true"><defs><linearGradient id="ptrSbT" x1="0" y1="0" x2="1" y2="0.6"><stop offset="0%" stop-color="#00C6FF"/><stop offset="55%" stop-color="#0066FF"/><stop offset="100%" stop-color="#1CE84A"/></linearGradient><linearGradient id="ptrSgB" x1="0" y1="0.2" x2="1" y2="0.8"><stop offset="0%" stop-color="#0077FF"/><stop offset="50%" stop-color="#0CC43B"/><stop offset="100%" stop-color="#6BFF63"/></linearGradient></defs><path d="M92 24C80 12 46 10 27 25C16 33 17 48 31 54C42 58 63 59 73 63C66 49 48 48 42 42C37 37 44 29 59 29C71 29 83 32 90 36C96 31 95 27 92 24Z" fill="url(#ptrSbT)"/><path d="M25 78C39 92 73 94 92 78C103 68 101 52 85 46C73 41 53 41 44 37C51 52 70 53 77 60C82 65 75 74 59 74C46 74 34 70 26 65C20 71 21 75 25 78Z" fill="url(#ptrSgB)"/><path class="ptr-logo-star" d="M96 4 L99.5 16.5 L112 20 L99.5 23.5 L96 36 L92.5 23.5 L80 20 L92.5 16.5 Z"/></svg></span></span><span id="ptrTxt">Pull down to refresh…</span></span></div>
       <main id="vp" class="vp"></main>
       <nav id="tabbar" class="tabbar" aria-label="Primary tabs" hidden></nav>
@@ -5914,9 +5915,9 @@
         draft.aud = 'friends';
       }
 
-      const APP_VERSION = '5.10.1-beta.1';
+      const APP_VERSION = '5.10.2-beta.1';
       const RELEASE_CHANNEL = 'beta';
-      const BUILD_ID = '2026.12.30-b48';
+      const BUILD_ID = '2026.12.30-b49';
       // ---- v2.3.4 Share Demo Link, QR Code & Invite Onboarding ----
       const SHARE_SIGNUP_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html?start=signup';
       const SHARE_DUAL_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/side-by-side.html';
@@ -6994,6 +6995,7 @@
       function openChangelog() {
         const h = document.getElementById('modalHost'); h.hidden = false;
         const items = [
+          ['v5.10.2-beta.1 Clean Sierra AI Suggestion Chips', 'Fixed follow-up suggestion chips overflowing past the Sierra AI chat bubble and screen edge, removed duplicate words (like “best rated rated”) from refined Google search chips, and made chat suggestion pills short, crisp, and neatly wrapped to fit every phone screen.'],
           ['v5.10.1-beta.1 Sierra AI Smart Suggestions After Google Search', 'After searching Google or Google Maps in either the Search tab or Ask Sierra AI chat, Sierra now gives smart category-aware suggestions (refined follow-up Google searches, local/open-now options, reviews, comparisons, weather tips, and one-tap Sparzi post/poll/Reel ideas) and learns your interests from your Google searches.'],
           ['v5.10.0-beta.1 Sierra AI Location & Google Search', 'Sierra AI can now use your optional location (GPS rounded to ~1 km for privacy, or manual city/ZIP) and open localized Google Search & Google Maps results right from the Search tab and Ask Sierra AI chat — ideal for “near me” places, weather, directions, and live web lookups. Off by default with one-tap clear anytime.'],
           ['v5.9.4-beta.1 Performance, Smoothness & Fast Sierra AI Update', 'Major speed and stability firmware update: rebuilt Sierra AI chat rendering to append and stream only the newest bubble via requestAnimationFrame (eliminating 3× full-chat DOM rebuilds per reply and forced scroll reflows), cut Sierra reply latency ~3.5× (to ~110ms), short-circuited idle bubble state updates while typing, removed heavy GPU hue-rotate rasterization and softened glass blur for silky 60fps scrolling over 20px rounded cards, fixed ghost-reply timer leaks on Reset/navigation/pagehide, added null-safe bounds on Sierra memory & chat history, extended the search corpus cache to 12s, and lightened mobile card shadows with layout containment.'],
@@ -16669,8 +16671,14 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
       let _ai2LastGoogleQ = '';
       function sierraGoogleSuggestions(rawQuery, isLocal = false, locLbl = '') {
         const rawClean = sierraCleanSearchQuery(rawQuery) || 'ideas';
-        const q = rawClean.replace(/\s*\b(near me|nearby|around me)\b\s*/gi, ' ').replace(/^(?:best|top|good|great|affordable|cheap|easy)\s+/i, '').trim() || rawClean;
-        const shortQ = clean(q, 24);
+        const q = rawClean
+          .replace(/\b(near me|near by|nearby|around me|i can post about|to post about|for a post|that i can post)\b/gi, ' ')
+          .replace(/^(?:(?:best|top|good|great|affordable|cheap|easy|scenic|rated|reviews?)[\s,]+)+/i, '')
+          .replace(/\s+\b(open now|reviews?|tips?)\b\s*$/i, '')
+          .replace(/\b(\w+)\s+\1\b/gi, '$1')
+          .replace(/\s{2,}/g, ' ')
+          .trim() || rawClean;
+        const shortQ = clean(q, 20);
         const low = q.toLowerCase();
         const locSuffix = locLbl ? ` in ${locLbl}` : ' near me';
         // Category-tailored smart suggestions (3 Google refinements + 1 creative/Sparzi action)
@@ -17004,7 +17012,10 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
             text: `Ready to search Google for **“${clean(gq, 60)}”**${lbl && isLoc ? ` near **📍 ${lbl}**` : ''}${nmTag}!\n\n**💡 Sierra’s suggestions:**\n${sug.tips.map(x => `• ${x}`).join('\n')}`,
             action: { type: 'open_url', label: '🔍 Open on Google', url: gUrl },
             action2: isLoc ? { type: 'open_url', label: '📍 Open in Google Maps', url: sierraGoogleMapsUrl(gq) } : (!lbl ? { type: 'enable_location', label: '📍 Add Location' } : null),
-            followUps: [...sug.googleChips.slice(0, 2).map(c => `Google ${c.q}`), sug.sparziPrompt]
+            followUps: [
+              ...sug.googleChips.slice(0, 2).map(c => ({ label: `🔎 ${clean(c.label, 22)}`, prompt: `Google ${c.q}` })),
+              { label: `✦ ${clean(sug.sparziLabel, 22)}`, prompt: sug.sparziPrompt }
+            ]
           });
         }
         if (sierraIsLocalQuery(textRaw) && !/(remind me|add .* to (?:my )?list|note:|write a post|reel|poll|bio|caption|hashtag|hungry|what should i eat)/.test(t)) {
@@ -17021,7 +17032,11 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
               + `\n\n**💡 Sierra’s suggestions:**\n${sug.tips.map(x => `• ${x}`).join('\n')}`,
             action: { type: 'open_url', label: isWeather ? '🌤️ View Weather on Google' : '📍 Open in Google Maps', url: isWeather ? gUrl : mUrl },
             action2: isWeather ? (!lbl ? { type: 'enable_location', label: '📍 Enable Location' } : null) : { type: 'open_url', label: '🔍 Search on Google', url: gUrl },
-            followUps: [...sug.googleChips.slice(0, 2).map(c => `Google ${c.q}`), sug.sparziPrompt, lbl ? 'Change my location' : 'Enable location']
+            followUps: [
+              ...sug.googleChips.slice(0, 2).map(c => ({ label: `🔎 ${clean(c.label, 22)}`, prompt: `Google ${c.q}` })),
+              { label: `✦ ${clean(sug.sparziLabel, 22)}`, prompt: sug.sparziPrompt },
+              lbl ? 'Change location' : 'Enable location'
+            ]
           });
         }
 
@@ -17802,7 +17817,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
                 <div id="ai2GoogleSugs" class="col" style="gap:6px;padding-top:8px;border-top:1px solid var(--b-sub);">
                   <span style="font-size:10.5px;font-weight:800;color:var(--em-hi);letter-spacing:.02em;">${didSearchG ? '✓ Searched Google · Sierra suggests next:' : '✨ Sierra’s suggestions:'}</span>
                   <div class="row wrap" style="gap:5px;">
-                    ${gSug.googleChips.map(gc => `<a class="chip" data-gsug="${esc(gc.q)}" href="${esc(sierraGoogleSearchUrl(gc.q, true))}" target="_blank" rel="noopener noreferrer" style="min-height:28px;font-size:11px;padding:0 10px;text-decoration:none;">🔎 ${esc(gc.label)}</a>`).join('')}
+                    ${gSug.googleChips.map(gc => `<a class="chip" data-gsug="${esc(gc.q)}" href="${esc(sierraGoogleSearchUrl(gc.q, true))}" target="_blank" rel="noopener noreferrer" style="min-height:28px;font-size:11px;padding:4px 10px;text-decoration:none;max-width:100%;white-space:normal;line-height:1.2;">🔎 ${esc(gc.label)}</a>`).join('')}
                     <button class="chip ai-chip" id="ai2GSugAsk" type="button" style="min-height:28px;font-size:11px;padding:0 10px;">✦ ${esc(gSug.sparziLabel)}</button>
                   </div>
                 </div>
@@ -17872,7 +17887,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
                 <span>${me ? `You • ${esc(msg.time || 'Now')}` : `Sierra AI 4.0 • on-device • ${esc(msg.time || 'Now')}`}</span>
                 ${!me ? `<button type="button" class="sierra-copy-btn" data-aicp="${esc(msg.id)}" aria-label="Copy response">Copy</button>` : ''}
               </div>
-              ${showFups ? `<div class="sierra-fups">${msg.followUps.map(f => `<button type="button" class="sierra-fup-chip" data-aif="${esc(f)}">${esc(f)}</button>`).join('')}</div>` : ''}`;
+              ${showFups ? `<div class="sierra-fups">${msg.followUps.map(f => { const lbl = (f && typeof f === 'object') ? f.label : f; const prm = (f && typeof f === 'object') ? (f.prompt || f.label) : f; return `<button type="button" class="sierra-fup-chip" data-aif="${esc(prm)}">${esc(lbl)}</button>`; }).join('')}</div>` : ''}`;
         };
         const sierraMsgHtml = (msg, showFups, streaming) => {
           const me = msg.role === 'user';
