@@ -1,12 +1,12 @@
 {
   "app": "Sparzi Mobile Beta",
   "url": "https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html",
-  "currentVersion": "5.9.4-beta.1",
+  "currentVersion": "5.10.0-beta.1",
   "cadence": {
     "status": "paused",
     "note": "Scheduled biweekly Tuesday mini-fixes and end-of-month major updates are paused for now. Updates ship on demand."
   },
   "lastUpdated": "2026-12-30",
-  "latestReleaseNotes": "v5.9.4-beta.1: Performance, smoothness & anti-crash firmware update \u2014 incremental Sierra AI chat rendering + rAF streaming (~3.5\u00d7 faster replies), rapid-send finalization fix (no truncated bubbles), ghost-timer teardown on Reset/navigation/pagehide, lighter GPU bubble animations & glass blur, 12s search corpus cache, bounded Sierra memory, and layout containment on 20px rounded cards.",
+  "latestReleaseNotes": "v5.10.0-beta.1: Sierra AI now supports optional Location (privacy-rounded ~1 km GPS or manual city/ZIP) plus localized Google Search & Google Maps results across both the Search tab and Ask Sierra AI chat.",
   "channel": "beta"
 }

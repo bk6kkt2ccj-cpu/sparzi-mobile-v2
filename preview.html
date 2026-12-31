@@ -2713,7 +2713,7 @@
   <div class="stage">
     <div id="frame" class="frame" role="application" aria-label="Sparzi Mobile 2.0">
       <header id="topbar" class="topbar" hidden></header>
-      <div id="demobar" class="demo-bar" hidden aria-hidden="true">BETA v5.9.4-beta.1 · Spark Engine v1.8</div>
+      <div id="demobar" class="demo-bar" hidden aria-hidden="true">BETA v5.10.0-beta.1 · Spark Engine v1.8</div>
       <div id="ptr" class="ptr" aria-live="polite" hidden><span class="ptr-pill"><span id="ptrRing" class="ptr-ring"><span id="ptrIco" class="ptr-ico" aria-hidden="true"><svg width="16" height="14" viewBox="0 0 120 104" aria-hidden="true"><defs><linearGradient id="ptrSbT" x1="0" y1="0" x2="1" y2="0.6"><stop offset="0%" stop-color="#00C6FF"/><stop offset="55%" stop-color="#0066FF"/><stop offset="100%" stop-color="#1CE84A"/></linearGradient><linearGradient id="ptrSgB" x1="0" y1="0.2" x2="1" y2="0.8"><stop offset="0%" stop-color="#0077FF"/><stop offset="50%" stop-color="#0CC43B"/><stop offset="100%" stop-color="#6BFF63"/></linearGradient></defs><path d="M92 24C80 12 46 10 27 25C16 33 17 48 31 54C42 58 63 59 73 63C66 49 48 48 42 42C37 37 44 29 59 29C71 29 83 32 90 36C96 31 95 27 92 24Z" fill="url(#ptrSbT)"/><path d="M25 78C39 92 73 94 92 78C103 68 101 52 85 46C73 41 53 41 44 37C51 52 70 53 77 60C82 65 75 74 59 74C46 74 34 70 26 65C20 71 21 75 25 78Z" fill="url(#ptrSgB)"/><path class="ptr-logo-star" d="M96 4 L99.5 16.5 L112 20 L99.5 23.5 L96 36 L92.5 23.5 L80 20 L92.5 16.5 Z"/></svg></span></span><span id="ptrTxt">Pull down to refresh…</span></span></div>
       <main id="vp" class="vp"></main>
       <nav id="tabbar" class="tabbar" aria-label="Primary tabs" hidden></nav>
@@ -5914,9 +5914,9 @@
         draft.aud = 'friends';
       }
 
-      const APP_VERSION = '5.9.4-beta.1';
+      const APP_VERSION = '5.10.0-beta.1';
       const RELEASE_CHANNEL = 'beta';
-      const BUILD_ID = '2026.12.30-b46';
+      const BUILD_ID = '2026.12.30-b47';
       // ---- v2.3.4 Share Demo Link, QR Code & Invite Onboarding ----
       const SHARE_SIGNUP_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html?start=signup';
       const SHARE_DUAL_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/side-by-side.html';
@@ -6994,6 +6994,7 @@
       function openChangelog() {
         const h = document.getElementById('modalHost'); h.hidden = false;
         const items = [
+          ['v5.10.0-beta.1 Sierra AI Location & Google Search', 'Sierra AI can now use your optional location (GPS rounded to ~1 km for privacy, or manual city/ZIP) and open localized Google Search & Google Maps results right from the Search tab and Ask Sierra AI chat — ideal for “near me” places, weather, directions, and live web lookups. Off by default with one-tap clear anytime.'],
           ['v5.9.4-beta.1 Performance, Smoothness & Fast Sierra AI Update', 'Major speed and stability firmware update: rebuilt Sierra AI chat rendering to append and stream only the newest bubble via requestAnimationFrame (eliminating 3× full-chat DOM rebuilds per reply and forced scroll reflows), cut Sierra reply latency ~3.5× (to ~110ms), short-circuited idle bubble state updates while typing, removed heavy GPU hue-rotate rasterization and softened glass blur for silky 60fps scrolling over 20px rounded cards, fixed ghost-reply timer leaks on Reset/navigation/pagehide, added null-safe bounds on Sierra memory & chat history, extended the search corpus cache to 12s, and lightened mobile card shadows with layout containment.'],
           ['v5.9.3-beta.1 Unified Rounded Box Layout', 'Upgraded cards and boxes across the entire app (Home Feed posts, Watch video cards, Daily Bot Feed, Spark ML v2 bar, Live cards, Messages rows, Sierra AI search cards, Circles, My Space & Settings) to match the rounded 20px inset card look in both Dark and Light modes, with clean 12px gaps and inner rounded media.'],
           ['v5.9.2-beta.1 Rounded Home Composer Bar', 'Updated the “What’s on your mind?” composer bar (with Instant, Photo, Video & Live) on the Home Feed to a rounded inset card matching the Search bar, Daily Bot Feed, and Spark ML v2 bars below it in both Dark and Light modes.'],
@@ -16373,7 +16374,9 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         const mem = ensureSierraMemory();
         const openTasks = mem.reminders.filter(r => !r.done).length;
         const top = ai2Suggestions(2);
-        if (openTasks > 0) return `${openTasks} ${openTasks === 1 ? 'task' : 'tasks'} · ${m.totalSearches} searches · #${top[0]}`;
+        const locLbl = (mem.location && mem.location.enabled && mem.location.label) ? `📍 ${mem.location.label}` : '';
+        if (openTasks > 0) return `${openTasks} ${openTasks === 1 ? 'task' : 'tasks'}${locLbl ? ` · ${locLbl}` : ` · ${m.totalSearches} searches`}`;
+        if (locLbl) return `${locLbl} · Google & Sparzi ready`;
         if (mem.preferredName) return `Helping ${mem.preferredName} · ${m.totalSearches} searches · #${top[0]}`;
         return `${m.totalSearches} searches · ${m.totalShares} shares · Focus: #${top[0]}`;
       }
@@ -16404,10 +16407,18 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
             lastTopic: '',
             lastJokeIdx: -1,
             lastFactIdx: -1,
-            lastTipIdx: -1
+            lastTipIdx: -1,
+            location: { enabled: false, lat: null, lon: null, city: '', region: '', label: '', source: '', updatedAt: 0 }
           };
         }
         const sm = state.sierraMemory;
+        if (!sm.location || typeof sm.location !== 'object') {
+          sm.location = { enabled: false, lat: null, lon: null, city: '', region: '', label: '', source: '', updatedAt: 0 };
+        }
+        if (typeof sm.location.enabled !== 'boolean') sm.location.enabled = false;
+        if (typeof sm.location.label !== 'string') sm.location.label = '';
+        if (typeof sm.location.city !== 'string') sm.location.city = '';
+        if (typeof sm.location.region !== 'string') sm.location.region = '';
         if (typeof sm.preferredName !== 'string') sm.preferredName = '';
         sm.preferredName = sm.preferredName.slice(0, 28);
         if (!Array.isArray(sm.facts)) sm.facts = [];
@@ -16608,6 +16619,189 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         'A day on Venus is longer than a year on Venus — it spins super slowly compared to its orbit.',
         'Sea otters hold hands while they sleep so they don’t drift apart. Peak cozy energy.'
       ];
+      function sierraLocationLabel() {
+        const loc = ensureSierraMemory().location;
+        return (loc && loc.enabled && loc.label) ? loc.label : '';
+      }
+      function sierraIsLocalQuery(raw) {
+        return /\b(near me|nearby|around me|closest|nearest|in my area|open now|weather|forecast|temperature|directions|how far|restaurant|restaurants|food|coffee|cafe|cafes|bakery|pizza|tacos|burger|burgers|sushi|brunch|dinner|lunch|breakfast|park|parks|trail|trails|hiking|gym|store|stores|shop|shopping|pharmacy|gas station|hotel|hotels|mall|theater|cinema|movie|library|museum|grocery|supermarket|things to do|events?)\b/i.test(String(raw || ''));
+      }
+      function sierraCleanSearchQuery(raw) {
+        return String(raw || '')
+          .replace(/^(?:please\s+)?(?:search\s+(?:on\s+)?google\s+(?:for\s+)?|google\s+(?:search\s+)?(?:for\s+)?|look\s+up\s+|search\s+(?:the\s+)?web\s+(?:for\s+)?|find\s+on\s+google\s+|web\s+search\s*:?\s*)/i, '')
+          .trim()
+          .slice(0, 140);
+      }
+      function sierraGoogleSearchUrl(query, useLoc = true) {
+        const q = sierraCleanSearchQuery(query) || 'Sparzi';
+        const loc = ensureSierraMemory().location;
+        let finalQ = q;
+        if (useLoc && loc && loc.enabled && loc.label) {
+          const lowQ = q.toLowerCase();
+          const lowCity = (loc.city || loc.label).toLowerCase();
+          if (/\bnear me\b/i.test(finalQ)) {
+            finalQ = finalQ.replace(/\bnear me\b/i, `near ${loc.label}`);
+          } else if (/\bnearby\b/i.test(finalQ)) {
+            finalQ = finalQ.replace(/\bnearby\b/i, `in ${loc.label}`);
+          } else if (sierraIsLocalQuery(q) && (!lowCity || !lowQ.includes(lowCity))) {
+            finalQ = `${q} ${loc.label}`;
+          }
+        }
+        return `https://www.google.com/search?q=${encodeURIComponent(finalQ)}`;
+      }
+      function sierraGoogleMapsUrl(query) {
+        const q = sierraCleanSearchQuery(query) || 'coffee';
+        const loc = ensureSierraMemory().location;
+        let finalQ = q;
+        if (loc && loc.enabled) {
+          if (loc.label && /\bnear me|nearby|around me\b/i.test(finalQ)) {
+            finalQ = finalQ.replace(/\b(near me|nearby|around me)\b/gi, `near ${loc.label}`);
+          } else if (loc.label && !finalQ.toLowerCase().includes((loc.city || loc.label).toLowerCase())) {
+            finalQ = `${finalQ} near ${loc.label}`;
+          }
+          if (Number.isFinite(loc.lat) && Number.isFinite(loc.lon)) {
+            return `https://www.google.com/maps/search/${encodeURIComponent(finalQ)}/@${loc.lat},${loc.lon},14z`;
+          }
+        }
+        return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(finalQ)}`;
+      }
+      function sierraOpenSafeUrl(url) {
+        const u = String(url || '');
+        if (!/^https:\/\/www\.google\.com\/(search|maps)\b/.test(u)) return;
+        try { window.open(u, '_blank', 'noopener,noreferrer'); } catch {}
+      }
+      function sierraSetManualLocation(rawLabel) {
+        const lbl = clean(String(rawLabel || '').trim(), 60);
+        if (!lbl || lbl.length < 2) return null;
+        const sm = ensureSierraMemory();
+        const parts = lbl.split(',').map(s => s.trim()).filter(Boolean);
+        sm.location = {
+          enabled: true,
+          lat: null,
+          lon: null,
+          city: parts[0] || lbl,
+          region: parts[1] || '',
+          label: lbl,
+          source: 'manual',
+          updatedAt: Date.now()
+        };
+        saveSoon(400);
+        return sm.location;
+      }
+      function sierraClearLocation() {
+        const sm = ensureSierraMemory();
+        sm.location = { enabled: false, lat: null, lon: null, city: '', region: '', label: '', source: '', updatedAt: 0 };
+        saveSoon(400);
+      }
+      function sierraRefreshLocUi() {
+        const btn = document.getElementById('ai2LocBtn');
+        const lbl = sierraLocationLabel();
+        if (btn) {
+          btn.classList.toggle('on', Boolean(lbl));
+          btn.textContent = lbl ? `📍 ${lbl.split(',')[0].slice(0, 12)}` : '📍 Location';
+          btn.setAttribute('aria-label', lbl ? `Location active: ${lbl}. Tap to change.` : 'Enable location for Google search');
+        }
+        const sub = document.getElementById('ai2SubHdr');
+        if (sub && sierraMode === 'idle') sub.textContent = ai2HeaderStatus();
+      }
+      function sierraRequestGpsLocation(onDone) {
+        if (!navigator.geolocation) {
+          if (onDone) onDone(false, 'Location isn’t available on this device/browser — enter a city or ZIP instead.');
+          return;
+        }
+        navigator.geolocation.getCurrentPosition(async (pos) => {
+          const lat = Math.round(pos.coords.latitude * 100) / 100;
+          const lon = Math.round(pos.coords.longitude * 100) / 100;
+          let city = '', region = '', label = `${lat}, ${lon}`;
+          try {
+            const ac = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+            const tm = ac ? setTimeout(() => ac.abort(), 4000) : null;
+            const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lon}&zoom=10`, {
+              signal: ac ? ac.signal : undefined,
+              headers: { 'Accept': 'application/json' }
+            });
+            if (tm) clearTimeout(tm);
+            if (res.ok) {
+              const data = await res.json();
+              const a = data && data.address ? data.address : {};
+              city = a.city || a.town || a.village || a.suburb || a.county || '';
+              region = a.state_code || a.state || a.country_code?.toUpperCase() || '';
+              if (city) label = region ? `${city}, ${region}` : city;
+            }
+          } catch {}
+          const sm = ensureSierraMemory();
+          sm.location = { enabled: true, lat, lon, city, region, label: clean(label, 60), source: 'gps', updatedAt: Date.now() };
+          saveSoon(400);
+          sierraRefreshLocUi();
+          if (onDone) onDone(true, sm.location.label);
+        }, (err) => {
+          const msg = (err && err.code === 1)
+            ? 'Location permission denied — you can enter a city or ZIP manually below.'
+            : 'Couldn’t get GPS right now — enter a city or ZIP manually below.';
+          if (onDone) onDone(false, msg);
+        }, { enableHighAccuracy: false, timeout: 10000, maximumAge: 300000 });
+      }
+      function sierraOpenLocationModal(onUpdated) {
+        const h = document.getElementById('modalHost'); h.hidden = false;
+        const loc = ensureSierraMemory().location;
+        h.innerHTML = `<div class="modal-bg" id="mbg"><div class="modal" role="dialog" aria-modal="true" aria-label="Sierra AI Location" style="gap:10px;">
+          <div class="rb"><h3 class="t-s">📍 Sierra AI Location</h3><button class="ico-btn" id="mclose" type="button" aria-label="Close">✕</button></div>
+          <div class="priv-banner" style="font-size:12px;line-height:1.42;">Optional &amp; privacy-first: GPS coordinates are rounded to ~1 km (never your exact street address) and only used to personalize your Google Search &amp; Google Maps links.</div>
+          <div id="slocStatus" class="t-2" style="font-size:12.5px;background:var(--deep);border:1px solid var(--b-sub);border-radius:14px;padding:9px 11px;">
+            ${loc.enabled && loc.label ? `Currently using: <strong style="color:var(--em-hi);">📍 ${esc(loc.label)}</strong> (${loc.source === 'gps' ? 'GPS · rounded ~1 km' : 'manual'})` : 'Location is currently <strong>off</strong>.'}
+          </div>
+          <button id="slocGpsBtn" class="btn btn-p btn-w" type="button">📍 Use My Current Location</button>
+          <div class="col" style="gap:6px;">
+            <label for="slocInp" class="t-m" style="font-size:11.5px;">Or enter city, state, or ZIP code:</label>
+            <div class="row" style="gap:8px;">
+              <input id="slocInp" class="inp" type="text" value="${esc(loc.source === 'manual' ? loc.label : '')}" placeholder="e.g. Seattle, WA or 98101" style="flex:1;min-height:42px;border-radius:999px;font-size:15px;"/>
+              <button id="slocSaveBtn" class="btn btn-s btn-sm" type="button" style="min-height:42px;padding:0 14px;">Save</button>
+            </div>
+          </div>
+          ${loc.enabled ? `<button id="slocClrBtn" class="btn btn-g btn-w" type="button" style="color:#FB7185;min-height:40px;font-size:13px;">Turn Off &amp; Clear Location</button>` : ''}
+          <button id="slocDone" class="btn btn-s btn-w" type="button" style="min-height:42px;">Done</button>
+        </div></div>`;
+        const close = () => { closeModal(); sierraRefreshLocUi(); if (onUpdated) onUpdated(); };
+        h.querySelector('#mclose').onclick = close;
+        h.querySelector('#slocDone').onclick = close;
+        h.querySelector('#mbg').onclick = (e) => { if (e.target.id === 'mbg') close(); };
+        const stEl = h.querySelector('#slocStatus');
+        const gpsBtn = h.querySelector('#slocGpsBtn');
+        if (gpsBtn) gpsBtn.onclick = () => {
+          gpsBtn.disabled = true;
+          gpsBtn.textContent = 'Finding area…';
+          sierraRequestGpsLocation((ok, info) => {
+            gpsBtn.disabled = false;
+            gpsBtn.textContent = '📍 Use My Current Location';
+            if (ok) {
+              stEl.innerHTML = `Location active: <strong style="color:var(--em-hi);">📍 ${esc(info)}</strong> (GPS · rounded ~1 km)`;
+              toast(`Sierra AI location set to ${info}`);
+              if (onUpdated) onUpdated();
+            } else {
+              stEl.innerHTML = `<span style="color:#FBBF24;">${esc(info)}</span>`;
+            }
+          });
+        };
+        const saveBtn = h.querySelector('#slocSaveBtn');
+        const inp = h.querySelector('#slocInp');
+        const doManual = () => {
+          const saved = sierraSetManualLocation(inp?.value || '');
+          if (!saved) { toast('Enter a city or ZIP code first'); return; }
+          sierraRefreshLocUi();
+          stEl.innerHTML = `Location active: <strong style="color:var(--em-hi);">📍 ${esc(saved.label)}</strong> (manual)`;
+          toast(`Sierra AI location set to ${saved.label}`);
+          if (onUpdated) onUpdated();
+        };
+        if (saveBtn) saveBtn.onclick = doManual;
+        if (inp) inp.onkeydown = (e) => { if (e.key === 'Enter') doManual(); };
+        const clrBtn = h.querySelector('#slocClrBtn');
+        if (clrBtn) clrBtn.onclick = () => {
+          sierraClearLocation();
+          sierraRefreshLocUi();
+          toast('Location turned off & cleared');
+          close();
+        };
+      }
       function generateSparkAiReply(raw) {
         const textRaw = String(raw || '').trim();
         const t = textRaw.toLowerCase().trim();
@@ -16636,6 +16830,74 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
             action: { type: 'settings', label: 'Safety & Support Info' },
             followUps: ['Can we talk softly?', 'Safety tips']
           }, { mood: 'distress' });
+        }
+
+        // 1.5 Location & Google Web / Maps Search
+        if (/(clear|turn off|disable|remove|stop using)\s+(?:my\s+)?location/.test(t)) {
+          sierraClearLocation();
+          sierraRefreshLocUi();
+          return finish('loc_clear', {
+            text: `Location is turned **off** and cleared${nmTag}. I’ll still help with general Google searches anytime!`,
+            followUps: ['Search Google for trending tech', 'Catch me up']
+          });
+        }
+        const setLocM = textRaw.match(/^(?:my location is|set (?:my )?location to|i(?:'m| am) located in|i live in|i(?:'m| am) in)\s+([a-z0-9 ,.\-]{2,42})$/i);
+        if (setLocM && !/(stressed|tired|hurry|pain|school|bed|class|trouble|love|a mood)/i.test(setLocM[1])) {
+          const saved = sierraSetManualLocation(setLocM[1].trim().replace(/[.!?]+$/, ''));
+          if (saved) {
+            sierraRefreshLocUi();
+            return finish('loc_set', {
+              text: `Got it${nmTag} — I’ll use **📍 ${saved.label}** to localize your Google Search and Google Maps results! Try asking “coffee near me” or “what’s the weather?”.`,
+              action: { type: 'open_url', label: `🌤️ Weather in ${saved.city || saved.label}`, url: sierraGoogleSearchUrl('weather', true) },
+              action2: { type: 'open_url', label: '📍 Coffee Near Me', url: sierraGoogleMapsUrl('coffee') },
+              followUps: ['Coffee shops near me', 'Parks nearby', 'Turn off location']
+            });
+          }
+        }
+        if (/(use my location|turn on location|enable location|share my location|update my location|change my location)/.test(t)) {
+          return finish('loc_enable', {
+            text: `Tap below to turn on **optional location** (GPS rounded to ~1 km for privacy, or type a city/ZIP). Once it’s set, I can pull localized **Google Search** and **Google Maps** links automatically!`,
+            action: { type: 'enable_location', label: '📍 Set Up Location' },
+            followUps: ['Coffee shops near me', 'Where am I?', 'Turn off location']
+          });
+        }
+        if (/(where am i|what(?:'s| is) my location|my current location)/.test(t)) {
+          const lbl = sierraLocationLabel();
+          return finish('loc_show', {
+            text: lbl
+              ? `I currently have your area set to **📍 ${lbl}** (used only to localize your Google Search & Google Maps links).`
+              : `I don’t have your location turned on yet${nmTag}. Tap below to enable rounded GPS or enter your city/ZIP!`,
+            action: lbl ? { type: 'open_url', label: `📍 Open ${lbl} in Maps`, url: sierraGoogleMapsUrl(lbl) } : { type: 'enable_location', label: '📍 Enable Location' },
+            action2: lbl ? { type: 'enable_location', label: 'Change Location' } : null,
+            followUps: lbl ? ['Coffee shops near me', 'Weather', 'Turn off location'] : ['Search Google for news', 'Catch me up']
+          });
+        }
+        const explicitGoogle = /^(?:please\s+)?(?:search\s+(?:on\s+)?google\s+(?:for\s+)?|google\s+(?:search\s+)?(?:for\s+)?|look\s+up\s+|search\s+(?:the\s+)?web\s+(?:for\s+)?|find\s+on\s+google\s+|web\s+search\s*:?\s*)(.+)$/i.exec(textRaw);
+        if (explicitGoogle) {
+          const gq = explicitGoogle[1].trim().replace(/[?.!]+$/, '');
+          const isLoc = sierraIsLocalQuery(gq);
+          const lbl = sierraLocationLabel();
+          const gUrl = sierraGoogleSearchUrl(gq, true);
+          return finish('google_search', {
+            text: `Ready to search Google for **“${clean(gq, 60)}”**${lbl && isLoc ? ` near **📍 ${lbl}**` : ''}${nmTag}!\n\nTap below to open live results in Google${isLoc ? ' or Google Maps' : ''}.`,
+            action: { type: 'open_url', label: '🔍 Open on Google', url: gUrl },
+            action2: isLoc ? { type: 'open_url', label: '📍 Open in Google Maps', url: sierraGoogleMapsUrl(gq) } : (!lbl ? { type: 'enable_location', label: '📍 Add Location' } : null),
+            followUps: lbl ? [`Maps: ${clean(gq, 24)}`, 'Catch me up'] : ['Enable location', 'Catch me up']
+          });
+        }
+        if (sierraIsLocalQuery(textRaw) && !/(remind me|add .* to (?:my )?list|note:|write a post|reel|poll|bio|caption|hashtag|hungry|what should i eat)/.test(t)) {
+          const lbl = sierraLocationLabel();
+          const isWeather = /\b(weather|forecast|temperature)\b/i.test(textRaw);
+          const gUrl = sierraGoogleSearchUrl(textRaw, true);
+          const mUrl = sierraGoogleMapsUrl(textRaw);
+          return finish('local_google', {
+            text: lbl
+              ? `I’ve got **📍 ${lbl}** set — tap below to see live **${isWeather ? 'weather on Google' : 'local results on Google & Google Maps'}** for “${clean(textRaw, 50)}”!`
+              : `I can open live Google${isWeather ? ' weather' : ' & Google Maps'} results for “${clean(textRaw, 50)}” right away — and if you enable your location (rounded ~1 km), I’ll center it around your area!`,
+            action: { type: 'open_url', label: isWeather ? '🌤️ View Weather on Google' : '📍 Open in Google Maps', url: isWeather ? gUrl : mUrl },
+            action2: isWeather ? (!lbl ? { type: 'enable_location', label: '📍 Enable Location' } : null) : { type: 'open_url', label: '🔍 Search on Google', url: gUrl },
+            followUps: lbl ? ['Change my location', 'Turn off location', 'Catch me up'] : ['Enable location', 'Catch me up']
+          });
         }
 
         // 2. Name & Personal Memory Controls
@@ -17302,32 +17564,34 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           const dp = sierraDayPart();
           const openCnt = sm.reminders.filter(r => !r.done).length;
           return finish('greeting', {
-            text: `${dp === 'morning' ? 'Good morning' : dp === 'afternoon' ? 'Good afternoon' : dp === 'evening' ? 'Good evening' : 'Hey'}${nm ? `, ${nm}` : ''}! I’m **Sierra AI 4.0** — your personal assistant right inside Sparzi.\n\nI can:\n• Catch you up on unread messages, notifications & your feed\n• Remember your name, notes, reminders & to-do list\n• Chat through your day, draft texts/posts/polls & 20s Reels\n• Do math, tips, bill splits, unit conversions & countdowns\n\nWhat’s on your mind${openCnt ? ` (${openCnt} open ${openCnt === 1 ? 'task' : 'tasks'} saved)` : ''}?`,
+            text: `${dp === 'morning' ? 'Good morning' : dp === 'afternoon' ? 'Good afternoon' : dp === 'evening' ? 'Good evening' : 'Hey'}${nm ? `, ${nm}` : ''}! I’m **Sierra AI 4.0** — your personal assistant right inside Sparzi.\n\nI can:\n• Catch you up on unread messages, notifications & your feed\n• Remember your name, notes, reminders & to-do list\n• Chat through your day, draft texts/posts/polls & 20s Reels\n• Search Google & Google Maps (with optional location)\n• Do math, tips, bill splits, unit conversions & countdowns\n\nWhat’s on your mind${openCnt ? ` (${openCnt} open ${openCnt === 1 ? 'task' : 'tasks'} saved)` : ''}?`,
             followUps: ['Catch me up', 'Show my reminders', `Write a post about ${topTopic}`, 'Tell me a fun fact']
           });
         }
 
-        // 28. Live Personalized Search Fallback (warmer phrasing)
+        // 28. Live Personalized Search Fallback (Sparzi + Google Search)
         const hits = ai2Search(textRaw, 'all', 3);
         if (hits.length > 0) {
           ai2RecordQuery(textRaw, hits[0].doc.tags || []);
           const lines = hits.map((h, i) => `${i + 1}. [${h.doc.kind.toUpperCase()} · ${h.pct}%] ${h.doc.title}`);
           return finish('search_fallback', {
-            text: `I looked around Sparzi for “${clean(textRaw, 48)}” and spotted ${hits.length} good ${hits.length === 1 ? 'match' : 'matches'}:\n${lines.join('\n')}\n\nWant to open them, or should I write a post about it?`,
-            action: { type: 'open_search', label: `Open Results for “${clean(textRaw, 20)}”`, query: textRaw },
+            text: `I looked around Sparzi for “${clean(textRaw, 48)}” and spotted ${hits.length} good ${hits.length === 1 ? 'match' : 'matches'}:\n${lines.join('\n')}\n\nWant to open them on Sparzi or check live Google results?`,
+            action: { type: 'open_search', label: `Open Sparzi Results`, query: textRaw },
+            action2: { type: 'open_url', label: '🔍 Search Google', url: sierraGoogleSearchUrl(textRaw, true) },
             followUps: [`Write a post about ${clean(textRaw, 20)}`, '20s Reel script', 'Catch me up'],
             topDoc: hits[0].doc
           });
         }
 
-        // 29. Human Conversational Fallback (instead of cold robot menu)
+        // 29. Human Conversational Fallback + One-Tap Google Search
         return finish('fallback', {
           text: sierraPick('fb', [
-            `I’m right with you on “${clean(textRaw, 44)}”${nmTag}! Want me to turn that into a reminder, save it as a note, brainstorm a post/poll about it, or just talk it through?`,
-            `Interesting thought${nmTag} — tell me a little more about what you’re aiming for with “${clean(textRaw, 40)}”. I can help plan it, save a note, or draft something to share!`
+            `I’m right with you on “${clean(textRaw, 44)}”${nmTag}! I can search Google for live answers, turn it into a reminder or note, or help draft a post about it.`,
+            `Good question${nmTag} — want me to look up “${clean(textRaw, 40)}” on Google${sierraLocationLabel() ? ` near ${sierraLocationLabel()}` : ''}, save it as a note, or talk it through?`
           ]),
-          action: { type: 'open_search', label: `Search “${topTopic}”`, query: topTopic },
-          followUps: ['Catch me up', 'Remind me to drink water', `Write a post about ${topTopic}`, 'Tell me a joke']
+          action: { type: 'open_url', label: `🔍 Search Google`, url: sierraGoogleSearchUrl(textRaw, true) },
+          action2: !sierraLocationLabel() && sierraIsLocalQuery(textRaw) ? { type: 'enable_location', label: '📍 Enable Location' } : { type: 'open_search', label: `Search Sparzi`, query: topTopic },
+          followUps: ['Catch me up', 'Use my location', `Write a post about ${topTopic}`, 'Tell me a joke']
         });
       }
 
@@ -17345,7 +17609,10 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
                 <span id="ai2SubHdr" class="t-m" style="font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(ai2HeaderStatus())}</span>
               </div>
             </div>
-            <button id="aiReset" class="chip" style="min-height:32px;font-size:11px;padding:0 10px;" type="button">Reset</button>
+            <div class="row" style="gap:6px;flex-shrink:0;">
+              <button id="ai2LocBtn" class="chip ${sierraLocationLabel()?'on':''}" style="min-height:32px;font-size:11px;padding:0 9px;max-width:112px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" type="button" aria-label="${sierraLocationLabel()?`Location active: ${esc(sierraLocationLabel())}`:'Enable location for Google search'}">${sierraLocationLabel()?`📍 ${esc(sierraLocationLabel().split(',')[0].slice(0,12))}`:'📍 Location'}</button>
+              <button id="aiReset" class="chip" style="min-height:32px;font-size:11px;padding:0 10px;" type="button">Reset</button>
+            </div>
           </div>
           <div class="ai2-tabs" role="tablist" aria-label="Sierra AI modes">
             <button class="ai2-tab ${ai2Tab==='search'?'on':''}" data-ai2t="search" type="button" role="tab">🔎 Search</button>
@@ -17390,7 +17657,24 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           const recHtml = (!ai2Query.trim() && m.recentQueries.length)
             ? `<div class="col" style="gap:5px;"><span class="t-m" style="font-size:10.5px;text-transform:uppercase;letter-spacing:.04em;">Recent Searches</span><div class="row wrap" style="gap:5px;">${m.recentQueries.slice(0,5).map(rq => `<button class="chip" data-rq="${esc(rq)}" type="button" style="min-height:28px;font-size:11px;padding:0 10px;">🕒 ${esc(rq)}</button>`).join('')}</div></div>`
             : '';
-          const suggHtml = !ai2Query.trim()
+          const locLbl = sierraLocationLabel();
+          const qTrim = ai2Query.trim();
+          const isLocalQ = sierraIsLocalQuery(qTrim);
+          const googleCardHtml = qTrim
+            ? `<div class="ai2-sr-card" style="border-color:rgba(56,189,248,0.36);background:linear-gradient(135deg,rgba(56,189,248,0.09),rgba(78,255,133,0.06));">
+                <div class="ai2-sr-meta">
+                  <span style="font-weight:800;color:var(--txt);">🌐 Google Web Search</span>
+                  <span class="pill ${locLbl?'p-em':'p-n'}" style="font-size:9px;padding:1px 7px;">${locLbl?`📍 ${esc(locLbl)}`:'Location off'}</span>
+                </div>
+                <p class="t-2" style="font-size:12px;line-height:1.36;">Search live web results for “${esc(qTrim)}”${locLbl && isLocalQ ? ` near ${esc(locLbl)}` : ''}.</p>
+                <div class="ai2-sr-acts">
+                  <a class="btn btn-p" href="${esc(sierraGoogleSearchUrl(qTrim, true))}" target="_blank" rel="noopener noreferrer" style="text-decoration:none;display:inline-flex;align-items:center;">🔍 Search Google</a>
+                  ${(isLocalQ || locLbl) ? `<a class="btn btn-s" href="${esc(sierraGoogleMapsUrl(qTrim))}" target="_blank" rel="noopener noreferrer" style="text-decoration:none;display:inline-flex;align-items:center;">📍 Google Maps</a>` : ''}
+                  <button class="btn btn-s" id="ai2InlineLoc" type="button">${locLbl ? 'Change 📍' : 'Add 📍'}</button>
+                </div>
+              </div>`
+            : (locLbl ? `<div class="col" style="gap:5px;"><span class="t-m" style="font-size:10.5px;text-transform:uppercase;letter-spacing:.04em;">Near ${esc(locLbl)} · Google</span><div class="row wrap" style="gap:5px;">${['coffee near me','food open now','parks nearby','weather'].map(lq => `<a class="chip" href="${esc(sierraGoogleSearchUrl(lq, true))}" target="_blank" rel="noopener noreferrer" style="min-height:28px;font-size:11px;padding:0 10px;text-decoration:none;">📍 ${esc(lq)}</a>`).join('')}</div></div>` : '');
+          const suggHtml = !qTrim
             ? `<div class="col" style="gap:5px;"><span class="t-m" style="font-size:10.5px;text-transform:uppercase;letter-spacing:.04em;">Personalized For You</span><div class="row wrap" style="gap:5px;">${suggs.map(sg => `<button class="chip ai-chip" data-rq="${esc(sg)}" type="button" style="min-height:28px;font-size:11px;padding:0 10px;">#${esc(sg)}</button>`).join('')}</div></div>`
             : '';
           const listHtml = results.length
@@ -17408,7 +17692,9 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
                 </div>
               </div>`).join('')
             : `<div class="card" style="text-align:center;gap:8px;"><strong style="font-size:13.5px;">No exact matches for “${esc(ai2Query)}”</strong><p class="t-m" style="font-size:12px;">Try a broader keyword or ask Sierra AI to draft a post about it!</p><button id="ai2AskFallback" class="btn btn-p btn-sm" type="button" style="align-self:center;">✦ Ask Sierra AI Instead</button></div>`;
-          box.innerHTML = `${recHtml}${suggHtml}${listHtml}`;
+          box.innerHTML = `${googleCardHtml}${recHtml}${suggHtml}${listHtml}`;
+          const inlLoc = box.querySelector('#ai2InlineLoc');
+          if (inlLoc) inlLoc.onclick = () => sierraOpenLocationModal(() => renderSearchResults(false));
           box.querySelectorAll('[data-rq]').forEach(b => b.onclick = () => {
             ai2Query = b.getAttribute('data-rq') || '';
             const inp = vp.querySelector('#ai2SearchInp');
@@ -17434,7 +17720,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         const sierraMsgInner = (msg, showFups, streaming) => {
           const me = msg.role === 'user';
           return `<div class="sierra-txt" style="white-space:pre-line;">${streaming ? '' : sierraFmtHtml(msg.text)}</div>
-              ${!streaming && msg.action ? `<button class="btn btn-p btn-sm" data-aia="${esc(msg.id)}" type="button" style="margin-top:8px;min-height:34px;font-size:12px;">${esc(msg.action.label)}</button>` : ''}
+              ${!streaming && (msg.action || msg.action2) ? `<div class="row wrap" style="gap:6px;margin-top:8px;">${msg.action ? `<button class="btn btn-p btn-sm" data-aia="${esc(msg.id)}" type="button" style="min-height:34px;font-size:12px;">${esc(msg.action.label)}</button>` : ''}${msg.action2 ? `<button class="btn btn-s btn-sm" data-aia2="${esc(msg.id)}" type="button" style="min-height:34px;font-size:12px;">${esc(msg.action2.label)}</button>` : ''}</div>` : ''}
               <div class="sierra-chat-meta" style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
                 <span>${me ? `You • ${esc(msg.time || 'Now')}` : `Sierra AI 4.0 • on-device • ${esc(msg.time || 'Now')}`}</span>
                 ${!me ? `<button type="button" class="sierra-copy-btn" data-aicp="${esc(msg.id)}" aria-label="Copy response">Copy</button>` : ''}
@@ -17454,10 +17740,11 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
             toast('Copied Sierra AI response!');
           });
           root.querySelectorAll('[data-aif]').forEach(b => b.onclick = () => sendPrompt(b.getAttribute('data-aif')));
-          root.querySelectorAll('[data-aia]').forEach(b => b.onclick = () => {
-            const msg = state.aiMsgs.find(x => x.id === b.getAttribute('data-aia'));
-            const act = msg && msg.action; if (!act) return;
-            if (act.type === 'use_draft') { draft.body = act.draftBody || draft.body; draft.tags = act.tags || draft.tags; if (!draft.media && act.tone) draft.tone = act.tone; go('create'); toast('Draft copied to Create Post'); }
+          const runAiAction = (act) => {
+            if (!act) return;
+            if (act.type === 'open_url') { sierraOpenSafeUrl(act.url); toast('Opening Google…'); }
+            else if (act.type === 'enable_location') { sierraOpenLocationModal(() => { sierraRefreshLocUi(); if (ai2Tab === 'search') renderSearchResults(false); }); }
+            else if (act.type === 'use_draft') { draft.body = act.draftBody || draft.body; draft.tags = act.tags || draft.tags; if (!draft.media && act.tone) draft.tone = act.tone; go('create'); toast('Draft copied to Create Post'); }
             else if (act.type === 'use_poll') { draft.pollOn = true; draft.pq = act.pollQ || ''; draft.po1 = act.pollO1 || ''; draft.po2 = act.pollO2 || ''; draft.tags = act.tags || draft.tags; go('create'); toast('Poll loaded into Create Post!'); }
             else if (act.type === 'use_tags') { draft.tags = act.tags || draft.tags; go('create'); toast('Hashtags added to Create Post'); }
             else if (act.type === 'open_circle') { state.selCircle = act.cid; go('circles'); }
@@ -17476,6 +17763,14 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
               switchTab('search');
               renderSearchResults(false);
             }
+          };
+          root.querySelectorAll('[data-aia]').forEach(b => b.onclick = () => {
+            const msg = state.aiMsgs.find(x => x.id === b.getAttribute('data-aia'));
+            runAiAction(msg && msg.action);
+          });
+          root.querySelectorAll('[data-aia2]').forEach(b => b.onclick = () => {
+            const msg = state.aiMsgs.find(x => x.id === b.getAttribute('data-aia2'));
+            runAiAction(msg && msg.action2);
           });
         };
         const scrollAiBottom = (sc, force = false) => {
@@ -17625,7 +17920,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           sierraReplyTimer = setTimeout(() => {
             sierraReplyTimer = null;
             const repObj = generateSparkAiReply(val);
-            const rMsg = { id: `ai-r-${Date.now() + 1}`, role: 'ai', text: repObj.text, action: repObj.action, followUps: repObj.followUps || [], time: 'Just now' };
+            const rMsg = { id: `ai-r-${Date.now() + 1}`, role: 'ai', text: repObj.text, action: repObj.action, action2: repObj.action2 || null, followUps: repObj.followUps || [], time: 'Just now' };
             state.aiMsgs.push(rMsg);
             if (state.aiMsgs.length > 40) {
               const firstAi = state.aiMsgs[0];
@@ -17671,6 +17966,8 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         _aiInpEl.oninput = () => { setSierraBubbleState(_aiInpEl.value.trim() ? 'listening' : 'idle'); };
         _aiInpEl.onblur = () => { if (sierraMode === 'listening') setSierraBubbleState('idle'); };
         _aiInpEl.onkeydown = (e) => { if (e.key === 'Enter') sendPrompt(_aiInpEl.value); };
+        const _locBtn = vp.querySelector('#ai2LocBtn');
+        if (_locBtn) _locBtn.onclick = () => sierraOpenLocationModal(() => { if (ai2Tab === 'search') renderSearchResults(false); });
         vp.querySelector('#aiReset').onclick = () => {
           _sierraActiveStream = null;
           stopAllSierraTimers();
