@@ -1,12 +1,12 @@
 {
   "app": "Sparzi Mobile Beta",
   "url": "https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html",
-  "currentVersion": "5.11.0-beta.1",
+  "currentVersion": "5.11.1-beta.1",
   "cadence": {
     "status": "paused",
     "note": "Scheduled biweekly Tuesday mini-fixes and end-of-month major updates are paused for now. Updates ship on demand."
   },
   "lastUpdated": "2026-12-30",
-  "latestReleaseNotes": "v5.11.0-beta.1: Sierra AI 5.0 Unified Intelligence Hub \u2014 combines Search, Ask Sierra AI, and Ideas into one complete scrollable tab with a live 2x2 overview (Messages, Alerts, Tasks & Notes, Focus & ML), quick actions, inline smart Sparzi + Google search with location & Maps support, a swipeable personalized Ideas carousel, and live-synced Ask Sierra AI chat powered by a unified dock.",
+  "latestReleaseNotes": "v5.11.1-beta.1: Simplified the Sierra AI tab to Ask Sierra AI only \u2014 removed the Overview grid, Quick Actions strip, Trending & Recent chips, Personalized Ideas carousel, and extra search bar/buttons for a clean, calm full-screen chat experience. All smart features (reminders, notes, post/Reel drafts, math, Google & Maps search with optional location) remain built right into the chat.",
   "channel": "beta"
 }
