@@ -2,9 +2,9 @@
   "expo": {
     "name": "Sparzi Beta",
     "slug": "sparzi-mobile-v2",
-    "version": "5.0.0-beta.1",
+    "version": "5.19.0-beta.1",
     "orientation": "default",
-    "userInterfaceStyle": "dark",
+    "userInterfaceStyle": "automatic",
     "backgroundColor": "#080D18",
     "primaryColor": "#18D857",
     "icon": "./assets/icon.png",
@@ -16,19 +16,66 @@
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.sparzi.mobile.v2",
-      "buildNumber": "3",
+      "buildNumber": "4",
       "infoPlist": {
-        "ITSAppUsesNonExemptEncryption": false
+        "ITSAppUsesNonExemptEncryption": false,
+        "NSCameraUsageDescription": "Sparzi uses your camera so you can capture photos, Reels, and go Live with friends.",
+        "NSPhotoLibraryUsageDescription": "Sparzi uses your photo library so you can attach photos and videos to posts, avatars, and My Space covers.",
+        "NSMicrophoneUsageDescription": "Sparzi uses your microphone when recording videos, Reels, or Live streams."
       },
       "privacyManifests": {
         "NSPrivacyTracking": false,
         "NSPrivacyTrackingDomains": [],
-        "NSPrivacyCollectedDataTypes": [],
+        "NSPrivacyCollectedDataTypes": [
+          {
+            "NSPrivacyCollectedDataType": "NSPrivacyCollectedDataTypeUserID",
+            "NSPrivacyCollectedDataTypeLinked": true,
+            "NSPrivacyCollectedDataTypeTracking": false,
+            "NSPrivacyCollectedDataTypePurposes": [
+              "NSPrivacyCollectedDataTypePurposeAppFunctionality"
+            ]
+          },
+          {
+            "NSPrivacyCollectedDataType": "NSPrivacyCollectedDataTypePhotosorVideos",
+            "NSPrivacyCollectedDataTypeLinked": true,
+            "NSPrivacyCollectedDataTypeTracking": false,
+            "NSPrivacyCollectedDataTypePurposes": [
+              "NSPrivacyCollectedDataTypePurposeAppFunctionality"
+            ]
+          },
+          {
+            "NSPrivacyCollectedDataType": "NSPrivacyCollectedDataTypeOtherUserContent",
+            "NSPrivacyCollectedDataTypeLinked": true,
+            "NSPrivacyCollectedDataTypeTracking": false,
+            "NSPrivacyCollectedDataTypePurposes": [
+              "NSPrivacyCollectedDataTypePurposeAppFunctionality"
+            ]
+          },
+          {
+            "NSPrivacyCollectedDataType": "NSPrivacyCollectedDataTypePerformanceData",
+            "NSPrivacyCollectedDataTypeLinked": false,
+            "NSPrivacyCollectedDataTypeTracking": false,
+            "NSPrivacyCollectedDataTypePurposes": [
+              "NSPrivacyCollectedDataTypePurposeAppFunctionality"
+            ]
+          }
+        ],
         "NSPrivacyAccessedAPITypes": []
       }
     },
     "android": {
       "package": "com.sparzi.mobile.v2",
+      "versionCode": 4,
+      "permissions": [
+        "CAMERA",
+        "RECORD_AUDIO",
+        "READ_MEDIA_IMAGES",
+        "READ_MEDIA_VIDEO",
+        "POST_NOTIFICATIONS"
+      ],
+      "blockedPermissions": [
+        "com.google.android.gms.permission.AD_ID"
+      ],
       "adaptiveIcon": {
         "foregroundImage": "./assets/icon.png",
         "backgroundColor": "#080D18"
@@ -41,7 +88,7 @@
       "shortName": "Sparzi",
       "themeColor": "#080D18",
       "backgroundColor": "#080D18",
-      "description": "Sparzi Mobile 3.0 — Liquid Glass & Material 3 Expressive social app powered by Spark Engine v1.1."
+      "description": "Sparzi Mobile — A creative, youth-safe social app powered by Spark Engine and Sierra AI."
     }
   }
 }

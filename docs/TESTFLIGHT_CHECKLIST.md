@@ -1,30 +1,38 @@
-# Sparzi Mobile 2.0 — TestFlight Checklist
+# Sparzi Mobile — TestFlight & Google Play Readiness Checklist
 
-This repository is pre-configured for **iOS TestFlight** using **Expo EAS Build & Submit** (no Mac required).
+This repository is pre-configured for **iOS TestFlight** and **Android Internal Testing** using **Expo EAS Build & Submit** (no Mac required).
 
 ## Already Prepared in Repo
-- `assets/icon.png` — `1024×1024` opaque RGB PNG rendered from `public/icon.svg` (meets Apple's App Store / TestFlight icon requirements).
-- `eas.json` — `development`, `preview`, and `production` build profiles plus `submit.production.ios`.
-- `app.json` — includes:
-  - `ios.bundleIdentifier`: `"com.sparzi.mobile.v2"`
-  - `ios.supportsTablet`: `true`
-  - `ios.buildNumber`: `"1"`
-  - `ios.infoPlist.ITSAppUsesNonExemptEncryption`: `false` (skips export-compliance prompts on every upload)
-  - `ios.privacyManifests`: `NSPrivacyTracking: false`, empty `NSPrivacyCollectedDataTypes` (update if enabling real Supabase user accounts or native analytics)
-  - `splash`: dark navy `#04091A` launch screen
+- `assets/icon.png` — `1024×1024` opaque RGB PNG (meets Apple & Google Play icon requirements).
+- `eas.json` — `development`, `preview` (Android APK + iOS ad-hoc), and `production` (`autoIncrement: true`) build profiles.
+- `app.json` — configured for `v5.19.0-beta.1` (`com.sparzi.mobile.v2`, `buildNumber: "4"`, `versionCode: 4`):
+  - `ios.infoPlist`: `ITSAppUsesNonExemptEncryption: false` + Camera, Photo Library, and Microphone usage descriptions.
+  - `ios.privacyManifests`: `NSPrivacyTracking: false`, non-tracking `NSPrivacyCollectedDataTypes` aligned with Supabase schema.
+  - `android.permissions`: Camera, `READ_MEDIA_IMAGES`, `READ_MEDIA_VIDEO`, `RECORD_AUDIO`, `POST_NOTIFICATIONS` (zero Ad ID).
+- **Supabase Backend (`main`):**
+  - Migrations `0001_initial_schema.sql`, `0002_admin_monitoring.sql`, `0003_cloud_sync_and_storage.sql`.
+  - Permanent account deletion Edge Function: `supabase/functions/delete-account/index.ts`.
+- **Live Legal & Store Docs (`gh-pages` + `docs/`):**
+  - `https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/legal.html` (`#privacy`, `#terms`, `#guidelines`, `#delete-account`, `#support`).
+  - [`docs/PRIVACY_POLICY.md`](./PRIVACY_POLICY.md), [`docs/TERMS_OF_SERVICE.md`](./TERMS_OF_SERVICE.md), [`docs/STORE_LISTING_METADATA.md`](./STORE_LISTING_METADATA.md).
 
-## Before Your First TestFlight Build
-1. **Apple Developer Program** (\$99/year, paid directly to Apple) — activate before building for TestFlight.
-2. **Free Expo account** — sign up at https://expo.dev.
-3. **Sync UI & backend decision:**
-   - The live HTML/PWA demo (`preview.html` on `gh-pages`, `v2.1.1`) is separate from the React Native app on `main`.
-   - If you want TestFlight testers to see the unified Facebook/Instagram/YouTube redesign, realistic portraits, and `v2.1.1` safety updates, port those updates into `src/` before submitting.
-   - Review and commit your pending local edits on `main` before running `eas build`.
-4. **Optional live Supabase environment variables** (do **not** commit real keys):
+## Before Your First Store Build
+1. **Run Supabase Migrations & Function:**
+   - Run `0001`, `0002`, and `0003` in Supabase SQL Editor.
+   - Deploy permanent deletion: `supabase functions deploy delete-account`.
+   - Before public launch, switch handle-only beta login to real email verification and turn **Confirm email** back **ON** in Supabase Auth.
+2. **Developer Accounts:**
+   - **Apple Developer Program** (\$99/year) for TestFlight & App Store.
+   - **Google Play Console** (\$25 one-time) for Android Internal/Closed Testing & Play Store.
+   - **Free Expo account** at https://expo.dev.
+3. **Sync UI parity check:**
+   - Confirm the React Native app in `src/` matches the features you want native testers to see from the live PWA (`preview.html` `v5.19.0-beta.1`).
+4. **Set live EAS Secrets** (public anon key only — **never** `service_role`):
    ```bash
-   eas secret:create --scope project --name EXPO_PUBLIC_SUPABASE_URL --value "https://<project>.supabase.co"
-   eas secret:create --scope project --name EXPO_PUBLIC_SUPABASE_ANON_KEY --value "<anon-key>"
+   eas secret:create --scope project --name EXPO_PUBLIC_SUPABASE_URL --value "https://xmgtvxfbkjvwvbkvlhch.supabase.co"
+   eas secret:create --scope project --name EXPO_PUBLIC_SUPABASE_ANON_KEY --value "<public-anon-key>"
    ```
+5. **Replace placeholder support email** in `legal.html` and `docs/STORE_LISTING_METADATA.md` with your real support email before final App Store / Play Store submission.
 
 ## Build & Upload Commands
 ```bash
@@ -32,14 +40,12 @@ npm install -g eas-cli
 eas login
 eas build:configure                        # writes real extra.eas.projectId into app.json
 eas build --platform ios --profile production
+eas build --platform android --profile preview   # APK for quick Android testing
+eas build --platform android --profile production # AAB for Google Play
 eas submit --platform ios --latest
 ```
 
-## Invite Testers in App Store Connect
-1. Open https://appstoreconnect.apple.com → **Apps** → **Sparzi** → **TestFlight**.
-2. Wait for the build status to move from *Processing* to **Ready to Submit**.
-3. Choose **Internal Testing** (up to 100 team members, instant, no Apple review) or **External Testing** (up to 10,000 testers via email/public link, requires ~1–2 day Beta App Review).
-4. **Beta App Review notes:** Mention that demo mode uses fictional accounts, highlight **Report / Block / Mute** controls and the **Under-13 Youth Safety Gate**, and point reviewers to **Explore Demo** so they can enter right away.
-
-## Important Privacy & Permission Reminders
-- If you later add native camera/photo libraries (e.g., `expo-image-picker`), add `NSPhotoLibraryUsageDescription` and `NSCameraUsageDescription` under `app.json` → `expo.ios.infoPlist`, and update `privacyManifests` / App Store Connect *App Privacy* nutrition labels accordingly before publishing.
+## Invite Testers
+- **iOS TestFlight:** App Store Connect → **Sparzi** → **TestFlight** → **Internal Testing** (up to 100, instant) or **External Testing** (up to 10,000, ~1–2 day review).
+- **Android Play Console:** **Testing → Internal testing** (up to 100, instant) or **Closed testing** (required for new personal developer accounts before production release).
+- **Review Notes:** Copy directly from [`docs/STORE_LISTING_METADATA.md`](./STORE_LISTING_METADATA.md) §7.
