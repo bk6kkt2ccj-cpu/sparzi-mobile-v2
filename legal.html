@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+  <meta name="theme-color" content="#080D18"/>
+  <title>Sparzi — Privacy Policy, Terms, Safety &amp; Account Deletion</title>
+  <link rel="icon" type="image/svg+xml" href="./icon.svg"/>
+  <style>
+    :root {
+      --bg: #080D18;
+      --panel: #101A2D;
+      --panel-2: #15233D;
+      --line: rgba(148,163,184,0.18);
+      --txt: #F1F5F9;
+      --txt-2: #CBD5E1;
+      --muted: #94A3B8;
+      --em: #22C55E;
+      --em-hi: #4ADE80;
+      --sky: #38BDF8;
+      --warn: #FBBF24;
+      --bad: #FB7185;
+      --r: 18px;
+    }
+    html[data-theme="light"] {
+      --bg: #F4F7FB;
+      --panel: #FFFFFF;
+      --panel-2: #EFF4FA;
+      --line: rgba(15,23,42,0.12);
+      --txt: #0F172A;
+      --txt-2: #334155;
+      --muted: #64748B;
+      --em: #16A34A;
+      --em-hi: #15803D;
+      --sky: #0284C7;
+      --warn: #B45309;
+      --bad: #BE123C;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--txt);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+    .wrap {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 0 16px 64px;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: color-mix(in srgb, var(--bg) 86%, transparent);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--line);
+    }
+    .hdr-in {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--txt);
+      font-weight: 850;
+      font-size: 19px;
+      letter-spacing: -0.02em;
+    }
+    .brand img { width: 32px; height: 32px; border-radius: 9px; }
+    .brand .dot { color: var(--em); }
+    .hdr-actions { display: flex; align-items: center; gap: 8px; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--panel);
+      color: var(--txt);
+      font-weight: 700;
+      font-size: 12.5px;
+      padding: 7px 13px;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .btn:hover { border-color: var(--sky); }
+    .btn-p {
+      background: var(--em);
+      border-color: transparent;
+      color: #04130A;
+    }
+    html[data-theme="light"] .btn-p { color: #FFFFFF; }
+    .hero {
+      padding: 26px 0 14px;
+    }
+    .hero h1 {
+      margin: 0 0 6px;
+      font-size: 28px;
+      letter-spacing: -0.025em;
+    }
+    .hero p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin: 18px 0 22px;
+    }
+    .tab {
+      text-decoration: none;
+      color: var(--txt-2);
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 7px 13px;
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+    .tab:hover { border-color: var(--em); color: var(--em-hi); }
+    section {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--r);
+      padding: 20px;
+      margin-bottom: 16px;
+      scroll-margin-top: 76px;
+    }
+    section h2 {
+      margin: 0 0 8px;
+      font-size: 20px;
+      letter-spacing: -0.015em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    section h3 {
+      margin: 16px 0 6px;
+      font-size: 15px;
+      color: var(--em-hi);
+    }
+    p, li { color: var(--txt-2); font-size: 14px; }
+    ul, ol { padding-left: 20px; margin: 6px 0 10px; }
+    li { margin-bottom: 5px; }
+    code {
+      background: var(--panel-2);
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 1px 6px;
+      font-size: 12.5px;
+      color: var(--sky);
+    }
+    .callout {
+      border-radius: 14px;
+      background: var(--panel-2);
+      border: 1px solid var(--line);
+      padding: 12px 14px;
+      margin: 10px 0 12px;
+      font-size: 13px;
+      color: var(--txt-2);
+    }
+    .pill {
+      display: inline-block;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      background: color-mix(in srgb, var(--em) 16%, transparent);
+      color: var(--em-hi);
+      border: 1px solid color-mix(in srgb, var(--em) 34%, transparent);
+    }
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 12.5px;
+      margin-top: 28px;
+    }
+    @media (max-width: 480px) {
+      .hero h1 { font-size: 24px; }
+      section { padding: 16px; }
+      .brand { font-size: 17px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="hdr-in">
+      <a class="brand" href="./preview.html">
+        <img src="./icon.svg" alt="Sparzi"/>
+        <span>sparzi<span class="dot">.</span> Legal</span>
+      </a>
+      <div class="hdr-actions">
+        <button id="themeBtn" class="btn" type="button" aria-label="Toggle theme">Theme</button>
+        <a class="btn btn-p" href="./preview.html">Open App</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="hero">
+      <span class="pill">Effective December 31, 2026</span>
+      <h1>Privacy, Terms &amp; Youth Safety</h1>
+      <p>Official legal, safety, account deletion, and support documentation for <strong>Sparzi Mobile</strong> (<code>com.sparzi.mobile.v2</code>).</p>
+    </div>
+
+    <nav class="tabs" aria-label="Legal sections">
+      <a class="tab" href="#privacy">Privacy Policy</a>
+      <a class="tab" href="#terms">Terms of Service</a>
+      <a class="tab" href="#guidelines">Community Guidelines</a>
+      <a class="tab" href="#delete-account">Delete Account</a>
+      <a class="tab" href="#support">Accessibility &amp; Support</a>
+    </nav>
+
+    <section id="privacy">
+      <h2>Privacy Policy</h2>
+      <div class="callout">
+        <strong>Local-Only Beta Notice:</strong> When Supabase Cloud is not connected, Sparzi runs entirely on your device using local browser/app storage. No personal data leaves your device in local-only mode.
+      </div>
+      <h3>1. Information We Collect (When Cloud Sync Is Enabled)</h3>
+      <ul>
+        <li><strong>Account Info:</strong> Display name, username/handle, salted password hash (managed by Supabase Auth — never plain text), age band (<code>13–15</code>, <code>16–17</code>, or <code>18+</code>), bio, and interests.</li>
+        <li><strong>User Content:</strong> Posts, comments, reactions, polls, Circle memberships &amp; chats, direct messages, beta feedback, and optional uploaded avatars, covers, photos, or videos.</li>
+        <li><strong>Safety Settings:</strong> Safety reports, blocked/muted user lists, and Parent Controls preferences (Parent Monitor PINs are stored only as salted PBKDF2-SHA256 hashes).</li>
+        <li><strong>Diagnostics:</strong> App version, platform label, and reliability metrics to prevent crashes and keep performance smooth.</li>
+      </ul>
+      <h3>2. Zero Ad Tracking &amp; Zero Data Selling</h3>
+      <ul>
+        <li>We do <strong>not</strong> sell or rent personal data.</li>
+        <li>We do <strong>not</strong> track you across other apps or websites (<code>NSPrivacyTracking = false</code>).</li>
+        <li>We do <strong>not</strong> embed third-party ad SDKs or advertising IDs.</li>
+        <li>Under-13 registration is strictly blocked.</li>
+      </ul>
+      <h3>3. Sierra AI &amp; Youth Safety Privacy</h3>
+      <p><strong>Ask Sierra AI</strong> sessions automatically reset when you leave the tab or close the app. When <strong>Kids Mode</strong> (17 &amp; under) is enabled, responses stay strictly age-safe and can be locked with a 4-digit Parental Consent PIN.</p>
+      <h3>4. Security &amp; Cloud Storage</h3>
+      <p>Cloud data is protected by HTTPS/TLS encryption in transit, strict PostgreSQL <strong>Row-Level Security (RLS)</strong> on every table, and per-user folder isolation in Supabase Storage (<code>avatars/&lt;uid&gt;/</code>, <code>covers/&lt;uid&gt;/</code>, <code>media/&lt;uid&gt;/</code>).</p>
+    </section>
+
+    <section id="terms">
+      <h2>Terms of Service</h2>
+      <h3>1. Eligibility (13+ Only)</h3>
+      <p>You must be at least <strong>13 years old</strong> to create a Sparzi account. Users aged <strong>13–17</strong> receive automatic youth-safety defaults and should use Sparzi with parent or guardian permission.</p>
+      <h3>2. User-Generated Content &amp; Zero Tolerance</h3>
+      <p>You own the original content you post and grant Sparzi a limited license solely to store and display it inside the app. Threats of violence, self-harm encouragement, grooming or exploitation of minors, hate speech, harassment, doxxing (sharing private phone numbers, addresses, emails, or passwords), and scams are strictly prohibited and subject to immediate removal and permanent account termination.</p>
+      <h3>3. Moderation Tools</h3>
+      <p>Every post and profile includes one-tap <strong>Report</strong>, <strong>Block</strong>, and <strong>Mute</strong> controls. Automated on-device checks also block dangerous phrases and personal contact information before posting.</p>
+      <h3>4. Beta Software &amp; Sierra AI Disclaimer</h3>
+      <p>Sparzi Beta is provided &ldquo;as is&rdquo; while features evolve. <strong>Sierra AI</strong> is a creative helper — verify factual, legal, medical, or emergency info independently.</p>
+    </section>
+
+    <section id="guidelines">
+      <h2>Community Guidelines &amp; Crisis Resources</h2>
+      <ul>
+        <li><strong>Zero tolerance for threats, violence, bullying, hate speech, or self-harm encouragement.</strong></li>
+        <li><strong>Strict protection for users 17 &amp; under:</strong> Zero tolerance for grooming, exploitation, secrecy requests, or unsolicited adult content.</li>
+        <li><strong>Protect privacy:</strong> Never share phone numbers, emails, home/school addresses, passwords, or private photos without consent.</li>
+      </ul>
+      <div class="callout">
+        <strong>Need Immediate Help?</strong><br/>
+        • Immediate physical danger: call <strong>911</strong> (U.S./Canada) or local emergency services.<br/>
+        • Suicide &amp; Crisis Lifeline: call or text <strong>988</strong> (free, confidential, 24/7).<br/>
+        • Child safety emergencies (U.S.): report at <strong>CyberTipline.org</strong> or call <strong>1-800-843-5678</strong>.
+      </div>
+    </section>
+
+    <section id="delete-account">
+      <h2>How to Deactivate or Permanently Delete Your Account</h2>
+      <h3>Option A: Temporary Deactivation (In-App)</h3>
+      <ol>
+        <li>Open <strong>Sparzi Beta</strong> and go to <strong>My Space → Settings &amp; Privacy</strong>.</li>
+        <li>Tap <strong>Deactivate Account</strong>.</li>
+        <li>Complete the two-step confirmation prompt to pause your account safely.</li>
+      </ol>
+      <h3>Option B: Permanent Cloud Account &amp; Data Deletion</h3>
+      <ol>
+        <li>When connected to Supabase Cloud, permanent deletion is executed via the authenticated server-side <code>delete-account</code> Edge Function (requires your active session token and confirmation phrase <code>DELETE</code>).</li>
+        <li>All files under your user folder in <code>avatars</code>, <code>covers</code>, and <code>media</code> buckets are removed immediately.</li>
+        <li>Your <code>auth.users</code> record is permanently deleted, cascading removal across <code>profiles</code>, <code>posts</code>, <code>friendships</code>, <code>conversations</code>, <code>direct_messages</code>, <code>circle_messages</code>, <code>user_settings</code>, <code>safety_reports</code>, and <code>feedback_items</code>.</li>
+        <li>On local-only device installs, use <strong>Settings &amp; Privacy → Reset Beta Data</strong> to clear all local device data immediately.</li>
+      </ol>
+      <p>Before permanent deletion, you can export a copy of your data anytime via <strong>Settings &amp; Privacy → Export Beta JSON Snapshot</strong>.</p>
+    </section>
+
+    <section id="support">
+      <h2>Accessibility &amp; Support</h2>
+      <ul>
+        <li><strong>Accessibility:</strong> Sparzi supports system Dark &amp; Light themes, reduced-contrast legibility checks, clear keyboard/screen-reader labels on navigation &amp; controls, and adjustable screen-time reminders.</li>
+        <li><strong>In-App Beta Feedback:</strong> Send bugs, design notes, or accessibility suggestions directly via <strong>My Space → Settings &amp; Privacy → Feedback &amp; Feature Requests</strong>.</li>
+        <li><strong>Version:</strong> Sparzi Mobile <code>v5.19.0-beta.1</code> · Bundle ID <code>com.sparzi.mobile.v2</code>.</li>
+      </ul>
+    </section>
+
+    <footer>
+      Sparzi — Your World. Your People. Your Spark. · <a href="./preview.html" style="color:var(--sky);text-decoration:none;font-weight:700;">Return to Sparzi Beta</a>
+    </footer>
+  </main>
+
+  <script>
+    (function () {
+      const root = document.documentElement;
+      const btn = document.getElementById('themeBtn');
+      const saved = localStorage.getItem('sparzi_legal_theme');
+      const prefersLight = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches;
+      const init = saved || (prefersLight ? 'light' : 'dark');
+      root.setAttribute('data-theme', init);
+      const syncLabel = () => {
+        const isLight = root.getAttribute('data-theme') === 'light';
+        btn.textContent = isLight ? 'Dark' : 'Light';
+      };
+      syncLabel();
+      btn.addEventListener('click', () => {
+        const next = root.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+        root.setAttribute('data-theme', next);
+        try { localStorage.setItem('sparzi_legal_theme', next); } catch {}
+        syncLabel();
+      });
+    })();
+  </script>
+</body>
+</html>
