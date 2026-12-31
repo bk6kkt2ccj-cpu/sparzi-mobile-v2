@@ -1726,6 +1726,26 @@
       background: rgba(24, 216, 87, 0.22); border: 1px solid rgba(78, 255, 133, 0.50);
       color: #4EFF85; margin-bottom: 4px; backdrop-filter: blur(6px);
     }
+    /* v5.14.1-beta.1 Flat Kid-Friendly Sierra AI Kids Mode Pill */
+    .kids-mode-btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      min-height: 34px; padding: 0 11px 0 8px; border-radius: 999px;
+      font-size: 11.5px; font-weight: 800; letter-spacing: -0.01em;
+      white-space: nowrap; cursor: pointer; flex-shrink: 0;
+      background: #1E293B; color: #CBD5E1; border: 1.5px solid #475569;
+      box-shadow: none; transition: transform .14s ease, background .16s ease, border-color .16s ease;
+    }
+    .kids-mode-btn:active { transform: scale(0.95); }
+    .kids-mode-btn.on {
+      background: #0F4C4C; color: #ECFDF5; border-color: #34D399;
+    }
+    body.light .kids-mode-btn {
+      background: #F1F5F9; color: #475569; border-color: #CBD5E1;
+    }
+    body.light .kids-mode-btn.on {
+      background: #E0F2FE; color: #0369A1; border-color: #38BDF8;
+    }
+    .kids-mode-btn svg { display: block; flex-shrink: 0; }
     /* v3.3.0 1M Procedural Unique Media Engine */
     .proc-shell {
       position: relative; width: 100%; aspect-ratio: 16 / 9;
@@ -2977,7 +2997,7 @@
   <div class="stage">
     <div id="frame" class="frame" role="application" aria-label="Sparzi Mobile 2.0">
       <header id="topbar" class="topbar" hidden></header>
-      <div id="demobar" class="demo-bar" hidden aria-hidden="true">BETA v5.14.0-beta.1 · Spark Engine v1.8</div>
+      <div id="demobar" class="demo-bar" hidden aria-hidden="true">BETA v5.14.1-beta.1 · Spark Engine v1.8</div>
       <div id="ptr" class="ptr" aria-live="polite" hidden><span class="ptr-pill"><span id="ptrRing" class="ptr-ring"><span id="ptrIco" class="ptr-ico" aria-hidden="true"><svg width="16" height="14" viewBox="0 0 120 104" aria-hidden="true"><defs><linearGradient id="ptrSbT" x1="0" y1="0" x2="1" y2="0.6"><stop offset="0%" stop-color="#00C6FF"/><stop offset="55%" stop-color="#0066FF"/><stop offset="100%" stop-color="#1CE84A"/></linearGradient><linearGradient id="ptrSgB" x1="0" y1="0.2" x2="1" y2="0.8"><stop offset="0%" stop-color="#0077FF"/><stop offset="50%" stop-color="#0CC43B"/><stop offset="100%" stop-color="#6BFF63"/></linearGradient></defs><path d="M92 24C80 12 46 10 27 25C16 33 17 48 31 54C42 58 63 59 73 63C66 49 48 48 42 42C37 37 44 29 59 29C71 29 83 32 90 36C96 31 95 27 92 24Z" fill="url(#ptrSbT)"/><path d="M25 78C39 92 73 94 92 78C103 68 101 52 85 46C73 41 53 41 44 37C51 52 70 53 77 60C82 65 75 74 59 74C46 74 34 70 26 65C20 71 21 75 25 78Z" fill="url(#ptrSgB)"/><path class="ptr-logo-star" d="M96 4 L99.5 16.5 L112 20 L99.5 23.5 L96 36 L92.5 23.5 L80 20 L92.5 16.5 Z"/></svg></span></span><span id="ptrTxt">Pull down to refresh…</span></span></div>
       <main id="vp" class="vp"></main>
       <nav id="tabbar" class="tabbar" aria-label="Primary tabs" hidden></nav>
@@ -6276,9 +6296,9 @@
         draft.aud = 'friends';
       }
 
-      const APP_VERSION = '5.14.0-beta.1';
+      const APP_VERSION = '5.14.1-beta.1';
       const RELEASE_CHANNEL = 'beta';
-      const BUILD_ID = '2026.12.30-b58';
+      const BUILD_ID = '2026.12.30-b59';
       // ---- v2.3.4 Share Demo Link, QR Code & Invite Onboarding ----
       const SHARE_SIGNUP_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html?start=signup';
       const SHARE_DUAL_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/side-by-side.html';
@@ -7399,6 +7419,7 @@
       function openChangelog() {
         const h = document.getElementById('modalHost'); h.hidden = false;
         const items = [
+          ['v5.14.1-beta.1 Flat Kid-Friendly Kids Mode Logo', 'Replaced the default shield emoji on the Sierra AI Kids Mode button and modal header with a custom flat, colorful, kid-friendly smiling shield SVG logo (bright sky-blue shield, cheerful smile, rosy cheeks, and sparkling yellow star) inside a soft flat pill designed cleanly for both Dark and Light modes.'],
           ['v5.14.0-beta.1 Sierra AI Kids Mode (17 & Under)', 'Removed the Location and Reset buttons from Ask Sierra AI and replaced them with Sierra AI Kids Mode (17− Safe), designed specifically for users 17 years old and younger to enforce Sparzi Community Guidelines. Automatically locked ON for ages 17 & under and Parent-Locked accounts (optional toggle for 18+), actively blocking bullying, hate speech, threats, violence, weapons, grooming, explicit topics, dangerous dares, substances, catfishing, PII/school info, and external location/web links while keeping supportive 988 crisis help and a direct Community Guidelines viewer.'],
           ['v5.13.1-beta.1 Silky 120fps Bounce PTR & Auto-Reset Sierra AI', 'Made swipe-down pull-to-refresh noticeably smoother and bouncier using rAF-throttled rubber-band drag updates, eliminated extra forced reflows, added a richer multi-bounce damped spring on page reload (66px → -16px → +10px → -4.5px → +1.8px → 0px), lively logo wiggle-bounce, glowing pulse halo, and bouncier card entrances. Also enabled automatic Ask Sierra AI chat reset whenever you leave the Sierra AI tab, background, close, or reopen the app (saved reminders, notes & location stay safe).'],
           ['v5.13.0-beta.1 Animated Spring-Bounce Pull-to-Refresh', 'Upgraded the swipe-down refresh gesture across Home, Watch, People, Notifications, and Circles with elastic rubber-band resistance, a popping ready pill & hopping Sparzi logo, a pulsing dual-gradient ripple ring during reload, a springy damped bounce on the page after refreshing (plus gentle spring-back on short pulls), and bouncy staggered card entry for newly loaded posts. Full Reduced Motion support included.'],
@@ -17286,13 +17307,33 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         }
         return null;
       }
+      function kidsModeLogoSvg(sz = 20, active = true) {
+        const body = active ? '#38BDF8' : '#94A3B8';
+        const rim  = active ? '#FFFFFF' : '#E2E8F0';
+        const inner = active ? '#E0F2FE' : '#F1F5F9';
+        const star = active ? '#FDE047' : '#CBD5E1';
+        const cheek = active ? '#FDA4AF' : '#CBD5E1';
+        return `<svg width="${sz}" height="${sz}" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+          <path d="M16 3.5L6 7.4V14.6C6 21.1 10.3 26.8 16 28.8C21.7 26.8 26 21.1 26 14.6V7.4L16 3.5Z" fill="${body}" stroke="${rim}" stroke-width="1.8" stroke-linejoin="round"/>
+          <path d="M16 6.8L9 9.5V14.5C9 19.2 12 23.4 16 25.1C20 23.4 23 19.2 23 14.5V9.5L16 6.8Z" fill="${inner}"/>
+          <circle cx="12.6" cy="14.7" r="1.45" fill="#0F172A"/>
+          <circle cx="19.4" cy="14.7" r="1.45" fill="#0F172A"/>
+          <circle cx="10.7" cy="17.1" r="1.25" fill="${cheek}"/>
+          <circle cx="21.3" cy="17.1" r="1.25" fill="${cheek}"/>
+          <path d="M12.7 17.8C13.6 19.4 18.4 19.4 19.3 17.8" stroke="#0F172A" stroke-width="1.7" stroke-linecap="round"/>
+          <path d="M26 2.5L26.9 5.3L29.7 6.2L26.9 7.1L26 9.9L25.1 7.1L22.3 6.2L25.1 5.3L26 2.5Z" fill="${star}"/>
+        </svg>`;
+      }
+      function kidsModeBtnHtml(active) {
+        return `${kidsModeLogoSvg(20, active)}<span>${active ? 'Kids Safe' : 'Kids Mode'}</span>`;
+      }
       function refreshSierraKidsUi() {
         const active = isSierraKidsModeActive();
         const locked = isSierraKidsModeLocked();
         const btn = document.getElementById('aiKidsBtn');
         if (btn) {
           btn.classList.toggle('on', active);
-          btn.textContent = active ? '🛡️ 17− Safe ON' : '🛡️ Kids Mode';
+          btn.innerHTML = kidsModeBtnHtml(active);
           btn.setAttribute('aria-label', active ? (locked ? 'Sierra AI Kids Mode locked on for 17 and under safety' : 'Sierra AI Kids Mode is active') : 'Turn on Sierra AI Kids Mode for 17 and under');
         }
         const sub = document.getElementById('ai2SubHdr');
@@ -17306,7 +17347,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         h.hidden = false;
         h.innerHTML = `<div id="mbg" class="modal-bg"><div class="modal" role="dialog" aria-modal="true" aria-label="Sierra AI Kids Mode for 17 and under">
           <div class="mhdr" style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:nowrap;">
-            <h2 class="t-s" style="display:flex;align-items:center;gap:6px;margin:0;white-space:nowrap;font-size:15.5px;min-width:0;">🛡️ Sierra AI Kids Mode <span class="pill ${active?'p-em':'p-n'}" style="font-size:9px;padding:1px 6px;flex-shrink:0;">17−</span></h2>
+            <h2 class="t-s" style="display:flex;align-items:center;gap:6px;margin:0;white-space:nowrap;font-size:15.5px;min-width:0;">${kidsModeLogoSvg(24, active)}<span>Sierra AI Kids Mode</span> <span class="pill ${active?'p-em':'p-n'}" style="font-size:9px;padding:1px 6px;flex-shrink:0;">17−</span></h2>
             <button id="mcl" type="button" aria-label="Close" style="width:32px;height:32px;border-radius:999px;border:1px solid var(--b-sub);background:var(--elev);color:var(--txt);font-size:14px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;">✕</button>
           </div>
           <div class="col" style="gap:10px;">
@@ -18314,7 +18355,7 @@ I can still help right here with **safe post ideas, homework math, unit conversi
               </div>
             </div>
             <div class="row" style="gap:6px;flex-shrink:0;">
-              <button id="aiKidsBtn" class="chip ${isSierraKidsModeActive()?'on':''}" style="min-height:32px;font-size:11px;padding:0 11px;white-space:nowrap;" type="button" aria-label="${isSierraKidsModeActive()?'Sierra AI Kids Mode active for 17 and under':'Turn on Sierra AI Kids Mode for 17 and under'}">${isSierraKidsModeActive()?'🛡️ 17− Safe ON':'🛡️ Kids Mode'}</button>
+              <button id="aiKidsBtn" class="kids-mode-btn ${isSierraKidsModeActive()?'on':''}" type="button" aria-label="${isSierraKidsModeActive()?'Sierra AI Kids Mode active for 17 and under':'Turn on Sierra AI Kids Mode for 17 and under'}">${kidsModeBtnHtml(isSierraKidsModeActive())}</button>
             </div>
           </div>
 

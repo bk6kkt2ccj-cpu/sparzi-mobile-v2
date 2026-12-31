@@ -1,12 +1,12 @@
 {
   "app": "Sparzi Mobile Beta",
   "url": "https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html",
-  "currentVersion": "5.14.0-beta.1",
+  "currentVersion": "5.14.1-beta.1",
   "cadence": {
     "status": "paused",
     "note": "Scheduled biweekly Tuesday mini-fixes and end-of-month major updates are paused for now. Updates ship on demand."
   },
   "lastUpdated": "2026-12-30",
-  "latestReleaseNotes": "v5.14.0-beta.1: Removed Location and Reset buttons from Ask Sierra AI and replaced them with Sierra AI Kids Mode (17\u2212 Safe) to keep kids 17 years old and younger safe under Sparzi Community Guidelines. Locked ON automatically for ages 17 & under and Parent-Locked accounts (optional toggle for 18+), blocking bullying, hate speech, threats, violence, weapons, grooming, explicit content, substances, dangerous dares, catfishing, PII, and external location/web links.",
+  "latestReleaseNotes": "v5.14.1-beta.1: Replaced the default shield emoji on the Sierra AI Kids Mode pill and modal header with a custom flat, colorful, kid-friendly smiling shield SVG logo (sky-blue shield, happy smile, rosy cheeks, and sparkling yellow star) inside a clean flat pill styled for both Dark and Light modes.",
   "channel": "beta"
 }
