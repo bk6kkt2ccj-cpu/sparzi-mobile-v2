@@ -2,7 +2,7 @@
   "expo": {
     "name": "Sparzi Beta",
     "slug": "sparzi-mobile-v2",
-    "version": "5.19.1-beta.1",
+    "version": "5.20.0-beta.1",
     "orientation": "default",
     "userInterfaceStyle": "automatic",
     "backgroundColor": "#080D18",
@@ -16,7 +16,7 @@
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.sparzi.mobile.v2",
-      "buildNumber": "4",
+      "buildNumber": "5",
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false,
         "NSCameraUsageDescription": "Sparzi uses your camera so you can capture photos, Reels, and go Live with friends.",
@@ -65,7 +65,7 @@
     },
     "android": {
       "package": "com.sparzi.mobile.v2",
-      "versionCode": 4,
+      "versionCode": 5,
       "permissions": [
         "CAMERA",
         "RECORD_AUDIO",
@@ -84,11 +84,11 @@
     "web": {
       "bundler": "metro",
       "favicon": "./public/favicon-32.png",
-      "name": "Sparzi — Your World. Your People. Your Spark.",
+      "name": "Sparzi \u2014 Your World. Your People. Your Spark.",
       "shortName": "Sparzi",
       "themeColor": "#080D18",
       "backgroundColor": "#080D18",
-      "description": "Sparzi Mobile — A creative, youth-safe social app powered by Spark Engine and Sierra AI."
+      "description": "Sparzi Mobile \u2014 A creative, youth-safe social app powered by Spark Engine and Sierra AI."
     }
   }
 }
