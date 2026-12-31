@@ -326,7 +326,7 @@
     const THEME_KEY = 'sparzi_admin_theme_v1';
     const ADMIN_JWT_KEY = 'sparzi_admin_jwt_session_v1'; // sessionStorage only
     const DEFAULT_CLOUD_URL = 'https://xmgtvxfbkjvwvbkvlhch.supabase.co';
-    const ADMIN_VERSION = '1.3.2';
+    const ADMIN_VERSION = '1.3.3';
 
     const SQL_MIGRATION = `-- Sparzi Admin — Cross-Device Monitoring & RLS Admin Policies
 -- Project: https://xmgtvxfbkjvwvbkvlhch.supabase.co
@@ -1072,6 +1072,45 @@ create policy "Admins delete unsafe posts" on public.posts for delete using (pub
       };
     }
 
+    // Exact same 10m / 30m bucket countdowns & daily reset as Sparzi Beta
+    function fmtMmSs(msLeft) {
+      const total = Math.max(0, Math.ceil((Number.isFinite(msLeft) ? msLeft : 0) / 1000));
+      return `${String(Math.floor(total / 60)).padStart(2, '0')}:${String(total % 60).padStart(2, '0')}`;
+    }
+    function fmtHhMmSs(msLeft) {
+      const total = Math.max(0, Math.ceil((Number.isFinite(msLeft) ? msLeft : 0) / 1000));
+      const h = Math.floor(total / 3600);
+      const m = Math.floor((total % 3600) / 60);
+      const s = total % 60;
+      return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+    function getCatalogCadenceLive(ls) {
+      const now = new Date();
+      const nowMs = now.getTime();
+      const TEN = 10 * 60 * 1000;
+      const THIRTY = 30 * 60 * 1000;
+      const ms10 = Math.max(0, (Math.floor(nowMs / TEN) + 1) * TEN - nowMs);
+      const ms30 = Math.max(0, (Math.floor(nowMs / THIRTY) + 1) * THIRTY - nowMs);
+      const mid = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 0, 0);
+      const msDay = Math.max(0, mid.getTime() - nowMs);
+      const active = !(ls && ls.settings && ls.settings.botNetworkEnabled === false);
+      const photoUsed = Array.isArray(ls && ls.vbotPhotoUsed) ? ls.vbotPhotoUsed.length : 0;
+      const procPic = Number(ls && ls.vbotProcPhotoCursor || 0);
+      const procVid = Number(ls && ls.vbotProcVideoCursor || 0);
+      const reqToday = Math.max(0, Math.floor(Number(ls && ls.vbotFriendReqToday || 0)));
+      const updatedStr = now.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      return {
+        active,
+        photoUsed,
+        photoTxt: `${photoUsed}/23 photos`,
+        procTxt: `${procPic.toLocaleString()}/500K · ${procVid.toLocaleString()}/500K`,
+        cdTxt: active ? `${fmtMmSs(ms10)} · ${fmtMmSs(ms30)}` : 'Paused',
+        dayTxt: active ? fmtHhMmSs(msDay) : 'Paused',
+        reqTxt: `${reqToday}/1 today`,
+        updatedStr
+      };
+    }
+
     // Views
     function viewOverview(users, reports) {
       const ls = getLocalState();
@@ -1316,6 +1355,7 @@ create policy "Admins delete unsafe posts" on public.posts for delete using (pub
       const procPic = Number(ls.vbotProcPhotoCursor || 0).toLocaleString();
       const procVid = Number(ls.vbotProcVideoCursor || 0).toLocaleString();
       const reqToday = Math.max(0, Math.floor(Number(ls.vbotFriendReqToday || 0)));
+      const cat = getCatalogCadenceLive(ls);
 
       const switcher = `<div class="row wrap" style="gap:6px;">
         <button type="button" class="chip ${appState.activityTab === 'all' ? 'on' : ''}" data-atab="all">All Activity (${posts.length})</button>
@@ -1372,16 +1412,23 @@ create policy "Admins delete unsafe posts" on public.posts for delete using (pub
               </div>
             </section>
 
-            <section class="card col" style="gap:10px;">
-              <div class="card-h" style="margin-bottom:0;"><h2>Catalog &amp; Cadence</h2><span class="pill sky">Live Local State</span></div>
-              <div class="col" style="gap:8px;font-size:12.5px;">
-                <div class="row-b" style="padding:9px 11px;border-radius:12px;background:var(--panel-2);border:1px solid var(--line);"><span class="muted">Photo deck used</span><strong class="mono">${photoUsed}/23 photos</strong></div>
-                <div class="row-b" style="padding:9px 11px;border-radius:12px;background:var(--panel-2);border:1px solid var(--line);"><span class="muted">1M procedural catalog</span><strong class="mono">${procPic}/500K pics · ${procVid}/500K clips</strong></div>
-                <div class="row-b" style="padding:9px 11px;border-radius:12px;background:var(--panel-2);border:1px solid var(--line);"><span class="muted">Media formats</span><strong class="mono">6× 3:00 · 6× 0:20 · 10 daily</strong></div>
-                <div class="row-b" style="padding:9px 11px;border-radius:12px;background:var(--panel-2);border:1px solid var(--line);"><span class="muted">Auto-drop cadence</span><strong class="mono">Daily + 10m · 30m Circles</strong></div>
-                <div class="row-b" style="padding:9px 11px;border-radius:12px;background:var(--panel-2);border:1px solid var(--line);"><span class="muted">Daily friend req cap</span><strong class="mono">${reqToday}/1 today</strong></div>
+            <section class="card col" id="rtCatCard" style="gap:10px;border-color:rgba(56,189,248,0.28);">
+              <div class="card-h" style="margin-bottom:0;">
+                <div class="row wrap" style="gap:7px;">
+                  <h2 style="margin:0;">Catalog &amp; Cadence</h2>
+                  <span class="rt-pill ${cat.active ? '' : 'paused'}"><span class="rt-dot ${cat.active ? '' : 'paused'}"></span>${cat.active ? 'LIVE' : 'PAUSED'}</span>
+                </div>
+                <span id="rtCatClock" class="muted mono" style="font-size:10.5px;">${esc(cat.updatedStr)}</span>
               </div>
-              <p class="muted" style="margin:0;font-size:11px;">Simulated pool figures reflect Sparzi Beta’s deterministic 2,200,000,000 (2.2B) bot engine and are always kept separate from real registered human accounts.</p>
+              <div class="col" style="gap:8px;font-size:12.5px;">
+                <div class="row-b" style="padding:9px 11px;border-radius:12px;background:var(--panel-2);border:1px solid var(--line);gap:8px;"><span class="muted">Photo deck used</span><strong id="rtCatPhoto" class="mono">${esc(cat.photoTxt)}</strong></div>
+                <div class="row-b" style="padding:9px 11px;border-radius:12px;background:var(--panel-2);border:1px solid var(--line);gap:8px;"><span class="muted">1M catalog (pics · clips)</span><strong id="rtCatProc" class="mono">${esc(cat.procTxt)}</strong></div>
+                <div class="row-b" style="padding:9px 11px;border-radius:12px;background:var(--panel-2);border:1px solid var(--line);gap:8px;"><span class="muted">Media formats</span><strong class="mono">6× 3:00 · 6× 0:20 · 10 daily</strong></div>
+                <div class="row-b" style="padding:9px 11px;border-radius:12px;background:var(--panel-2);border:1px solid var(--line);gap:8px;"><span class="muted">Next 10m · 30m Circle</span><strong id="rtCatCd" class="mono" style="color:${cat.active ? 'var(--em-hi)' : 'var(--muted)'};">${esc(cat.cdTxt)}</strong></div>
+                <div class="row-b" style="padding:9px 11px;border-radius:12px;background:var(--panel-2);border:1px solid var(--line);gap:8px;"><span class="muted">Next daily reset</span><strong id="rtCatDay" class="mono" style="color:${cat.active ? 'var(--sky)' : 'var(--muted)'};">${esc(cat.dayTxt)}</strong></div>
+                <div class="row-b" style="padding:9px 11px;border-radius:12px;background:var(--panel-2);border:1px solid var(--line);gap:8px;"><span class="muted">Daily friend req cap</span><strong id="rtCatReq" class="mono">${esc(cat.reqTxt)}</strong></div>
+              </div>
+              <p class="muted" style="margin:0;font-size:11px;">Countdowns sync live with Sparzi Beta’s 10m drops, 30m Circles &amp; daily reset. Simulated 2.2B metrics remain separate from real human accounts.</p>
             </section>
           </div>
 
@@ -1869,6 +1916,17 @@ create policy "Admins delete unsafe posts" on public.posts for delete using (pub
             if (bar) bar.style.width = `${Math.min(100, Math.max(4, tb.score))}%`;
           });
           setExact('rtMlMeta', `${bml.isLocalBots ? 'Local + 2.2B Sim' : '2.2B Sim'} · ${bml.updatedStr}`);
+        }
+
+        // Live 1s Catalog & Cadence updates (synced to Sparzi Beta's 10m/30m/daily schedule)
+        if (document.getElementById('rtCatCard')) {
+          const cat = getCatalogCadenceLive(ls);
+          setExact('rtCatClock', cat.updatedStr);
+          setExact('rtCatPhoto', cat.photoTxt);
+          setExact('rtCatProc', cat.procTxt);
+          setExact('rtCatCd', cat.cdTxt);
+          setExact('rtCatDay', cat.dayTxt);
+          setExact('rtCatReq', cat.reqTxt);
         }
       }
     }
