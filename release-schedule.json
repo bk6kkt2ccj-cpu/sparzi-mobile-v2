@@ -1,12 +1,12 @@
 {
   "app": "Sparzi Mobile Beta",
   "url": "https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html",
-  "currentVersion": "5.10.3-beta.1",
+  "currentVersion": "5.10.4-beta.1",
   "cadence": {
     "status": "paused",
     "note": "Scheduled biweekly Tuesday mini-fixes and end-of-month major updates are paused for now. Updates ship on demand."
   },
   "lastUpdated": "2026-12-30",
-  "latestReleaseNotes": "v5.10.3-beta.1: Locked Sierra AI chat bubbles (flex-shrink:0, overflow:hidden) so suggestion chips never overflow, auto-shortened saved legacy chips, fixed \u201cMake a post for nearby restaurants\u201d routing to Post Draft, and added cache: no-store in sw-demo.js so iPhone Home Screen pulls updates immediately.",
+  "latestReleaseNotes": "v5.10.4-beta.1: Redesigned the Sierra AI logo into a realistic clear glass-and-soap bubble with a transparent center, rotating thin-film rainbow rim refraction, curved window reflections, glint dot, and lively 60fps motion across idle, listening, thinking (spinning rainbow halo), and talking states.",
   "channel": "beta"
 }
