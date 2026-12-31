@@ -1,7 +1,7 @@
 {
   "name": "sparzi-mobile-v2",
-  "version": "5.20.0-beta.1",
-  "description": "Sparzi Mobile Beta (5.20.0-beta.1) — Open Beta · React Native + TypeScript + Expo Web",
+  "version": "5.21.0-beta.1",
+  "description": "Sparzi Mobile Beta (5.21.0-beta.1) — Open Beta · React Native + TypeScript + Expo Web",
   "main": "node_modules/expo/AppEntry.js",
   "private": true,
   "scripts": {
