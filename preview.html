@@ -3052,7 +3052,7 @@
   <div class="stage">
     <div id="frame" class="frame" role="application" aria-label="Sparzi Mobile 2.0">
       <header id="topbar" class="topbar" hidden></header>
-      <div id="demobar" class="demo-bar" hidden aria-hidden="true">BETA v5.21.1-beta.1 · Spark Engine v1.9</div>
+      <div id="demobar" class="demo-bar" hidden aria-hidden="true">BETA v5.21.2-beta.1 · Spark Engine v1.9</div>
       <div id="ptr" class="ptr" aria-live="polite" hidden><span class="ptr-pill"><span id="ptrRing" class="ptr-ring"><span id="ptrIco" class="ptr-ico" aria-hidden="true"><svg width="16" height="14" viewBox="0 0 120 104" aria-hidden="true"><defs><linearGradient id="ptrSbT" x1="0" y1="0" x2="1" y2="0.6"><stop offset="0%" stop-color="#00C6FF"/><stop offset="55%" stop-color="#0066FF"/><stop offset="100%" stop-color="#1CE84A"/></linearGradient><linearGradient id="ptrSgB" x1="0" y1="0.2" x2="1" y2="0.8"><stop offset="0%" stop-color="#0077FF"/><stop offset="50%" stop-color="#0CC43B"/><stop offset="100%" stop-color="#6BFF63"/></linearGradient></defs><path d="M92 24C80 12 46 10 27 25C16 33 17 48 31 54C42 58 63 59 73 63C66 49 48 48 42 42C37 37 44 29 59 29C71 29 83 32 90 36C96 31 95 27 92 24Z" fill="url(#ptrSbT)"/><path d="M25 78C39 92 73 94 92 78C103 68 101 52 85 46C73 41 53 41 44 37C51 52 70 53 77 60C82 65 75 74 59 74C46 74 34 70 26 65C20 71 21 75 25 78Z" fill="url(#ptrSgB)"/><path class="ptr-logo-star" d="M96 4 L99.5 16.5 L112 20 L99.5 23.5 L96 36 L92.5 23.5 L80 20 L92.5 16.5 Z"/></svg></span></span><span id="ptrTxt">Pull down to refresh…</span></span></div>
       <main id="vp" class="vp"></main>
       <nav id="tabbar" class="tabbar" aria-label="Primary tabs" hidden></nav>
@@ -6833,9 +6833,9 @@
         draft.aud = 'friends';
       }
 
-      const APP_VERSION = '5.21.1-beta.1';
+      const APP_VERSION = '5.21.2-beta.1';
       const RELEASE_CHANNEL = 'beta';
-      const BUILD_ID = '2026.12.31-b72';
+      const BUILD_ID = '2026.12.31-b73';
       const LEGAL_PAGE_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/legal.html';
       // ---- v2.3.4 Share Demo Link, QR Code & Invite Onboarding ----
       const SHARE_SIGNUP_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html?start=signup';
@@ -7956,6 +7956,7 @@
       function openChangelog() {
         const h = document.getElementById('modalHost'); h.hidden = false;
         const items = [
+          ['v5.21.2-beta.1 Welcome Badge Brand Update', 'Updated the top Welcome screen pill badge from "OPEN BETA · v5.21.1-beta.1" to "Sparzi Technologies, Inc." in the same green pill styling.'],
           ['v5.21.1-beta.1 Share Sparzi Beta Modal Cleanup', 'Renamed "Share Sparzi Demo" to "Share Sparzi Beta" (including the native share sheet title) and removed the Android + iPhone Side-by-Side Link pill from the Share modal.'],
           ['v5.21.0-beta.1 Live Cloud Sync Pulse & Circle Cloud Chat', 'Added battery-friendly 20-second live cloud sync polling (auto-pauses when backgrounded, refreshes instantly when returning to Sparzi, cleans up on logout/pagehide), live Last Synced status in the Cloud Setup dialog, and cloud Circle chat push/pull helpers matching migration 0003.'],
           ['v5.20.0-beta.1 Live Supabase Storage Media Uploads', 'Added per-user isolated Supabase Storage upload helpers (avatars, covers, and media buckets) with strict MIME & file-size checks. Profile avatar updates, My Space cover photos, and published post photos/videos now automatically upload to Supabase Storage and sync back into your Home Feed when cloud sync is connected.'],
@@ -9065,7 +9066,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
 
       function rWelcome(vp) {
         vp.innerHTML = `<div style="flex:1;width:100%;min-height:100%;display:flex;flex-direction:column;justify-content:space-between;align-items:center;text-align:center;padding:calc(16px + env(safe-area-inset-top)) 22px max(18px, env(safe-area-inset-bottom));background:transparent;gap:20px;">
-          <span class="pill p-em">OPEN BETA · v${esc(APP_VERSION)}</span>
+          <span class="pill p-em">Sparzi Technologies, Inc.</span>
           <div style="display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:56px;flex:1;width:100%;max-width:460px;padding-bottom:40px;">
             <div style="display:flex;flex-direction:column;align-items:center;gap:14px;">
               <div style="padding:16px 20px;border-radius:28px;background:radial-gradient(circle at 24% 18%,rgba(56,189,248,0.45),transparent 58%),radial-gradient(circle at 76% 82%,rgba(16,185,129,0.32),transparent 54%),linear-gradient(165deg,#1E4FD6 0%,#123699 52%,#0B2261 100%);border:1.5px solid rgba(124,235,255,0.42);box-shadow:0 16px 40px rgba(18,54,153,0.48);">${logo(104)}</div>
