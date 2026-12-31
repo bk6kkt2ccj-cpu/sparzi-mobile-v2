@@ -1,12 +1,12 @@
 {
   "app": "Sparzi Mobile Beta",
   "url": "https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html",
-  "currentVersion": "5.21.0-beta.1",
+  "currentVersion": "5.21.1-beta.1",
   "cadence": {
     "status": "paused",
     "note": "Scheduled biweekly Tuesday mini-fixes and end-of-month major updates are paused for now. Updates ship on demand."
   },
   "lastUpdated": "2026-12-31",
-  "latestReleaseNotes": "v5.21.0-beta.1: Step 6 Live Cloud Sync Pulse & Circle Cloud Chat \u2014 battery-friendly 20s cloud sync polling (pauses when backgrounded, refreshes on resume), live Last Synced status in Cloud Setup, and Circle cloud chat push/pull matching migration 0003. Completes the 6-step post-beta launch roadmap.",
+  "latestReleaseNotes": "v5.21.1-beta.1: Renamed Share Sparzi Demo to Share Sparzi Beta and removed the Android + iPhone Side-by-Side Link tab from the Share modal.",
   "channel": "beta"
 }
