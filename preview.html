@@ -1354,7 +1354,42 @@
     .act svg { width: 17px; height: 17px; display: block; flex-shrink: 0; transition: transform .22s cubic-bezier(.34,1.56,.64,1); }
     .act.on svg { transform: scale(1.12); }
     .act:active svg { transform: scale(0.86); }
-    @media (prefers-reduced-motion: reduce) { .ico-btn svg, .tab-i svg, .act svg { transition: none; } }
+    .s-hdr { display: inline-flex; align-items: center; gap: 8px; }
+    .s-badge {
+      width: 26px; height: 26px; border-radius: 9px; flex-shrink: 0;
+      display: inline-flex; align-items: center; justify-content: center;
+      background: var(--sb-bg, rgba(56,189,248,0.16));
+      border: 1px solid var(--sb-bd, rgba(56,189,248,0.32));
+    }
+    body.light .s-badge {
+      background: var(--sb-lbg, rgba(14,165,233,0.13));
+      border-color: var(--sb-lbd, rgba(14,165,233,0.28));
+    }
+    .s-badge svg, .s-ico, .btn svg, .chip svg, .star-btn svg, .beta-check svg, .priv-banner svg {
+      display: block; flex-shrink: 0;
+      transition: transform .22s cubic-bezier(.34,1.56,.64,1);
+    }
+    .s-lbl { display: inline-flex; align-items: center; gap: 7px; min-width: 0; }
+    .s-lbl > span { min-width: 0; overflow-wrap: anywhere; }
+    .beta-check > .s-lbl { font-weight: 600; color: var(--txt); }
+    .priv-banner.has-ico { display: flex; align-items: flex-start; gap: 8px; }
+    .priv-banner.has-ico svg { margin-top: 2px; }
+    .sfx-chip { min-height: 30px !important; font-size: 11px !important; padding: 0 9px !important; gap: 4px !important; }
+    .sfx-chip svg { width: 14px; height: 14px; }
+    .fb-cat-chip { min-height: 34px !important; padding: 0 4px !important; font-size: 11px !important; justify-content: center; gap: 4px !important; }
+    .fb-cat-chip svg { width: 14px; height: 14px; }
+    .btn:active svg, .chip:active svg, .star-btn:active svg { transform: scale(0.86); }
+    .star-btn.on svg { transform: scale(1.1); }
+    .s-stars { display: inline-flex; align-items: center; gap: 1px; vertical-align: middle; }
+    .s-stars svg { width: 12px; height: 12px; display: block; }
+    .btn-sm svg { width: 15px; height: 15px; }
+    .btn-p svg, .chip.on svg { filter: drop-shadow(0 1px 0 rgba(0,0,0,0.12)); }
+    .s-warn-txt { color: #FDE047; }
+    body.light .s-warn-txt { color: #B45309; }
+    .btn-deact { border-color: rgba(251,191,36,0.52); color: #FCD34D; background: rgba(245,158,11,0.10); }
+    body.light .btn-deact { border-color: rgba(217,119,6,0.42); color: #B45309; background: rgba(254,243,199,0.88); }
+    .btn-w { text-align: center; line-height: 1.22; padding: 8px 16px; }
+    @media (prefers-reduced-motion: reduce) { .ico-btn svg, .tab-i svg, .act svg, .s-badge svg, .s-ico, .btn svg, .chip svg, .star-btn svg, .beta-check svg, .priv-banner svg { transition: none; } }
     body.light .ico-btn {
       background: rgba(255, 255, 255, 0.78);
       border-color: rgba(15, 23, 42, 0.10);
@@ -3005,7 +3040,7 @@
   <div class="stage">
     <div id="frame" class="frame" role="application" aria-label="Sparzi Mobile 2.0">
       <header id="topbar" class="topbar" hidden></header>
-      <div id="demobar" class="demo-bar" hidden aria-hidden="true">BETA v5.18.0-beta.1 · Spark Engine v1.9</div>
+      <div id="demobar" class="demo-bar" hidden aria-hidden="true">BETA v5.18.1-beta.1 · Spark Engine v1.9</div>
       <div id="ptr" class="ptr" aria-live="polite" hidden><span class="ptr-pill"><span id="ptrRing" class="ptr-ring"><span id="ptrIco" class="ptr-ico" aria-hidden="true"><svg width="16" height="14" viewBox="0 0 120 104" aria-hidden="true"><defs><linearGradient id="ptrSbT" x1="0" y1="0" x2="1" y2="0.6"><stop offset="0%" stop-color="#00C6FF"/><stop offset="55%" stop-color="#0066FF"/><stop offset="100%" stop-color="#1CE84A"/></linearGradient><linearGradient id="ptrSgB" x1="0" y1="0.2" x2="1" y2="0.8"><stop offset="0%" stop-color="#0077FF"/><stop offset="50%" stop-color="#0CC43B"/><stop offset="100%" stop-color="#6BFF63"/></linearGradient></defs><path d="M92 24C80 12 46 10 27 25C16 33 17 48 31 54C42 58 63 59 73 63C66 49 48 48 42 42C37 37 44 29 59 29C71 29 83 32 90 36C96 31 95 27 92 24Z" fill="url(#ptrSbT)"/><path d="M25 78C39 92 73 94 92 78C103 68 101 52 85 46C73 41 53 41 44 37C51 52 70 53 77 60C82 65 75 74 59 74C46 74 34 70 26 65C20 71 21 75 25 78Z" fill="url(#ptrSgB)"/><path class="ptr-logo-star" d="M96 4 L99.5 16.5 L112 20 L99.5 23.5 L96 36 L92.5 23.5 L80 20 L92.5 16.5 Z"/></svg></span></span><span id="ptrTxt">Pull down to refresh…</span></span></div>
       <main id="vp" class="vp"></main>
       <nav id="tabbar" class="tabbar" aria-label="Primary tabs" hidden></nav>
@@ -6008,6 +6043,49 @@
         starOn: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 2.8L14.9 8.7L21.4 9.6L16.7 14.2L17.8 20.7L12 17.6L6.2 20.7L7.3 14.2L2.6 9.6L9.1 8.7L12 2.8Z" fill="#FBBF24"/><circle cx="10.4" cy="9.4" r="1.2" fill="#FEF3C7" opacity=".9"/></svg>'
       };
 
+      const setIco = {
+        flask: '<svg class="s-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 3.5H15M10 3.5V9L4.8 17.6C4.1 18.75 4.93 20.2 6.28 20.2H17.72C19.07 20.2 19.9 18.75 19.2 17.6L14 9V3.5" fill="#E0F2FE" stroke="#38BDF8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M7.6 15.2H16.4L18.1 18C18.35 18.42 18.05 18.95 17.56 18.95H6.44C5.95 18.95 5.65 18.42 5.9 18L7.6 15.2Z" fill="#34D399"/><circle cx="10.2" cy="17" r="1.15" fill="#FEF3C7"/><circle cx="14.2" cy="13.2" r="1.1" fill="#FBBF24"/><circle cx="11.2" cy="11.4" r=".8" fill="#FB7185"/></svg>',
+        shield: '<svg class="s-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 2.6L4.6 5.6C4.2 5.76 3.95 6.15 3.95 6.58V11.8C3.95 16.55 7.25 19.95 11.55 21.35C11.84 21.45 12.16 21.45 12.45 21.35C16.75 19.95 20.05 16.55 20.05 11.8V6.58C20.05 6.15 19.8 5.76 19.4 5.6L12 2.6Z" fill="#38BDF8"/><path d="M12 4.9L6.1 7.3V11.6C6.1 15.2 8.5 17.8 12 19.1C15.5 17.8 17.9 15.2 17.9 11.6V7.3L12 4.9Z" fill="#7DD3FC" opacity=".45"/><circle cx="9.6" cy="11" r="1.05" fill="#0F172A"/><circle cx="14.4" cy="11" r="1.05" fill="#0F172A"/><circle cx="8" cy="12.6" r="1" fill="#FDA4AF" opacity=".9"/><circle cx="16" cy="12.6" r="1" fill="#FDA4AF" opacity=".9"/><path d="M9.8 13.7C10.5 14.6 13.5 14.6 14.2 13.7" stroke="#0F172A" stroke-width="1.35" stroke-linecap="round"/><circle cx="17.8" cy="5.6" r="2.1" fill="#FDE047"/></svg>',
+        shieldCheck: '<svg class="s-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 2.6L4.6 5.6C4.2 5.76 3.95 6.15 3.95 6.58V11.8C3.95 16.55 7.25 19.95 11.55 21.35C11.84 21.45 12.16 21.45 12.45 21.35C16.75 19.95 20.05 16.55 20.05 11.8V6.58C20.05 6.15 19.8 5.76 19.4 5.6L12 2.6Z" fill="#34D399"/><path d="M8.5 12.3L10.9 14.7L15.8 9.6" stroke="#FFFFFF" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="8.2" cy="7.6" r="1.15" fill="#A7F3D0" opacity=".85"/></svg>',
+        bolt: '<svg class="s-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M13.6 2.5L5.4 13.1C4.95 13.68 5.36 14.5 6.1 14.5H11.2L10.2 21.1C10.07 21.95 11.12 22.4 11.63 21.72L19 11.4C19.43 10.8 19.01 9.98 18.27 9.98H13.3L14.95 3.1C15.13 2.34 14.08 1.88 13.6 2.5Z" fill="#FBBF24"/><path d="M11.7 7.6L8.4 12.2H11.4" stroke="#FEF3C7" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+        brain: '<svg class="s-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="8.4" cy="9.2" r="4.1" fill="#FB7185"/><circle cx="15.6" cy="9.2" r="4.1" fill="#F472B6"/><circle cx="7.4" cy="14" r="3.8" fill="#F472B6"/><circle cx="16.6" cy="14" r="3.8" fill="#FB7185"/><rect x="8" y="9" width="8" height="9.2" rx="3.5" fill="#FB7185"/><path d="M12 6.8V18" stroke="#FFE4E6" stroke-width="1.5" stroke-linecap="round"/><circle cx="9.2" cy="8.2" r="1.15" fill="#FFE4E6" opacity=".8"/><circle cx="15.2" cy="12.5" r="1.1" fill="#FDE047"/></svg>',
+        piano: '<svg class="s-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="2.5" y="4.5" width="19" height="15" rx="3.6" fill="#A78BFA"/><rect x="4.5" y="7" width="15" height="10.5" rx="2" fill="#FFFFFF"/><path d="M9.5 7V17.5M14.5 7V17.5" stroke="#CBD5E1" stroke-width="1.2"/><rect x="7.8" y="6.8" width="3.3" height="6.4" rx="1.1" fill="#1E293B"/><rect x="12.9" y="6.8" width="3.3" height="6.4" rx="1.1" fill="#1E293B"/><circle cx="6.8" cy="15.2" r=".9" fill="#38BDF8"/><circle cx="17.2" cy="15.2" r=".9" fill="#FB7185"/></svg>',
+        cloud: '<svg class="s-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7.2 18.8H17.4C19.8 18.8 21.5 17.1 21.5 14.9C21.5 12.9 20.05 11.35 18.1 11.1C17.45 7.7 14.7 5.4 11.35 5.4C7.7 5.4 4.8 8.2 4.65 11.8C3.2 12.4 2.2 13.75 2.2 15.35C2.2 17.35 3.9 18.8 7.2 18.8Z" fill="#38BDF8"/><circle cx="9.6" cy="10.2" r="2.2" fill="#E0F2FE" opacity=".68"/><circle cx="15.8" cy="14.2" r="1.4" fill="#4ADE80"/></svg>',
+        clip: '<svg class="s-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="4.5" y="4.5" width="15" height="17" rx="3.4" fill="#38BDF8"/><rect x="8.2" y="2.4" width="7.6" height="4.2" rx="2.1" fill="#FBBF24"/><rect x="7" y="8" width="10" height="10.8" rx="1.8" fill="#FFFFFF"/><path d="M9.2 11.4H14.8M9.2 14.8H13" stroke="#38BDF8" stroke-width="1.9" stroke-linecap="round"/></svg>',
+        bug: '<svg class="s-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9.2 6.2L7.5 3.8M14.8 6.2L16.5 3.8" stroke="#FB7185" stroke-width="2" stroke-linecap="round"/><ellipse cx="12" cy="14.2" rx="6.5" ry="6.2" fill="#F43F5E"/><circle cx="12" cy="7.9" r="3.4" fill="#1E293B"/><path d="M12 10.6V20.2" stroke="#1E293B" stroke-width="1.6" stroke-linecap="round"/><circle cx="9.2" cy="13.2" r="1.35" fill="#1E293B"/><circle cx="14.8" cy="13.2" r="1.35" fill="#1E293B"/><circle cx="9.6" cy="17.2" r="1.05" fill="#1E293B"/><circle cx="14.4" cy="17.2" r="1.05" fill="#1E293B"/><circle cx="10.7" cy="7.5" r=".75" fill="#FFFFFF"/><circle cx="13.3" cy="7.5" r=".75" fill="#FFFFFF"/></svg>',
+        auto: '<svg class="s-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9.2" fill="#38BDF8"/><path d="M12 2.8A9.2 9.2 0 0 1 12 21.2Z" fill="#FBBF24"/><circle cx="12" cy="12" r="4.2" fill="#FFFFFF" opacity=".9"/></svg>',
+        moon: '<svg class="s-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M19.8 14.9A8.2 8.2 0 0 1 9.1 4.2A8.5 8.5 0 1 0 19.8 14.9Z" fill="#A78BFA"/><circle cx="17.4" cy="6.2" r="1.9" fill="#FDE047"/><circle cx="14.2" cy="9.6" r="1.05" fill="#E0E7FF"/></svg>',
+        sun: '<svg class="s-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="5.3" fill="#FBBF24"/><path d="M12 2.6V5M12 19V21.4M2.6 12H5M19 12H21.4M5.35 5.35L7.05 7.05M16.95 16.95L18.65 18.65M18.65 5.35L16.95 7.05M7.05 16.95L5.35 18.65" stroke="#FB923C" stroke-width="2.4" stroke-linecap="round"/><circle cx="10.4" cy="10.4" r="1.35" fill="#FEF3C7"/></svg>',
+        scroll: '<svg class="s-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="4.6" y="3.2" width="14.8" height="17.6" rx="3.4" fill="#FDE68A"/><path d="M8 8.4H16M8 12H16M8 15.6H12.8" stroke="#D97706" stroke-width="2" stroke-linecap="round"/><circle cx="17.5" cy="18.2" r="2.6" fill="#34D399"/></svg>',
+        lock: '<svg class="s-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7.6 10.6V7.6C7.6 5.17 9.57 3.2 12 3.2C14.43 3.2 16.4 5.17 16.4 7.6V10.6" stroke="#34D399" stroke-width="2.8" stroke-linecap="round"/><rect x="4.5" y="10" width="15" height="11" rx="3.8" fill="#FBBF24"/><circle cx="9.6" cy="14.4" r=".95" fill="#0F172A"/><circle cx="14.4" cy="14.4" r=".95" fill="#0F172A"/><path d="M10.2 16.8C10.9 17.5 13.1 17.5 13.8 16.8" stroke="#0F172A" stroke-width="1.25" stroke-linecap="round"/><circle cx="8" cy="15.8" r=".85" fill="#FB7185" opacity=".75"/><circle cx="16" cy="15.8" r=".85" fill="#FB7185" opacity=".75"/></svg>',
+        sound: '<svg class="s-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4.2 9.2H8.2L13.2 5.2C13.9 4.65 14.9 5.15 14.9 6.02V17.98C14.9 18.85 13.9 19.35 13.2 18.8L8.2 14.8H4.2C3.3 14.8 2.6 14.1 2.6 13.2V10.8C2.6 9.9 3.3 9.2 4.2 9.2Z" fill="#38BDF8"/><path d="M17.8 9.2C18.9 10.4 18.9 13.6 17.8 14.8M20.2 6.8C22.4 9.5 22.4 14.5 20.2 17.2" stroke="#34D399" stroke-width="2.2" stroke-linecap="round"/></svg>',
+        pencil: '<svg class="s-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4.5 19.5L5.8 14.2L15.4 4.6C16.4 3.6 18 3.6 19 4.6L19.4 5C20.4 6 20.4 7.6 19.4 8.6L9.8 18.2L4.5 19.5Z" fill="#FBBF24"/><path d="M14.3 5.7L18.3 9.7L19.4 8.6C20.4 7.6 20.4 6 19.4 5L19 4.6C18 3.6 16.4 3.6 15.4 4.6L14.3 5.7Z" fill="#FB7185"/><path d="M4.5 19.5L6.4 19L5 17.6L4.5 19.5Z" fill="#1E293B"/></svg>',
+        inbox: '<svg class="s-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="11" width="18" height="9.2" rx="3.4" fill="#38BDF8"/><path d="M3.5 14H8.2L9.8 16.2H14.2L15.8 14H20.5" stroke="#E0F2FE" stroke-width="1.6" stroke-linecap="round"/><path d="M12 3.2V11.2M8.8 8.3L12 11.5L15.2 8.3" stroke="#34D399" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+        kb: '<svg class="s-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="2.5" y="5.5" width="19" height="13" rx="3.4" fill="#A78BFA"/><circle cx="7" cy="10" r="1.2" fill="#FFFFFF"/><circle cx="10.5" cy="10" r="1.2" fill="#FFFFFF"/><circle cx="14" cy="10" r="1.2" fill="#FFFFFF"/><circle cx="17.3" cy="10" r="1.2" fill="#FDE047"/><rect x="6.5" y="13.5" width="11" height="2.4" rx="1.2" fill="#FFFFFF"/></svg>',
+        refresh: '<svg class="s-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M19.5 11A7.6 7.6 0 0 0 6.2 6.8L4.4 8.6" stroke="#38BDF8" stroke-width="2.8" stroke-linecap="round"/><path d="M4.2 4.5V8.8H8.5" stroke="#38BDF8" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M4.5 13A7.6 7.6 0 0 0 17.8 17.2L19.6 15.4" stroke="#34D399" stroke-width="2.8" stroke-linecap="round"/><path d="M19.8 19.5V15.2H15.5" stroke="#34D399" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+        dice: '<svg class="s-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4.5" fill="#A78BFA"/><circle cx="8.4" cy="8.4" r="1.65" fill="#FFFFFF"/><circle cx="15.6" cy="8.4" r="1.65" fill="#FDE047"/><circle cx="12" cy="12" r="1.65" fill="#FFFFFF"/><circle cx="8.4" cy="15.6" r="1.65" fill="#FDE047"/><circle cx="15.6" cy="15.6" r="1.65" fill="#FFFFFF"/></svg>',
+        handshake: '<svg class="s-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="8.2" cy="12.2" r="5.6" fill="#38BDF8"/><circle cx="15.8" cy="12.2" r="5.6" fill="#34D399" fill-opacity=".92"/><path d="M12 15.4L9.2 12.7C8.4 11.9 8.4 10.6 9.2 9.9C9.9 9.2 11.1 9.3 12 10.3C12.9 9.3 14.1 9.2 14.8 9.9C15.6 10.6 15.6 11.9 14.8 12.7L12 15.4Z" fill="#FFFFFF"/></svg>',
+        rocket: '<svg class="s-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M14.8 3.6C17.8 3 20.4 3.4 20.4 3.4C20.4 3.4 21 6 20.4 9C19.8 12.1 16.5 15.4 13.6 17L7 10.4C8.6 7.5 11.9 4.2 14.8 3.6Z" fill="#FB7185"/><circle cx="14.7" cy="9.3" r="2.2" fill="#E0F2FE" stroke="#38BDF8" stroke-width="1.2"/><path d="M6.4 14.2C4.5 14.9 3.6 17.5 3.6 20.4C6.5 20.4 9.1 19.5 9.8 17.6L6.4 14.2Z" fill="#FBBF24"/><circle cx="5.2" cy="18.8" r="1.2" fill="#FEF3C7"/></svg>',
+        cam: '<svg class="s-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M8.5 5.2L9.8 3.4H14.2L15.5 5.2H18.5C20.16 5.2 21.5 6.54 21.5 8.2V17C21.5 18.66 20.16 20 18.5 20H5.5C3.84 20 2.5 18.66 2.5 17V8.2C2.5 6.54 3.84 5.2 5.5 5.2H8.5Z" fill="#38BDF8"/><circle cx="12" cy="12.6" r="4.1" fill="#FFFFFF"/><circle cx="12" cy="12.6" r="2.5" fill="#0EA5E9"/><circle cx="17.8" cy="8.5" r="1.25" fill="#FDE047"/></svg>',
+        film: '<svg class="s-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="8" width="18" height="12.2" rx="3.2" fill="#FB7185"/><path d="M3 8.2L4.2 4.2L20.5 4.2L21 8.2H3Z" fill="#1E293B"/><path d="M7.5 4.2L9.2 8.2M13 4.2L14.7 8.2" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/><path d="M10.4 11.4L15.2 14.1L10.4 16.8V11.4Z" fill="#FFFFFF"/></svg>',
+        palette: '<svg class="s-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3C7.03 3 3 6.8 3 11.5C3 16.2 7.03 20 12 20C13.6 20 14.7 19.1 14.7 17.8C14.7 17.1 14.4 16.5 14 16C13.6 15.5 13.7 14.7 14.4 14.5C14.9 14.3 15.5 14.2 16.2 14.2C19.1 14.2 21 12.6 21 10.2C21 6.1 16.97 3 12 3Z" fill="#FDE68A"/><circle cx="7.8" cy="11.2" r="1.8" fill="#FB7185"/><circle cx="10.8" cy="7.4" r="1.8" fill="#38BDF8"/><circle cx="15.4" cy="7.8" r="1.8" fill="#34D399"/><circle cx="7.9" cy="15.3" r="1.6" fill="#A78BFA"/></svg>',
+        reel: '<svg class="s-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="2.8" y="4.2" width="18.4" height="15.6" rx="4.2" fill="#A78BFA"/><rect x="2.8" y="4.2" width="18.4" height="4.4" rx="2.2" fill="#38BDF8"/><path d="M8.5 4.2L6.8 8.6M13.5 4.2L11.8 8.6M18 4.2L16.3 8.6" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round"/><path d="M10.5 11.4C10.5 10.75 11.2 10.35 11.75 10.68L15.8 13.1C16.35 13.42 16.35 14.2 15.8 14.52L11.75 16.94C11.2 17.27 10.5 16.87 10.5 16.22V11.4Z" fill="#FDE047"/></svg>',
+        key: '<svg class="s-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M11.6 12H20.4V15.4M17.2 12V14.6" stroke="#F59E0B" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="8.2" cy="12" r="5" fill="#FBBF24"/><circle cx="7.4" cy="11.2" r="1.6" fill="#FEF3C7"/></svg>',
+        bulb: '<svg class="s-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 2.8C8.3 2.8 5.4 5.7 5.4 9.3C5.4 11.8 6.8 13.9 8.7 15.1V16.8C8.7 17.6 9.3 18.2 10.1 18.2H13.9C14.7 18.2 15.3 17.6 15.3 16.8V15.1C17.2 13.9 18.6 11.8 18.6 9.3C18.6 5.7 15.7 2.8 12 2.8Z" fill="#FBBF24"/><rect x="9.3" y="18.8" width="5.4" height="2.4" rx="1.2" fill="#38BDF8"/><circle cx="9.8" cy="8.2" r="1.6" fill="#FEF3C7" opacity=".92"/></svg>',
+        bot: '<svg class="s-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3.2V6.4" stroke="#38BDF8" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="3.2" r="1.9" fill="#FDE047"/><rect x="4" y="6.8" width="16" height="13" rx="5.2" fill="#38BDF8"/><rect x="6.5" y="9.4" width="11" height="7.4" rx="3.4" fill="#E0F2FE"/><circle cx="9.8" cy="12.6" r="1.15" fill="#0F172A"/><circle cx="14.2" cy="12.6" r="1.15" fill="#0F172A"/><path d="M10.5 14.8C11.1 15.3 12.9 15.3 13.5 14.8" stroke="#0F172A" stroke-width="1.1" stroke-linecap="round"/><circle cx="8.2" cy="14" r=".9" fill="#FDA4AF"/><circle cx="15.8" cy="14" r=".9" fill="#FDA4AF"/></svg>',
+        access: '<svg class="s-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9.4" fill="#38BDF8"/><circle cx="12" cy="7.5" r="2.1" fill="#FDE047"/><path d="M6.8 11.4H17.2M12 11.4V14.6M12 14.6L9.4 18.2M12 14.6L14.6 18.2" stroke="#FFFFFF" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+        pause: '<svg class="s-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9.4" fill="#FBBF24"/><rect x="8.2" y="7.5" width="2.8" height="9" rx="1.4" fill="#1E293B"/><rect x="13" y="7.5" width="2.8" height="9" rx="1.4" fill="#1E293B"/></svg>',
+        phone: '<svg class="s-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="6.2" y="2.4" width="11.6" height="19.2" rx="3.2" fill="#0F172A" fill-opacity=".22" stroke="#0F172A" stroke-width="2"/><rect x="8.4" y="5.2" width="7.2" height="11.2" rx="1.4" fill="#FFFFFF" fill-opacity=".92"/><circle cx="12" cy="18.6" r="1" fill="#0F172A"/></svg>',
+        export: '<svg class="s-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3.4" y="12.2" width="17.2" height="8.2" rx="3.2" fill="#34D399"/><path d="M12 13.4V4.2M8.4 7.6L12 3.8L15.6 7.6" stroke="#38BDF8" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+        logout: '<svg class="s-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3.4" y="3.8" width="9.8" height="16.4" rx="3" fill="#FB7185"/><path d="M12.2 12H20.2M17 8.6L20.6 12L17 15.4" stroke="#E11D48" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+        tune: '<svg class="s-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 7.5H20M4 16.5H20" stroke="#94A3B8" stroke-width="2.2" stroke-linecap="round"/><circle cx="9.2" cy="7.5" r="3.4" fill="#38BDF8"/><circle cx="15.2" cy="16.5" r="3.4" fill="#34D399"/></svg>',
+        expand: '<svg class="s-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="#38BDF8"/><path d="M8.2 11.2V8.2H11.2M15.8 12.8V15.8H12.8" stroke="#FFFFFF" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+        lens: '<svg class="s-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="#A78BFA"/><circle cx="12" cy="12" r="4.8" fill="#E0F2FE"/><circle cx="13.5" cy="10.2" r="1.4" fill="#FFFFFF"/></svg>'
+      };
+      function sBadge(svg, bg, bd, lbg, lbd) {
+        return `<span class="s-badge" style="--sb-bg:${bg};--sb-bd:${bd};--sb-lbg:${lbg||bg};--sb-lbd:${lbd||bd};">${svg}</span>`;
+      }
+
       const toastEl = document.getElementById('toast');
       function toast(text) {
         toastEl.textContent = text;
@@ -6322,9 +6400,9 @@
         draft.aud = 'friends';
       }
 
-      const APP_VERSION = '5.18.0-beta.1';
+      const APP_VERSION = '5.18.1-beta.1';
       const RELEASE_CHANNEL = 'beta';
-      const BUILD_ID = '2026.12.31-b65';
+      const BUILD_ID = '2026.12.31-b66';
       // ---- v2.3.4 Share Demo Link, QR Code & Invite Onboarding ----
       const SHARE_SIGNUP_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html?start=signup';
       const SHARE_DUAL_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/side-by-side.html';
@@ -7445,6 +7523,7 @@
       function openChangelog() {
         const h = document.getElementById('modalHost'); h.hidden = false;
         const items = [
+          ['v5.18.1-beta.1 Cute Flat Settings & Privacy Icons', 'Upgraded every little icon across Settings & Privacy — including all 11 soft-tinted rounded section badges, Open Beta checklist rows, theme selector chips, Parent Monitor, Privacy & Youth Safety, cute sound effect preview chips, Spark ML, Bot Network controls, Account Storage, Feedback category chips & rating stars, and bottom action buttons — into the cohesive cute, flat, colorful SVG icon family tuned for both Dark and Light modes.'],
           ['v5.18.0-beta.1 Cute Flat Icon Redesign', 'Redesigned all navigation, top bar, and feed action icons across Sparzi Beta into a cohesive cute, flat, colorful SVG icon family (Home cottage, Video play card, Circles rings, friendly Profile bust, Search lens, Chat bubble, golden Bell, Picture frame, Sparkle star, and plump Heart/Comment/Repost/Share/Save feed buttons) with smooth bouncy tap feedback in both Dark and Light modes.'],
           ['v5.17.1-beta.1 Stability, Performance & Spark Engine v1.9 Firmware', 'Fixed startup stutter & triple-save in daily Circle creation (now batched into a single save with zero stacked renders/toasts). Upgraded Spark Engine to v1.9 with a bounded compiled-RegExp cache (cutting hundreds of regex allocations per feed render), added Watch storage pruning to prevent localStorage QuotaExceededError crashes, added fast early-exit on the 1-second cadence timer, and cleared background timers cleanly on pagehide. Also added debounced storage sync & runtime error guards in Sparzi Admin v1.2.1.'],
           ['v5.17.0-beta.1 2.2B Virtual Bot Network & Bot Social ML v2.0', 'Upgraded the simulated pre-public bot pool from 3,000,000 to 2,200,000,000 (2.2B) daily users with billion-scale compact formatting across Sparzi Beta and Sparzi Admin. Upgraded bots with time-of-day human-like day-to-day poster updates alongside videos, pictures, and animated scenes, plus automatic daily Circle group creation (2 fresh themed Circles opened every day in addition to the 30-minute cadence).'],
@@ -12318,7 +12397,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         const pct = v => `${Math.round(v * 100)}%`;
         return `<div class="algo-card" data-algo-code="${esc(algo.code)}">
           <div class="rb" style="gap:6px;flex-wrap:wrap;">
-            <strong style="font-size:12.5px;color:var(--em-hi);">⚡ ${esc(algo.name)}</strong>
+            <strong class="s-lbl" style="font-size:12.5px;color:var(--em-hi);gap:5px;">${setIco.bolt}<span>${esc(algo.name)}</span></strong>
             <span class="pill p-i" style="font-size:10px;padding:1px 7px;">${esc(algo.code)} · ${esc(algo.pace)}</span>
           </div>
           <div class="algo-wgrid">
@@ -12332,8 +12411,8 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           <div class="rb" style="gap:6px;flex-wrap:wrap;">
             <span class="t-m" style="font-size:10.5px;">Discovery randomness: <strong>${Math.round(algo.exploreRate * 100)}%</strong> · Focus: ${esc(algo.biasTags.slice(0, 3).map(t => '#' + t).join(' '))}</span>
             <div class="row" style="gap:5px;flex-wrap:wrap;">
-              ${(state.user && algo.ownerId !== state.user.id) ? `<button type="button" class="chip on" data-try-lens="${esc(algo.ownerId)}" style="min-height:28px;padding:0 10px;font-size:11px;">🔭 Try This Lens</button>` : `<button type="button" class="chip" data-open-lens="1" style="min-height:28px;padding:0 10px;font-size:11px;">◈ Tune Lens</button>`}
-              ${showLaunchBtn ? `<button type="button" class="chip on" data-launch-reels="1" style="min-height:28px;padding:0 10px;font-size:11px;">⛶ Full-Screen Reels</button>` : ''}
+              ${(state.user && algo.ownerId !== state.user.id) ? `<button type="button" class="chip on" data-try-lens="${esc(algo.ownerId)}" style="min-height:28px;padding:0 10px;font-size:11px;gap:4px;">${setIco.lens}<span>Try This Lens</span></button>` : `<button type="button" class="chip" data-open-lens="1" style="min-height:28px;padding:0 10px;font-size:11px;gap:4px;">${setIco.tune}<span>Tune Lens</span></button>`}
+              ${showLaunchBtn ? `<button type="button" class="chip on" data-launch-reels="1" style="min-height:28px;padding:0 10px;font-size:11px;gap:4px;">${setIco.expand}<span>Full-Screen Reels</span></button>` : ''}
             </div>
           </div>
         </div>`;
@@ -16087,33 +16166,33 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           <section class="card beta-card" id="betaHubCard">
             <div class="rb">
               <div class="col" style="gap:2px;">
-                <h2 class="t-s" style="color:var(--txt);">🧪 Sparzi Open Beta</h2>
+                <h2 class="t-s s-hdr" style="color:var(--txt);">${sBadge(setIco.flask,'rgba(56,189,248,0.18)','rgba(56,189,248,0.38)','rgba(14,165,233,0.14)','rgba(14,165,233,0.32)')}<span>Sparzi Open Beta</span></h2>
                 <span class="t-m" style="font-size:11px;font-variant-numeric:tabular-nums;">v${esc(APP_VERSION)} · Build ${esc(BUILD_ID)}</span>
               </div>
               <span class="pill p-i">BETA</span>
             </div>
             <p class="t-2" style="font-size:12px;line-height:1.4;">Welcome to the <strong>Sparzi Open Beta</strong>! All core features are active for live testing on iPhone, iPad, and Android. Existing data stays intact as updates ship.</p>
             <div class="col" style="gap:5px;">
-              <div class="beta-check"><span>🛡️ 13+ Age-Gate Fail-Safe &amp; Parent Monitor</span><strong style="color:var(--em-hi);">Active</strong></div>
-              <div class="beta-check"><span>⚡ 10m Bot Drops · 30m New Circles</span><strong style="color:var(--em-hi);">Active</strong></div>
-              <div class="beta-check"><span>🧠 Bot Social ML v2.0 &amp; Spark Engine v1.9</span><strong style="color:var(--em-hi);">Active</strong></div>
-              <div class="beta-check"><span>🎹 30s Calm Piano Reels · 3:00 Videos</span><strong style="color:var(--em-hi);">Active</strong></div>
-              <div class="beta-check"><span>☁️ Account Storage</span><strong style="color:${hasCloudAuth() ? 'var(--em-hi)' : '#FDE047'};">${hasCloudAuth() ? 'Supabase Cloud' : 'Local Device'}</strong></div>
+              <div class="beta-check"><span class="s-lbl">${setIco.shield}<span>13+ Age-Gate Fail-Safe &amp; Parent Monitor</span></span><strong style="color:var(--em-hi);">Active</strong></div>
+              <div class="beta-check"><span class="s-lbl">${setIco.bolt}<span>10m Bot Drops · 30m New Circles</span></span><strong style="color:var(--em-hi);">Active</strong></div>
+              <div class="beta-check"><span class="s-lbl">${setIco.brain}<span>Bot Social ML v2.0 &amp; Spark Engine v1.9</span></span><strong style="color:var(--em-hi);">Active</strong></div>
+              <div class="beta-check"><span class="s-lbl">${setIco.piano}<span>30s Calm Piano Reels · 3:00 Videos</span></span><strong style="color:var(--em-hi);">Active</strong></div>
+              <div class="beta-check"><span class="s-lbl">${setIco.cloud}<span>Account Storage</span></span><strong class="${hasCloudAuth() ? '' : 's-warn-txt'}" style="${hasCloudAuth() ? 'color:var(--em-hi);' : ''}">${hasCloudAuth() ? 'Supabase Cloud' : 'Local Device'}</strong></div>
             </div>
             <div class="row" style="gap:6px;flex-wrap:wrap;">
-              <button id="betaCopyInfo" class="btn btn-s btn-sm grow" type="button">📋 Build Info</button>
-              <button id="betaLogFb" class="btn btn-p btn-sm grow" type="button">🐛 Report Bug</button>
+              <button id="betaCopyInfo" class="btn btn-s btn-sm grow" type="button">${setIco.clip}<span>Build Info</span></button>
+              <button id="betaLogFb" class="btn btn-p btn-sm grow" type="button">${setIco.bug}<span>Report Bug</span></button>
             </div>
           </section>
-          <section class="card"><h2 class="t-s" style="color:var(--em-hi);">Share &amp; Invite Friends</h2>
+          <section class="card"><h2 class="t-s s-hdr" style="color:var(--em-hi);">${sBadge(ico.share,'rgba(167,139,250,0.18)','rgba(167,139,250,0.38)','rgba(139,92,246,0.12)','rgba(139,92,246,0.28)')}<span>Share &amp; Invite Friends</span></h2>
             <p class="t-2" style="font-size:12.5px;">Share a direct signup link or scannable QR code so anyone can create an account and start right away on iPhone, iPad, or Android.</p>
             <div class="row" style="gap:6px;">
-              <button id="setShare" class="btn btn-p btn-sm grow" type="button">↗ Share &amp; QR Code</button>
+              <button id="setShare" class="btn btn-p btn-sm grow" type="button">${ico.share}<span>Share &amp; QR Code</span></button>
               <button id="setCopyLink" class="btn btn-s btn-sm grow" type="button">Copy Invite Link</button>
             </div>
           </section>
-          <section class="card"><h2 class="t-s" style="color:var(--em-hi);">Appearance</h2>
-            <div><div class="rb" style="margin-bottom:4px;"><span class="lbl" style="margin:0;">Theme Mode</span><span class="plat-badge">${esc(detectPlatformLabel())}</span></div><div class="rail"><button class="chip ${s.theme==='auto'?'on':''}" data-theme="auto" type="button" aria-pressed="${s.theme==='auto'}">◐ Auto</button><button class="chip ${(s.theme||'dark')==='dark'?'on':''}" data-theme="dark" type="button" aria-pressed="${(s.theme||'dark')==='dark'}">🌙 Dark</button><button class="chip ${s.theme==='light'?'on':''}" data-theme="light" type="button" aria-pressed="${s.theme==='light'}">☀️ Light</button></div></div>
+          <section class="card"><h2 class="t-s s-hdr" style="color:var(--em-hi);">${sBadge(setIco.palette,'rgba(251,191,36,0.16)','rgba(251,191,36,0.36)','rgba(245,158,11,0.13)','rgba(245,158,11,0.28)')}<span>Appearance</span></h2>
+            <div><div class="rb" style="margin-bottom:4px;"><span class="lbl" style="margin:0;">Theme Mode</span><span class="plat-badge">${esc(detectPlatformLabel())}</span></div><div class="rail"><button class="chip ${s.theme==='auto'?'on':''}" data-theme="auto" type="button" aria-pressed="${s.theme==='auto'}">${setIco.auto}<span>Auto</span></button><button class="chip ${(s.theme||'dark')==='dark'?'on':''}" data-theme="dark" type="button" aria-pressed="${(s.theme||'dark')==='dark'}">${setIco.moon}<span>Dark</span></button><button class="chip ${s.theme==='light'?'on':''}" data-theme="light" type="button" aria-pressed="${s.theme==='light'}">${setIco.sun}<span>Light</span></button></div></div>
             <div style="border-top:1px solid var(--b-sub);padding-top:10px;display:flex;flex-direction:column;gap:8px;">
               <div><span class="lbl" style="margin:0;">My Space Cover Photo</span><span class="t-m" style="font-size:11.5px;">The picture shown behind your profile photo on My Space.</span></div>
               ${(() => {
@@ -16148,15 +16227,15 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
               const pc = state.user?.parentControls;
               const locked = Boolean(pc && pc.enabled && pc.pinHash);
               return `<div class="rb" style="gap:6px;flex-wrap:wrap;">
-                <h2 class="t-s" style="color:var(--info);">🛡️ Parent / Guardian Monitor</h2>
+                <h2 class="t-s s-hdr" style="color:var(--info);">${sBadge(setIco.shield,'rgba(56,189,248,0.18)','rgba(56,189,248,0.38)','rgba(14,165,233,0.14)','rgba(14,165,233,0.32)')}<span>Parent / Guardian Monitor</span></h2>
                 <span class="pill ${locked?'p-em':'p-n'}">${locked?'PIN Locked ON':'Off'}</span>
               </div>
               <p class="t-m" style="font-size:12px;line-height:1.4;">${locked ? `Supervised account${pc.guardian ? ` · Guardian: ${esc(pc.guardian)}` : ''}. Daily limit: <strong>${s.screenTimeReminderMins || 45}m</strong> · Friends: <strong>${state.friendIds.length}</strong> · Requests: <strong>${state.incomingFriendIds.length}</strong> · Reports: <strong>${state.reports.length}</strong>.` : 'Parents can monitor activity & lock private settings, Friends-Only DMs, and daily screen-time limits behind a 4-digit PIN.'}</p>
               <button id="openParentMonBtn" class="btn ${locked?'btn-s':'btn-p'} btn-sm btn-w" type="button">${locked ? 'Unlock Parent Controls (PIN)' : 'Set Up Parent Monitoring'}</button>`;
             })()}
           </section>
-          <section class="card"><div class="rb" style="gap:6px;flex-wrap:wrap;"><h2 class="t-s" style="color:var(--em-hi);">Privacy &amp; Youth Safety</h2><div class="row" style="gap:5px;"><button id="setTermsBtn" class="chip" type="button" style="min-height:28px;padding:0 10px;font-size:11px;">📜 Terms</button><button id="setGuideBtn" class="chip" type="button" style="min-height:28px;padding:0 10px;font-size:11px;">🛡️ Guidelines</button></div></div>
-            ${(isMinorUser() || s.youthSafetyMode) ? `<div class="priv-banner">🔒 <strong>Under-18 Privacy Protection:</strong> Keeping your page, posts, photos, and videos set to <strong>Private</strong> is recommended for users under 18. You can switch these on or off anytime below.</div>` : ''}
+          <section class="card"><div class="rb" style="gap:6px;flex-wrap:wrap;"><h2 class="t-s s-hdr" style="color:var(--em-hi);">${sBadge(setIco.lock,'rgba(52,211,153,0.16)','rgba(52,211,153,0.34)','rgba(16,185,129,0.12)','rgba(16,185,129,0.28)')}<span>Privacy &amp; Youth Safety</span></h2><div class="row" style="gap:5px;"><button id="setTermsBtn" class="chip" type="button" style="min-height:28px;padding:0 10px;font-size:11px;">${setIco.scroll}<span>Terms</span></button><button id="setGuideBtn" class="chip" type="button" style="min-height:28px;padding:0 10px;font-size:11px;">${setIco.shield}<span>Guidelines</span></button></div></div>
+            ${(isMinorUser() || s.youthSafetyMode) ? `<div class="priv-banner has-ico">${setIco.lock}<span><strong>Under-18 Privacy Protection:</strong> Keeping your page, posts, photos, and videos set to <strong>Private</strong> is recommended for users under 18. You can switch these on or off anytime below.</span></div>` : ''}
             ${tg('privateProfile','Private page (profile)','Only approved friends can view your full profile page.')}
             ${tg('privatePostsAndMedia','Private posts, photos &amp; videos','Keep all your posts, pictures, and videos visible to approved friends only.')}
             ${tg('youthSafetyMode','Youth Safety Mode','Stricter filters & protected interactions.')}
@@ -16166,13 +16245,13 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
             <div><span class="lbl">Content Filter</span><div class="rail">${[['strict','Strict'],['standard','Standard'],['relaxed','Relaxed']].map(([k,l])=>`<button class="chip ${s.contentFilter===k?'on':''}" data-cf="${k}" type="button">${l}</button>`).join('')}</div></div>
             <div><span class="lbl">Screen-Time Reminder</span><div class="rail">${[[null,'Off'],[30,'30m'],[45,'45m'],[60,'60m']].map(([k,l])=>`<button class="chip ${String(s.screenTimeReminderMins)===String(k)?'on':''}" data-st="${k===null?'':k}" type="button">${l}</button>`).join('')}</div></div>
           </section>
-          <section class="card"><h2 class="t-s" style="color:var(--em-hi);">Accessibility</h2>
+          <section class="card"><h2 class="t-s s-hdr" style="color:var(--em-hi);">${sBadge(setIco.access,'rgba(56,189,248,0.16)','rgba(56,189,248,0.34)','rgba(14,165,233,0.12)','rgba(14,165,233,0.28)')}<span>Accessibility</span></h2>
             ${tg('highContrastBoost','High-contrast boost','Elevated borders & text legibility.')}
             ${tg('reducedMotion','Reduced motion','Minimize UI animations.')}
             ${tg('captionsAlwaysOn','Captions always on','Display Watch captions by default.')}
             ${tg('soundEffectsEnabled','Cute sound effects','Play soft chimes for posting, liking, commenting, reposting, sending/receiving messages, typing & refresh.')}
             <div class="row wrap" style="gap:5px;padding:2px 0 4px;" aria-label="Preview cute sound effects">
-              ${[['post','✎ Post'],['like','♥ Like'],['comment','💬 Comment'],['repost','↻ Repost'],['message','↗ Send'],['receive','📥 Receive'],['typing','⌨ Typing'],['refresh','↻ Refresh']].map(([k,l])=>`<button class="chip" data-sfxtest="${k}" type="button" style="min-height:28px;font-size:11px;padding:0 10px;">🔊 ${l}</button>`).join('')}
+              ${[['post',setIco.pencil,'Post'],['like',ico.heartOn,'Like'],['comment',ico.comment,'Comment'],['repost',ico.repost,'Repost'],['message',ico.share,'Send'],['receive',setIco.inbox,'Receive'],['typing',setIco.kb,'Typing'],['refresh',setIco.refresh,'Refresh']].map(([k,ic,l])=>`<button class="chip sfx-chip" data-sfxtest="${k}" type="button">${ic}<span>${l}</span></button>`).join('')}
             </div>
             ${tg('audioMutedByDefault','Mute videos by default','Start bot videos muted until unmuted.')}
             ${tg('autoBotReplies','Demo bot replies','Simulated friends reply to your photos, posts & comments.')}
@@ -16182,7 +16261,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           <section class="card">
             ${(() => {
               const ms = getSparkMlSummary();
-              return `<div class="rb"><h2 class="t-s" style="color:var(--em-hi);">Spark ML v2 · Endless Feed</h2><span class="pill p-em">${esc(ms.stage)}</span></div>
+              return `<div class="rb"><h2 class="t-s s-hdr" style="color:var(--em-hi);">${sBadge(ico.spark,'rgba(251,191,36,0.16)','rgba(251,191,36,0.36)','rgba(245,158,11,0.13)','rgba(245,158,11,0.28)')}<span>Spark ML v2 · Endless Feed</span></h2><span class="pill p-em">${esc(ms.stage)}</span></div>
                 ${tg('autoPlayNext','Auto-play next video','Automatically scroll and play the next video when one finishes.')}
                 ${tg('sparkMlEnabled','On-device ML personalization','Learn from your likes, saves, comments, video plays, and reading time to tune your endless feed.')}
                 <p class="t-m" style="font-size:12px;">Liked: <strong style="color:var(--txt);">${ms.liked}</strong> · Posted: <strong style="color:var(--txt);">${ms.posted}</strong> · Shared: <strong style="color:var(--txt);">${ms.shared}</strong> · Played: <strong style="color:var(--txt);">${ms.watchPlays}</strong></p>
@@ -16190,7 +16269,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
                 ${ms.topTags.length ? `<div class="row wrap" style="gap:5px;">${ms.topTags.map(t=>`<span class="pill p-i">#${esc(t)}</span>`).join('')}</div>` : '<p class="t-m" style="font-size:11.5px;">Scroll, like, save, or watch videos to teach Spark ML what you love.</p>'}
                 ${renderAlgoCardHtml(state.user, true)}
                 <div class="row" style="gap:6px;flex-wrap:wrap;">
-                  <button id="mlShuffleBtn" class="btn btn-p btn-sm" type="button">🎲 Fresh Video Shuffle</button>
+                  <button id="mlShuffleBtn" class="btn btn-p btn-sm" type="button">${setIco.dice}<span>Fresh Video Shuffle</span></button>
                   <button id="mlResetBtn" class="btn btn-s btn-sm" type="button">Reset ML Model</button>
                 </div>`;
             })()}
@@ -16200,7 +16279,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
               const vs = getVirtualBotDailyStats();
               const reqSt = getDailyVbotFriendReqStatus();
               const mc = getVbMediaCoverage();
-              return `<div class="rb"><h2 class="t-s" style="color:var(--em-hi);">Pre-Public Bot Network</h2><span class="pill ${vs.active ? 'p-i' : 'p-em'}">${vs.active ? '2.2B SIMULATED' : 'PUBLIC MODE'}</span></div>
+              return `<div class="rb"><h2 class="t-s s-hdr" style="color:var(--em-hi);">${sBadge(setIco.bot,'rgba(56,189,248,0.16)','rgba(56,189,248,0.34)','rgba(14,165,233,0.13)','rgba(14,165,233,0.28)')}<span>Pre-Public Bot Network</span></h2><span class="pill ${vs.active ? 'p-i' : 'p-em'}">${vs.active ? '2.2B SIMULATED' : 'PUBLIC MODE'}</span></div>
                 <p class="t-2" style="font-size:12px;">${vs.active ? 'Keeps Sparzi active daily with <strong>2.2 billion (2,200,000,000) virtual demo bots</strong> posting human-like videos, pictures, day-to-day updates, building new Circle groups daily, liking, commenting, sending up to <strong>1 friend request per day</strong>, and messaging once added — until you go public for human users.' : '<strong>Public Mode is ON.</strong> All simulated virtual bot activity is paused so only real human accounts stay active.'}</p>
                 ${tg('botNetworkEnabled','Daily 2.2B bot activity','Run human-like simulated videos, pictures, day-to-day posters, daily Circles, likes, comments, 1 friend req/day & DMs.')}
                 <div class="rb" id="vbDailyReqStatus" style="padding:8px 11px;border-radius:12px;background:rgba(78,255,133,0.08);border:1px solid rgba(78,255,133,0.24);font-size:11.5px;gap:8px;flex-wrap:wrap;">
@@ -16231,7 +16310,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
                   const bm = getBotSocialMlSummary();
                   return `<div class="col" id="botSocialMlCard" style="gap:8px;padding:11px;border-radius:14px;background:rgba(139,92,246,0.08);border:1px solid rgba(167,139,250,0.3);">
                     <div class="rb">
-                      <strong style="font-size:12.5px;color:var(--txt);">🧠 Bot Social ML v2.0</strong>
+                      <strong class="s-lbl" style="font-size:12.5px;color:var(--txt);">${setIco.brain}<span>Bot Social ML v2.0</span></strong>
                       <span class="pill ${bm.enabled ? 'p-i' : 'p-n'}">${bm.enabled ? `${esc(bm.stage)} · ${bm.avgInterest}%` : 'Paused'}</span>
                     </div>
                     <p class="t-2" style="font-size:11.5px;line-height:1.38;">As you and the bots post, bots learn shared #topics and grow more genuinely interested in you and one another — scaling reply candor from <strong>New</strong> to <strong>Close Circle</strong>.</p>
@@ -16254,7 +16333,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
                     </div>` : ''}
                     ${bm.topTopics.length ? `<div class="row wrap" style="gap:5px;">${bm.topTopics.map(t => `<span class="pill p-n" style="font-size:10px;">#${esc(t)}</span>`).join('')}</div>` : ''}
                     <div class="row" style="gap:6px;">
-                      <button id="bmlExchangeBtn" class="btn btn-s btn-sm grow" type="button">🤝 Bot-to-Bot Exchange</button>
+                      <button id="bmlExchangeBtn" class="btn btn-s btn-sm grow" type="button">${setIco.handshake}<span>Bot-to-Bot Exchange</span></button>
                       <button id="bmlResetBtn" class="btn btn-g btn-sm" type="button" style="font-size:11px;">Reset ML</button>
                     </div>
                   </div>`;
@@ -16272,27 +16351,27 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
                 </div>
                 <p class="t-m" style="font-size:10.5px;">All 6 reels are <strong>true 24fps full-motion 3:00 MP4 videos</strong> (4,320 continuously moving frames each — rolling waves, aurora, rain & traffic, petals, breathing halos & beat-synced synthwave — not still-image slideshows), plus 23 real photos. The <strong>1,000,000 unique media catalog</strong> (500K pictures + 500K animated synth-audio clips) is rendered deterministically in-browser via a zero-repeat Feistel bijection (0 MB extra storage). Each user receives at most <strong>1 bot friend request per day</strong>.</p>
                 <div class="row" style="gap:6px;flex-wrap:wrap;">
-                  ${vs.active ? `<button id="vbWaveBtn" class="btn btn-s btn-sm grow" type="button">⚡ Trigger Activity Wave</button><button id="vbGoPubBtn" class="btn btn-p btn-sm grow" type="button">🚀 Go Public</button>` : `<button id="vbResumeBtn" class="btn btn-p btn-sm btn-w" type="button">Resume Pre-Public 2.2B Bots</button>`}
+                  ${vs.active ? `<button id="vbWaveBtn" class="btn btn-s btn-sm grow" type="button">${setIco.bolt}<span>Trigger Activity Wave</span></button><button id="vbGoPubBtn" class="btn btn-p btn-sm grow" type="button">${setIco.rocket}<span>Go Public</span></button>` : `<button id="vbResumeBtn" class="btn btn-p btn-sm btn-w" type="button">Resume Pre-Public 2.2B Bots</button>`}
                 </div>
-                ${vs.active ? `<div class="row" style="gap:6px;"><button id="vbPhotoBtn" class="btn btn-s btn-sm grow" type="button">📸 Real Photo</button><button id="vbVideoBtn" class="btn btn-s btn-sm grow" type="button">🎬 3:00 Reel</button></div><div class="row" style="gap:6px;"><button id="vbProcPicBtn" class="btn btn-s btn-sm grow" type="button">🎨 Next #1M Pic</button><button id="vbProcVidBtn" class="btn btn-s btn-sm grow" type="button">🎞 3:00 #1M Reel</button></div>` : ''}`;
+                ${vs.active ? `<div class="row" style="gap:6px;"><button id="vbPhotoBtn" class="btn btn-s btn-sm grow" type="button">${setIco.cam}<span>Real Photo</span></button><button id="vbVideoBtn" class="btn btn-s btn-sm grow" type="button">${setIco.film}<span>3:00 Reel</span></button></div><div class="row" style="gap:6px;"><button id="vbProcPicBtn" class="btn btn-s btn-sm grow" type="button">${setIco.palette}<span>Next #1M Pic</span></button><button id="vbProcVidBtn" class="btn btn-s btn-sm grow" type="button">${setIco.reel}<span>3:00 #1M Reel</span></button></div>` : ''}`;
             })()}
           </section>
-          <section class="card"><h2 class="t-s" style="color:var(--em-hi);">Account Storage &amp; Recovery</h2>
+          <section class="card"><h2 class="t-s s-hdr" style="color:var(--em-hi);">${sBadge(setIco.key,'rgba(251,191,36,0.16)','rgba(251,191,36,0.36)','rgba(245,158,11,0.13)','rgba(245,158,11,0.28)')}<span>Account Storage &amp; Recovery</span></h2>
             <p class="t-2" style="font-size:12.5px;">${state.user?.cloudBacked ? '<strong>Cloud Synced (Supabase):</strong> Log in from any iPhone, iPad, or Android with your username &amp; password.' : (state.user?.isCustomAccount ? '<strong>Device Vault (PBKDF2 encrypted) + Password Manager ready:</strong> Deleting a Home Screen app clears device storage, so save your login in <strong>iCloud Passwords / Google Password Manager</strong> and export an encrypted backup file below to restore your account anytime.' : '<strong>Demo Persona:</strong> Create an account with a username &amp; password to save your login in your phone’s Password Manager or export an encrypted backup.')}</p>
             <div class="row" style="gap:8px;flex-wrap:wrap;">
-              <button id="expAcctBak" class="btn btn-s btn-sm grow" type="button">🔐 Save Account Backup</button>
-              <button id="impAcctBak" class="btn btn-s btn-sm grow" type="button">📥 Restore Backup</button>
+              <button id="expAcctBak" class="btn btn-s btn-sm grow" type="button">${setIco.key}<span>Save Account Backup</span></button>
+              <button id="impAcctBak" class="btn btn-s btn-sm grow" type="button">${setIco.inbox}<span>Restore Backup</span></button>
             </div>
           </section>
-          <section class="card"><div class="rb"><h2 class="t-s" style="color:var(--em-hi);">Feedback &amp; Feature Requests</h2>${state.feedback.length?`<span class="pill p-em">${state.feedback.length}</span>`:''}</div>
+          <section class="card"><div class="rb"><h2 class="t-s s-hdr" style="color:var(--em-hi);">${sBadge(setIco.bulb,'rgba(251,191,36,0.16)','rgba(251,191,36,0.36)','rgba(245,158,11,0.13)','rgba(245,158,11,0.28)')}<span>Feedback &amp; Feature Requests</span></h2>${state.feedback.length?`<span class="pill p-em">${state.feedback.length}</span>`:''}</div>
             <p class="t-2" style="font-size:12.5px;">Help improve Sparzi! Share bugs, design notes, or new features you’d love to see.</p>
             <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;">
-              ${[['Feature','💡 Feature'],['Bug','🐞 Bug'],['Design','🎨 Design'],['General','💬 General']].map(([k,l])=>`<button type="button" class="chip ${fbDraftCat===k?'on':''}" data-fbcat="${k}" style="min-height:34px;padding:0 4px;font-size:11px;justify-content:center;">${l}</button>`).join('')}
+              ${[['Feature',setIco.bulb,'Feature'],['Bug',setIco.bug,'Bug'],['Design',setIco.palette,'Design'],['General',ico.comment,'General']].map(([k,ic,l])=>`<button type="button" class="chip fb-cat-chip ${fbDraftCat===k?'on':''}" data-fbcat="${k}">${ic}<span>${l}</span></button>`).join('')}
             </div>
             <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
               <span class="t-m" style="font-size:11.5px;">Rate the demo (optional)</span>
               <div class="star-row" role="group" aria-label="Rate Sparzi demo">
-                ${[1,2,3,4,5].map(n=>`<button type="button" class="star-btn ${fbDraftRating>=n?'on':''}" data-fbstar="${n}" aria-label="${n} stars">${fbDraftRating>=n?'★':'☆'}</button>`).join('')}
+                ${[1,2,3,4,5].map(n=>`<button type="button" class="star-btn ${fbDraftRating>=n?'on':''}" data-fbstar="${n}" aria-label="${n} stars">${fbDraftRating>=n?ico.starOn:ico.starOff}</button>`).join('')}
               </div>
             </div>
             <textarea id="setFbTxt" class="ta" maxlength="600" placeholder="What should we improve or build next? (No personal info needed)…" style="min-height:84px;">${esc(fbDraftText)}</textarea>
@@ -16303,20 +16382,20 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
                 <span class="t-m" style="font-size:11.5px;">Saved on this device (${state.feedback.length})</span>
                 <div class="row" style="gap:5px;">
                   <button id="setFbCopy" class="chip" type="button" style="min-height:30px;padding:0 9px;font-size:11px;">Copy All</button>
-                  <button id="setFbSend" class="chip on" type="button" style="min-height:30px;padding:0 9px;font-size:11px;">↗ Send</button>
+                  <button id="setFbSend" class="chip on" type="button" style="min-height:30px;padding:0 9px;font-size:11px;">${ico.share}<span>Send</span></button>
                 </div>
               </div>
               <div class="col" style="gap:6px;max-height:200px;overflow-y:auto;">
                 ${state.feedback.map(f=>`<div class="fb-item">
                   <div class="rb" style="gap:6px;">
-                    <div class="row wrap" style="gap:4px;"><span class="pill p-i" style="padding:1px 7px;font-size:10px;">${esc(f.cat||'General')}</span>${f.rating?`<span style="color:#FACC15;font-size:11px;letter-spacing:1px;">${'★'.repeat(f.rating)}</span>`:''}<span class="t-m" style="font-size:10.5px;">${esc(f.at||'')}</span></div>
+                    <div class="row wrap" style="gap:4px;"><span class="pill p-i" style="padding:1px 7px;font-size:10px;">${esc(f.cat||'General')}</span>${f.rating?`<span class="s-stars" aria-label="${f.rating} out of 5 stars">${ico.starOn.repeat(f.rating)}</span>`:''}<span class="t-m" style="font-size:10.5px;">${esc(f.at||'')}</span></div>
                     <button type="button" data-sfbd="${esc(f.id)}" style="background:none;border:none;color:var(--muted);font-size:16px;cursor:pointer;padding:0 4px;" aria-label="Delete feedback">×</button>
                   </div>
                   <p class="t-2" style="font-size:12.5px;color:var(--txt);">${esc(f.text)}</p>
                 </div>`).join('')}
               </div>` : `<p class="t-m" style="font-size:11px;text-align:center;">Submissions save locally — tap <strong>Send</strong> or <strong>Copy All</strong> anytime to share your list with the Sparzi team.</p>`}
           </section>
-          <section class="card"><h2 class="t-s" style="color:var(--em-hi);">Safety Log (Beta)</h2>
+          <section class="card"><h2 class="t-s s-hdr" style="color:var(--em-hi);">${sBadge(setIco.shieldCheck,'rgba(52,211,153,0.16)','rgba(52,211,153,0.34)','rgba(16,185,129,0.12)','rgba(16,185,129,0.28)')}<span>Safety Log (Beta)</span></h2>
             <p class="t-2">Blocked: <strong>${state.blocked.length}</strong> · Muted: <strong>${state.muted.length}</strong> · Reports: <strong>${state.reports.length}</strong></p>
             ${state.blocked.map(id=>`<div class="rb"><span class="t-m">${esc(id)} (blocked)</span><button class="chip" data-ub="${esc(id)}" type="button">Unblock</button></div>`).join('')}
             ${state.muted.map(id=>`<div class="rb"><span class="t-m">${esc(id)} (muted)</span><button class="chip" data-um="${esc(id)}" type="button">Unmute</button></div>`).join('')}
@@ -16332,11 +16411,11 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
             </div>
           </section>
           <div class="col" style="gap:9px;">
-            <button id="instSet" class="btn btn-p btn-w" type="button">Save to Phone Home Screen (Android / iPhone)</button>
-            <button id="deactBtn" class="btn btn-s btn-w" type="button" style="border-color:rgba(251,191,36,0.52);color:#FCD34D;background:rgba(245,158,11,0.10);">⏸ Deactivate Account</button>
-            <button id="exp" class="btn btn-s btn-w" type="button">Export Beta JSON Snapshot</button>
-            <button id="rst" class="btn btn-s btn-w" type="button">Reset Beta Data</button>
-            <button id="out" class="btn btn-d btn-w" type="button">Sign Out of Beta</button>
+            <button id="instSet" class="btn btn-p btn-w" type="button">${setIco.phone}<span>Save to Phone Home Screen (Android / iPhone)</span></button>
+            <button id="deactBtn" class="btn btn-s btn-w btn-deact" type="button">${setIco.pause}<span>Deactivate Account</span></button>
+            <button id="exp" class="btn btn-s btn-w" type="button">${setIco.export}<span>Export Beta JSON Snapshot</span></button>
+            <button id="rst" class="btn btn-s btn-w" type="button">${setIco.refresh}<span>Reset Beta Data</span></button>
+            <button id="out" class="btn btn-d btn-w" type="button">${setIco.logout}<span>Sign Out of Beta</span></button>
           </div>
         </div>`;
         vp.querySelectorAll('[data-tg]').forEach(b=>b.onclick=()=>{

@@ -1,12 +1,12 @@
 {
   "app": "Sparzi Mobile Beta",
   "url": "https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html",
-  "currentVersion": "5.18.0-beta.1",
+  "currentVersion": "5.18.1-beta.1",
   "cadence": {
     "status": "paused",
     "note": "Scheduled biweekly Tuesday mini-fixes and end-of-month major updates are paused for now. Updates ship on demand."
   },
   "lastUpdated": "2026-12-31",
-  "latestReleaseNotes": "v5.18.0-beta.1: Cute flat colorful SVG icon redesign across the entire Sparzi Beta app (top bar, bottom tab bar, feed Like/Comment/Repost/Share/Save buttons, comment likes, Watch save, and lightbox) with bouncy tap feedback in Dark & Light modes.",
+  "latestReleaseNotes": "v5.18.1-beta.1: Cute flat colorful SVG icon redesign across Settings & Privacy \u2014 soft-tinted rounded section badges, Open Beta checklist, theme chips, Parent Monitor, Privacy & Youth Safety, sound effect preview chips, Spark ML & Lens buttons, Bot Network controls, Account Storage, Feedback category chips & rating stars, and bottom action buttons \u2014 plus crisp Light Mode contrast.",
   "channel": "beta"
 }
