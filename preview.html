@@ -3052,7 +3052,7 @@
   <div class="stage">
     <div id="frame" class="frame" role="application" aria-label="Sparzi Mobile 2.0">
       <header id="topbar" class="topbar" hidden></header>
-      <div id="demobar" class="demo-bar" hidden aria-hidden="true">BETA v5.19.0-beta.1 · Spark Engine v1.9</div>
+      <div id="demobar" class="demo-bar" hidden aria-hidden="true">BETA v5.19.1-beta.1 · Spark Engine v1.9</div>
       <div id="ptr" class="ptr" aria-live="polite" hidden><span class="ptr-pill"><span id="ptrRing" class="ptr-ring"><span id="ptrIco" class="ptr-ico" aria-hidden="true"><svg width="16" height="14" viewBox="0 0 120 104" aria-hidden="true"><defs><linearGradient id="ptrSbT" x1="0" y1="0" x2="1" y2="0.6"><stop offset="0%" stop-color="#00C6FF"/><stop offset="55%" stop-color="#0066FF"/><stop offset="100%" stop-color="#1CE84A"/></linearGradient><linearGradient id="ptrSgB" x1="0" y1="0.2" x2="1" y2="0.8"><stop offset="0%" stop-color="#0077FF"/><stop offset="50%" stop-color="#0CC43B"/><stop offset="100%" stop-color="#6BFF63"/></linearGradient></defs><path d="M92 24C80 12 46 10 27 25C16 33 17 48 31 54C42 58 63 59 73 63C66 49 48 48 42 42C37 37 44 29 59 29C71 29 83 32 90 36C96 31 95 27 92 24Z" fill="url(#ptrSbT)"/><path d="M25 78C39 92 73 94 92 78C103 68 101 52 85 46C73 41 53 41 44 37C51 52 70 53 77 60C82 65 75 74 59 74C46 74 34 70 26 65C20 71 21 75 25 78Z" fill="url(#ptrSgB)"/><path class="ptr-logo-star" d="M96 4 L99.5 16.5 L112 20 L99.5 23.5 L96 36 L92.5 23.5 L80 20 L92.5 16.5 Z"/></svg></span></span><span id="ptrTxt">Pull down to refresh…</span></span></div>
       <main id="vp" class="vp"></main>
       <nav id="tabbar" class="tabbar" aria-label="Primary tabs" hidden></nav>
@@ -6691,9 +6691,10 @@
         draft.aud = 'friends';
       }
 
-      const APP_VERSION = '5.19.0-beta.1';
+      const APP_VERSION = '5.19.1-beta.1';
       const RELEASE_CHANNEL = 'beta';
-      const BUILD_ID = '2026.12.31-b68';
+      const BUILD_ID = '2026.12.31-b69';
+      const LEGAL_PAGE_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/legal.html';
       // ---- v2.3.4 Share Demo Link, QR Code & Invite Onboarding ----
       const SHARE_SIGNUP_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html?start=signup';
       const SHARE_DUAL_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/side-by-side.html';
@@ -7814,6 +7815,7 @@
       function openChangelog() {
         const h = document.getElementById('modalHost'); h.hidden = false;
         const items = [
+          ['v5.19.1-beta.1 Live Legal & Store Policy Links', 'Connected in-app Terms, Privacy Policy, Accessibility, Support, Community Guidelines, and Settings → Privacy & Youth Safety directly to our live public legal.html page (including permanent account deletion documentation for App Store & Google Play compliance).'],
           ['v5.19.0-beta.1 Supabase Cloud Sync Engine & Safe Setup UI', 'Added a complete opt-in Supabase Cloud Sync engine (session refresh, posts pull/push, settings sync, safety reports, and beta feedback sync) plus a clean Settings → Account Storage & Recovery → Connect Supabase Cloud setup dialog. Blocks service_role/secret keys from ever entering the browser, validates live /auth/v1/health latency, and pairs with SQL migrations 0001–0003.'],
           ['v5.18.2-beta.1 Cute Flat Watch & Circles Icons', 'Upgraded every little icon in Watch (streak TV, daily goal checkmarks, Live viewer eyes, Reels & Full-Screen buttons, Playlists books, Mute/Sound speaker, ML target & Lens controls, Thumbs-up Like/Comment/Save/Share actions, Instant bolt, and Rec brain) and Circles (streak flame, cadence bubble, colorful flat Circle topic tiles, Trending flame, Events calendar, pin/flag/poll/trophy/welcome badges, and Circle chat & post actions) into our cohesive cute, flat SVG icon family for Dark and Light modes.'],
           ['v5.18.1-beta.1 Cute Flat Settings & Privacy Icons', 'Upgraded every little icon across Settings & Privacy — including all 11 soft-tinted rounded section badges, Open Beta checklist rows, theme selector chips, Parent Monitor, Privacy & Youth Safety, cute sound effect preview chips, Spark ML, Bot Network controls, Account Storage, Feedback category chips & rating stars, and bottom action buttons — into the cohesive cute, flat, colorful SVG icon family tuned for both Dark and Light modes.'],
@@ -8308,6 +8310,7 @@
               <button id="mTermsGuide" class="btn btn-s" style="flex:1;" type="button">🛡️ Guidelines</button>
               <button id="mTermsClose" class="btn btn-s" style="flex:1;" type="button">${onAccept ? 'Close' : 'Done'}</button>
             </div>
+            <a href="${LEGAL_PAGE_URL}#terms" target="_blank" rel="noopener noreferrer" class="t-m" style="text-align:center;font-size:11.5px;text-decoration:none;color:var(--info);font-weight:700;">View full Terms &amp; Privacy online ↗</a>
           </div>
         </div></div>`;
         h.querySelector('#mclose').onclick = closeModal;
@@ -8376,6 +8379,7 @@
           </div>
           <div class="col" style="gap:7px;flex-shrink:0;">
             ${d.extraBtn}
+            <a href="${LEGAL_PAGE_URL}#${kind === 'accessibility' ? 'support' : kind === 'support' ? 'support' : kind === 'legal' ? 'terms' : 'privacy'}" target="_blank" rel="noopener noreferrer" class="btn btn-s btn-w" style="text-decoration:none;font-size:12.5px;min-height:38px;">Open Full ${esc(d.title)} Page ↗</a>
             <button id="wiDone" class="btn btn-s btn-w" type="button">Done</button>
           </div>
         </div></div>`;
@@ -8400,7 +8404,10 @@
             <div style="background:var(--deep);border:1px solid var(--em-brd);border-radius:12px;padding:10px 11px;"><strong style="color:var(--em-hi);display:block;margin-bottom:2px;">6. Enforcement &amp; Priority Escalation</strong>Our active Safety Shield automatically blocks high-risk threats, grooming phrases, and private info. Threats of violence or any danger to a user 17 or younger trigger immediate removal and permanent ban escalation. <span class="t-m">(In this local demo, reports stay on-device.)</span></div>
             <div style="background:rgba(251,113,133,0.10);border:1px solid rgba(251,113,133,0.38);border-radius:12px;padding:10px 11px;color:var(--txt);"><strong style="color:#FB7185;display:block;margin-bottom:3px;">Need Help Right Now?</strong>• Immediate danger: Call <strong>911</strong> (U.S./Canada)<br/>• Crisis support (24/7, free): Call or text <strong>988</strong><br/>• Child safety emergencies: <strong>NCMEC CyberTipline.org</strong> · 1-800-843-5678<br/>• Under 18? Tell a trusted parent, guardian, or school counselor right away.</div>
           </div>
-          <button class="btn btn-p btn-w" id="mclose2" type="button" style="flex-shrink:0;">Got It</button>
+          <div class="col" style="gap:6px;flex-shrink:0;">
+            <a href="${LEGAL_PAGE_URL}#guidelines" target="_blank" rel="noopener noreferrer" class="t-m" style="text-align:center;font-size:11.5px;text-decoration:none;color:var(--info);font-weight:700;">View full Guidelines &amp; Account Deletion online ↗</a>
+            <button class="btn btn-p btn-w" id="mclose2" type="button">Got It</button>
+          </div>
         </div></div>`;
         const close = () => closeModal();
         h.querySelector('#mclose').onclick = close;
@@ -16534,7 +16541,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
               <button id="openParentMonBtn" class="btn ${locked?'btn-s':'btn-p'} btn-sm btn-w" type="button">${locked ? 'Unlock Parent Controls (PIN)' : 'Set Up Parent Monitoring'}</button>`;
             })()}
           </section>
-          <section class="card"><div class="rb" style="gap:6px;flex-wrap:wrap;"><h2 class="t-s s-hdr" style="color:var(--em-hi);">${sBadge(setIco.lock,'rgba(52,211,153,0.16)','rgba(52,211,153,0.34)','rgba(16,185,129,0.12)','rgba(16,185,129,0.28)')}<span>Privacy &amp; Youth Safety</span></h2><div class="row" style="gap:5px;"><button id="setTermsBtn" class="chip" type="button" style="min-height:28px;padding:0 10px;font-size:11px;">${setIco.scroll}<span>Terms</span></button><button id="setGuideBtn" class="chip" type="button" style="min-height:28px;padding:0 10px;font-size:11px;">${setIco.shield}<span>Guidelines</span></button></div></div>
+          <section class="card"><div class="rb" style="gap:6px;flex-wrap:wrap;"><h2 class="t-s s-hdr" style="color:var(--em-hi);">${sBadge(setIco.lock,'rgba(52,211,153,0.16)','rgba(52,211,153,0.34)','rgba(16,185,129,0.12)','rgba(16,185,129,0.28)')}<span>Privacy &amp; Youth Safety</span></h2><div class="row" style="gap:5px;"><button id="setTermsBtn" class="chip" type="button" style="min-height:28px;padding:0 10px;font-size:11px;">${setIco.scroll}<span>Terms</span></button><button id="setGuideBtn" class="chip" type="button" style="min-height:28px;padding:0 10px;font-size:11px;">${setIco.shield}<span>Guidelines</span></button><a id="setLegalLink" href="${LEGAL_PAGE_URL}#privacy" target="_blank" rel="noopener noreferrer" class="chip" style="min-height:28px;padding:0 10px;font-size:11px;text-decoration:none;display:inline-flex;align-items:center;gap:4px;"><span>Privacy ↗</span></a></div></div>
             ${(isMinorUser() || s.youthSafetyMode) ? `<div class="priv-banner has-ico">${setIco.lock}<span><strong>Under-18 Privacy Protection:</strong> Keeping your page, posts, photos, and videos set to <strong>Private</strong> is recommended for users under 18. You can switch these on or off anytime below.</span></div>` : ''}
             ${tg('privateProfile','Private page (profile)','Only approved friends can view your full profile page.')}
             ${tg('privatePostsAndMedia','Private posts, photos &amp; videos','Keep all your posts, pictures, and videos visible to approved friends only.')}
