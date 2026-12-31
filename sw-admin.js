@@ -1,4 +1,4 @@
-const ADMIN_CACHE = 'sparzi-admin-pwa-v10';
+const ADMIN_CACHE = 'sparzi-admin-pwa-v11';
 const ADMIN_ASSETS = [
   './admin.html',
   './admin.webmanifest',
