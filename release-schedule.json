@@ -1,12 +1,12 @@
 {
   "app": "Sparzi Mobile Beta",
   "url": "https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html",
-  "currentVersion": "5.19.1-beta.1",
+  "currentVersion": "5.20.0-beta.1",
   "cadence": {
     "status": "paused",
     "note": "Scheduled biweekly Tuesday mini-fixes and end-of-month major updates are paused for now. Updates ship on demand."
   },
   "lastUpdated": "2026-12-31",
-  "latestReleaseNotes": "v5.19.1-beta.1: Step 4 Store & Legal Integration \u2014 wired Terms, Privacy Policy, Accessibility, Support, Community Guidelines, and Settings \u2192 Privacy & Youth Safety directly to the live legal.html page (including permanent account deletion documentation).",
+  "latestReleaseNotes": "v5.20.0-beta.1: Step 5 Live Supabase Storage Media Uploads \u2014 per-user isolated uploads for avatars, My Space covers, and post photos/videos with strict MIME & file-size checks, cloud media rendering on feed pull, and profile deactivation cloud sync.",
   "channel": "beta"
 }

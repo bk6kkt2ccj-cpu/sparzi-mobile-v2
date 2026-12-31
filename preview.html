@@ -3052,7 +3052,7 @@
   <div class="stage">
     <div id="frame" class="frame" role="application" aria-label="Sparzi Mobile 2.0">
       <header id="topbar" class="topbar" hidden></header>
-      <div id="demobar" class="demo-bar" hidden aria-hidden="true">BETA v5.19.1-beta.1 · Spark Engine v1.9</div>
+      <div id="demobar" class="demo-bar" hidden aria-hidden="true">BETA v5.20.0-beta.1 · Spark Engine v1.9</div>
       <div id="ptr" class="ptr" aria-live="polite" hidden><span class="ptr-pill"><span id="ptrRing" class="ptr-ring"><span id="ptrIco" class="ptr-ico" aria-hidden="true"><svg width="16" height="14" viewBox="0 0 120 104" aria-hidden="true"><defs><linearGradient id="ptrSbT" x1="0" y1="0" x2="1" y2="0.6"><stop offset="0%" stop-color="#00C6FF"/><stop offset="55%" stop-color="#0066FF"/><stop offset="100%" stop-color="#1CE84A"/></linearGradient><linearGradient id="ptrSgB" x1="0" y1="0.2" x2="1" y2="0.8"><stop offset="0%" stop-color="#0077FF"/><stop offset="50%" stop-color="#0CC43B"/><stop offset="100%" stop-color="#6BFF63"/></linearGradient></defs><path d="M92 24C80 12 46 10 27 25C16 33 17 48 31 54C42 58 63 59 73 63C66 49 48 48 42 42C37 37 44 29 59 29C71 29 83 32 90 36C96 31 95 27 92 24Z" fill="url(#ptrSbT)"/><path d="M25 78C39 92 73 94 92 78C103 68 101 52 85 46C73 41 53 41 44 37C51 52 70 53 77 60C82 65 75 74 59 74C46 74 34 70 26 65C20 71 21 75 25 78Z" fill="url(#ptrSgB)"/><path class="ptr-logo-star" d="M96 4 L99.5 16.5 L112 20 L99.5 23.5 L96 36 L92.5 23.5 L80 20 L92.5 16.5 Z"/></svg></span></span><span id="ptrTxt">Pull down to refresh…</span></span></div>
       <main id="vp" class="vp"></main>
       <nav id="tabbar" class="tabbar" aria-label="Primary tabs" hidden></nav>
@@ -3184,7 +3184,7 @@
         const dh = Array.isArray(state.deactivatedHandles) ? state.deactivatedHandles : [];
         return dh.includes(h);
       }
-      function performAccountDeactivation(reason = 'Taking a break') {
+      async function performAccountDeactivation(reason = 'Taking a break') {
         const curUser = state.user;
         if (!curUser) return;
         const h = String(curUser.handle || '').toLowerCase();
@@ -3205,6 +3205,9 @@
             if (!state.deactivatedHandles.includes(h)) state.deactivatedHandles.push(h);
           }
         } catch {}
+        if (hasCloudAuth() && state.cloudToken && curUser.cloudBacked && typeof cloudPatchProfile === 'function') {
+          try { await cloudPatchProfile({ is_deactivated: true, deactivated_at: new Date().toISOString() }); } catch {}
+        }
         stopInstantCamera(); pauseAllVideos(); cloudLogout();
         if (typeof mlSaveTimer !== 'undefined' && mlSaveTimer) { clearTimeout(mlSaveTimer); mlSaveTimer = null; }
         closeFullScreenReels(); clearInterval(playTimer); clearInterval(liveTimer); liveTimer = null; clearFriendTimers(); clearBotTimers(); clearBotNetworkTimer(); resetEndlessSession();
@@ -3643,9 +3646,78 @@
           return r.ok;
         } catch { return false; }
       }
+      // ---- v5.20.0-beta.1 Supabase Storage Uploads & Profile Sync ----
+      const CLOUD_BUCKET_RULES = {
+        avatars: { maxBytes: 5 * 1024 * 1024, mimes: ['image/jpeg','image/png','image/webp','image/gif'] },
+        covers:  { maxBytes: 8 * 1024 * 1024, mimes: ['image/jpeg','image/png','image/webp'] },
+        media:   { maxBytes: 50 * 1024 * 1024, mimes: ['image/jpeg','image/png','image/webp','image/gif','video/mp4','video/webm','video/quicktime'] }
+      };
+      function mimeToExt(mime) {
+        const m = String(mime || '').toLowerCase();
+        if (m.includes('png')) return 'png';
+        if (m.includes('webp')) return 'webp';
+        if (m.includes('gif')) return 'gif';
+        if (m.includes('webm')) return 'webm';
+        if (m.includes('quicktime')) return 'mov';
+        if (m.includes('mp4')) return 'mp4';
+        return 'jpg';
+      }
+      function dataUrlToBlob(dataUrl) {
+        const s = String(dataUrl || '');
+        const idx = s.indexOf(',');
+        if (idx === -1 || !s.startsWith('data:')) return null;
+        const meta = s.slice(5, idx);
+        const mime = (meta.split(';')[0] || 'application/octet-stream').toLowerCase();
+        if (!/;base64/i.test(meta)) return null;
+        try {
+          const bin = atob(s.slice(idx + 1));
+          const bytes = new Uint8Array(bin.length);
+          for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+          return new Blob([bytes], { type: mime });
+        } catch { return null; }
+      }
+      async function cloudUploadStorage(bucket, fileOrDataUrl, namePrefix = 'file') {
+        if (!hasCloudAuth() || !state.cloudToken || !state.user?.cloudBacked || !state.user?.id) return null;
+        const rule = CLOUD_BUCKET_RULES[bucket];
+        if (!rule) return null;
+        let blob = null;
+        if (fileOrDataUrl instanceof Blob) blob = fileOrDataUrl;
+        else if (typeof fileOrDataUrl === 'string' && fileOrDataUrl.startsWith('data:')) blob = dataUrlToBlob(fileOrDataUrl);
+        else if (typeof fileOrDataUrl === 'string' && /^https:\/\//i.test(fileOrDataUrl)) return fileOrDataUrl;
+        if (!blob || !blob.size || blob.size > rule.maxBytes) return null;
+        const mime = String(blob.type || 'image/jpeg').toLowerCase();
+        if (!rule.mimes.includes(mime)) return null;
+        const safePrefix = String(namePrefix || 'file').replace(/[^a-z0-9_-]/gi, '').slice(0, 24) || 'file';
+        const objectPath = `${encodeURIComponent(state.user.id)}/${safePrefix}-${Date.now()}.${mimeToExt(mime)}`;
+        try {
+          const r = await fetch(`${CLOUD_CFG.url}/storage/v1/object/${bucket}/${objectPath}`, {
+            method: 'POST',
+            headers: cloudHeaders(true, { 'Content-Type': mime, 'x-upsert': 'true' }),
+            body: blob
+          });
+          if (!r.ok) return null;
+          return `${CLOUD_CFG.url}/storage/v1/object/public/${bucket}/${objectPath}`;
+        } catch { return null; }
+      }
+      async function cloudPatchProfile(patch) {
+        if (!hasCloudAuth() || !state.cloudToken || !state.user?.cloudBacked || !state.user?.id || !patch) return false;
+        try {
+          const body = Object.assign({}, patch, { updated_at: new Date().toISOString() });
+          const r = await fetch(`${CLOUD_CFG.url}/rest/v1/profiles?id=eq.${encodeURIComponent(state.user.id)}`, {
+            method: 'PATCH',
+            headers: cloudHeaders(true, { 'Content-Type': 'application/json' }),
+            body: JSON.stringify(body)
+          });
+          return r.ok;
+        } catch { return false; }
+      }
       async function cloudPushPost(post) {
         if (!hasCloudAuth() || !state.cloudToken || !state.user?.cloudBacked || !post) return null;
         try {
+          let mediaUrl = null;
+          if (post.media && post.media.uri) {
+            mediaUrl = await cloudUploadStorage('media', post.media.uri, post.media.type === 'video' ? 'video' : 'photo');
+          }
           const r = await fetch(`${CLOUD_CFG.url}/rest/v1/posts`, {
             method: 'POST',
             headers: cloudHeaders(true, { 'Content-Type': 'application/json', Prefer: 'return=representation' }),
@@ -3658,19 +3730,25 @@
               media_label: post.mediaLbl || null,
               audience: ['public','circles','friends'].includes(post.visibility) ? post.visibility : 'friends',
               poll_question: post.poll?.q || null,
+              media_url: mediaUrl,
               media_type: post.media?.type === 'video' ? 'video' : (post.media?.type === 'image' ? 'image' : 'none'),
+              duration_sec: Number.isFinite(post.media?.dur) ? Math.max(0, Math.round(post.media.dur)) : null,
+              is_reel: Boolean(post.media?.isReel),
               is_private: Boolean(post.isPrivateMedia || post.visibility === 'friends')
             })
           });
           if (!r.ok) return null;
           const rows = await r.json().catch(() => []);
-          return Array.isArray(rows) && rows[0] ? rows[0] : null;
+          const created = Array.isArray(rows) && rows[0] ? rows[0] : null;
+          if (created?.id) post.cloudId = created.id;
+          if (mediaUrl && post.media) post.media.cloudUrl = mediaUrl;
+          return created;
         } catch { return null; }
       }
       async function cloudPullPosts() {
         if (!hasCloudAuth()) return 0;
         try {
-          const r = await fetch(`${CLOUD_CFG.url}/rest/v1/posts?select=id,author_id,circle_id,body,tags,media_tone,media_label,audience,is_private,media_url,media_type,created_at,profiles(display_name,handle,initials,avatar_color)&order=created_at.desc&limit=40`, {
+          const r = await fetch(`${CLOUD_CFG.url}/rest/v1/posts?select=id,author_id,circle_id,body,tags,media_tone,media_label,audience,is_private,media_url,media_type,duration_sec,is_reel,created_at,profiles(display_name,handle,initials,avatar_color,avatar_url)&order=created_at.desc&limit=40`, {
             headers: cloudHeaders(Boolean(state.cloudToken))
           });
           if (!r.ok) return 0;
@@ -3690,6 +3768,8 @@
               cid: row.circle_id || null,
               body: row.body || '', tags: Array.isArray(row.tags) ? row.tags : [],
               tone: row.media_tone || null, mediaLbl: row.media_label || '',
+              avatarUrl: pr.avatar_url ? safeImgSrc(pr.avatar_url) : null,
+              media: (row.media_url && row.media_type === 'image' && safeImgSrc(row.media_url)) ? { type: 'image', uri: safeImgSrc(row.media_url), cloudUrl: row.media_url } : ((row.media_url && row.media_type === 'video' && safeVideoSrc(row.media_url)) ? { type: 'video', uri: safeVideoSrc(row.media_url), dur: row.duration_sec || null, isReel: Boolean(row.is_reel), cloudUrl: row.media_url } : null),
               time: row.created_at ? new Date(row.created_at).toLocaleDateString('en-US', { month:'short', day:'numeric' }) : 'Cloud',
               likes: 0, liked: false, resparks: 0, resparked: false, saved: false, comments: [],
               mine: Boolean(state.user && row.author_id === state.user.id),
@@ -6691,9 +6771,9 @@
         draft.aud = 'friends';
       }
 
-      const APP_VERSION = '5.19.1-beta.1';
+      const APP_VERSION = '5.20.0-beta.1';
       const RELEASE_CHANNEL = 'beta';
-      const BUILD_ID = '2026.12.31-b69';
+      const BUILD_ID = '2026.12.31-b70';
       const LEGAL_PAGE_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/legal.html';
       // ---- v2.3.4 Share Demo Link, QR Code & Invite Onboarding ----
       const SHARE_SIGNUP_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html?start=signup';
@@ -7815,6 +7895,7 @@
       function openChangelog() {
         const h = document.getElementById('modalHost'); h.hidden = false;
         const items = [
+          ['v5.20.0-beta.1 Live Supabase Storage Media Uploads', 'Added per-user isolated Supabase Storage upload helpers (avatars, covers, and media buckets) with strict MIME & file-size checks. Profile avatar updates, My Space cover photos, and published post photos/videos now automatically upload to Supabase Storage and sync back into your Home Feed when cloud sync is connected.'],
           ['v5.19.1-beta.1 Live Legal & Store Policy Links', 'Connected in-app Terms, Privacy Policy, Accessibility, Support, Community Guidelines, and Settings → Privacy & Youth Safety directly to our live public legal.html page (including permanent account deletion documentation for App Store & Google Play compliance).'],
           ['v5.19.0-beta.1 Supabase Cloud Sync Engine & Safe Setup UI', 'Added a complete opt-in Supabase Cloud Sync engine (session refresh, posts pull/push, settings sync, safety reports, and beta feedback sync) plus a clean Settings → Account Storage & Recovery → Connect Supabase Cloud setup dialog. Blocks service_role/secret keys from ever entering the browser, validates live /auth/v1/health latency, and pairs with SQL migrations 0001–0003.'],
           ['v5.18.2-beta.1 Cute Flat Watch & Circles Icons', 'Upgraded every little icon in Watch (streak TV, daily goal checkmarks, Live viewer eyes, Reels & Full-Screen buttons, Playlists books, Mute/Sound speaker, ML target & Lens controls, Thumbs-up Like/Comment/Save/Share actions, Instant bolt, and Rec brain) and Circles (streak flame, cadence bubble, colorful flat Circle topic tiles, Trending flame, Events calendar, pin/flag/poll/trophy/welcome badges, and Circle chat & post actions) into our cohesive cute, flat SVG icon family for Dark and Light modes.'],
@@ -8500,13 +8581,23 @@
             pendingAv = MEDIA_AVATARS[b.getAttribute('data-avk')];
             draw();
           });
-          h.querySelector('#esave').onclick = () => {
+          h.querySelector('#esave').onclick = async () => {
             syncInputs();
             const n = clean(pendingName, 40);
             if (n.length >= 2) { state.user.displayName = n; state.user.initials = n.split(/\s+/).map(x=>x[0]).join('').slice(0,2).toUpperCase(); }
             state.user.bio = clean(pendingBio, 160) || state.user.bio;
             if (pendingAv) state.user.avatarUrl = pendingAv;
             closeModal(); save(); render(); toast('Profile photo & details saved!');
+            if (hasCloudAuth() && state.user?.cloudBacked) {
+              let avCloud = null;
+              if (pendingAv && typeof pendingAv === 'string' && pendingAv.startsWith('data:')) {
+                avCloud = await cloudUploadStorage('avatars', pendingAv, 'avatar');
+                if (avCloud) { state.user.avatarUrl = avCloud; saveSoon(); }
+              }
+              const patch = { display_name: state.user.displayName, initials: state.user.initials, bio: state.user.bio };
+              if (avCloud) patch.avatar_url = avCloud;
+              cloudPatchProfile(patch);
+            }
           };
         };
         draw();
@@ -16795,10 +16886,17 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           const res = await processCoverFile(f);
           ev.target.value = '';
           if (res.error) { if (covErr) { covErr.hidden = false; covErr.textContent = res.error; } return; }
-          if (state.user) { state.user.coverUrl = res.url; save(); render(); toast('Cover photo updated on My Space!'); }
+          if (state.user) {
+            state.user.coverUrl = res.url; save(); render(); toast('Cover photo updated on My Space!');
+            if (hasCloudAuth() && state.user.cloudBacked) {
+              cloudUploadStorage('covers', f, 'cover').then(covUrl => {
+                if (covUrl) { state.user.coverUrl = covUrl; saveSoon(); cloudPatchProfile({ cover_url: covUrl }); }
+              });
+            }
+          }
         };
         const covClr = vp.querySelector('#setCovClr');
-        if (covClr) covClr.onclick = () => { if (state.user) { state.user.coverUrl = null; save(); render(); toast('Cover photo removed'); } };
+        if (covClr) covClr.onclick = () => { if (state.user) { state.user.coverUrl = null; save(); render(); toast('Cover photo removed'); if (hasCloudAuth() && state.user.cloudBacked) cloudPatchProfile({ cover_url: null }); } };
         const covView = vp.querySelector('#setCovView');
         if (covView) covView.onclick = () => { state.profileTab = 'posts'; go('my_space'); };
         vp.querySelectorAll('[data-cov]').forEach(b => b.onclick = () => {
