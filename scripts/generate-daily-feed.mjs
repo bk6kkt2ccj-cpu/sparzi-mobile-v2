@@ -182,6 +182,46 @@ const payload = {
   ],
 };
 
+const DAILY_FUN_REEL_POOL = [
+  { key: '01', thumbKey: 'daily_fun_01', videoUrl: './videos/daily_fun_reel_01.mp4', cat: 'Travel', tone: 'sunset', tags: ['beach','friends','fun','reels'], titles: ['Golden Hour Beach Run', 'Shoreline Laughs With the Crew', 'Sunset Surf & Splash Day'], caps: ['Nothing beats running straight into golden-hour waves with your favorite people!', 'Salt air, bright sun, and nonstop laughs down the shoreline.', 'Board in hand and sunset light on full blast — best way to close the day.'] },
+  { key: '02', thumbKey: 'daily_fun_02', videoUrl: './videos/daily_fun_reel_02.mp4', cat: 'Lifestyle', tone: 'sunset', tags: ['skating','sunset','friends','reels'], titles: ['Sunset Roller Skate Crew', 'Boardwalk Glide at Golden Hour', 'Palm Tree Skate Hangout'], caps: ['Holding hands and rolling straight into a pastel sunset under the palms!', 'Good balance, louder laughs, and zero rush down the boardwalk.', 'Retro wheels + warm breeze = instant weekend energy.'] },
+  { key: '03', thumbKey: 'daily_fun_03', videoUrl: './videos/daily_fun_reel_03.mp4', cat: 'Music', tone: 'studio', tags: ['music','rooftop','friends','reels'], titles: ['Rooftop Guitar Sing-Along', 'String Lights & Good Songs', 'City Skyline Jam Night'], caps: ['Five friends, one acoustic guitar, and string lights over the twilight skyline!', 'When everyone knows the chorus and starts clapping along.', 'Coziest rooftop jam session of the week — calm piano remix on!'] },
+  { key: '04', thumbKey: 'daily_fun_04', videoUrl: './videos/daily_fun_reel_04.mp4', cat: 'Lifestyle', tone: 'nature', tags: ['snow','winter','friends','reels'], titles: ['Sunny Snow Tubing Laughs', 'Bluebird Sled Hill Fun', 'Powder Day Group Hangout'], caps: ['Snow flying in every direction and nobody could stop laughing on the hill!', 'Cold air, bright sunshine, and the best crew for sled races.', 'Colorful puffers and nonstop smiles on a crisp mountain afternoon.'] },
+  { key: '05', thumbKey: 'daily_fun_05', videoUrl: './videos/daily_fun_reel_05.mp4', cat: 'Lifestyle', tone: 'cafe', tags: ['icecream','sunny','friends','reels'], titles: ['Waffle Cone Street Walk', 'Triple Scoop Cheers', 'Sunny Afternoon Treat Run'], caps: ['Cheers to pistachio, berry, and mango scoops on a sunny afternoon stroll!', 'Best part of the walk? Debating whose waffle cone wins.', 'Pastel storefronts and instant smile energy with best friends.'] },
+  { key: '06', thumbKey: 'daily_fun_06', videoUrl: './videos/daily_fun_reel_06.mp4', cat: 'Lifestyle', tone: 'nature', tags: ['tacos','food','backyard','reels'], titles: ['Backyard Taco Night Crew', 'Fresh Lime & Patio Laughs', 'Picnic Table Feast With Friends'], caps: ['Homemade tacos, sparkling lemonade, and the best stories around the picnic table!', 'Pass the salsa and add extra lime — patio hangouts hit different.', 'Simple food + great friends under backyard string lights.'] },
+  { key: '07', thumbKey: 'daily_fun_07', videoUrl: './videos/daily_fun_reel_07.mp4', cat: 'Lifestyle', tone: 'studio', tags: ['arcade','bowling','fun','reels'], titles: ['Strike Celebration High-Five', 'Retro Arcade & Bowling Night', 'Neon Lanes Victory Moment'], caps: ['That instant triple high-five when the final pin finally drops!', 'Glowing neon vibes, friendly bowling rivalry, and loudest cheers.', 'Arcade night energy turned all the way up.'] },
+  { key: '08', thumbKey: 'daily_fun_08', videoUrl: './videos/daily_fun_reel_08.mp4', cat: 'Lifestyle', tone: 'nature', tags: ['biking','park','outdoors','reels'], titles: ['Flower Path Cruiser Ride', 'Golden Park Bike Loop', 'Sunny Pedal & Laughs'], caps: ['Cruising side by side down the flower-lined park path in peak afternoon light!', 'Fresh air, wicker baskets, and pure joy on two wheels.', 'Zero traffic, just dappled shade and good company.'] },
+  { key: '09', thumbKey: 'daily_fun_09', videoUrl: './videos/daily_fun_reel_09.mp4', cat: 'Lifestyle', tone: 'nature', tags: ['dog','park','happy','reels'], titles: ['Golden Retriever Fetch Joy', 'Sunny Grass & Tennis Ball', 'Happiest Pup at the Park'], caps: ['Mid-air leap for the tennis ball and pure golden retriever happiness!', 'Nothing resets your mood faster than sunny park fetch time.', 'The fastest tail wag and loudest laughs all afternoon.'] },
+  { key: '10', thumbKey: 'daily_fun_10', videoUrl: './videos/daily_fun_reel_10.mp4', cat: 'Travel', tone: 'sunset', tags: ['bonfire','beach','twilight','reels'], titles: ['Twilight Beach Bonfire', 'Cozy Marshmallow Roast', 'Ocean Dusk Campfire Crew'], caps: ['Warm blankets, toasted marshmallows, and ocean waves right behind the glow!', 'That peaceful blue-hour firelight you remember all year.', 'Roasting s’mores and trading laughs as twilight rolls in.'] },
+];
+const REEL_AUTHORS = ['user-elena','persona-priya','user-tariq','user-hana','user-leo','user-kai','user-samira','user-nora','persona-devon','persona-maya'];
+const reelOrder = DAILY_FUN_REEL_POOL.map((_, i) => i);
+let rRng = seed || 1337;
+for (let i = reelOrder.length - 1; i > 0; i--) {
+  rRng = (Math.imul(rRng, 1664525) + 1013904223) >>> 0;
+  const j = rRng % (i + 1);
+  [reelOrder[i], reelOrder[j]] = [reelOrder[j], reelOrder[i]];
+}
+payload.dailyReels = reelOrder.map((poolIdx, pos) => {
+  const b = DAILY_FUN_REEL_POOL[poolIdx];
+  return {
+    id: `daily-reel-${dateStr}-${String(pos + 1).padStart(2, '0')}`,
+    poolKey: b.key,
+    dailyNum: pos + 1,
+    authorId: REEL_AUTHORS[(seed + pos * 3) % REEL_AUTHORS.length],
+    title: b.titles[(seed + pos) % b.titles.length],
+    cap: `${wd} vibe · ${b.caps[(seed + pos * 2) % b.caps.length]}`,
+    thumbKey: b.thumbKey,
+    videoUrl: b.videoUrl,
+    dur: 20,
+    durLabel: '0:20',
+    cat: b.cat,
+    tone: b.tone,
+    tags: [...b.tags, 'daily', wd.toLowerCase()],
+    likes: 420 + ((seed + pos * 173) % 1800),
+  };
+});
+
 fs.mkdirSync(path.dirname(path.resolve(outPath)), { recursive: true });
 fs.writeFileSync(outPath, JSON.stringify(payload, null, 2) + '\n', 'utf8');
-console.log(`Generated ${outPath} for ${dateStr} (${payload.slots.length} slots)`);
+console.log(`Generated ${outPath} for ${dateStr} (${payload.slots.length} slots, ${payload.dailyReels.length} dailyReels)`);
