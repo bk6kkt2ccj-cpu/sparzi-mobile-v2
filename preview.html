@@ -1389,7 +1389,19 @@
     .btn-deact { border-color: rgba(251,191,36,0.52); color: #FCD34D; background: rgba(245,158,11,0.10); }
     body.light .btn-deact { border-color: rgba(217,119,6,0.42); color: #B45309; background: rgba(254,243,199,0.88); }
     .btn-w { text-align: center; line-height: 1.22; padding: 8px 16px; }
-    @media (prefers-reduced-motion: reduce) { .ico-btn svg, .tab-i svg, .act svg, .s-badge svg, .s-ico, .btn svg, .chip svg, .star-btn svg, .beta-check svg, .priv-banner svg { transition: none; } }
+    .wc-ico-sm svg { width: 13px; height: 13px; display: block; flex-shrink: 0; }
+    .wc-ico-xs svg { width: 12px; height: 12px; display: block; flex-shrink: 0; }
+    .c-tile-ico svg { width: 25px; height: 25px; display: block; }
+    .c-quest svg { width: 14px; height: 14px; display: block; flex-shrink: 0; }
+    .w-acts-5 .act svg { width: 16px; height: 16px; }
+    .ml-bar-ico { display: inline-flex; align-items: center; gap: 4px; vertical-align: middle; }
+    .ml-bar-ico svg { width: 13px; height: 13px; display: inline-block; flex-shrink: 0; vertical-align: -2px; }
+    .pill-ico { display: inline-flex; align-items: center; gap: 3px; }
+    .pill-ico svg { width: 12px; height: 12px; display: block; flex-shrink: 0; }
+    .c-back-btn { display: inline-flex; align-items: center; gap: 4px; }
+    .c-back-btn svg { width: 18px; height: 18px; display: block; flex-shrink: 0; }
+    .w-mute-btn svg { width: 17px; height: 17px; display: block; }
+    @media (prefers-reduced-motion: reduce) { .ico-btn svg, .tab-i svg, .act svg, .s-badge svg, .s-ico, .btn svg, .chip svg, .star-btn svg, .beta-check svg, .priv-banner svg, .c-tile-ico svg { transition: none; } }
     body.light .ico-btn {
       background: rgba(255, 255, 255, 0.78);
       border-color: rgba(15, 23, 42, 0.10);
@@ -3040,7 +3052,7 @@
   <div class="stage">
     <div id="frame" class="frame" role="application" aria-label="Sparzi Mobile 2.0">
       <header id="topbar" class="topbar" hidden></header>
-      <div id="demobar" class="demo-bar" hidden aria-hidden="true">BETA v5.18.1-beta.1 · Spark Engine v1.9</div>
+      <div id="demobar" class="demo-bar" hidden aria-hidden="true">BETA v5.18.2-beta.1 · Spark Engine v1.9</div>
       <div id="ptr" class="ptr" aria-live="polite" hidden><span class="ptr-pill"><span id="ptrRing" class="ptr-ring"><span id="ptrIco" class="ptr-ico" aria-hidden="true"><svg width="16" height="14" viewBox="0 0 120 104" aria-hidden="true"><defs><linearGradient id="ptrSbT" x1="0" y1="0" x2="1" y2="0.6"><stop offset="0%" stop-color="#00C6FF"/><stop offset="55%" stop-color="#0066FF"/><stop offset="100%" stop-color="#1CE84A"/></linearGradient><linearGradient id="ptrSgB" x1="0" y1="0.2" x2="1" y2="0.8"><stop offset="0%" stop-color="#0077FF"/><stop offset="50%" stop-color="#0CC43B"/><stop offset="100%" stop-color="#6BFF63"/></linearGradient></defs><path d="M92 24C80 12 46 10 27 25C16 33 17 48 31 54C42 58 63 59 73 63C66 49 48 48 42 42C37 37 44 29 59 29C71 29 83 32 90 36C96 31 95 27 92 24Z" fill="url(#ptrSbT)"/><path d="M25 78C39 92 73 94 92 78C103 68 101 52 85 46C73 41 53 41 44 37C51 52 70 53 77 60C82 65 75 74 59 74C46 74 34 70 26 65C20 71 21 75 25 78Z" fill="url(#ptrSgB)"/><path class="ptr-logo-star" d="M96 4 L99.5 16.5 L112 20 L99.5 23.5 L96 36 L92.5 23.5 L80 20 L92.5 16.5 Z"/></svg></span></span><span id="ptrTxt">Pull down to refresh…</span></span></div>
       <main id="vp" class="vp"></main>
       <nav id="tabbar" class="tabbar" aria-label="Primary tabs" hidden></nav>
@@ -6080,7 +6092,33 @@
         logout: '<svg class="s-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3.4" y="3.8" width="9.8" height="16.4" rx="3" fill="#FB7185"/><path d="M12.2 12H20.2M17 8.6L20.6 12L17 15.4" stroke="#E11D48" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
         tune: '<svg class="s-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 7.5H20M4 16.5H20" stroke="#94A3B8" stroke-width="2.2" stroke-linecap="round"/><circle cx="9.2" cy="7.5" r="3.4" fill="#38BDF8"/><circle cx="15.2" cy="16.5" r="3.4" fill="#34D399"/></svg>',
         expand: '<svg class="s-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="#38BDF8"/><path d="M8.2 11.2V8.2H11.2M15.8 12.8V15.8H12.8" stroke="#FFFFFF" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg>',
-        lens: '<svg class="s-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="#A78BFA"/><circle cx="12" cy="12" r="4.8" fill="#E0F2FE"/><circle cx="13.5" cy="10.2" r="1.4" fill="#FFFFFF"/></svg>'
+        lens: '<svg class="s-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="#A78BFA"/><circle cx="12" cy="12" r="4.8" fill="#E0F2FE"/><circle cx="13.5" cy="10.2" r="1.4" fill="#FFFFFF"/></svg>',
+        tv: '<svg class="s-ico" width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 6.6L6.6 3.5M15 6.6L17.4 3.5" stroke="#FBBF24" stroke-width="2.2" stroke-linecap="round"/><rect x="2.8" y="6.8" width="18.4" height="13.6" rx="4.2" fill="#38BDF8"/><rect x="5.2" y="9.2" width="13.6" height="8.8" rx="2.4" fill="#E0F2FE"/><path d="M10.4 11.4L14.6 13.6L10.4 15.8V11.4Z" fill="#FB7185"/><circle cx="7.4" cy="11.2" r="1" fill="#FFFFFF"/></svg>',
+        thumbOff: '<svg class="s-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7.2 11.2V19.6H4.8C3.8 19.6 3 18.8 3 17.8V13C3 12 3.8 11.2 4.8 11.2H7.2Z" fill="#38BDF8" fill-opacity=".28" stroke="#38BDF8" stroke-width="1.9" stroke-linejoin="round"/><path d="M7.4 11.4L10.7 4.8C11.2 3.8 12.6 3.7 13.3 4.5C13.8 5.1 13.8 6 13.5 6.9L12.6 9.8H17.6C19.3 9.8 20.5 11.3 20.2 12.9L19.1 17.6C18.8 18.8 17.7 19.6 16.5 19.6H7.4V11.4Z" fill="#38BDF8" fill-opacity=".18" stroke="#38BDF8" stroke-width="1.9" stroke-linejoin="round"/></svg>',
+        thumbOn: '<svg class="s-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="2.6" y="10.8" width="4.6" height="9.2" rx="1.8" fill="#34D399"/><path d="M8.1 11.1L11.2 4.3C11.7 3.3 13.1 3.2 13.8 4C14.3 4.6 14.3 5.5 14 6.4L13.1 9.5H18.1C19.9 9.5 21.1 11.1 20.7 12.8L19.5 17.8C19.2 19.1 18.1 20 16.8 20H8.1V11.1Z" fill="#38BDF8"/><circle cx="15.8" cy="12.5" r="1.15" fill="#E0F2FE" opacity=".88"/></svg>',
+        eye: '<svg class="s-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M2.2 12C4.5 7.5 8 5.2 12 5.2C16 5.2 19.5 7.5 21.8 12C19.5 16.5 16 18.8 12 18.8C8 18.8 4.5 16.5 2.2 12Z" fill="#E0F2FE"/><circle cx="12" cy="12" r="4.3" fill="#38BDF8"/><circle cx="12" cy="12" r="2.1" fill="#0F172A"/><circle cx="13.4" cy="10.5" r="1.1" fill="#FFFFFF"/></svg>',
+        play: '<svg class="s-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7.2 5.4C7.2 4.3 8.4 3.6 9.35 4.2L18.8 10.6C19.65 11.18 19.65 12.82 18.8 13.4L9.35 19.8C8.4 20.4 7.2 19.7 7.2 18.6V5.4Z" fill="#FFFFFF"/></svg>',
+        pauseBar: '<svg class="s-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="6" y="4.8" width="4.4" height="14.4" rx="2.2" fill="#4EFF85"/><rect x="13.6" y="4.8" width="4.4" height="14.4" rx="2.2" fill="#4EFF85"/></svg>',
+        books: '<svg class="s-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3.2" y="5" width="5.2" height="14.5" rx="2" fill="#FB7185"/><rect x="9.4" y="3.5" width="5.2" height="16" rx="2" fill="#38BDF8"/><rect x="15.6" y="6.8" width="5.2" height="12.7" rx="2" fill="#FBBF24"/><path d="M4.8 8.2H6.8M11 7.2H13M17.2 10H19.2" stroke="#FFFFFF" stroke-width="1.5" stroke-linecap="round"/></svg>',
+        mute: '<svg class="s-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4.2 9.2H8L12.8 5.4C13.5 4.85 14.5 5.35 14.5 6.2V17.8C14.5 18.65 13.5 19.15 12.8 18.6L8 14.8H4.2C3.3 14.8 2.6 14.1 2.6 13.2V10.8C2.6 9.9 3.3 9.2 4.2 9.2Z" fill="#94A3B8"/><path d="M16.8 9.2L21.2 13.6M21.2 9.2L16.8 13.6" stroke="#FB7185" stroke-width="2.5" stroke-linecap="round"/></svg>',
+        target: '<svg class="s-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9.4" fill="#FB7185"/><circle cx="12" cy="12" r="6.1" fill="#FFFFFF"/><circle cx="12" cy="12" r="3" fill="#38BDF8"/><circle cx="12" cy="12" r="1.2" fill="#FDE047"/></svg>',
+        flame: '<svg class="s-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12.6 2.6C13.1 6.2 16.9 7.8 18 11.4C19.3 15.6 16.6 20.6 12 20.8C7.1 21 4.4 16.6 5.9 12.1C6.6 9.9 8.2 8.7 8.9 6.8C9.7 8.1 10.6 8.3 10.6 8.3C10.6 8.3 11.6 5.8 12.6 2.6Z" fill="#FB923C"/><path d="M12.1 11.2C13.4 13.1 15.2 14.2 15.1 16.6C15 18.7 13.6 20 12 20C10.3 20 8.9 18.7 9 16.7C9.1 14.7 11 13.3 12.1 11.2Z" fill="#FDE047"/></svg>',
+        wave: '<svg class="s-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9.2" fill="#FBBF24"/><circle cx="9.2" cy="10.4" r="1.35" fill="#1E293B"/><circle cx="14.8" cy="10.4" r="1.35" fill="#1E293B"/><circle cx="7.4" cy="12.5" r="1.15" fill="#FB7185" opacity=".82"/><circle cx="16.6" cy="12.5" r="1.15" fill="#FB7185" opacity=".82"/><path d="M8.6 14.2C9.7 15.8 14.3 15.8 15.4 14.2" stroke="#1E293B" stroke-width="1.8" stroke-linecap="round"/><circle cx="18.6" cy="5.4" r="2.2" fill="#38BDF8"/></svg>',
+        bubbleDrop: '<svg class="s-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="10.8" cy="13" r="7.4" fill="#38BDF8" fill-opacity=".32" stroke="#38BDF8" stroke-width="2"/><circle cx="17.8" cy="6.6" r="3.2" fill="#A78BFA" fill-opacity=".42" stroke="#C4B5FD" stroke-width="1.6"/><path d="M7.6 10.6C8.2 9.2 9.4 8.3 10.9 8.1" stroke="#FFFFFF" stroke-width="1.9" stroke-linecap="round"/><circle cx="14" cy="15.8" r="1.1" fill="#FDE047"/></svg>',
+        calendar: '<svg class="s-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3.2" y="5" width="17.6" height="15.8" rx="3.8" fill="#FFFFFF"/><path d="M3.2 8.8C3.2 6.7 4.9 5 7 5H17C19.1 5 20.8 6.7 20.8 8.8V10.4H3.2V8.8Z" fill="#FB7185"/><path d="M8.2 3.2V6.6M15.8 3.2V6.6" stroke="#1E293B" stroke-width="2.3" stroke-linecap="round"/><circle cx="8.2" cy="14" r="1.4" fill="#38BDF8"/><circle cx="12" cy="14" r="1.4" fill="#34D399"/><circle cx="15.8" cy="14" r="1.4" fill="#FBBF24"/><circle cx="8.2" cy="17.6" r="1.3" fill="#A78BFA"/><circle cx="12" cy="17.6" r="1.3" fill="#FB7185"/></svg>',
+        pin: '<svg class="s-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 14.5V20.5" stroke="#94A3B8" stroke-width="2.5" stroke-linecap="round"/><path d="M8.2 4.2H15.8L14.8 10L17.4 12.6C18 13.2 17.58 14.3 16.72 14.3H7.28C6.42 14.3 6 13.2 6.6 12.6L9.2 10L8.2 4.2Z" fill="#FB7185"/><circle cx="10.2" cy="7.2" r="1.1" fill="#FFE4E6" opacity=".88"/></svg>',
+        flag: '<svg class="s-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 3.6V20.4" stroke="#94A3B8" stroke-width="2.5" stroke-linecap="round"/><path d="M6.8 4.4H18.2C19.1 4.4 19.6 5.45 19.02 6.15L16.5 9.2L19.02 12.25C19.6 12.95 19.1 14 18.2 14H6.8V4.4Z" fill="#FBBF24"/><circle cx="11.2" cy="9.2" r="1.6" fill="#FB7185"/></svg>',
+        trophy: '<svg class="s-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 4.2H17V10.2C17 13.2 14.8 15.6 12 15.6C9.2 15.6 7 13.2 7 10.2V4.2Z" fill="#FBBF24"/><path d="M7 6.5H4.2C4.2 9.4 5.4 11 7 11.2M17 6.5H19.8C19.8 9.4 18.6 11 17 11.2" stroke="#F59E0B" stroke-width="2" stroke-linecap="round"/><rect x="10.6" y="15.2" width="2.8" height="3.2" fill="#F59E0B"/><rect x="7.8" y="18" width="8.4" height="2.8" rx="1.4" fill="#FBBF24"/><circle cx="10.4" cy="8.2" r="1.2" fill="#FEF3C7"/></svg>',
+        chart: '<svg class="s-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3.5" y="11" width="4.4" height="9.4" rx="2" fill="#38BDF8"/><rect x="9.8" y="4.8" width="4.4" height="15.6" rx="2" fill="#34D399"/><rect x="16.1" y="8.2" width="4.4" height="12.2" rx="2" fill="#FBBF24"/></svg>',
+        laptop: '<svg class="s-ico" width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="4" y="5" width="16" height="11.2" rx="2.6" fill="#E0F2FE" stroke="#FFFFFF" stroke-width="1.6"/><circle cx="9.8" cy="10.2" r="1" fill="#0F172A"/><circle cx="14.2" cy="10.2" r="1" fill="#0F172A"/><path d="M10.1 12.6C10.8 13.3 13.2 13.3 13.9 12.6" stroke="#0F172A" stroke-width="1.2" stroke-linecap="round"/><path d="M2.2 17.2H21.8C21.8 18.8 20.6 19.8 19 19.8H5C3.4 19.8 2.2 18.8 2.2 17.2Z" fill="#FFFFFF"/></svg>',
+        leaf: '<svg class="s-ico" width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M19.5 4.5C11.5 4.2 5.4 8.6 4.8 17.5C4.7 18.4 5.5 19.2 6.4 19.1C15.3 18.5 19.8 12.4 19.5 4.5Z" fill="#DCFCE7"/><path d="M5.5 18.6C8.8 14.5 12.2 11.2 16.5 8.5" stroke="#16A34A" stroke-width="2" stroke-linecap="round"/><circle cx="14.8" cy="9.4" r="1.4" fill="#FDE047"/></svg>',
+        note: '<svg class="s-ico" width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9.6 16.4V6.4L19 4.2V14.2" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="7.4" cy="16.8" r="3" fill="#FDE047"/><circle cx="16.8" cy="14.8" r="3" fill="#38BDF8"/></svg>',
+        dove: '<svg class="s-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4.5 14.5C7.2 8.2 14.6 5.2 19.6 8.2C18.5 12.6 14.8 17.8 9.2 18.2L5.2 20L6.6 16.6L4.5 14.5Z" fill="#E0F2FE"/><circle cx="15.2" cy="10.2" r="1" fill="#0F172A"/><path d="M19.4 8.5L21.5 9.2L19.2 10.2Z" fill="#FBBF24"/></svg>',
+        group: '<svg class="s-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="8.6" cy="9" r="3.4" fill="#4ADE80"/><path d="M3.2 18.8C3.2 15.8 5.6 13.8 8.6 13.8C11.6 13.8 14 15.8 14 18.8H3.2Z" fill="#38BDF8"/><circle cx="15.8" cy="9.8" r="2.9" fill="#FBBF24"/><path d="M13 18.8C13.3 16.2 14.8 14.6 16.9 14.6C19.2 14.6 20.8 16.3 20.8 18.8H13Z" fill="#A78BFA"/></svg>',
+        cap: '<svg class="s-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M2.2 10L12 5L21.8 10L12 15L2.2 10Z" fill="#A78BFA"/><path d="M6.2 12.6V16.8C6.2 18.4 8.8 19.6 12 19.6C15.2 19.6 17.8 18.4 17.8 16.8V12.6L12 15.6L6.2 12.6Z" fill="#38BDF8"/><path d="M20.4 10.8V16.5" stroke="#FBBF24" stroke-width="2" stroke-linecap="round"/><circle cx="20.4" cy="17.2" r="1.4" fill="#FBBF24"/></svg>',
+        checkDot: '<svg class="s-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9.6" fill="#34D399"/><path d="M7.8 12.4L10.6 15.2L16.4 9.2" stroke="#FFFFFF" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+        ringDot: '<svg class="s-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="8.2" fill="#94A3B8" fill-opacity=".14" stroke="#94A3B8" stroke-width="2.2"/></svg>',
+        bellOff: '<svg class="s-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3C8.5 3 5.8 5.7 5.8 9.2V12.4L4.3 15C3.85 15.8 4.42 16.8 5.34 16.8H18.66C19.58 16.8 20.15 15.8 19.7 15L18.2 12.4V9.2C18.2 5.7 15.5 3 12 3Z" fill="#94A3B8"/><circle cx="12" cy="18.7" r="2.1" fill="#CBD5E1"/><path d="M4.2 4.2L19.8 19.8" stroke="#FB7185" stroke-width="2.6" stroke-linecap="round"/></svg>'
       };
       function sBadge(svg, bg, bd, lbg, lbd) {
         return `<span class="s-badge" style="--sb-bg:${bg};--sb-bd:${bd};--sb-lbg:${lbg||bg};--sb-lbd:${lbd||bd};">${svg}</span>`;
@@ -6400,9 +6438,9 @@
         draft.aud = 'friends';
       }
 
-      const APP_VERSION = '5.18.1-beta.1';
+      const APP_VERSION = '5.18.2-beta.1';
       const RELEASE_CHANNEL = 'beta';
-      const BUILD_ID = '2026.12.31-b66';
+      const BUILD_ID = '2026.12.31-b67';
       // ---- v2.3.4 Share Demo Link, QR Code & Invite Onboarding ----
       const SHARE_SIGNUP_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html?start=signup';
       const SHARE_DUAL_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/side-by-side.html';
@@ -7523,6 +7561,7 @@
       function openChangelog() {
         const h = document.getElementById('modalHost'); h.hidden = false;
         const items = [
+          ['v5.18.2-beta.1 Cute Flat Watch & Circles Icons', 'Upgraded every little icon in Watch (streak TV, daily goal checkmarks, Live viewer eyes, Reels & Full-Screen buttons, Playlists books, Mute/Sound speaker, ML target & Lens controls, Thumbs-up Like/Comment/Save/Share actions, Instant bolt, and Rec brain) and Circles (streak flame, cadence bubble, colorful flat Circle topic tiles, Trending flame, Events calendar, pin/flag/poll/trophy/welcome badges, and Circle chat & post actions) into our cohesive cute, flat SVG icon family for Dark and Light modes.'],
           ['v5.18.1-beta.1 Cute Flat Settings & Privacy Icons', 'Upgraded every little icon across Settings & Privacy — including all 11 soft-tinted rounded section badges, Open Beta checklist rows, theme selector chips, Parent Monitor, Privacy & Youth Safety, cute sound effect preview chips, Spark ML, Bot Network controls, Account Storage, Feedback category chips & rating stars, and bottom action buttons — into the cohesive cute, flat, colorful SVG icon family tuned for both Dark and Light modes.'],
           ['v5.18.0-beta.1 Cute Flat Icon Redesign', 'Redesigned all navigation, top bar, and feed action icons across Sparzi Beta into a cohesive cute, flat, colorful SVG icon family (Home cottage, Video play card, Circles rings, friendly Profile bust, Search lens, Chat bubble, golden Bell, Picture frame, Sparkle star, and plump Heart/Comment/Repost/Share/Save feed buttons) with smooth bouncy tap feedback in both Dark and Light modes.'],
           ['v5.17.1-beta.1 Stability, Performance & Spark Engine v1.9 Firmware', 'Fixed startup stutter & triple-save in daily Circle creation (now batched into a single save with zero stacked renders/toasts). Upgraded Spark Engine to v1.9 with a bounded compiled-RegExp cache (cutting hundreds of regex allocations per feed render), added Watch storage pruning to prevent localStorage QuotaExceededError crashes, added fast early-exit on the 1-second cadence timer, and cleared background timers cleanly on pagehide. Also added debounced storage sync & runtime error guards in Sparzi Admin v1.2.1.'],
@@ -12510,11 +12549,11 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
       function renderSparkLensBannerHtml() {
         const lens = getActiveSparkLens();
         if (!lens) return '';
-        const icon = lens.mode === 'borrow' ? '🔭' : lens.id === 'calm' ? '🕊' : lens.id === 'friends' ? '👥' : lens.id === 'deep' ? '🎓' : lens.id === 'wild' ? '🎲' : '◈';
+        const icon = lens.mode === 'borrow' ? setIco.lens : lens.id === 'calm' ? setIco.dove : lens.id === 'friends' ? setIco.group : lens.id === 'deep' ? setIco.cap : lens.id === 'wild' ? setIco.dice : setIco.tune;
         const prefix = lens.mode === 'borrow' ? 'Viewing via ' : 'Spark Lens: ';
         const calmTag = Math.round((lens.weights.engagement || 0) * 100) === 0 ? ' · 0% rage-bait' : '';
         return `<div class="lens-banner" data-active-lens="${esc(lens.id)}">
-          <span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${icon} <strong>${esc(lens.label)}</strong> <span style="opacity:.82;">(${esc(lens.code)}${calmTag})</span></span>
+          <span class="s-lbl" style="gap:5px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${icon}<span><strong>${esc(lens.label)}</strong> <span style="opacity:.82;">(${esc(lens.code)}${calmTag})</span></span></span>
           <div class="lens-banner-acts">
             <button type="button" class="lens-mini-btn" data-open-lens="1">Tune</button>
             <button type="button" class="lens-mini-btn exit" data-exit-lens="1">Exit</button>
@@ -13891,9 +13930,9 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         const done = (m.qWatched ? 1 : 0) + (m.qLikedSaved ? 1 : 0) + (m.qEngaged ? 1 : 0);
         return `<div class="w-streak" id="wStreakCard">
           <div class="rb">
-            <div class="row" style="gap:8px;">
-              <span style="font-size:20px;" aria-hidden="true">📺</span>
-              <div class="col" style="gap:1px;">
+            <div class="row" style="gap:9px;min-width:0;">
+              ${sBadge(setIco.tv,'rgba(56,189,248,0.18)','rgba(56,189,248,0.38)','rgba(14,165,233,0.14)','rgba(14,165,233,0.30)')}
+              <div class="col" style="gap:1px;min-width:0;">
                 <strong style="font-size:13.5px;">${m.streak}-Day Watch Streak · ${esc(tier.name)}</strong>
                 <span class="t-m" style="font-size:11px;">${m.xp} XP · ${m.watchedToday || 0} watched today · ${done}/3 goals</span>
               </div>
@@ -13902,9 +13941,9 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           </div>
           <div class="c-xp-bar"><i style="width:${pct}%;"></i></div>
           <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;">
-            <div class="c-quest ${m.qWatched ? 'done' : ''}">${m.qWatched ? '✓' : '○'} Watch</div>
-            <div class="c-quest ${m.qLikedSaved ? 'done' : ''}">${m.qLikedSaved ? '✓' : '○'} Like / Save</div>
-            <div class="c-quest ${m.qEngaged ? 'done' : ''}">${m.qEngaged ? '✓' : '○'} Reply / Share</div>
+            <div class="c-quest ${m.qWatched ? 'done' : ''}">${m.qWatched ? setIco.checkDot : setIco.ringDot}<span>Watch</span></div>
+            <div class="c-quest ${m.qLikedSaved ? 'done' : ''}">${m.qLikedSaved ? setIco.checkDot : setIco.ringDot}<span>Like / Save</span></div>
+            <div class="c-quest ${m.qEngaged ? 'done' : ''}">${m.qEngaged ? setIco.checkDot : setIco.ringDot}<span>Reply / Share</span></div>
           </div>
         </div>`;
       }
@@ -13958,7 +13997,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           </div>` : `<div class="yt-thumb" data-pl="${w.id}" role="button" tabindex="0" aria-label="Play ${esc(w.title)}">
             ${tSafe ? `<img src="${esc(tSafe)}" alt="${esc(w.title)}"/>` : art(w.tone, 200)}
             <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:${pl?'rgba(0,0,0,0.45)':'rgba(0,0,0,0.18)'};padding:12px;">
-              <div style="width:56px;height:56px;border-radius:999px;background:rgba(15,20,30,0.78);border:2px solid ${pl?'var(--em-hi)':'rgba(255,255,255,0.92)'};color:${pl?'var(--em-hi)':'#FFFFFF'};display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:900;box-shadow:0 6px 20px rgba(0,0,0,0.45);${pl?'':'padding-left:3px;'}">${pl?'❚❚':'▶'}</div>
+              <div style="width:56px;height:56px;border-radius:999px;background:rgba(15,20,30,0.78);border:2px solid ${pl?'var(--em-hi)':'rgba(255,255,255,0.92)'};color:${pl?'var(--em-hi)':'#FFFFFF'};display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:900;box-shadow:0 6px 20px rgba(0,0,0,0.45);${pl?'':'padding-left:3px;'}">${pl?setIco.pauseBar:setIco.play}</div>
               ${pl?`<div style="width:78%;height:4px;border-radius:99px;background:rgba(255,255,255,.32);overflow:hidden;"><div id="wp-${w.id}" style="height:100%;background:var(--em-hi);width:${pr}%;"></div></div>`:''}
             </div>
             <span class="yt-dur">${fmtDur(pl?Math.round((pr/100)*w.dur):w.dur)}</span>
@@ -13974,7 +14013,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
                   <h2 style="font-size:14.5px;font-weight:800;line-height:1.25;">${esc(w.title)}</h2>
                   ${vUrl ? `<span class="video-meta-badge">${esc(w.durLabel || fmtDur(w.dur || 180))} · Sound</span>` : ''}
                   ${(w.isReel || (Number(w.dur) > 0 && Number(w.dur) <= REEL_MAX_SEC)) ? `<span class="reel-len-pill">0:20 · REEL</span>` : `<span class="video-meta-badge watch-3m-pill">4K · 3:00</span>`}
-                  ${w.isInstant ? `<span class="instant-badge">⚡ INSTANT</span>` : ''}
+                  ${w.isInstant ? `<span class="instant-badge pill-ico">${setIco.bolt}<span>INSTANT</span></span>` : ''}
                   ${w.editSummary ? `<span class="edit-badge">${esc(w.editSummary)}</span>` : ''}
                   ${recScore !== null ? `<span class="pill p-em" style="padding:1px 6px;font-size:9.5px;">Spark ${recScore.toFixed(1)}</span>` : ''}
                 </div>
@@ -13984,7 +14023,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
             </div>
             <div class="rb" style="gap:6px;flex-wrap:wrap;">
               <div class="row wrap" style="gap:4px;">
-                ${recReason ? `<span class="rec-pill">🧠 ${esc(recReason)}</span>` : ''}
+                ${recReason ? `<span class="rec-pill pill-ico">${setIco.brain}<span>${esc(recReason)}</span></span>` : ''}
                 ${vTags.map(t => `<button class="pill tag-btn" data-wtag="${esc(t)}" type="button" style="font-size:10px;padding:2px 7px;">#${esc(t)}</button>`).join('')}
               </div>
               <div class="row" style="gap:4px;">
@@ -13994,11 +14033,11 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
             </div>
             ${state.settings.captionsAlwaysOn ? `<p class="t-m" style="font-size:12px;color:var(--txt2);">CC: ${esc(w.cap)}</p>` : ''}
             <div class="w-acts-5">
-              <button class="act ${w.liked?'on':''}" data-wl="${w.id}" type="button">👍 ${w.likes >= 1000 ? (w.likes/1000).toFixed(1).replace(/\.0$/,'')+'K' : w.likes}</button>
-              <button class="act ${cOpen?'on':''}" data-wcm="${w.id}" type="button">💬 ${cmts.length}</button>
+              <button class="act ${w.liked?'on':''}" data-wl="${w.id}" type="button">${w.liked?setIco.thumbOn:setIco.thumbOff}<span>${w.likes >= 1000 ? (w.likes/1000).toFixed(1).replace(/\.0$/,'')+'K' : w.likes}</span></button>
+              <button class="act ${cOpen?'on':''}" data-wcm="${w.id}" type="button">${ico.comment}<span>${cmts.length}</span></button>
               <button class="act ${w.saved?'on':''}" data-ws="${w.id}" type="button" aria-label="Save video">${w.saved?ico.starOn:ico.starOff}</button>
-              <button class="act" data-wsh="${w.id}" type="button">↗</button>
-              <button class="act" data-fs-vid="${esc(w.id)}" type="button">⛶ Full</button>
+              <button class="act" data-wsh="${w.id}" type="button" aria-label="Share video">${ico.share}</button>
+              <button class="act wc-ico-sm" data-fs-vid="${esc(w.id)}" type="button">${setIco.expand}<span>Full</span></button>
             </div>
             ${cOpen ? `<div style="background:var(--base);border-radius:12px;padding:9px;display:flex;flex-direction:column;gap:7px;">
               ${cmts.map((cm, ci) => `<div class="row" style="align-items:flex-start;gap:7px;"><span class="av-wrap"><div class="av" style="width:26px;height:26px;font-size:9.5px;background:#1D4ED8;">${avInner(cm.authorId||null, String(cm.name||'SP').split(/\s+/).map(x=>x[0]).join('').slice(0,2).toUpperCase(), cm.name)}</div>${presenceDotHtml(cm.authorId||null, 'sm')}</span><div class="grow"><strong style="font-size:12px;display:inline-flex;align-items:center;gap:3px;">${esc(cm.name)}${verifiedBadgeHtml(cm.authorId||null, null, 11)}</strong> <span class="t-m" style="font-size:10.5px;">· ${esc(cm.time)}</span><p class="t-2" style="font-size:12.5px;">${esc(cm.body)}</p></div>${commentLikeBtnHtml('watch', w.id, ci, cm)}</div>`).join('') || '<span class="t-m" style="font-size:11.5px;">No comments yet — start the discussion!</span>'}
@@ -14063,7 +14102,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
             saveSoon();
             toast(nextVal ? `Subscribed to ${w.creator}` : `Unsubscribed from ${w.creator}`);
           });
-          root.querySelectorAll('[data-wl]').forEach(b => b.onclick = () => { const wid = b.getAttribute('data-wl'); const w = findWatchItem(wid); if (w) { w.liked = !w.liked; w.likes += w.liked ? 1 : -1; recordSparkMl(w, w.liked ? 'like' : 'unlike', w.liked ? 2.2 : -1.2); b.classList.toggle('on', w.liked); b.textContent = `👍 ${w.likes >= 1000 ? (w.likes/1000).toFixed(1).replace(/\.0$/,'')+'K' : w.likes}`; pulseBtnAnim(b, 'anim-like', w.liked ? '♥' : '', '#FF3B7F'); if (w.liked) awardWatchXp(5, 'qLikedSaved'); saveSoon(); } });
+          root.querySelectorAll('[data-wl]').forEach(b => b.onclick = () => { const wid = b.getAttribute('data-wl'); const w = findWatchItem(wid); if (w) { w.liked = !w.liked; w.likes += w.liked ? 1 : -1; recordSparkMl(w, w.liked ? 'like' : 'unlike', w.liked ? 2.2 : -1.2); b.classList.toggle('on', w.liked); b.innerHTML = `${w.liked?setIco.thumbOn:setIco.thumbOff}<span>${w.likes >= 1000 ? (w.likes/1000).toFixed(1).replace(/\.0$/,'')+'K' : w.likes}</span>`; pulseBtnAnim(b, 'anim-like', w.liked ? '♥' : '', '#FF3B7F'); if (w.liked) awardWatchXp(5, 'qLikedSaved'); saveSoon(); } });
           root.querySelectorAll('[data-ws]').forEach(b => b.onclick = () => { const wid = b.getAttribute('data-ws'); const w = findWatchItem(wid); if (w) { w.saved = !w.saved; recordSparkMl(w, w.saved ? 'save' : 'unsave', w.saved ? 3.5 : -1.5); b.classList.toggle('on', w.saved); b.innerHTML = w.saved ? ico.starOn : ico.starOff; if (w.saved) awardWatchXp(5, 'qLikedSaved'); saveSoon(); toast(w.saved ? 'Saved to Watch library' : 'Removed from Saved'); } });
           root.querySelectorAll('[data-wsh]').forEach(b => b.onclick = () => {
             pulseBtnAnim(b, 'anim-share', '↗', '#38BDF8');
@@ -14111,11 +14150,11 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
                     <strong style="font-size:14.5px;display:inline-flex;align-items:center;gap:4px;">${esc(sc.name)}${verifiedBadgeHtml(sc.creatorId || null, u, 13)}</strong>
                     <span class="t-m" style="font-size:11.5px;">@${esc(sc.handle)} · ${sc.videoCount} video${sc.videoCount===1?'':'s'}</span>
                   </div>
-                  <button class="yt-sub on" data-wsub-tog="${esc(sc.key)}" data-wsub-nm="${esc(sc.name)}" type="button">Subscribed ✓</button>
+                  <button class="yt-sub on s-lbl" style="gap:4px;" data-wsub-tog="${esc(sc.key)}" data-wsub-nm="${esc(sc.name)}" type="button">${setIco.checkDot}<span>Subscribed</span></button>
                 </div>
                 <div class="rb" style="gap:8px;background:var(--deep);border:1px solid var(--b-sub);border-radius:12px;padding:7px 9px;">
                   <span class="t-2" style="font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Latest: ${esc(sc.latestTitle)}</span>
-                  <button class="btn btn-p btn-sm" data-fs-vid="${esc(sc.latestId)}" type="button" style="min-height:30px;padding:0 11px;font-size:11.5px;flex-shrink:0;">▶ Watch</button>
+                  <button class="btn btn-p btn-sm wc-ico-sm" data-fs-vid="${esc(sc.latestId)}" type="button" style="min-height:30px;padding:0 11px;font-size:11.5px;flex-shrink:0;">${setIco.play}<span>Watch</span></button>
                 </div>
               </div>`;
             }).join('') : `<div class="card" style="text-align:center;gap:10px;padding:22px 14px;"><p class="t-m">You aren’t subscribed to any creators yet. Tap Subscribe on any video in Watch!</p><button id="wSubBrowse" class="btn btn-p btn-sm" type="button" style="align-self:center;">Browse Videos</button></div>`}`;
@@ -14131,7 +14170,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
                     <strong style="font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(h.title)}</strong>
                     <span class="t-m" style="font-size:11px;display:inline-flex;align-items:center;gap:3px;">${esc(h.creator)}${verifiedBadgeHtml(h.creatorId, null, 11)} · ${esc(h.durLabel || '3:00')}</span>
                   </div>
-                  <span style="color:var(--em-hi);font-weight:900;">▶</span>
+                  <span style="display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:999px;background:var(--em-soft);border:1px solid var(--em-brd);flex-shrink:0;">${setIco.play}</span>
                 </div>
               </button>`;
             }).join('') : `<div class="card" style="text-align:center;"><p class="t-m">Videos you play appear here so you can jump right back in!</p></div>`}`;
@@ -14142,11 +14181,11 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
               const firstId = vids[0]?.id || '';
               return `<div class="card w-pl-card">
                 <div class="col grow" style="gap:2px;min-width:0;">
-                  <strong style="font-size:14.5px;">📚 ${esc(pl.name)}</strong>
+                  <strong class="s-lbl" style="font-size:14.5px;gap:6px;">${setIco.books}<span>${esc(pl.name)}</span></strong>
                   <span class="t-m" style="font-size:11.5px;">${vids.length} video${vids.length===1?'':'s'} · ${esc(pl.desc || 'Playlist')}</span>
                 </div>
                 <div class="row" style="gap:6px;flex-shrink:0;">
-                  ${firstId ? `<button class="btn btn-p btn-sm" data-fs-vid="${esc(firstId)}" type="button">▶ Play</button>` : ''}
+                  ${firstId ? `<button class="btn btn-p btn-sm wc-ico-sm" data-fs-vid="${esc(firstId)}" type="button">${setIco.play}<span>Play</span></button>` : ''}
                   ${!pl.isDefault ? `<button class="btn btn-s btn-sm" data-pl-del="${esc(pl.id)}" type="button" aria-label="Delete playlist">✕</button>` : ''}
                 </div>
               </div>`;
@@ -14154,7 +14193,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         } else {
           const contRail = (watchViewTab === 'for_you' && !q && historyItems.length) ? `
             <div class="col" style="gap:6px;">
-              <div class="rb"><strong style="font-size:12.5px;color:var(--em-hi);">↺ Continue Watching</strong><button class="btn-g" id="wSeeHist" type="button" style="border:none;font-size:11.5px;min-height:22px;padding:0;cursor:pointer;">See all →</button></div>
+              <div class="rb"><strong class="s-lbl" style="font-size:12.5px;color:var(--em-hi);gap:5px;">${setIco.refresh}<span>Continue Watching</span></strong><button class="btn-g" id="wSeeHist" type="button" style="border:none;font-size:11.5px;min-height:22px;padding:0;cursor:pointer;">See all →</button></div>
               <div class="rail" style="gap:9px;">
                 ${historyItems.slice(0, 4).map(h => {
                   const tSafe = safeImgSrc(h.poster || getPhotoByKey(h.thumbKey));
@@ -14171,7 +14210,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
               <div class="rb"><span class="row" style="gap:6px;font-size:12.5px;font-weight:800;"><span class="live-badge"><span class="live-dot"></span>LIVE</span><span>Streaming now</span></span><button class="btn-g" id="wLiveAll" type="button" style="border:none;font-size:11.5px;min-height:22px;padding:0;cursor:pointer;">See all →</button></div>
               <div class="rail" style="gap:9px;">
                 ${state.liveRooms.map(lv => `<button class="w-mini-card" data-wlv="${esc(lv.id)}" type="button">
-                  <div class="w-mini-thumb">${LIVE_THUMBS[lv.id] ? coverPhotoHtml(LIVE_THUMBS[lv.id], lv.title, 90) : art(lv.tone, 90)}<span class="live-badge" style="position:absolute;top:5px;left:5px;font-size:9px;"><span class="live-dot"></span>LIVE</span><span class="pill" style="position:absolute;top:5px;right:5px;background:rgba(0,0,0,.78);color:#fff;font-size:9.5px;padding:1px 6px;">👁 ${lv.viewers}</span></div>
+                  <div class="w-mini-thumb">${LIVE_THUMBS[lv.id] ? coverPhotoHtml(LIVE_THUMBS[lv.id], lv.title, 90) : art(lv.tone, 90)}<span class="live-badge" style="position:absolute;top:5px;left:5px;font-size:9px;"><span class="live-dot"></span>LIVE</span><span class="pill pill-ico" style="position:absolute;top:5px;right:5px;background:rgba(0,0,0,.78);color:#fff;font-size:9.5px;padding:1px 6px;">${setIco.eye}<span>${lv.viewers}</span></span></div>
                   <div style="padding:7px 8px;display:flex;flex-direction:column;gap:1px;"><strong style="font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(lv.title)}</strong><span class="t-m" style="font-size:10px;display:inline-flex;align-items:center;gap:2px;">${esc(lv.host)}${verifiedBadgeHtml(lv.hostId, null, 10)}</span></div>
                 </button>`).join('')}
               </div>
@@ -14181,7 +14220,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           const dailyReelsRail = dailyFunList.length ? `
             <section class="col" style="gap:7px;" aria-label="Today’s 10 AI Fun Reels">
               <div class="rb">
-                <strong style="font-size:13px;color:var(--txt);display:inline-flex;align-items:center;gap:6px;">✨ Today’s 10 Fun Reels <span class="pill p-em" style="font-size:9px;padding:1px 6px;">NEW DAILY</span></strong>
+                <strong class="wc-ico-sm" style="font-size:13px;color:var(--txt);display:inline-flex;align-items:center;gap:5px;">${ico.spark}<span>Today’s 10 Fun Reels</span><span class="pill p-em" style="font-size:9px;padding:1px 6px;">NEW DAILY</span></strong>
                 <button class="btn-g" id="wDailyReelsAll" type="button" style="border:none;font-size:11.5px;min-height:22px;padding:0;cursor:pointer;color:var(--em-hi);font-weight:800;">Play all →</button>
               </div>
               <div class="daily-reels-rail">
@@ -14202,7 +14241,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
 
           bodyHtml = `${dailyReelsRail}${contRail}${liveRail}
             <div id="watchStream" class="col" style="gap:12px;">
-              ${rankedWatch.slice(0, 12).map(r => renderWatchCardHtml(r.w, r)).join('') || `<div class="card" style="text-align:center;"><p class="t-m">${watchViewTab==='following'?'Subscribe to creators to see their videos here!':watchViewTab==='saved'?'Tap ☆ on any video to save it for later!':'No videos matched your search.'}</p></div>`}
+              ${rankedWatch.slice(0, 12).map(r => renderWatchCardHtml(r.w, r)).join('') || `<div class="card" style="text-align:center;"><p class="t-m">${watchViewTab==='following'?'Subscribe to creators to see their videos here!':watchViewTab==='saved'?'Tap the Star on any video to save it for later!':'No videos matched your search.'}</p></div>`}
             </div>
             ${watchViewTab === 'for_you' && !q ? `<div id="watchSentinel" class="endless-sentinel" aria-hidden="true"></div>
             <div class="card" style="align-items:center;text-align:center;gap:8px;padding:13px;">
@@ -14216,22 +14255,22 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
             <div><h1 class="t-h">Watch</h1><p class="t-m">Reels, Playlists &amp; Live · Zero ad trackers</p></div>
             <div class="row" style="gap:5px;">
               <button id="wPostVid" class="btn btn-p btn-sm" type="button" style="min-height:32px;padding:0 10px;font-size:12px;white-space:nowrap;flex-shrink:0;">+ Video</button>
-              <button id="wReelsBtn" class="chip on" type="button" style="min-height:32px;padding:0 9px;">⛶ Reels</button>
+              <button id="wReelsBtn" class="chip on wc-ico-sm" type="button" style="min-height:32px;padding:0 9px;gap:4px;">${setIco.expand}<span>Reels</span></button>
             </div>
           </div>
           ${renderWatchStreakCard()}
           <div class="rail" aria-label="Watch views">
             <button class="chip ${watchViewTab==='for_you'?'on':''}" data-wv="for_you" type="button">For You</button>
-            <button class="chip ${watchViewTab==='subscribers'?'on':''}" data-wv="subscribers" type="button">★ Subscribers (${followCnt})</button>
+            <button class="chip wc-ico-sm ${watchViewTab==='subscribers'?'on':''}" data-wv="subscribers" type="button">${ico.starOn}<span>Subscribers (${followCnt})</span></button>
             <button class="chip ${watchViewTab==='following'?'on':''}" data-wv="following" type="button">Following</button>
             <button class="chip ${watchViewTab==='saved'?'on':''}" data-wv="saved" type="button">Saved (${savedCnt})</button>
-            <button class="chip ${watchViewTab==='history'?'on':''}" data-wv="history" type="button">↺ History</button>
-            <button class="chip ${watchViewTab==='playlists'?'on':''}" data-wv="playlists" type="button">📚 Playlists (${state.watchPlaylists.length})</button>
+            <button class="chip wc-ico-sm ${watchViewTab==='history'?'on':''}" data-wv="history" type="button">${setIco.refresh}<span>History</span></button>
+            <button class="chip wc-ico-sm ${watchViewTab==='playlists'?'on':''}" data-wv="playlists" type="button">${setIco.books}<span>Playlists (${state.watchPlaylists.length})</span></button>
           </div>
           ${watchViewTab !== 'history' && watchViewTab !== 'playlists' && watchViewTab !== 'subscribers' ? `<div class="row" style="gap:6px;">
             <input id="wq" class="inp grow" placeholder="Search videos, creators, or #tags…" value="${esc(watchSearchQuery)}" style="min-height:40px;border-radius:999px;padding:7px 14px;"/>
             <button id="ccT" class="chip ${state.settings.captionsAlwaysOn?'on':''}" type="button" style="min-height:38px;padding:0 10px;">CC</button>
-            <button id="auT" class="chip ${!state.settings.audioMutedByDefault?'on':''}" type="button" style="min-height:38px;padding:0 10px;">${state.settings.audioMutedByDefault?'🔇':'🔊'}</button>
+            <button id="auT" class="chip w-mute-btn ${!state.settings.audioMutedByDefault?'on':''}" type="button" style="min-height:38px;padding:0 10px;" aria-label="${state.settings.audioMutedByDefault?'Unmute videos':'Mute videos'}">${state.settings.audioMutedByDefault?setIco.mute:setIco.sound}</button>
           </div>
           <div class="rail" aria-label="Video categories">
             ${cats.map(c => `<button class="chip ${wf===c?'on':''}" data-wcat="${c}" type="button" style="min-height:32px;font-size:12px;">${c==='all'?'All':c}</button>`).join('')}
@@ -14239,8 +14278,8 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           </div>
           ${renderSparkLensBannerHtml()}
           <div class="ml-bar" id="mlWatchBar">
-            <span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">🎯 <strong>For You</strong> · ${state.settings.sparkMlEnabled ? `♥ ${wMlSum.liked} · ✎ ${wMlSum.posted} · ↗ ${wMlSum.shared}${wMlSum.topTags.length ? ' · #' + esc(wMlSum.topTags[0]) : ''}` : 'Paused'}</span>
-            <button type="button" class="btn-g" data-open-lens="1" style="min-height:24px;padding:0 6px;font-size:11px;font-weight:800;border:none;cursor:pointer;flex-shrink:0;">◈ Lens</button>
+            <span class="ml-bar-ico" style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${setIco.target}<strong>For You</strong> · ${state.settings.sparkMlEnabled ? `${ico.heartOn}<span>${wMlSum.liked}</span> · ${setIco.pencil}<span>${wMlSum.posted}</span> · ${ico.share}<span>${wMlSum.shared}</span>${wMlSum.topTags.length ? ' · #' + esc(wMlSum.topTags[0]) : ''}` : 'Paused'}</span>
+            <button type="button" class="btn-g wc-ico-sm" data-open-lens="1" style="min-height:24px;padding:0 6px;font-size:11px;font-weight:800;border:none;cursor:pointer;flex-shrink:0;display:inline-flex;align-items:center;gap:4px;">${setIco.tune}<span>Lens</span></button>
           </div>` : ''}
           ${bodyHtml}
         </div>`;
@@ -14343,7 +14382,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           state.settings.audioMutedByDefault = !state.settings.audioMutedByDefault;
           const m = state.settings.audioMutedByDefault;
           document.querySelectorAll('video').forEach(v => { v.muted = m; });
-          auT.classList.toggle('on', !m); auT.textContent = m ? '🔇' : '🔊';
+          auT.classList.toggle('on', !m); auT.innerHTML = m ? setIco.mute : setIco.sound; auT.setAttribute('aria-label', m ? 'Unmute videos' : 'Mute videos');
           saveSoon(); toast(m ? 'Videos muted' : 'Sound enabled');
         };
         vp.querySelectorAll('[data-wv]').forEach(b => b.onclick = () => { watchViewTab = b.getAttribute('data-wv'); rWatch(vp); });
@@ -14526,15 +14565,15 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
       let circlePollO2 = '';
 
       const CIRCLE_TILE_STYLE = {
-        sunset: ['#D97706', '#EA580C', '📷'],
-        orbital: ['#D97706', '#EA580C', '📷'],
-        studio: ['#2563EB', '#0EA5E9', '💻'],
-        nature: ['#059669', '#22C55E', '🌿'],
-        forest: ['#059669', '#22C55E', '🌿'],
-        music: ['#7C3AED', '#EC4899', '🎵'],
-        cobalt: ['#7C3AED', '#EC4899', '🎵'],
-        cafe: ['#0F766E', '#10B981', '🎨'],
-        aurora: ['#0F766E', '#10B981', '🎨']
+        sunset: ['#D97706', '#EA580C', setIco.cam],
+        orbital: ['#D97706', '#EA580C', setIco.cam],
+        studio: ['#2563EB', '#0EA5E9', setIco.laptop],
+        nature: ['#059669', '#22C55E', setIco.leaf],
+        forest: ['#059669', '#22C55E', setIco.leaf],
+        music: ['#7C3AED', '#EC4899', setIco.note],
+        cobalt: ['#7C3AED', '#EC4899', setIco.note],
+        cafe: ['#0F766E', '#10B981', setIco.palette],
+        aurora: ['#0F766E', '#10B981', setIco.palette]
       };
 
       const CIRCLE_MEMBER_MAP = {
@@ -14898,13 +14937,13 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         return `
           <div class="spn-hero" style="--pin-brd:${curPin.brd};--pin-bg-dk:${curPin.bgDk};--pin-bg-lt:${curPin.bgLt};--pin-accent:${curPin.accent};">
             <div class="rb">
-              <span class="spn-mon" style="background:${curPin.accent};">★ ${esc(curPin.mon)} Featured Pin</span>
+              <span class="spn-mon pill-ico" style="background:${curPin.accent};">${ico.starOn}<span>${esc(curPin.mon)} Featured Pin</span></span>
               <span class="pill p-i" style="font-variant-numeric:tabular-nums;">${sp.collected.length}/12 Collected · ${pct}%</span>
             </div>
             <div class="spn-hero-top">
               <div class="spn-badge-wrap">
                 ${renderSeasonalPinSvg(curPin, 76)}
-                ${curDone ? `<span class="spn-chk" aria-label="Collected">✓</span>` : ''}
+                ${curDone ? `<span class="spn-chk" aria-label="Collected"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12.5L9.8 17.3L19 7.2" stroke="#FFFFFF" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>` : ''}
               </div>
               <div class="col grow" style="gap:3px;min-width:0;">
                 <strong style="font-size:18px;color:var(--txt);line-height:1.15;">${esc(curPin.name)}</strong>
@@ -14914,8 +14953,8 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
             </div>
             <div class="c-xp-bar" aria-label="Seasonal pin collection progress"><i style="width:${pct}%;"></i></div>
             <div class="row" style="gap:7px;">
-              <button class="btn ${curDone ? 'btn-s' : 'btn-p'} btn-sm grow" data-pin-claim="${esc(curPin.id)}" type="button">${curDone ? (curEq ? '★ Equipped' : 'Equip Pin') : 'Claim Pin (+25 XP)'}</button>
-              <button class="btn btn-s btn-sm" data-pin-post="${esc(curPin.id)}" type="button">✎ Post #${esc(curPin.tag)}</button>
+              <button class="btn ${curDone ? 'btn-s' : 'btn-p'} btn-sm grow wc-ico-sm" data-pin-claim="${esc(curPin.id)}" type="button">${curDone ? (curEq ? `${ico.starOn}<span>Equipped</span>` : 'Equip Pin') : 'Claim Pin (+25 XP)'}</button>
+              <button class="btn btn-s btn-sm wc-ico-sm" data-pin-post="${esc(curPin.id)}" type="button">${setIco.pencil}<span>Post #${esc(curPin.tag)}</span></button>
             </div>
           </div>
           <div class="spn-chip-bar" role="tablist" aria-label="Filter seasonal pins">
@@ -14932,12 +14971,12 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
                 <span class="spn-mon">${esc(pin.mon)}${isNow ? ' · NOW' : ''}</span>
                 <div class="spn-badge-wrap">
                   ${renderSeasonalPinSvg(pin, 58)}
-                  ${isDone ? `<span class="spn-chk" style="width:18px;height:18px;font-size:10px;" aria-label="Collected">✓</span>` : ''}
+                  ${isDone ? `<span class="spn-chk" style="width:18px;height:18px;display:inline-flex;align-items:center;justify-content:center;" aria-label="Collected"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12.5L9.8 17.3L19 7.2" stroke="#FFFFFF" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>` : ''}
                 </div>
                 <strong class="spn-name">${esc(pin.name)}</strong>
                 <span class="spn-hol">${esc(pin.hol)}</span>
                 <div class="spn-acts">
-                  <button class="btn ${isEq ? 'btn-p' : (isDone ? 'btn-s' : 'btn-p')}" data-pin-claim="${esc(pin.id)}" type="button">${isEq ? '★ Worn' : (isDone ? 'Equip' : 'Claim')}</button>
+                  <button class="btn ${isEq ? 'btn-p' : (isDone ? 'btn-s' : 'btn-p')} wc-ico-xs" data-pin-claim="${esc(pin.id)}" type="button">${isEq ? `${ico.starOn}<span>Worn</span>` : (isDone ? 'Equip' : 'Claim')}</button>
                   <button class="btn btn-s" data-pin-post="${esc(pin.id)}" type="button" aria-label="Share ${esc(pin.name)}">Post</button>
                 </div>
               </article>`;
@@ -14994,8 +15033,8 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         const doneCount = (m.qVisited ? 1 : 0) + (m.qPosted ? 1 : 0) + (m.qEngaged ? 1 : 0);
         return `<div class="c-streak" id="cStreakCard">
           <div class="rb">
-            <div class="row" style="gap:8px;min-width:0;">
-              <span style="font-size:20px;" aria-hidden="true">🔥</span>
+            <div class="row" style="gap:9px;min-width:0;">
+              ${sBadge(setIco.flame,'rgba(251,146,60,0.18)','rgba(251,146,60,0.38)','rgba(249,115,22,0.14)','rgba(249,115,22,0.30)')}
               <div class="col" style="gap:1px;min-width:0;">
                 <strong style="font-size:14px;">${m.streak}-Day Circle Streak · ${esc(tier.name)}</strong>
                 <span class="t-m" style="font-size:11.5px;">${m.xp} XP · ${doneCount}/3 daily check-ins · ${sp.collected.length}/12 pins</span>
@@ -15005,9 +15044,9 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           </div>
           <div class="c-xp-bar" aria-label="Circle XP progress"><i style="width:${pct}%;"></i></div>
           <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;">
-            <div class="c-quest ${m.qVisited ? 'done' : ''}">${m.qVisited ? '✓' : '○'} Visit</div>
-            <div class="c-quest ${m.qPosted ? 'done' : ''}">${m.qPosted ? '✓' : '○'} Post / Chat</div>
-            <div class="c-quest ${m.qEngaged ? 'done' : ''}">${m.qEngaged ? '✓' : '○'} Pin / RSVP</div>
+            <div class="c-quest ${m.qVisited ? 'done' : ''}">${m.qVisited ? setIco.checkDot : setIco.ringDot}<span>Visit</span></div>
+            <div class="c-quest ${m.qPosted ? 'done' : ''}">${m.qPosted ? setIco.checkDot : setIco.ringDot}<span>Post / Chat</span></div>
+            <div class="c-quest ${m.qEngaged ? 'done' : ''}">${m.qEngaged ? setIco.checkDot : setIco.ringDot}<span>Pin / RSVP</span></div>
           </div>
         </div>`;
       }
@@ -15038,22 +15077,22 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
             if (circleTab === 'feed') {
               tabBody = `
                 ${showWelcome ? `<div class="card" style="border-color:var(--em-brd);background:var(--em-soft);gap:8px;">
-                  <div class="rb"><strong style="font-size:13.5px;color:var(--em-hi);">👋 Welcome to ${esc(c.name)}!</strong><button id="cWelHide" class="btn-g" style="border:none;font-size:11.5px;padding:0;min-height:24px;color:var(--txt2);cursor:pointer;" type="button">Dismiss</button></div>
+                  <div class="rb"><strong class="s-lbl" style="font-size:13.5px;color:var(--em-hi);gap:6px;">${setIco.wave}<span>Welcome to ${esc(c.name)}!</span></strong><button id="cWelHide" class="btn-g" style="border:none;font-size:11.5px;padding:0;min-height:24px;color:var(--txt2);cursor:pointer;" type="button">Dismiss</button></div>
                   <p class="t-2" style="font-size:12.5px;">Start strong: introduce yourself in chat, claim this month’s seasonal pin, or RSVP to an upcoming hangout.</p>
                   <div class="row wrap" style="gap:6px;">
-                    <button id="cWelChat" class="btn btn-p btn-sm" type="button">💬 Say Hi in #general</button>
-                    <button id="cWelCh" class="btn btn-s btn-sm" type="button">★ Seasonal Pins</button>
+                    <button id="cWelChat" class="btn btn-p btn-sm wc-ico-sm" type="button">${ico.comment}<span>Say Hi in #general</span></button>
+                    <button id="cWelCh" class="btn btn-s btn-sm wc-ico-sm" type="button">${ico.starOn}<span>Seasonal Pins</span></button>
                   </div>
                 </div>` : ''}
                 ${cLive ? `<button id="cJumpLive" class="card" type="button" style="text-align:left;cursor:pointer;border-color:rgba(248,113,113,0.5);background:rgba(248,113,113,0.08);width:100%;">
-                  <div class="rb"><div class="row" style="gap:8px;"><span class="live-badge"><span class="live-dot"></span>LIVE</span><strong style="font-size:13.5px;">${esc(cLive.title)}</strong></div><span class="t-m" style="color:#FCA5A5;">👁 ${cLive.viewers} →</span></div>
+                  <div class="rb"><div class="row" style="gap:8px;"><span class="live-badge"><span class="live-dot"></span>LIVE</span><strong style="font-size:13.5px;">${esc(cLive.title)}</strong></div><span class="t-m pill-ico" style="color:#FCA5A5;">${setIco.eye}<span>${cLive.viewers} →</span></span></div>
                 </button>` : ''}
                 <div class="rail" aria-label="Filter by channel">
                   <button class="chip ${circleChannelFilter==='all'?'on':''}" data-cch="all" type="button">All (${allCirclePosts.length})</button>
                   ${chs.map(ch => `<button class="chip ${circleChannelFilter===ch?'on':''}" data-cch="${esc(ch)}" type="button">${esc(ch)}</button>`).join('')}
                 </div>
                 <div class="card" style="gap:8px;">
-                  <div class="rb"><strong style="font-size:13px;">Post to ${esc(circleChannelFilter==='all'?'#general':circleChannelFilter)}</strong><button id="cFullPost" class="btn-g" style="border:none;font-size:11.5px;min-height:24px;padding:0;cursor:pointer;" type="button">📷 Photo / Video →</button></div>
+                  <div class="rb"><strong style="font-size:13px;">Post to ${esc(circleChannelFilter==='all'?'#general':circleChannelFilter)}</strong><button id="cFullPost" class="btn-g wc-ico-sm" style="border:none;font-size:11.5px;min-height:24px;padding:0;cursor:pointer;display:inline-flex;align-items:center;gap:4px;" type="button">${setIco.cam}<span>Photo / Video →</span></button></div>
                   <textarea id="cPostTxt" class="ta" maxlength="280" style="min-height:68px;" placeholder="Share a tip, question, or update with ${esc(c.name)}…">${esc(circleDraftText)}</textarea>
                   ${circlePollOpen ? `<div class="col" style="gap:6px;background:var(--base);padding:10px;border-radius:12px;border:1px solid var(--b-sub);">
                     <input id="cPollQ" class="inp" maxlength="80" placeholder="Poll question…" value="${esc(circlePollQ)}" style="min-height:38px;"/>
@@ -15061,7 +15100,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
                     <input id="cPollO2" class="inp" maxlength="40" placeholder="Option 2" value="${esc(circlePollO2)}" style="min-height:36px;"/>
                   </div>` : ''}
                   <div class="rb">
-                    <button id="cPollTog" class="chip ${circlePollOpen?'on':''}" type="button" style="min-height:32px;padding:0 11px;">📊 ${circlePollOpen?'Remove Poll':'Add Poll'}</button>
+                    <button id="cPollTog" class="chip wc-ico-sm ${circlePollOpen?'on':''}" type="button" style="min-height:32px;padding:0 11px;gap:5px;">${setIco.chart}<span>${circlePollOpen?'Remove Poll':'Add Poll'}</span></button>
                     <button id="cPostSub" class="btn btn-p btn-sm" type="button">Post (+15 XP)</button>
                   </div>
                 </div>
@@ -15077,7 +15116,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
                           <span class="t-m" style="font-size:11px;">${esc(p.time)}${p.channel ? ' · ' + esc(p.channel) : ''}</span>
                         </div>
                       </button>
-                      ${p.pinnedInCircle ? '<span class="pill p-em" style="font-size:10px;">📌 Pinned</span>' : ''}
+                      ${p.pinnedInCircle ? `<span class="pill p-em pill-ico" style="font-size:10px;">${setIco.pin}<span>Pinned</span></span>` : ''}
                     </div>
                     <p class="t-2" style="color:var(--txt);font-size:14px;">${esc(p.body)}</p>
                     ${p.tags?.length ? `<div class="row wrap" style="gap:5px;">${p.tags.map(t => `<span class="pill p-n">#${esc(t)}</span>`).join('')}</div>` : ''}
@@ -15088,10 +15127,10 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
                       <span class="t-m">${tot} votes</span>
                     </div>` : ''}
                     <div class="acts" style="grid-template-columns:repeat(4,1fr);">
-                      <button class="act ${p.liked?'on':''}" data-clk="${esc(p.id)}" type="button">${p.liked?'♥':'♡'} ${p.likes||0}</button>
-                      <button class="act ${openC?'on':''}" data-ccm="${esc(p.id)}" type="button">💬 ${(p.comments||[]).length}</button>
-                      <button class="act ${p.pinnedInCircle?'on':''}" data-cpin="${esc(p.id)}" type="button">📌 Pin</button>
-                      <button class="act" data-csh="${esc(p.id)}" type="button">↗ Share</button>
+                      <button class="act ${p.liked?'on':''}" data-clk="${esc(p.id)}" type="button">${p.liked?ico.heartOn:ico.heartOff}<span>${p.likes||0}</span></button>
+                      <button class="act ${openC?'on':''}" data-ccm="${esc(p.id)}" type="button">${ico.comment}<span>${(p.comments||[]).length}</span></button>
+                      <button class="act wc-ico-sm ${p.pinnedInCircle?'on':''}" data-cpin="${esc(p.id)}" type="button">${setIco.pin}<span>Pin</span></button>
+                      <button class="act" data-csh="${esc(p.id)}" type="button">${ico.share}<span>Share</span></button>
                     </div>
                     ${openC ? `<div style="background:var(--base);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:7px;">
                       ${(p.comments||[]).map(cm => `<div class="row" style="align-items:flex-start;gap:7px;"><div class="av" style="width:26px;height:26px;font-size:9.5px;background:#1D4ED8;">${avInner(cm.authorId||null, String(cm.name||'SP').split(/\s+/).map(x=>x[0]).join('').slice(0,2).toUpperCase(), cm.name)}</div><div class="grow"><strong style="font-size:12.5px;display:inline-flex;align-items:center;gap:3px;">${esc(cm.name)}${verifiedBadgeHtml(cm.authorId||null, null, 12)}</strong> <span class="t-m">· ${esc(cm.time)}</span><p class="t-2">${esc(cm.body)}</p></div></div>`).join('') || '<span class="t-m">Be the first to reply!</span>'}
@@ -15116,8 +15155,8 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
                   </div>
                   <p class="t-2" style="font-size:13px;">${esc(ev.desc)}</p>
                   <div class="row">
-                    <button class="btn ${ev.going?'btn-s':'btn-p'} btn-sm grow" data-ev-rsvp="${esc(ev.id)}" type="button">${ev.going ? `✓ Going (${ev.rsvps})` : `RSVP Going (${ev.rsvps})`}</button>
-                    ${ev.liveId ? `<button class="btn btn-s btn-sm" data-ev-live="${esc(ev.liveId)}" type="button">🔴 Live Room</button>` : ''}
+                    <button class="btn ${ev.going?'btn-s':'btn-p'} btn-sm grow wc-ico-sm" data-ev-rsvp="${esc(ev.id)}" type="button">${ev.going ? `${setIco.checkDot}<span>Going (${ev.rsvps})</span>` : `RSVP Going (${ev.rsvps})`}</button>
+                    ${ev.liveId ? `<button class="btn btn-s btn-sm" data-ev-live="${esc(ev.liveId)}" type="button"><span class="live-dot" style="background:#F87171;"></span><span>Live Room</span></button>` : ''}
                   </div>
                 </div>`).join('') : `<div class="card" style="text-align:center;"><p class="t-m">No upcoming events yet — host the first hangout!</p></div>`}`;
             } else if (circleTab === 'members') {
@@ -15167,14 +15206,14 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
                   ${(c.rules || []).map((r, i) => `<p class="t-2"><strong>${i+1}.</strong> ${esc(r)}</p>`).join('')}
                   <p class="t-m" style="margin-top:4px;font-size:11.5px;">Moderated for ages 13+. Automated Spark Shield checks keep conversations respectful and free of spam.</p>
                 </div>
-                <button id="cGuideRule" class="btn btn-s btn-w" style="color:var(--info);" type="button">🛡️ Read Community Guidelines (17 &amp; Under Safety)</button><button id="cRepRule" class="btn btn-s btn-w" style="color:var(--warn);" type="button">🚩 Report Issue in ${esc(c.name)}</button>`;
+                <button id="cGuideRule" class="btn btn-s btn-w" style="color:var(--info);" type="button">${setIco.shield}<span>Read Community Guidelines (17 &amp; Under Safety)</span></button><button id="cRepRule" class="btn btn-s btn-w" style="color:var(--warn);" type="button">${setIco.flag}<span>Report Issue in ${esc(c.name)}</span></button>`;
             }
 
             vp.innerHTML = `<div class="pad">
               <div class="rb">
-                <button id="cBack" class="btn btn-g" style="padding-left:0;" type="button">← All Circles</button>
+                <button id="cBack" class="btn btn-g c-back-btn" style="padding-left:0;" type="button">${ico.back}<span>All Circles</span></button>
                 <div class="row" style="gap:5px;">
-                  <button id="cMute" class="ico-btn" type="button" aria-label="${isMuted?'Unmute Circle notifications':'Mute Circle notifications'}" title="${isMuted?'Muted':'Notifications On'}">${isMuted ? '🔕' : '🔔'}</button>
+                  <button id="cMute" class="ico-btn" type="button" aria-label="${isMuted?'Unmute Circle notifications':'Mute Circle notifications'}" title="${isMuted?'Muted':'Notifications On'}">${isMuted ? setIco.bellOff : ico.bell}</button>
                   <button id="cInv" class="btn btn-s btn-sm" type="button" style="min-height:36px;">+ Invite</button>
                 </div>
               </div>
@@ -15190,7 +15229,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
                     </div>
                   </div>
                   <div class="row">
-                    <button id="cJoin" class="btn ${c.joined?'btn-s':'btn-p'} btn-sm grow" type="button">${c.joined ? '✓ Joined' : '+ Join Circle'}</button>
+                    <button id="cJoin" class="btn ${c.joined?'btn-s':'btn-p'} btn-sm grow wc-ico-sm" type="button">${c.joined ? `${setIco.checkDot}<span>Joined</span>` : '+ Join Circle'}</button>
                     <button id="cRep" class="btn btn-s btn-sm" style="color:var(--warn);" type="button">Report</button>
                   </div>
                 </div>
@@ -15260,7 +15299,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
             vp.querySelectorAll('[data-clk]').forEach(b => b.onclick = () => {
               const p = state.posts.find(x => x.id === b.getAttribute('data-clk')); if (!p) return;
               p.liked = !p.liked; p.likes = Math.max(0, (p.likes || 0) + (p.liked ? 1 : -1));
-              b.classList.toggle('on', p.liked); b.textContent = `${p.liked?'♥':'♡'} ${p.likes}`;
+              b.classList.toggle('on', p.liked); b.innerHTML = `${p.liked?ico.heartOn:ico.heartOff}<span>${p.likes}</span>`;
               saveSoon();
             });
             vp.querySelectorAll('[data-ccm]').forEach(b => b.onclick = () => { const id = b.getAttribute('data-ccm'); state.openCmts[id] = !state.openCmts[id]; render(); });
@@ -15344,14 +15383,14 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         const suggested = (!q && filterMode === 'all' && circleCatFilter === 'all') ? state.circles.filter(isCircleSuggested).slice(0, 2) : [];
 
         const renderCircleCard = (c, showSug = false) => {
-          const [c1, c2, em] = CIRCLE_TILE_STYLE[c.tone] || ['#1D4ED8', '#0EA5E9', '◎'];
+          const [c1, c2, em] = CIRCLE_TILE_STYLE[c.tone] || ['#1D4ED8', '#0EA5E9', setIco.bot];
           const onlineCnt = getCircleOnlineCount(c);
           const postCnt = getCirclePostCount(c.id);
           const chData = state.circleChallenges[c.id];
           return `<article class="card" style="padding:12px 13px;gap:9px;">
             <div class="row" style="gap:12px;">
               <button data-co="${esc(c.id)}" type="button" style="display:flex;align-items:center;gap:12px;background:none;border:none;color:inherit;text-align:left;cursor:pointer;padding:0;flex:1;min-width:0;">
-                <div style="width:48px;height:48px;border-radius:14px;background:linear-gradient(135deg,${c1},${c2});display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;box-shadow:0 4px 12px rgba(0,0,0,0.3);">${em}</div>
+                <div class="c-tile-ico" style="width:48px;height:48px;border-radius:14px;background:linear-gradient(135deg,${c1},${c2});display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 4px 12px rgba(0,0,0,0.24);">${em}</div>
                 <div class="col grow" style="gap:2px;min-width:0;">
                   <strong style="font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(c.name)}</strong>
                   <span class="t-m" style="font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${fmtMem(c.members)} · <span style="color:#60A5FA;font-weight:700;">● ${onlineCnt}</span> · ${esc(c.cat)}</span>
@@ -15360,10 +15399,10 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
               <button class="btn ${c.joined?'btn-s':'btn-p'} btn-sm" style="min-width:74px;" data-cj="${esc(c.id)}" type="button">${c.joined?'Joined':'Join'}</button>
             </div>
             <div class="row wrap" style="gap:5px;">
-              ${showSug ? '<span class="pill p-em" style="font-size:10px;">✨ For You</span>' : ''}
+              ${showSug ? `<span class="pill p-em pill-ico" style="font-size:10px;">${ico.spark}<span>For You</span></span>` : ''}
               ${c.isCustom ? '<span class="pill p-i" style="font-size:10px;">Your Circle</span>' : ''}
               ${postCnt ? `<span class="pill p-n" style="font-size:10px;">${postCnt} post${postCnt===1?'':'s'}</span>` : ''}
-              ${chData ? `<span class="pill ${chData.done?'p-em':'p-w'}" style="font-size:10px;">🏆 ${chData.done?'Done':'Quest'}</span>` : ''}
+              ${chData ? `<span class="pill pill-ico ${chData.done?'p-em':'p-w'}" style="font-size:10px;">${setIco.trophy}<span>${chData.done?'Done':'Quest'}</span></span>` : ''}
               ${(c.channels||[]).slice(0,2).map(ch => `<span class="pill p-n" style="font-size:10px;">${esc(ch)}</span>`).join('')}
             </div>
           </article>`;
@@ -15386,14 +15425,14 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
                 </div>
               </div>
               <div class="row">
-                <button class="btn ${ev.going?'btn-s':'btn-p'} btn-sm grow" data-hev-rsvp="${esc(ev.id)}" type="button">${ev.going?`✓ Going (${ev.rsvps})`:`RSVP (${ev.rsvps})`}</button>
+                <button class="btn ${ev.going?'btn-s':'btn-p'} btn-sm grow wc-ico-sm" data-hev-rsvp="${esc(ev.id)}" type="button">${ev.going?`${setIco.checkDot}<span>Going (${ev.rsvps})</span>`:`RSVP (${ev.rsvps})`}</button>
                 ${c ? `<button class="btn btn-s btn-sm" data-co="${esc(c.id)}" type="button">Circle →</button>` : ''}
               </div>
             </article>`;
           }).join('') || '<div class="card"><p class="t-m">No upcoming events.</p></div>';
         } else {
           hubBody = `
-            ${suggested.length ? `<div class="col" style="gap:8px;"><span class="lbl" style="margin:0;color:var(--em-hi);">✨ Suggested For You</span>${suggested.map(c => renderCircleCard(c, true)).join('')}</div>` : ''}
+            ${suggested.length ? `<div class="col" style="gap:8px;"><span class="lbl s-lbl wc-ico-sm" style="margin:0;color:var(--em-hi);gap:5px;">${ico.spark}<span>Suggested For You</span></span>${suggested.map(c => renderCircleCard(c, true)).join('')}</div>` : ''}
             <div class="rail" aria-label="Circle categories">
               ${cats.map(cat => `<button class="chip ${circleCatFilter===cat?'on':''}" data-ccat="${esc(cat)}" type="button" style="min-height:32px;font-size:11.5px;padding:0 11px;">${cat==='all'?'All Topics':esc(cat)}</button>`).join('')}
             </div>
@@ -15409,8 +15448,8 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           </div>
           ${renderCircleStreakCard()}
           ${isBotNetworkActive() ? `<div class="cadence-circle-bar" id="circleDropBar">
-            <div style="display:flex;align-items:center;gap:7px;min-width:0;">
-              <span style="font-size:16px;">🫧</span>
+            <div style="display:flex;align-items:center;gap:8px;min-width:0;">
+              ${setIco.bubbleDrop}
               <div class="col" style="gap:1px;min-width:0;">
                 <span style="font-size:12px;font-weight:800;color:var(--txt);">New Circle in <strong id="circleDropCountdown" style="color:var(--info);font-variant-numeric:tabular-nums;">${fmtMmSs(getMsToNextThirtyMin())}</strong></span>
                 <span class="t-m" style="font-size:10.5px;">Auto-created every 30 min · ${Number(state.autoCirclesTotal||0)} launched</span>
@@ -15421,9 +15460,9 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           <div class="rail" aria-label="Circles views">
             <button class="chip ${filterMode==='all'?'on':''}" data-cf="all" type="button">Discover</button>
             <button class="chip ${filterMode==='joined'?'on':''}" data-cf="joined" type="button">My Circles (${state.circles.filter(c=>c.joined).length})</button>
-            <button class="chip ${filterMode==='trending'?'on':''}" data-cf="trending" type="button">🔥 Trending</button>
+            <button class="chip wc-ico-sm ${filterMode==='trending'?'on':''}" data-cf="trending" type="button" style="gap:4px;">${setIco.flame}<span>Trending</span></button>
             <button class="chip ${(filterMode==='pins'||filterMode==='challenges')?'on':''}" data-cf="pins" type="button" style="gap:5px;">${renderSeasonalPinSvg(getCurrentMonthPin(), 16)}<span>Seasonal Pins</span></button>
-            <button class="chip ${filterMode==='events'?'on':''}" data-cf="events" type="button">📅 Events</button>
+            <button class="chip wc-ico-sm ${filterMode==='events'?'on':''}" data-cf="events" type="button" style="gap:4px;">${setIco.calendar}<span>Events</span></button>
           </div>
           ${filterMode !== 'pins' && filterMode !== 'challenges' && filterMode !== 'events' ? `<input id="cq" class="inp" placeholder="Search Circles, topics, or #channels…" value="${esc(state.circleQuery)}" style="min-height:42px;border-radius:999px;padding:8px 15px;"/>` : ''}
           ${hubBody}
