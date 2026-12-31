@@ -1,0 +1,1538 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+  <meta name="theme-color" content="#0A1120"/>
+  <meta name="apple-mobile-web-app-capable" content="yes"/>
+  <meta name="apple-mobile-web-app-title" content="Sparzi Admin"/>
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+  <title>Sparzi Admin — Platform Monitor</title>
+  <link rel="icon" type="image/svg+xml" href="./admin-icon.svg"/>
+  <link rel="apple-touch-icon" href="./icon-192.png"/>
+  <link rel="manifest" href="./admin.webmanifest"/>
+  <style>
+    :root {
+      --bg: #070C17;
+      --bg-2: #0B1222;
+      --panel: #101A2E;
+      --panel-2: #14223B;
+      --elev: #192946;
+      --line: rgba(148, 163, 184, 0.16);
+      --line-hi: rgba(56, 189, 248, 0.38);
+      --txt: #F1F5F9;
+      --txt-2: #CBD5E1;
+      --muted: #8FA3BE;
+      --em: #22C55E;
+      --em-hi: #4ADE80;
+      --em-soft: rgba(34, 197, 94, 0.14);
+      --sky: #38BDF8;
+      --sky-soft: rgba(56, 189, 248, 0.14);
+      --vio: #A78BFA;
+      --vio-soft: rgba(167, 139, 250, 0.15);
+      --amb: #F59E0B;
+      --amb-soft: rgba(245, 158, 11, 0.15);
+      --bad: #F87171;
+      --bad-soft: rgba(248, 113, 113, 0.15);
+      --glass: rgba(10, 17, 32, 0.78);
+      --shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+      --rad: 20px;
+      --rad-sm: 13px;
+    }
+    html[data-theme="light"] {
+      --bg: #F1F5F9;
+      --bg-2: #E2E8F0;
+      --panel: #FFFFFF;
+      --panel-2: #F8FAFC;
+      --elev: #EEF2F7;
+      --line: rgba(15, 23, 42, 0.11);
+      --line-hi: rgba(2, 132, 199, 0.38);
+      --txt: #0F172A;
+      --txt-2: #334155;
+      --muted: #64748B;
+      --em: #16A34A;
+      --em-hi: #15803D;
+      --em-soft: rgba(22, 163, 74, 0.11);
+      --sky: #0284C7;
+      --sky-soft: rgba(2, 132, 199, 0.11);
+      --vio: #7C3AED;
+      --vio-soft: rgba(124, 58, 237, 0.10);
+      --amb: #D97706;
+      --amb-soft: rgba(217, 119, 6, 0.12);
+      --bad: #DC2626;
+      --bad-soft: rgba(220, 38, 38, 0.10);
+      --glass: rgba(255, 255, 255, 0.82);
+      --shadow: 0 18px 40px rgba(15, 23, 42, 0.12);
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body { margin: 0; padding: 0; min-height: 100%; background: var(--bg); color: var(--txt); font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; line-height: 1.45; }
+    body { overflow-x: hidden; background: radial-gradient(circle at 12% 0%, rgba(56,189,248,0.11), transparent 36%), radial-gradient(circle at 88% 8%, rgba(34,197,94,0.09), transparent 34%), var(--bg); }
+    button, input, select { font-family: inherit; color: inherit; }
+    a { color: var(--sky); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.9em; background: var(--elev); padding: 2px 6px; border-radius: 6px; border: 1px solid var(--line); }
+
+    /* Shell */
+    .shell { display: flex; min-height: 100dvh; }
+    .sidebar {
+      width: 242px; flex-shrink: 0; background: var(--glass); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+      border-right: 1px solid var(--line); padding: 18px 14px; display: flex; flex-direction: column; gap: 18px;
+      position: sticky; top: 0; height: 100dvh; z-index: 20;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; padding: 4px 6px; }
+    .brand img { width: 38px; height: 38px; border-radius: 11px; flex-shrink: 0; box-shadow: 0 6px 18px rgba(2,132,199,0.28); }
+    .brand strong { display: block; font-size: 16px; letter-spacing: -0.02em; }
+    .brand span { display: block; font-size: 11px; color: var(--muted); font-weight: 600; }
+
+    .nav-list { display: flex; flex-direction: column; gap: 4px; }
+    .nav-btn {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      width: 100%; border: 1px solid transparent; background: transparent; color: var(--txt-2);
+      padding: 10px 12px; border-radius: 14px; font-size: 13.5px; font-weight: 650; cursor: pointer;
+      transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+    }
+    .nav-btn:hover { background: var(--panel-2); color: var(--txt); }
+    .nav-btn.on { background: var(--em-soft); border-color: rgba(34,197,94,0.34); color: var(--em-hi); }
+    .nav-btn .lbl { display: flex; align-items: center; gap: 9px; min-width: 0; }
+    .nav-ico { width: 19px; height: 19px; flex-shrink: 0; }
+    .nav-badge { font-size: 10.5px; font-weight: 800; padding: 2px 7px; border-radius: 999px; background: var(--elev); color: var(--txt-2); font-variant-numeric: tabular-nums; }
+    .nav-badge.urgent { background: var(--bad-soft); color: var(--bad); }
+
+    .side-foot { margin-top: auto; display: flex; flex-direction: column; gap: 8px; padding-top: 10px; border-top: 1px solid var(--line); }
+
+    .main-wrap { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+    .topbar {
+      position: sticky; top: 0; z-index: 15; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 12px 22px; background: var(--glass); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--line);
+    }
+    .topbar-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .mob-logo { display: none; width: 30px; height: 30px; border-radius: 9px; flex-shrink: 0; }
+    .topbar h1 { margin: 0; font-size: 19px; font-weight: 800; letter-spacing: -0.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .topbar-actions { display: flex; align-items: center; gap: 7px; flex-shrink: 0; }
+
+    .content { padding: 20px 22px 44px; max-width: 1240px; width: 100%; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+
+    /* Bottom nav (mobile) */
+    .tabbar {
+      display: none; position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
+      padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px));
+      background: var(--glass); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+      border-top: 1px solid var(--line); grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px;
+    }
+    .tab-btn {
+      border: 0; background: transparent; color: var(--muted); border-radius: 12px; padding: 6px 2px;
+      display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 10px; font-weight: 700; cursor: pointer; position: relative;
+    }
+    .tab-btn.on { color: var(--em-hi); background: var(--em-soft); }
+    .tab-dot { position: absolute; top: 3px; right: 18%; min-width: 15px; height: 15px; border-radius: 999px; background: var(--bad); color: #fff; font-size: 9px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; padding: 0 4px; }
+
+    /* Cards & Utilities */
+    .card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--rad); padding: 16px; box-shadow: 0 8px 28px rgba(0,0,0,0.14); }
+    .card-h { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
+    .card-h h2 { margin: 0; font-size: 14.5px; font-weight: 800; letter-spacing: -0.01em; }
+    .muted { color: var(--muted); }
+    .t2 { color: var(--txt-2); }
+    .row { display: flex; align-items: center; gap: 8px; }
+    .row-b { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .wrap { flex-wrap: wrap; }
+    .col { display: flex; flex-direction: column; gap: 8px; }
+    .grow { flex: 1; min-width: 0; }
+    .mono { font-variant-numeric: tabular-nums; }
+
+    .banner {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+      padding: 13px 16px; border-radius: 18px; border: 1px solid var(--line-hi); background: var(--sky-soft); font-size: 13px;
+    }
+    .banner.live { border-color: rgba(34,197,94,0.40); background: var(--em-soft); }
+    .banner.warn { border-color: rgba(245,158,11,0.42); background: var(--amb-soft); }
+    .banner.err { border-color: rgba(248,113,113,0.48); background: var(--bad-soft); color: var(--bad); font-weight: 600; }
+
+    .pill {
+      display: inline-flex; align-items: center; gap: 4px; font-size: 10.5px; font-weight: 800;
+      padding: 3px 8px; border-radius: 999px; border: 1px solid var(--line); background: var(--elev); color: var(--txt-2); white-space: nowrap;
+    }
+    .pill.em { background: var(--em-soft); border-color: rgba(34,197,94,0.35); color: var(--em-hi); }
+    .pill.sky { background: var(--sky-soft); border-color: rgba(56,189,248,0.35); color: var(--sky); }
+    .pill.vio { background: var(--vio-soft); border-color: rgba(167,139,250,0.35); color: var(--vio); }
+    .pill.amb { background: var(--amb-soft); border-color: rgba(245,158,11,0.38); color: var(--amb); }
+    .pill.bad { background: var(--bad-soft); border-color: rgba(248,113,113,0.42); color: var(--bad); }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      min-height: 38px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line);
+      background: var(--elev); color: var(--txt); font-size: 12.5px; font-weight: 750; cursor: pointer;
+      text-decoration: none; white-space: nowrap; transition: transform 0.12s ease, opacity 0.12s ease, border-color 0.15s ease;
+    }
+    .btn:hover { border-color: var(--line-hi); }
+    .btn:active { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-p { background: linear-gradient(135deg, #22C55E, #16A34A); border-color: transparent; color: #041A0D; box-shadow: 0 6px 18px rgba(34,197,94,0.25); }
+    .btn-sky { background: linear-gradient(135deg, #38BDF8, #0284C7); border-color: transparent; color: #04131E; }
+    .btn-bad { background: var(--bad-soft); border-color: rgba(248,113,113,0.45); color: var(--bad); }
+    .btn-sm { min-height: 31px; padding: 0 11px; font-size: 11.5px; }
+    .btn-icon { width: 34px; height: 34px; padding: 0; border-radius: 999px; }
+
+    .chip {
+      min-height: 31px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--line);
+      background: var(--panel-2); color: var(--txt-2); font-size: 11.5px; font-weight: 700; cursor: pointer; white-space: nowrap;
+    }
+    .chip.on { background: var(--em); border-color: transparent; color: #041A0D; }
+
+    .inp, .sel {
+      min-height: 40px; padding: 8px 13px; border-radius: 13px; border: 1px solid var(--line);
+      background: var(--bg-2); color: var(--txt); font-size: 13.5px; outline: none; width: 100%;
+    }
+    .inp:focus, .sel:focus { border-color: var(--sky); box-shadow: 0 0 0 3px var(--sky-soft); }
+    .inp-pill { border-radius: 999px; padding-left: 15px; padding-right: 15px; }
+
+    /* Grids */
+    .kpi-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    .kpi {
+      background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 14px 16px;
+      display: flex; flex-direction: column; gap: 4px; position: relative; overflow: hidden;
+    }
+    .kpi::after { content: ""; position: absolute; inset: 0 auto auto 0; width: 100%; height: 2px; background: var(--accent, var(--sky)); opacity: 0.72; }
+    .kpi .k-lbl { font-size: 11.5px; color: var(--muted); font-weight: 700; }
+    .kpi .k-val { font-size: 26px; font-weight: 850; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; line-height: 1.15; }
+    .kpi .k-sub { font-size: 11px; color: var(--muted); }
+
+    .two-col { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .charts-row { display: grid; grid-template-columns: 1fr 1.25fr; gap: 14px; }
+
+    /* Avatar */
+    .av {
+      width: 38px; height: 38px; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 13px; color: #FFFFFF; flex-shrink: 0; letter-spacing: 0.02em;
+    }
+
+    /* User rows */
+    .user-list { display: flex; flex-direction: column; gap: 8px; }
+    .u-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 11px 13px; border-radius: 16px; background: var(--panel-2); border: 1px solid var(--line);
+      cursor: pointer; transition: border-color 0.14s ease, transform 0.12s ease;
+    }
+    .u-row:hover { border-color: var(--line-hi); }
+    .u-row.blocked { border-color: rgba(248,113,113,0.45); }
+    .u-meta { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 2px; }
+    .u-meta strong { font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .u-meta .sub { font-size: 11.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    /* Bars */
+    .bar-row { display: flex; flex-direction: column; gap: 4px; }
+    .bar-track { height: 9px; border-radius: 999px; background: var(--elev); overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 999px; transition: width 0.3s ease; }
+
+    /* Table */
+    .tbl-wrap { width: 100%; overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+    th { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+
+    /* Lock Screen */
+    .gate {
+      min-height: 100dvh; display: flex; align-items: center; justify-content: center; padding: 20px;
+    }
+    .gate-card {
+      width: 100%; max-width: 400px; background: var(--panel); border: 1px solid var(--line-hi);
+      border-radius: 26px; padding: 28px 24px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 16px; text-align: center;
+    }
+    .gate-logo { width: 64px; height: 64px; border-radius: 18px; margin: 0 auto; box-shadow: 0 10px 28px rgba(2,132,199,0.34); }
+    .pin-in {
+      text-align: center; font-size: 20px; letter-spacing: 6px; font-weight: 800; min-height: 48px; border-radius: 16px;
+    }
+    .pin-in::placeholder { letter-spacing: 0.5px; font-size: 13.5px; font-weight: 600; }
+
+    /* Drawer */
+    .drawer-bg {
+      position: fixed; inset: 0; background: rgba(2, 6, 23, 0.62); backdrop-filter: blur(4px);
+      z-index: 60; display: flex; justify-content: flex-end; align-items: stretch;
+    }
+    .drawer {
+      width: 100%; max-width: 420px; background: var(--panel); border-left: 1px solid var(--line);
+      padding: 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; box-shadow: var(--shadow);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed; left: 50%; bottom: 26px; transform: translateX(-50%); z-index: 90;
+      padding: 10px 16px; border-radius: 999px; background: #0F172A; color: #F8FAFC;
+      border: 1px solid rgba(74,222,128,0.45); font-size: 12.5px; font-weight: 700; box-shadow: var(--shadow);
+      max-width: calc(100vw - 28px); text-align: center;
+    }
+
+    @media (max-width: 960px) {
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .charts-row, .two-col { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 859px) {
+      .sidebar { display: none; }
+      .mob-logo { display: block; }
+      .topbar { padding: 10px 12px; gap: 8px; }
+      .topbar h1 { font-size: 16.5px; }
+      #topSyncBtn { width: 34px; height: 34px; padding: 0; }
+      #topSyncBtn span { display: none; }
+      .content { padding: 12px 12px calc(86px + env(safe-area-inset-bottom, 0px)); }
+      .banner { flex-direction: column; align-items: stretch; gap: 9px; padding: 12px 13px; }
+      .banner .btn { width: 100%; }
+      .kpi-grid { gap: 9px; }
+      .kpi { padding: 12px 13px; }
+      .kpi .k-val { font-size: 22px; }
+      .card { padding: 13px; }
+      .tabbar { display: grid; }
+      .drawer-bg { align-items: flex-end; justify-content: center; }
+      .drawer { max-width: 100%; max-height: 86dvh; border-left: 0; border-top: 1px solid var(--line); border-radius: 24px 24px 0 0; }
+      .toast { bottom: calc(76px + env(safe-area-inset-bottom, 0px)); }
+    }
+  </style>
+</head>
+<body>
+  <div id="app"></div>
+  <div id="drawerHost" hidden></div>
+  <div id="toastHost" hidden></div>
+
+  <script>
+  (() => {
+    'use strict';
+
+    // Exact shared storage keys with Sparzi Beta (preview.html) on the same origin
+    const STATE_KEY = 'sparzi_mobile_v2_preview_state';
+    const ACCT_KEY = 'sparzi_mobile_v2_accounts_v1';
+    const ADMIN_PIN_KEY = 'sparzi_mobile_v2_admin_pin_v1';
+    const CLOUD_CFG_KEY = 'sparzi_mobile_v2_cloud_cfg_v1';
+    const THEME_KEY = 'sparzi_admin_theme_v1';
+    const ADMIN_JWT_KEY = 'sparzi_admin_jwt_session_v1'; // sessionStorage only
+    const DEFAULT_CLOUD_URL = 'https://xmgtvxfbkjvwvbkvlhch.supabase.co';
+    const ADMIN_VERSION = '1.0.0';
+
+    const SQL_MIGRATION = `-- Sparzi Admin — Cross-Device Monitoring & RLS Admin Policies
+-- Project: https://xmgtvxfbkjvwvbkvlhch.supabase.co
+-- Run once in Supabase Dashboard -> SQL Editor -> Run.
+create table if not exists public.admin_users (
+  user_id uuid primary key references auth.users(id) on delete cascade,
+  role text not null default 'owner' check (role in ('owner', 'moderator')),
+  created_at timestamptz not null default now()
+);
+alter table public.admin_users enable row level security;
+
+create or replace function public.is_admin()
+returns boolean language sql stable security definer set search_path = public as $$
+  select exists (select 1 from public.admin_users au where au.user_id = auth.uid());
+$$;
+
+drop policy if exists "Admins view own admin row" on public.admin_users;
+create policy "Admins view own admin row" on public.admin_users for select using (auth.uid() = user_id);
+
+create table if not exists public.admin_actions (
+  id uuid primary key default gen_random_uuid(),
+  admin_id uuid not null references auth.users(id) on delete cascade,
+  action text not null,
+  target_id text,
+  note text not null default '',
+  created_at timestamptz not null default now()
+);
+alter table public.admin_actions enable row level security;
+drop policy if exists "Admins read audit log" on public.admin_actions;
+create policy "Admins read audit log" on public.admin_actions for select using (public.is_admin());
+drop policy if exists "Admins insert audit log" on public.admin_actions;
+create policy "Admins insert audit log" on public.admin_actions for insert with check (public.is_admin() and auth.uid() = admin_id);
+
+drop policy if exists "Admins read user settings" on public.user_settings;
+create policy "Admins read user settings" on public.user_settings for select using (public.is_admin());
+drop policy if exists "Admins read safety reports" on public.safety_reports;
+create policy "Admins read safety reports" on public.safety_reports for select using (public.is_admin());
+drop policy if exists "Admins update safety reports" on public.safety_reports;
+create policy "Admins update safety reports" on public.safety_reports for update using (public.is_admin()) with check (public.is_admin());
+drop policy if exists "Admins read all posts" on public.posts;
+create policy "Admins read all posts" on public.posts for select using (public.is_admin());
+drop policy if exists "Admins delete unsafe posts" on public.posts;
+create policy "Admins delete unsafe posts" on public.posts for delete using (public.is_admin());
+
+-- After creating your owner account, grant yourself admin role:
+-- insert into public.admin_users (user_id, role)
+-- select id, 'owner' from auth.users where email = 'you@example.com'
+-- on conflict (user_id) do nothing;`;
+
+    // Helpers
+    const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+    const bufToB64 = (b) => { let s = ''; for (let i = 0; i < b.length; i++) s += String.fromCharCode(b[i]); return btoa(s); };
+    const b64ToBuf = (s) => { const bin = atob(s); const o = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) o[i] = bin.charCodeAt(i); return o; };
+    const timingSafeEq = (a, b) => { if (a.length !== b.length) return false; let d = 0; for (let i = 0; i < a.length; i++) d |= a[i] ^ b[i]; return d === 0; };
+    async function derivePinHash(pin, saltBytes) {
+      if (!window.crypto || !window.crypto.subtle) throw new Error('PIN security requires HTTPS or a modern browser.');
+      const keyMat = await window.crypto.subtle.importKey('raw', new TextEncoder().encode(pin), 'PBKDF2', false, ['deriveBits']);
+      const bits = await window.crypto.subtle.deriveBits({ name: 'PBKDF2', salt: saltBytes, iterations: 120000, hash: 'SHA-256' }, keyMat, 256);
+      return new Uint8Array(bits);
+    }
+    const fmtDate = (iso) => {
+      if (!iso) return '—';
+      try { return new Date(iso).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }); }
+      catch { return '—'; }
+    };
+    const fmtTime = (iso) => {
+      if (!iso) return '—';
+      try { return new Date(iso).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }); }
+      catch { return '—'; }
+    };
+    const dateSlug = () => {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    };
+    const readJson = (store, k, fb) => {
+      try { const v = JSON.parse(store.getItem(k) || 'null'); return v ?? fb; } catch { return fb; }
+    };
+
+    const toast = (msg) => {
+      const h = document.getElementById('toastHost');
+      if (!h) return;
+      h.hidden = false;
+      h.innerHTML = `<div class="toast" role="status">${esc(msg)}</div>`;
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => { h.hidden = true; h.innerHTML = ''; }, 2800);
+    };
+
+    // Theme init
+    const savedTheme = (() => { try { return localStorage.getItem(THEME_KEY) || 'dark'; } catch { return 'dark'; } })();
+    document.documentElement.setAttribute('data-theme', savedTheme === 'light' ? 'light' : 'dark');
+
+    // App State
+    const appState = {
+      unlocked: false,
+      tab: 'overview', // overview | users | reports | activity | cloud
+      err: '',
+      note: '',
+      pinAttempts: 0,
+      lockoutUntil: 0,
+      userQ: '',
+      userFilter: 'all', // all | cloud | device | youth | pin | blocked | bot
+      userSort: 'newest', // newest | posts | name
+      reportFilter: 'all', // all | urgent | standard
+      activityQ: '',
+      autoRefresh: false,
+      syncing: false,
+      lastSyncAt: '',
+      cloudStatus: 'Not connected (local-only mode)',
+      cloudUsers: [],
+      cloudSettings: {}, // user_id -> settings row (when admin signed in)
+      cloudReports: [],
+      cloudPosts: [],
+      cloudCircles: [],
+      diagnostics: [],
+      selectedUserId: null
+    };
+
+    let refreshTimer = null;
+
+    // Storage Readers (NEVER read/expose passwords, salts, pwHash, pinHash)
+    const getPinRec = () => {
+      const r = readJson(localStorage, ADMIN_PIN_KEY, null);
+      return r && r.pinHash && r.pinSalt ? r : null;
+    };
+    const getCloudCfg = () => {
+      const ov = readJson(localStorage, CLOUD_CFG_KEY, null);
+      return {
+        url: String((ov && ov.url) || DEFAULT_CLOUD_URL).replace(/\/+$/, ''),
+        anonKey: String((ov && ov.anonKey) || '').trim()
+      };
+    };
+    const getAdminJwt = () => readJson(sessionStorage, ADMIN_JWT_KEY, null);
+    const hasCloud = () => { const c = getCloudCfg(); return Boolean(c.url && c.anonKey); };
+    const getLocalState = () => readJson(localStorage, STATE_KEY, {}) || {};
+    const saveLocalStatePatch = (fn) => {
+      const cur = getLocalState();
+      fn(cur);
+      try { localStorage.setItem(STATE_KEY, JSON.stringify(cur)); } catch {}
+    };
+    const getLocalVault = () => {
+      const raw = readJson(localStorage, ACCT_KEY, {});
+      return raw && typeof raw === 'object' ? raw : {};
+    };
+
+    function ageBandInfo(ageBand, birthYear) {
+      if (ageBand === 'teen_13_15') return { label: '13–15', isYouth: true, bucket: '13_15' };
+      if (ageBand === 'teen_16_17') return { label: '16–17', isYouth: true, bucket: '16_17' };
+      if (ageBand === 'adult_18_plus') return { label: '18+', isYouth: false, bucket: '18_plus' };
+      if (birthYear && Number.isFinite(Number(birthYear))) {
+        const age = new Date().getFullYear() - Number(birthYear);
+        if (age >= 13 && age <= 15) return { label: `Age ${age}`, isYouth: true, bucket: '13_15' };
+        if (age >= 16 && age <= 17) return { label: `Age ${age}`, isYouth: true, bucket: '16_17' };
+        if (age >= 18) return { label: `Age ${age}`, isYouth: false, bucket: '18_plus' };
+      }
+      return { label: '', isYouth: false, bucket: 'unknown' };
+    }
+
+    function collectAllUsers() {
+      const ls = getLocalState();
+      const vault = getLocalVault();
+      const blocked = new Set(Array.isArray(ls.blocked) ? ls.blocked : []);
+      const muted = new Set(Array.isArray(ls.muted) ? ls.muted : []);
+      const rows = [];
+      const seenHandles = new Set();
+      const postCountsByUid = {};
+      const postCountsByHandle = {};
+
+      const allPosts = [
+        ...(Array.isArray(appState.cloudPosts) ? appState.cloudPosts : []),
+        ...(Array.isArray(ls.posts) ? ls.posts : [])
+      ];
+      allPosts.forEach((p) => {
+        if (!p) return;
+        const aid = p.authorId || p.author_id;
+        if (aid) postCountsByUid[aid] = (postCountsByUid[aid] || 0) + 1;
+        if (p.handle) {
+          const hh = String(p.handle).toLowerCase();
+          postCountsByHandle[hh] = (postCountsByHandle[hh] || 0) + 1;
+        }
+      });
+
+      // 1. Live Cloud profiles
+      (appState.cloudUsers || []).forEach((cp) => {
+        if (!cp || !cp.handle) return;
+        const hh = String(cp.handle).toLowerCase();
+        seenHandles.add(hh);
+        const stRow = appState.cloudSettings[cp.id] || null;
+        const age = ageBandInfo(cp.age_band, null);
+        rows.push({
+          id: cp.id || `cloud-${hh}`,
+          displayName: cp.display_name || cp.handle,
+          handle: hh,
+          initials: cp.initials || String(cp.display_name || cp.handle).slice(0, 2).toUpperCase(),
+          color: cp.avatar_color || '#0284C7',
+          bio: cp.bio || '',
+          source: 'cloud',
+          isYouth: Boolean(age.isYouth || (stRow && stRow.youth_safety_mode)),
+          ageLabel: age.label,
+          ageBucket: age.bucket,
+          hasParentPin: false,
+          privateProfile: stRow ? Boolean(stRow.private_profile) : null,
+          dmPolicy: stRow ? stRow.dm_policy : null,
+          contentFilter: stRow ? stRow.content_filter : null,
+          posts: postCountsByUid[cp.id] || postCountsByHandle[hh] || 0,
+          createdAt: cp.created_at || '',
+          blocked: blocked.has(cp.id),
+          muted: muted.has(cp.id),
+          isCurrent: Boolean(ls.user && ls.user.id === cp.id)
+        });
+      });
+
+      // 2. Real device accounts (metadata ONLY — never read hash/salt!)
+      Object.keys(vault).forEach((k) => {
+        const rec = vault[k];
+        if (!rec || typeof rec !== 'object') return;
+        const hh = String(rec.handle || k).toLowerCase();
+        if (!hh || seenHandles.has(hh)) return;
+        seenHandles.add(hh);
+        const snapUser = rec.snapshot && rec.snapshot.user ? rec.snapshot.user : {};
+        const age = ageBandInfo(rec.ageBand || snapUser.ageBand, rec.birthYear || snapUser.birthYear);
+        const uid = rec.id || snapUser.id || `dev-${hh}`;
+        const pc = snapUser.parentControls || rec.parentControls || null;
+        rows.push({
+          id: uid,
+          displayName: rec.displayName || snapUser.displayName || hh,
+          handle: hh,
+          initials: rec.initials || snapUser.initials || hh.slice(0, 2).toUpperCase(),
+          color: rec.avatarColor || snapUser.avatarColor || snapUser.color || '#16A34A',
+          bio: snapUser.bio || '',
+          source: 'device',
+          isYouth: age.isYouth,
+          ageLabel: age.label,
+          ageBucket: age.bucket,
+          hasParentPin: Boolean(pc && pc.enabled && pc.pinHash),
+          privateProfile: Boolean(rec.snapshot?.settings?.privateProfile),
+          dmPolicy: rec.snapshot?.settings?.dmPolicy || null,
+          contentFilter: rec.snapshot?.settings?.contentFilter || null,
+          deactivated: Boolean(rec.deactivated),
+          posts: postCountsByUid[uid] || postCountsByHandle[hh] || 0,
+          createdAt: rec.createdAt || snapUser.createdAt || '',
+          blocked: blocked.has(uid),
+          muted: muted.has(uid),
+          isCurrent: Boolean(ls.user && String(ls.user.handle || '').toLowerCase() === hh)
+        });
+      });
+
+      // Current signed-in local user if not in vault
+      if (ls.user && ls.user.handle) {
+        const hh = String(ls.user.handle).toLowerCase();
+        if (!seenHandles.has(hh)) {
+          seenHandles.add(hh);
+          const age = ageBandInfo(ls.user.ageBand, ls.user.birthYear);
+          const pc = ls.user.parentControls || null;
+          rows.push({
+            id: ls.user.id || `dev-${hh}`,
+            displayName: ls.user.displayName || hh,
+            handle: hh,
+            initials: ls.user.initials || hh.slice(0, 2).toUpperCase(),
+            color: ls.user.avatarColor || '#16A34A',
+            bio: ls.user.bio || '',
+            source: 'device',
+            isYouth: age.isYouth,
+            ageLabel: age.label,
+            ageBucket: age.bucket,
+            hasParentPin: Boolean(pc && pc.enabled && pc.pinHash),
+            privateProfile: Boolean(ls.settings?.privateProfile),
+            dmPolicy: ls.settings?.dmPolicy || null,
+            contentFilter: ls.settings?.contentFilter || null,
+            posts: postCountsByUid[ls.user.id] || postCountsByHandle[hh] || 0,
+            createdAt: ls.user.createdAt || '',
+            blocked: false,
+            muted: false,
+            isCurrent: true
+          });
+        }
+      }
+
+      // 3. Simulated bot accounts referenced in local state posts/users
+      const botMap = new Map();
+      (Array.isArray(ls.users) ? ls.users : []).forEach((bu) => {
+        if (bu && bu.handle) botMap.set(String(bu.handle).toLowerCase(), bu);
+      });
+      (Array.isArray(ls.posts) ? ls.posts : []).forEach((pt) => {
+        if (!pt || !pt.handle) return;
+        const hh = String(pt.handle).toLowerCase();
+        if (seenHandles.has(hh) || botMap.has(hh)) return;
+        if (hh.includes('.demo') || String(pt.authorId || '').startsWith('u-') || String(pt.authorId || '').startsWith('bot-')) {
+          botMap.set(hh, {
+            id: pt.authorId || `bot-${hh}`,
+            displayName: pt.authorName || pt.handle,
+            handle: hh,
+            initials: pt.initials || hh.slice(0, 2).toUpperCase(),
+            color: pt.avatarColor || '#64748B'
+          });
+        }
+      });
+      botMap.forEach((bu, hh) => {
+        if (seenHandles.has(hh)) return;
+        seenHandles.add(hh);
+        rows.push({
+          id: bu.id || `bot-${hh}`,
+          displayName: bu.displayName || bu.name || hh,
+          handle: hh,
+          initials: bu.initials || hh.slice(0, 2).toUpperCase(),
+          color: bu.avatarColor || bu.color || '#475569',
+          bio: bu.bio || 'Simulated community companion account.',
+          source: 'bot',
+          isYouth: false,
+          ageLabel: '',
+          ageBucket: 'unknown',
+          hasParentPin: false,
+          posts: postCountsByUid[bu.id] || postCountsByHandle[hh] || 0,
+          createdAt: '',
+          blocked: blocked.has(bu.id),
+          muted: muted.has(bu.id),
+          isCurrent: false
+        });
+      });
+
+      return rows;
+    }
+
+    function collectAllReports() {
+      const ls = getLocalState();
+      const out = [];
+      (appState.cloudReports || []).forEach((cr) => {
+        out.push({
+          id: cr.id,
+          source: 'cloud',
+          label: cr.target_label || cr.target_type || 'Cloud Report',
+          type: cr.target_type || 'item',
+          targetId: cr.target_id || '',
+          reason: cr.reason || 'Safety report',
+          status: cr.status || 'queued',
+          priority: /threat|groom|harm|minor|violence|bully|explicit/i.test(cr.reason || '') ? 'urgent' : 'standard',
+          createdAt: cr.created_at || ''
+        });
+      });
+      (Array.isArray(ls.reports) ? ls.reports : []).forEach((lr) => {
+        if (!lr) return;
+        out.push({
+          id: lr.id || `local-${Math.random().toString(36).slice(2, 8)}`,
+          source: 'device',
+          label: lr.label || lr.type || 'Report',
+          type: lr.type || 'item',
+          targetId: lr.targetId || '',
+          reason: lr.reason || 'Safety report',
+          status: 'queued',
+          priority: lr.priority === 'urgent' ? 'urgent' : 'standard',
+          createdAt: lr.createdAt || ''
+        });
+      });
+      out.sort((a, b) => (a.priority === 'urgent' ? -1 : 1) - (b.priority === 'urgent' ? -1 : 1));
+      return out;
+    }
+
+    // Supabase Cloud Sync & Diagnostics
+    async function supabaseGet(path, useJwt = false) {
+      const cfg = getCloudCfg();
+      const jwt = getAdminJwt();
+      const headers = { apikey: cfg.anonKey };
+      if (useJwt && jwt && jwt.access_token) headers.Authorization = `Bearer ${jwt.access_token}`;
+      const t0 = performance.now();
+      const res = await fetch(`${cfg.url}${path}`, { headers });
+      const ms = Math.round(performance.now() - t0);
+      return { res, ms };
+    }
+
+    async function syncCloud(runDiag = false) {
+      const cfg = getCloudCfg();
+      if (!cfg.url || !cfg.anonKey) {
+        appState.cloudStatus = 'Not connected — add public anon key in Cloud Setup.';
+        appState.diagnostics = [];
+        render();
+        return;
+      }
+      appState.syncing = true;
+      appState.cloudStatus = 'Syncing live Supabase data…';
+      render();
+      const diag = [];
+      try {
+        // Public profiles
+        const pRes = await supabaseGet('/rest/v1/profiles?select=id,display_name,handle,bio,initials,avatar_color,age_band,created_at&order=created_at.desc&limit=500');
+        diag.push({ table: 'profiles', status: pRes.res.status, ms: pRes.ms, ok: pRes.res.ok, note: pRes.res.ok ? 'Readable' : 'Check anonKey / RLS' });
+        if (pRes.res.ok) {
+          const d = await pRes.res.json();
+          appState.cloudUsers = Array.isArray(d) ? d : [];
+        }
+
+        // Public circles
+        const cRes = await supabaseGet('/rest/v1/circles?select=id,name,category,is_youth_safe_moderated,created_at&limit=100');
+        diag.push({ table: 'circles', status: cRes.res.status, ms: cRes.ms, ok: cRes.res.ok, note: cRes.res.ok ? 'Readable' : 'Check RLS' });
+        if (cRes.res.ok) {
+          const d = await cRes.res.json();
+          appState.cloudCircles = Array.isArray(d) ? d : [];
+        }
+
+        // Posts (uses Admin JWT if signed in to see all posts)
+        const jwt = getAdminJwt();
+        const poRes = await supabaseGet('/rest/v1/posts?select=id,author_id,circle_id,body,audience,created_at&order=created_at.desc&limit=100', Boolean(jwt));
+        diag.push({ table: 'posts', status: poRes.res.status, ms: poRes.ms, ok: poRes.res.ok, note: poRes.res.ok ? 'Readable' : 'Sign in or check RLS' });
+        if (poRes.res.ok) {
+          const d = await poRes.res.json();
+          appState.cloudPosts = Array.isArray(d) ? d : [];
+        }
+
+        // Admin-protected tables (requires Owner Email/Password Sign-In + 0002_admin_monitoring.sql)
+        if (jwt && jwt.access_token) {
+          const sRes = await supabaseGet('/rest/v1/user_settings?select=user_id,private_profile,dm_policy,content_filter,youth_safety_mode&limit=500', true);
+          diag.push({ table: 'user_settings', status: sRes.res.status, ms: sRes.ms, ok: sRes.res.ok, note: sRes.res.ok ? 'Admin RLS OK' : 'Run 0002 SQL migration' });
+          if (sRes.res.ok) {
+            const arr = await sRes.res.json();
+            const map = {};
+            (Array.isArray(arr) ? arr : []).forEach((r) => { if (r && r.user_id) map[r.user_id] = r; });
+            appState.cloudSettings = map;
+          }
+
+          const rRes = await supabaseGet('/rest/v1/safety_reports?select=id,target_type,target_id,target_label,reason,status,created_at&order=created_at.desc&limit=200', true);
+          diag.push({ table: 'safety_reports', status: rRes.res.status, ms: rRes.ms, ok: rRes.res.ok, note: rRes.res.ok ? 'Admin RLS OK' : 'Run 0002 SQL migration' });
+          if (rRes.res.ok) {
+            const arr = await rRes.res.json();
+            appState.cloudReports = Array.isArray(arr) ? arr : [];
+          }
+        } else if (runDiag) {
+          diag.push({ table: 'safety_reports', status: 'AUTH', ms: 0, ok: false, note: 'Sign in with Owner account' });
+          diag.push({ table: 'user_settings', status: 'AUTH', ms: 0, ok: false, note: 'Sign in with Owner account' });
+        }
+
+        appState.diagnostics = diag;
+        appState.lastSyncAt = new Date().toISOString();
+        const okMain = pRes.res.ok;
+        appState.cloudStatus = okMain
+          ? `Synced ${appState.cloudUsers.length} cloud ${appState.cloudUsers.length === 1 ? 'user' : 'users'} · ${appState.cloudReports.length} cloud reports ✓`
+          : `Cloud returned HTTP ${pRes.res.status} — verify your public anon key & RLS policies.`;
+      } catch {
+        appState.cloudStatus = 'Could not reach Supabase right now. Check connection & project URL.';
+      }
+      appState.syncing = false;
+      render();
+    }
+
+    function updateAutoRefresh() {
+      clearInterval(refreshTimer);
+      refreshTimer = null;
+      if (appState.autoRefresh && appState.unlocked && hasCloud()) {
+        refreshTimer = setInterval(() => { if (!appState.syncing) syncCloud(false); }, 30000);
+      }
+    }
+
+    // SVG Icons
+    const ico = (name) => {
+      const m = {
+        overview: '<rect x="3" y="3" width="7" height="7" rx="1.8"/><rect x="14" y="3" width="7" height="7" rx="1.8"/><rect x="14" y="14" width="7" height="7" rx="1.8"/><rect x="3" y="14" width="7" height="7" rx="1.8"/>',
+        users: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+        reports: '<path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/>',
+        activity: '<polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>',
+        cloud: '<path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/>',
+        lock: '<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+        sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"/>',
+        refresh: '<path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"/><polyline points="21 3 21 8 16 8"/>'
+      };
+      return `<svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${m[name] || ''}</svg>`;
+    };
+
+    // Inline SVG Donut Chart
+    function renderDonut(segments) {
+      const total = segments.reduce((s, x) => s + x.value, 0) || 1;
+      const r = 42, c = 2 * Math.PI * r;
+      let offset = 0;
+      const arcs = segments.filter((s) => s.value > 0).map((s) => {
+        const len = (s.value / total) * c;
+        const el = `<circle cx="56" cy="56" r="${r}" fill="none" stroke="${s.color}" stroke-width="14" stroke-dasharray="${len.toFixed(2)} ${(c - len).toFixed(2)}" stroke-dashoffset="${(-offset).toFixed(2)}" transform="rotate(-90 56 56)"/>`;
+        offset += len;
+        return el;
+      }).join('');
+      return `<div class="row" style="gap:16px;flex-wrap:wrap;align-items:center;">
+        <svg viewBox="0 0 112 112" width="112" height="112" aria-label="User source breakdown" style="flex-shrink:0;">
+          <circle cx="56" cy="56" r="${r}" fill="none" stroke="var(--elev)" stroke-width="14"/>
+          ${arcs}
+          <text x="56" y="54" text-anchor="middle" fill="var(--txt)" font-size="20" font-weight="800">${segments.reduce((s, x) => s + x.value, 0)}</text>
+          <text x="56" y="69" text-anchor="middle" fill="var(--muted)" font-size="9.5" font-weight="700">TOTAL</text>
+        </svg>
+        <div class="col" style="gap:7px;flex:1;min-width:130px;">
+          ${segments.map((s) => `<div class="row-b" style="font-size:12.5px;"><span class="row" style="gap:7px;"><span style="width:9px;height:9px;border-radius:999px;background:${s.color};display:inline-block;"></span>${esc(s.label)}</span><strong class="mono">${s.value}</strong></div>`).join('')}
+        </div>
+      </div>`;
+    }
+
+    // Export Helpers (metadata only — ZERO secrets!)
+    function downloadFile(filename, content, mime) {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = filename;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function exportJson() {
+      const users = collectAllUsers();
+      const reports = collectAllReports();
+      const payload = {
+        app: 'Sparzi Admin',
+        version: ADMIN_VERSION,
+        exportedAt: new Date().toISOString(),
+        mode: hasCloud() ? 'cloud_plus_local' : 'local_only',
+        note: 'Metadata only. Passwords, salts, and PIN hashes are never exported.',
+        totals: {
+          all: users.length,
+          cloud: users.filter((u) => u.source === 'cloud').length,
+          device: users.filter((u) => u.source === 'device').length,
+          bots: users.filter((u) => u.source === 'bot').length,
+          youthUnder18: users.filter((u) => u.isYouth).length,
+          reports: reports.length,
+          urgentReports: reports.filter((r) => r.priority === 'urgent').length
+        },
+        users: users.map((u) => ({ id: u.id, handle: u.handle, displayName: u.displayName, source: u.source, isYouth: u.isYouth, ageLabel: u.ageLabel, hasParentPin: u.hasParentPin, posts: u.posts, blocked: u.blocked, muted: u.muted, createdAt: u.createdAt })),
+        reports: reports.map((r) => ({ id: r.id, source: r.source, type: r.type, label: r.label, reason: r.reason, priority: r.priority, status: r.status, createdAt: r.createdAt }))
+      };
+      downloadFile(`sparzi-admin-report-${dateSlug()}.json`, JSON.stringify(payload, null, 2), 'application/json');
+      toast('Exported safe JSON report (metadata only)');
+    }
+
+    function exportCsv() {
+      const users = collectAllUsers();
+      const escCsv = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+      const header = ['id', 'display_name', 'handle', 'source', 'youth_safe', 'age_band', 'parent_pin', 'posts', 'blocked', 'muted', 'created_at'];
+      const lines = [header.join(',')];
+      users.forEach((u) => lines.push([u.id, u.displayName, u.handle, u.source, u.isYouth, u.ageLabel, u.hasParentPin, u.posts, u.blocked, u.muted, u.createdAt].map(escCsv).join(',')));
+      downloadFile(`sparzi-users-${dateSlug()}.csv`, lines.join('\n'), 'text/csv;charset=utf-8');
+      toast('Exported safe Users CSV (metadata only)');
+    }
+
+    // Drawer for User Details
+    function renderDrawer() {
+      const host = document.getElementById('drawerHost');
+      if (!host) return;
+      if (!appState.selectedUserId) { host.hidden = true; host.innerHTML = ''; return; }
+      const u = collectAllUsers().find((x) => x.id === appState.selectedUserId);
+      if (!u) { appState.selectedUserId = null; host.hidden = true; host.innerHTML = ''; return; }
+      host.hidden = false;
+      host.innerHTML = `<div class="drawer-bg" id="drBg">
+        <aside class="drawer" role="dialog" aria-modal="true" aria-label="User Details">
+          <div class="row-b">
+            <h2 style="margin:0;font-size:16px;font-weight:800;">User Profile</h2>
+            <button id="drClose" class="btn btn-icon" type="button" aria-label="Close">✕</button>
+          </div>
+          <div class="row" style="gap:12px;">
+            <div class="av" style="width:52px;height:52px;font-size:18px;background:${esc(u.color)};">${esc(u.initials)}</div>
+            <div class="col" style="gap:2px;min-width:0;">
+              <strong style="font-size:17px;">${esc(u.displayName)}${u.isCurrent ? ' <span class="pill em">You</span>' : ''}</strong>
+              <span class="muted" style="font-size:13px;">@${esc(u.handle)}</span>
+            </div>
+          </div>
+          <div class="row wrap" style="gap:6px;">
+            <span class="pill ${u.source === 'cloud' ? 'em' : u.source === 'device' ? 'sky' : ''}">${u.source === 'cloud' ? 'Cloud User' : u.source === 'device' ? 'Device Account' : 'Simulated Bot'}</span>
+            ${u.isYouth ? `<span class="pill em">${esc(u.ageLabel || '17−')} Youth Safe</span>` : ''}
+            ${u.hasParentPin ? `<span class="pill vio">Parent PIN Locked</span>` : ''}
+            ${u.blocked ? `<span class="pill bad">Blocked</span>` : ''}
+            ${u.muted ? `<span class="pill amb">Muted</span>` : ''}
+          </div>
+          ${u.bio ? `<p class="t2" style="margin:0;font-size:13px;background:var(--panel-2);padding:11px;border-radius:13px;border:1px solid var(--line);">${esc(u.bio)}</p>` : ''}
+          <div class="card" style="padding:12px;background:var(--panel-2);box-shadow:none;">
+            <div class="col" style="gap:7px;font-size:12.5px;">
+              <div class="row-b"><span class="muted">User ID</span><code style="max-width:210px;overflow:hidden;text-overflow:ellipsis;">${esc(u.id)}</code></div>
+              <div class="row-b"><span class="muted">Joined</span><strong>${fmtDate(u.createdAt)}</strong></div>
+              <div class="row-b"><span class="muted">Posts Visible</span><strong class="mono">${u.posts}</strong></div>
+              ${u.privateProfile !== null && u.privateProfile !== undefined ? `<div class="row-b"><span class="muted">Profile Privacy</span><strong>${u.privateProfile ? 'Private' : 'Public'}</strong></div>` : ''}
+              ${u.dmPolicy ? `<div class="row-b"><span class="muted">DM Policy</span><strong>${esc(u.dmPolicy.replace(/_/g, ' '))}</strong></div>` : ''}
+              ${u.contentFilter ? `<div class="row-b"><span class="muted">Content Filter</span><strong>${esc(u.contentFilter)}</strong></div>` : ''}
+            </div>
+          </div>
+          <div class="col" style="gap:7px;">
+            <button id="drCopyId" class="btn" type="button">Copy User ID</button>
+            ${!u.isCurrent ? `
+              <button id="drBlock" class="btn ${u.blocked ? '' : 'btn-bad'}" type="button">${u.blocked ? 'Unblock User' : 'Block User on This Device'}</button>
+              <button id="drMute" class="btn" type="button">${u.muted ? 'Unmute User' : 'Mute User on This Device'}</button>
+            ` : ''}
+          </div>
+          <p class="muted" style="font-size:11px;margin:0;margin-top:auto;">Passwords, salts, and PIN hashes are never exposed in Sparzi Admin.</p>
+        </aside>
+      </div>`;
+      host.querySelector('#drClose').onclick = () => { appState.selectedUserId = null; renderDrawer(); };
+      host.querySelector('#drBg').onclick = (e) => { if (e.target.id === 'drBg') { appState.selectedUserId = null; renderDrawer(); } };
+      host.querySelector('#drCopyId').onclick = () => {
+        navigator.clipboard?.writeText(u.id).catch(() => {});
+        toast('User ID copied');
+      };
+      const blk = host.querySelector('#drBlock');
+      if (blk) blk.onclick = () => {
+        saveLocalStatePatch((st) => {
+          const arr = Array.isArray(st.blocked) ? st.blocked : [];
+          st.blocked = arr.includes(u.id) ? arr.filter((x) => x !== u.id) : [...arr, u.id];
+        });
+        toast(u.blocked ? `Unblocked @${u.handle}` : `Blocked @${u.handle}`);
+        render();
+      };
+      const mut = host.querySelector('#drMute');
+      if (mut) mut.onclick = () => {
+        saveLocalStatePatch((st) => {
+          const arr = Array.isArray(st.muted) ? st.muted : [];
+          st.muted = arr.includes(u.id) ? arr.filter((x) => x !== u.id) : [...arr, u.id];
+        });
+        toast(u.muted ? `Unmuted @${u.handle}` : `Muted @${u.handle}`);
+        render();
+      };
+    }
+
+    // Views
+    function viewOverview(users, reports) {
+      const ls = getLocalState();
+      const cloudCnt = users.filter((u) => u.source === 'cloud').length;
+      const devCnt = users.filter((u) => u.source === 'device').length;
+      const botCnt = users.filter((u) => u.source === 'bot').length;
+      const youthCnt = users.filter((u) => u.isYouth).length;
+      const pinCnt = users.filter((u) => u.hasParentPin).length;
+      const urgCnt = reports.filter((r) => r.priority === 'urgent').length;
+      const postCnt = (appState.cloudPosts.length || 0) + (Array.isArray(ls.posts) ? ls.posts.length : 0);
+      const circleCnt = (appState.cloudCircles.length || 0) + (Array.isArray(ls.circles) ? ls.circles.length : 0);
+      const b13 = users.filter((u) => u.ageBucket === '13_15').length;
+      const b16 = users.filter((u) => u.ageBucket === '16_17').length;
+      const b18 = users.filter((u) => u.ageBucket === '18_plus').length;
+      const bUn = users.length - b13 - b16 - b18;
+      const total = Math.max(1, users.length);
+      const recent = [...users].filter((u) => u.source !== 'bot').sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt))).slice(0, 5);
+
+      return `
+        ${!hasCloud() ? `
+          <div class="banner">
+            <div class="grow"><strong>Local-Only Mode:</strong> Showing accounts saved on <strong>this browser</strong> + simulated bots. Connect your Supabase public <code>anon</code> key to monitor real users across every phone and computer.</div>
+            <button class="btn btn-sky btn-sm" type="button" data-go="cloud">Connect Supabase →</button>
+          </div>` : `
+          <div class="banner live">
+            <div class="grow"><strong>Cloud Monitoring Active:</strong> ${esc(appState.cloudStatus)}${appState.lastSyncAt ? ` · Updated ${fmtTime(appState.lastSyncAt)}` : ''}</div>
+            <button class="btn btn-p btn-sm" type="button" id="ovSyncBtn" ${appState.syncing ? 'disabled' : ''}>${appState.syncing ? 'Syncing…' : 'Sync Now'}</button>
+          </div>`}
+
+        <div class="kpi-grid">
+          <div class="kpi" style="--accent:var(--sky);"><span class="k-lbl">Device Accounts</span><span class="k-val">${devCnt}</span><span class="k-sub">Stored in this browser</span></div>
+          <div class="kpi" style="--accent:var(--em);"><span class="k-lbl">Cloud Users</span><span class="k-val" style="color:var(--em-hi);">${cloudCnt}</span><span class="k-sub">${hasCloud() ? 'Synced from Supabase' : 'Connect cloud to view'}</span></div>
+          <div class="kpi" style="--accent:var(--vio);"><span class="k-lbl">Youth (17 &amp; Under)</span><span class="k-val">${youthCnt}</span><span class="k-sub">${pinCnt} with Parent PIN lock</span></div>
+          <div class="kpi" style="--accent:${urgCnt ? 'var(--bad)' : 'var(--em)'};"><span class="k-lbl">Open Safety Reports</span><span class="k-val" style="${urgCnt ? 'color:var(--bad);' : ''}">${reports.length}</span><span class="k-sub">${urgCnt ? `${urgCnt} urgent awaiting review` : 'All clear right now'}</span></div>
+          <div class="kpi" style="--accent:#38BDF8;"><span class="k-lbl">Total Posts</span><span class="k-val">${postCnt}</span><span class="k-sub">${botCnt} simulated bot accounts</span></div>
+          <div class="kpi" style="--accent:#F59E0B;"><span class="k-lbl">Active Circles</span><span class="k-val">${circleCnt}</span><span class="k-sub">Youth-safe moderated</span></div>
+        </div>
+
+        <div class="charts-row">
+          <section class="card">
+            <div class="card-h"><h2>User Sources</h2><span class="pill sky">Live Breakdown</span></div>
+            ${renderDonut([
+              { label: 'Cloud Users', value: cloudCnt, color: '#22C55E' },
+              { label: 'Device Accounts', value: devCnt, color: '#38BDF8' },
+              { label: 'Simulated Bots', value: botCnt, color: '#A78BFA' }
+            ])}
+          </section>
+          <section class="card">
+            <div class="card-h"><h2>Age &amp; Youth-Safety Bands</h2><span class="pill em">COPPA / Teen Safe</span></div>
+            <div class="col" style="gap:10px;">
+              ${[
+                ['13–15 (Parent Safe)', b13, '#4ADE80'],
+                ['16–17 (Youth Safe)', b16, '#38BDF8'],
+                ['18+ Adults', b18, '#A78BFA'],
+                ['Bots / Unspecified', bUn, '#64748B']
+              ].map(([lbl, n, col]) => `
+                <div class="bar-row">
+                  <div class="row-b" style="font-size:12px;"><span>${lbl}</span><strong class="mono">${n} (${Math.round((n / total) * 100)}%)</strong></div>
+                  <div class="bar-track"><div class="bar-fill" style="width:${Math.round((n / total) * 100)}%;background:${col};"></div></div>
+                </div>`).join('')}
+            </div>
+          </section>
+        </div>
+
+        <div class="two-col">
+          <section class="card">
+            <div class="card-h"><h2>Recent Real Accounts</h2><button class="btn btn-sm" type="button" data-go="users">View All →</button></div>
+            ${recent.length ? `<div class="user-list">${recent.map((u) => `
+              <div class="u-row" data-open-user="${esc(u.id)}">
+                <div class="av" style="background:${esc(u.color)};">${esc(u.initials)}</div>
+                <div class="u-meta">
+                  <strong>${esc(u.displayName)}</strong>
+                  <span class="sub">@${esc(u.handle)} · ${u.posts} posts${u.createdAt ? ` · ${fmtDate(u.createdAt)}` : ''}</span>
+                </div>
+                <span class="pill ${u.source === 'cloud' ? 'em' : 'sky'}">${u.source === 'cloud' ? 'Cloud' : 'Device'}</span>
+              </div>`).join('')}</div>` : `<p class="muted" style="font-size:13px;margin:0;">No accounts recorded yet on this browser or cloud.</p>`}
+          </section>
+
+          <section class="card">
+            <div class="card-h"><h2>Safety Queue Snapshot</h2><button class="btn btn-sm" type="button" data-go="reports">Open Queue →</button></div>
+            ${reports.length ? `<div class="col">${reports.slice(0, 4).map((r) => `
+              <div style="padding:10px 12px;border-radius:14px;background:var(--panel-2);border:1px solid ${r.priority === 'urgent' ? 'rgba(248,113,113,0.45)' : 'var(--line)'};">
+                <div class="row-b"><strong style="font-size:12.5px;">${esc(r.label)}</strong><span class="pill ${r.priority === 'urgent' ? 'bad' : ''}">${r.priority === 'urgent' ? 'URGENT' : 'Standard'}</span></div>
+                <div class="muted" style="font-size:11.5px;margin-top:2px;">${esc(r.reason)} · ${esc(r.source)}</div>
+              </div>`).join('')}</div>` : `<div style="padding:20px;text-align:center;border-radius:14px;background:var(--panel-2);border:1px solid var(--line);"><strong style="color:var(--em-hi);">All clear ✓</strong><p class="muted" style="font-size:12px;margin:4px 0 0;">Zero open safety reports awaiting moderation.</p></div>`}
+          </section>
+        </div>
+      `;
+    }
+
+    function viewUsers(users) {
+      const q = appState.userQ.trim().toLowerCase().replace(/^@/, '');
+      let list = users.filter((u) => {
+        if (appState.userFilter === 'cloud' && u.source !== 'cloud') return false;
+        if (appState.userFilter === 'device' && u.source !== 'device') return false;
+        if (appState.userFilter === 'bot' && u.source !== 'bot') return false;
+        if (appState.userFilter === 'youth' && !u.isYouth) return false;
+        if (appState.userFilter === 'pin' && !u.hasParentPin) return false;
+        if (appState.userFilter === 'blocked' && !u.blocked) return false;
+        if (!q) return true;
+        return `${u.displayName} ${u.handle} ${u.id}`.toLowerCase().includes(q);
+      });
+      if (appState.userSort === 'posts') list.sort((a, b) => b.posts - a.posts);
+      else if (appState.userSort === 'name') list.sort((a, b) => a.displayName.localeCompare(b.displayName));
+      else list.sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
+
+      const counts = {
+        all: users.length,
+        cloud: users.filter((u) => u.source === 'cloud').length,
+        device: users.filter((u) => u.source === 'device').length,
+        youth: users.filter((u) => u.isYouth).length,
+        pin: users.filter((u) => u.hasParentPin).length,
+        blocked: users.filter((u) => u.blocked).length,
+        bot: users.filter((u) => u.source === 'bot').length
+      };
+
+      return `
+        <section class="card col" style="gap:12px;">
+          <div class="row wrap" style="gap:8px;">
+            <input id="usrSearch" class="inp inp-pill grow" style="min-width:200px;" value="${esc(appState.userQ)}" placeholder="Search by name, @handle, or ID…"/>
+            <select id="usrSort" class="sel" style="width:auto;min-width:140px;border-radius:999px;">
+              <option value="newest" ${appState.userSort === 'newest' ? 'selected' : ''}>Sort: Newest</option>
+              <option value="posts" ${appState.userSort === 'posts' ? 'selected' : ''}>Sort: Most Posts</option>
+              <option value="name" ${appState.userSort === 'name' ? 'selected' : ''}>Sort: Name A–Z</option>
+            </select>
+          </div>
+          <div class="row wrap" style="gap:6px;">
+            ${[
+              ['all', `All (${counts.all})`],
+              ['cloud', `Cloud (${counts.cloud})`],
+              ['device', `Device (${counts.device})`],
+              ['youth', `Youth 17− (${counts.youth})`],
+              ['pin', `PIN Locked (${counts.pin})`],
+              ['blocked', `Blocked (${counts.blocked})`],
+              ['bot', `Bots (${counts.bot})`]
+            ].map(([k, l]) => `<button type="button" class="chip ${appState.userFilter === k ? 'on' : ''}" data-uf="${k}">${l}</button>`).join('')}
+          </div>
+          <div class="user-list">
+            ${list.length ? list.map((u) => `
+              <div class="u-row ${u.blocked ? 'blocked' : ''}" data-open-user="${esc(u.id)}">
+                <div class="av" style="background:${esc(u.color)};">${esc(u.initials)}</div>
+                <div class="u-meta">
+                  <strong>${esc(u.displayName)}${u.isCurrent ? ' <span style="color:var(--em-hi);font-size:11px;">(You)</span>' : ''}</strong>
+                  <span class="sub">@${esc(u.handle)} · ${u.posts} posts${u.createdAt ? ` · Joined ${fmtDate(u.createdAt)}` : ''}</span>
+                  <div class="row wrap" style="gap:4px;margin-top:3px;">
+                    <span class="pill ${u.source === 'cloud' ? 'em' : u.source === 'device' ? 'sky' : ''}" style="font-size:9.5px;padding:1px 6px;">${u.source === 'cloud' ? 'Cloud' : u.source === 'device' ? 'Device' : 'Bot'}</span>
+                    ${u.isYouth ? `<span class="pill em" style="font-size:9.5px;padding:1px 6px;">${esc(u.ageLabel || '17−')} Safe</span>` : ''}
+                    ${u.hasParentPin ? `<span class="pill vio" style="font-size:9.5px;padding:1px 6px;">PIN Locked</span>` : ''}
+                    ${u.blocked ? `<span class="pill bad" style="font-size:9.5px;padding:1px 6px;">Blocked</span>` : ''}
+                    ${u.muted ? `<span class="pill amb" style="font-size:9.5px;padding:1px 6px;">Muted</span>` : ''}
+                  </div>
+                </div>
+                <span class="muted" style="font-size:18px;padding-right:4px;">›</span>
+              </div>`).join('') : `<p class="muted" style="text-align:center;padding:24px 0;margin:0;">No users match that search/filter.</p>`}
+          </div>
+        </section>
+      `;
+    }
+
+    function viewReports(reports) {
+      const list = reports.filter((r) => appState.reportFilter === 'all' || r.priority === appState.reportFilter);
+      const urgCnt = reports.filter((r) => r.priority === 'urgent').length;
+      return `
+        <section class="card col" style="gap:12px;">
+          <div class="row-b wrap">
+            <div class="row wrap" style="gap:6px;">
+              <button type="button" class="chip ${appState.reportFilter === 'all' ? 'on' : ''}" data-rf="all">All (${reports.length})</button>
+              <button type="button" class="chip ${appState.reportFilter === 'urgent' ? 'on' : ''}" data-rf="urgent">Urgent (${urgCnt})</button>
+              <button type="button" class="chip ${appState.reportFilter === 'standard' ? 'on' : ''}" data-rf="standard">Standard (${reports.length - urgCnt})</button>
+            </div>
+            ${reports.length ? `<span class="pill bad">${reports.length} open</span>` : `<span class="pill em">Queue Clear</span>`}
+          </div>
+          ${list.length ? list.map((r) => `
+            <div style="padding:13px 14px;border-radius:16px;background:var(--panel-2);border:1px solid ${r.priority === 'urgent' ? 'rgba(248,113,113,0.50)' : 'var(--line)'};display:flex;flex-direction:column;gap:8px;">
+              <div class="row-b wrap">
+                <strong style="font-size:14px;">${esc(r.label)}</strong>
+                <div class="row" style="gap:5px;">
+                  <span class="pill ${r.source === 'cloud' ? 'em' : 'sky'}">${r.source === 'cloud' ? 'Cloud' : 'Device'}</span>
+                  <span class="pill ${r.priority === 'urgent' ? 'bad' : ''}">${r.priority === 'urgent' ? 'URGENT' : 'Standard'}</span>
+                </div>
+              </div>
+              <p class="t2" style="margin:0;font-size:12.5px;">Reason: <strong>${esc(r.reason)}</strong> · Target: ${esc(r.type)}${r.createdAt ? ` · ${fmtTime(r.createdAt)}` : ''}</p>
+              <div class="row wrap" style="gap:7px;">
+                <button type="button" class="btn btn-p btn-sm" data-r-done="${esc(r.id)}" data-r-src="${esc(r.source)}">✓ Mark Reviewed</button>
+                ${r.targetId ? `<button type="button" class="btn btn-bad btn-sm" data-r-blk="${esc(r.targetId)}">Block Target</button>` : ''}
+                <button type="button" class="btn btn-sm" data-r-copy="${esc(`${r.label} | ${r.reason} | ${r.priority}`)}">Copy Summary</button>
+              </div>
+            </div>`).join('') : `<div style="padding:32px 16px;text-align:center;border-radius:16px;background:var(--panel-2);border:1px solid var(--line);"><strong style="font-size:15px;color:var(--em-hi);">All Clear ✓</strong><p class="muted" style="font-size:12.5px;margin:5px 0 0;">No open safety reports match this filter.</p></div>`}
+        </section>
+      `;
+    }
+
+    function viewActivity() {
+      const ls = getLocalState();
+      const q = appState.activityQ.trim().toLowerCase();
+      const posts = [
+        ...(appState.cloudPosts || []).map((p) => ({ id: p.id, src: 'cloud', author: p.author_id || 'Cloud user', body: p.body || '', aud: p.audience || 'public', at: p.created_at || '' })),
+        ...(Array.isArray(ls.posts) ? ls.posts : []).map((p) => ({ id: p.id, src: 'local', author: p.authorName || p.handle || 'Member', body: p.text || p.body || p.caption || '', aud: p.visibility || p.audience || 'public', at: p.createdAt || '' }))
+      ].filter((p) => !q || `${p.author} ${p.body}`.toLowerCase().includes(q)).slice(0, 35);
+
+      const circles = [
+        ...(appState.cloudCircles || []).map((c) => ({ id: c.id, name: c.name, cat: c.category || 'Community', safe: c.is_youth_safe_moderated !== false, src: 'cloud' })),
+        ...(Array.isArray(ls.circles) ? ls.circles : []).map((c) => ({ id: c.id, name: c.name || c.title || 'Circle', cat: c.category || 'Community', safe: c.isYouthSafe !== false, src: 'local' }))
+      ];
+
+      return `
+        <div class="two-col">
+          <section class="card col" style="gap:10px;">
+            <div class="row-b wrap"><h2 style="margin:0;font-size:14.5px;">Recent Posts (${posts.length})</h2><input id="actQ" class="inp inp-pill" style="max-width:210px;min-height:34px;font-size:12px;" value="${esc(appState.activityQ)}" placeholder="Filter posts…"/></div>
+            <div class="col" style="gap:7px;">
+              ${posts.length ? posts.map((p) => `
+                <div style="padding:10px 12px;border-radius:14px;background:var(--panel-2);border:1px solid var(--line);">
+                  <div class="row-b" style="gap:6px;"><strong style="font-size:12.5px;">${esc(p.author)}</strong><span class="pill ${p.src === 'cloud' ? 'em' : ''}" style="font-size:9.5px;padding:1px 6px;">${p.src === 'cloud' ? 'Cloud' : 'Local'} · ${esc(p.aud)}</span></div>
+                  <p class="t2" style="margin:4px 0 0;font-size:12.5px;line-height:1.4;">${esc(String(p.body).slice(0, 180))}${String(p.body).length > 180 ? '…' : ''}</p>
+                </div>`).join('') : `<p class="muted" style="font-size:12.5px;margin:0;">No posts found.</p>`}
+            </div>
+          </section>
+          <section class="card col" style="gap:10px;">
+            <div class="card-h" style="margin-bottom:0;"><h2>Circles Directory (${circles.length})</h2><span class="pill em">Moderated</span></div>
+            <div class="col" style="gap:7px;">
+              ${circles.length ? circles.slice(0, 30).map((c) => `
+                <div class="row-b" style="padding:10px 12px;border-radius:14px;background:var(--panel-2);border:1px solid var(--line);">
+                  <div class="col" style="gap:1px;min-width:0;"><strong style="font-size:13px;">${esc(c.name)}</strong><span class="muted" style="font-size:11px;">${esc(c.cat)}</span></div>
+                  <span class="pill ${c.safe ? 'em' : 'amb'}">${c.safe ? 'Youth Safe' : 'Review'}</span>
+                </div>`).join('') : `<p class="muted" style="font-size:12.5px;margin:0;">No circles found yet.</p>`}
+            </div>
+          </section>
+        </div>
+      `;
+    }
+
+    function viewCloud() {
+      const cfg = getCloudCfg();
+      const jwt = getAdminJwt();
+      return `
+        <div class="two-col">
+          <section class="card col" style="gap:11px;">
+            <div class="row-b"><h2 style="margin:0;font-size:15px;">☁️ Supabase Cloud Connection</h2><span class="pill ${hasCloud() ? 'em' : ''}">${hasCloud() ? 'Connected' : 'Local Only'}</span></div>
+            <p class="muted" style="margin:0;font-size:12.5px;">Connect your <strong>public</strong> Supabase <code>anon</code> key to monitor real registered users from every phone and browser. Never paste a private <code>service_role</code> key here.</p>
+            <div>
+              <label class="muted" style="font-size:11px;font-weight:700;display:block;margin-bottom:4px;">Project URL</label>
+              <input id="cUrlIn" class="inp" value="${esc(cfg.url)}" placeholder="https://your-project.supabase.co"/>
+            </div>
+            <div>
+              <label class="muted" style="font-size:11px;font-weight:700;display:block;margin-bottom:4px;">Public anon key</label>
+              <input id="cAnonIn" class="inp" type="password" value="${esc(cfg.anonKey)}" placeholder="eyJ... (public anon key only)" autocomplete="off"/>
+            </div>
+            <div class="row wrap" style="gap:7px;">
+              <button id="cSaveBtn" class="btn btn-p" type="button" ${appState.syncing ? 'disabled' : ''}>${appState.syncing ? 'Syncing…' : 'Save &amp; Sync Now'}</button>
+              <button id="cDiagBtn" class="btn" type="button" ${appState.syncing ? 'disabled' : ''}>Run Diagnostics</button>
+              ${hasCloud() ? `<button id="cClrBtn" class="btn btn-bad" type="button">Disconnect</button>` : ''}
+            </div>
+            <p class="t2" style="margin:0;font-size:12px;">Status: <strong>${esc(appState.cloudStatus)}</strong></p>
+            <label class="row" style="gap:8px;font-size:12.5px;cursor:pointer;">
+              <input id="autoRefChk" type="checkbox" ${appState.autoRefresh ? 'checked' : ''} style="width:16px;height:16px;accent-color:var(--em);"/>
+              Auto-refresh live cloud metrics every 30s
+            </label>
+          </section>
+
+          <section class="card col" style="gap:11px;">
+            <div class="row-b"><h2 style="margin:0;font-size:15px;">🔐 Owner Admin Sign-In</h2><span class="pill ${jwt ? 'em' : ''}">${jwt ? 'Signed In' : 'Optional'}</span></div>
+            <p class="muted" style="margin:0;font-size:12.5px;">Sign in with your Supabase Owner account (added to <code>public.admin_users</code> via <code>0002_admin_monitoring.sql</code>) to unlock cross-device <code>safety_reports</code> and <code>user_settings</code>. Stored in <code>sessionStorage</code> only.</p>
+            ${jwt ? `
+              <div class="banner live"><span>Signed in as <strong>${esc(jwt.email || 'Admin')}</strong></span><button id="jwtOutBtn" class="btn btn-sm" type="button">Sign Out</button></div>
+            ` : `
+              <input id="jwtEmail" class="inp" type="email" placeholder="owner@example.com" autocomplete="username"/>
+              <input id="jwtPw" class="inp" type="password" placeholder="Owner password" autocomplete="current-password"/>
+              <button id="jwtInBtn" class="btn btn-sky" type="button" ${hasCloud() ? '' : 'disabled'}>Sign In for Admin RLS Access</button>
+            `}
+          </section>
+        </div>
+
+        ${appState.diagnostics.length ? `
+          <section class="card col" style="gap:10px;">
+            <h2 style="margin:0;font-size:14.5px;">Table Health Diagnostics</h2>
+            <div class="tbl-wrap">
+              <table>
+                <thead><tr><th>Table</th><th>Status</th><th>Latency</th><th>Note</th></tr></thead>
+                <tbody>
+                  ${appState.diagnostics.map((d) => `<tr><td><code>${esc(d.table)}</code></td><td><span class="pill ${d.ok ? 'em' : 'bad'}">${esc(d.status)}</span></td><td class="mono">${d.ms} ms</td><td class="muted">${esc(d.note)}</td></tr>`).join('')}
+                </tbody>
+              </table>
+            </div>
+          </section>` : ''}
+
+        <div class="two-col">
+          <section class="card col" style="gap:10px;">
+            <h2 style="margin:0;font-size:14.5px;">Enable Cross-Device Admin SQL</h2>
+            <p class="muted" style="margin:0;font-size:12.5px;">Run <code>supabase/migrations/0002_admin_monitoring.sql</code> once in your Supabase Dashboard SQL Editor to enable full cross-device safety report moderation securely via RLS.</p>
+            <button id="copySqlBtn" class="btn" type="button">Copy Admin SQL Migration</button>
+          </section>
+
+          <section class="card col" style="gap:10px;">
+            <h2 style="margin:0;font-size:14.5px;">Safe Exports &amp; Admin PIN</h2>
+            <div class="row wrap" style="gap:7px;">
+              <button id="expJsonBtn" class="btn btn-sm" type="button">Download JSON</button>
+              <button id="expCsvBtn" class="btn btn-sm" type="button">Download Users CSV</button>
+            </div>
+            <div class="row" style="gap:7px;margin-top:4px;">
+              <input id="newPinIn" class="inp grow" type="password" inputmode="numeric" maxlength="4" placeholder="New 4-digit PIN" autocomplete="off" style="min-height:38px;text-align:center;"/>
+              <button id="updPinBtn" class="btn btn-sm" type="button" style="min-height:38px;">Update PIN</button>
+            </div>
+            <a href="./preview.html" class="btn btn-sm" style="margin-top:2px;">← Open Sparzi Beta App</a>
+          </section>
+        </div>
+      `;
+    }
+
+    // Main Render
+    function render() {
+      const root = document.getElementById('app');
+      if (!root) return;
+      const pinRec = getPinRec();
+
+      if (!pinRec || !appState.unlocked) {
+        const isSetup = !pinRec;
+        root.innerHTML = `<div class="gate">
+          <div class="gate-card">
+            <img class="gate-logo" src="./admin-icon.svg" alt="Sparzi Admin"/>
+            <div>
+              <h1 style="margin:0;font-size:22px;font-weight:850;letter-spacing:-0.02em;">Sparzi Admin</h1>
+              <p class="muted" style="margin:4px 0 0;font-size:13px;">${isSetup ? 'Create a 4-digit Admin PIN to protect your platform monitor.' : 'Enter your 4-digit Admin PIN to open the monitoring console.'}</p>
+            </div>
+            ${appState.err ? `<div class="banner err" role="alert">${esc(appState.err)}</div>` : ''}
+            ${isSetup ? `
+              <div class="row" style="gap:8px;">
+                <input id="gPin1" class="inp pin-in grow" type="password" inputmode="numeric" maxlength="4" placeholder="4-digit PIN" autocomplete="off"/>
+                <input id="gPin2" class="inp pin-in grow" type="password" inputmode="numeric" maxlength="4" placeholder="Confirm PIN" autocomplete="off"/>
+              </div>
+              <button id="gSetBtn" class="btn btn-p" type="button" style="min-height:44px;font-size:14px;">Create PIN &amp; Enter Console</button>
+            ` : `
+              <input id="gUnlockIn" class="inp pin-in" type="password" inputmode="numeric" maxlength="4" placeholder="••••" autocomplete="off"/>
+              <button id="gUnlockBtn" class="btn btn-p" type="button" style="min-height:44px;font-size:14px;">Unlock Sparzi Admin</button>
+            `}
+            <div class="row-b" style="font-size:11.5px;color:var(--muted);padding-top:4px;">
+              <span>PBKDF2-SHA256 · Shared PIN</span>
+              <a href="./preview.html" style="text-decoration:none;font-weight:700;">← Sparzi Beta</a>
+            </div>
+          </div>
+        </div>`;
+
+        if (isSetup) {
+          root.querySelector('#gSetBtn').onclick = async () => {
+            const p1 = String(root.querySelector('#gPin1')?.value || '').trim();
+            const p2 = String(root.querySelector('#gPin2')?.value || '').trim();
+            if (!/^\d{4}$/.test(p1)) { appState.err = 'Enter a 4-digit numeric Admin PIN.'; render(); return; }
+            if (p1 !== p2) { appState.err = 'Both 4-digit PINs must match.'; render(); return; }
+            const btn = root.querySelector('#gSetBtn'); btn.disabled = true; btn.textContent = 'Securing PIN…';
+            try {
+              const salt = window.crypto.getRandomValues(new Uint8Array(16));
+              const hash = await derivePinHash(p1, salt);
+              localStorage.setItem(ADMIN_PIN_KEY, JSON.stringify({ pinSalt: bufToB64(salt), pinHash: bufToB64(hash), createdAt: new Date().toISOString() }));
+              appState.err = ''; appState.unlocked = true;
+              toast('Admin PIN created ✓');
+              render();
+              if (hasCloud()) syncCloud(false);
+            } catch (ex) { appState.err = ex?.message || 'Could not create PIN.'; render(); }
+          };
+        } else {
+          const inp = root.querySelector('#gUnlockIn');
+          const doUnlock = async () => {
+            if (Date.now() < appState.lockoutUntil) {
+              const sec = Math.ceil((appState.lockoutUntil - Date.now()) / 1000);
+              appState.err = `Too many tries. Wait ${sec}s before retrying.`; render(); return;
+            }
+            const pin = String(inp?.value || '').trim();
+            if (!/^\d{4}$/.test(pin)) { appState.err = 'Enter your 4-digit numeric PIN.'; render(); return; }
+            const btn = root.querySelector('#gUnlockBtn'); btn.disabled = true; btn.textContent = 'Verifying…';
+            try {
+              const comp = await derivePinHash(pin, b64ToBuf(pinRec.pinSalt));
+              if (!timingSafeEq(comp, b64ToBuf(pinRec.pinHash))) {
+                appState.pinAttempts++;
+                if (appState.pinAttempts >= 5) appState.lockoutUntil = Date.now() + 20000;
+                appState.err = appState.pinAttempts >= 5 ? 'Incorrect PIN (locked 20s for safety).' : 'Incorrect Admin PIN.';
+                render(); return;
+              }
+              appState.err = ''; appState.pinAttempts = 0; appState.unlocked = true;
+              render();
+              if (hasCloud()) syncCloud(false);
+            } catch (ex) { appState.err = ex?.message || 'Could not verify PIN.'; render(); }
+          };
+          root.querySelector('#gUnlockBtn').onclick = doUnlock;
+          if (inp) { inp.focus(); inp.onkeydown = (e) => { if (e.key === 'Enter') doUnlock(); }; }
+        }
+        return;
+      }
+
+      const users = collectAllUsers();
+      const reports = collectAllReports();
+      const urgCnt = reports.filter((r) => r.priority === 'urgent').length;
+      const titles = {
+        overview: 'Overview',
+        users: `Users (${users.length})`,
+        reports: 'Safety & Reports',
+        activity: 'Activity',
+        cloud: 'Cloud Setup'
+      };
+      const navItems = [
+        ['overview', 'Overview', ''],
+        ['users', 'Users', String(users.length)],
+        ['reports', 'Reports', String(reports.length), urgCnt > 0],
+        ['activity', 'Activity', ''],
+        ['cloud', 'Cloud', hasCloud() ? 'ON' : 'OFF']
+      ];
+
+      const viewHtml =
+        appState.tab === 'overview' ? viewOverview(users, reports) :
+        appState.tab === 'users' ? viewUsers(users) :
+        appState.tab === 'reports' ? viewReports(reports) :
+        appState.tab === 'activity' ? viewActivity() :
+        viewCloud();
+
+      root.innerHTML = `<div class="shell">
+        <aside class="sidebar" aria-label="Primary navigation">
+          <div class="brand">
+            <img src="./admin-icon.svg" alt="Sparzi Admin"/>
+            <div><strong>Sparzi Admin</strong><span>v${ADMIN_VERSION} · Monitor</span></div>
+          </div>
+          <nav class="nav-list">
+            ${navItems.map(([k, lbl, b, isUrg]) => `
+              <button type="button" class="nav-btn ${appState.tab === k ? 'on' : ''}" data-go="${k}">
+                <span class="lbl">${ico(k)}<span>${lbl}</span></span>
+                ${b ? `<span class="nav-badge ${isUrg ? 'urgent' : ''}">${b}</span>` : ''}
+              </button>`).join('')}
+          </nav>
+          <div class="side-foot">
+            <span class="pill ${hasCloud() ? 'em' : 'sky'}" style="justify-content:center;">${hasCloud() ? 'Cloud Connected' : 'Local-Only Mode'}</span>
+            <a href="./preview.html" class="btn btn-sm" style="width:100%;">Open Sparzi Beta ↗</a>
+            <button id="sideLockBtn" class="btn btn-sm" type="button" style="width:100%;">Lock Console</button>
+          </div>
+        </aside>
+
+        <div class="main-wrap">
+          <header class="topbar">
+            <div class="topbar-left">
+              <img class="mob-logo" src="./admin-icon.svg" alt="Sparzi Admin"/>
+              <h1>${esc(titles[appState.tab])}</h1>
+            </div>
+            <div class="topbar-actions">
+              <button id="topSyncBtn" class="btn btn-sm" type="button" ${appState.syncing ? 'disabled' : ''} title="Refresh data">${ico('refresh')}<span>${appState.syncing ? 'Sync…' : 'Refresh'}</span></button>
+              <button id="themeBtn" class="btn btn-icon" type="button" aria-label="Toggle theme">${ico('sun')}</button>
+              <button id="topLockBtn" class="btn btn-icon" type="button" aria-label="Lock console">${ico('lock')}</button>
+            </div>
+          </header>
+
+          <main class="content">
+            ${appState.err ? `<div class="banner err" role="alert">${esc(appState.err)}</div>` : ''}
+            ${appState.note ? `<div class="banner live">${esc(appState.note)}</div>` : ''}
+            ${viewHtml}
+          </main>
+        </div>
+
+        <nav class="tabbar" aria-label="Mobile navigation">
+          ${navItems.map(([k, lbl, , isUrg]) => `
+            <button type="button" class="tab-btn ${appState.tab === k ? 'on' : ''}" data-go="${k}">
+              ${ico(k)}
+              <span>${lbl}</span>
+              ${k === 'reports' && reports.length ? `<span class="tab-dot" style="${isUrg ? '' : 'background:var(--sky);'}">${reports.length}</span>` : ''}
+            </button>`).join('')}
+        </nav>
+      </div>`;
+
+      // Bind navigation & topbar actions
+      root.querySelectorAll('[data-go]').forEach((b) => b.onclick = () => {
+        appState.tab = b.getAttribute('data-go'); appState.err = ''; appState.note = ''; render();
+        window.scrollTo({ top: 0, behavior: 'instant' });
+      });
+      const lockFn = () => { appState.unlocked = false; appState.err = ''; appState.note = ''; appState.selectedUserId = null; clearInterval(refreshTimer); renderDrawer(); render(); };
+      const sideLock = root.querySelector('#sideLockBtn'); if (sideLock) sideLock.onclick = lockFn;
+      root.querySelector('#topLockBtn').onclick = lockFn;
+      root.querySelector('#topSyncBtn').onclick = () => { if (hasCloud()) syncCloud(false); else { toast('Refreshed local device data ✓'); render(); } };
+      root.querySelector('#themeBtn').onclick = () => {
+        const cur = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', cur);
+        try { localStorage.setItem(THEME_KEY, cur); } catch {}
+      };
+      const ovSync = root.querySelector('#ovSyncBtn'); if (ovSync) ovSync.onclick = () => syncCloud(false);
+
+      // Users interactions
+      root.querySelectorAll('[data-open-user]').forEach((el) => el.onclick = () => {
+        appState.selectedUserId = el.getAttribute('data-open-user'); renderDrawer();
+      });
+      const uSearch = root.querySelector('#usrSearch');
+      if (uSearch) uSearch.oninput = () => {
+        appState.userQ = uSearch.value;
+        const pos = uSearch.selectionStart || uSearch.value.length;
+        render();
+        const next = document.getElementById('usrSearch');
+        if (next) { next.focus(); try { next.setSelectionRange(pos, pos); } catch {} }
+      };
+      const uSort = root.querySelector('#usrSort');
+      if (uSort) uSort.onchange = () => { appState.userSort = uSort.value; render(); };
+      root.querySelectorAll('[data-uf]').forEach((b) => b.onclick = () => { appState.userFilter = b.getAttribute('data-uf'); render(); });
+
+      // Reports interactions
+      root.querySelectorAll('[data-rf]').forEach((b) => b.onclick = () => { appState.reportFilter = b.getAttribute('data-rf'); render(); });
+      root.querySelectorAll('[data-r-done]').forEach((b) => b.onclick = async () => {
+        const rid = b.getAttribute('data-r-done');
+        const src = b.getAttribute('data-r-src');
+        if (src === 'cloud') {
+          const cfg = getCloudCfg(); const jwt = getAdminJwt();
+          if (!jwt) { appState.err = 'Sign in with Owner account in Cloud tab to update cloud reports.'; render(); return; }
+          try {
+            const res = await fetch(`${cfg.url}/rest/v1/safety_reports?id=eq.${encodeURIComponent(rid)}`, {
+              method: 'PATCH',
+              headers: { 'Content-Type': 'application/json', apikey: cfg.anonKey, Authorization: `Bearer ${jwt.access_token}` },
+              body: JSON.stringify({ status: 'reviewed' })
+            });
+            if (!res.ok) { appState.err = `Could not update report (HTTP ${res.status}).`; render(); return; }
+            appState.cloudReports = appState.cloudReports.filter((x) => x.id !== rid);
+            toast('Cloud report marked reviewed ✓'); render();
+          } catch { appState.err = 'Network error updating cloud report.'; render(); }
+        } else {
+          saveLocalStatePatch((st) => { st.reports = (Array.isArray(st.reports) ? st.reports : []).filter((x) => x && x.id !== rid); });
+          toast('Report marked reviewed ✓'); render();
+        }
+      });
+      root.querySelectorAll('[data-r-blk]').forEach((b) => b.onclick = () => {
+        const tid = b.getAttribute('data-r-blk');
+        saveLocalStatePatch((st) => {
+          const arr = Array.isArray(st.blocked) ? st.blocked : [];
+          if (!arr.includes(tid)) st.blocked = [...arr, tid];
+        });
+        toast('Target added to Blocked list'); render();
+      });
+      root.querySelectorAll('[data-r-copy]').forEach((b) => b.onclick = () => {
+        navigator.clipboard?.writeText(b.getAttribute('data-r-copy') || '').catch(() => {});
+        toast('Report summary copied');
+      });
+
+      // Activity filter
+      const actQ = root.querySelector('#actQ');
+      if (actQ) actQ.oninput = () => {
+        appState.activityQ = actQ.value;
+        const pos = actQ.selectionStart || actQ.value.length;
+        render();
+        const next = document.getElementById('actQ');
+        if (next) { next.focus(); try { next.setSelectionRange(pos, pos); } catch {} }
+      };
+
+      // Cloud tab interactions
+      const cSave = root.querySelector('#cSaveBtn');
+      if (cSave) cSave.onclick = async () => {
+        const url = String(root.querySelector('#cUrlIn')?.value || '').trim().replace(/\/+$/, '');
+        const key = String(root.querySelector('#cAnonIn')?.value || '').trim();
+        if (!url || !/^https:\/\//i.test(url)) { appState.err = 'Enter a valid https:// Supabase project URL.'; render(); return; }
+        if (!key) { appState.err = 'Paste your public Supabase anon key first.'; render(); return; }
+        if (/^sb_secret_|service_role/i.test(key)) { appState.err = 'Security block: never paste a private service_role or secret key into a browser app. Use the public anon key only.'; render(); return; }
+        localStorage.setItem(CLOUD_CFG_KEY, JSON.stringify({ url, anonKey: key }));
+        appState.err = '';
+        await syncCloud(true);
+        updateAutoRefresh();
+      };
+      const cDiag = root.querySelector('#cDiagBtn'); if (cDiag) cDiag.onclick = () => syncCloud(true);
+      const cClr = root.querySelector('#cClrBtn');
+      if (cClr) cClr.onclick = () => {
+        localStorage.removeItem(CLOUD_CFG_KEY);
+        sessionStorage.removeItem(ADMIN_JWT_KEY);
+        appState.cloudUsers = []; appState.cloudReports = []; appState.cloudPosts = []; appState.cloudCircles = []; appState.cloudSettings = {}; appState.diagnostics = [];
+        appState.cloudStatus = 'Disconnected — local-only mode';
+        appState.autoRefresh = false; updateAutoRefresh();
+        toast('Disconnected Supabase from this browser'); render();
+      };
+      const autoRef = root.querySelector('#autoRefChk');
+      if (autoRef) autoRef.onchange = () => { appState.autoRefresh = Boolean(autoRef.checked); updateAutoRefresh(); toast(appState.autoRefresh ? 'Auto-refresh ON (30s)' : 'Auto-refresh OFF'); };
+
+      const jwtIn = root.querySelector('#jwtInBtn');
+      if (jwtIn) jwtIn.onclick = async () => {
+        const email = String(root.querySelector('#jwtEmail')?.value || '').trim();
+        const pw = String(root.querySelector('#jwtPw')?.value || '');
+        if (!email || !pw) { appState.err = 'Enter your owner email and password.'; render(); return; }
+        const cfg = getCloudCfg();
+        jwtIn.disabled = true; jwtIn.textContent = 'Signing in…';
+        try {
+          const res = await fetch(`${cfg.url}/auth/v1/token?grant_type=password`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', apikey: cfg.anonKey },
+            body: JSON.stringify({ email, password: pw })
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok || !data.access_token) { appState.err = data.error_description || data.msg || `Sign-in failed (HTTP ${res.status}).`; render(); return; }
+          sessionStorage.setItem(ADMIN_JWT_KEY, JSON.stringify({ access_token: data.access_token, email }));
+          appState.err = ''; toast('Owner session active (tab only) ✓');
+          await syncCloud(true);
+        } catch { appState.err = 'Could not reach Supabase Auth.'; render(); }
+      };
+      const jwtOut = root.querySelector('#jwtOutBtn');
+      if (jwtOut) jwtOut.onclick = () => {
+        sessionStorage.removeItem(ADMIN_JWT_KEY);
+        appState.cloudReports = []; appState.cloudSettings = {};
+        toast('Signed out of Owner session'); render();
+      };
+      const sqlBtn = root.querySelector('#copySqlBtn');
+      if (sqlBtn) sqlBtn.onclick = () => { navigator.clipboard?.writeText(SQL_MIGRATION).catch(() => {}); toast('0002_admin_monitoring.sql copied ✓'); };
+      const expJ = root.querySelector('#expJsonBtn'); if (expJ) expJ.onclick = exportJson;
+      const expC = root.querySelector('#expCsvBtn'); if (expC) expC.onclick = exportCsv;
+      const updP = root.querySelector('#updPinBtn');
+      if (updP) updP.onclick = async () => {
+        const np = String(root.querySelector('#newPinIn')?.value || '').trim();
+        if (!/^\d{4}$/.test(np)) { appState.err = 'New PIN must be exactly 4 digits.'; render(); return; }
+        const salt = window.crypto.getRandomValues(new Uint8Array(16));
+        const hash = await derivePinHash(np, salt);
+        localStorage.setItem(ADMIN_PIN_KEY, JSON.stringify({ pinSalt: bufToB64(salt), pinHash: bufToB64(hash), updatedAt: new Date().toISOString() }));
+        appState.err = ''; appState.note = 'Admin PIN updated ✓ (shared with Sparzi Beta).'; render();
+      };
+
+      renderDrawer();
+    }
+
+    // Cross-tab live sync if preview.html modifies localStorage in another tab
+    window.addEventListener('storage', (e) => {
+      if ([STATE_KEY, ACCT_KEY, CLOUD_CFG_KEY].includes(e.key) && appState.unlocked) render();
+    });
+
+    // Dedicated Service Worker scoped to admin.html
+    if ('serviceWorker' in navigator && location.protocol === 'https:') {
+      navigator.serviceWorker.register('./sw-admin.js', { scope: './admin.html' }).catch(() => {});
+    }
+
+    render();
+  })();
+  </script>
+</body>
+</html>

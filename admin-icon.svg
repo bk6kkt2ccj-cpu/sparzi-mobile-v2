@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192" role="img" aria-label="Sparzi Admin Logo">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0C4A6E"/>
+      <stop offset="55%" stop-color="#0284C7"/>
+      <stop offset="100%" stop-color="#0F172A"/>
+    </linearGradient>
+    <linearGradient id="sGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#4ADE80"/>
+      <stop offset="100%" stop-color="#38BDF8"/>
+    </linearGradient>
+  </defs>
+  <rect width="192" height="192" rx="44" fill="url(#bg)"/>
+  <path d="M96 28L150 50V93C150 128 126 154 96 166C66 154 42 128 42 93V50L96 28Z" fill="rgba(10,17,32,0.78)" stroke="url(#sGrad)" stroke-width="6" stroke-linejoin="round"/>
+  <rect x="66" y="102" width="14" height="30" rx="5" fill="#38BDF8"/>
+  <rect x="89" y="84" width="14" height="48" rx="5" fill="#4ADE80"/>
+  <rect x="112" y="68" width="14" height="64" rx="5" fill="#A78BFA"/>
+  <circle cx="96" cy="54" r="6" fill="#FDE047"/>
+</svg>
