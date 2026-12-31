@@ -1,12 +1,12 @@
 {
   "app": "Sparzi Mobile Beta",
   "url": "https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html",
-  "currentVersion": "5.12.0-beta.1",
+  "currentVersion": "5.12.1-beta.1",
   "cadence": {
     "status": "paused",
     "note": "Scheduled biweekly Tuesday mini-fixes and end-of-month major updates are paused for now. Updates ship on demand."
   },
   "lastUpdated": "2026-12-30",
-  "latestReleaseNotes": "v5.12.0-beta.1: Enabled 10 new AI-generated realistic people-having-fun vertical 0:20 Reels every day! Includes 10 photorealistic candid scenes encoded to 1080\u00d71920 MP4s (14.2 MB total), a Today\u2019s 10 Fun Reels rail in Watch, full-screen Reels playback with calm piano audio, and automated daily rotation via daily-feed.json.",
+  "latestReleaseNotes": "v5.12.1-beta.1: Upgraded Daily Fun Reels #1 (Beach Run), #3 (Rooftop Guitar), and #9 (Dog Park Fetch) with matching second AI action poses so the people visibly move between poses, plus 4-shot dynamic handheld cuts, smooth dissolves, and true-RGB atmospheric FX (falling snow flurries, rising bonfire embers, glowing bokeh lights, and warm sparkles) across all 10 Reels (21.66 MB total).",
   "channel": "beta"
 }
