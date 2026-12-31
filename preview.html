@@ -1596,6 +1596,79 @@
     }
     body.kb-open .ai-dock { padding-bottom: 8px; }
     body.light .ai-dock { background: #FFFFFF; border-top-color: rgba(15, 23, 42, 0.10); }
+    /* v5.11.0-beta.1 Sierra AI 5.0 Unified Command Hub */
+    .ai5-scroll {
+      flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden;
+      -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
+      padding: 10px calc(12px + env(safe-area-inset-right)) 14px calc(12px + env(safe-area-inset-left));
+      display: flex; flex-direction: column; gap: 12px;
+    }
+    .ai5-scroll > * { flex-shrink: 0; }
+    .ai5-sec-hdr {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 0 2px; font-size: 11px; font-weight: 800; letter-spacing: .04em;
+      text-transform: uppercase; color: var(--muted);
+    }
+    .ai5-grid {
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px;
+    }
+    .ai5-stat {
+      display: flex; flex-direction: column; align-items: flex-start; gap: 3px;
+      padding: 10px 12px; border-radius: 18px; text-align: left; cursor: pointer;
+      background: var(--card); border: 1px solid rgba(255, 255, 255, 0.09);
+      color: var(--txt); font: inherit;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.16);
+      transition: transform .14s ease, border-color .16s ease;
+    }
+    .ai5-stat:active { transform: scale(0.97); }
+    .ai5-stat.is-hi { border-color: rgba(78, 255, 133, 0.36); background: linear-gradient(135deg, rgba(24,216,87,0.10), rgba(16,24,42,0.88)); }
+    .ai5-stat.is-info { border-color: rgba(56, 189, 248, 0.34); background: linear-gradient(135deg, rgba(56,189,248,0.10), rgba(16,24,42,0.88)); }
+    body.light .ai5-stat { background: #FFFFFF; border-color: rgba(15, 23, 42, 0.09); box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05); }
+    body.light .ai5-stat.is-hi { background: linear-gradient(135deg, rgba(220,252,231,0.92), #FFFFFF); border-color: rgba(22, 163, 74, 0.32); }
+    body.light .ai5-stat.is-info { background: linear-gradient(135deg, rgba(224,242,254,0.92), #FFFFFF); border-color: rgba(2, 132, 199, 0.30); }
+    .ai5-stat-k { font-size: 11px; font-weight: 700; color: var(--muted); display: flex; align-items: center; gap: 5px; }
+    .ai5-stat-v { font-size: 15.5px; font-weight: 900; color: var(--txt); font-variant-numeric: tabular-nums; line-height: 1.2; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .ai5-stat-s { font-size: 10.5px; color: var(--txt2); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .ai5-quick-rail {
+      display: flex; gap: 6px; overflow-x: auto; -webkit-overflow-scrolling: touch;
+      scrollbar-width: none; padding: 1px 0 2px;
+    }
+    .ai5-quick-rail::-webkit-scrollbar { display: none; }
+    .ai5-quick-rail .chip { flex-shrink: 0; min-height: 31px; font-size: 11.5px; padding: 0 11px; }
+    .ai5-ideas-rail {
+      display: flex; gap: 9px; overflow-x: auto; -webkit-overflow-scrolling: touch;
+      scroll-snap-type: x proximity; scrollbar-width: none; padding-bottom: 3px;
+    }
+    .ai5-ideas-rail::-webkit-scrollbar { display: none; }
+    .ai5-idea-card {
+      flex: 0 0 258px; max-width: 82vw; scroll-snap-align: start;
+      display: flex; flex-direction: column; justify-content: space-between; gap: 7px;
+      padding: 11px 12px; border-radius: 20px; background: var(--card);
+      border: 1px solid rgba(78, 255, 133, 0.28);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.16);
+    }
+    body.light .ai5-idea-card { background: #FFFFFF; border-color: rgba(22, 163, 74, 0.26); box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05); }
+    .ai5-search-panel {
+      display: flex; flex-direction: column; gap: 8px; padding: 11px;
+      border-radius: 20px; background: var(--deep); border: 1px solid var(--b-sub);
+    }
+    .ai5-chat-box {
+      display: flex; flex-direction: column; gap: 8px; padding: 0;
+    }
+    .ai5-hint-bar {
+      display: flex; align-items: center; gap: 6px; overflow-x: auto; scrollbar-width: none;
+      padding: 6px max(12px, env(safe-area-inset-right)) 0 max(12px, env(safe-area-inset-left));
+      background: rgba(10, 17, 32, 0.84); border-top: 1px solid var(--b-sub); flex-shrink: 0;
+    }
+    .ai5-hint-bar::-webkit-scrollbar { display: none; }
+    body.light .ai5-hint-bar { background: #FFFFFF; border-top-color: rgba(15, 23, 42, 0.10); }
+    .ai5-search-btn {
+      width: 44px; height: 44px; border-radius: 999px; flex-shrink: 0;
+      display: inline-flex; align-items: center; justify-content: center;
+      border: 1px solid var(--b-sub); background: var(--elev); color: var(--txt);
+      font-size: 16px; cursor: pointer;
+    }
+    body.light .ai5-search-btn { background: #EEF2F7; border-color: rgba(15, 23, 42, 0.12); }
     /* v3.3.0 1M Procedural Unique Media Engine */
     .proc-shell {
       position: relative; width: 100%; aspect-ratio: 16 / 9;
@@ -2785,7 +2858,7 @@
   <div class="stage">
     <div id="frame" class="frame" role="application" aria-label="Sparzi Mobile 2.0">
       <header id="topbar" class="topbar" hidden></header>
-      <div id="demobar" class="demo-bar" hidden aria-hidden="true">BETA v5.10.4-beta.1 · Spark Engine v1.8</div>
+      <div id="demobar" class="demo-bar" hidden aria-hidden="true">BETA v5.11.0-beta.1 · Spark Engine v1.8</div>
       <div id="ptr" class="ptr" aria-live="polite" hidden><span class="ptr-pill"><span id="ptrRing" class="ptr-ring"><span id="ptrIco" class="ptr-ico" aria-hidden="true"><svg width="16" height="14" viewBox="0 0 120 104" aria-hidden="true"><defs><linearGradient id="ptrSbT" x1="0" y1="0" x2="1" y2="0.6"><stop offset="0%" stop-color="#00C6FF"/><stop offset="55%" stop-color="#0066FF"/><stop offset="100%" stop-color="#1CE84A"/></linearGradient><linearGradient id="ptrSgB" x1="0" y1="0.2" x2="1" y2="0.8"><stop offset="0%" stop-color="#0077FF"/><stop offset="50%" stop-color="#0CC43B"/><stop offset="100%" stop-color="#6BFF63"/></linearGradient></defs><path d="M92 24C80 12 46 10 27 25C16 33 17 48 31 54C42 58 63 59 73 63C66 49 48 48 42 42C37 37 44 29 59 29C71 29 83 32 90 36C96 31 95 27 92 24Z" fill="url(#ptrSbT)"/><path d="M25 78C39 92 73 94 92 78C103 68 101 52 85 46C73 41 53 41 44 37C51 52 70 53 77 60C82 65 75 74 59 74C46 74 34 70 26 65C20 71 21 75 25 78Z" fill="url(#ptrSgB)"/><path class="ptr-logo-star" d="M96 4 L99.5 16.5 L112 20 L99.5 23.5 L96 36 L92.5 23.5 L80 20 L92.5 16.5 Z"/></svg></span></span><span id="ptrTxt">Pull down to refresh…</span></span></div>
       <main id="vp" class="vp"></main>
       <nav id="tabbar" class="tabbar" aria-label="Primary tabs" hidden></nav>
@@ -5986,9 +6059,9 @@
         draft.aud = 'friends';
       }
 
-      const APP_VERSION = '5.10.4-beta.1';
+      const APP_VERSION = '5.11.0-beta.1';
       const RELEASE_CHANNEL = 'beta';
-      const BUILD_ID = '2026.12.30-b51';
+      const BUILD_ID = '2026.12.30-b52';
       // ---- v2.3.4 Share Demo Link, QR Code & Invite Onboarding ----
       const SHARE_SIGNUP_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html?start=signup';
       const SHARE_DUAL_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/side-by-side.html';
@@ -7066,6 +7139,7 @@
       function openChangelog() {
         const h = document.getElementById('modalHost'); h.hidden = false;
         const items = [
+          ['v5.11.0-beta.1 Sierra AI 5.0 Unified Intelligence Hub', 'Combined Search, Ask Sierra AI, and Ideas into one powerful unified Sierra AI tab! Features a live 2×2 Insights Overview (Unread DMs, Alerts, Tasks & Focus/ML), quick action strip, inline live Sparzi + Google + Maps search with smart suggestions, swipeable Personalized Ideas rail, fast Sierra AI conversation with realistic clear bubble logo, and a unified Ask/Search bottom dock.'],
           ['v5.10.4-beta.1 Realistic Iridescent Sierra AI Bubble Logo', 'Redesigned the Sierra AI logo into a realistic clear glass-and-soap bubble with a transparent center, rotating thin-film rainbow rim refraction, curved specular window reflections, crisp glint dot, and smooth 60fps squash-and-stretch motion across idle, listening, thinking, and talking states (Dark & Light modes).'],
           ['v5.10.3-beta.1 Sierra Bubble Containment, Post Routing & Instant Update Fix', 'Locked Sierra AI chat bubbles with flex-shrink:0 and overflow:hidden so suggestion chips and buttons never clip or escape the bubble, auto-shortened any previously saved long chips, fixed “Make a post for nearby restaurants” routing to Post Draft instead of Google Search, and switched sw-demo.js HTML fetches to cache: no-store so iPhone Home Screen immediately loads new updates.'],
           ['v5.10.2-beta.1 Clean Sierra AI Suggestion Chips', 'Fixed follow-up suggestion chips overflowing past the Sierra AI chat bubble and screen edge, removed duplicate words (like “best rated rated”) from refined Google search chips, and made chat suggestion pills short, crisp, and neatly wrapped to fit every phone screen.'],
@@ -17777,7 +17851,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           const dp = sierraDayPart();
           const openCnt = sm.reminders.filter(r => !r.done).length;
           return finish('greeting', {
-            text: `${dp === 'morning' ? 'Good morning' : dp === 'afternoon' ? 'Good afternoon' : dp === 'evening' ? 'Good evening' : 'Hey'}${nm ? `, ${nm}` : ''}! I’m **Sierra AI 4.0** — your personal assistant right inside Sparzi.\n\nI can:\n• Catch you up on unread messages, notifications & your feed\n• Remember your name, notes, reminders & to-do list\n• Chat through your day, draft texts/posts/polls & 20s Reels\n• Search Google & Google Maps (with optional location)\n• Do math, tips, bill splits, unit conversions & countdowns\n\nWhat’s on your mind${openCnt ? ` (${openCnt} open ${openCnt === 1 ? 'task' : 'tasks'} saved)` : ''}?`,
+            text: `${dp === 'morning' ? 'Good morning' : dp === 'afternoon' ? 'Good afternoon' : dp === 'evening' ? 'Good evening' : 'Hey'}${nm ? `, ${nm}` : ''}! I’m **Sierra AI 5.0** — your unified search, insights & personal assistant hub inside Sparzi.\n\nI can:\n• Catch you up on unread messages, notifications & your feed\n• Remember your name, notes, reminders & to-do list\n• Chat through your day, draft texts/posts/polls & 20s Reels\n• Search Google & Google Maps (with optional location)\n• Do math, tips, bill splits, unit conversions & countdowns\n\nWhat’s on your mind${openCnt ? ` (${openCnt} open ${openCnt === 1 ? 'task' : 'tasks'} saved)` : ''}?`,
             followUps: ['Catch me up', 'Show my reminders', `Write a post about ${topTopic}`, 'Tell me a fun fact']
           });
         }
@@ -17818,87 +17892,202 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
             <div class="row" style="gap:9px;min-width:0;">
               ${sierraBubbleHtml(40, "sierraHdrBubble", true)}
               <div class="col" style="gap:1px;min-width:0;">
-                <strong style="font-size:14.5px;display:flex;align-items:center;gap:5px;">Sierra AI 4.0 <span class="pill p-em" style="font-size:9px;padding:1px 6px;">BETA</span></strong>
+                <strong style="font-size:14.5px;display:flex;align-items:center;gap:5px;">Sierra AI 5.0 <span class="pill p-em" style="font-size:9px;padding:1px 6px;">BETA</span></strong>
                 <span id="ai2SubHdr" class="t-m" style="font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(ai2HeaderStatus())}</span>
               </div>
             </div>
             <div class="row" style="gap:6px;flex-shrink:0;">
-              <button id="ai2LocBtn" class="chip ${sierraLocationLabel()?'on':''}" style="min-height:32px;font-size:11px;padding:0 9px;max-width:112px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" type="button" aria-label="${sierraLocationLabel()?`Location active: ${esc(sierraLocationLabel())}`:'Enable location for Google search'}">${sierraLocationLabel()?`📍 ${esc(sierraLocationLabel().split(',')[0].slice(0,12))}`:'📍 Location'}</button>
+              <button id="ai2LocBtn" class="chip ${sierraLocationLabel()?'on':''}" style="min-height:32px;font-size:11px;padding:0 9px;max-width:108px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" type="button" aria-label="${sierraLocationLabel()?`Location active: ${esc(sierraLocationLabel())}`:'Enable location for Google search'}">${sierraLocationLabel()?`📍 ${esc(sierraLocationLabel().split(',')[0].slice(0,11))}`:'📍 Location'}</button>
               <button id="aiReset" class="chip" style="min-height:32px;font-size:11px;padding:0 10px;" type="button">Reset</button>
             </div>
           </div>
-          <div class="ai2-tabs" role="tablist" aria-label="Sierra AI modes">
-            <button class="ai2-tab ${ai2Tab==='search'?'on':''}" data-ai2t="search" type="button" role="tab">🔎 Search</button>
-            <button class="ai2-tab ${ai2Tab==='chat'?'on':''}" data-ai2t="chat" type="button" role="tab">✦ Ask Sierra AI</button>
-            <button class="ai2-tab ${ai2Tab==='ideas'?'on':''}" data-ai2t="ideas" type="button" role="tab">💡 Ideas</button>
+
+          <div id="aiHubScroll" class="ai5-scroll">
+            <section id="ai5Overview" class="col" style="gap:8px;" aria-label="Sierra AI Insights Overview"></section>
+
+            <section id="ai5Discovery" class="col" style="gap:7px;" aria-label="Discovery and Search">
+              <div id="ai5QuickTags" class="col" style="gap:6px;"></div>
+              <div id="ai5SearchSec" class="ai5-search-panel" hidden>
+                <div class="rb" style="gap:6px;">
+                  <strong style="font-size:12px;color:var(--txt);">🔎 Search Results</strong>
+                  <button id="ai5ClearSearch" class="chip" type="button" style="min-height:24px;font-size:10.5px;padding:0 9px;">Clear ✕</button>
+                </div>
+                <div class="rail" style="padding:2px 0;gap:5px;">
+                  ${[['all','All'],['post','Posts'],['video','Videos'],['circle','Circles'],['person','People']].map(([k,l])=>`<button class="chip ${ai2Filter===k?'on':''}" data-ai2f="${k}" type="button" style="min-height:28px;font-size:11px;padding:0 10px;">${l}</button>`).join('')}
+                </div>
+                <div id="ai2Results" class="col" style="gap:8px;"></div>
+              </div>
+            </section>
+
+            <section id="ai5IdeasSec" class="col" style="gap:7px;" aria-label="Personalized Ideas">
+              <div class="ai5-sec-hdr">
+                <span>💡 Personalized Ideas</span>
+                <span id="ai5IdeasMeta" style="font-weight:700;text-transform:none;letter-spacing:0;font-size:10.5px;">Swipe →</span>
+              </div>
+              <div id="ai2IdeasBody" class="ai5-ideas-rail"></div>
+            </section>
+
+            <section id="ai5ChatSec" class="col" style="gap:7px;" aria-label="Ask Sierra AI Conversation">
+              <div class="ai5-sec-hdr">
+                <span>✦ Ask Sierra AI</span>
+                <span id="ai5ChatMeta" style="font-weight:700;text-transform:none;letter-spacing:0;font-size:10.5px;">On-device · Google Ready</span>
+              </div>
+              <div id="aiScroll" class="ai5-chat-box"></div>
+            </section>
           </div>
 
-          <div id="ai2PaneSearch" style="display:${ai2Tab==='search'?'flex':'none'};flex-direction:column;flex:1;min-height:0;">
-            <div class="ai2-search-row">
-              <input id="ai2SearchInp" class="inp" type="search" value="${esc(ai2Query)}" placeholder="Search posts, videos, Circles, people…" autocomplete="off" style="min-height:42px;border-radius:999px;font-size:15px;padding:8px 14px;flex:1;min-width:0;"/>
-              <button id="ai2SearchGo" class="btn btn-p btn-sm" type="button" style="min-height:42px;padding:0 14px;flex-shrink:0;">Go</button>
-            </div>
-            <div class="rail" style="padding:7px 12px;background:var(--deep);border-bottom:1px solid var(--b-sub);flex-shrink:0;">
-              ${[['all','All'],['post','Posts'],['video','Videos'],['circle','Circles'],['person','People']].map(([k,l])=>`<button class="chip ${ai2Filter===k?'on':''}" data-ai2f="${k}" type="button" style="min-height:30px;font-size:11.5px;padding:0 11px;">${l}</button>`).join('')}
-            </div>
-            <div id="ai2Results" class="ai2-body"></div>
+          <div id="ai5HintBar" class="ai5-hint-bar" hidden>
+            <button id="ai5HintSearch" class="chip" type="button" style="min-height:28px;font-size:11px;padding:0 10px;flex-shrink:0;">🔎 Search Sparzi &amp; Google</button>
+            <button id="ai5HintMaps" class="chip" type="button" style="min-height:28px;font-size:11px;padding:0 10px;flex-shrink:0;" hidden>📍 Google Maps</button>
+            <button id="ai5HintAsk" class="chip ai-chip" type="button" style="min-height:28px;font-size:11px;padding:0 10px;flex-shrink:0;">✦ Ask Sierra</button>
           </div>
-
-          <div id="ai2PaneChat" style="display:${ai2Tab==='chat'?'flex':'none'};flex-direction:column;flex:1;min-height:0;">
-            <div id="aiScroll" class="chat-scroll" style="padding-top:8px;"></div>
-            <div id="aiDock" class="ai-dock">
-              <input id="aiInp" class="inp" placeholder="Ask, remind, or chat with Sierra…" autocomplete="off" style="min-height:44px;border-radius:999px;font-size:16px;padding:10px 14px;flex:1;min-width:0;"/>
-              <button id="aiSend" class="btn btn-p btn-sm" style="min-height:44px;padding:0 16px;flex-shrink:0;" type="button">Ask</button>
-            </div>
-          </div>
-
-          <div id="ai2PaneIdeas" style="display:${ai2Tab==='ideas'?'flex':'none'};flex-direction:column;flex:1;min-height:0;">
-            <div id="ai2IdeasBody" class="ai2-body"></div>
+          <div id="aiDock" class="ai-dock" style="${ai2Query?'border-top:none;':''}">
+            <input id="aiInp" class="inp" value="${esc(ai2Query)}" placeholder="Ask, search, or remind Sierra…" autocomplete="off" style="min-height:44px;border-radius:999px;font-size:16px;padding:10px 14px;flex:1;min-width:0;"/>
+            <button id="aiSearchBtn" class="ai5-search-btn" type="button" aria-label="Search Sparzi and Google">🔎</button>
+            <button id="aiSend" class="btn btn-p btn-sm" style="min-height:44px;padding:0 16px;flex-shrink:0;" type="button">Ask</button>
           </div>
         </div>`;
 
-        const renderSearchResults = (logQuery = false) => {
-          const box = vp.querySelector('#ai2Results');
-          if (!box) return;
-          if (logQuery && ai2Query.trim()) {
-            ai2RecordQuery(ai2Query.trim());
-            const sub = vp.querySelector('#ai2SubHdr');
-            if (sub) sub.textContent = ai2HeaderStatus();
+        const hubScroll = vp.querySelector('#aiHubScroll');
+        const scrollHubTo = (el, smooth = true) => {
+          if (!hubScroll || !el) return;
+          const top = Math.max(0, el.offsetTop - 8);
+          try { hubScroll.scrollTo({ top, behavior: smooth ? 'smooth' : 'auto' }); }
+          catch { hubScroll.scrollTop = top; }
+        };
+        const scrollAiBottom = (force = false) => {
+          if (!hubScroll) return;
+          if (force || (hubScroll.scrollHeight - hubScroll.scrollTop - hubScroll.clientHeight) < 180) {
+            hubScroll.scrollTop = hubScroll.scrollHeight;
           }
-          const suggs = ai2Suggestions(6);
-          const results = ai2Search(ai2Query, ai2Filter, 18);
-          const recHtml = (!ai2Query.trim() && m.recentQueries.length)
-            ? `<div class="col" style="gap:5px;"><span class="t-m" style="font-size:10.5px;text-transform:uppercase;letter-spacing:.04em;">Recent Searches</span><div class="row wrap" style="gap:5px;">${m.recentQueries.slice(0,5).map(rq => `<button class="chip" data-rq="${esc(rq)}" type="button" style="min-height:28px;font-size:11px;padding:0 10px;">🕒 ${esc(rq)}</button>`).join('')}</div></div>`
-            : '';
+        };
+
+        const renderOverview = () => {
+          const box = vp.querySelector('#ai5Overview');
+          if (!box) return;
+          const sm = ensureSierraMemory();
+          const unreadDms = (state.convs || []).reduce((sum, c) => sum + (Number(c?.unread) || 0), 0);
+          const unreadNotifs = (state.notifs || []).filter(n => n && !n.read).length;
+          const reqCnt = Array.isArray(state.incomingFriendIds) ? state.incomingFriendIds.length : 0;
+          const openTasks = sm.reminders.filter(r => !r.done).length;
+          const noteCnt = sm.notes.length;
+          const topTopics = ai2Suggestions(3);
+          const focusTag = topTopics[0] || 'sunset';
+          const mlSigs = Number((state.sparkMl && state.sparkMl.signals) || 0) + Number(m.totalSearches || 0) + Number(m.totalShares || 0);
           const locLbl = sierraLocationLabel();
-          const qTrim = ai2Query.trim();
-          const isLocalQ = sierraIsLocalQuery(qTrim);
-          const gSug = qTrim ? sierraGoogleSuggestions(qTrim, isLocalQ, locLbl) : null;
-          const didSearchG = qTrim && _ai2LastGoogleQ.toLowerCase() === qTrim.toLowerCase();
-          const googleCardHtml = qTrim
-            ? `<div class="ai2-sr-card" style="border-color:rgba(56,189,248,0.36);background:linear-gradient(135deg,rgba(56,189,248,0.09),rgba(78,255,133,0.06));gap:9px;">
-                <div class="ai2-sr-meta">
-                  <span style="font-weight:800;color:var(--txt);">🌐 Google Web Search</span>
-                  <span class="pill ${locLbl?'p-em':'p-n'}" style="font-size:9px;padding:1px 7px;">${locLbl?`📍 ${esc(locLbl)}`:'Location off'}</span>
-                </div>
-                <p class="t-2" style="font-size:12px;line-height:1.36;">Search live web results for “${esc(qTrim)}”${locLbl && isLocalQ ? ` near ${esc(locLbl)}` : ''}.</p>
-                <div class="ai2-sr-acts">
-                  <a class="btn btn-p" id="ai2GoogleGo" href="${esc(sierraGoogleSearchUrl(qTrim, true))}" target="_blank" rel="noopener noreferrer" style="text-decoration:none;display:inline-flex;align-items:center;">🔍 Search Google</a>
-                  ${(isLocalQ || locLbl) ? `<a class="btn btn-s" id="ai2MapsGo" href="${esc(sierraGoogleMapsUrl(qTrim))}" target="_blank" rel="noopener noreferrer" style="text-decoration:none;display:inline-flex;align-items:center;">📍 Google Maps</a>` : ''}
-                  <button class="btn btn-s" id="ai2InlineLoc" type="button">${locLbl ? 'Change 📍' : 'Add 📍'}</button>
-                </div>
-                <div id="ai2GoogleSugs" class="col" style="gap:6px;padding-top:8px;border-top:1px solid var(--b-sub);">
-                  <span style="font-size:10.5px;font-weight:800;color:var(--em-hi);letter-spacing:.02em;">${didSearchG ? '✓ Searched Google · Sierra suggests next:' : '✨ Sierra’s suggestions:'}</span>
-                  <div class="row wrap" style="gap:5px;">
-                    ${gSug.googleChips.map(gc => `<a class="chip" data-gsug="${esc(gc.q)}" href="${esc(sierraGoogleSearchUrl(gc.q, true))}" target="_blank" rel="noopener noreferrer" style="min-height:28px;font-size:11px;padding:4px 10px;text-decoration:none;max-width:100%;white-space:normal;line-height:1.2;">🔎 ${esc(gc.label)}</a>`).join('')}
-                    <button class="chip ai-chip" id="ai2GSugAsk" type="button" style="min-height:28px;font-size:11px;padding:0 10px;">✦ ${esc(gSug.sparziLabel)}</button>
-                  </div>
-                </div>
-              </div>`
-            : (locLbl ? `<div class="col" style="gap:5px;"><span class="t-m" style="font-size:10.5px;text-transform:uppercase;letter-spacing:.04em;">Near ${esc(locLbl)} · Google</span><div class="row wrap" style="gap:5px;">${['coffee near me','food open now','parks nearby','weather'].map(lq => `<a class="chip" href="${esc(sierraGoogleSearchUrl(lq, true))}" target="_blank" rel="noopener noreferrer" style="min-height:28px;font-size:11px;padding:0 10px;text-decoration:none;">📍 ${esc(lq)}</a>`).join('')}</div></div>` : '');
-          const suggHtml = !qTrim
-            ? `<div class="col" style="gap:5px;"><span class="t-m" style="font-size:10.5px;text-transform:uppercase;letter-spacing:.04em;">Personalized For You</span><div class="row wrap" style="gap:5px;">${suggs.map(sg => `<button class="chip ai-chip" data-rq="${esc(sg)}" type="button" style="min-height:28px;font-size:11px;padding:0 10px;">#${esc(sg)}</button>`).join('')}</div></div>`
+          const dp = sierraDayPart();
+          const greetWord = dp === 'morning' ? 'Morning' : dp === 'afternoon' ? 'Afternoon' : dp === 'evening' ? 'Evening' : 'Late Night';
+          const nm = sierraName();
+
+          box.innerHTML = `
+            <div class="ai5-sec-hdr">
+              <span>${greetWord}${nm ? ` · ${esc(nm)}` : ''} Overview</span>
+              <span style="font-weight:700;text-transform:none;letter-spacing:0;font-size:10.5px;color:var(--em-hi);">🛡️ Youth-Safe Active</span>
+            </div>
+            <div class="ai5-grid">
+              <button type="button" class="ai5-stat ${unreadDms?'is-hi':''}" id="ai5StMsg">
+                <span class="ai5-stat-k">💬 Messages</span>
+                <strong class="ai5-stat-v">${unreadDms > 0 ? `${unreadDms} unread` : 'All caught up'}</strong>
+                <span class="ai5-stat-s">${reqCnt ? `${reqCnt} friend ${reqCnt===1?'request':'requests'}` : 'Tap to open inbox'}</span>
+              </button>
+              <button type="button" class="ai5-stat ${unreadNotifs?'is-info':''}" id="ai5StNotif">
+                <span class="ai5-stat-k">🔔 Alerts</span>
+                <strong class="ai5-stat-v">${unreadNotifs > 0 ? `${unreadNotifs} new` : 'All clear'}</strong>
+                <span class="ai5-stat-s">${(state.circles||[]).length} active Circles</span>
+              </button>
+              <button type="button" class="ai5-stat ${openTasks?'is-hi':''}" id="ai5StTasks">
+                <span class="ai5-stat-k">✅ Tasks &amp; Notes</span>
+                <strong class="ai5-stat-v">${openTasks > 0 ? `${openTasks} open` : 'Clear'}</strong>
+                <span class="ai5-stat-s">${noteCnt ? `${noteCnt} saved ${noteCnt===1?'note':'notes'}` : 'Tap to view list'}</span>
+              </button>
+              <button type="button" class="ai5-stat is-info" id="ai5StFocus">
+                <span class="ai5-stat-k">🧠 Focus &amp; ML</span>
+                <strong class="ai5-stat-v">#${esc(focusTag)}</strong>
+                <span class="ai5-stat-s">${mlSigs} signals · ${locLbl ? esc(locLbl.split(',')[0]) : 'Tap to explore'}</span>
+              </button>
+            </div>
+            <div class="ai5-quick-rail" aria-label="Quick assistant actions">
+              <button type="button" class="chip ai-chip" data-a5q="Catch me up">✨ Catch me up</button>
+              <button type="button" class="chip" data-a5q="Show my reminders">📋 Reminders</button>
+              <button type="button" class="chip" data-a5q="Write a post about ${esc(focusTag)}">✎ Draft Post</button>
+              <button type="button" class="chip" data-a5q="Give me a reel script about ${esc(focusTag)}">🎬 20s Reel</button>
+              <button type="button" class="chip" id="ai5QLocal">${locLbl ? '📍 Near Me' : '📍 Set Location'}</button>
+              <button type="button" class="chip" data-a5q="Tell me a fun fact">🎲 Fun Fact</button>
+              <button type="button" class="chip" data-a5q="How Spark Shield works">🛡️ Safety</button>
+            </div>`;
+
+          box.querySelector('#ai5StMsg').onclick = () => go('messages');
+          box.querySelector('#ai5StNotif').onclick = () => go('notifications');
+          box.querySelector('#ai5StTasks').onclick = () => sendPrompt('Show my reminders');
+          box.querySelector('#ai5StFocus').onclick = () => runUnifiedSearch(focusTag, true);
+          box.querySelector('#ai5QLocal').onclick = () => {
+            if (sierraLocationLabel()) sendPrompt('coffee shops near me');
+            else sierraOpenLocationModal(() => { renderOverview(); renderQuickTags(); if (ai2Query.trim()) renderSearchResults(false); });
+          };
+          box.querySelectorAll('[data-a5q]').forEach(b => b.onclick = () => sendPrompt(b.getAttribute('data-a5q')));
+        };
+
+        const renderQuickTags = () => {
+          const box = vp.querySelector('#ai5QuickTags');
+          if (!box) return;
+          const locLbl = sierraLocationLabel();
+          const suggs = ai2Suggestions(5);
+          const recHtml = m.recentQueries.length
+            ? m.recentQueries.slice(0, 3).map(rq => `<button class="chip" data-rq="${esc(rq)}" type="button" style="min-height:28px;font-size:11px;padding:0 10px;flex-shrink:0;">🕒 ${esc(clean(rq, 18))}</button>`).join('')
             : '';
+          const locHtml = locLbl
+            ? ['coffee near me', 'food open now', 'weather'].map(lq => `<button class="chip" data-rq="${esc(lq)}" type="button" style="min-height:28px;font-size:11px;padding:0 10px;flex-shrink:0;">📍 ${esc(lq)}</button>`).join('')
+            : '';
+          const topHtml = suggs.map(sg => `<button class="chip ai-chip" data-rq="${esc(sg)}" type="button" style="min-height:28px;font-size:11px;padding:0 10px;flex-shrink:0;">#${esc(sg)}</button>`).join('');
+          box.innerHTML = `<div class="ai5-sec-hdr"><span>🔎 Trending &amp; Recent</span><span style="font-weight:700;text-transform:none;letter-spacing:0;font-size:10.5px;">${m.totalSearches} searches</span></div><div class="ai5-quick-rail">${locHtml}${recHtml}${topHtml}</div>`;
+          box.querySelectorAll('[data-rq]').forEach(b => b.onclick = () => {
+            const q = b.getAttribute('data-rq') || '';
+            runUnifiedSearch(q, true);
+          });
+        };
+
+        const renderSearchResults = (logQuery = false) => {
+          const panel = vp.querySelector('#ai5SearchSec');
+          const box = vp.querySelector('#ai2Results');
+          if (!panel || !box) return;
+          const qTrim = ai2Query.trim();
+          if (!qTrim) {
+            panel.hidden = true;
+            box.innerHTML = '';
+            return;
+          }
+          panel.hidden = false;
+          if (logQuery) {
+            ai2RecordQuery(qTrim);
+            const sub = vp.querySelector('#ai2SubHdr');
+            if (sub && sierraMode === 'idle') sub.textContent = ai2HeaderStatus();
+            renderOverview();
+            renderQuickTags();
+          }
+          const results = ai2Search(qTrim, ai2Filter, 12);
+          const locLbl = sierraLocationLabel();
+          const isLocalQ = sierraIsLocalQuery(qTrim);
+          const gSug = sierraGoogleSuggestions(qTrim, isLocalQ, locLbl);
+          const didSearchG = _ai2LastGoogleQ.toLowerCase() === qTrim.toLowerCase();
+          const googleCardHtml = `<div class="ai2-sr-card" style="border-color:rgba(56,189,248,0.36);background:linear-gradient(135deg,rgba(56,189,248,0.09),rgba(78,255,133,0.06));gap:9px;">
+              <div class="ai2-sr-meta">
+                <span style="font-weight:800;color:var(--txt);">🌐 Google Web Search</span>
+                <span class="pill ${locLbl?'p-em':'p-n'}" style="font-size:9px;padding:1px 7px;">${locLbl?`📍 ${esc(locLbl)}`:'Location off'}</span>
+              </div>
+              <p class="t-2" style="font-size:12px;line-height:1.36;">Search live web results for “${esc(qTrim)}”${locLbl && isLocalQ ? ` near ${esc(locLbl)}` : ''}.</p>
+              <div class="ai2-sr-acts">
+                <a class="btn btn-p" id="ai2GoogleGo" href="${esc(sierraGoogleSearchUrl(qTrim, true))}" target="_blank" rel="noopener noreferrer" style="text-decoration:none;display:inline-flex;align-items:center;">🔍 Search Google</a>
+                ${(isLocalQ || locLbl) ? `<a class="btn btn-s" id="ai2MapsGo" href="${esc(sierraGoogleMapsUrl(qTrim))}" target="_blank" rel="noopener noreferrer" style="text-decoration:none;display:inline-flex;align-items:center;">📍 Google Maps</a>` : ''}
+                <button class="btn btn-s" id="ai2InlineLoc" type="button">${locLbl ? 'Change 📍' : 'Add 📍'}</button>
+              </div>
+              <div id="ai2GoogleSugs" class="col" style="gap:6px;padding-top:8px;border-top:1px solid var(--b-sub);">
+                <span style="font-size:10.5px;font-weight:800;color:var(--em-hi);letter-spacing:.02em;">${didSearchG ? '✓ Searched Google · Sierra suggests next:' : '✨ Sierra’s suggestions:'}</span>
+                <div class="row wrap" style="gap:5px;">
+                  ${gSug.googleChips.map(gc => `<a class="chip" data-gsug="${esc(gc.q)}" href="${esc(sierraGoogleSearchUrl(gc.q, true))}" target="_blank" rel="noopener noreferrer" style="min-height:28px;font-size:11px;padding:4px 10px;text-decoration:none;max-width:100%;white-space:normal;line-height:1.2;">🔎 ${esc(gc.label)}</a>`).join('')}
+                  <button class="chip ai-chip" id="ai2GSugAsk" type="button" style="min-height:28px;font-size:11px;padding:0 10px;">✦ ${esc(gSug.sparziLabel)}</button>
+                </div>
+              </div>
+            </div>`;
           const listHtml = results.length
             ? results.map((r, idx) => `<div class="ai2-sr-card ${r.personalized?'pers':''}">
                 <div class="ai2-sr-meta">
@@ -17913,10 +18102,10 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
                   <button class="btn btn-p" data-sr-share="${idx}" type="button">↗ Share</button>
                 </div>
               </div>`).join('')
-            : `<div class="card" style="text-align:center;gap:8px;"><strong style="font-size:13.5px;">No exact matches for “${esc(ai2Query)}”</strong><p class="t-m" style="font-size:12px;">Try a broader keyword or ask Sierra AI to draft a post about it!</p><button id="ai2AskFallback" class="btn btn-p btn-sm" type="button" style="align-self:center;">✦ Ask Sierra AI Instead</button></div>`;
-          box.innerHTML = `${googleCardHtml}${recHtml}${suggHtml}${listHtml}`;
+            : `<div class="card" style="text-align:center;gap:8px;padding:12px;"><strong style="font-size:13px;">No Sparzi matches for “${esc(qTrim)}”</strong><p class="t-m" style="font-size:11.5px;">Use Google above or ask Sierra AI to draft a post about it!</p><button id="ai2AskFallback" class="btn btn-p btn-sm" type="button" style="align-self:center;">✦ Ask Sierra AI</button></div>`;
+          box.innerHTML = `${googleCardHtml}${listHtml}`;
           const inlLoc = box.querySelector('#ai2InlineLoc');
-          if (inlLoc) inlLoc.onclick = () => sierraOpenLocationModal(() => renderSearchResults(false));
+          if (inlLoc) inlLoc.onclick = () => sierraOpenLocationModal(() => { renderOverview(); renderQuickTags(); renderSearchResults(false); });
           const markGoogleSearched = (sq) => {
             _ai2LastGoogleQ = qTrim || sq;
             ai2RecordQuery(sq || qTrim);
@@ -17929,13 +18118,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           if (mGo) mGo.onclick = () => markGoogleSearched(qTrim);
           box.querySelectorAll('[data-gsug]').forEach(a => a.onclick = () => markGoogleSearched(a.getAttribute('data-gsug') || qTrim));
           const gAsk = box.querySelector('#ai2GSugAsk');
-          if (gAsk && gSug) gAsk.onclick = () => { switchTab('chat'); sendPrompt(gSug.sparziPrompt); };
-          box.querySelectorAll('[data-rq]').forEach(b => b.onclick = () => {
-            ai2Query = b.getAttribute('data-rq') || '';
-            const inp = vp.querySelector('#ai2SearchInp');
-            if (inp) inp.value = ai2Query;
-            renderSearchResults(true);
-          });
+          if (gAsk) gAsk.onclick = () => sendPrompt(gSug.sparziPrompt);
           box.querySelectorAll('[data-sr-open]').forEach(b => b.onclick = () => ai2OpenDoc(results[Number(b.getAttribute('data-sr-open'))]?.doc));
           box.querySelectorAll('[data-sr-post]').forEach(b => b.onclick = () => {
             const doc = results[Number(b.getAttribute('data-sr-post'))]?.doc;
@@ -17948,7 +18131,58 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           });
           box.querySelectorAll('[data-sr-share]').forEach(b => b.onclick = () => ai2OpenShareSheet(results[Number(b.getAttribute('data-sr-share'))]?.doc));
           const fb = box.querySelector('#ai2AskFallback');
-          if (fb) fb.onclick = () => { switchTab('chat'); sendPrompt(`Write a post about ${ai2Query}`); };
+          if (fb) fb.onclick = () => sendPrompt(`Write a post about ${qTrim}`);
+        };
+
+        const runUnifiedSearch = (q, scroll = true) => {
+          const cleanQ = String(q || '').trim();
+          if (!cleanQ) { toast('Type something to search Sparzi & Google'); return; }
+          ai2Query = cleanQ;
+          const inp = vp.querySelector('#aiInp');
+          if (inp) inp.value = cleanQ;
+          updateHintBar(cleanQ);
+          if (sierraSearchTalkTimer) clearTimeout(sierraSearchTalkTimer);
+          setSierraBubbleState('thinking');
+          renderSearchResults(true);
+          if (scroll) scrollHubTo(vp.querySelector('#ai5Discovery'), true);
+          sierraSearchTalkTimer = setTimeout(() => { sierraSearchTalkTimer = null; if (state.screen === 'ai') setSierraBubbleState('talking', 1000); }, 140);
+        };
+
+        const renderIdeas = () => {
+          const box = vp.querySelector('#ai2IdeasBody');
+          if (!box) return;
+          const topics = ai2Suggestions(4);
+          const ideas = topics.map((tp, i) => ({
+            topic: tp,
+            title: i === 0 ? `Share your #${tp} moment` : i === 1 ? `Quick #${tp} poll` : i === 2 ? `Ask your Circle about #${tp}` : `Fresh #${tp} 0:20 Reel`,
+            body: i === 0 ? `Still loving #${tp} this week — honestly one of the highlights of my day. Drop yours below!` : i === 1 ? `Hot take on #${tp}: keeping it simple beats overthinking it every time. Agree or disagree?` : i === 2 ? `Anyone else exploring #${tp} lately? Share your best recommendation!` : `Captured a quick #${tp} update today — sound on for the calm piano Reel!`,
+            tags: `${tp} sparzi community`
+          }));
+          box.innerHTML = ideas.map((id, idx) => `<div class="ai5-idea-card">
+              <div class="col" style="gap:5px;">
+                <div class="ai2-sr-meta"><strong style="color:var(--txt);">#${esc(id.topic)}</strong><span class="pill p-em" style="font-size:9px;padding:1px 6px;">For You</span></div>
+                <strong style="font-size:13px;line-height:1.25;">${esc(id.title)}</strong>
+                <p class="t-2" style="font-size:11.5px;line-height:1.36;">“${esc(id.body)}”</p>
+              </div>
+              <div class="ai2-sr-acts">
+                <button class="btn btn-p" data-idea-post="${idx}" type="button">✎ Use</button>
+                <button class="btn btn-s" data-idea-share="${idx}" type="button">↗ Share</button>
+                <button class="btn btn-s" data-idea-search="${esc(id.topic)}" type="button">🔎 Find</button>
+              </div>
+            </div>`).join('');
+          box.querySelectorAll('[data-idea-post]').forEach(b => b.onclick = () => {
+            const it = ideas[Number(b.getAttribute('data-idea-post'))];
+            m.lastDraft = { body: it.body, tags: it.tags, tone: 'cafe' };
+            draft.body = it.body; draft.tags = it.tags;
+            go('create'); toast('Idea loaded into Create Post!');
+          });
+          box.querySelectorAll('[data-idea-share]').forEach(b => b.onclick = () => {
+            const it = ideas[Number(b.getAttribute('data-idea-share'))];
+            ai2OpenShareSheet({ kind: 'post', title: it.title, snippet: it.body, tags: [it.topic], tone: 'cafe' });
+          });
+          box.querySelectorAll('[data-idea-search]').forEach(b => b.onclick = () => {
+            runUnifiedSearch(b.getAttribute('data-idea-search') || '', true);
+          });
         };
 
         const sierraFmtHtml = (s) => esc(s).replace(/\*\*([^*\r\n]+)\*\*/g, '<strong>$1</strong>');
@@ -17957,7 +18191,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           return `<div class="sierra-txt" style="white-space:pre-line;">${streaming ? '' : sierraFmtHtml(msg.text)}</div>
               ${!streaming && (msg.action || msg.action2) ? `<div class="row wrap" style="gap:6px;margin-top:8px;">${msg.action ? `<button class="btn btn-p btn-sm" data-aia="${esc(msg.id)}" type="button" style="min-height:34px;font-size:12px;">${esc(msg.action.label)}</button>` : ''}${msg.action2 ? `<button class="btn btn-s btn-sm" data-aia2="${esc(msg.id)}" type="button" style="min-height:34px;font-size:12px;">${esc(msg.action2.label)}</button>` : ''}</div>` : ''}
               <div class="sierra-chat-meta" style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
-                <span>${me ? `You • ${esc(msg.time || 'Now')}` : `Sierra AI 4.0 • on-device • ${esc(msg.time || 'Now')}`}</span>
+                <span>${me ? `You • ${esc(msg.time || 'Now')}` : `Sierra AI 5.0 • on-device • ${esc(msg.time || 'Now')}`}</span>
                 ${!me ? `<button type="button" class="sierra-copy-btn" data-aicp="${esc(msg.id)}" aria-label="Copy response">Copy</button>` : ''}
               </div>
               ${showFups ? `<div class="sierra-fups">${msg.followUps.map(f => { const rawLbl = (f && typeof f === 'object') ? String(f.label || '') : String(f || ''); const prm = (f && typeof f === 'object') ? String(f.prompt || f.label || '') : rawLbl; const lbl = (f && typeof f === 'string' && rawLbl.length > 30) ? clean(rawLbl.replace(/^Google\s+/i, '🔎 '), 28) : rawLbl; return `<button type="button" class="sierra-fup-chip" data-aif="${esc(prm)}">${esc(lbl)}</button>`; }).join('')}</div>` : ''}`;
@@ -17978,7 +18212,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           const runAiAction = (act) => {
             if (!act) return;
             if (act.type === 'open_url') { sierraOpenSafeUrl(act.url); toast('Opened Google — check Sierra’s suggestions below!'); }
-            else if (act.type === 'enable_location') { sierraOpenLocationModal(() => { sierraRefreshLocUi(); if (ai2Tab === 'search') renderSearchResults(false); }); }
+            else if (act.type === 'enable_location') { sierraOpenLocationModal(() => { sierraRefreshLocUi(); renderOverview(); renderQuickTags(); if (ai2Query.trim()) renderSearchResults(false); }); }
             else if (act.type === 'use_draft') { draft.body = act.draftBody || draft.body; draft.tags = act.tags || draft.tags; if (!draft.media && act.tone) draft.tone = act.tone; go('create'); toast('Draft copied to Create Post'); }
             else if (act.type === 'use_poll') { draft.pollOn = true; draft.pq = act.pollQ || ''; draft.po1 = act.pollO1 || ''; draft.po2 = act.pollO2 || ''; draft.tags = act.tags || draft.tags; go('create'); toast('Poll loaded into Create Post!'); }
             else if (act.type === 'use_tags') { draft.tags = act.tags || draft.tags; go('create'); toast('Hashtags added to Create Post'); }
@@ -17992,11 +18226,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
             else if (act.type === 'open_home') { if (typeof goHomeAndTop === 'function') goHomeAndTop(); else go('home'); }
             else if (act.type === 'open_watch') { go('watch'); }
             else if (act.type === 'open_search') {
-              ai2Query = act.query || '';
-              const si = vp.querySelector('#ai2SearchInp');
-              if (si) si.value = ai2Query;
-              switchTab('search');
-              renderSearchResults(false);
+              runUnifiedSearch(act.query || '', true);
             }
           };
           root.querySelectorAll('[data-aia]').forEach(b => b.onclick = () => {
@@ -18008,12 +18238,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
             runAiAction(msg && msg.action2);
           });
         };
-        const scrollAiBottom = (sc, force = false) => {
-          if (!sc) return;
-          if (force || (sc.scrollHeight - sc.scrollTop - sc.clientHeight) < 120) {
-            sc.scrollTop = sc.scrollHeight;
-          }
-        };
+
         const renderChat = () => {
           const sc = vp.querySelector('#aiScroll');
           if (!sc) return;
@@ -18025,8 +18250,8 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
             return sierraMsgHtml(msg, showFups, false);
           }).join('');
           bindChatEvents(sc);
-          scrollAiBottom(sc, true);
         };
+
         const appendAndStreamAi = (msg) => {
           const sc = vp.querySelector('#aiScroll');
           if (!sc) return;
@@ -18041,7 +18266,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           if (!bub) return;
           if (instant) {
             bindChatEvents(bub);
-            scrollAiBottom(sc, true);
+            scrollAiBottom(true);
             return;
           }
           const txtEl = bub.querySelector('.sierra-txt');
@@ -18051,7 +18276,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           const finishBub = () => {
             bub.innerHTML = sierraMsgInner(msg, hasFups, false);
             bindChatEvents(bub);
-            scrollAiBottom(sc, false);
+            scrollAiBottom(false);
           };
           ai2StopStream(true);
           _sierraActiveStream = { bub, finish: finishBub };
@@ -18062,7 +18287,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
               const end = Math.min(words.length, wi + step);
               while (wi < end) acc += words[wi++];
               if (txtEl) txtEl.textContent = acc.replace(/\*\*/g, '') + (wi < words.length ? ' ▍' : '');
-              scrollAiBottom(sc, false);
+              scrollAiBottom(false);
               if (wi >= words.length) {
                 _sierraActiveStream = null;
                 _sierraStreamTimer = null;
@@ -18075,68 +18300,25 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           _sierraStreamTimer = requestAnimationFrame(tick);
         };
 
-        const renderIdeas = () => {
-          const box = vp.querySelector('#ai2IdeasBody');
-          if (!box) return;
-          const topics = ai2Suggestions(4);
-          const ideas = topics.map((tp, i) => ({
-            topic: tp,
-            title: i === 0 ? `Share your favorite #${tp} moment` : i === 1 ? `Quick #${tp} tip or poll` : i === 2 ? `Ask your Circle about #${tp}` : `Fresh #${tp} animated pic or 0:20 Reel`,
-            body: i === 0 ? `Still loving #${tp} this week — honestly one of the highlights of my day. Drop yours below!` : i === 1 ? `Hot take on #${tp}: keeping it simple beats overthinking it every time. Agree or disagree?` : i === 2 ? `Anyone else exploring #${tp} lately? Share your best recommendation for the feed!` : `Captured a quick #${tp} update today — turning sound up for the 0:20 calm piano Reel!`,
-            tags: `${tp} sparzi community`
-          }));
-          box.innerHTML = `<div class="card" style="border-color:var(--em-brd);gap:6px;">
-              <strong style="font-size:13.5px;color:var(--em-hi);">💡 Tailored Post &amp; Share Ideas</strong>
-              <span class="t-2" style="font-size:12px;">Learned from your searches (${m.totalSearches}), shares (${m.totalShares}), and Spark ML interests.</span>
-            </div>
-            ${ideas.map((id, idx) => `<div class="ai2-sr-card pers">
-              <div class="ai2-sr-meta"><strong style="color:var(--txt);">#${esc(id.topic)}</strong><span class="pill p-em" style="font-size:9px;padding:1px 6px;">For You</span></div>
-              <strong style="font-size:13.5px;">${esc(id.title)}</strong>
-              <p class="t-2" style="font-size:12px;line-height:1.38;">“${esc(id.body)}”</p>
-              <div class="ai2-sr-acts">
-                <button class="btn btn-p" data-idea-post="${idx}" type="button">✎ Use Draft</button>
-                <button class="btn btn-s" data-idea-share="${idx}" type="button">↗ Share Idea</button>
-                <button class="btn btn-s" data-idea-search="${esc(id.topic)}" type="button">🔎 Find #${esc(id.topic)}</button>
-              </div>
-            </div>`).join('')}`;
-          box.querySelectorAll('[data-idea-post]').forEach(b => b.onclick = () => {
-            const it = ideas[Number(b.getAttribute('data-idea-post'))];
-            m.lastDraft = { body: it.body, tags: it.tags, tone: 'cafe' };
-            draft.body = it.body; draft.tags = it.tags;
-            go('create'); toast('Idea loaded into Create Post!');
-          });
-          box.querySelectorAll('[data-idea-share]').forEach(b => b.onclick = () => {
-            const it = ideas[Number(b.getAttribute('data-idea-share'))];
-            ai2OpenShareSheet({ kind: 'post', title: it.title, snippet: it.body, tags: [it.topic], tone: 'cafe' });
-          });
-          box.querySelectorAll('[data-idea-search]').forEach(b => b.onclick = () => {
-            ai2Query = b.getAttribute('data-idea-search') || '';
-            const si = vp.querySelector('#ai2SearchInp');
-            if (si) si.value = ai2Query;
-            switchTab('search');
-            renderSearchResults(true);
-          });
-        };
-
-        const switchTab = (tab) => {
-          ai2Tab = tab;
-          vp.querySelectorAll('[data-ai2t]').forEach(x => x.classList.toggle('on', x.getAttribute('data-ai2t') === tab));
-          const ps = vp.querySelector('#ai2PaneSearch'), pc = vp.querySelector('#ai2PaneChat'), pi = vp.querySelector('#ai2PaneIdeas');
-          if (ps) ps.style.display = tab === 'search' ? 'flex' : 'none';
-          if (pc) pc.style.display = tab === 'chat' ? 'flex' : 'none';
-          if (pi) pi.style.display = tab === 'ideas' ? 'flex' : 'none';
-          if (tab === 'search') renderSearchResults(false);
-          else if (tab === 'chat') renderChat();
-          else renderIdeas();
+        const updateHintBar = (val) => {
+          const hb = vp.querySelector('#ai5HintBar');
+          const dk = vp.querySelector('#aiDock');
+          const hm = vp.querySelector('#ai5HintMaps');
+          if (!hb) return;
+          const q = String(val || '').trim();
+          hb.hidden = !q;
+          if (dk) dk.style.borderTop = q ? 'none' : '';
+          if (hm) hm.hidden = !q || !(sierraIsLocalQuery(q) || Boolean(sierraLocationLabel()));
         };
 
         const sendPrompt = (txt) => {
           const val = clean(txt, 320); if (!val) return;
-          ai2StopStream();
+          ai2StopStream(true);
           if (sierraReplyTimer) { clearTimeout(sierraReplyTimer); sierraReplyTimer = null; }
           const uMsg = { id: `ai-u-${Date.now()}`, role: 'user', text: val, time: 'Just now' };
           state.aiMsgs.push(uMsg);
           const inp = vp.querySelector('#aiInp'); if (inp) inp.value = '';
+          updateHintBar('');
           const scNow = vp.querySelector('#aiScroll');
           if (scNow) {
             scNow.querySelectorAll('.sierra-fups').forEach(el => el.remove());
@@ -18146,9 +18328,9 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
             const typ = document.createElement('div');
             typ.id = 'sierraTypingRow';
             typ.className = 'sierra-typing-row';
-            typ.innerHTML = `${sierraBubbleHtml(22, '', true)}<span>Sierra AI 4.0</span><span class="sierra-dots"><i></i><i></i><i></i></span>`;
+            typ.innerHTML = `${sierraBubbleHtml(22, '', true)}<span>Sierra AI 5.0</span><span class="sierra-dots"><i></i><i></i><i></i></span>`;
             scNow.appendChild(typ);
-            scrollAiBottom(scNow, true);
+            scrollAiBottom(true);
           }
           setSierraBubbleState('thinking');
           const delayMs = (state.settings && state.settings.reducedMotion) ? 0 : 110;
@@ -18166,6 +18348,9 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
             try { playCuteSfx('receive'); } catch {}
             if (state.screen === 'ai') {
               appendAndStreamAi(rMsg);
+              renderOverview();
+              renderQuickTags();
+              renderIdeas();
               const subHdr = vp.querySelector('#ai2SubHdr');
               if (subHdr) subHdr.textContent = ai2HeaderStatus();
             }
@@ -18173,36 +18358,35 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           }, delayMs);
         };
 
-        // Wire tabs, search input (debounced zero-flicker!), filters, chat & reset
-        vp.querySelectorAll('[data-ai2t]').forEach(b => b.onclick = () => switchTab(b.getAttribute('data-ai2t')));
+        // Wire search filter chips, clear search, dock controls, hint bar, location & reset
         vp.querySelectorAll('[data-ai2f]').forEach(b => b.onclick = () => {
           ai2Filter = b.getAttribute('data-ai2f');
           vp.querySelectorAll('[data-ai2f]').forEach(x => x.classList.toggle('on', x === b));
           renderSearchResults(false);
         });
-        const si = vp.querySelector('#ai2SearchInp');
-        if (si) {
-          si.onfocus = () => { if (sierraMode === 'idle') setSierraBubbleState('listening'); };
-          si.onblur = () => { if (sierraMode === 'listening') setSierraBubbleState('idle'); };
-          si.oninput = (e) => {
-            ai2Query = e.target.value;
-            setSierraBubbleState(ai2Query.trim() ? 'thinking' : 'idle');
-            if (ai2SearchDebounce) clearTimeout(ai2SearchDebounce);
-            ai2SearchDebounce = setTimeout(() => { renderSearchResults(false); setSierraBubbleState(ai2Query.trim() ? 'talking' : 'idle', ai2Query.trim() ? 900 : 0); }, 80);
-          };
-          si.onkeydown = (e) => { if (e.key === 'Enter') { if (ai2SearchDebounce) clearTimeout(ai2SearchDebounce); if (sierraSearchTalkTimer) clearTimeout(sierraSearchTalkTimer); ai2Query = si.value; setSierraBubbleState('thinking'); renderSearchResults(true); sierraSearchTalkTimer = setTimeout(() => { sierraSearchTalkTimer = null; if (state.screen === 'ai') setSierraBubbleState('talking', 1100); }, 140); } };
-        }
-        const sg = vp.querySelector('#ai2SearchGo');
-        if (sg) sg.onclick = () => { if (sierraSearchTalkTimer) clearTimeout(sierraSearchTalkTimer); ai2Query = si ? si.value : ai2Query; setSierraBubbleState('thinking'); renderSearchResults(true); sierraSearchTalkTimer = setTimeout(() => { sierraSearchTalkTimer = null; if (state.screen === 'ai') setSierraBubbleState('talking', 1100); }, 140); };
-
-        vp.querySelector('#aiSend').onclick = () => sendPrompt(vp.querySelector('#aiInp').value);
+        vp.querySelector('#ai5ClearSearch').onclick = () => {
+          ai2Query = '';
+          const inp = vp.querySelector('#aiInp'); if (inp) inp.value = '';
+          updateHintBar('');
+          renderSearchResults(false);
+        };
         const _aiInpEl = vp.querySelector('#aiInp');
         _aiInpEl.onfocus = () => { if (sierraMode === 'idle') setSierraBubbleState('listening'); };
-        _aiInpEl.oninput = () => { setSierraBubbleState(_aiInpEl.value.trim() ? 'listening' : 'idle'); };
+        _aiInpEl.oninput = () => {
+          const v = _aiInpEl.value;
+          updateHintBar(v);
+          setSierraBubbleState(v.trim() ? 'listening' : 'idle');
+        };
         _aiInpEl.onblur = () => { if (sierraMode === 'listening') setSierraBubbleState('idle'); };
         _aiInpEl.onkeydown = (e) => { if (e.key === 'Enter') sendPrompt(_aiInpEl.value); };
+        vp.querySelector('#aiSearchBtn').onclick = () => runUnifiedSearch(_aiInpEl.value, true);
+        vp.querySelector('#aiSend').onclick = () => sendPrompt(_aiInpEl.value);
+        vp.querySelector('#ai5HintSearch').onclick = () => runUnifiedSearch(_aiInpEl.value, true);
+        vp.querySelector('#ai5HintMaps').onclick = () => { const q = _aiInpEl.value.trim(); if (q) { sierraOpenSafeUrl(sierraGoogleMapsUrl(q)); toast('Opening Google Maps…'); } };
+        vp.querySelector('#ai5HintAsk').onclick = () => sendPrompt(_aiInpEl.value);
+
         const _locBtn = vp.querySelector('#ai2LocBtn');
-        if (_locBtn) _locBtn.onclick = () => sierraOpenLocationModal(() => { if (ai2Tab === 'search') renderSearchResults(false); });
+        if (_locBtn) _locBtn.onclick = () => sierraOpenLocationModal(() => { renderOverview(); renderQuickTags(); if (ai2Query.trim()) renderSearchResults(false); });
         vp.querySelector('#aiReset').onclick = () => {
           _sierraActiveStream = null;
           stopAllSierraTimers();
@@ -18213,11 +18397,15 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           ensureSparkSearchMl();
           save();
           rAi(vp);
-          toast('Chat cleared — saved reminders & notes are kept');
+          toast('Hub refreshed — saved reminders, notes & location kept');
         };
 
-        // Initial render of active tab
-        switchTab(ai2Tab);
+        // Render entire unified Sierra AI 5.0 Hub
+        renderOverview();
+        renderQuickTags();
+        renderIdeas();
+        renderChat();
+        if (ai2Query.trim()) { updateHintBar(ai2Query); renderSearchResults(false); }
       }
 
       const LIVE_BOT_LINES = [
