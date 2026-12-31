@@ -1,12 +1,12 @@
 {
   "app": "Sparzi Mobile Beta",
   "url": "https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html",
-  "currentVersion": "5.18.2-beta.1",
+  "currentVersion": "5.19.0-beta.1",
   "cadence": {
     "status": "paused",
     "note": "Scheduled biweekly Tuesday mini-fixes and end-of-month major updates are paused for now. Updates ship on demand."
   },
   "lastUpdated": "2026-12-31",
-  "latestReleaseNotes": "v5.18.2-beta.1: Cute flat colorful SVG icon redesign across Watch (streak TV, goal checkmarks, Live viewer eyes, Reels & Full-Screen buttons, Playlists books, Mute/Sound speaker, ML target & Lens controls, Thumbs-up/Comment/Save/Share bar, Instant bolt, Rec brain) and Circles (streak flame, cadence bubble, colorful flat Circle topic tiles, Trending flame, Events calendar, pin/flag/poll/trophy/welcome badges, and Circle chat & post actions).",
+  "latestReleaseNotes": "v5.19.0-beta.1: Step 1 Cloud Backend Prep \u2014 Supabase Cloud Sync Engine (session refresh, post push/pull, settings sync, safety reports, and feedback sync) plus a safe Connect Supabase Cloud setup dialog inside Settings \u2192 Account Storage & Recovery that blocks service_role/secret keys and tests live /auth/v1/health latency. Pairs with SQL migrations 0001\u20130003.",
   "channel": "beta"
 }
