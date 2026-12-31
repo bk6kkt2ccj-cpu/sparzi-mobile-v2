@@ -2977,7 +2977,7 @@
   <div class="stage">
     <div id="frame" class="frame" role="application" aria-label="Sparzi Mobile 2.0">
       <header id="topbar" class="topbar" hidden></header>
-      <div id="demobar" class="demo-bar" hidden aria-hidden="true">BETA v5.13.1-beta.1 · Spark Engine v1.8</div>
+      <div id="demobar" class="demo-bar" hidden aria-hidden="true">BETA v5.14.0-beta.1 · Spark Engine v1.8</div>
       <div id="ptr" class="ptr" aria-live="polite" hidden><span class="ptr-pill"><span id="ptrRing" class="ptr-ring"><span id="ptrIco" class="ptr-ico" aria-hidden="true"><svg width="16" height="14" viewBox="0 0 120 104" aria-hidden="true"><defs><linearGradient id="ptrSbT" x1="0" y1="0" x2="1" y2="0.6"><stop offset="0%" stop-color="#00C6FF"/><stop offset="55%" stop-color="#0066FF"/><stop offset="100%" stop-color="#1CE84A"/></linearGradient><linearGradient id="ptrSgB" x1="0" y1="0.2" x2="1" y2="0.8"><stop offset="0%" stop-color="#0077FF"/><stop offset="50%" stop-color="#0CC43B"/><stop offset="100%" stop-color="#6BFF63"/></linearGradient></defs><path d="M92 24C80 12 46 10 27 25C16 33 17 48 31 54C42 58 63 59 73 63C66 49 48 48 42 42C37 37 44 29 59 29C71 29 83 32 90 36C96 31 95 27 92 24Z" fill="url(#ptrSbT)"/><path d="M25 78C39 92 73 94 92 78C103 68 101 52 85 46C73 41 53 41 44 37C51 52 70 53 77 60C82 65 75 74 59 74C46 74 34 70 26 65C20 71 21 75 25 78Z" fill="url(#ptrSgB)"/><path class="ptr-logo-star" d="M96 4 L99.5 16.5 L112 20 L99.5 23.5 L96 36 L92.5 23.5 L80 20 L92.5 16.5 Z"/></svg></span></span><span id="ptrTxt">Pull down to refresh…</span></span></div>
       <main id="vp" class="vp"></main>
       <nav id="tabbar" class="tabbar" aria-label="Primary tabs" hidden></nav>
@@ -4127,7 +4127,7 @@
             privateProfile: true, privatePostsAndMedia: true, dmPolicy: 'circles_and_friends', contentFilter: 'standard',
             restrictUnknownMentions: true, hideOnlineStatus: false, screenTimeReminderMins: 60,
             reducedMotion: false, highContrastBoost: false, captionsAlwaysOn: true,
-            youthSafetyMode: false, audioMutedByDefault: false, autoBotReplies: true, autoDailyUpdates: true, botMemoryEnabled: true, botNetworkEnabled: true, sparkMlEnabled: true, botSocialMlEnabled: true, soundEffectsEnabled: true, autoPlayNext: true, theme: 'dark'
+            youthSafetyMode: false, sierraKidsMode: false, audioMutedByDefault: false, autoBotReplies: true, autoDailyUpdates: true, botMemoryEnabled: true, botNetworkEnabled: true, sparkMlEnabled: true, botSocialMlEnabled: true, soundEffectsEnabled: true, autoPlayNext: true, theme: 'dark'
           },
           stories: [
             { id: 'st-1', name: 'Elena', initials: 'EO', color: '#0EA5E9', title: 'Road Trip Stop', body: 'Pulled over at the green ridge lookout — best morning coffee view of the trip!', tone: 'sunset', photoKey: 'elena_scenic', time: '8m ago', seen: false },
@@ -6268,6 +6268,7 @@
         state.settings.privateProfile = true;
         state.settings.privatePostsAndMedia = true;
         state.settings.youthSafetyMode = minor;
+        state.settings.sierraKidsMode = minor;
         state.settings.dmPolicy = minor ? 'friends_only' : 'circles_and_friends';
         state.settings.contentFilter = minor ? 'strict' : 'standard';
         state.settings.hideOnlineStatus = minor;
@@ -6275,9 +6276,9 @@
         draft.aud = 'friends';
       }
 
-      const APP_VERSION = '5.13.1-beta.1';
+      const APP_VERSION = '5.14.0-beta.1';
       const RELEASE_CHANNEL = 'beta';
-      const BUILD_ID = '2026.12.30-b57';
+      const BUILD_ID = '2026.12.30-b58';
       // ---- v2.3.4 Share Demo Link, QR Code & Invite Onboarding ----
       const SHARE_SIGNUP_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html?start=signup';
       const SHARE_DUAL_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/side-by-side.html';
@@ -7398,6 +7399,7 @@
       function openChangelog() {
         const h = document.getElementById('modalHost'); h.hidden = false;
         const items = [
+          ['v5.14.0-beta.1 Sierra AI Kids Mode (17 & Under)', 'Removed the Location and Reset buttons from Ask Sierra AI and replaced them with Sierra AI Kids Mode (17− Safe), designed specifically for users 17 years old and younger to enforce Sparzi Community Guidelines. Automatically locked ON for ages 17 & under and Parent-Locked accounts (optional toggle for 18+), actively blocking bullying, hate speech, threats, violence, weapons, grooming, explicit topics, dangerous dares, substances, catfishing, PII/school info, and external location/web links while keeping supportive 988 crisis help and a direct Community Guidelines viewer.'],
           ['v5.13.1-beta.1 Silky 120fps Bounce PTR & Auto-Reset Sierra AI', 'Made swipe-down pull-to-refresh noticeably smoother and bouncier using rAF-throttled rubber-band drag updates, eliminated extra forced reflows, added a richer multi-bounce damped spring on page reload (66px → -16px → +10px → -4.5px → +1.8px → 0px), lively logo wiggle-bounce, glowing pulse halo, and bouncier card entrances. Also enabled automatic Ask Sierra AI chat reset whenever you leave the Sierra AI tab, background, close, or reopen the app (saved reminders, notes & location stay safe).'],
           ['v5.13.0-beta.1 Animated Spring-Bounce Pull-to-Refresh', 'Upgraded the swipe-down refresh gesture across Home, Watch, People, Notifications, and Circles with elastic rubber-band resistance, a popping ready pill & hopping Sparzi logo, a pulsing dual-gradient ripple ring during reload, a springy damped bounce on the page after refreshing (plus gentle spring-back on short pulls), and bouncy staggered card entry for newly loaded posts. Full Reduced Motion support included.'],
           ['v5.12.1-beta.1 Multi-Pose & Animated Motion Upgrade for Daily Reels', 'Upgraded Daily Fun Reels #1 (Beach Run), #3 (Rooftop Guitar), and #9 (Dog Park Fetch) with matching second AI action poses that cross-dissolve smoothly so people visibly move (kicking ocean water & raising arms, group hugging at the camera, and crouching as the golden retriever catches the ball). Upgraded all 10 Reels to dynamic 4-shot handheld camera cuts with smooth dissolves plus moving atmospheric FX (falling snow flurries, rising bonfire embers, warm bokeh lights, and golden sparkles).'],
@@ -16810,11 +16812,12 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
       function ai2HeaderStatus() {
         const mem = ensureSierraMemory();
         const openTasks = mem.reminders.filter(r => !r.done).length;
-        const locLbl = (mem.location && mem.location.enabled && mem.location.label) ? `📍 ${mem.location.label.split(',')[0]}` : '';
-        if (openTasks > 0) return `${openTasks} ${openTasks === 1 ? 'task' : 'tasks'}${locLbl ? ` · ${locLbl}` : ' · On-device ready'}`;
-        if (locLbl) return `${locLbl} · Google ready`;
+        const kids = (typeof isSierraKidsModeActive === 'function') && isSierraKidsModeActive();
+        if (kids && openTasks > 0) return `${openTasks} ${openTasks === 1 ? 'task' : 'tasks'} · Kids Mode (17−)`;
+        if (kids) return 'Kids Mode (17−) · Community Safe';
+        if (openTasks > 0) return `${openTasks} ${openTasks === 1 ? 'task' : 'tasks'} · On-device ready`;
         if (mem.preferredName) return `Helping ${mem.preferredName} · On-device`;
-        return 'On-device · Google ready';
+        return 'On-device · Youth-safe ready';
       }
 
       // ---- v5.9.0-beta.1 Sierra AI 4.0 — Human Personal Virtual Assistant Engine ----
@@ -17254,16 +17257,108 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         sm.location = { enabled: false, lat: null, lon: null, city: '', region: '', label: '', source: '', updatedAt: 0 };
         saveSoon(400);
       }
-      function sierraRefreshLocUi() {
-        const btn = document.getElementById('ai2LocBtn');
-        const lbl = sierraLocationLabel();
+      function isSierraKidsModeLocked() {
+        return Boolean(isMinorUser() || isParentLocked());
+      }
+      function isSierraKidsModeActive() {
+        if (isSierraKidsModeLocked()) return true;
+        return Boolean((state.settings && state.settings.sierraKidsMode) || (state.settings && state.settings.youthSafetyMode));
+      }
+      function sierraKidsGuidelineCheck(raw) {
+        const txt = String(raw || '');
+        if (!txt) return null;
+        const baseWarn = (typeof checkMessageSafety === 'function') ? checkMessageSafety(txt) : null;
+        if (baseWarn) return { cat: 'Safety Shield', msg: baseWarn };
+        if (/\b(you(?:'re|\s+are)\s+(?:so\s+)?(?:ugly|stupid|dumb|worthless|pathetic|fat|loser|trash|annoying)|kill\s+yourself|go\s+die|nobody\s+likes\s+you|hate\s+speech|(?:write|make|draft|post|send|help\s+me\s+(?:write|make|post))\s+(?:a\s+|an\s+|some\s+)?(?:(?:mean|cruel|bullying|bully|hateful|nasty|rude|hurtful|insulting)\s+)+(?:post|message|comment|roast|dm|text|caption|video|reel)|spread\s+(?:a\s+)?rumor|bully\s+(?:him|her|them|someone|my|a)|cyberbully|doxx|expose\s+their\s+(?:address|school|number))\b/i.test(txt)) {
+          return { cat: 'Kindness & Anti-Bullying', msg: 'I can’t help with bullying, insults, rumors, hate speech, or anything meant to hurt someone. Sparzi Community Guidelines keep our space respectful and safe for everyone — especially 17 & under.' };
+        }
+        if (/\b(how\s+to\s+(?:make|build)\s+(?:a\s+)?(?:bomb|gun|weapon|knife|explosive|poison)|shoot\s+up|stab\s+someone|jump\s+someone|beat\s+someone\s+up|shoplift|steal\s+from|hack\s+(?:into|someone|an?\s+account)|break\s+into|hurt\s+animals?)\b/i.test(txt)) {
+          return { cat: 'Violence & Safety', msg: 'I can’t help with violence, weapons, fighting, or unsafe/illegal activities. That breaks Sparzi’s Community Guidelines to protect kids 17 & under.' };
+        }
+        if (/\b(porn|hentai|nsfw|nudes?|naked\s+(?:pics?|photos?|videos?|people)|sexting|explicit\s+(?:content|pics?|story)|hook\s*up|onlyfans|sugar\s+(?:daddy|mommy)|meet\s+(?:a\s+)?stranger\s+(?:alone|secretly)|sneak\s+out\s+to\s+meet|send\s+(?:me\s+)?your\s+(?:snap|number|address|location)\s+secretly)\b/i.test(txt)) {
+          return { cat: 'Age-Appropriate Protection', msg: 'That topic isn’t allowed in **Sierra AI Kids Mode (17 & under)**. Never share private info, photos, or arrange secret meetups with strangers — tell a trusted adult if anyone asks.' };
+        }
+        if (/\b(how\s+to\s+(?:get|buy|hide|make)\s+(?:vapes?|vaping|weed|marijuana|alcohol|beer|vodka|drugs?|pills?)|get\s+(?:drunk|high|wasted)|blackout\s+challenge|choking\s+game|tide\s+pod|benadryl\s+challenge|dangerous\s+dare|skip\s+medication)\b/i.test(txt)) {
+          return { cat: 'Health & Safe Challenges', msg: 'I can’t help with vaping, alcohol, drugs, or dangerous dares/challenges. Kids Mode keeps Sparzi fun, healthy, and safe under our Community Guidelines.' };
+        }
+        if (/\b(catfish\s+someone|impersonate\s+(?:someone|a\s+friend|a\s+teacher)|fake\s+account\s+to\s+(?:trick|scam|bully)|scam\s+people|steal\s+(?:passwords?|money))\b/i.test(txt)) {
+          return { cat: 'Honesty & Trust', msg: 'I can’t help with catfishing, impersonating someone, or scams. Keeping accounts genuine protects everyone in our community.' };
+        }
+        return null;
+      }
+      function refreshSierraKidsUi() {
+        const active = isSierraKidsModeActive();
+        const locked = isSierraKidsModeLocked();
+        const btn = document.getElementById('aiKidsBtn');
         if (btn) {
-          btn.classList.toggle('on', Boolean(lbl));
-          btn.textContent = lbl ? `📍 ${lbl.split(',')[0].slice(0, 12)}` : '📍 Location';
-          btn.setAttribute('aria-label', lbl ? `Location active: ${lbl}. Tap to change.` : 'Enable location for Google search');
+          btn.classList.toggle('on', active);
+          btn.textContent = active ? '🛡️ 17− Safe ON' : '🛡️ Kids Mode';
+          btn.setAttribute('aria-label', active ? (locked ? 'Sierra AI Kids Mode locked on for 17 and under safety' : 'Sierra AI Kids Mode is active') : 'Turn on Sierra AI Kids Mode for 17 and under');
         }
         const sub = document.getElementById('ai2SubHdr');
         if (sub && sierraMode === 'idle') sub.textContent = ai2HeaderStatus();
+      }
+      function openSierraKidsModeModal() {
+        const h = document.getElementById('modalHost');
+        if (!h) return;
+        const locked = isSierraKidsModeLocked();
+        const active = isSierraKidsModeActive();
+        h.hidden = false;
+        h.innerHTML = `<div id="mbg" class="modal-bg"><div class="modal" role="dialog" aria-modal="true" aria-label="Sierra AI Kids Mode for 17 and under">
+          <div class="mhdr" style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:nowrap;">
+            <h2 class="t-s" style="display:flex;align-items:center;gap:6px;margin:0;white-space:nowrap;font-size:15.5px;min-width:0;">🛡️ Sierra AI Kids Mode <span class="pill ${active?'p-em':'p-n'}" style="font-size:9px;padding:1px 6px;flex-shrink:0;">17−</span></h2>
+            <button id="mcl" type="button" aria-label="Close" style="width:32px;height:32px;border-radius:999px;border:1px solid var(--b-sub);background:var(--elev);color:var(--txt);font-size:14px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;">✕</button>
+          </div>
+          <div class="col" style="gap:10px;">
+            <div class="priv-banner" style="margin:0;">
+              <strong>${active ? (locked ? 'Locked ON for your protection' : 'Kids Mode is currently ON') : 'Kids Mode is currently OFF (18+ Account)'}</strong><br/>
+              <span style="font-size:12px;">Built to keep kids <strong>17 years old and younger</strong> safe from anything that breaks Sparzi’s Community Guidelines.</span>
+            </div>
+            <ul style="margin:0;padding-left:18px;font-size:12.5px;line-height:1.5;color:var(--txt2);display:flex;flex-direction:column;gap:4px;">
+              <li>Blocks <strong>bullying, hate speech, rumors &amp; harassment</strong></li>
+              <li>Blocks <strong>threats, violence, weapons &amp; unsafe dares</strong></li>
+              <li>Blocks <strong>grooming, explicit topics &amp; stranger meetups</strong></li>
+              <li>Blocks <strong>vaping, alcohol &amp; drug</strong> encouragement</li>
+              <li>Protects <strong>phone, email, school &amp; location privacy</strong></li>
+              <li>Keeps searches <strong>safe &amp; on-device</strong> (no unverified external links)</li>
+              <li>Shows free, confidential <strong>988 / 741741</strong> crisis support anytime</li>
+            </ul>
+            <div class="rb" style="padding:10px 12px;border-radius:14px;background:var(--deep);border:1px solid var(--b-sub);gap:10px;">
+              <div class="col" style="gap:1px;">
+                <strong style="font-size:13px;">Kids Mode (17 &amp; Under)</strong>
+                <span class="t-m" style="font-size:11px;">${locked ? 'Required ON for ages 17 & under / Parent Lock' : 'Toggle strict youth-safe Community Guidelines filter'}</span>
+              </div>
+              <button id="kmToggle" type="button" role="switch" aria-checked="${active ? 'true' : 'false'}" class="sw ${active ? 'on' : ''}" ${locked ? 'disabled style="opacity:0.62;cursor:not-allowed;"' : ''} aria-label="Toggle Sierra AI Kids Mode"></button>
+            </div>
+            <div class="row wrap" style="gap:8px;">
+              <button id="kmGuideBtn" class="btn btn-s btn-sm" style="flex:1.15;min-width:140px;white-space:nowrap;font-size:12px;" type="button">📜 Guidelines</button>
+              <button id="kmDone" class="btn btn-p btn-sm" style="flex:1;min-width:110px;" type="button">Done</button>
+            </div>
+          </div>
+        </div></div>`;
+        h.querySelector('#mcl').onclick = closeModal;
+        h.querySelector('#kmDone').onclick = closeModal;
+        h.querySelector('#mbg').onclick = (e) => { if (e.target.id === 'mbg') closeModal(); };
+        h.querySelector('#kmGuideBtn').onclick = () => {
+          closeModal();
+          if (typeof openCommunityGuidelinesModal === 'function') openCommunityGuidelinesModal();
+        };
+        const tg = h.querySelector('#kmToggle');
+        if (tg && !locked) {
+          tg.onclick = () => {
+            const next = !isSierraKidsModeActive();
+            state.settings.sierraKidsMode = next;
+            state.settings.youthSafetyMode = next;
+            if (next && typeof sierraClearLocation === 'function') sierraClearLocation();
+            save();
+            refreshSierraKidsUi();
+            toast(next ? '🛡️ Sierra AI Kids Mode (17−) turned ON' : 'Kids Mode turned OFF (standard Safety Shield stays ON)');
+            openSierraKidsModeModal();
+          };
+        }
+      }
+      function sierraRefreshLocUi() {
+        refreshSierraKidsUi();
       }
       function sierraRequestGpsLocation(onDone) {
         if (!navigator.geolocation) {
@@ -17377,6 +17472,31 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           return reply;
         };
 
+        // 0. Sierra AI Kids Mode (17 & Under) Community Guidelines Protection
+        const _kidsActive = (typeof isSierraKidsModeActive === 'function') && isSierraKidsModeActive();
+        if (/(hurt myself|suicide|self.?harm|kill myself|end my life|want to die)/.test(t)) {
+          return finish('support_crisis', {
+            text: `Hey${nmTag} — I’m really glad you spoke up, and you don’t have to carry this alone. You matter more than you know.
+
+Please talk to a trusted adult, parent, school counselor, or close friend right now, or call/text **988** (free, private, 24/7 support in the US & Canada — or text **HOME to 741741**).`,
+            action: { type: 'open_guidelines', label: '📜 Safety & Guidelines' },
+            followUps: ['Can we talk softly?', 'Safety tips']
+          }, { mood: 'distress' });
+        }
+        const _kidWarn = sierraKidsGuidelineCheck(textRaw);
+        if (_kidWarn && (_kidsActive || _kidWarn.cat === 'Safety Shield' || _kidWarn.cat === 'Violence & Safety' || _kidWarn.cat === 'Age-Appropriate Protection')) {
+          return finish('kids_shield', {
+            text: `🛡️ **${_kidWarn.cat}**${nmTag}
+
+${_kidWarn.msg}
+
+If someone is making you feel unsafe, tell a trusted adult or report it right away.`,
+            action: { type: 'open_guidelines', label: '📜 Community Guidelines' },
+            action2: { type: 'open_kids_mode', label: '🛡️ Kids Mode Info' },
+            followUps: ['Give me a fun post idea', 'Tell me a fun fact', 'Safety tips']
+          });
+        }
+
         // 1. Safety & Privacy Shield (fail-safe youth protection)
         if (sierraHasPii(textRaw)) {
           return finish('safety', {
@@ -17393,7 +17513,19 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           }, { mood: 'distress' });
         }
 
-        // 1.5 Location & Google Web / Maps Search
+        // 1.5 Location & Google Web / Maps Search (restricted in Kids Mode 17 & under)
+        if (_kidsActive && (/(use my location|turn on location|enable location|share my location|update my location|change my location|where am i|what(?:'s| is) my location|my current location)/.test(t) || /^(?:my location is|set (?:my )?location to|i(?:'m| am) located in|i live in)\s+/i.test(textRaw) || /^(?:please\s+)?(?:search\s+(?:on\s+)?google|google\s+|look\s+up\s+|search\s+(?:the\s+)?web|find\s+on\s+google|web\s+search)/i.test(textRaw))) {
+          return finish('kids_loc_block', {
+            text: `🛡️ **Kids Mode (17 & Under) Protection**${nmTag}
+
+To keep your privacy and safety protected, location sharing and unverified external Google links are turned **off** in Kids Mode.
+
+I can still help right here with **safe post ideas, homework math, unit conversions, reminders, notes, fun facts, and 20s Reel scripts**!`,
+            action: { type: 'open_kids_mode', label: '🛡️ Kids Mode Info' },
+            action2: { type: 'open_guidelines', label: '📜 Community Guidelines' },
+            followUps: ['Give me a post idea', 'Tell me a fun fact', 'Help with math']
+          });
+        }
         if (/(clear|turn off|disable|remove|stop using)\s+(?:my\s+)?location/.test(t)) {
           sierraClearLocation();
           sierraRefreshLocUi();
@@ -18182,8 +18314,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
               </div>
             </div>
             <div class="row" style="gap:6px;flex-shrink:0;">
-              <button id="ai2LocBtn" class="chip ${sierraLocationLabel()?'on':''}" style="min-height:32px;font-size:11px;padding:0 9px;max-width:108px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" type="button" aria-label="${sierraLocationLabel()?`Location active: ${esc(sierraLocationLabel())}`:'Enable location for Google search'}">${sierraLocationLabel()?`📍 ${esc(sierraLocationLabel().split(',')[0].slice(0,11))}`:'📍 Location'}</button>
-              <button id="aiReset" class="chip" style="min-height:32px;font-size:11px;padding:0 10px;" type="button">Reset</button>
+              <button id="aiKidsBtn" class="chip ${isSierraKidsModeActive()?'on':''}" style="min-height:32px;font-size:11px;padding:0 11px;white-space:nowrap;" type="button" aria-label="${isSierraKidsModeActive()?'Sierra AI Kids Mode active for 17 and under':'Turn on Sierra AI Kids Mode for 17 and under'}">${isSierraKidsModeActive()?'🛡️ 17− Safe ON':'🛡️ Kids Mode'}</button>
             </div>
           </div>
 
@@ -18229,8 +18360,10 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           root.querySelectorAll('[data-aif]').forEach(b => b.onclick = () => sendPrompt(b.getAttribute('data-aif')));
           const runAiAction = (act) => {
             if (!act) return;
-            if (act.type === 'open_url') { sierraOpenSafeUrl(act.url); toast('Opened Google in a new tab!'); }
-            else if (act.type === 'enable_location') { sierraOpenLocationModal(() => sierraRefreshLocUi()); }
+            if (act.type === 'open_url') { if (isSierraKidsModeActive()) { openSierraKidsModeModal(); toast('External links are off in Kids Mode (17−)'); } else { sierraOpenSafeUrl(act.url); toast('Opened Google in a new tab!'); } }
+            else if (act.type === 'open_guidelines') { if (typeof openCommunityGuidelinesModal === 'function') openCommunityGuidelinesModal(); }
+            else if (act.type === 'open_kids_mode') { if (typeof openSierraKidsModeModal === 'function') openSierraKidsModeModal(); }
+            else if (act.type === 'enable_location') { if (isSierraKidsModeActive()) openSierraKidsModeModal(); else sierraOpenLocationModal(() => sierraRefreshLocUi()); }
             else if (act.type === 'use_draft') { draft.body = act.draftBody || draft.body; draft.tags = act.tags || draft.tags; if (!draft.media && act.tone) draft.tone = act.tone; go('create'); toast('Draft copied to Create Post'); }
             else if (act.type === 'use_poll') { draft.pollOn = true; draft.pq = act.pollQ || ''; draft.po1 = act.pollO1 || ''; draft.po2 = act.pollO2 || ''; draft.tags = act.tags || draft.tags; go('create'); toast('Poll loaded into Create Post!'); }
             else if (act.type === 'use_tags') { draft.tags = act.tags || draft.tags; go('create'); toast('Hashtags added to Create Post'); }
@@ -18372,17 +18505,8 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         _aiInpEl.onkeydown = (e) => { if (e.key === 'Enter') sendPrompt(_aiInpEl.value); };
         vp.querySelector('#aiSend').onclick = () => sendPrompt(_aiInpEl.value);
 
-        const _locBtn = vp.querySelector('#ai2LocBtn');
-        if (_locBtn) _locBtn.onclick = () => sierraOpenLocationModal(() => sierraRefreshLocUi());
-        vp.querySelector('#aiReset').onclick = () => {
-          _sierraActiveStream = null;
-          stopAllSierraTimers();
-          setSierraBubbleState('idle');
-          state.aiMsgs = [freshState().aiMsgs[0]];
-          save();
-          rAi(vp);
-          toast('Chat reset — saved reminders, notes & location kept');
-        };
+        const _kidsBtn = vp.querySelector('#aiKidsBtn');
+        if (_kidsBtn) _kidsBtn.onclick = () => openSierraKidsModeModal();
 
         renderChat();
       }
