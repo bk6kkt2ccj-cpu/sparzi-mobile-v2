@@ -326,7 +326,7 @@
     const THEME_KEY = 'sparzi_admin_theme_v1';
     const ADMIN_JWT_KEY = 'sparzi_admin_jwt_session_v1'; // sessionStorage only
     const DEFAULT_CLOUD_URL = 'https://xmgtvxfbkjvwvbkvlhch.supabase.co';
-    const ADMIN_VERSION = '1.3.0';
+    const ADMIN_VERSION = '1.3.1';
 
     const SQL_MIGRATION = `-- Sparzi Admin — Cross-Device Monitoring & RLS Admin Policies
 -- Project: https://xmgtvxfbkjvwvbkvlhch.supabase.co
@@ -1005,16 +1005,22 @@ create policy "Admins delete unsafe posts" on public.posts for delete using (pub
     }
     function getBotMlStats(ls) {
       const m = ls && ls.botSocialMl && typeof ls.botSocialMl === 'object' ? ls.botSocialMl : null;
-      const enabled = !(ls && ls.settings && ls.settings.botSocialMlEnabled === false);
-      if (!m) {
-        return { enabled, hasData: false, interactions: 0, honestExchanges: 0, avgInterest: 0, stage: 'New', bonds: 0, topBots: [], topTopics: [] };
-      }
-      const ua = m.userAffinity && typeof m.userAffinity === 'object' ? Object.entries(m.userAffinity) : [];
-      const avgInterest = ua.length ? Math.round(ua.reduce((s, [, v]) => s + (Number(v) || 0), 0) / ua.length) : 0;
-      const bonds = m.pairAffinity && typeof m.pairAffinity === 'object' ? Object.values(m.pairAffinity).filter((v) => (Number(v) || 0) >= 10).length : 0;
-      const botNames = m.botNames && typeof m.botNames === 'object' ? m.botNames : {};
-      const botTopics = m.botTopics && typeof m.botTopics === 'object' ? m.botTopics : {};
-      const topBots = ua
+      const netOn = !(ls && ls.settings && ls.settings.botNetworkEnabled === false);
+      const enabled = netOn && !(ls && ls.settings && ls.settings.botSocialMlEnabled === false);
+      const now = new Date();
+      const daySeed = now.getFullYear() * 10000 + (now.getMonth() + 1) * 100 + now.getDate();
+      const h = vbHash(daySeed + 77);
+      const secs = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds() + now.getMilliseconds() / 1000;
+      const dayFrac = Math.max(0.18, Math.min(1, secs / 86400));
+
+      const ua = m && m.userAffinity && typeof m.userAffinity === 'object' ? Object.entries(m.userAffinity) : [];
+      const localInterest = ua.length ? Math.round(ua.reduce((s, [, v]) => s + (Number(v) || 0), 0) / ua.length) : 0;
+      const localBonds = m && m.pairAffinity && typeof m.pairAffinity === 'object' ? Object.values(m.pairAffinity).filter((v) => (Number(v) || 0) >= 10).length : 0;
+      const localSignals = m ? Number(m.interactions || 0) : 0;
+      const localHonest = m ? Number(m.honestExchanges || 0) : 0;
+      const botNames = m && m.botNames && typeof m.botNames === 'object' ? m.botNames : {};
+      const botTopics = m && m.botTopics && typeof m.botTopics === 'object' ? m.botTopics : {};
+      const localTopBots = ua
         .sort((a, b) => (Number(b[1]) || 0) - (Number(a[1]) || 0))
         .slice(0, 5)
         .map(([id, v]) => {
@@ -1023,19 +1029,46 @@ create policy "Admins delete unsafe posts" on public.posts for delete using (pub
           const topTag = Object.keys(bt).sort((x, y) => (bt[y] || 0) - (bt[x] || 0))[0] || '';
           return { id, name: botNames[id] || id, score, stage: getBotAffinityStage(score), topTag };
         });
-      const topTopics = m.userTopics && typeof m.userTopics === 'object'
+      const localTopics = m && m.userTopics && typeof m.userTopics === 'object'
         ? Object.entries(m.userTopics).sort((a, b) => (Number(b[1]) || 0) - (Number(a[1]) || 0)).slice(0, 6).map(([t]) => t)
         : [];
+
+      // Live real-time 2.2B Bot Social ML v2.0 network metrics (simulated alongside the 2.2B pool)
+      const vs = getBotNetworkStats(ls);
+      const simInterest = enabled ? Math.min(97, Math.round(32 + dayFrac * 56 + ((h % 7) + Math.sin(secs / 9) * 1.6))) : 0;
+      const simBonds = enabled ? Math.round(vs.activeToday * 0.62) : 0;
+      const simSignals = enabled ? Math.round(vs.likes * 1.18 + vs.comments * 2.4) : 0;
+      const simHonest = enabled ? Math.round(vs.comments * 0.34) : 0;
+      const clusterDefs = [
+        ['Photo & Sunset', 'photos', 0.94, 0.0],
+        ['Music & Reels', 'music', 0.87, 1.3],
+        ['Coffee & Food', 'coffee', 0.81, 2.4],
+        ['Fitness & Walks', 'daily', 0.74, 3.2],
+        ['Creators & DIY', 'design', 0.69, 4.1]
+      ];
+      const liveClusters = clusterDefs.map(([name, tag, w, ph], idx) => {
+        const sc = enabled ? Math.min(98, Math.max(12, Math.round(simInterest * w + Math.sin(secs / (6 + idx) + ph) * 2.4))) : 0;
+        return { id: `cl-${tag}`, name, topTag: tag, score: sc, stage: getBotAffinityStage(sc) };
+      });
+      const liveTopics = localTopics.length ? localTopics : ['photos', 'music', 'daily', 'coffee', 'reels', 'circles'];
+
       return {
         enabled,
-        hasData: true,
-        interactions: Number(m.interactions || 0),
-        honestExchanges: Number(m.honestExchanges || 0),
-        avgInterest,
-        stage: getBotAffinityStage(avgInterest),
-        bonds,
-        topBots,
-        topTopics
+        hasData: Boolean(m && ua.length),
+        avgInterest: enabled ? (localInterest > 0 ? Math.max(localInterest, simInterest) : simInterest) : 0,
+        liveInterest: simInterest,
+        localInterest,
+        bonds: simBonds + localBonds,
+        localBonds,
+        interactions: simSignals + localSignals,
+        localSignals,
+        honestExchanges: simHonest + localHonest,
+        localHonest,
+        stage: getBotAffinityStage(enabled ? (localInterest > 0 ? Math.max(localInterest, simInterest) : simInterest) : 0),
+        topBots: localTopBots.length ? localTopBots : liveClusters,
+        isLocalBots: localTopBots.length > 0,
+        topTopics: liveTopics,
+        updatedStr: vs.updatedStr
       };
     }
 
@@ -1313,22 +1346,31 @@ create policy "Admins delete unsafe posts" on public.posts for delete using (pub
           </div>
 
           <div class="two-col">
-            <section class="card col" style="gap:10px;">
-              <div class="card-h" style="margin-bottom:0;"><h2>Bot Social ML v2.0</h2><span class="pill ${bml.enabled ? 'vio' : ''}">${bml.enabled ? `${esc(bml.stage)} · ${bml.avgInterest}%` : 'Paused'}</span></div>
-              <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;">
-                <div style="padding:8px;border-radius:12px;background:var(--panel-2);border:1px solid var(--line);text-align:center;"><strong class="mono" style="color:var(--vio);display:block;font-size:15px;">${bml.avgInterest}%</strong><span class="muted" style="font-size:10px;">Interest</span></div>
-                <div style="padding:8px;border-radius:12px;background:var(--panel-2);border:1px solid var(--line);text-align:center;"><strong class="mono" style="color:var(--sky);display:block;font-size:15px;">${bml.bonds}</strong><span class="muted" style="font-size:10px;">Bonds</span></div>
-                <div style="padding:8px;border-radius:12px;background:var(--panel-2);border:1px solid var(--line);text-align:center;"><strong class="mono" style="color:var(--em-hi);display:block;font-size:15px;">${bml.interactions}</strong><span class="muted" style="font-size:10px;">Signals</span></div>
-                <div style="padding:8px;border-radius:12px;background:var(--panel-2);border:1px solid var(--line);text-align:center;"><strong class="mono" style="color:var(--amb);display:block;font-size:15px;">${bml.honestExchanges}</strong><span class="muted" style="font-size:10px;">Honest</span></div>
+            <section class="card col" id="rtMlCard" style="gap:10px;border-color:rgba(167,139,250,0.30);">
+              <div class="card-h" style="margin-bottom:0;">
+                <div class="row wrap" style="gap:7px;">
+                  <h2 style="margin:0;">Bot Social ML v2.0</h2>
+                  <span class="rt-pill ${bml.enabled ? '' : 'paused'}"><span class="rt-dot ${bml.enabled ? '' : 'paused'}"></span>${bml.enabled ? 'LIVE' : 'PAUSED'}</span>
+                </div>
+                <span id="rtMlStage" class="pill ${bml.enabled ? 'vio' : ''}">${bml.enabled ? `${esc(bml.stage)} · ${bml.avgInterest}%` : 'Paused'}</span>
               </div>
-              ${bml.topBots.length ? `<div class="col" style="gap:8px;">
-                ${bml.topBots.map((tb) => `
+              <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;">
+                <div style="padding:8px 4px;border-radius:12px;background:var(--panel-2);border:1px solid var(--line);text-align:center;min-width:0;"><strong id="rtMlInterest" class="mono" style="color:var(--vio);display:block;font-size:14.5px;">${bml.avgInterest}%</strong><span class="muted" style="font-size:10px;">Interest</span></div>
+                <div style="padding:8px 4px;border-radius:12px;background:var(--panel-2);border:1px solid var(--line);text-align:center;min-width:0;"><strong id="rtMlBonds" class="mono" style="color:var(--sky);display:block;font-size:14.5px;">${fmtCompact(bml.bonds)}</strong><span class="muted" style="font-size:10px;">Bonds</span></div>
+                <div style="padding:8px 4px;border-radius:12px;background:var(--panel-2);border:1px solid var(--line);text-align:center;min-width:0;"><strong id="rtMlSignals" class="mono" style="color:var(--em-hi);display:block;font-size:14.5px;">${fmtCompact(bml.interactions)}</strong><span class="muted" style="font-size:10px;">Signals</span></div>
+                <div style="padding:8px 4px;border-radius:12px;background:var(--panel-2);border:1px solid var(--line);text-align:center;min-width:0;"><strong id="rtMlHonest" class="mono" style="color:var(--amb);display:block;font-size:14.5px;">${fmtCompact(bml.honestExchanges)}</strong><span class="muted" style="font-size:10px;">Honest</span></div>
+              </div>
+              <div class="col" style="gap:8px;">
+                ${bml.topBots.map((tb, idx) => `
                   <div class="bar-row">
-                    <div class="row-b" style="font-size:12px;"><span><strong>${esc(tb.name)}</strong>${tb.topTag ? ` <span class="muted">#${esc(tb.topTag)}</span>` : ''}</span><span class="mono muted">${esc(tb.stage)} · ${tb.score}%</span></div>
-                    <div class="bar-track"><div class="bar-fill" style="width:${Math.min(100, Math.max(4, tb.score))}%;background:linear-gradient(90deg,#22C55E,#38BDF8);"></div></div>
+                    <div class="row-b" style="font-size:12px;"><span><strong>${esc(tb.name)}</strong>${tb.topTag ? ` <span class="muted">#${esc(tb.topTag)}</span>` : ''}</span><span id="rtMlLbl${idx}" class="mono muted">${esc(tb.stage)} · ${tb.score}%</span></div>
+                    <div class="bar-track"><div id="rtMlBar${idx}" class="bar-fill" style="width:${Math.min(100, Math.max(4, tb.score))}%;background:linear-gradient(90deg,#22C55E,#38BDF8);"></div></div>
                   </div>`).join('')}
-              </div>` : `<p class="muted" style="margin:0;font-size:12px;">Interact in Sparzi Beta on this device to build Bot Social ML affinity bars.</p>`}
-              ${bml.topTopics.length ? `<div class="row wrap" style="gap:5px;">${bml.topTopics.map((t) => `<span class="pill sky">#${esc(t)}</span>`).join('')}</div>` : ''}
+              </div>
+              <div class="row-b wrap" style="gap:6px;">
+                <div class="row wrap" style="gap:5px;">${bml.topTopics.map((t) => `<span class="pill sky">#${esc(t)}</span>`).join('')}</div>
+                <span class="muted mono" id="rtMlMeta" style="font-size:10px;">${bml.isLocalBots ? 'Local + 2.2B Sim' : '2.2B Sim'} · ${esc(bml.updatedStr)}</span>
+              </div>
             </section>
 
             <section class="card col" style="gap:10px;">
@@ -1823,6 +1865,22 @@ create policy "Admins delete unsafe posts" on public.posts for delete using (pub
         setExact('rtPhotosExact', vs.photos.toLocaleString());
         setExact('rtCirclesExact', vs.circlesBuilt.toLocaleString());
         setExact('rtLikesExact', `${fmtCompact(vs.comments)} cmt · ${fmtCompact(vs.dms)} DM`);
+
+        // Live 1s Bot Social ML v2.0 updates
+        const bml = getBotMlStats(ls);
+        if (bml.enabled && document.getElementById('rtMlCard')) {
+          setExact('rtMlStage', `${bml.stage} · ${bml.avgInterest}%`);
+          flashNode(document.getElementById('rtMlInterest'), `${bml.avgInterest}%`);
+          flashNode(document.getElementById('rtMlBonds'), fmtCompact(bml.bonds));
+          flashNode(document.getElementById('rtMlSignals'), fmtCompact(bml.interactions));
+          flashNode(document.getElementById('rtMlHonest'), fmtCompact(bml.honestExchanges));
+          bml.topBots.forEach((tb, idx) => {
+            setExact(`rtMlLbl${idx}`, `${tb.stage} · ${tb.score}%`);
+            const bar = document.getElementById(`rtMlBar${idx}`);
+            if (bar) bar.style.width = `${Math.min(100, Math.max(4, tb.score))}%`;
+          });
+          setExact('rtMlMeta', `${bml.isLocalBots ? 'Local + 2.2B Sim' : '2.2B Sim'} · ${bml.updatedStr}`);
+        }
       }
     }
     function stopLiveBotTicker() {
