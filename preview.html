@@ -2997,7 +2997,7 @@
   <div class="stage">
     <div id="frame" class="frame" role="application" aria-label="Sparzi Mobile 2.0">
       <header id="topbar" class="topbar" hidden></header>
-      <div id="demobar" class="demo-bar" hidden aria-hidden="true">BETA v5.16.0-beta.1 · Spark Engine v1.8</div>
+      <div id="demobar" class="demo-bar" hidden aria-hidden="true">BETA v5.16.1-beta.1 · Spark Engine v1.8</div>
       <div id="ptr" class="ptr" aria-live="polite" hidden><span class="ptr-pill"><span id="ptrRing" class="ptr-ring"><span id="ptrIco" class="ptr-ico" aria-hidden="true"><svg width="16" height="14" viewBox="0 0 120 104" aria-hidden="true"><defs><linearGradient id="ptrSbT" x1="0" y1="0" x2="1" y2="0.6"><stop offset="0%" stop-color="#00C6FF"/><stop offset="55%" stop-color="#0066FF"/><stop offset="100%" stop-color="#1CE84A"/></linearGradient><linearGradient id="ptrSgB" x1="0" y1="0.2" x2="1" y2="0.8"><stop offset="0%" stop-color="#0077FF"/><stop offset="50%" stop-color="#0CC43B"/><stop offset="100%" stop-color="#6BFF63"/></linearGradient></defs><path d="M92 24C80 12 46 10 27 25C16 33 17 48 31 54C42 58 63 59 73 63C66 49 48 48 42 42C37 37 44 29 59 29C71 29 83 32 90 36C96 31 95 27 92 24Z" fill="url(#ptrSbT)"/><path d="M25 78C39 92 73 94 92 78C103 68 101 52 85 46C73 41 53 41 44 37C51 52 70 53 77 60C82 65 75 74 59 74C46 74 34 70 26 65C20 71 21 75 25 78Z" fill="url(#ptrSgB)"/><path class="ptr-logo-star" d="M96 4 L99.5 16.5 L112 20 L99.5 23.5 L96 36 L92.5 23.5 L80 20 L92.5 16.5 Z"/></svg></span></span><span id="ptrTxt">Pull down to refresh…</span></span></div>
       <main id="vp" class="vp"></main>
       <nav id="tabbar" class="tabbar" aria-label="Primary tabs" hidden></nav>
@@ -3012,7 +3012,6 @@
       const KEY = 'sparzi_mobile_v2_preview_state';
       // ---- v2.2.6 Account Vault (PBKDF2-SHA256 local + Supabase Cloud Auth ready) ----
       const ACCT_KEY = 'sparzi_mobile_v2_accounts_v1';
-      const ADMIN_PIN_KEY = 'sparzi_mobile_v2_admin_pin_v1';
       const CLOUD_KEY_OVERRIDE = 'sparzi_mobile_v2_cloud_cfg_v1';
       const CLOUD_CFG = (() => {
         const base = window.SPARZI_CLOUD_CONFIG || { url: 'https://xmgtvxfbkjvwvbkvlhch.supabase.co', anonKey: '' };
@@ -6256,452 +6255,6 @@
         draw();
       }
 
-      function getAdminPinRecord() {
-        try {
-          const rec = JSON.parse(localStorage.getItem(ADMIN_PIN_KEY) || 'null');
-          return (rec && rec.pinHash && rec.pinSalt) ? rec : null;
-        } catch { return null; }
-      }
-      function collectPlatformUsers(cloudList = []) {
-        const vault = loadVault();
-        const blocked = new Set(state.blocked || []);
-        const muted = new Set(state.muted || []);
-        const rows = [];
-        const seenHandles = new Set();
-        const postCountByUid = {};
-        const postCountByHandle = {};
-        (state.posts || []).forEach(pt => {
-          if (!pt) return;
-          if (pt.authorId) postCountByUid[pt.authorId] = (postCountByUid[pt.authorId] || 0) + 1;
-          if (pt.handle) { const hh = String(pt.handle).toLowerCase(); postCountByHandle[hh] = (postCountByHandle[hh] || 0) + 1; }
-        });
-
-        // 1. Live Cloud profiles (Supabase)
-        if (Array.isArray(cloudList)) {
-          cloudList.forEach(cp => {
-            if (!cp || !cp.handle) return;
-            const hh = String(cp.handle).toLowerCase();
-            seenHandles.add(hh);
-            rows.push({
-              id: cp.id || `cloud-${hh}`,
-              displayName: cp.display_name || cp.handle,
-              handle: hh,
-              initials: cp.initials || String(cp.display_name || cp.handle).slice(0, 2).toUpperCase(),
-              color: cp.avatar_color || '#0284C7',
-              source: 'cloud',
-              isYouth: false,
-              hasParentPin: false,
-              posts: postCountByUid[cp.id] || postCountByHandle[hh] || 0,
-              createdAt: cp.created_at || '',
-              blocked: blocked.has(cp.id),
-              muted: muted.has(cp.id)
-            });
-          });
-        }
-
-        // 2. Real device accounts from Account Vault (NEVER expose salt/hash/pinHash!)
-        Object.keys(vault).forEach(k => {
-          const rec = vault[k];
-          if (!rec || typeof rec !== 'object') return;
-          const hh = String(rec.handle || k).toLowerCase();
-          if (seenHandles.has(hh)) return;
-          seenHandles.add(hh);
-          const snapUser = (rec.snapshot && rec.snapshot.user) ? rec.snapshot.user : ((state.user && String(state.user.handle || '').toLowerCase() === hh) ? state.user : null);
-          const uid = (snapUser && snapUser.id) || rec.uid || `acct-${hh}`;
-          const band = (snapUser && snapUser.ageBand) || rec.ageBand || '';
-          const ageY = (snapUser && snapUser.ageYears) || rec.ageYears || null;
-          const isYouth = band === 'teen_13_15' || band === 'teen_16_17' || (Number.isFinite(Number(ageY)) && Number(ageY) > 0 && Number(ageY) < 18);
-          const hasPin = Boolean(snapUser && snapUser.parentControls && snapUser.parentControls.enabled && snapUser.parentControls.pinHash);
-          const isCurrent = Boolean(state.user && String(state.user.handle || '').toLowerCase() === hh);
-          rows.push({
-            id: uid,
-            displayName: (snapUser && snapUser.displayName) || rec.displayName || hh,
-            handle: hh,
-            initials: (snapUser && snapUser.initials) || String(rec.displayName || hh).slice(0, 2).toUpperCase(),
-            color: (snapUser && snapUser.avatarColor) || '#16A34A',
-            source: 'device',
-            isCurrent,
-            isYouth,
-            ageLabel: Number.isFinite(Number(ageY)) && Number(ageY) > 0 ? `Age ${ageY}` : (isYouth ? '17−' : ''),
-            hasParentPin: hasPin,
-            posts: postCountByUid[uid] || postCountByHandle[hh] || 0,
-            createdAt: rec.createdAt || rec.updatedAt || '',
-            blocked: blocked.has(uid),
-            muted: muted.has(uid)
-          });
-        });
-
-        // If currently signed-in custom account wasn't in vault yet, include it cleanly
-        if (state.user && state.user.handle) {
-          const hh = String(state.user.handle).toLowerCase();
-          if (!seenHandles.has(hh)) {
-            seenHandles.add(hh);
-            const band = state.user.ageBand || '';
-            const ageY = state.user.ageYears || null;
-            const isYouth = band === 'teen_13_15' || band === 'teen_16_17' || (Number.isFinite(Number(ageY)) && Number(ageY) > 0 && Number(ageY) < 18);
-            rows.push({
-              id: state.user.id || `acct-${hh}`,
-              displayName: state.user.displayName || hh,
-              handle: hh,
-              initials: state.user.initials || hh.slice(0, 2).toUpperCase(),
-              color: state.user.avatarColor || '#16A34A',
-              source: 'device',
-              isCurrent: true,
-              isYouth,
-              ageLabel: Number.isFinite(Number(ageY)) && Number(ageY) > 0 ? `Age ${ageY}` : (isYouth ? '17−' : ''),
-              hasParentPin: Boolean(state.user.parentControls && state.user.parentControls.enabled && state.user.parentControls.pinHash),
-              posts: postCountByUid[state.user.id] || postCountByHandle[hh] || 0,
-              createdAt: state.user.termsAcceptedAt || '',
-              blocked: blocked.has(state.user.id),
-              muted: muted.has(state.user.id)
-            });
-          }
-        }
-
-        // 3. Simulated bot personas
-        (typeof DIRECTORY !== 'undefined' ? DIRECTORY : []).forEach(b => {
-          if (!b || !b.handle) return;
-          const hh = String(b.handle).toLowerCase();
-          if (seenHandles.has(hh)) return;
-          rows.push({
-            id: b.id,
-            displayName: b.displayName || hh,
-            handle: hh,
-            initials: b.initials || hh.slice(0, 2).toUpperCase(),
-            color: b.color || '#2563EB',
-            source: 'bot',
-            isYouth: false,
-            hasParentPin: false,
-            posts: postCountByUid[b.id] || postCountByHandle[hh] || 0,
-            createdAt: '',
-            blocked: blocked.has(b.id),
-            muted: muted.has(b.id)
-          });
-        });
-        return rows;
-      }
-      function openPlatformMonitorModal() {
-        const h = document.getElementById('modalHost');
-        if (!h) return;
-        let unlocked = false;
-        let tab = 'users'; // 'users' | 'reports' | 'cloud'
-        let filter = 'all'; // 'all' | 'device' | 'cloud' | 'bot'
-        let query = '';
-        let err = '';
-        let note = '';
-        let cloudRows = [];
-        let cloudStatus = hasCloudAuth() ? 'Ready to sync' : 'Not connected (local-only beta)';
-        let syncing = false;
-        let pinAttempts = 0;
-
-        const syncCloud = async () => {
-          if (!hasCloudAuth()) {
-            cloudStatus = 'Not connected — add Supabase anonKey in Cloud & Export';
-            draw();
-            return;
-          }
-          syncing = true;
-          cloudStatus = 'Fetching live cloud users…';
-          draw();
-          try {
-            const res = await fetch(`${CLOUD_CFG.url}/rest/v1/profiles?select=id,display_name,handle,initials,avatar_color,created_at&order=created_at.desc&limit=200`, {
-              headers: { apikey: CLOUD_CFG.anonKey }
-            });
-            if (!res.ok) {
-              cloudStatus = `Cloud error (HTTP ${res.status}) — verify anonKey & RLS policies`;
-              cloudRows = [];
-            } else {
-              const data = await res.json();
-              cloudRows = Array.isArray(data) ? data : [];
-              cloudStatus = `Synced ${cloudRows.length} live cloud ${cloudRows.length===1?'user':'users'} ✓`;
-            }
-          } catch (ex) {
-            cloudStatus = 'Could not reach Supabase right now (check connection).';
-          }
-          syncing = false;
-          draw();
-        };
-
-        const fmtShortDate = (iso) => {
-          if (!iso) return '—';
-          try { return new Date(iso).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }); }
-          catch { return '—'; }
-        };
-
-        const draw = () => {
-          const pinRec = getAdminPinRecord();
-          h.hidden = false;
-          if (!pinRec) {
-            h.innerHTML = `<div class="modal-bg" id="mbg"><div class="modal" role="dialog" aria-modal="true" aria-label="Set up Platform User Monitor" style="max-height:88vh;overflow-y:auto;">
-              <div class="mhdr" style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:nowrap;">
-                <h2 class="t-s" style="margin:0;white-space:nowrap;font-size:15.5px;">📊 Platform User Monitor</h2>
-                <button id="mcl" type="button" aria-label="Close" style="width:32px;height:32px;border-radius:999px;border:1px solid var(--b-sub);background:var(--elev);color:var(--txt);font-size:14px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;">✕</button>
-              </div>
-              <div class="col" style="gap:10px;">
-                ${err ? `<div class="err" role="alert">${esc(err)}</div>` : ''}
-                <p class="t-2" style="font-size:13px;">Create a <strong>4-digit Admin Monitor PIN</strong> so only you can view platform accounts, safety reports, and cloud sync settings on this device.</p>
-                <div class="row" style="gap:6px;">
-                  <input id="admPin1" class="inp grow" type="password" inputmode="numeric" maxlength="4" placeholder="4-digit PIN" autocomplete="off" style="min-height:42px;text-align:center;font-size:13px;letter-spacing:0.5px;"/>
-                  <input id="admPin2" class="inp grow" type="password" inputmode="numeric" maxlength="4" placeholder="Confirm PIN" autocomplete="off" style="min-height:42px;text-align:center;font-size:13px;letter-spacing:0.5px;"/>
-                </div>
-                <button id="admSetBtn" class="btn btn-p btn-w" type="button">Create Admin PIN &amp; Open Monitor</button>
-                <p class="t-m" style="font-size:11px;text-align:center;">Encrypted on this device with salted PBKDF2-SHA256.</p>
-              </div>
-            </div></div>`;
-            h.querySelector('#mcl').onclick = closeModal;
-            h.querySelector('#mbg').onclick = (e) => { if (e.target.id === 'mbg') closeModal(); };
-            h.querySelector('#admSetBtn').onclick = async () => {
-              const p1 = String(h.querySelector('#admPin1')?.value || '').trim();
-              const p2 = String(h.querySelector('#admPin2')?.value || '').trim();
-              if (!/^\d{4}$/.test(p1)) { err = 'Enter a 4-digit numeric Admin PIN.'; draw(); return; }
-              if (p1 !== p2) { err = 'Both 4-digit Admin PINs must match.'; draw(); return; }
-              const salt = window.crypto.getRandomValues(new Uint8Array(16));
-              const hash = await derivePwHash(p1, salt);
-              localStorage.setItem(ADMIN_PIN_KEY, JSON.stringify({ pinSalt: bufToB64(salt), pinHash: bufToB64(hash), createdAt: new Date().toISOString() }));
-              err = ''; unlocked = true;
-              toast('📊 Admin Monitor PIN created!');
-              draw();
-              if (hasCloudAuth()) syncCloud();
-            };
-            return;
-          }
-
-          if (!unlocked) {
-            h.innerHTML = `<div class="modal-bg" id="mbg"><div class="modal" role="dialog" aria-modal="true" aria-label="Unlock Platform User Monitor" style="max-height:88vh;overflow-y:auto;">
-              <div class="mhdr" style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:nowrap;">
-                <h2 class="t-s" style="margin:0;white-space:nowrap;font-size:15.5px;">📊 Platform User Monitor</h2>
-                <button id="mcl" type="button" aria-label="Close" style="width:32px;height:32px;border-radius:999px;border:1px solid var(--b-sub);background:var(--elev);color:var(--txt);font-size:14px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;">✕</button>
-              </div>
-              <div class="col" style="gap:10px;">
-                ${err ? `<div class="err" role="alert">${esc(err)}</div>` : ''}
-                <p class="t-2" style="font-size:13px;">Enter your <strong>4-digit Admin Monitor PIN</strong> to view accounts, safety reports, and cloud monitoring.</p>
-                <div class="row" style="gap:6px;">
-                  <input id="admUnlockIn" class="inp grow" type="password" inputmode="numeric" maxlength="4" placeholder="••••" autocomplete="off" style="min-height:42px;text-align:center;font-size:18px;letter-spacing:6px;"/>
-                  <button id="admUnlockBtn" class="btn btn-p" type="button" style="min-height:42px;padding:0 18px;flex-shrink:0;">Unlock</button>
-                </div>
-                <p class="t-m" style="font-size:11px;text-align:center;">Verified locally using salted PBKDF2-SHA256.</p>
-              </div>
-            </div></div>`;
-            h.querySelector('#mcl').onclick = closeModal;
-            h.querySelector('#mbg').onclick = (e) => { if (e.target.id === 'mbg') closeModal(); };
-            const uInp = h.querySelector('#admUnlockIn');
-            const tryUnlock = async () => {
-              const pin = String(uInp?.value || '').trim();
-              if (!/^\d{4}$/.test(pin)) { err = 'Enter the 4-digit numeric Admin PIN.'; draw(); return; }
-              const ub = h.querySelector('#admUnlockBtn');
-              if (ub) { ub.disabled = true; ub.textContent = 'Checking…'; }
-              try {
-                const comp = await derivePwHash(pin, b64ToBuf(pinRec.pinSalt));
-                if (!timingSafeEq(comp, b64ToBuf(pinRec.pinHash))) {
-                  pinAttempts++;
-                  err = pinAttempts >= 3 ? 'Incorrect Admin PIN (3+ tries). Double-check the PIN you created.' : 'Incorrect Admin PIN.';
-                  draw(); return;
-                }
-                err = ''; pinAttempts = 0; unlocked = true;
-                draw();
-                if (hasCloudAuth()) syncCloud();
-              } catch (ex) {
-                err = ex?.message || 'Could not verify Admin PIN on this browser.';
-                draw();
-              }
-            };
-            h.querySelector('#admUnlockBtn').onclick = tryUnlock;
-            if (uInp) { uInp.focus(); uInp.onkeydown = (ev) => { if (ev.key === 'Enter') tryUnlock(); }; }
-            return;
-          }
-
-          const allUsers = collectPlatformUsers(cloudRows);
-          const devUsers = allUsers.filter(u => u.source === 'device');
-          const cldUsers = allUsers.filter(u => u.source === 'cloud');
-          const youthCnt = allUsers.filter(u => u.isYouth).length;
-          const reports = Array.isArray(state.reports) ? [...state.reports] : [];
-          reports.sort((a, b) => (a?.priority === 'urgent' ? -1 : 1) - (b?.priority === 'urgent' ? -1 : 1));
-          const urgCnt = reports.filter(r => r && r.priority === 'urgent').length;
-
-          const qNorm = query.trim().toLowerCase().replace(/^@/, '');
-          const filteredUsers = allUsers.filter(u => {
-            if (filter !== 'all' && u.source !== filter) return false;
-            if (!qNorm) return true;
-            return `${u.displayName} ${u.handle}`.toLowerCase().includes(qNorm);
-          });
-
-          const bodyHtml = tab === 'users' ? `
-            <div class="col" style="gap:8px;">
-              <input id="pmUserQ" class="inp" value="${esc(query)}" placeholder="Search users by name or @handle…" style="min-height:38px;border-radius:999px;font-size:13px;padding:6px 14px;"/>
-              <div class="rail" style="gap:5px;padding:0;">
-                ${[['all',`All (${allUsers.length})`],['device',`Device (${devUsers.length})`],['cloud',`Cloud (${cldUsers.length})`],['bot',`Bots (${allUsers.length-devUsers.length-cldUsers.length})`]].map(([k,l])=>`<button type="button" class="chip ${filter===k?'on':''}" data-mf="${k}" style="min-height:28px;font-size:11px;padding:0 10px;">${l}</button>`).join('')}
-              </div>
-              <div class="col" style="gap:7px;">
-                ${filteredUsers.length ? filteredUsers.slice(0, 60).map(u => `
-                  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 10px;border-radius:14px;background:var(--deep);border:1px solid ${u.blocked?'rgba(248,113,113,0.45)':'var(--b-sub)'};">
-                    <div class="row" style="gap:8px;min-width:0;flex:1;">
-                      <div class="av" style="width:34px;height:34px;font-size:11.5px;background:${esc(u.color)};flex-shrink:0;">${esc(u.initials)}</div>
-                      <div class="col" style="gap:1px;min-width:0;">
-                        <strong style="font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(u.displayName)}${u.isCurrent?' <span style="color:var(--em-hi);font-size:10px;">(You)</span>':''}</strong>
-                        <span class="t-m" style="font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">@${esc(u.handle)} · ${u.posts} posts${u.createdAt?` · ${fmtShortDate(u.createdAt)}`:''}</span>
-                        <div class="row wrap" style="gap:4px;margin-top:2px;">
-                          <span class="pill ${u.source==='cloud'?'p-em':u.source==='device'?'p-i':'p-n'}" style="font-size:8.5px;padding:1px 5px;">${u.source==='cloud'?'Cloud':u.source==='device'?'Device':'Bot'}</span>
-                          ${u.isYouth?`<span class="pill p-em" style="font-size:8.5px;padding:1px 5px;">${u.ageLabel||'17−'} Safe</span>`:''}
-                          ${u.hasParentPin?`<span class="pill p-i" style="font-size:8.5px;padding:1px 5px;">PIN Locked</span>`:''}
-                          ${u.blocked?`<span class="pill p-w" style="font-size:8.5px;padding:1px 5px;color:#FCA5A5;">Blocked</span>`:''}
-                          ${u.muted?`<span class="pill p-n" style="font-size:8.5px;padding:1px 5px;">Muted</span>`:''}
-                        </div>
-                      </div>
-                    </div>
-                    ${!u.isCurrent ? `<div class="col" style="gap:4px;flex-shrink:0;">
-                      <button type="button" class="chip" data-mb="${esc(u.id)}" style="min-height:24px;font-size:10px;padding:0 8px;">${u.blocked?'Unblock':'Block'}</button>
-                      <button type="button" class="chip" data-mm="${esc(u.id)}" style="min-height:24px;font-size:10px;padding:0 8px;">${u.muted?'Unmute':'Mute'}</button>
-                    </div>` : ''}
-                  </div>`).join('') : `<p class="t-m" style="text-align:center;font-size:12px;padding:14px 0;">No users match that filter.</p>`}
-              </div>
-            </div>` : tab === 'reports' ? `
-            <div class="col" style="gap:7px;">
-              ${reports.length ? reports.map((r, idx) => `
-                <div style="padding:10px 11px;border-radius:14px;background:var(--deep);border:1px solid ${r.priority==='urgent'?'rgba(248,113,113,0.5)':'var(--b-sub)'};display:flex;flex-direction:column;gap:5px;">
-                  <div class="rb" style="gap:6px;">
-                    <strong style="font-size:12.5px;">${esc(r.label || r.type || 'Report')}</strong>
-                    <span class="pill ${r.priority==='urgent'?'p-w':'p-n'}" style="font-size:9px;padding:1px 6px;${r.priority==='urgent'?'color:#FCA5A5;border-color:rgba(248,113,113,0.5);':''}">${r.priority==='urgent'?'URGENT':'Standard'}</span>
-                  </div>
-                  <p class="t-2" style="font-size:11.5px;margin:0;">Reason: ${esc(r.reason || 'Safety report')} · Target: ${esc(r.type || 'item')}</p>
-                  <div class="row wrap" style="gap:6px;">
-                    <button type="button" class="btn btn-s btn-sm" data-mr-ok="${esc(r.id)}" style="min-height:28px;font-size:11px;padding:0 10px;">✓ Mark Reviewed</button>
-                    ${r.targetId ? `<button type="button" class="btn btn-d btn-sm" data-mr-blk="${esc(r.targetId)}" style="min-height:28px;font-size:11px;padding:0 10px;">Block Target</button>` : ''}
-                  </div>
-                </div>`).join('') : `<div style="padding:18px 12px;text-align:center;border-radius:14px;background:var(--deep);border:1px solid var(--b-sub);"><strong style="font-size:13px;">All clear ✓</strong><p class="t-m" style="font-size:11.5px;margin-top:3px;">No open safety reports on this device.</p></div>`}
-            </div>` : `
-            <div class="col" style="gap:9px;">
-              <a href="./admin.html" target="_blank" rel="noopener" class="btn btn-p btn-sm btn-w" style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;">Open Full Sparzi Admin App ↗</a>
-              <div style="padding:11px;border-radius:14px;background:var(--deep);border:1px solid var(--b-sub);display:flex;flex-direction:column;gap:6px;">
-                <div class="rb"><strong style="font-size:12.5px;">☁️ Supabase Cloud Monitoring</strong><span class="pill ${hasCloudAuth()?'p-em':'p-n'}" style="font-size:9px;padding:1px 6px;">${hasCloudAuth()?'Connected':'Local Only'}</span></div>
-                <p class="t-m" style="font-size:11px;line-height:1.4;">Project: <code>${esc(CLOUD_CFG.url)}</code><br/>Status: <strong>${esc(cloudStatus)}</strong></p>
-                <p class="t-m" style="font-size:10.5px;line-height:1.35;">Paste your public Supabase <strong>anon</strong> key (never a <code>service_role</code> secret!) to pull real registered users across every phone/device:</p>
-                <input id="admAnonIn" class="inp" type="password" value="${esc(CLOUD_CFG.anonKey || '')}" placeholder="Supabase anon public key" autocomplete="off" style="min-height:38px;font-size:12px;"/>
-                <div class="row wrap" style="gap:6px;">
-                  <button id="admCloudSave" class="btn btn-p btn-sm" type="button" style="flex:1;min-width:120px;">${syncing?'Syncing…':'Save &amp; Sync Users'}</button>
-                  ${hasCloudAuth() ? `<button id="admCloudClr" class="btn btn-s btn-sm" type="button">Disconnect</button>` : ''}
-                </div>
-              </div>
-              <div style="padding:11px;border-radius:14px;background:var(--deep);border:1px solid var(--b-sub);display:flex;flex-direction:column;gap:6px;">
-                <strong style="font-size:12.5px;">📥 Safe Export (Metadata Only)</strong>
-                <p class="t-m" style="font-size:11px;line-height:1.35;">Downloads user counts, handles, youth-safety status, and safety reports as JSON. Passwords, salts &amp; PIN hashes are <strong>never</strong> included.</p>
-                <button id="admExportBtn" class="btn btn-s btn-sm btn-w" type="button">Download Monitor JSON</button>
-              </div>
-              <div class="row" style="gap:6px;padding-top:4px;">
-                <input id="admChgPin" class="inp grow" type="password" inputmode="numeric" maxlength="4" placeholder="New 4-digit Admin PIN" autocomplete="off" style="min-height:36px;text-align:center;font-size:13px;"/>
-                <button id="admChgPinBtn" class="btn btn-s btn-sm" type="button" style="min-height:36px;">Update PIN</button>
-              </div>
-            </div>`;
-
-          h.innerHTML = `<div class="modal-bg" id="mbg"><div class="modal" role="dialog" aria-modal="true" aria-label="Platform User Monitor Dashboard" style="max-height:90vh;overflow-y:auto;">
-            <div class="mhdr" style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:nowrap;">
-              <h2 class="t-s" style="margin:0;white-space:nowrap;font-size:15.5px;">📊 User Monitor <span class="pill p-em" style="font-size:9px;padding:1px 6px;">ADMIN</span></h2>
-              <div class="row" style="gap:5px;flex-shrink:0;">
-                <button id="admLockBtn" class="chip" type="button" style="min-height:28px;font-size:10.5px;padding:0 9px;">Lock</button>
-                <button id="mcl" type="button" aria-label="Close" style="width:32px;height:32px;border-radius:999px;border:1px solid var(--b-sub);background:var(--elev);color:var(--txt);font-size:14px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;">✕</button>
-              </div>
-            </div>
-            <div class="col" style="gap:9px;">
-              ${err ? `<div class="err" role="alert">${esc(err)}</div>` : ''}
-              ${note ? `<div class="priv-banner" style="margin:0;font-size:11.5px;">${esc(note)}</div>` : ''}
-              ${!hasCloudAuth() ? `<div class="priv-banner" style="margin:0;font-size:11.5px;border-color:rgba(56,189,248,0.38);"><strong>Local-Only Mode:</strong> Showing accounts on <strong>this device</strong> + simulated bots. To monitor real users across all devices, connect Supabase in the <strong>Cloud</strong> tab.</div>` : ''}
-              <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;">
-                <div style="padding:8px 10px;border-radius:14px;background:var(--deep);border:1px solid var(--b-sub);"><span class="t-m" style="font-size:10px;display:block;">Device Accounts</span><strong style="font-size:16px;font-variant-numeric:tabular-nums;">${devUsers.length}</strong></div>
-                <div style="padding:8px 10px;border-radius:14px;background:var(--deep);border:1px solid var(--b-sub);"><span class="t-m" style="font-size:10px;display:block;">Cloud Users</span><strong style="font-size:16px;font-variant-numeric:tabular-nums;color:var(--em-hi);">${cldUsers.length}</strong></div>
-                <div style="padding:8px 10px;border-radius:14px;background:var(--deep);border:1px solid var(--b-sub);"><span class="t-m" style="font-size:10px;display:block;">Youth (17 &amp; Under)</span><strong style="font-size:16px;font-variant-numeric:tabular-nums;">${youthCnt}</strong></div>
-                <div style="padding:8px 10px;border-radius:14px;background:var(--deep);border:1px solid ${urgCnt?'rgba(248,113,113,0.48)':'var(--b-sub)'};"><span class="t-m" style="font-size:10px;display:block;">Safety Reports</span><strong style="font-size:16px;font-variant-numeric:tabular-nums;${urgCnt?'color:#FCA5A5;':''}">${reports.length}${urgCnt?` (${urgCnt}!)`:''}</strong></div>
-              </div>
-              <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;">
-                <button type="button" class="chip ${tab==='users'?'on':''}" data-mtab="users" style="min-height:32px;font-size:11.5px;justify-content:center;padding:0 6px;white-space:nowrap;">👥 Users</button>
-                <button type="button" class="chip ${tab==='reports'?'on':''}" data-mtab="reports" style="min-height:32px;font-size:11.5px;justify-content:center;padding:0 6px;white-space:nowrap;">🚩 Reports (${reports.length})</button>
-                <button type="button" class="chip ${tab==='cloud'?'on':''}" data-mtab="cloud" style="min-height:32px;font-size:11.5px;justify-content:center;padding:0 6px;white-space:nowrap;">☁️ Cloud</button>
-              </div>
-              ${bodyHtml}
-            </div>
-          </div></div>`;
-
-          h.querySelector('#mcl').onclick = closeModal;
-          h.querySelector('#mbg').onclick = (e) => { if (e.target.id === 'mbg') closeModal(); };
-          h.querySelector('#admLockBtn').onclick = () => { unlocked = false; err = ''; note = ''; draw(); };
-          h.querySelectorAll('[data-mtab]').forEach(b => b.onclick = () => { tab = b.getAttribute('data-mtab'); err = ''; note = ''; draw(); });
-          h.querySelectorAll('[data-mf]').forEach(b => b.onclick = () => { filter = b.getAttribute('data-mf'); draw(); });
-          const qIn = h.querySelector('#pmUserQ');
-          if (qIn) qIn.oninput = () => {
-            query = qIn.value;
-            const pos = qIn.selectionStart || query.length;
-            draw();
-            const q2 = h.querySelector('#pmUserQ');
-            if (q2) { q2.focus(); try { q2.setSelectionRange(pos, pos); } catch {} }
-          };
-          h.querySelectorAll('[data-mb]').forEach(b => b.onclick = () => {
-            const uid = b.getAttribute('data-mb');
-            if (state.blocked.includes(uid)) state.blocked = state.blocked.filter(x => x !== uid);
-            else state.blocked.push(uid);
-            save(); draw();
-          });
-          h.querySelectorAll('[data-mm]').forEach(b => b.onclick = () => {
-            const uid = b.getAttribute('data-mm');
-            if (state.muted.includes(uid)) state.muted = state.muted.filter(x => x !== uid);
-            else state.muted.push(uid);
-            save(); draw();
-          });
-          h.querySelectorAll('[data-mr-ok]').forEach(b => b.onclick = () => {
-            const rid = b.getAttribute('data-mr-ok');
-            state.reports = (state.reports || []).filter(r => r && r.id !== rid);
-            save(); toast('Report marked reviewed ✓'); draw();
-          });
-          h.querySelectorAll('[data-mr-blk]').forEach(b => b.onclick = () => {
-            const tid = b.getAttribute('data-mr-blk');
-            if (tid && !state.blocked.includes(tid)) state.blocked.push(tid);
-            save(); toast('Target added to Blocked list'); draw();
-          });
-          const cSave = h.querySelector('#admCloudSave');
-          if (cSave) cSave.onclick = async () => {
-            const key = String(h.querySelector('#admAnonIn')?.value || '').trim();
-            if (!key) { err = 'Paste your public Supabase anon key first.'; draw(); return; }
-            if (/^sb_secret_|service_role/i.test(key)) { err = 'Never paste a private service_role key in the app — use the public anon key only.'; draw(); return; }
-            CLOUD_CFG.anonKey = key;
-            localStorage.setItem(CLOUD_KEY_OVERRIDE, JSON.stringify({ url: CLOUD_CFG.url, anonKey: key }));
-            err = '';
-            await syncCloud();
-          };
-          const cClr = h.querySelector('#admCloudClr');
-          if (cClr) cClr.onclick = () => {
-            CLOUD_CFG.anonKey = '';
-            localStorage.removeItem(CLOUD_KEY_OVERRIDE);
-            cloudRows = [];
-            cloudStatus = 'Disconnected — local-only mode';
-            toast('Cloud key removed from this device');
-            draw();
-          };
-          const exBtn = h.querySelector('#admExportBtn');
-          if (exBtn) exBtn.onclick = () => {
-            const payload = {
-              exportedAt: new Date().toISOString(),
-              appVersion: APP_VERSION,
-              mode: hasCloudAuth() ? 'cloud_plus_local' : 'local_only',
-              totals: { deviceAccounts: devUsers.length, cloudUsers: cldUsers.length, youthUnder18: youthCnt, reports: reports.length, urgentReports: urgCnt },
-              users: allUsers.map(u => ({ id: u.id, handle: u.handle, displayName: u.displayName, source: u.source, isYouth: u.isYouth, hasParentPin: u.hasParentPin, posts: u.posts, blocked: u.blocked, muted: u.muted, createdAt: u.createdAt })),
-              reports: reports.map(r => ({ id: r.id, type: r.type, reason: r.reason, priority: r.priority, label: r.label }))
-            };
-            const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a'); a.href = url; a.download = `sparzi-user-monitor-${localDateKey(new Date())}.json`;
-            document.body.appendChild(a); a.click(); a.remove();
-            setTimeout(() => URL.revokeObjectURL(url), 1000);
-            toast('Monitor report JSON exported (metadata only)');
-          };
-          const chgBtn = h.querySelector('#admChgPinBtn');
-          if (chgBtn) chgBtn.onclick = async () => {
-            const np = String(h.querySelector('#admChgPin')?.value || '').trim();
-            if (!/^\d{4}$/.test(np)) { err = 'New Admin PIN must be exactly 4 digits.'; draw(); return; }
-            const salt = window.crypto.getRandomValues(new Uint8Array(16));
-            const hash = await derivePwHash(np, salt);
-            localStorage.setItem(ADMIN_PIN_KEY, JSON.stringify({ pinSalt: bufToB64(salt), pinHash: bufToB64(hash), updatedAt: new Date().toISOString() }));
-            err = ''; note = 'Admin Monitor PIN updated ✓'; draw();
-          };
-        };
-        draw();
-      }
       function isMinorUser() {
         const band = state.user?.ageBand;
         return band === 'teen_13_15' || band === 'teen_16_17';
@@ -6754,9 +6307,9 @@
         draft.aud = 'friends';
       }
 
-      const APP_VERSION = '5.16.0-beta.1';
+      const APP_VERSION = '5.16.1-beta.1';
       const RELEASE_CHANNEL = 'beta';
-      const BUILD_ID = '2026.12.30-b61';
+      const BUILD_ID = '2026.12.30-b62';
       // ---- v2.3.4 Share Demo Link, QR Code & Invite Onboarding ----
       const SHARE_SIGNUP_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html?start=signup';
       const SHARE_DUAL_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/side-by-side.html';
@@ -7877,7 +7430,7 @@
       function openChangelog() {
         const h = document.getElementById('modalHost'); h.hidden = false;
         const items = [
-          ['v5.16.0-beta.1 Platform Owner User Monitor Dashboard', 'Added a PIN-protected Platform User Monitor right in Settings! Protected by its own salted PBKDF2-SHA256 Admin Monitor PIN, showing a live 2×2 overview (Device Accounts, Cloud Users, Youth 17−, Safety Reports), searchable Users directory (Device, Cloud & optional Bots) with View/Block/Mute controls, an urgent-first Safety Reports review queue, safe metadata-only JSON export (no passwords or PIN hashes), and built-in Supabase Cloud setup/testing for monitoring real users across all devices.'],
+          ['v5.16.1-beta.1 Cleaner Settings & Bot Media Layout Fix', 'Removed Platform User Monitor settings from the Sparzi Beta app (owner monitoring now lives exclusively in the standalone Sparzi Admin app). Fixed the overflowing Media Deck pill inside Settings → Pre-Public Bot Network by organizing videos, Reels, animated pics, and daily fun Reels into a clean 2×2 mobile-safe grid.'],
           ['v5.15.0-beta.1 Parental Consent PIN for Sierra AI Kids Mode', 'Added a 4-digit Parental Consent PIN code (salted PBKDF2-SHA256) directly inside Sierra AI Kids Mode. Parents/guardians can set or reuse their existing Parent Monitor PIN to lock Kids Mode ON, approve turning it OFF with verified consent, or change the PIN anytime — with clean 17 & under defaults.'],
           ['v5.14.1-beta.1 Flat Kid-Friendly Kids Mode Logo', 'Replaced the default shield emoji on the Sierra AI Kids Mode button and modal header with a custom flat, colorful, kid-friendly smiling shield SVG logo (bright sky-blue shield, cheerful smile, rosy cheeks, and sparkling yellow star) inside a soft flat pill designed cleanly for both Dark and Light modes.'],
           ['v5.14.0-beta.1 Sierra AI Kids Mode (17 & Under)', 'Removed the Location and Reset buttons from Ask Sierra AI and replaced them with Sierra AI Kids Mode (17− Safe), designed specifically for users 17 years old and younger to enforce Sparzi Community Guidelines. Automatically locked ON for ages 17 & under and Parent-Locked accounts (optional toggle for 18+), actively blocking bullying, hate speech, threats, violence, weapons, grooming, explicit topics, dangerous dares, substances, catfishing, PII/school info, and external location/web links while keeping supportive 988 crisis help and a direct Community Guidelines viewer.'],
@@ -16497,24 +16050,6 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
               <button id="openParentMonBtn" class="btn ${locked?'btn-s':'btn-p'} btn-sm btn-w" type="button">${locked ? 'Unlock Parent Controls (PIN)' : 'Set Up Parent Monitoring'}</button>`;
             })()}
           </section>
-          <section class="card" id="platformMonCard" style="border-color:rgba(167,139,250,0.40);">
-            ${(() => {
-              const hasAdminPin = (() => { try { const a = JSON.parse(localStorage.getItem(ADMIN_PIN_KEY) || 'null'); return Boolean(a && a.pinHash && a.pinSalt); } catch { return false; } })();
-              const devCnt = Object.keys(loadVault()).length;
-              const repCnt = (state.reports || []).length;
-              const urgCnt = (state.reports || []).filter(r => r && r.priority === 'urgent').length;
-              const cloudOn = hasCloudAuth();
-              return `<div class="rb" style="gap:6px;flex-wrap:wrap;">
-                <h2 class="t-s" style="color:#C4B5FD;">📊 Platform User Monitor</h2>
-                <span class="pill ${cloudOn?'p-em':'p-i'}">${cloudOn?'Cloud Linked':'Local Mode'}</span>
-              </div>
-              <p class="t-m" style="font-size:12px;line-height:1.4;">Owner dashboard behind its own 4-digit Admin PIN: <strong>${devCnt}</strong> device ${devCnt===1?'account':'accounts'} · <strong>${repCnt}</strong> ${repCnt===1?'report':'reports'}${urgCnt?` (<span style="color:var(--bad);font-weight:800;">${urgCnt} urgent</span>)`:''} · ${cloudOn ? 'live Supabase sync ready.' : 'connect Supabase to view users across all devices.'}</p>
-              <div class="col" style="gap:6px;">
-                <button id="openPlatformMonBtn" class="btn ${hasAdminPin?'btn-s':'btn-p'} btn-sm btn-w" type="button">${hasAdminPin ? 'Unlock Quick Monitor (Admin PIN)' : 'Set Up Quick Monitor (Admin PIN)'}</button>
-                <a id="openAdminAppLink" href="./admin.html" target="_blank" rel="noopener" class="btn btn-s btn-sm btn-w" style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;border-color:rgba(56,189,248,0.45);color:#7DD3FC;">Open Standalone Sparzi Admin App ↗</a>
-              </div>`;
-            })()}
-          </section>
           <section class="card"><div class="rb" style="gap:6px;flex-wrap:wrap;"><h2 class="t-s" style="color:var(--em-hi);">Privacy &amp; Youth Safety</h2><div class="row" style="gap:5px;"><button id="setTermsBtn" class="chip" type="button" style="min-height:28px;padding:0 10px;font-size:11px;">📜 Terms</button><button id="setGuideBtn" class="chip" type="button" style="min-height:28px;padding:0 10px;font-size:11px;">🛡️ Guidelines</button></div></div>
             ${(isMinorUser() || s.youthSafetyMode) ? `<div class="priv-banner">🔒 <strong>Under-18 Privacy Protection:</strong> Keeping your page, posts, photos, and videos set to <strong>Private</strong> is recommended for users under 18. You can switch these on or off anytime below.</div>` : ''}
             ${tg('privateProfile','Private page (profile)','Only approved friends can view your full profile page.')}
@@ -16563,19 +16098,27 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
               return `<div class="rb"><h2 class="t-s" style="color:var(--em-hi);">Pre-Public Bot Network</h2><span class="pill ${vs.active ? 'p-i' : 'p-em'}">${vs.active ? '3M SIMULATED' : 'PUBLIC MODE'}</span></div>
                 <p class="t-2" style="font-size:12px;">${vs.active ? 'Keeps Sparzi active daily with <strong>3,000,000 virtual demo bots</strong> posting, liking, commenting, sending up to <strong>1 friend request per day</strong>, and messaging once added — until you go public for human users.' : '<strong>Public Mode is ON.</strong> All simulated virtual bot activity is paused so only real human accounts stay active.'}</p>
                 ${tg('botNetworkEnabled','Daily 3M bot activity','Run simulated posts, likes, comments, up to 1 friend request/day & DMs from the virtual 3M bot pool.')}
-                <div class="rb" id="vbDailyReqStatus" style="padding:8px 11px;border-radius:12px;background:rgba(78,255,133,0.08);border:1px solid rgba(78,255,133,0.24);font-size:11.5px;gap:8px;">
+                <div class="rb" id="vbDailyReqStatus" style="padding:8px 11px;border-radius:12px;background:rgba(78,255,133,0.08);border:1px solid rgba(78,255,133,0.24);font-size:11.5px;gap:8px;flex-wrap:wrap;">
                   <span style="color:var(--txt2);">Daily bot friend reqs</span>
                   <strong style="white-space:nowrap;color:${vs.active && reqSt.allowed ? 'var(--em-hi)' : 'var(--txt)'};">${vs.active ? `${reqSt.sentToday}/${reqSt.limit} today${reqSt.allowed ? '' : ' · max reached'}` : 'Paused (Public Mode)'}</strong>
                 </div>
-                <div class="rb" id="vbMediaDeckStatus" style="padding:8px 11px;border-radius:12px;background:rgba(76,201,255,0.08);border:1px solid rgba(76,201,255,0.24);font-size:11.5px;gap:8px;">
-                  <span style="color:var(--txt2);">Photos &amp; 3:00 reels</span>
-                  <strong style="white-space:nowrap;color:var(--info);">${mc.photoUsed}/${mc.photoTotal} photos · 6× 3:00 animated videos · 6× 0:20 Reels · 12 animated pics</strong>
+                <div class="col" id="vbMediaDeckStatus" style="padding:9px 11px;border-radius:12px;background:rgba(76,201,255,0.08);border:1px solid rgba(76,201,255,0.24);font-size:11.5px;gap:7px;">
+                  <div class="rb" style="gap:8px;flex-wrap:wrap;">
+                    <span style="color:var(--txt2);white-space:nowrap;">Media deck</span>
+                    <strong style="white-space:nowrap;color:var(--info);font-variant-numeric:tabular-nums;">${mc.photoUsed}/${mc.photoTotal} photos</strong>
+                  </div>
+                  <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;">
+                    <span style="padding:4px 8px;border-radius:9px;background:rgba(76,201,255,0.10);color:var(--info);font-weight:750;font-size:11px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">6× 3:00 videos</span>
+                    <span style="padding:4px 8px;border-radius:9px;background:rgba(76,201,255,0.10);color:var(--info);font-weight:750;font-size:11px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">6× 0:20 Reels</span>
+                    <span style="padding:4px 8px;border-radius:9px;background:rgba(76,201,255,0.10);color:var(--info);font-weight:750;font-size:11px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">12 animated pics</span>
+                    <span style="padding:4px 8px;border-radius:9px;background:rgba(76,201,255,0.10);color:var(--info);font-weight:750;font-size:11px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">10 daily fun Reels</span>
+                  </div>
                 </div>
-                <div class="rb" id="vbProcMediaStatus" style="padding:8px 11px;border-radius:12px;background:rgba(139,92,246,0.10);border:1px solid rgba(167,139,250,0.32);font-size:11.5px;gap:8px;">
+                <div class="rb" id="vbProcMediaStatus" style="padding:8px 11px;border-radius:12px;background:rgba(139,92,246,0.10);border:1px solid rgba(167,139,250,0.32);font-size:11.5px;gap:8px;flex-wrap:wrap;">
                   <span style="color:var(--txt2);">1M procedural catalog</span>
-                  <strong style="white-space:nowrap;color:#C4B5FD;">${Number(state.vbotProcPhotoCursor||0).toLocaleString()}/500K pics · ${Number(state.vbotProcVideoCursor||0).toLocaleString()}/500K clips</strong>
+                  <strong style="white-space:nowrap;color:#C4B5FD;font-variant-numeric:tabular-nums;">${Number(state.vbotProcPhotoCursor||0).toLocaleString()}/500K pics · ${Number(state.vbotProcVideoCursor||0).toLocaleString()}/500K clips</strong>
                 </div>
-                <div class="rb" id="vbAutoCadenceStatus" style="padding:8px 11px;border-radius:12px;background:rgba(24,216,87,0.08);border:1px solid rgba(78,255,133,0.24);font-size:11.5px;gap:8px;">
+                <div class="rb" id="vbAutoCadenceStatus" style="padding:8px 11px;border-radius:12px;background:rgba(24,216,87,0.08);border:1px solid rgba(78,255,133,0.24);font-size:11.5px;gap:8px;flex-wrap:wrap;">
                   <span style="color:var(--txt2);">10m drops · 30m Circles</span>
                   <strong style="white-space:nowrap;color:var(--em-hi);font-variant-numeric:tabular-nums;">${vs.active ? `<span id="vbTenMinCd">${fmtMmSs(getMsToNextTenMin())}</span> · <span id="vbCircleCd">${fmtMmSs(getMsToNextThirtyMin())}</span>` : 'Paused'}</strong>
                 </div>
@@ -16763,7 +16306,6 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           if (url && state.user) { state.user.coverUrl = url; save(); render(); toast('Cover photo updated on My Space!'); }
         });
         const _openPm = vp.querySelector('#openParentMonBtn'); if (_openPm) _openPm.onclick = () => openParentMonitorModal(false);
-        const _openPlm = vp.querySelector('#openPlatformMonBtn'); if (_openPlm) _openPlm.onclick = () => openPlatformMonitorModal();
         const _setGd = vp.querySelector('#setGuideBtn'); if (_setGd) _setGd.onclick = openCommunityGuidelinesModal;
         const _setTm = vp.querySelector('#setTermsBtn'); if (_setTm) _setTm.onclick = () => openTermsModal();
         vp.querySelectorAll('[data-dm]').forEach(b=>b.onclick=()=>{if(isParentLocked()){toast('🔒 Locked by Parent PIN');openParentMonitorModal(false);return;}s.dmPolicy=b.getAttribute('data-dm');save();render();});
