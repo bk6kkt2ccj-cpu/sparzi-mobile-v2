@@ -360,6 +360,9 @@
     body.light .new-drop-pill {
       background: linear-gradient(135deg, #16A34A, #0284C7); color: #FFFFFF; border-color: rgba(255,255,255,0.4);
     }
+    body.ptr-dragging .new-drop-pill, body:has(#ptr:not([hidden])) .new-drop-pill {
+      opacity: 0 !important; pointer-events: none !important; transition: opacity .15s ease;
+    }
     .daily-slots { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; align-items: center; }
     .d-slot {
       display: inline-flex; align-items: center; justify-content: center; gap: 3px;
@@ -2139,13 +2142,25 @@
       .tabbar { display: flex !important; justify-content: center !important; gap: 18px !important; }
       .tabbar .tab { width: 92px; }
     }
-    /* v5.4.4-beta.1 Smooth GPU Swipe-Down Pull-to-Refresh (zero bounce) */
+    /* v5.13.0-beta.1 Animated Spring-Bounce Swipe-Down Pull-to-Refresh */
     .vp > .pad {
-      transition: transform .26s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: transform .38s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
     body.ptr-dragging .vp > .pad {
       transition: none !important;
       will-change: transform;
+    }
+    .vp > .pad.ptr-bounce {
+      transition: none !important;
+      animation: ptrPageBounce .62s cubic-bezier(0.22, 1, 0.36, 1) both;
+      will-change: transform;
+    }
+    @keyframes ptrPageBounce {
+      0%   { transform: translate3d(0, 62px, 0); }
+      28%  { transform: translate3d(0, -11px, 0); }
+      52%  { transform: translate3d(0, 6px, 0); }
+      74%  { transform: translate3d(0, -2.5px, 0); }
+      100% { transform: translate3d(0, 0, 0); }
     }
     .ptr {
       background: transparent !important;
@@ -2155,12 +2170,28 @@
     .ptr.loading {
       opacity: 1 !important;
       transform: translate3d(0, 0, 0) !important;
-      transition: transform .26s cubic-bezier(0.22, 1, 0.36, 1), opacity .18s ease !important;
+      transition: transform .36s cubic-bezier(0.34, 1.56, 0.64, 1), opacity .18s ease !important;
+    }
+    .ptr.loading .ptr-pill {
+      animation: ptrPillDrop .42s cubic-bezier(0.34, 1.56, 0.64, 1) both;
     }
     .ptr.closing {
       opacity: 0 !important;
-      transform: translate3d(0, -100%, 0) !important;
-      transition: transform .22s cubic-bezier(0.4, 0, 0.2, 1), opacity .18s ease !important;
+      transform: translate3d(0, -115%, 0) !important;
+      transition: transform .32s cubic-bezier(0.34, 1.25, 0.64, 1), opacity .22s ease !important;
+    }
+    .ptr.closing .ptr-pill {
+      animation: ptrPillBounceOut .30s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+    }
+    @keyframes ptrPillDrop {
+      0%   { transform: translate3d(0, -6px, 0) scale(0.92); }
+      55%  { transform: translate3d(0, 4px, 0) scale(1.06); }
+      100% { transform: translate3d(0, 0, 0) scale(1); }
+    }
+    @keyframes ptrPillBounceOut {
+      0%   { transform: translate3d(0, 0, 0) scale(1); }
+      35%  { transform: translate3d(0, 5px, 0) scale(1.07); }
+      100% { transform: translate3d(0, -14px, 0) scale(0.86); }
     }
     .ptr-pill {
       position: relative; overflow: hidden;
@@ -2170,52 +2201,83 @@
       box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
       font-size: 11.5px; font-weight: 800; color: var(--txt);
       transform-origin: center top;
-      transition: transform .18s cubic-bezier(0.22, 1, 0.36, 1), border-color .16s ease, box-shadow .16s ease;
+      transition: transform .22s cubic-bezier(0.34, 1.56, 0.64, 1), border-color .16s ease, box-shadow .16s ease;
     }
     .ptr.pulling .ptr-pill { transition: border-color .16s ease, box-shadow .16s ease; }
     .ptr.ready .ptr-pill {
-      border-color: rgba(78, 255, 133, 0.58);
-      box-shadow: 0 6px 20px rgba(24, 216, 87, 0.24);
+      border-color: rgba(78, 255, 133, 0.68);
+      box-shadow: 0 8px 24px rgba(24, 216, 87, 0.34);
+      animation: ptrReadyPop .34s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+    }
+    @keyframes ptrReadyPop {
+      0%   { transform: scale(0.95); }
+      52%  { transform: scale(1.11); }
+      100% { transform: scale(1.03); }
     }
     .ptr.loading .ptr-pill::after {
-      content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 2px;
-      background: linear-gradient(90deg, transparent, #4EFF85, #38BDF8, transparent);
-      background-size: 180% 100%;
-      animation: ptrShimmer .95s linear infinite;
+      content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 2.5px;
+      background: linear-gradient(90deg, transparent, #4EFF85, #38BDF8, #C084FC, transparent);
+      background-size: 200% 100%;
+      animation: ptrShimmer .85s linear infinite;
     }
     body.light .ptr-pill { background: rgba(255, 255, 255, 0.97); border-color: rgba(15, 23, 42, 0.12); box-shadow: 0 6px 16px rgba(15, 23, 42, 0.12); }
-    body.light .ptr.ready .ptr-pill { border-color: rgba(16, 185, 129, 0.55); box-shadow: 0 6px 18px rgba(16, 185, 129, 0.20); }
+    body.light .ptr.ready .ptr-pill { border-color: rgba(16, 185, 129, 0.60); box-shadow: 0 8px 22px rgba(16, 185, 129, 0.24); }
     .ptr-ring {
       position: relative;
-      width: 26px; height: 26px; border-radius: 999px;
+      width: 28px; height: 28px; border-radius: 999px;
       display: inline-flex; align-items: center; justify-content: center;
       color: var(--em-hi);
-      transition: opacity .16s ease, box-shadow .16s ease;
+      transition: opacity .16s ease, box-shadow .16s ease, transform .22s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
     .ptr-ring::before {
       content: ''; position: absolute; inset: 0; border-radius: 999px;
-      border: 2px solid rgba(78, 255, 133, 0.24);
+      border: 2.2px solid rgba(78, 255, 133, 0.24);
       border-top-color: #4EFF85;
       border-right-color: #38BDF8;
       transform: rotate(var(--ptr-rot, 0deg));
       transition: border-color .16s ease;
     }
+    .ptr-ring::after {
+      content: ''; position: absolute; inset: -3px; border-radius: 999px;
+      border: 1.5px solid rgba(78, 255, 133, 0.55);
+      opacity: 0; pointer-events: none;
+    }
     .ptr.pulling .ptr-ring::before { transition: border-color .16s ease; }
-    .ptr.ready .ptr-ring { box-shadow: 0 0 10px rgba(78, 255, 133, 0.45); }
-    .ptr.ready .ptr-ring::before { border-color: #4EFF85; }
-    .ptr.loading .ptr-ring::before { animation: ptrSpin .72s linear infinite; }
+    .ptr.ready .ptr-ring { box-shadow: 0 0 14px rgba(78, 255, 133, 0.55); transform: scale(1.1); }
+    .ptr.ready .ptr-ring::before { border-color: #4EFF85; border-right-color: #38BDF8; }
+    .ptr.ready .ptr-ring::after { animation: ptrPulseWave .95s ease-out infinite; }
+    .ptr.loading .ptr-ring::before { animation: ptrSpin .62s linear infinite; }
+    .ptr.loading .ptr-ring::after { animation: ptrPulseWave 1.05s ease-out infinite; }
+    @keyframes ptrPulseWave {
+      0%   { opacity: 0.72; transform: scale(0.88); }
+      100% { opacity: 0; transform: scale(1.52); }
+    }
     .ptr-ico { position: relative; z-index: 1; width: 16px; height: 14px; display: inline-flex; align-items: center; justify-content: center; }
     .ptr-ico svg { width: 16px; height: 14px; display: block; }
+    .ptr.ready .ptr-ico { animation: ptrLogoHop .46s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+    .ptr.loading .ptr-ico { animation: ptrLogoBounce .68s ease-in-out infinite; }
+    @keyframes ptrLogoHop {
+      0%   { transform: translate3d(0, 0, 0) scale(1); }
+      45%  { transform: translate3d(0, -4px, 0) scale(1.22); }
+      75%  { transform: translate3d(0, 1.5px, 0) scale(0.95); }
+      100% { transform: translate3d(0, 0, 0) scale(1.08); }
+    }
+    @keyframes ptrLogoBounce {
+      0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+      50%      { transform: translate3d(0, -2.5px, 0) scale(1.12); }
+    }
     .ptr-logo-star { fill: #FFFFFF; }
     body.light .ptr-logo-star { fill: #0EA5E9; }
     body.rm .vp > .pad, body.rm .ptr { transition: none !important; }
-    body.rm .ptr.loading .ptr-ring::before, body.rm .ptr.loading .ptr-pill::after { animation: none !important; }
+    body.rm .vp > .pad.ptr-bounce, body.rm .ptr.loading .ptr-ring::before, body.rm .ptr.loading .ptr-ring::after, body.rm .ptr.ready .ptr-ring::after, body.rm .ptr.loading .ptr-pill, body.rm .ptr.loading .ptr-pill::after, body.rm .ptr.ready .ptr-pill, body.rm .ptr.closing .ptr-pill, body.rm .ptr.ready .ptr-ico, body.rm .ptr.loading .ptr-ico { animation: none !important; }
     @keyframes ptrShimmer { 0% { background-position: 100% 0; } 100% { background-position: -100% 0; } }
     @keyframes feedFreshIn {
-      from { opacity: 0; transform: translateY(-10px) scale(0.985); }
-      to { opacity: 1; transform: translateY(0) scale(1); }
+      0%   { opacity: 0; transform: translate3d(0, -16px, 0) scale(0.955); }
+      58%  { opacity: 1; transform: translate3d(0, 4px, 0) scale(1.015); }
+      82%  { transform: translate3d(0, -1.5px, 0) scale(0.996); }
+      100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
     }
-    .feed-fresh-in { animation: feedFreshIn .32s ease-out both; }
+    .feed-fresh-in { animation: feedFreshIn .46s cubic-bezier(0.22, 1, 0.36, 1) both; }
     /* Interactive Button Animations & Floating Burst */
     @keyframes spLikePop { 0% { transform: scale(1); } 28% { transform: scale(1.36); color: #FF3B7F; } 55% { transform: scale(0.90); } 80% { transform: scale(1.10); } 100% { transform: scale(1); } }
     @keyframes spCmtBounce { 0% { transform: scale(1) translateY(0); } 35% { transform: scale(1.22) translateY(-3px); } 70% { transform: scale(0.96) translateY(0); } 100% { transform: scale(1); } }
@@ -2912,7 +2974,7 @@
   <div class="stage">
     <div id="frame" class="frame" role="application" aria-label="Sparzi Mobile 2.0">
       <header id="topbar" class="topbar" hidden></header>
-      <div id="demobar" class="demo-bar" hidden aria-hidden="true">BETA v5.12.1-beta.1 · Spark Engine v1.8</div>
+      <div id="demobar" class="demo-bar" hidden aria-hidden="true">BETA v5.13.0-beta.1 · Spark Engine v1.8</div>
       <div id="ptr" class="ptr" aria-live="polite" hidden><span class="ptr-pill"><span id="ptrRing" class="ptr-ring"><span id="ptrIco" class="ptr-ico" aria-hidden="true"><svg width="16" height="14" viewBox="0 0 120 104" aria-hidden="true"><defs><linearGradient id="ptrSbT" x1="0" y1="0" x2="1" y2="0.6"><stop offset="0%" stop-color="#00C6FF"/><stop offset="55%" stop-color="#0066FF"/><stop offset="100%" stop-color="#1CE84A"/></linearGradient><linearGradient id="ptrSgB" x1="0" y1="0.2" x2="1" y2="0.8"><stop offset="0%" stop-color="#0077FF"/><stop offset="50%" stop-color="#0CC43B"/><stop offset="100%" stop-color="#6BFF63"/></linearGradient></defs><path d="M92 24C80 12 46 10 27 25C16 33 17 48 31 54C42 58 63 59 73 63C66 49 48 48 42 42C37 37 44 29 59 29C71 29 83 32 90 36C96 31 95 27 92 24Z" fill="url(#ptrSbT)"/><path d="M25 78C39 92 73 94 92 78C103 68 101 52 85 46C73 41 53 41 44 37C51 52 70 53 77 60C82 65 75 74 59 74C46 74 34 70 26 65C20 71 21 75 25 78Z" fill="url(#ptrSgB)"/><path class="ptr-logo-star" d="M96 4 L99.5 16.5 L112 20 L99.5 23.5 L96 36 L92.5 23.5 L80 20 L92.5 16.5 Z"/></svg></span></span><span id="ptrTxt">Pull down to refresh…</span></span></div>
       <main id="vp" class="vp"></main>
       <nav id="tabbar" class="tabbar" aria-label="Primary tabs" hidden></nav>
@@ -6210,9 +6272,9 @@
         draft.aud = 'friends';
       }
 
-      const APP_VERSION = '5.12.1-beta.1';
+      const APP_VERSION = '5.13.0-beta.1';
       const RELEASE_CHANNEL = 'beta';
-      const BUILD_ID = '2026.12.30-b55';
+      const BUILD_ID = '2026.12.30-b56';
       // ---- v2.3.4 Share Demo Link, QR Code & Invite Onboarding ----
       const SHARE_SIGNUP_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html?start=signup';
       const SHARE_DUAL_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/side-by-side.html';
@@ -7320,6 +7382,7 @@
       function openChangelog() {
         const h = document.getElementById('modalHost'); h.hidden = false;
         const items = [
+          ['v5.13.0-beta.1 Animated Spring-Bounce Pull-to-Refresh', 'Upgraded the swipe-down refresh gesture across Home, Watch, People, Notifications, and Circles with elastic rubber-band resistance, a popping ready pill & hopping Sparzi logo, a pulsing dual-gradient ripple ring during reload, a springy damped bounce on the page after refreshing (plus gentle spring-back on short pulls), and bouncy staggered card entry for newly loaded posts. Full Reduced Motion support included.'],
           ['v5.12.1-beta.1 Multi-Pose & Animated Motion Upgrade for Daily Reels', 'Upgraded Daily Fun Reels #1 (Beach Run), #3 (Rooftop Guitar), and #9 (Dog Park Fetch) with matching second AI action poses that cross-dissolve smoothly so people visibly move (kicking ocean water & raising arms, group hugging at the camera, and crouching as the golden retriever catches the ball). Upgraded all 10 Reels to dynamic 4-shot handheld camera cuts with smooth dissolves plus moving atmospheric FX (falling snow flurries, rising bonfire embers, warm bokeh lights, and golden sparkles).'],
           ['v5.12.0-beta.1 10 Daily AI Realistic Fun Reels', 'Enabled 10 new AI-generated realistic people-having-fun vertical 0:20 Reels every day! Features 10 photorealistic candid scenes (beach friends, sunset roller-skating, rooftop guitar hangout, snow tubing, ice cream walk, backyard taco night, retro arcade & bowling, park bike ride, golden retriever fetch, and twilight beach bonfire) encoded to smooth 1080×1920 vertical MP4s with daily-rotating captions, creators, hashtags, calm piano soundtracks, a Today’s 10 Fun Reels rail in Watch, and automatic daily rotation via daily-feed.json.'],
           ['v5.11.1-beta.1 Focused Ask Sierra AI Tab', 'Removed the crowded Overview grid, Quick Actions strip, Trending & Recent chips, Personalized Ideas carousel, and extra Search bar/buttons from the Sierra AI tab so Ask Sierra AI is the sole, clean, full-screen feature. All smart assistant features (reminders, notes, post/Reel drafts, math, Google & Maps search with optional location) remain available right inside the chat.'],
@@ -8346,7 +8409,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         tb.style.display = (isAuth || inActiveChat) ? 'none' : '';
         db.style.display = 'none';
         nav.style.display = hideDock ? 'none' : '';
-        if (isAuth) { tb.innerHTML = ''; nav.innerHTML = ''; const pt = document.getElementById('ptr'); if (pt) { pt.hidden = true; pt.style.transform = ''; pt.style.opacity = ''; pt.classList.remove('pulling','ready','loading','closing'); } document.body.classList.remove('ptr-dragging'); return; }
+        if (isAuth) { tb.innerHTML = ''; nav.innerHTML = ''; const pt = document.getElementById('ptr'); if (pt) { pt.hidden = true; pt.style.transform = ''; pt.style.opacity = ''; pt.classList.remove('pulling','ready','loading','closing'); } document.querySelectorAll('#vp > .pad.ptr-bounce').forEach(el => el.classList.remove('ptr-bounce')); document.body.classList.remove('ptr-dragging'); return; }
         const bl = new Set(state.blocked);
         const mc = state.convs.reduce((s,c)=>s+(bl.has(c.pid)?0:c.unread),0);
         const nc = state.notifs.filter(n=>!n.read).length;
@@ -18715,7 +18778,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           }
           if (state.screen === 'home') {
             document.querySelectorAll('#feedStream > article.card').forEach((card, idx) => {
-              if (idx < 4) { card.classList.add('feed-fresh-in'); card.style.animationDelay = `${idx * 45}ms`; }
+              if (idx < 5) { card.classList.add('feed-fresh-in'); card.style.animationDelay = `${idx * 55}ms`; }
             });
           }
           if (batch.length && reqUser) {
@@ -18736,7 +18799,17 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
               ptrEl.classList.remove('loading', 'ready', 'pulling');
               ptrEl.classList.add('closing');
             }
-            setPtrFeedShift(0);
+            const vpEnd = document.getElementById('vp');
+            const padEnd = vpEnd ? vpEnd.querySelector(':scope > .pad') : null;
+            if (padEnd && !state.settings.reducedMotion) {
+              padEnd.style.transform = '';
+              padEnd.classList.remove('ptr-bounce');
+              void padEnd.offsetWidth;
+              padEnd.classList.add('ptr-bounce');
+              setTimeout(() => padEnd.classList.remove('ptr-bounce'), 660);
+            } else {
+              setPtrFeedShift(0);
+            }
             setTimeout(() => {
               if (!ptrBusy && ptrEl) {
                 ptrEl.classList.remove('closing');
@@ -18745,9 +18818,9 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
                 if (ptrPill) ptrPill.style.transform = '';
                 ptrEl.hidden = true;
               }
-            }, 240);
+            }, 340);
             ptrBusy = false;
-          }, 280);
+          }, 300);
         }, 460);
       }
       // Swipe-down Pull-to-Refresh (Touch + Pointer drag) with smooth feed slide-down animation
@@ -18764,11 +18837,12 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           return !ptrBusy && state.auth && state.user && PTR_SCREENS.has(state.screen) && vpEl && vpEl.scrollTop <= 1;
         }
         function showPull(dist) {
-          const clamped = Math.min(130, Math.max(0, dist));
-          const feedShift = Math.min(82, clamped * 0.65);
+          const clamped = Math.min(180, Math.max(0, dist));
+          // Elastic rubber-band resistance curve (feels weighted & springy like iOS)
+          const feedShift = Math.min(92, 92 * (1 - Math.exp(-clamped / 96)));
           const prog = Math.min(1, clamped / THRESH);
           const isReady = clamped >= THRESH;
-          const slideY = Math.min(0, feedShift - 58);
+          const slideY = Math.min(6, feedShift - 54);
           const pr = document.getElementById('ptrRing');
           document.body.classList.add('ptr-dragging');
           if (ptrEl) {
@@ -18780,10 +18854,10 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
             ptrEl.style.opacity = String(Math.min(1, prog * 1.15).toFixed(2));
           }
           if (ptrPill) {
-            ptrPill.style.transform = `scale(${(0.86 + prog * 0.14).toFixed(3)})`;
+            ptrPill.style.transform = `scale(${(0.82 + prog * 0.20).toFixed(3)})`;
           }
           if (pr) {
-            pr.style.setProperty('--ptr-rot', `${Math.round(prog * 270)}deg`);
+            pr.style.setProperty('--ptr-rot', `${Math.round(Math.min(1.6, clamped / THRESH) * 320)}deg`);
             pr.style.opacity = String(Math.max(0.45, prog).toFixed(2));
           }
           if (ptrTxt) ptrTxt.textContent = isReady ? 'Release to refresh…' : 'Pull down to refresh…';
@@ -18811,7 +18885,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
                   if (ptrPill) ptrPill.style.transform = '';
                   ptrEl.hidden = true;
                 }
-              }, 240);
+              }, 340);
             } else {
               ptrEl.classList.remove('closing');
               ptrEl.style.transform = '';
