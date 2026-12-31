@@ -1,12 +1,12 @@
 {
   "app": "Sparzi Mobile Beta",
   "url": "https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html",
-  "currentVersion": "5.17.0-beta.1",
+  "currentVersion": "5.17.1-beta.1",
   "cadence": {
     "status": "paused",
     "note": "Scheduled biweekly Tuesday mini-fixes and end-of-month major updates are paused for now. Updates ship on demand."
   },
   "lastUpdated": "2026-12-31",
-  "latestReleaseNotes": "v5.17.0-beta.1 & Sparzi Admin v1.2.0: Upgraded simulated bot pool from 3M to 2.2B daily users with human-like day-to-day posters, videos, photos, daily Circle creation (2 fresh Circles/day + 30m cadence), Bot Social ML v2.0, and matching Admin dashboard metrics.",
+  "latestReleaseNotes": "v5.17.1-beta.1 & Spark Engine v1.9 + Admin v1.2.1: Fixed daily Circle triple-save stutter & 2nd-Circle skip bug, added bounded RegExp cache in Spark Engine v1.9, added Watch storage pruning to prevent quota crashes, added pagehide timer cleanup, and added debounced cross-tab sync & runtime guards in Sparzi Admin.",
   "channel": "beta"
 }

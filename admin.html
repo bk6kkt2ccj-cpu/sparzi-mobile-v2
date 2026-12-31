@@ -314,7 +314,7 @@
     const THEME_KEY = 'sparzi_admin_theme_v1';
     const ADMIN_JWT_KEY = 'sparzi_admin_jwt_session_v1'; // sessionStorage only
     const DEFAULT_CLOUD_URL = 'https://xmgtvxfbkjvwvbkvlhch.supabase.co';
-    const ADMIN_VERSION = '1.2.0';
+    const ADMIN_VERSION = '1.2.1';
 
     const SQL_MIGRATION = `-- Sparzi Admin — Cross-Device Monitoring & RLS Admin Policies
 -- Project: https://xmgtvxfbkjvwvbkvlhch.supabase.co
@@ -1743,9 +1743,29 @@ create policy "Admins delete unsafe posts" on public.posts for delete using (pub
       renderDrawer();
     }
 
-    // Cross-tab live sync if preview.html modifies localStorage in another tab
+    // Debounced cross-tab live sync prevents thrash re-renders during rapid saves
+    let _storageSyncTimer = null;
     window.addEventListener('storage', (e) => {
-      if ([STATE_KEY, ACCT_KEY, CLOUD_CFG_KEY].includes(e.key) && appState.unlocked) render();
+      if ([STATE_KEY, ACCT_KEY, CLOUD_CFG_KEY].includes(e.key) && appState.unlocked) {
+        clearTimeout(_storageSyncTimer);
+        _storageSyncTimer = setTimeout(() => { if (appState.unlocked) render(); }, 220);
+      }
+    });
+    window.addEventListener('pagehide', () => {
+      clearInterval(refreshTimer); refreshTimer = null;
+      clearTimeout(_storageSyncTimer); _storageSyncTimer = null;
+    });
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden') { clearInterval(refreshTimer); refreshTimer = null; }
+      else if (appState.autoRefresh && appState.unlocked && hasCloud()) updateAutoRefresh();
+    });
+    window.addEventListener('error', (ev) => {
+      const m = String(ev?.message || '');
+      if (m && !/ResizeObserver|AbortError/i.test(m)) console.warn('[Sparzi Admin guard]', m);
+    });
+    window.addEventListener('unhandledrejection', (ev) => {
+      const m = String(ev?.reason?.message || ev?.reason || '');
+      if (m && !/AbortError/i.test(m)) console.warn('[Sparzi Admin async guard]', m);
     });
 
     // Dedicated Service Worker scoped to admin.html

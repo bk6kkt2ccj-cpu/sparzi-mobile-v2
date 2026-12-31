@@ -2997,7 +2997,7 @@
   <div class="stage">
     <div id="frame" class="frame" role="application" aria-label="Sparzi Mobile 2.0">
       <header id="topbar" class="topbar" hidden></header>
-      <div id="demobar" class="demo-bar" hidden aria-hidden="true">BETA v5.17.0-beta.1 · Spark Engine v1.8</div>
+      <div id="demobar" class="demo-bar" hidden aria-hidden="true">BETA v5.17.1-beta.1 · Spark Engine v1.9</div>
       <div id="ptr" class="ptr" aria-live="polite" hidden><span class="ptr-pill"><span id="ptrRing" class="ptr-ring"><span id="ptrIco" class="ptr-ico" aria-hidden="true"><svg width="16" height="14" viewBox="0 0 120 104" aria-hidden="true"><defs><linearGradient id="ptrSbT" x1="0" y1="0" x2="1" y2="0.6"><stop offset="0%" stop-color="#00C6FF"/><stop offset="55%" stop-color="#0066FF"/><stop offset="100%" stop-color="#1CE84A"/></linearGradient><linearGradient id="ptrSgB" x1="0" y1="0.2" x2="1" y2="0.8"><stop offset="0%" stop-color="#0077FF"/><stop offset="50%" stop-color="#0CC43B"/><stop offset="100%" stop-color="#6BFF63"/></linearGradient></defs><path d="M92 24C80 12 46 10 27 25C16 33 17 48 31 54C42 58 63 59 73 63C66 49 48 48 42 42C37 37 44 29 59 29C71 29 83 32 90 36C96 31 95 27 92 24Z" fill="url(#ptrSbT)"/><path d="M25 78C39 92 73 94 92 78C103 68 101 52 85 46C73 41 53 41 44 37C51 52 70 53 77 60C82 65 75 74 59 74C46 74 34 70 26 65C20 71 21 75 25 78Z" fill="url(#ptrSgB)"/><path class="ptr-logo-star" d="M96 4 L99.5 16.5 L112 20 L99.5 23.5 L96 36 L92.5 23.5 L80 20 L92.5 16.5 Z"/></svg></span></span><span id="ptrTxt">Pull down to refresh…</span></span></div>
       <main id="vp" class="vp"></main>
       <nav id="tabbar" class="tabbar" aria-label="Primary tabs" hidden></nav>
@@ -6307,9 +6307,9 @@
         draft.aud = 'friends';
       }
 
-      const APP_VERSION = '5.17.0-beta.1';
+      const APP_VERSION = '5.17.1-beta.1';
       const RELEASE_CHANNEL = 'beta';
-      const BUILD_ID = '2026.12.31-b63';
+      const BUILD_ID = '2026.12.31-b64';
       // ---- v2.3.4 Share Demo Link, QR Code & Invite Onboarding ----
       const SHARE_SIGNUP_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html?start=signup';
       const SHARE_DUAL_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/side-by-side.html';
@@ -7430,6 +7430,7 @@
       function openChangelog() {
         const h = document.getElementById('modalHost'); h.hidden = false;
         const items = [
+          ['v5.17.1-beta.1 Stability, Performance & Spark Engine v1.9 Firmware', 'Fixed startup stutter & triple-save in daily Circle creation (now batched into a single save with zero stacked renders/toasts). Upgraded Spark Engine to v1.9 with a bounded compiled-RegExp cache (cutting hundreds of regex allocations per feed render), added Watch storage pruning to prevent localStorage QuotaExceededError crashes, added fast early-exit on the 1-second cadence timer, and cleared background timers cleanly on pagehide. Also added debounced storage sync & runtime error guards in Sparzi Admin v1.2.1.'],
           ['v5.17.0-beta.1 2.2B Virtual Bot Network & Bot Social ML v2.0', 'Upgraded the simulated pre-public bot pool from 3,000,000 to 2,200,000,000 (2.2B) daily users with billion-scale compact formatting across Sparzi Beta and Sparzi Admin. Upgraded bots with time-of-day human-like day-to-day poster updates alongside videos, pictures, and animated scenes, plus automatic daily Circle group creation (2 fresh themed Circles opened every day in addition to the 30-minute cadence).'],
           ['v5.16.1-beta.1 Cleaner Settings & Bot Media Layout Fix', 'Removed Platform User Monitor settings from the Sparzi Beta app (owner monitoring now lives exclusively in the standalone Sparzi Admin app). Fixed the overflowing Media Deck pill inside Settings → Pre-Public Bot Network by organizing videos, Reels, animated pics, and daily fun Reels into a clean 2×2 mobile-safe grid.'],
           ['v5.15.0-beta.1 Parental Consent PIN for Sierra AI Kids Mode', 'Added a 4-digit Parental Consent PIN code (salted PBKDF2-SHA256) directly inside Sierra AI Kids Mode. Parents/guardians can set or reuse their existing Parent Monitor PIN to lock Kids Mode ON, approve turning it OFF with verified consent, or change the PIN anytime — with clean 17 & under defaults.'],
@@ -8990,7 +8991,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         });
       }
 
-      // Sparzi Technologies — Spark Engine v1.8 (Hardened Ranking, Null-Safe Weights & Diversity)
+      // Sparzi Technologies — Spark Engine v1.9 (Hardened Ranking, Null-Safe Weights & Diversity)
       function sparkNormalize(value) {
         const n = Number(value);
         if (!Number.isFinite(n)) return 0;
@@ -9037,9 +9038,16 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
       function sparkEscapeRegExp(str) {
         return String(str || '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
       }
+      const SPARK_RE_CACHE = new Map();
       function sparkMatchesInterest(haystack, term) {
         if (!term || !haystack) return false;
-        return new RegExp('\\b' + sparkEscapeRegExp(term) + (term.length <= 3 ? '\\b' : ''), 'i').test(haystack);
+        let re = SPARK_RE_CACHE.get(term);
+        if (!re) {
+          re = new RegExp('\\b' + sparkEscapeRegExp(term) + (term.length <= 3 ? '\\b' : ''), 'i');
+          if (SPARK_RE_CACHE.size >= 256) SPARK_RE_CACHE.clear();
+          SPARK_RE_CACHE.set(term, re);
+        }
+        return re.test(haystack);
       }
       function sparkTagMatchesInterest(tag, interest) {
         if (!tag || !interest) return false;
@@ -10462,7 +10470,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           if (Array.isArray(vidPost.tags) && !vidPost.tags.includes('fresh10m')) vidPost.tags.push('fresh10m');
         }
 
-        // Prune older un-interacted tenmin- posts so localStorage stays super lean
+        // Prune older un-interacted tenmin- posts & bot Watch items so localStorage stays lean
         let tCnt = 0;
         state.posts = state.posts.filter(p => {
           if (p && String(p.id).startsWith('tenmin-')) {
@@ -10471,6 +10479,16 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           }
           return true;
         });
+        if (Array.isArray(state.watch) && state.watch.length > 48) {
+          let wBotCnt = 0;
+          state.watch = state.watch.filter(w => {
+            if (w && !w.isUserVideo && String(w.id || '').startsWith('w-vbot-')) {
+              wBotCnt++;
+              return wBotCnt <= 36;
+            }
+            return true;
+          });
+        }
 
         if (isBotSocialMlOn()) {
           [textPost, picPost, vidPost].filter(Boolean).forEach(bp => {
@@ -10500,7 +10518,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         return added;
       }
 
-      function dropAutoCircle(manual = false) {
+      function dropAutoCircle(manual = false, silent = false) {
         if (!isBotNetworkActive()) {
           if (manual) toast('Bot network is paused (Public Mode).');
           return null;
@@ -10581,11 +10599,12 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
 
         state.lastCircleDropBucket = bucket;
         state.autoCirclesTotal = total + 1;
-        save();
-
-        if (state.screen === 'circles' || state.screen === 'settings' || state.screen === 'home') render();
-        if (manual || (!document.body.classList.contains('in-chat') && !document.body.classList.contains('in-live'))) {
-          toast(`🫧 New Circle opened: ${finalName}!`);
+        if (!silent) {
+          save();
+          if (state.screen === 'circles' || state.screen === 'settings' || state.screen === 'home') render();
+          if (manual || (!document.body.classList.contains('in-chat') && !document.body.classList.contains('in-live'))) {
+            toast(`🫧 New Circle opened: ${finalName}!`);
+          }
         }
         return newCircle;
       }
@@ -10614,9 +10633,10 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         const today = localDateKey(new Date());
         if (state.lastDailyCircleDate === today) return;
         state.lastDailyCircleDate = today;
-        dropAutoCircle(true);
-        dropAutoCircle(true);
+        const c1 = dropAutoCircle(true, true);
+        const c2 = dropAutoCircle(true, true);
         save();
+        if ((c1 || c2) && (state.screen === 'circles' || state.screen === 'settings')) render();
       }
       function runCadenceChecks() {
         if (document.visibilityState === 'hidden' || !state.auth || !state.user || !isBotNetworkActive()) return;
@@ -13182,7 +13202,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           const score = Math.round(Math.max(0, Math.min(100, baseScore + mlInfo.boost)) * 100) / 100;
           return { p, score, baseScore, signals, mlInfo, weights: activeWeights, algoName: effAlgo?.name || 'Balanced Spark', algoCode: effAlgo?.code || 'SPARK' };
         }).filter(Boolean).sort((a, b) => b.score - a.score);
-        // Spark Engine v1.8: bounded author diversity dampening (-3 per repeat, max -12, skips own posts)
+        // Spark Engine v1.9: bounded author diversity dampening (-3 per repeat, max -12, skips own posts)
         const _seenA = new Map();
         const _ownId = state.user?.id || '';
         return _ranked.map(item => {
@@ -13217,7 +13237,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
             <button class="pill p-em" data-sp="${p.id}" type="button" style="cursor:pointer;" aria-label="Spark score ${score.toFixed(2)}. Tap for breakdown">Spark ${score.toFixed(1)}</button>
           </div>
           ${spOpen?`<div style="background:var(--deep);border:1px solid var(--em-brd);border-radius:12px;padding:9px 11px;font-size:11.5px;color:var(--txt2);line-height:1.45;">
-            <strong style="color:var(--em-hi);display:block;margin-bottom:2px;">Spark Engine v1.8 + ML v2 · ${esc(algoName || 'Balanced Spark')} (${esc(algoCode || 'SPARK')}) · ${score.toFixed(2)} / 100</strong>
+            <strong style="color:var(--em-hi);display:block;margin-bottom:2px;">Spark Engine v1.9 + ML v2 · ${esc(algoName || 'Balanced Spark')} (${esc(algoCode || 'SPARK')}) · ${score.toFixed(2)} / 100</strong>
             Interest (${wPct('interest')}%): ${signals.interest} · Connection (${wPct('connection')}%): ${signals.connection} · Quality (${wPct('quality')}%): ${signals.quality}<br/>
             Engagement (${wPct('engagement')}%): ${signals.engagement} · Freshness (${wPct('freshness')}%): ${signals.freshness} · Discovery (${wPct('discovery')}%): ${signals.discovery}<br/>
             <strong style="color:var(--info);">ML Boost: ${boostLabel}</strong> · Format: ${esc(ml.format)}${ml.matchedTags?.length ? ` · Matched: ${esc(ml.matchedTags.map(t=>'#'+t).join(', '))}` : ' · Exploring new topics'}
@@ -16060,7 +16080,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
             <div class="col" style="gap:5px;">
               <div class="beta-check"><span>🛡️ 13+ Age-Gate Fail-Safe &amp; Parent Monitor</span><strong style="color:var(--em-hi);">Active</strong></div>
               <div class="beta-check"><span>⚡ 10m Bot Drops · 30m New Circles</span><strong style="color:var(--em-hi);">Active</strong></div>
-              <div class="beta-check"><span>🧠 Bot Social ML v2.0 &amp; Spark Engine v1.8</span><strong style="color:var(--em-hi);">Active</strong></div>
+              <div class="beta-check"><span>🧠 Bot Social ML v2.0 &amp; Spark Engine v1.9</span><strong style="color:var(--em-hi);">Active</strong></div>
               <div class="beta-check"><span>🎹 30s Calm Piano Reels · 3:00 Videos</span><strong style="color:var(--em-hi);">Active</strong></div>
               <div class="beta-check"><span>☁️ Account Storage</span><strong style="color:${hasCloudAuth() ? 'var(--em-hi)' : '#FDE047'};">${hasCloudAuth() ? 'Supabase Cloud' : 'Local Device'}</strong></div>
             </div>
@@ -16288,7 +16308,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           <section class="card" style="align-items:center;text-align:center;gap:6px;border-color:rgba(78,255,133,0.22);">
             <span class="brand-word" style="font-size:26px;">sparzi<span class="brand-dot">.</span></span>
             <p class="t-2" style="font-style:italic;font-weight:700;color:var(--txt);">Your World. Your People. Your Spark.</p>
-            <span class="t-m">Sparzi Mobile 2.0 · Update v${APP_VERSION} · Spark Engine v1.8</span>
+            <span class="t-m">Sparzi Mobile 2.0 · Update v${APP_VERSION} · Spark Engine v1.9</span>
             <div class="row wrap" style="justify-content:center;gap:8px;margin-top:4px;">
               <button id="updCtr" class="chip ai-chip" type="button" style="min-height:34px;font-size:12px;">Feedback${state.feedback.length ? ` (${state.feedback.length})` : ''}</button>
               <button id="whatsNew" class="chip" type="button" style="min-height:34px;font-size:12px;">What’s New</button>
@@ -18481,7 +18501,7 @@ I can still help right here with **safe post ideas, homework math, unit conversi
         if (/(tag|hashtag)/.test(t)) {
           const tags = Array.from(new Set([...ai2Tokenize(textRaw).filter(w => !['tag','tags','hashtag','hashtags','suggest','give'].includes(w)), ...topLearned, 'community', 'sparzi'])).slice(0, 5);
           return finish('hashtags', {
-            text: `Balanced hashtag pack for you:\n${tags.map(x => '#' + x).join(' ')}\n\nTip: 3–4 focused tags tend to perform best in Spark Engine v1.8.`,
+            text: `Balanced hashtag pack for you:\n${tags.map(x => '#' + x).join(' ')}\n\nTip: 3–4 focused tags tend to perform best in Spark Engine v1.9.`,
             action: { type: 'use_tags', label: 'Add #Tags to Post', tags: tags.join(' ') },
             followUps: ['Write a post idea', '20s Reel script', 'Create a poll']
           });
@@ -18504,7 +18524,7 @@ I can still help right here with **safe post ideas, homework math, unit conversi
         if (/(spark score|algorithm|ranking|engine)/.test(t)) {
           const ea = (typeof getEffectiveAlgorithm === 'function') ? getEffectiveAlgorithm(state.user) : null;
           return finish('engine', {
-            text: `Spark Engine v1.8 + Bot Social ML:\n• Active Lens: ${ea?.name || 'Balanced Spark'}\n• Scores interest match, circle/friend bond, media quality, conversation depth, freshness, and bounded Bot Social ML affinity (+0–12).\n• Author diversity keeps one creator from flooding your feed.\n• Zero hidden ad trackers or cross-site tracking.`,
+            text: `Spark Engine v1.9 + Bot Social ML:\n• Active Lens: ${ea?.name || 'Balanced Spark'}\n• Scores interest match, circle/friend bond, media quality, conversation depth, freshness, and bounded Bot Social ML affinity (+0–12).\n• Author diversity keeps one creator from flooding your feed.\n• Zero hidden ad trackers or cross-site tracking.`,
             action: { type: 'open_search', label: 'Explore Personalized Search', query: topTopic },
             followUps: ['Write a post idea', 'Safety tips', 'Find a Circle']
           });
@@ -19932,6 +19952,16 @@ I can still help right here with **safe post ideas, homework math, unit conversi
           if (localDateKey(new Date()) !== state.dailyDate || Date.now() - (state.dailyFetchedAt || 0) > 10 * 60 * 1000) syncDailyBotFeed(false);
         }
       };
+
+      // Clean background timer teardown on pagehide to prevent duplicate intervals & lag
+      window.addEventListener('pagehide', () => {
+        try { if (cadenceUiTimer) { clearInterval(cadenceUiTimer); cadenceUiTimer = null; } } catch {}
+        try { if (dailySyncTimer) { clearInterval(dailySyncTimer); dailySyncTimer = null; } } catch {}
+        try { clearBotNetworkTimer(); } catch {}
+        try { if (typeof playTimer !== 'undefined' && playTimer) { clearInterval(playTimer); playTimer = null; } } catch {}
+        try { if (typeof liveTimer !== 'undefined' && liveTimer) { clearInterval(liveTimer); liveTimer = null; } } catch {}
+        try { if (typeof scrubTimer !== 'undefined' && scrubTimer) { clearInterval(scrubTimer); scrubTimer = null; } } catch {}
+      });
 
       // Lightweight runtime resilience guards (ignore benign abort/resize/media noise)
       window.addEventListener('error', (ev) => {
