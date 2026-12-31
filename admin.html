@@ -326,7 +326,7 @@
     const THEME_KEY = 'sparzi_admin_theme_v1';
     const ADMIN_JWT_KEY = 'sparzi_admin_jwt_session_v1'; // sessionStorage only
     const DEFAULT_CLOUD_URL = 'https://xmgtvxfbkjvwvbkvlhch.supabase.co';
-    const ADMIN_VERSION = '1.3.1';
+    const ADMIN_VERSION = '1.3.2';
 
     const SQL_MIGRATION = `-- Sparzi Admin — Cross-Device Monitoring & RLS Admin Policies
 -- Project: https://xmgtvxfbkjvwvbkvlhch.supabase.co
@@ -1333,7 +1333,6 @@ create policy "Admins delete unsafe posts" on public.posts for delete using (pub
               </div>
               <strong>${vs.active ? '2.2 Billion Virtual Bots ACTIVE:' : '2.2B Bot Network PAUSED (Public Mode):'}</strong> ${vs.active ? 'Simulated real-time ticker synced to Sparzi Beta’s 2.2B engine (separate from real humans).' : 'Simulated bot posting, likes, Circles, friend requests & DMs are paused in this browser.'}
             </div>
-            <button id="togBotNetBtn" class="btn ${vs.active ? 'btn-bad' : 'btn-p'} btn-sm" type="button">${vs.active ? 'Pause 2.2B Bots' : 'Resume 2.2B Bots'}</button>
           </div>
 
           <div class="kpi-grid" id="rtBotKpiGrid">
@@ -1680,16 +1679,6 @@ create policy "Admins delete unsafe posts" on public.posts for delete using (pub
       root.querySelectorAll('[data-atab]').forEach((b) => b.onclick = () => {
         appState.activityTab = b.getAttribute('data-atab'); render();
       });
-      const togBotNet = root.querySelector('#togBotNetBtn');
-      if (togBotNet) togBotNet.onclick = () => {
-        const cur = getLocalState();
-        const isActive = !(cur.settings && cur.settings.botNetworkEnabled === false);
-        saveLocalStatePatch((st) => {
-          st.settings = Object.assign({}, st.settings || {}, { botNetworkEnabled: !isActive });
-        });
-        toast(!isActive ? '2.2B Bot Network resumed ✓' : '2.2B Bot Network paused (Public Mode)');
-        render();
-      };
 
       // Users interactions
       root.querySelectorAll('[data-open-user]').forEach((el) => el.onclick = () => {
