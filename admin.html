@@ -314,7 +314,7 @@
     const THEME_KEY = 'sparzi_admin_theme_v1';
     const ADMIN_JWT_KEY = 'sparzi_admin_jwt_session_v1'; // sessionStorage only
     const DEFAULT_CLOUD_URL = 'https://xmgtvxfbkjvwvbkvlhch.supabase.co';
-    const ADMIN_VERSION = '1.0.1';
+    const ADMIN_VERSION = '1.1.0';
 
     const SQL_MIGRATION = `-- Sparzi Admin — Cross-Device Monitoring & RLS Admin Policies
 -- Project: https://xmgtvxfbkjvwvbkvlhch.supabase.co
@@ -419,6 +419,7 @@ create policy "Admins delete unsafe posts" on public.posts for delete using (pub
       userSort: 'newest', // newest | posts | name
       reportFilter: 'all', // all | urgent | standard
       activityQ: '',
+      activityTab: 'all', // all | bots
       autoRefresh: false,
       syncing: false,
       lastSyncAt: '',
@@ -923,9 +924,91 @@ create policy "Admins delete unsafe posts" on public.posts for delete using (pub
       };
     }
 
+    // 3M Virtual Bot Network (exact same deterministic formula as Sparzi Beta)
+    const VIRTUAL_BOT_TOTAL = 3000000;
+    const vbHash = (n) => {
+      let x = (Math.abs(Math.floor(Number(n) || 1)) * 2654435761) >>> 0;
+      x ^= x >>> 15;
+      x = Math.imul(x, 2246822519) >>> 0;
+      x ^= x >>> 13;
+      return x >>> 0;
+    };
+    const fmtCompact = (n) => {
+      if (n >= 1000000) return `${(n / 1000000).toFixed(2)}M`;
+      if (n >= 1000) return `${(n / 1000).toFixed(1)}K`;
+      return String(n);
+    };
+    const getBotAffinityStage = (score) => {
+      const s = Number.isFinite(score) ? score : 0;
+      if (s >= 90) return 'Close Circle';
+      if (s >= 70) return 'Connected';
+      if (s >= 45) return 'Warm';
+      if (s >= 20) return 'Curious';
+      return 'New';
+    };
+    function getBotNetworkStats(ls) {
+      const active = !(ls && ls.settings && ls.settings.botNetworkEnabled === false);
+      if (!active) {
+        return { active: false, total: VIRTUAL_BOT_TOTAL, activeToday: 0, posts: 0, likes: 0, comments: 0, friendReqs: 0, dms: 0 };
+      }
+      const now = new Date();
+      const daySeed = now.getFullYear() * 10000 + (now.getMonth() + 1) * 100 + now.getDate();
+      const h = vbHash(daySeed);
+      const dayFrac = Math.max(0.12, Math.min(1, (now.getHours() * 60 + now.getMinutes()) / 1440));
+      const activeTarget = Math.round(VIRTUAL_BOT_TOTAL * (0.68 + (h % 14) * 0.01));
+      const activeToday = Math.round(activeTarget * dayFrac);
+      return {
+        active: true,
+        total: VIRTUAL_BOT_TOTAL,
+        activeToday,
+        posts: Math.round(activeToday * 0.42),
+        likes: Math.round(activeToday * 6.4),
+        comments: Math.round(activeToday * 1.15),
+        friendReqs: Math.round(activeToday * 0.28),
+        dms: Math.round(activeToday * 1.9)
+      };
+    }
+    function getBotMlStats(ls) {
+      const m = ls && ls.botSocialMl && typeof ls.botSocialMl === 'object' ? ls.botSocialMl : null;
+      const enabled = !(ls && ls.settings && ls.settings.botSocialMlEnabled === false);
+      if (!m) {
+        return { enabled, hasData: false, interactions: 0, honestExchanges: 0, avgInterest: 0, stage: 'New', bonds: 0, topBots: [], topTopics: [] };
+      }
+      const ua = m.userAffinity && typeof m.userAffinity === 'object' ? Object.entries(m.userAffinity) : [];
+      const avgInterest = ua.length ? Math.round(ua.reduce((s, [, v]) => s + (Number(v) || 0), 0) / ua.length) : 0;
+      const bonds = m.pairAffinity && typeof m.pairAffinity === 'object' ? Object.values(m.pairAffinity).filter((v) => (Number(v) || 0) >= 10).length : 0;
+      const botNames = m.botNames && typeof m.botNames === 'object' ? m.botNames : {};
+      const botTopics = m.botTopics && typeof m.botTopics === 'object' ? m.botTopics : {};
+      const topBots = ua
+        .sort((a, b) => (Number(b[1]) || 0) - (Number(a[1]) || 0))
+        .slice(0, 5)
+        .map(([id, v]) => {
+          const score = Math.round(Number(v) || 0);
+          const bt = botTopics[id] && typeof botTopics[id] === 'object' ? botTopics[id] : {};
+          const topTag = Object.keys(bt).sort((x, y) => (bt[y] || 0) - (bt[x] || 0))[0] || '';
+          return { id, name: botNames[id] || id, score, stage: getBotAffinityStage(score), topTag };
+        });
+      const topTopics = m.userTopics && typeof m.userTopics === 'object'
+        ? Object.entries(m.userTopics).sort((a, b) => (Number(b[1]) || 0) - (Number(a[1]) || 0)).slice(0, 6).map(([t]) => t)
+        : [];
+      return {
+        enabled,
+        hasData: true,
+        interactions: Number(m.interactions || 0),
+        honestExchanges: Number(m.honestExchanges || 0),
+        avgInterest,
+        stage: getBotAffinityStage(avgInterest),
+        bonds,
+        topBots,
+        topTopics
+      };
+    }
+
     // Views
     function viewOverview(users, reports) {
       const ls = getLocalState();
+      const vs = getBotNetworkStats(ls);
+      const bml = getBotMlStats(ls);
       const cloudCnt = users.filter((u) => u.source === 'cloud').length;
       const devCnt = users.filter((u) => u.source === 'device').length;
       const botCnt = users.filter((u) => u.source === 'bot').length;
@@ -957,9 +1040,33 @@ create policy "Admins delete unsafe posts" on public.posts for delete using (pub
           <div class="kpi" style="--accent:var(--em);"><span class="k-lbl">Cloud Users</span><span class="k-val" style="color:var(--em-hi);">${cloudCnt}</span><span class="k-sub">${hasCloud() ? 'Synced from Supabase' : 'Connect cloud to view'}</span></div>
           <div class="kpi" style="--accent:var(--vio);"><span class="k-lbl">Youth (17 &amp; Under)</span><span class="k-val">${youthCnt}</span><span class="k-sub">${pinCnt} with Parent PIN lock</span></div>
           <div class="kpi" style="--accent:${urgCnt ? 'var(--bad)' : 'var(--em)'};"><span class="k-lbl">Open Safety Reports</span><span class="k-val" style="${urgCnt ? 'color:var(--bad);' : ''}">${reports.length}</span><span class="k-sub">${urgCnt ? `${urgCnt} urgent awaiting review` : 'All clear right now'}</span></div>
-          <div class="kpi" style="--accent:#38BDF8;"><span class="k-lbl">Total Posts</span><span class="k-val">${postCnt}</span><span class="k-sub">${botCnt} simulated bot accounts</span></div>
-          <div class="kpi" style="--accent:#F59E0B;"><span class="k-lbl">Active Circles</span><span class="k-val">${circleCnt}</span><span class="k-sub">Youth-safe moderated</span></div>
+          <div class="kpi" style="--accent:#38BDF8;"><span class="k-lbl">Total Posts</span><span class="k-val">${postCnt}</span><span class="k-sub">${botCnt} local bot profiles</span></div>
+          <div class="kpi" style="--accent:#A78BFA;"><span class="k-lbl">3M Bot Pool (Simulated)</span><span class="k-val" style="color:var(--vio);">${vs.active ? '3.00M' : 'Paused'}</span><span class="k-sub">${vs.active ? `${fmtCompact(vs.activeToday)} active today · ML ${bml.avgInterest}%` : 'Public Mode ON'}</span></div>
         </div>
+
+        <section class="card" style="border-color:rgba(167,139,250,0.34);">
+          <div class="card-h">
+            <div class="row wrap" style="gap:7px;">
+              <h2 style="margin:0;">3M Bot Network Activity</h2>
+              <span class="pill ${vs.active ? 'vio' : ''}">${vs.active ? '3M SIMULATED' : 'PAUSED'}</span>
+            </div>
+            <button class="btn btn-sm" type="button" id="ovGoBots">View Details →</button>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;">
+            ${[
+              ['Active Today', fmtCompact(vs.activeToday), '#4ADE80'],
+              ['Daily Posts', fmtCompact(vs.posts), '#38BDF8'],
+              ['Daily Likes', fmtCompact(vs.likes), '#A78BFA'],
+              ['Comments', fmtCompact(vs.comments), '#38BDF8'],
+              ['Friend Reqs', fmtCompact(vs.friendReqs), '#F59E0B'],
+              ['Bot DMs', fmtCompact(vs.dms), '#4ADE80']
+            ].map(([lbl, val, col]) => `
+              <div style="padding:9px 10px;border-radius:13px;background:var(--panel-2);border:1px solid var(--line);min-width:0;">
+                <strong class="mono" style="font-size:16px;color:${vs.active ? col : 'var(--muted)'};display:block;">${val}</strong>
+                <span class="muted" style="font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block;">${lbl}</span>
+              </div>`).join('')}
+          </div>
+        </section>
 
         <div class="charts-row">
           <section class="card">
@@ -1117,25 +1224,106 @@ create policy "Admins delete unsafe posts" on public.posts for delete using (pub
 
     function viewActivity() {
       const ls = getLocalState();
+      const vs = getBotNetworkStats(ls);
+      const bml = getBotMlStats(ls);
       const q = appState.activityQ.trim().toLowerCase();
+      const localPosts = Array.isArray(ls.posts) ? ls.posts : [];
       const posts = [
-        ...(appState.cloudPosts || []).map((p) => ({ id: p.id, src: 'cloud', author: p.author_id || 'Cloud user', body: p.body || '', aud: p.audience || 'public', at: p.created_at || '' })),
-        ...(Array.isArray(ls.posts) ? ls.posts : []).map((p) => ({ id: p.id, src: 'local', author: p.authorName || p.handle || 'Member', body: p.text || p.body || p.caption || '', aud: p.visibility || p.audience || 'public', at: p.createdAt || '' }))
-      ].filter((p) => !q || `${p.author} ${p.body}`.toLowerCase().includes(q)).slice(0, 35);
+        ...(appState.cloudPosts || []).map((p) => ({ id: p.id, src: 'cloud', isBot: false, author: p.author_id || 'Cloud user', handle: '', body: p.body || '', aud: p.audience || 'public', at: p.created_at || '' })),
+        ...localPosts.map((p) => {
+          const hh = String(p.handle || '').toLowerCase();
+          const aid = String(p.authorId || '');
+          const isBot = hh.includes('.demo') || aid.startsWith('vbot-') || aid.startsWith('user-') || aid.startsWith('bot-');
+          return { id: p.id, src: 'local', isBot, author: p.authorName || p.handle || 'Member', handle: hh, body: p.text || p.body || p.caption || '', aud: p.visibility || p.audience || 'public', at: p.createdAt || '' };
+        })
+      ].filter((p) => !q || `${p.author} ${p.handle} ${p.body}`.toLowerCase().includes(q));
 
+      const botPosts = posts.filter((p) => p.isBot).slice(0, 30);
       const circles = [
         ...(appState.cloudCircles || []).map((c) => ({ id: c.id, name: c.name, cat: c.category || 'Community', safe: c.is_youth_safe_moderated !== false, src: 'cloud' })),
         ...(Array.isArray(ls.circles) ? ls.circles : []).map((c) => ({ id: c.id, name: c.name || c.title || 'Circle', cat: c.category || 'Community', safe: c.isYouthSafe !== false, src: 'local' }))
       ];
+      const photoUsed = Array.isArray(ls.vbotPhotoUsed) ? ls.vbotPhotoUsed.length : 0;
+      const procPic = Number(ls.vbotProcPhotoCursor || 0).toLocaleString();
+      const procVid = Number(ls.vbotProcVideoCursor || 0).toLocaleString();
+      const reqToday = Math.max(0, Math.floor(Number(ls.vbotFriendReqToday || 0)));
+
+      const switcher = `<div class="row wrap" style="gap:6px;">
+        <button type="button" class="chip ${appState.activityTab === 'all' ? 'on' : ''}" data-atab="all">All Activity (${posts.length})</button>
+        <button type="button" class="chip ${appState.activityTab === 'bots' ? 'on' : ''}" data-atab="bots">3M Bot Network</button>
+      </div>`;
+
+      if (appState.activityTab === 'bots') {
+        return `
+          ${switcher}
+          <div class="banner ${vs.active ? 'live' : 'warn'}">
+            <div class="grow"><strong>${vs.active ? '3,000,000 Virtual Bots ACTIVE:' : '3M Bot Network PAUSED (Public Mode):'}</strong> ${vs.active ? 'Simulated daily activity matches Sparzi Beta’s live pre-public pool (kept separate from real human accounts).' : 'Simulated bot posting, likes, friend requests & DMs are paused in this browser.'}</div>
+            <button id="togBotNetBtn" class="btn ${vs.active ? 'btn-bad' : 'btn-p'} btn-sm" type="button">${vs.active ? 'Pause 3M Bots' : 'Resume 3M Bots'}</button>
+          </div>
+
+          <div class="kpi-grid">
+            <div class="kpi" style="--accent:#4ADE80;"><span class="k-lbl">Active Today</span><span class="k-val" style="color:var(--em-hi);">${fmtCompact(vs.activeToday)}</span><span class="k-sub">of 3.00M virtual pool</span></div>
+            <div class="kpi" style="--accent:#38BDF8;"><span class="k-lbl">Daily Posts</span><span class="k-val">${fmtCompact(vs.posts)}</span><span class="k-sub">10-min fresh drop cadence</span></div>
+            <div class="kpi" style="--accent:#A78BFA;"><span class="k-lbl">Daily Likes</span><span class="k-val">${fmtCompact(vs.likes)}</span><span class="k-sub">Simulated feed engagement</span></div>
+            <div class="kpi" style="--accent:#38BDF8;"><span class="k-lbl">Daily Comments</span><span class="k-val">${fmtCompact(vs.comments)}</span><span class="k-sub">Bot-to-user &amp; bot-to-bot</span></div>
+            <div class="kpi" style="--accent:#F59E0B;"><span class="k-lbl">Friend Reqs</span><span class="k-val">${fmtCompact(vs.friendReqs)}</span><span class="k-sub">Cap: ${reqToday}/1 sent to you today</span></div>
+            <div class="kpi" style="--accent:#4ADE80;"><span class="k-lbl">Bot DMs</span><span class="k-val">${fmtCompact(vs.dms)}</span><span class="k-sub">Simulated DM conversations</span></div>
+          </div>
+
+          <div class="two-col">
+            <section class="card col" style="gap:10px;">
+              <div class="card-h" style="margin-bottom:0;"><h2>Bot Social ML v1.0</h2><span class="pill ${bml.enabled ? 'vio' : ''}">${bml.enabled ? `${esc(bml.stage)} · ${bml.avgInterest}%` : 'Paused'}</span></div>
+              <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;">
+                <div style="padding:8px;border-radius:12px;background:var(--panel-2);border:1px solid var(--line);text-align:center;"><strong class="mono" style="color:var(--vio);display:block;font-size:15px;">${bml.avgInterest}%</strong><span class="muted" style="font-size:10px;">Interest</span></div>
+                <div style="padding:8px;border-radius:12px;background:var(--panel-2);border:1px solid var(--line);text-align:center;"><strong class="mono" style="color:var(--sky);display:block;font-size:15px;">${bml.bonds}</strong><span class="muted" style="font-size:10px;">Bonds</span></div>
+                <div style="padding:8px;border-radius:12px;background:var(--panel-2);border:1px solid var(--line);text-align:center;"><strong class="mono" style="color:var(--em-hi);display:block;font-size:15px;">${bml.interactions}</strong><span class="muted" style="font-size:10px;">Signals</span></div>
+                <div style="padding:8px;border-radius:12px;background:var(--panel-2);border:1px solid var(--line);text-align:center;"><strong class="mono" style="color:var(--amb);display:block;font-size:15px;">${bml.honestExchanges}</strong><span class="muted" style="font-size:10px;">Honest</span></div>
+              </div>
+              ${bml.topBots.length ? `<div class="col" style="gap:8px;">
+                ${bml.topBots.map((tb) => `
+                  <div class="bar-row">
+                    <div class="row-b" style="font-size:12px;"><span><strong>${esc(tb.name)}</strong>${tb.topTag ? ` <span class="muted">#${esc(tb.topTag)}</span>` : ''}</span><span class="mono muted">${esc(tb.stage)} · ${tb.score}%</span></div>
+                    <div class="bar-track"><div class="bar-fill" style="width:${Math.min(100, Math.max(4, tb.score))}%;background:linear-gradient(90deg,#22C55E,#38BDF8);"></div></div>
+                  </div>`).join('')}
+              </div>` : `<p class="muted" style="margin:0;font-size:12px;">Interact in Sparzi Beta on this device to build Bot Social ML affinity bars.</p>`}
+              ${bml.topTopics.length ? `<div class="row wrap" style="gap:5px;">${bml.topTopics.map((t) => `<span class="pill sky">#${esc(t)}</span>`).join('')}</div>` : ''}
+            </section>
+
+            <section class="card col" style="gap:10px;">
+              <div class="card-h" style="margin-bottom:0;"><h2>Catalog &amp; Cadence</h2><span class="pill sky">Live Local State</span></div>
+              <div class="col" style="gap:8px;font-size:12.5px;">
+                <div class="row-b" style="padding:9px 11px;border-radius:12px;background:var(--panel-2);border:1px solid var(--line);"><span class="muted">Photo deck used</span><strong class="mono">${photoUsed}/23 photos</strong></div>
+                <div class="row-b" style="padding:9px 11px;border-radius:12px;background:var(--panel-2);border:1px solid var(--line);"><span class="muted">1M procedural catalog</span><strong class="mono">${procPic}/500K pics · ${procVid}/500K clips</strong></div>
+                <div class="row-b" style="padding:9px 11px;border-radius:12px;background:var(--panel-2);border:1px solid var(--line);"><span class="muted">Media formats</span><strong class="mono">6× 3:00 · 6× 0:20 · 10 daily</strong></div>
+                <div class="row-b" style="padding:9px 11px;border-radius:12px;background:var(--panel-2);border:1px solid var(--line);"><span class="muted">Auto-drop cadence</span><strong class="mono">10m posts · 30m Circles</strong></div>
+                <div class="row-b" style="padding:9px 11px;border-radius:12px;background:var(--panel-2);border:1px solid var(--line);"><span class="muted">Daily friend req cap</span><strong class="mono">${reqToday}/1 today</strong></div>
+              </div>
+              <p class="muted" style="margin:0;font-size:11px;">Simulated pool figures reflect Sparzi Beta’s deterministic 3,000,000 bot engine and are always kept separate from real registered human accounts.</p>
+            </section>
+          </div>
+
+          <section class="card col" style="gap:10px;">
+            <div class="row-b wrap"><h2 style="margin:0;font-size:14.5px;">Recent Bot Posts in Feed (${botPosts.length})</h2><input id="actQ" class="inp inp-pill" style="max-width:210px;min-height:34px;font-size:12px;" value="${esc(appState.activityQ)}" placeholder="Filter bot posts…"/></div>
+            <div class="col" style="gap:7px;">
+              ${botPosts.length ? botPosts.map((p) => `
+                <div style="padding:10px 12px;border-radius:14px;background:var(--panel-2);border:1px solid var(--line);">
+                  <div class="row-b wrap" style="gap:6px;"><strong style="font-size:12.5px;">${esc(p.author)}${p.handle ? ` <span class="muted" style="font-weight:500;">@${esc(p.handle)}</span>` : ''}</strong><span class="pill vio" style="font-size:9.5px;padding:1px 6px;">Simulated Bot</span></div>
+                  <p class="t2" style="margin:4px 0 0;font-size:12.5px;line-height:1.4;">${esc(String(p.body).slice(0, 180))}${String(p.body).length > 180 ? '…' : ''}</p>
+                </div>`).join('') : `<p class="muted" style="font-size:12.5px;margin:0;">No local bot posts saved in this browser yet. Open Sparzi Beta on this device to generate live bot feed drops.</p>`}
+            </div>
+          </section>
+        `;
+      }
 
       return `
+        ${switcher}
         <div class="two-col">
           <section class="card col" style="gap:10px;">
-            <div class="row-b wrap"><h2 style="margin:0;font-size:14.5px;">Recent Posts (${posts.length})</h2><input id="actQ" class="inp inp-pill" style="max-width:210px;min-height:34px;font-size:12px;" value="${esc(appState.activityQ)}" placeholder="Filter posts…"/></div>
+            <div class="row-b wrap"><h2 style="margin:0;font-size:14.5px;">Recent Posts (${Math.min(35, posts.length)})</h2><input id="actQ" class="inp inp-pill" style="max-width:210px;min-height:34px;font-size:12px;" value="${esc(appState.activityQ)}" placeholder="Filter posts…"/></div>
             <div class="col" style="gap:7px;">
-              ${posts.length ? posts.map((p) => `
+              ${posts.length ? posts.slice(0, 35).map((p) => `
                 <div style="padding:10px 12px;border-radius:14px;background:var(--panel-2);border:1px solid var(--line);">
-                  <div class="row-b" style="gap:6px;"><strong style="font-size:12.5px;">${esc(p.author)}</strong><span class="pill ${p.src === 'cloud' ? 'em' : ''}" style="font-size:9.5px;padding:1px 6px;">${p.src === 'cloud' ? 'Cloud' : 'Local'} · ${esc(p.aud)}</span></div>
+                  <div class="row-b" style="gap:6px;"><strong style="font-size:12.5px;">${esc(p.author)}</strong><span class="pill ${p.src === 'cloud' ? 'em' : p.isBot ? 'vio' : ''}" style="font-size:9.5px;padding:1px 6px;">${p.src === 'cloud' ? 'Cloud' : p.isBot ? 'Bot' : 'Local'} · ${esc(p.aud)}</span></div>
                   <p class="t2" style="margin:4px 0 0;font-size:12.5px;line-height:1.4;">${esc(String(p.body).slice(0, 180))}${String(p.body).length > 180 ? '…' : ''}</p>
                 </div>`).join('') : `<p class="muted" style="font-size:12.5px;margin:0;">No posts found.</p>`}
             </div>
@@ -1400,6 +1588,24 @@ create policy "Admins delete unsafe posts" on public.posts for delete using (pub
         try { localStorage.setItem(THEME_KEY, cur); } catch {}
       };
       const ovSync = root.querySelector('#ovSyncBtn'); if (ovSync) ovSync.onclick = () => syncCloud(false);
+      const ovGoBots = root.querySelector('#ovGoBots');
+      if (ovGoBots) ovGoBots.onclick = () => {
+        appState.tab = 'activity'; appState.activityTab = 'bots'; render();
+        window.scrollTo({ top: 0, behavior: 'instant' });
+      };
+      root.querySelectorAll('[data-atab]').forEach((b) => b.onclick = () => {
+        appState.activityTab = b.getAttribute('data-atab'); render();
+      });
+      const togBotNet = root.querySelector('#togBotNetBtn');
+      if (togBotNet) togBotNet.onclick = () => {
+        const cur = getLocalState();
+        const isActive = !(cur.settings && cur.settings.botNetworkEnabled === false);
+        saveLocalStatePatch((st) => {
+          st.settings = Object.assign({}, st.settings || {}, { botNetworkEnabled: !isActive });
+        });
+        toast(!isActive ? '3M Bot Network resumed ✓' : '3M Bot Network paused (Public Mode)');
+        render();
+      };
 
       // Users interactions
       root.querySelectorAll('[data-open-user]').forEach((el) => el.onclick = () => {
