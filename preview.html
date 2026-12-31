@@ -1672,6 +1672,57 @@
       font-size: 16px; cursor: pointer;
     }
     body.light .ai5-search-btn { background: #EEF2F7; border-color: rgba(15, 23, 42, 0.12); }
+    /* v5.12.0-beta.1 Daily 10 AI Realistic Fun Reels Rail */
+    .daily-reels-rail {
+      display: flex; gap: 9px; overflow-x: auto; -webkit-overflow-scrolling: touch;
+      scroll-snap-type: x proximity; scrollbar-width: none; padding: 2px 1px 4px;
+    }
+    .daily-reels-rail::-webkit-scrollbar { display: none; }
+    .dr-card {
+      position: relative; flex: 0 0 116px; aspect-ratio: 9 / 16;
+      border-radius: 18px; overflow: hidden; scroll-snap-align: start;
+      border: 1px solid rgba(255, 255, 255, 0.14); background: #071022;
+      padding: 0; text-align: left; cursor: pointer; color: #FFFFFF;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28);
+      transition: transform .15s ease;
+    }
+    .dr-card:active { transform: scale(0.96); }
+    .dr-card img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .dr-card-scrim {
+      position: absolute; inset: 0;
+      background: linear-gradient(180deg, rgba(2,6,23,0.42) 0%, rgba(2,6,23,0) 36%, rgba(2,6,23,0.88) 100%);
+      pointer-events: none;
+    }
+    .dr-card-top {
+      position: absolute; top: 7px; left: 7px; right: 7px;
+      display: flex; align-items: center; justify-content: space-between; gap: 4px;
+      pointer-events: none;
+    }
+    .dr-pill {
+      padding: 2px 6px; border-radius: 999px; font-size: 9px; font-weight: 800;
+      background: rgba(6, 12, 26, 0.72); border: 1px solid rgba(78, 255, 133, 0.45);
+      color: #4EFF85; letter-spacing: 0.02em; white-space: nowrap;
+    }
+    .dr-dur {
+      padding: 2px 5px; border-radius: 999px; font-size: 9px; font-weight: 800;
+      background: rgba(6, 12, 26, 0.72); color: #F8FAFC; font-variant-numeric: tabular-nums;
+    }
+    .dr-card-bot {
+      position: absolute; left: 8px; right: 8px; bottom: 8px;
+      display: flex; flex-direction: column; gap: 2px; pointer-events: none;
+    }
+    .dr-title {
+      font-size: 11px; font-weight: 800; line-height: 1.2; color: #FFFFFF;
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+      text-shadow: 0 1px 4px rgba(0,0,0,0.65);
+    }
+    .dr-creator { font-size: 9.5px; color: rgba(241, 245, 249, 0.88); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .fs-daily-tag {
+      display: inline-flex; align-items: center; gap: 4px; align-self: flex-start;
+      padding: 2px 8px; border-radius: 999px; font-size: 10px; font-weight: 800;
+      background: rgba(24, 216, 87, 0.22); border: 1px solid rgba(78, 255, 133, 0.50);
+      color: #4EFF85; margin-bottom: 4px; backdrop-filter: blur(6px);
+    }
     /* v3.3.0 1M Procedural Unique Media Engine */
     .proc-shell {
       position: relative; width: 100%; aspect-ratio: 16 / 9;
@@ -2861,7 +2912,7 @@
   <div class="stage">
     <div id="frame" class="frame" role="application" aria-label="Sparzi Mobile 2.0">
       <header id="topbar" class="topbar" hidden></header>
-      <div id="demobar" class="demo-bar" hidden aria-hidden="true">BETA v5.11.1-beta.1 · Spark Engine v1.8</div>
+      <div id="demobar" class="demo-bar" hidden aria-hidden="true">BETA v5.12.0-beta.1 · Spark Engine v1.8</div>
       <div id="ptr" class="ptr" aria-live="polite" hidden><span class="ptr-pill"><span id="ptrRing" class="ptr-ring"><span id="ptrIco" class="ptr-ico" aria-hidden="true"><svg width="16" height="14" viewBox="0 0 120 104" aria-hidden="true"><defs><linearGradient id="ptrSbT" x1="0" y1="0" x2="1" y2="0.6"><stop offset="0%" stop-color="#00C6FF"/><stop offset="55%" stop-color="#0066FF"/><stop offset="100%" stop-color="#1CE84A"/></linearGradient><linearGradient id="ptrSgB" x1="0" y1="0.2" x2="1" y2="0.8"><stop offset="0%" stop-color="#0077FF"/><stop offset="50%" stop-color="#0CC43B"/><stop offset="100%" stop-color="#6BFF63"/></linearGradient></defs><path d="M92 24C80 12 46 10 27 25C16 33 17 48 31 54C42 58 63 59 73 63C66 49 48 48 42 42C37 37 44 29 59 29C71 29 83 32 90 36C96 31 95 27 92 24Z" fill="url(#ptrSbT)"/><path d="M25 78C39 92 73 94 92 78C103 68 101 52 85 46C73 41 53 41 44 37C51 52 70 53 77 60C82 65 75 74 59 74C46 74 34 70 26 65C20 71 21 75 25 78Z" fill="url(#ptrSgB)"/><path class="ptr-logo-star" d="M96 4 L99.5 16.5 L112 20 L99.5 23.5 L96 36 L92.5 23.5 L80 20 L92.5 16.5 Z"/></svg></span></span><span id="ptrTxt">Pull down to refresh…</span></span></div>
       <main id="vp" class="vp"></main>
       <nav id="tabbar" class="tabbar" aria-label="Primary tabs" hidden></nav>
@@ -3405,7 +3456,17 @@
         'autumn_forest': './photos/autumn_forest.jpg',
         'desert_dunes': './photos/desert_dunes.jpg',
         'snowy_cabin': './photos/snowy_cabin.jpg',
-        'neon_skyline': './photos/neon_skyline.jpg'
+        'neon_skyline': './photos/neon_skyline.jpg',
+        'daily_fun_01': './photos/daily_fun_01.jpg',
+        'daily_fun_02': './photos/daily_fun_02.jpg',
+        'daily_fun_03': './photos/daily_fun_03.jpg',
+        'daily_fun_04': './photos/daily_fun_04.jpg',
+        'daily_fun_05': './photos/daily_fun_05.jpg',
+        'daily_fun_06': './photos/daily_fun_06.jpg',
+        'daily_fun_07': './photos/daily_fun_07.jpg',
+        'daily_fun_08': './photos/daily_fun_08.jpg',
+        'daily_fun_09': './photos/daily_fun_09.jpg',
+        'daily_fun_10': './photos/daily_fun_10.jpg'
       };
       const REEL_3M_URLS = [
         './videos/reel_golden_escape.mp4',
@@ -3484,10 +3545,97 @@
       function toReel20sUrl(url) {
         if (!url) return null;
         const s = String(url);
-        if (s.includes('/anim_reel_') && s.endsWith('.mp4')) return safeVideoSrc(s);
+        if ((s.includes('/anim_reel_') || s.includes('/daily_fun_reel_')) && s.endsWith('.mp4')) return safeVideoSrc(s);
         const m = s.match(/\/reel_(golden_escape|cozy_focus|city_nights|wellness_calm|weekend_life|creators_cut)\.mp4$/);
         if (m) return safeVideoSrc(`./videos/anim_reel_${m[1]}.mp4`);
         return null;
+      }
+      // ---- v5.12.0-beta.1 10 Daily AI Realistic People-Having-Fun Reels (0:20 Vertical) ----
+      const DAILY_FUN_REEL_POOL = [
+        { key: '01', thumbKey: 'daily_fun_01', videoUrl: './videos/daily_fun_reel_01.mp4', cat: 'Travel', tone: 'sunset', tags: ['beach','friends','fun','reels'], titles: ['Golden Hour Beach Run', 'Shoreline Laughs With the Crew', 'Sunset Surf & Splash Day'], caps: ['Nothing beats running straight into golden-hour waves with your favorite people!', 'Salt air, bright sun, and nonstop laughs down the shoreline.', 'Board in hand and sunset light on full blast — best way to close the day.'] },
+        { key: '02', thumbKey: 'daily_fun_02', videoUrl: './videos/daily_fun_reel_02.mp4', cat: 'Lifestyle', tone: 'sunset', tags: ['skating','sunset','friends','reels'], titles: ['Sunset Roller Skate Crew', 'Boardwalk Glide at Golden Hour', 'Palm Tree Skate Hangout'], caps: ['Holding hands and rolling straight into a pastel sunset under the palms!', 'Good balance, louder laughs, and zero rush down the boardwalk.', 'Retro wheels + warm breeze = instant weekend energy.'] },
+        { key: '03', thumbKey: 'daily_fun_03', videoUrl: './videos/daily_fun_reel_03.mp4', cat: 'Music', tone: 'studio', tags: ['music','rooftop','friends','reels'], titles: ['Rooftop Guitar Sing-Along', 'String Lights & Good Songs', 'City Skyline Jam Night'], caps: ['Five friends, one acoustic guitar, and string lights over the twilight skyline!', 'When everyone knows the chorus and starts clapping along.', 'Coziest rooftop jam session of the week — calm piano remix on!'] },
+        { key: '04', thumbKey: 'daily_fun_04', videoUrl: './videos/daily_fun_reel_04.mp4', cat: 'Lifestyle', tone: 'nature', tags: ['snow','winter','friends','reels'], titles: ['Sunny Snow Tubing Laughs', 'Bluebird Sled Hill Fun', 'Powder Day Group Hangout'], caps: ['Snow flying in every direction and nobody could stop laughing on the hill!', 'Cold air, bright sunshine, and the best crew for sled races.', 'Colorful puffers and nonstop smiles on a crisp mountain afternoon.'] },
+        { key: '05', thumbKey: 'daily_fun_05', videoUrl: './videos/daily_fun_reel_05.mp4', cat: 'Lifestyle', tone: 'cafe', tags: ['icecream','sunny','friends','reels'], titles: ['Waffle Cone Street Walk', 'Triple Scoop Cheers', 'Sunny Afternoon Treat Run'], caps: ['Cheers to pistachio, berry, and mango scoops on a sunny afternoon stroll!', 'Best part of the walk? Debating whose waffle cone wins.', 'Pastel storefronts and instant smile energy with best friends.'] },
+        { key: '06', thumbKey: 'daily_fun_06', videoUrl: './videos/daily_fun_reel_06.mp4', cat: 'Lifestyle', tone: 'nature', tags: ['tacos','food','backyard','reels'], titles: ['Backyard Taco Night Crew', 'Fresh Lime & Patio Laughs', 'Picnic Table Feast With Friends'], caps: ['Homemade tacos, sparkling lemonade, and the best stories around the picnic table!', 'Pass the salsa and add extra lime — patio hangouts hit different.', 'Simple food + great friends under backyard string lights.'] },
+        { key: '07', thumbKey: 'daily_fun_07', videoUrl: './videos/daily_fun_reel_07.mp4', cat: 'Lifestyle', tone: 'studio', tags: ['arcade','bowling','fun','reels'], titles: ['Strike Celebration High-Five', 'Retro Arcade & Bowling Night', 'Neon Lanes Victory Moment'], caps: ['That instant triple high-five when the final pin finally drops!', 'Glowing neon vibes, friendly bowling rivalry, and loudest cheers.', 'Arcade night energy turned all the way up.'] },
+        { key: '08', thumbKey: 'daily_fun_08', videoUrl: './videos/daily_fun_reel_08.mp4', cat: 'Lifestyle', tone: 'nature', tags: ['biking','park','outdoors','reels'], titles: ['Flower Path Cruiser Ride', 'Golden Park Bike Loop', 'Sunny Pedal & Laughs'], caps: ['Cruising side by side down the flower-lined park path in peak afternoon light!', 'Fresh air, wicker baskets, and pure joy on two wheels.', 'Zero traffic, just dappled shade and good company.'] },
+        { key: '09', thumbKey: 'daily_fun_09', videoUrl: './videos/daily_fun_reel_09.mp4', cat: 'Lifestyle', tone: 'nature', tags: ['dog','park','happy','reels'], titles: ['Golden Retriever Fetch Joy', 'Sunny Grass & Tennis Ball', 'Happiest Pup at the Park'], caps: ['Mid-air leap for the tennis ball and pure golden retriever happiness!', 'Nothing resets your mood faster than sunny park fetch time.', 'The fastest tail wag and loudest laughs all afternoon.'] },
+        { key: '10', thumbKey: 'daily_fun_10', videoUrl: './videos/daily_fun_reel_10.mp4', cat: 'Travel', tone: 'sunset', tags: ['bonfire','beach','twilight','reels'], titles: ['Twilight Beach Bonfire', 'Cozy Marshmallow Roast', 'Ocean Dusk Campfire Crew'], caps: ['Warm blankets, toasted marshmallows, and ocean waves right behind the glow!', 'That peaceful blue-hour firelight you remember all year.', 'Roasting s’mores and trading laughs as twilight rolls in.'] }
+      ];
+      let sessionDailyFunReels = [];
+      let sessionDailyFunDate = '';
+      function buildDailyFunReels(d = new Date(), overrideSlots = null) {
+        const dk = (typeof localDateKey === 'function') ? localDateKey(d) : d.toISOString().slice(0, 10);
+        const seed = (typeof daySeed === 'function') ? daySeed(dk) : Math.abs(dk.split('').reduce((a, c) => ((a << 5) - a + c.charCodeAt(0)) | 0, 7));
+        const wd = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][d.getDay()];
+        const authors = ['user-elena','persona-priya','user-tariq','user-hana','user-leo','user-kai','user-samira','user-nora','persona-devon','persona-maya'];
+        // Deterministically shuffle 0..9 per calendar day so each day serves a fresh ordered batch of 10!
+        const idxs = DAILY_FUN_REEL_POOL.map((_, i) => i);
+        let rng = seed || 1337;
+        for (let i = idxs.length - 1; i > 0; i--) {
+          rng = (Math.imul(rng, 1664525) + 1013904223) >>> 0;
+          const j = rng % (i + 1);
+          const tmp = idxs[i]; idxs[i] = idxs[j]; idxs[j] = tmp;
+        }
+        return idxs.map((poolIdx, pos) => {
+          const base = DAILY_FUN_REEL_POOL[poolIdx];
+          const ov = (Array.isArray(overrideSlots) && overrideSlots[pos]) ? overrideSlots[pos] : null;
+          const poolOv = (ov && ov.poolKey) ? DAILY_FUN_REEL_POOL.find(x => x.key === ov.poolKey) : null;
+          const pickBase = poolOv || base;
+          const authId = (ov && ov.authorId) || authors[(seed + pos * 3) % authors.length];
+          const u = (typeof findUser === 'function' ? findUser(authId) : null) || DIRECTORY[pos % DIRECTORY.length];
+          const tPick = (ov && ov.title) || `${pickBase.titles[(seed + pos) % pickBase.titles.length]}`;
+          const cPick = (ov && ov.cap) || `${wd} vibe · ${pickBase.caps[(seed + pos * 2) % pickBase.caps.length]}`;
+          const likes = (ov && Number(ov.likes)) || (420 + ((seed + pos * 173) % 1800));
+          const viewsNum = (1.8 + (((seed + pos * 19) % 140) / 10)).toFixed(1);
+          const id = (ov && ov.id) || `daily-reel-${dk}-${String(pos + 1).padStart(2, '0')}`;
+          return {
+            id,
+            creatorId: u.id,
+            creator: u.displayName,
+            handle: u.handle,
+            title: clean(tPick, 72),
+            cap: clean(cPick, 220),
+            dur: 20,
+            durLabel: '0:20',
+            isReel: true,
+            isDailyFunReel: true,
+            dailyDate: dk,
+            dailyNum: pos + 1,
+            thumbKey: pickBase.thumbKey,
+            videoUrl: pickBase.videoUrl,
+            cat: pickBase.cat,
+            tone: pickBase.tone,
+            tags: [...pickBase.tags, 'daily', wd.toLowerCase()],
+            views: `${viewsNum}K views · Today`,
+            likes,
+            liked: false,
+            saved: false,
+            follow: Boolean(state && Array.isArray(state.friendIds) && state.friendIds.includes(u.id))
+          };
+        });
+      }
+      function getDailyFunReels(forceRefresh = false) {
+        const today = (typeof localDateKey === 'function') ? localDateKey(new Date()) : new Date().toISOString().slice(0, 10);
+        if (forceRefresh || sessionDailyFunDate !== today || sessionDailyFunReels.length < 10) {
+          sessionDailyFunDate = today;
+          sessionDailyFunReels = buildDailyFunReels(new Date());
+        }
+        return sessionDailyFunReels;
+      }
+      function applyRemoteDailyReels(dailyReels, editionDate) {
+        if (!Array.isArray(dailyReels) || !dailyReels.length) return 0;
+        const today = (typeof localDateKey === 'function') ? localDateKey(new Date()) : new Date().toISOString().slice(0, 10);
+        if (editionDate && editionDate !== today) return 0;
+        sessionDailyFunDate = today;
+        const merged = buildDailyFunReels(new Date(), dailyReels);
+        const prevMap = new Map(sessionDailyFunReels.map(x => [x.id, x]));
+        sessionDailyFunReels = merged.map(item => {
+          const prev = prevMap.get(item.id);
+          return prev ? Object.assign({}, item, { liked: prev.liked, likes: prev.likes, saved: prev.saved, follow: prev.follow }) : item;
+        });
+        return sessionDailyFunReels.length;
       }
       // ---- v5.6.0-beta.1 12 Colorful Animated Bot Pictures (GPU SVG/CSS Loops) ----
       const ANIM_PIC_SCENES = [
@@ -6062,9 +6210,9 @@
         draft.aud = 'friends';
       }
 
-      const APP_VERSION = '5.11.1-beta.1';
+      const APP_VERSION = '5.12.0-beta.1';
       const RELEASE_CHANNEL = 'beta';
-      const BUILD_ID = '2026.12.30-b53';
+      const BUILD_ID = '2026.12.30-b54';
       // ---- v2.3.4 Share Demo Link, QR Code & Invite Onboarding ----
       const SHARE_SIGNUP_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html?start=signup';
       const SHARE_DUAL_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/side-by-side.html';
@@ -6399,6 +6547,7 @@
                 <span class="fs-ig-handle">@${esc(item.handle || 'sparzi.demo')}${verifiedBadgeHtml(item.creatorId||null, u, 13)}</span>
                 <button type="button" class="fs-ig-fol ${isFol?'on':''}" data-r-fl="${idx}">${isFol?'Subscribed':'Follow'}</button>
               </div>
+              ${item.isDailyFunReel ? `<span class="fs-daily-tag">✨ Today’s Reel ${item.dailyNum || 1}/10</span>` : ''}
               <p class="fs-ig-cap">${esc(item.caption || item.title)}</p>
               <div class="fs-ig-audio" data-r-song="${esc(getReelPianoSong(idx).id)}"><span>♪</span><span>“${esc(getReelPianoSong(idx).title)}” · Calm Piano · 0:20 Reel</span></div>
             </div>
@@ -6665,11 +6814,40 @@
         if (firstItem) { seed.push(firstItem); seenSrc.add(firstItem.id); }
 
         if (triggerVideoElOrId === null) {
-          // Always include user's posted 30s-2m Reels near the top of Full-Screen Reels!
+          // Always include user's posted Reels first, then Today's 10 fresh AI realistic fun Reels!
           (state.watch || []).filter(w => w && w.isUserVideo && w.postedToReels !== false && safeVideoSrc(w.videoUrl) && (!w.isPrivate || (state.user && w.creatorId === state.user.id))).slice(0, 3).forEach(uw => {
             const it = normalizeToReelItem(uw);
             if (it && !seenSrc.has(it.id)) { seed.push(it); seenSrc.add(it.id); }
           });
+          getDailyFunReels().forEach(dr => {
+            if (!seenSrc.has(dr.id)) {
+              seed.push({
+                id: dr.id, videoKey: dr.thumbKey, src: dr.videoUrl, poster: safeImgSrc(getPhotoByKey(dr.thumbKey)),
+                title: dr.title, caption: dr.cap, creator: dr.creator, handle: dr.handle, creatorId: dr.creatorId,
+                tags: [...dr.tags], likes: dr.likes, liked: Boolean(dr.liked), saved: Boolean(dr.saved),
+                follow: Boolean(dr.follow), startAt: 0, isDailyFunReel: true, dailyNum: dr.dailyNum
+              });
+              seenSrc.add(dr.id);
+            }
+          });
+        } else if (typeof triggerVideoElOrId === 'string' && triggerVideoElOrId.startsWith('daily-reel-')) {
+          const allDr = getDailyFunReels();
+          const hit = allDr.find(x => x.id === triggerVideoElOrId);
+          if (hit) {
+            seed.length = 0; seenSrc.clear();
+            const ordered = [hit, ...allDr.filter(x => x.id !== hit.id)];
+            ordered.forEach(dr => {
+              if (!seenSrc.has(dr.id)) {
+                seed.push({
+                  id: dr.id, videoKey: dr.thumbKey, src: dr.videoUrl, poster: safeImgSrc(getPhotoByKey(dr.thumbKey)),
+                  title: dr.title, caption: dr.cap, creator: dr.creator, handle: dr.handle, creatorId: dr.creatorId,
+                  tags: [...dr.tags], likes: dr.likes, liked: Boolean(dr.liked), saved: Boolean(dr.saved),
+                  follow: Boolean(dr.follow), startAt: 0, isDailyFunReel: true, dailyNum: dr.dailyNum
+                });
+                seenSrc.add(dr.id);
+              }
+            });
+          }
         } else {
           document.querySelectorAll('#feedStream video, #watchStream video').forEach(v => {
             const it = normalizeToReelItem(v);
@@ -6694,7 +6872,7 @@
         host.innerHTML = `<div class="fs-reel-host" role="dialog" aria-modal="true" aria-label="Instagram-style Reels">
           <div class="fs-ig-hdr">
             <button id="fsClose" class="fs-back-btn" type="button" aria-label="Back">${REEL_SVGS.back}<span>Back</span></button>
-            <span class="fs-ig-title">Reels · 0:20 · 4K</span>
+            <span class="fs-ig-title">${seed.some(x => x.isDailyFunReel) ? 'Daily Reels · 10 New · 0:20' : 'Reels · 0:20'}</span>
             <button id="fsMuteBtn" class="fs-mute-btn" type="button" aria-label="Toggle sound">${state.settings.audioMutedByDefault ? REEL_SVGS.soundOff : REEL_SVGS.soundOn}</button>
           </div>
           <div id="fsReelScroll" class="fs-reel-scroll">
@@ -7142,6 +7320,7 @@
       function openChangelog() {
         const h = document.getElementById('modalHost'); h.hidden = false;
         const items = [
+          ['v5.12.0-beta.1 10 Daily AI Realistic Fun Reels', 'Enabled 10 new AI-generated realistic people-having-fun vertical 0:20 Reels every day! Features 10 photorealistic candid scenes (beach friends, sunset roller-skating, rooftop guitar hangout, snow tubing, ice cream walk, backyard taco night, retro arcade & bowling, park bike ride, golden retriever fetch, and twilight beach bonfire) encoded to smooth 1080×1920 vertical MP4s with daily-rotating captions, creators, hashtags, calm piano soundtracks, a Today’s 10 Fun Reels rail in Watch, and automatic daily rotation via daily-feed.json.'],
           ['v5.11.1-beta.1 Focused Ask Sierra AI Tab', 'Removed the crowded Overview grid, Quick Actions strip, Trending & Recent chips, Personalized Ideas carousel, and extra Search bar/buttons from the Sierra AI tab so Ask Sierra AI is the sole, clean, full-screen feature. All smart assistant features (reminders, notes, post/Reel drafts, math, Google & Maps search with optional location) remain available right inside the chat.'],
           ['v5.11.0-beta.1 Sierra AI 5.0 Unified Intelligence Hub', 'Combined Search, Ask Sierra AI, and Ideas into one powerful unified Sierra AI tab! Features a live 2×2 Insights Overview (Unread DMs, Alerts, Tasks & Focus/ML), quick action strip, inline live Sparzi + Google + Maps search with smart suggestions, swipeable Personalized Ideas rail, fast Sierra AI conversation with realistic clear bubble logo, and a unified Ask/Search bottom dock.'],
           ['v5.10.4-beta.1 Realistic Iridescent Sierra AI Bubble Logo', 'Redesigned the Sierra AI logo into a realistic clear glass-and-soap bubble with a transparent center, rotating thin-film rainbow rim refraction, curved specular window reflections, crisp glint dot, and smooth 60fps squash-and-stretch motion across idle, listening, thinking, and talking states (Dark & Light modes).'],
@@ -12338,7 +12517,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         return state.posts.find(x => x.id === id) || sessionInfPosts.find(x => x.id === id) || null;
       }
       function findAnyPostOrWatch(id) {
-        return findAnyPost(id) || state.watch.find(x => x.id === id) || sessionWatchExtras.find(x => x.id === id) || null;
+        return findAnyPost(id) || state.watch.find(x => x.id === id) || sessionWatchExtras.find(x => x.id === id) || (typeof getDailyFunReels === 'function' ? getDailyFunReels().find(x => x.id === id) : null) || null;
       }
       function ensurePersistedPost(id) {
         const existing = state.posts.find(x => x.id === id);
@@ -13328,7 +13507,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
       }
 
       function findWatchItem(wid) {
-        return (state.watch || []).find(x => x.id === wid) || sessionWatchExtras.find(x => x.id === wid) || null;
+        return (state.watch || []).find(x => x.id === wid) || sessionWatchExtras.find(x => x.id === wid) || (typeof getDailyFunReels === 'function' ? getDailyFunReels().find(x => x.id === wid) : null) || null;
       }
 
       function openWatchPlaylistModal(wid = null) {
@@ -13697,7 +13876,30 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
               </div>
             </div>` : '';
 
-          bodyHtml = `${contRail}${liveRail}
+          const dailyFunList = (watchViewTab === 'for_you' && !q) ? getDailyFunReels() : [];
+          const dailyReelsRail = dailyFunList.length ? `
+            <section class="col" style="gap:7px;" aria-label="Today’s 10 AI Fun Reels">
+              <div class="rb">
+                <strong style="font-size:13px;color:var(--txt);display:inline-flex;align-items:center;gap:6px;">✨ Today’s 10 Fun Reels <span class="pill p-em" style="font-size:9px;padding:1px 6px;">NEW DAILY</span></strong>
+                <button class="btn-g" id="wDailyReelsAll" type="button" style="border:none;font-size:11.5px;min-height:22px;padding:0;cursor:pointer;color:var(--em-hi);font-weight:800;">Play all →</button>
+              </div>
+              <div class="daily-reels-rail">
+                ${dailyFunList.map(dr => {
+                  const pSrc = safeImgSrc(getPhotoByKey(dr.thumbKey));
+                  return `<button class="dr-card" data-fs-vid="${esc(dr.id)}" type="button" aria-label="Play reel ${dr.dailyNum}: ${esc(dr.title)}">
+                    ${pSrc ? `<img src="${esc(pSrc)}" alt="${esc(dr.title)}" loading="lazy"/>` : art(dr.tone || 'sunset', 200)}
+                    <div class="dr-card-scrim" aria-hidden="true"></div>
+                    <div class="dr-card-top"><span class="dr-pill">#${dr.dailyNum}</span><span class="dr-dur">0:20</span></div>
+                    <div class="dr-card-bot">
+                      <span class="dr-title">${esc(dr.title)}</span>
+                      <span class="dr-creator">@${esc(dr.handle)}</span>
+                    </div>
+                  </button>`;
+                }).join('')}
+              </div>
+            </section>` : '';
+
+          bodyHtml = `${dailyReelsRail}${contRail}${liveRail}
             <div id="watchStream" class="col" style="gap:12px;">
               ${rankedWatch.slice(0, 12).map(r => renderWatchCardHtml(r.w, r)).join('') || `<div class="card" style="text-align:center;"><p class="t-m">${watchViewTab==='following'?'Subscribe to creators to see their videos here!':watchViewTab==='saved'?'Tap ☆ on any video to save it for later!':'No videos matched your search.'}</p></div>`}
             </div>
@@ -13743,6 +13945,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         </div>`;
 
         disconnectWatchObserver();
+        const wDailyAll = vp.querySelector('#wDailyReelsAll'); if (wDailyAll) wDailyAll.onclick = () => openFullScreenReels(null);
         const wSubBrowse = vp.querySelector('#wSubBrowse'); if (wSubBrowse) wSubBrowse.onclick = () => { watchViewTab = 'for_you'; rWatch(vp); };
         vp.querySelectorAll('[data-wsub-prof]').forEach(b => b.onclick = () => { const uid = b.getAttribute('data-wsub-prof'); if (uid) openUserProfile(uid); });
         vp.querySelectorAll('[data-wsub-tog]').forEach(b => b.onclick = () => {
@@ -19061,6 +19264,9 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           }
           existingIds.add(sl.id);
           added++;
+        }
+        if (Array.isArray(edition.dailyReels) && edition.dailyReels.length) {
+          applyRemoteDailyReels(edition.dailyReels, edition.date);
         }
         state.dailyDate = curDate;
         state.dailySlotsLive = liveSlotIds;

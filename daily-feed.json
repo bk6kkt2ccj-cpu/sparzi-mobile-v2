@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0",
   "date": "2026-12-30",
-  "generatedAt": "2026-12-31T01:47:53.517Z",
+  "generatedAt": "2026-12-31T03:19:04.570Z",
   "edition": "Daily Bot Edition · Wed, Dec 30",
   "slots": [
     {
@@ -135,6 +135,238 @@
       "tone": "music",
       "likes": 74,
       "resparks": 18
+    }
+  ],
+  "dailyReels": [
+    {
+      "id": "daily-reel-2026-12-30-01",
+      "poolKey": "10",
+      "dailyNum": 1,
+      "authorId": "user-hana",
+      "title": "Cozy Marshmallow Roast",
+      "cap": "Wednesday vibe · That peaceful blue-hour firelight you remember all year.",
+      "thumbKey": "daily_fun_10",
+      "videoUrl": "./videos/daily_fun_reel_10.mp4",
+      "dur": 20,
+      "durLabel": "0:20",
+      "cat": "Travel",
+      "tone": "sunset",
+      "tags": [
+        "bonfire",
+        "beach",
+        "twilight",
+        "reels",
+        "daily",
+        "wednesday"
+      ],
+      "likes": 1363
+    },
+    {
+      "id": "daily-reel-2026-12-30-02",
+      "poolKey": "04",
+      "dailyNum": 2,
+      "authorId": "user-samira",
+      "title": "Powder Day Group Hangout",
+      "cap": "Wednesday vibe · Snow flying in every direction and nobody could stop laughing on the hill!",
+      "thumbKey": "daily_fun_04",
+      "videoUrl": "./videos/daily_fun_reel_04.mp4",
+      "dur": 20,
+      "durLabel": "0:20",
+      "cat": "Lifestyle",
+      "tone": "nature",
+      "tags": [
+        "snow",
+        "winter",
+        "friends",
+        "reels",
+        "daily",
+        "wednesday"
+      ],
+      "likes": 1536
+    },
+    {
+      "id": "daily-reel-2026-12-30-03",
+      "poolKey": "09",
+      "dailyNum": 3,
+      "authorId": "persona-maya",
+      "title": "Golden Retriever Fetch Joy",
+      "cap": "Wednesday vibe · The fastest tail wag and loudest laughs all afternoon.",
+      "thumbKey": "daily_fun_09",
+      "videoUrl": "./videos/daily_fun_reel_09.mp4",
+      "dur": 20,
+      "durLabel": "0:20",
+      "cat": "Lifestyle",
+      "tone": "nature",
+      "tags": [
+        "dog",
+        "park",
+        "happy",
+        "reels",
+        "daily",
+        "wednesday"
+      ],
+      "likes": 1709
+    },
+    {
+      "id": "daily-reel-2026-12-30-04",
+      "poolKey": "01",
+      "dailyNum": 4,
+      "authorId": "user-tariq",
+      "title": "Shoreline Laughs With the Crew",
+      "cap": "Wednesday vibe · Salt air, bright sun, and nonstop laughs down the shoreline.",
+      "thumbKey": "daily_fun_01",
+      "videoUrl": "./videos/daily_fun_reel_01.mp4",
+      "dur": 20,
+      "durLabel": "0:20",
+      "cat": "Travel",
+      "tone": "sunset",
+      "tags": [
+        "beach",
+        "friends",
+        "fun",
+        "reels",
+        "daily",
+        "wednesday"
+      ],
+      "likes": 1882
+    },
+    {
+      "id": "daily-reel-2026-12-30-05",
+      "poolKey": "02",
+      "dailyNum": 5,
+      "authorId": "user-kai",
+      "title": "Palm Tree Skate Hangout",
+      "cap": "Wednesday vibe · Holding hands and rolling straight into a pastel sunset under the palms!",
+      "thumbKey": "daily_fun_02",
+      "videoUrl": "./videos/daily_fun_reel_02.mp4",
+      "dur": 20,
+      "durLabel": "0:20",
+      "cat": "Lifestyle",
+      "tone": "sunset",
+      "tags": [
+        "skating",
+        "sunset",
+        "friends",
+        "reels",
+        "daily",
+        "wednesday"
+      ],
+      "likes": 2055
+    },
+    {
+      "id": "daily-reel-2026-12-30-06",
+      "poolKey": "08",
+      "dailyNum": 6,
+      "authorId": "persona-devon",
+      "title": "Flower Path Cruiser Ride",
+      "cap": "Wednesday vibe · Zero traffic, just dappled shade and good company.",
+      "thumbKey": "daily_fun_08",
+      "videoUrl": "./videos/daily_fun_reel_08.mp4",
+      "dur": 20,
+      "durLabel": "0:20",
+      "cat": "Lifestyle",
+      "tone": "nature",
+      "tags": [
+        "biking",
+        "park",
+        "outdoors",
+        "reels",
+        "daily",
+        "wednesday"
+      ],
+      "likes": 428
+    },
+    {
+      "id": "daily-reel-2026-12-30-07",
+      "poolKey": "06",
+      "dailyNum": 7,
+      "authorId": "persona-priya",
+      "title": "Fresh Lime & Patio Laughs",
+      "cap": "Wednesday vibe · Pass the salsa and add extra lime — patio hangouts hit different.",
+      "thumbKey": "daily_fun_06",
+      "videoUrl": "./videos/daily_fun_reel_06.mp4",
+      "dur": 20,
+      "durLabel": "0:20",
+      "cat": "Lifestyle",
+      "tone": "nature",
+      "tags": [
+        "tacos",
+        "food",
+        "backyard",
+        "reels",
+        "daily",
+        "wednesday"
+      ],
+      "likes": 601
+    },
+    {
+      "id": "daily-reel-2026-12-30-08",
+      "poolKey": "05",
+      "dailyNum": 8,
+      "authorId": "user-leo",
+      "title": "Sunny Afternoon Treat Run",
+      "cap": "Wednesday vibe · Cheers to pistachio, berry, and mango scoops on a sunny afternoon stroll!",
+      "thumbKey": "daily_fun_05",
+      "videoUrl": "./videos/daily_fun_reel_05.mp4",
+      "dur": 20,
+      "durLabel": "0:20",
+      "cat": "Lifestyle",
+      "tone": "cafe",
+      "tags": [
+        "icecream",
+        "sunny",
+        "friends",
+        "reels",
+        "daily",
+        "wednesday"
+      ],
+      "likes": 774
+    },
+    {
+      "id": "daily-reel-2026-12-30-09",
+      "poolKey": "03",
+      "dailyNum": 9,
+      "authorId": "user-nora",
+      "title": "Rooftop Guitar Sing-Along",
+      "cap": "Wednesday vibe · Coziest rooftop jam session of the week — calm piano remix on!",
+      "thumbKey": "daily_fun_03",
+      "videoUrl": "./videos/daily_fun_reel_03.mp4",
+      "dur": 20,
+      "durLabel": "0:20",
+      "cat": "Music",
+      "tone": "studio",
+      "tags": [
+        "music",
+        "rooftop",
+        "friends",
+        "reels",
+        "daily",
+        "wednesday"
+      ],
+      "likes": 947
+    },
+    {
+      "id": "daily-reel-2026-12-30-10",
+      "poolKey": "07",
+      "dailyNum": 10,
+      "authorId": "user-elena",
+      "title": "Retro Arcade & Bowling Night",
+      "cap": "Wednesday vibe · Glowing neon vibes, friendly bowling rivalry, and loudest cheers.",
+      "thumbKey": "daily_fun_07",
+      "videoUrl": "./videos/daily_fun_reel_07.mp4",
+      "dur": 20,
+      "durLabel": "0:20",
+      "cat": "Lifestyle",
+      "tone": "studio",
+      "tags": [
+        "arcade",
+        "bowling",
+        "fun",
+        "reels",
+        "daily",
+        "wednesday"
+      ],
+      "likes": 1120
     }
   ]
 }
