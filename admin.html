@@ -75,7 +75,7 @@
     .shell { display: flex; min-height: 100dvh; }
     .sidebar {
       width: 242px; flex-shrink: 0; background: var(--glass); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
-      border-right: 1px solid var(--line); padding: 18px 14px; display: flex; flex-direction: column; gap: 18px;
+      border-right: 1px solid var(--line); padding: calc(18px + env(safe-area-inset-top, 0px)) 14px calc(18px + env(safe-area-inset-bottom, 0px)) calc(14px + env(safe-area-inset-left, 0px)); display: flex; flex-direction: column; gap: 18px;
       position: sticky; top: 0; height: 100dvh; z-index: 20;
     }
     .brand { display: flex; align-items: center; gap: 10px; padding: 4px 6px; }
@@ -101,8 +101,9 @@
 
     .main-wrap { flex: 1; min-width: 0; display: flex; flex-direction: column; }
     .topbar {
-      position: sticky; top: 0; z-index: 15; display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      padding: 12px 22px; background: var(--glass); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+      position: sticky; top: 0; z-index: 30; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: calc(12px + env(safe-area-inset-top, 0px)) calc(22px + env(safe-area-inset-right, 0px)) 12px 22px;
+      background: var(--glass); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
       border-bottom: 1px solid var(--line);
     }
     .topbar-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
@@ -233,7 +234,8 @@
 
     /* Lock Screen */
     .gate {
-      min-height: 100dvh; display: flex; align-items: center; justify-content: center; padding: 20px;
+      min-height: 100dvh; display: flex; align-items: center; justify-content: center;
+      padding: calc(20px + env(safe-area-inset-top, 0px)) 20px calc(20px + env(safe-area-inset-bottom, 0px));
     }
     .gate-card {
       width: 100%; max-width: 400px; background: var(--panel); border: 1px solid var(--line-hi);
@@ -252,7 +254,8 @@
     }
     .drawer {
       width: 100%; max-width: 420px; background: var(--panel); border-left: 1px solid var(--line);
-      padding: 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; box-shadow: var(--shadow);
+      padding: calc(20px + env(safe-area-inset-top, 0px)) 20px calc(20px + env(safe-area-inset-bottom, 0px));
+      overflow-y: auto; display: flex; flex-direction: column; gap: 14px; box-shadow: var(--shadow);
     }
 
     /* Toast */
@@ -270,11 +273,17 @@
     @media (max-width: 859px) {
       .sidebar { display: none; }
       .mob-logo { display: block; }
-      .topbar { padding: 10px 12px; gap: 8px; }
-      .topbar h1 { font-size: 16.5px; }
+      .topbar {
+        position: fixed; top: 0; left: 0; right: 0; z-index: 30;
+        padding: calc(10px + env(safe-area-inset-top, 0px)) calc(12px + env(safe-area-inset-right, 0px)) 10px calc(12px + env(safe-area-inset-left, 0px));
+        gap: 8px;
+      }
+      .topbar h1 { font-size: 16.5px; line-height: 1.2; }
       #topSyncBtn { width: 34px; height: 34px; padding: 0; }
       #topSyncBtn span { display: none; }
-      .content { padding: 12px 12px calc(86px + env(safe-area-inset-bottom, 0px)); }
+      .content {
+        padding: calc(68px + env(safe-area-inset-top, 0px)) calc(12px + env(safe-area-inset-right, 0px)) calc(86px + env(safe-area-inset-bottom, 0px)) calc(12px + env(safe-area-inset-left, 0px));
+      }
       .banner { flex-direction: column; align-items: stretch; gap: 9px; padding: 12px 13px; }
       .banner .btn { width: 100%; }
       .kpi-grid { gap: 9px; }
@@ -283,7 +292,7 @@
       .card { padding: 13px; }
       .tabbar { display: grid; }
       .drawer-bg { align-items: flex-end; justify-content: center; }
-      .drawer { max-width: 100%; max-height: 86dvh; border-left: 0; border-top: 1px solid var(--line); border-radius: 24px 24px 0 0; }
+      .drawer { max-width: 100%; max-height: 86dvh; border-left: 0; border-top: 1px solid var(--line); border-radius: 24px 24px 0 0; padding: 20px 20px calc(24px + env(safe-area-inset-bottom, 0px)); }
       .toast { bottom: calc(76px + env(safe-area-inset-bottom, 0px)); }
     }
   </style>
@@ -305,7 +314,7 @@
     const THEME_KEY = 'sparzi_admin_theme_v1';
     const ADMIN_JWT_KEY = 'sparzi_admin_jwt_session_v1'; // sessionStorage only
     const DEFAULT_CLOUD_URL = 'https://xmgtvxfbkjvwvbkvlhch.supabase.co';
-    const ADMIN_VERSION = '1.0.0';
+    const ADMIN_VERSION = '1.0.1';
 
     const SQL_MIGRATION = `-- Sparzi Admin — Cross-Device Monitoring & RLS Admin Policies
 -- Project: https://xmgtvxfbkjvwvbkvlhch.supabase.co
