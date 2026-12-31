@@ -113,6 +113,18 @@
 
     .content { padding: 20px 22px 44px; max-width: 1240px; width: 100%; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
 
+    /* Real-time pulse indicator */
+    @keyframes rtPulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.42; transform: scale(0.82); } }
+    @keyframes rtFlash { 0% { filter: brightness(1.45); } 100% { filter: brightness(1); } }
+    .rt-dot { width: 8px; height: 8px; border-radius: 999px; background: #4ADE80; display: inline-block; box-shadow: 0 0 8px rgba(74,222,128,0.85); animation: rtPulse 1.4s ease-in-out infinite; flex-shrink: 0; }
+    .rt-dot.paused { background: var(--amb); box-shadow: none; animation: none; }
+    .rt-pill { display: inline-flex; align-items: center; gap: 5px; font-size: 10px; font-weight: 800; padding: 2px 8px; border-radius: 999px; background: var(--em-soft); border: 1px solid rgba(34,197,94,0.38); color: var(--em-hi); white-space: nowrap; }
+    .rt-pill.paused { background: var(--amb-soft); border-color: rgba(245,158,11,0.38); color: var(--amb); }
+    .rt-tick { animation: rtFlash 0.35s ease; }
+    .rt-rate { display: inline-block; margin-left: 5px; font-size: 10px; font-weight: 700; color: var(--em-hi); opacity: 0.9; font-variant-numeric: tabular-nums; }
+    .rt-exact { font-size: 10.5px; color: var(--muted); font-variant-numeric: tabular-nums; display: block; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    @media (prefers-reduced-motion: reduce) { .rt-dot, .rt-tick { animation: none; } }
+
     /* Bottom nav (mobile) */
     .tabbar {
       display: none; position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
@@ -314,7 +326,7 @@
     const THEME_KEY = 'sparzi_admin_theme_v1';
     const ADMIN_JWT_KEY = 'sparzi_admin_jwt_session_v1'; // sessionStorage only
     const DEFAULT_CLOUD_URL = 'https://xmgtvxfbkjvwvbkvlhch.supabase.co';
-    const ADMIN_VERSION = '1.2.1';
+    const ADMIN_VERSION = '1.3.0';
 
     const SQL_MIGRATION = `-- Sparzi Admin — Cross-Device Monitoring & RLS Admin Policies
 -- Project: https://xmgtvxfbkjvwvbkvlhch.supabase.co
@@ -434,6 +446,8 @@ create policy "Admins delete unsafe posts" on public.posts for delete using (pub
     };
 
     let refreshTimer = null;
+    let liveBotTimer = null;
+    const syncChan = (typeof BroadcastChannel !== 'undefined') ? new BroadcastChannel('sparzi_demo_sync') : null;
 
     // Storage Readers (NEVER read/expose passwords, salts, pwHash, pinHash)
     const getPinRec = () => {
@@ -949,16 +963,21 @@ create policy "Admins delete unsafe posts" on public.posts for delete using (pub
     };
     function getBotNetworkStats(ls) {
       const active = !(ls && ls.settings && ls.settings.botNetworkEnabled === false);
-      if (!active) {
-        return { active: false, total: VIRTUAL_BOT_TOTAL, activeToday: 0, posts: 0, videos: 0, photos: 0, circlesBuilt: 0, likes: 0, comments: 0, friendReqs: 0, dms: 0 };
-      }
       const now = new Date();
+      const updatedStr = now.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      if (!active) {
+        return { active: false, total: VIRTUAL_BOT_TOTAL, activeToday: 0, posts: 0, videos: 0, photos: 0, circlesBuilt: 0, likes: 0, comments: 0, friendReqs: 0, dms: 0, rates: { active: 0, posts: 0, videos: 0, photos: 0, circles: 0, likes: 0, comments: 0, dms: 0 }, updatedStr };
+      }
       const daySeed = now.getFullYear() * 10000 + (now.getMonth() + 1) * 100 + now.getDate();
       const h = vbHash(daySeed);
-      const dayFrac = Math.max(0.18, Math.min(1, (now.getHours() * 60 + now.getMinutes()) / 1440));
+      const secs = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds() + now.getMilliseconds() / 1000;
+      const dayFrac = Math.max(0.18, Math.min(1, secs / 86400));
       const activeTarget = Math.round(VIRTUAL_BOT_TOTAL * (0.94 + (h % 6) * 0.01));
       const activeToday = Math.round(activeTarget * dayFrac);
       const posts = Math.round(activeToday * 0.36);
+      const circleTarget = 480000 + (h % 95000);
+      const rActive = Math.round(activeTarget / 86400);
+      const rPosts = Math.round((activeTarget * 0.36) / 86400);
       return {
         active: true,
         total: VIRTUAL_BOT_TOTAL,
@@ -966,11 +985,22 @@ create policy "Admins delete unsafe posts" on public.posts for delete using (pub
         posts,
         videos: Math.round(posts * 0.24),
         photos: Math.round(posts * 0.44),
-        circlesBuilt: Math.max(2, Math.round((480000 + (h % 95000)) * dayFrac)),
+        circlesBuilt: Math.max(2, Math.round(circleTarget * dayFrac)),
         likes: Math.round(activeToday * 5.8),
         comments: Math.round(activeToday * 1.12),
         friendReqs: Math.round(activeToday * 0.22),
-        dms: Math.round(activeToday * 1.65)
+        dms: Math.round(activeToday * 1.65),
+        rates: {
+          active: rActive,
+          posts: rPosts,
+          videos: Math.round(rPosts * 0.24),
+          photos: Math.round(rPosts * 0.44),
+          circles: Math.max(1, Math.round(circleTarget / 86400)),
+          likes: Math.round((activeTarget * 5.8) / 86400),
+          comments: Math.round((activeTarget * 1.12) / 86400),
+          dms: Math.round((activeTarget * 1.65) / 86400)
+        },
+        updatedStr
       };
     }
     function getBotMlStats(ls) {
@@ -1053,21 +1083,22 @@ create policy "Admins delete unsafe posts" on public.posts for delete using (pub
           <div class="card-h">
             <div class="row wrap" style="gap:7px;">
               <h2 style="margin:0;">2.2B Bot Network Activity</h2>
-              <span class="pill ${vs.active ? 'vio' : ''}">${vs.active ? '2.2B SIMULATED' : 'PAUSED'}</span>
+              <span class="rt-pill ${vs.active ? '' : 'paused'}"><span class="rt-dot ${vs.active ? '' : 'paused'}"></span>${vs.active ? 'LIVE · SIM' : 'PAUSED'}</span>
+              <span class="muted mono" id="ovBotClock" style="font-size:10.5px;">${esc(vs.updatedStr)}</span>
             </div>
             <button class="btn btn-sm" type="button" id="ovGoBots">View Details →</button>
           </div>
           <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;">
             ${[
-              ['Active Today', fmtCompact(vs.activeToday), '#4ADE80'],
-              ['Daily Posts', fmtCompact(vs.posts), '#38BDF8'],
-              ['Videos Posted', fmtCompact(vs.videos), '#38BDF8'],
-              ['Photos Posted', fmtCompact(vs.photos), '#A78BFA'],
-              ['Circles Built', fmtCompact(vs.circlesBuilt), '#4ADE80'],
-              ['Daily Likes', fmtCompact(vs.likes), '#F59E0B']
-            ].map(([lbl, val, col]) => `
+              ['Active Today', fmtCompact(vs.activeToday), '#4ADE80', 'ovBtActive'],
+              ['Daily Posts', fmtCompact(vs.posts), '#38BDF8', 'ovBtPosts'],
+              ['Videos Posted', fmtCompact(vs.videos), '#38BDF8', 'ovBtVideos'],
+              ['Photos Posted', fmtCompact(vs.photos), '#A78BFA', 'ovBtPhotos'],
+              ['Circles Built', fmtCompact(vs.circlesBuilt), '#4ADE80', 'ovBtCircles'],
+              ['Daily Likes', fmtCompact(vs.likes), '#F59E0B', 'ovBtLikes']
+            ].map(([lbl, val, col, id]) => `
               <div style="padding:9px 10px;border-radius:13px;background:var(--panel-2);border:1px solid var(--line);min-width:0;">
-                <strong class="mono" style="font-size:16px;color:${vs.active ? col : 'var(--muted)'};display:block;">${val}</strong>
+                <strong id="${id}" class="mono" style="font-size:16px;color:${vs.active ? col : 'var(--muted)'};display:block;">${val}</strong>
                 <span class="muted" style="font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block;">${lbl}</span>
               </div>`).join('')}
           </div>
@@ -1262,17 +1293,23 @@ create policy "Admins delete unsafe posts" on public.posts for delete using (pub
         return `
           ${switcher}
           <div class="banner ${vs.active ? 'live' : 'warn'}">
-            <div class="grow"><strong>${vs.active ? '2.2 Billion Virtual Bots ACTIVE:' : '2.2B Bot Network PAUSED (Public Mode):'}</strong> ${vs.active ? 'Simulated human-like day-to-day posters, videos, photos & daily Circles match Sparzi Beta’s engine (separate from real humans).' : 'Simulated bot posting, likes, Circles, friend requests & DMs are paused in this browser.'}</div>
+            <div class="grow">
+              <div class="row wrap" style="gap:7px;margin-bottom:4px;">
+                <span class="rt-pill ${vs.active ? '' : 'paused'}"><span class="rt-dot ${vs.active ? '' : 'paused'}"></span>${vs.active ? 'LIVE · UPDATING EVERY 1s' : 'PAUSED'}</span>
+                <span class="muted mono" id="rtLastTick" style="font-size:11px;">Updated ${esc(vs.updatedStr)}</span>
+              </div>
+              <strong>${vs.active ? '2.2 Billion Virtual Bots ACTIVE:' : '2.2B Bot Network PAUSED (Public Mode):'}</strong> ${vs.active ? 'Simulated real-time ticker synced to Sparzi Beta’s 2.2B engine (separate from real humans).' : 'Simulated bot posting, likes, Circles, friend requests & DMs are paused in this browser.'}
+            </div>
             <button id="togBotNetBtn" class="btn ${vs.active ? 'btn-bad' : 'btn-p'} btn-sm" type="button">${vs.active ? 'Pause 2.2B Bots' : 'Resume 2.2B Bots'}</button>
           </div>
 
-          <div class="kpi-grid">
-            <div class="kpi" style="--accent:#4ADE80;"><span class="k-lbl">Active Today</span><span class="k-val" style="color:var(--em-hi);">${fmtCompact(vs.activeToday)}</span><span class="k-sub">of 2.20B virtual pool</span></div>
-            <div class="kpi" style="--accent:#38BDF8;"><span class="k-lbl">Daily Posts</span><span class="k-val">${fmtCompact(vs.posts)}</span><span class="k-sub">Day-to-day posters + 10m drops</span></div>
-            <div class="kpi" style="--accent:#38BDF8;"><span class="k-lbl">Videos Posted</span><span class="k-val">${fmtCompact(vs.videos)}</span><span class="k-sub">3:00 clips, 0:20 &amp; 10 daily Reels</span></div>
-            <div class="kpi" style="--accent:#A78BFA;"><span class="k-lbl">Photos Posted</span><span class="k-val">${fmtCompact(vs.photos)}</span><span class="k-sub">Photos &amp; animated pictures</span></div>
-            <div class="kpi" style="--accent:#4ADE80;"><span class="k-lbl">Circles Built Today</span><span class="k-val">${fmtCompact(vs.circlesBuilt)}</span><span class="k-sub">Daily new Circles + 30m drops</span></div>
-            <div class="kpi" style="--accent:#F59E0B;"><span class="k-lbl">Likes &amp; Comments</span><span class="k-val">${fmtCompact(vs.likes)}</span><span class="k-sub">${fmtCompact(vs.comments)} comments · ${fmtCompact(vs.dms)} DMs</span></div>
+          <div class="kpi-grid" id="rtBotKpiGrid">
+            <div class="kpi" style="--accent:#4ADE80;"><span class="k-lbl">Active Today${vs.active ? `<span class="rt-rate">+${fmtCompact(vs.rates.active)}/s</span>` : ''}</span><span id="rtActiveVal" class="k-val" style="color:var(--em-hi);">${fmtCompact(vs.activeToday)}</span><span id="rtActiveExact" class="rt-exact">${vs.active ? vs.activeToday.toLocaleString() : 'Paused'}</span></div>
+            <div class="kpi" style="--accent:#38BDF8;"><span class="k-lbl">Daily Posts${vs.active ? `<span class="rt-rate">+${fmtCompact(vs.rates.posts)}/s</span>` : ''}</span><span id="rtPostsVal" class="k-val">${fmtCompact(vs.posts)}</span><span id="rtPostsExact" class="rt-exact">${vs.active ? vs.posts.toLocaleString() : 'Paused'}</span></div>
+            <div class="kpi" style="--accent:#38BDF8;"><span class="k-lbl">Videos Posted${vs.active ? `<span class="rt-rate">+${fmtCompact(vs.rates.videos)}/s</span>` : ''}</span><span id="rtVideosVal" class="k-val">${fmtCompact(vs.videos)}</span><span id="rtVideosExact" class="rt-exact">${vs.active ? vs.videos.toLocaleString() : 'Paused'}</span></div>
+            <div class="kpi" style="--accent:#A78BFA;"><span class="k-lbl">Photos Posted${vs.active ? `<span class="rt-rate">+${fmtCompact(vs.rates.photos)}/s</span>` : ''}</span><span id="rtPhotosVal" class="k-val">${fmtCompact(vs.photos)}</span><span id="rtPhotosExact" class="rt-exact">${vs.active ? vs.photos.toLocaleString() : 'Paused'}</span></div>
+            <div class="kpi" style="--accent:#4ADE80;"><span class="k-lbl">Circles Built${vs.active ? `<span class="rt-rate">+${vs.rates.circles}/s</span>` : ''}</span><span id="rtCirclesVal" class="k-val">${fmtCompact(vs.circlesBuilt)}</span><span id="rtCirclesExact" class="rt-exact">${vs.active ? vs.circlesBuilt.toLocaleString() : 'Paused'}</span></div>
+            <div class="kpi" style="--accent:#F59E0B;"><span class="k-lbl">Daily Likes${vs.active ? `<span class="rt-rate">+${fmtCompact(vs.rates.likes)}/s</span>` : ''}</span><span id="rtLikesVal" class="k-val">${fmtCompact(vs.likes)}</span><span id="rtLikesExact" class="rt-exact">${vs.active ? `${fmtCompact(vs.comments)} cmt · ${fmtCompact(vs.dms)} DM` : 'Paused'}</span></div>
           </div>
 
           <div class="two-col">
@@ -1583,7 +1620,7 @@ create policy "Admins delete unsafe posts" on public.posts for delete using (pub
         appState.tab = b.getAttribute('data-go'); appState.err = ''; appState.note = ''; render();
         window.scrollTo({ top: 0, behavior: 'instant' });
       });
-      const lockFn = () => { appState.unlocked = false; appState.err = ''; appState.note = ''; appState.selectedUserId = null; clearInterval(refreshTimer); renderDrawer(); render(); };
+      const lockFn = () => { appState.unlocked = false; appState.err = ''; appState.note = ''; appState.selectedUserId = null; clearInterval(refreshTimer); refreshTimer = null; stopLiveBotTicker(); renderDrawer(); render(); };
       const sideLock = root.querySelector('#sideLockBtn'); if (sideLock) sideLock.onclick = lockFn;
       root.querySelector('#topLockBtn').onclick = lockFn;
       root.querySelector('#topSyncBtn').onclick = () => { if (hasCloud()) syncCloud(false); else { toast('Refreshed local device data ✓'); render(); } };
@@ -1741,6 +1778,62 @@ create policy "Admins delete unsafe posts" on public.posts for delete using (pub
       };
 
       renderDrawer();
+      ensureLiveBotTicker();
+    }
+
+    function flashNode(el, txt) {
+      if (!el || el.textContent === txt) return;
+      el.textContent = txt;
+      el.classList.remove('rt-tick');
+      void el.offsetWidth;
+      el.classList.add('rt-tick');
+    }
+    function tickLiveBotMetrics() {
+      if (!appState.unlocked || document.visibilityState === 'hidden') return;
+      const hasOv = Boolean(document.getElementById('ovBtActive'));
+      const hasRt = Boolean(document.getElementById('rtActiveVal'));
+      if (!hasOv && !hasRt) return;
+      const ls = getLocalState();
+      const vs = getBotNetworkStats(ls);
+      if (!vs.active) return;
+
+      if (hasOv) {
+        const ck = document.getElementById('ovBotClock'); if (ck) ck.textContent = vs.updatedStr;
+        const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+        set('ovBtActive', fmtCompact(vs.activeToday));
+        set('ovBtPosts', fmtCompact(vs.posts));
+        set('ovBtVideos', fmtCompact(vs.videos));
+        set('ovBtPhotos', fmtCompact(vs.photos));
+        set('ovBtCircles', fmtCompact(vs.circlesBuilt));
+        set('ovBtLikes', fmtCompact(vs.likes));
+      }
+      if (hasRt) {
+        const tk = document.getElementById('rtLastTick'); if (tk) tk.textContent = `Updated ${vs.updatedStr}`;
+        flashNode(document.getElementById('rtActiveVal'), fmtCompact(vs.activeToday));
+        flashNode(document.getElementById('rtPostsVal'), fmtCompact(vs.posts));
+        flashNode(document.getElementById('rtVideosVal'), fmtCompact(vs.videos));
+        flashNode(document.getElementById('rtPhotosVal'), fmtCompact(vs.photos));
+        flashNode(document.getElementById('rtCirclesVal'), fmtCompact(vs.circlesBuilt));
+        flashNode(document.getElementById('rtLikesVal'), fmtCompact(vs.likes));
+
+        const setExact = (id, v) => { const el = document.getElementById(id); if (el && el.textContent !== v) el.textContent = v; };
+        setExact('rtActiveExact', vs.activeToday.toLocaleString());
+        setExact('rtPostsExact', vs.posts.toLocaleString());
+        setExact('rtVideosExact', vs.videos.toLocaleString());
+        setExact('rtPhotosExact', vs.photos.toLocaleString());
+        setExact('rtCirclesExact', vs.circlesBuilt.toLocaleString());
+        setExact('rtLikesExact', `${fmtCompact(vs.comments)} cmt · ${fmtCompact(vs.dms)} DM`);
+      }
+    }
+    function stopLiveBotTicker() {
+      if (liveBotTimer) { clearInterval(liveBotTimer); liveBotTimer = null; }
+    }
+    function ensureLiveBotTicker() {
+      stopLiveBotTicker();
+      if (!appState.unlocked || document.visibilityState === 'hidden') return;
+      if (appState.tab === 'overview' || (appState.tab === 'activity' && appState.activityTab === 'bots')) {
+        liveBotTimer = setInterval(tickLiveBotMetrics, 1000);
+      }
     }
 
     // Debounced cross-tab live sync prevents thrash re-renders during rapid saves
@@ -1751,13 +1844,25 @@ create policy "Admins delete unsafe posts" on public.posts for delete using (pub
         _storageSyncTimer = setTimeout(() => { if (appState.unlocked) render(); }, 220);
       }
     });
+    if (syncChan) {
+      syncChan.onmessage = () => {
+        if (!appState.unlocked) return;
+        clearTimeout(_storageSyncTimer);
+        _storageSyncTimer = setTimeout(() => { if (appState.unlocked) render(); }, 180);
+      };
+    }
     window.addEventListener('pagehide', () => {
       clearInterval(refreshTimer); refreshTimer = null;
+      stopLiveBotTicker();
       clearTimeout(_storageSyncTimer); _storageSyncTimer = null;
     });
     document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'hidden') { clearInterval(refreshTimer); refreshTimer = null; }
-      else if (appState.autoRefresh && appState.unlocked && hasCloud()) updateAutoRefresh();
+      if (document.visibilityState === 'hidden') { clearInterval(refreshTimer); refreshTimer = null; stopLiveBotTicker(); }
+      else {
+        if (appState.autoRefresh && appState.unlocked && hasCloud()) updateAutoRefresh();
+        ensureLiveBotTicker();
+        tickLiveBotMetrics();
+      }
     });
     window.addEventListener('error', (ev) => {
       const m = String(ev?.message || '');
