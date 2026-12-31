@@ -2997,7 +2997,7 @@
   <div class="stage">
     <div id="frame" class="frame" role="application" aria-label="Sparzi Mobile 2.0">
       <header id="topbar" class="topbar" hidden></header>
-      <div id="demobar" class="demo-bar" hidden aria-hidden="true">BETA v5.16.1-beta.1 · Spark Engine v1.8</div>
+      <div id="demobar" class="demo-bar" hidden aria-hidden="true">BETA v5.17.0-beta.1 · Spark Engine v1.8</div>
       <div id="ptr" class="ptr" aria-live="polite" hidden><span class="ptr-pill"><span id="ptrRing" class="ptr-ring"><span id="ptrIco" class="ptr-ico" aria-hidden="true"><svg width="16" height="14" viewBox="0 0 120 104" aria-hidden="true"><defs><linearGradient id="ptrSbT" x1="0" y1="0" x2="1" y2="0.6"><stop offset="0%" stop-color="#00C6FF"/><stop offset="55%" stop-color="#0066FF"/><stop offset="100%" stop-color="#1CE84A"/></linearGradient><linearGradient id="ptrSgB" x1="0" y1="0.2" x2="1" y2="0.8"><stop offset="0%" stop-color="#0077FF"/><stop offset="50%" stop-color="#0CC43B"/><stop offset="100%" stop-color="#6BFF63"/></linearGradient></defs><path d="M92 24C80 12 46 10 27 25C16 33 17 48 31 54C42 58 63 59 73 63C66 49 48 48 42 42C37 37 44 29 59 29C71 29 83 32 90 36C96 31 95 27 92 24Z" fill="url(#ptrSbT)"/><path d="M25 78C39 92 73 94 92 78C103 68 101 52 85 46C73 41 53 41 44 37C51 52 70 53 77 60C82 65 75 74 59 74C46 74 34 70 26 65C20 71 21 75 25 78Z" fill="url(#ptrSgB)"/><path class="ptr-logo-star" d="M96 4 L99.5 16.5 L112 20 L99.5 23.5 L96 36 L92.5 23.5 L80 20 L92.5 16.5 Z"/></svg></span></span><span id="ptrTxt">Pull down to refresh…</span></span></div>
       <main id="vp" class="vp"></main>
       <nav id="tabbar" class="tabbar" aria-label="Primary tabs" hidden></nav>
@@ -4148,7 +4148,7 @@
           msgQuery: '', notifFilter: 'all', profileTab: 'posts',
           selConv: null, selCircle: null, openCmts: {},
           playingId: null, watchProg: {}, watchFilter: 'all', typingConv: null,
-          themeVersion: '2.1-social', videoVersion: '2.2.4', privacyVersion: '2.2.8', previewAsStranger: false, dailyDate: '', dailySlotsLive: [], lastTenMinBucket: null, tenMinDropsTotal: 0, lastCircleDropBucket: null, autoCirclesTotal: 0, autoCircleDeck: [], autoCircleUsed: [], dailyEdition: '', dailyFetchedAt: 0, botMemory: {},
+          themeVersion: '2.1-social', videoVersion: '2.2.4', privacyVersion: '2.2.8', previewAsStranger: false, dailyDate: '', dailySlotsLive: [], lastTenMinBucket: null, tenMinDropsTotal: 0, lastCircleDropBucket: null, lastDailyCircleDate: '', autoCirclesTotal: 0, vbotDailyHumanIdx: 0, autoCircleDeck: [], autoCircleUsed: [], dailyEdition: '', dailyFetchedAt: 0, botMemory: {},
           blocked: [], muted: [], reports: [],
           settings: {
             privateProfile: true, privatePostsAndMedia: true, dmPolicy: 'circles_and_friends', contentFilter: 'standard',
@@ -6307,9 +6307,9 @@
         draft.aud = 'friends';
       }
 
-      const APP_VERSION = '5.16.1-beta.1';
+      const APP_VERSION = '5.17.0-beta.1';
       const RELEASE_CHANNEL = 'beta';
-      const BUILD_ID = '2026.12.30-b62';
+      const BUILD_ID = '2026.12.31-b63';
       // ---- v2.3.4 Share Demo Link, QR Code & Invite Onboarding ----
       const SHARE_SIGNUP_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html?start=signup';
       const SHARE_DUAL_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/side-by-side.html';
@@ -7430,6 +7430,7 @@
       function openChangelog() {
         const h = document.getElementById('modalHost'); h.hidden = false;
         const items = [
+          ['v5.17.0-beta.1 2.2B Virtual Bot Network & Bot Social ML v2.0', 'Upgraded the simulated pre-public bot pool from 3,000,000 to 2,200,000,000 (2.2B) daily users with billion-scale compact formatting across Sparzi Beta and Sparzi Admin. Upgraded bots with time-of-day human-like day-to-day poster updates alongside videos, pictures, and animated scenes, plus automatic daily Circle group creation (2 fresh themed Circles opened every day in addition to the 30-minute cadence).'],
           ['v5.16.1-beta.1 Cleaner Settings & Bot Media Layout Fix', 'Removed Platform User Monitor settings from the Sparzi Beta app (owner monitoring now lives exclusively in the standalone Sparzi Admin app). Fixed the overflowing Media Deck pill inside Settings → Pre-Public Bot Network by organizing videos, Reels, animated pics, and daily fun Reels into a clean 2×2 mobile-safe grid.'],
           ['v5.15.0-beta.1 Parental Consent PIN for Sierra AI Kids Mode', 'Added a 4-digit Parental Consent PIN code (salted PBKDF2-SHA256) directly inside Sierra AI Kids Mode. Parents/guardians can set or reuse their existing Parent Monitor PIN to lock Kids Mode ON, approve turning it OFF with verified consent, or change the PIN anytime — with clean 17 & under defaults.'],
           ['v5.14.1-beta.1 Flat Kid-Friendly Kids Mode Logo', 'Replaced the default shield emoji on the Sierra AI Kids Mode button and modal header with a custom flat, colorful, kid-friendly smiling shield SVG logo (bright sky-blue shield, cheerful smile, rosy cheeks, and sparkling yellow star) inside a soft flat pill designed cleanly for both Dark and Light modes.'],
@@ -9069,8 +9070,8 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         return 18;
       }
       let activeLightboxPostId = null;
-      // ---- v3.2.0 Pre-Public 3,000,000 Virtual Bot Network Engine (Deterministic O(1), Zero RAM Bloat) ----
-      const VIRTUAL_BOT_TOTAL = 3000000;
+      // ---- v5.17.0 Pre-Public 2,200,000,000 (2.2B) Virtual Bot Network Engine (Deterministic O(1), Zero RAM Bloat) ----
+      const VIRTUAL_BOT_TOTAL = 2200000000;
       const VB_FIRST = ['Alex','Maya','Liam','Sofia','Noah','Zoe','Ethan','Aria','Lucas','Chloe','Mason','Layla','Logan','Mia','Caleb','Nora','Owen','Ruby','Eli','Luna','Aiden','Ava','Mateo','Hannah','Leo','Grace','Julian','Ella','Gabriel','Isla','Ryan','Mila','Isaac','Lila','Jayden','Hazel','Aaron','Clara','Dylan','Ivy','Adrian','Amara','Nathan','Freya','Sam','Naomi','Ben','Eva','Zane','Tessa','Devon','Kira','Marcus','Elena','Tariq','Priya','Kai','Sora','Omar','Nina'];
       const VB_LAST = ['Rivera','Chen','Patel','Kim','Brooks','Garcia','Nguyen','Foster','Santos','Bennett','Hayes','Morales','Price','Reed','Cooper','Morgan','Diaz','Ross','Cole','Ortiz','Sato','Novak','Lin','Nair','Hassan','Park','Silva','Wright','Bell','Turner','Ward','Cruz','Reyes','Flores','Torres','Gray','James','Kelly','Long','Perry','Baker','Cox','Dunn','Ford','Grant','Hall','Hunt','Lane','Shaw','Webb'];
       const VB_COLORS = ['#16A34A','#0EA5E9','#10B981','#2563EB','#0D9488','#6366F1','#059669','#14B8A6','#3B82F6','#22C55E','#8B5CF6','#0284C7','#15803D','#D97706'];
@@ -9853,29 +9854,34 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         return null;
       }
       function fmtCompact(n) {
+        if (n >= 1000000000) return `${(n / 1000000000).toFixed(2)}B`;
         if (n >= 1000000) return `${(n / 1000000).toFixed(2)}M`;
         if (n >= 1000) return `${(n / 1000).toFixed(1)}K`;
         return String(n);
       }
       function getVirtualBotDailyStats() {
         if (!isBotNetworkActive()) {
-          return { active: false, total: VIRTUAL_BOT_TOTAL, activeToday: 0, posts: 0, likes: 0, comments: 0, friendReqs: 0, dms: 0 };
+          return { active: false, total: VIRTUAL_BOT_TOTAL, activeToday: 0, posts: 0, videos: 0, photos: 0, circlesBuilt: 0, likes: 0, comments: 0, friendReqs: 0, dms: 0 };
         }
         const now = new Date();
         const daySeed = now.getFullYear() * 10000 + (now.getMonth() + 1) * 100 + now.getDate();
         const h = vbHash(daySeed);
-        const dayFrac = Math.max(0.12, Math.min(1, (now.getHours() * 60 + now.getMinutes()) / 1440));
-        const activeTarget = Math.round(VIRTUAL_BOT_TOTAL * (0.68 + (h % 14) * 0.01));
+        const dayFrac = Math.max(0.18, Math.min(1, (now.getHours() * 60 + now.getMinutes()) / 1440));
+        const activeTarget = Math.round(VIRTUAL_BOT_TOTAL * (0.94 + (h % 6) * 0.01));
         const activeToday = Math.round(activeTarget * dayFrac);
+        const posts = Math.round(activeToday * 0.36);
         return {
           active: true,
           total: VIRTUAL_BOT_TOTAL,
           activeToday,
-          posts: Math.round(activeToday * 0.42),
-          likes: Math.round(activeToday * 6.4),
-          comments: Math.round(activeToday * 1.15),
-          friendReqs: Math.round(activeToday * 0.28),
-          dms: Math.round(activeToday * 1.9)
+          posts,
+          videos: Math.round(posts * 0.24),
+          photos: Math.round(posts * 0.44),
+          circlesBuilt: Math.max(2, Math.round((480000 + (h % 95000)) * dayFrac)),
+          likes: Math.round(activeToday * 5.8),
+          comments: Math.round(activeToday * 1.12),
+          friendReqs: Math.round(activeToday * 0.22),
+          dms: Math.round(activeToday * 1.65)
         };
       }
       function searchVirtualBots(qTrim, limit = 10) {
@@ -9925,10 +9931,37 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         const postId = `vpost-${nowTs}-${Math.floor(Math.random() * 9999)}`;
         let mode = forceType;
         if (!mode) {
-          const rot = ['anim_pic', 'photo', 'anim_pic', 'video', 'proc_photo', 'proc_video'];
+          const rot = ['video', 'photo', 'daily_human', 'anim_pic', 'proc_video', 'daily_human', 'proc_photo'];
           const idx = Math.max(0, Math.floor(Number(state.vbotProcModeIdx || 0)));
           mode = rot[idx % rot.length];
           state.vbotProcModeIdx = idx + 1;
+        }
+        if (mode === 'daily_human') {
+          const hr = new Date().getHours();
+          const slot = hr < 11 ? 'am' : hr < 17 ? 'mid' : 'pm';
+          const pool = DAILY_HUMAN_POST_DECK.filter(d => d.slot === slot || d.slot === 'any');
+          const dIdx = Math.max(0, Math.floor(Number(state.vbotDailyHumanIdx || 0)));
+          const pick = pool[dIdx % pool.length];
+          state.vbotDailyHumanIdx = dIdx + 1;
+          const post = {
+            id: postId, authorId: bot.id, name: bot.displayName, handle: bot.handle, initials: bot.initials, color: bot.color,
+            cid: pick.cid, cname: pick.cname, body: pick.body, tags: pick.tags.slice(),
+            tone: pick.tone, time: 'Just now', sortTs: nowTs,
+            likes: 18 + (dIdx * 11) % 140, liked: false, likedBy: [],
+            resparks: 4 + (dIdx * 3) % 24, resparked: false, sharedBy: [], saved: false, comments: [],
+            isBotAuthor: true, isVirtualBotPost: true, vbMediaType: 'daily_human'
+          };
+          state.posts.unshift(post);
+          let vCnt = 0;
+          state.posts = state.posts.filter(p => {
+            if (p && String(p.id).startsWith('vpost-')) {
+              vCnt++;
+              return vCnt <= 24 || (p.comments && p.comments.length > 0) || p.liked || p.saved || p.resparked;
+            }
+            return true;
+          });
+          if (!silent) toast(`💬 Fresh day-to-day post from ${bot.displayName}!`);
+          return post;
         }
         if (mode === 'anim_pic' && typeof ANIM_PIC_SCENES !== 'undefined' && ANIM_PIC_SCENES.length) {
           const apIdx = Math.max(0, Math.floor(Number(state.vbotAnimPicIdx || 0)));
@@ -10291,7 +10324,33 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         { name:'Book Swap & Tea', cat:'Books & Writing', tone:'nature', desc:'Cozy reads, favorite quotes, short stories & evening tea recs.', channels:['#currently-reading','#quotes'], rules:['Mark spoilers','Welcome new readers'] },
         { name:'DIY Desk & Tech', cat:'Tech & Design', tone:'studio', desc:'Clean cable setups, useful shortcuts, audio mics & minimal wallpapers.', channels:['#setup-tours','#app-finds'], rules:['Helpful advice','Safe links only'] },
         { name:'Mindful Mornings', cat:'Wellness', tone:'nature', desc:'Gratitude notes, breathing pauses, gentle stretches & sleep tips.', channels:['#morning-check','#calm-notes'], rules:['Supportive space','No medical claims'] },
-        { name:'Cloud & Weather Spotters', cat:'Photography', tone:'sunset', desc:'Dramatic storms, pastel sunsets, rainbows & crisp morning fog.', channels:['#sky-check','#rain-clips'], rules:['Note safe locations','Original shots'] }
+        { name:'Cloud & Weather Spotters', cat:'Photography', tone:'sunset', desc:'Dramatic storms, pastel sunsets, rainbows & crisp morning fog.', channels:['#sky-check','#rain-clips'], rules:['Note safe locations','Original shots'] },
+        { name:'Morning Walk & Coffee', cat:'Everyday Life', tone:'sunset', desc:'Sunrise strolls, favorite mugs, brisk walks & starting the day right.', channels:['#morning-walk','#first-cup'], rules:['Kind vibes','Original snaps'] },
+        { name:'Home Cooks & Meal Prep', cat:'Food & Drink', tone:'nature', desc:'Quick weeknight dinners, Sunday prep boxes & real kitchen wins.', channels:['#dinner-tonight','#meal-prep'], rules:['Share easy steps','All skill levels welcome'] },
+        { name:'Local Art & Photo Walks', cat:'Art & Creativity', tone:'studio', desc:'Street corners, murals, phone framing & neighborhood photo loops.', channels:['#photo-walks','#street-color'], rules:['Credit local artists','Keep spots safe'] },
+        { name:'Weekend DIY Projects', cat:'Tech & Design', tone:'studio', desc:'Tiny home fixes, shelf builds, crafts & satisfying before/afters.', channels:['#before-after','#tool-tips'], rules:['Safety first','Share honest lessons'] },
+        { name:'Music Discovery Daily', cat:'Music & Audio', tone:'music', desc:'One song a day that stuck with you, live clips & playlist swaps.', channels:['#song-of-day','#playlists'], rules:['Respect every genre','Share clean previews'] },
+        { name:'Language Learning Buddies', cat:'Education', tone:'studio', desc:'Daily vocab streaks, gentle practice prompts & travel phrases.', channels:['#daily-words','#practice'], rules:['Zero judgment','Help beginners grow'] },
+        { name:'Cozy Movie Nights', cat:'Entertainment', tone:'sunset', desc:'Comfort rewatches, snack setups, short reviews & watchlist polls.', channels:['#tonights-pick','#reviews'], rules:['Tag spoilers clearly','Keep ratings kind'] },
+        { name:'Everyday Gratitude', cat:'Wellness', tone:'nature', desc:'Small daily wins, funny moments, kind notes & uplifting check-ins.', channels:['#small-wins','#check-in'], rules:['Supportive space','Be genuine'] }
+      ];
+      const DAILY_HUMAN_POST_DECK = [
+        { slot:'am', cid:'c-green', cname:'Home & Garden', tone:'sunset', tags:['morning','coffee','routine'], body:'Woke up 15 minutes earlier than usual, opened the curtains, and actually drank my coffee while it was still hot. Weird how much calmer the whole morning feels.' },
+        { slot:'am', cid:'c-sky', cname:'Golden Hour Photos', tone:'sunset', tags:['walk','sunrise','freshstart'], body:'Quick brisk walk before sitting down for the day — crisp air, pastel clouds, zero rush. Highly recommend even a 5-minute step outside!' },
+        { slot:'am', cid:'c-build', cname:'Indie Builders', tone:'studio', tags:['focus','habits','today'], body:'Keeping today simple: three realistic tasks on a sticky note and nothing else. What’s the #1 thing you want to wrap up before tonight?' },
+        { slot:'am', cid:'c-sound', cname:'Beat Makers & Music', tone:'music', tags:['playlist','morning','vibes'], body:'Found an upbeat acoustic track that instantly made making breakfast feel like a movie scene. Drop your go-to morning song!' },
+        { slot:'mid', cid:'c-green', cname:'Home & Garden', tone:'nature', tags:['lunch','cooking','daily'], body:'Made a super quick toasted sandwich with leftover roasted veggies and herb mayo — honestly might be better than yesterday’s dinner.' },
+        { slot:'mid', cid:'c-build', cname:'Indie Builders', tone:'studio', tags:['progress','work','real'], body:'Tiny reminder for anyone stuck on a tricky project today: stepping away for 10 minutes usually solves it faster than staring harder.' },
+        { slot:'mid', cid:'c-sky', cname:'Golden Hour Photos', tone:'sunset', tags:['outdoors','reset','mindful'], body:'Halfway through the day check-in: unclench your jaw, drop your shoulders, drink some water. You’re doing better than you think.' },
+        { slot:'mid', cid:'c-sound', cname:'Beat Makers & Music', tone:'music', tags:['focus','lofi','music'], body:'Midday slump hit hard so I threw on instrumental funk and suddenly crossed off half my list. Music really changes everything.' },
+        { slot:'pm', cid:'c-sky', cname:'Golden Hour Photos', tone:'sunset', tags:['sunset','evening','sky'], body:'Sky turned deep peach and lavender for literally six minutes on the walk home. Had to stop everything just to take it in.' },
+        { slot:'pm', cid:'c-green', cname:'Home & Garden', tone:'nature', tags:['dinner','cozy','home'], body:'Cooking something warm with music playing in the background is still my favorite way to shake off a busy day. What’s for dinner tonight?' },
+        { slot:'pm', cid:'c-sound', cname:'Beat Makers & Music', tone:'music', tags:['chill','movies','night'], body:'Wrapping up the evening with comfy socks, tea, and a rewatch of an old favorite movie. Simple nights win every time.' },
+        { slot:'pm', cid:'c-build', cname:'Indie Builders', tone:'studio', tags:['wins','reflection','daily'], body:'Before logging off for the night: name one tiny win from today, even if it’s just replying to a friend or going for a walk.' },
+        { slot:'any', cid:'c-green', cname:'Home & Garden', tone:'nature', tags:['pets','wholesome','daily'], body:'Our dog just stared at a cardboard box for four straight minutes like it owed him an explanation. Best part of my afternoon.' },
+        { slot:'any', cid:'c-sky', cname:'Golden Hour Photos', tone:'sunset', tags:['friends','memories','real'], body:'Spontaneous catch-ups with friends always beat spending weeks trying to schedule the “perfect” hangout. Sending a quick hello to someone today!' },
+        { slot:'any', cid:'c-build', cname:'Indie Builders', tone:'studio', tags:['community','circle','chat'], body:'Just joined two new Circles this week and love seeing everyone share honest day-to-day moments instead of perfection. Makes this app feel real.' },
+        { slot:'any', cid:'c-sound', cname:'Beat Makers & Music', tone:'music', tags:['weekend','ideas','fun'], body:'Testing a new mini-habit this week: saving one photo or 20-second clip every day so the month doesn’t blur past. Who else is in?' }
       ];
       const AUTO_CIRCLE_PREFIXES = ['Fresh', 'Evening', 'Weekend', 'Daily', 'Golden', 'Local', 'Chill', 'Bright'];
 
@@ -10550,8 +10609,18 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         if (pendingTenMinCount > 0 || document.getElementById('tenMinDropPill')) showNewDropPill();
       }
 
+      function ensureDailyBotCircles() {
+        if (!isBotNetworkActive() || !state.auth || !state.user) return;
+        const today = localDateKey(new Date());
+        if (state.lastDailyCircleDate === today) return;
+        state.lastDailyCircleDate = today;
+        dropAutoCircle(true);
+        dropAutoCircle(true);
+        save();
+      }
       function runCadenceChecks() {
         if (document.visibilityState === 'hidden' || !state.auth || !state.user || !isBotNetworkActive()) return;
+        ensureDailyBotCircles();
         dropTenMinFreshPack(false);
         dropAutoCircle(false);
         updateCadenceCountdowns();
@@ -10848,7 +10917,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         const h = document.getElementById('modalHost'); h.hidden = false;
         h.innerHTML = `<div class="modal-bg" id="mbg"><div class="modal" role="dialog" aria-modal="true" aria-label="Go Public confirmation">
           <h3 class="t-s">🚀 Switch to Public Mode?</h3>
-          <p class="t-2">Turning off the <strong>3,000,000 pre-public virtual bot network</strong> immediately stops simulated bot posts, friend requests, likes, comments, and auto-DMs so only real human accounts stay active. You can re-enable it anytime in Settings while testing.</p>
+          <p class="t-2">Turning off the <strong>2,200,000,000 (2.2B) pre-public virtual bot network</strong> immediately stops simulated bot posts, friend requests, likes, comments, and auto-DMs so only real human accounts stay active. You can re-enable it anytime in Settings while testing.</p>
           <div class="row" style="gap:8px;">
             <button id="gpCancel" class="btn btn-s grow" type="button">Cancel</button>
             <button id="gpConfirm" class="btn btn-p grow" type="button">Go Public</button>
@@ -16095,9 +16164,9 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
               const vs = getVirtualBotDailyStats();
               const reqSt = getDailyVbotFriendReqStatus();
               const mc = getVbMediaCoverage();
-              return `<div class="rb"><h2 class="t-s" style="color:var(--em-hi);">Pre-Public Bot Network</h2><span class="pill ${vs.active ? 'p-i' : 'p-em'}">${vs.active ? '3M SIMULATED' : 'PUBLIC MODE'}</span></div>
-                <p class="t-2" style="font-size:12px;">${vs.active ? 'Keeps Sparzi active daily with <strong>3,000,000 virtual demo bots</strong> posting, liking, commenting, sending up to <strong>1 friend request per day</strong>, and messaging once added — until you go public for human users.' : '<strong>Public Mode is ON.</strong> All simulated virtual bot activity is paused so only real human accounts stay active.'}</p>
-                ${tg('botNetworkEnabled','Daily 3M bot activity','Run simulated posts, likes, comments, up to 1 friend request/day & DMs from the virtual 3M bot pool.')}
+              return `<div class="rb"><h2 class="t-s" style="color:var(--em-hi);">Pre-Public Bot Network</h2><span class="pill ${vs.active ? 'p-i' : 'p-em'}">${vs.active ? '2.2B SIMULATED' : 'PUBLIC MODE'}</span></div>
+                <p class="t-2" style="font-size:12px;">${vs.active ? 'Keeps Sparzi active daily with <strong>2.2 billion (2,200,000,000) virtual demo bots</strong> posting human-like videos, pictures, day-to-day updates, building new Circle groups daily, liking, commenting, sending up to <strong>1 friend request per day</strong>, and messaging once added — until you go public for human users.' : '<strong>Public Mode is ON.</strong> All simulated virtual bot activity is paused so only real human accounts stay active.'}</p>
+                ${tg('botNetworkEnabled','Daily 2.2B bot activity','Run human-like simulated videos, pictures, day-to-day posters, daily Circles, likes, comments, 1 friend req/day & DMs.')}
                 <div class="rb" id="vbDailyReqStatus" style="padding:8px 11px;border-radius:12px;background:rgba(78,255,133,0.08);border:1px solid rgba(78,255,133,0.24);font-size:11.5px;gap:8px;flex-wrap:wrap;">
                   <span style="color:var(--txt2);">Daily bot friend reqs</span>
                   <strong style="white-space:nowrap;color:${vs.active && reqSt.allowed ? 'var(--em-hi)' : 'var(--txt)'};">${vs.active ? `${reqSt.sentToday}/${reqSt.limit} today${reqSt.allowed ? '' : ' · max reached'}` : 'Paused (Public Mode)'}</strong>
@@ -16126,7 +16195,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
                   const bm = getBotSocialMlSummary();
                   return `<div class="col" id="botSocialMlCard" style="gap:8px;padding:11px;border-radius:14px;background:rgba(139,92,246,0.08);border:1px solid rgba(167,139,250,0.3);">
                     <div class="rb">
-                      <strong style="font-size:12.5px;color:var(--txt);">🧠 Bot Social ML v1.0</strong>
+                      <strong style="font-size:12.5px;color:var(--txt);">🧠 Bot Social ML v2.0</strong>
                       <span class="pill ${bm.enabled ? 'p-i' : 'p-n'}">${bm.enabled ? `${esc(bm.stage)} · ${bm.avgInterest}%` : 'Paused'}</span>
                     </div>
                     <p class="t-2" style="font-size:11.5px;line-height:1.38;">As you and the bots post, bots learn shared #topics and grow more genuinely interested in you and one another — scaling reply candor from <strong>New</strong> to <strong>Close Circle</strong>.</p>
@@ -16157,6 +16226,9 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
                 <div class="vb-grid" aria-label="Simulated daily bot activity metrics">
                   <div class="vb-stat"><strong>${fmtCompact(vs.activeToday)}</strong><span>Active Today</span></div>
                   <div class="vb-stat"><strong>${fmtCompact(vs.posts)}</strong><span>Daily Posts</span></div>
+                  <div class="vb-stat"><strong>${fmtCompact(vs.videos)}</strong><span>Videos</span></div>
+                  <div class="vb-stat"><strong>${fmtCompact(vs.photos)}</strong><span>Photos</span></div>
+                  <div class="vb-stat"><strong>${fmtCompact(vs.circlesBuilt)}</strong><span>Circles Built</span></div>
                   <div class="vb-stat"><strong>${fmtCompact(vs.likes)}</strong><span>Daily Likes</span></div>
                   <div class="vb-stat"><strong>${fmtCompact(vs.comments)}</strong><span>Comments</span></div>
                   <div class="vb-stat"><strong>${fmtCompact(vs.friendReqs)}</strong><span>Friend Reqs</span></div>
@@ -16164,7 +16236,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
                 </div>
                 <p class="t-m" style="font-size:10.5px;">All 6 reels are <strong>true 24fps full-motion 3:00 MP4 videos</strong> (4,320 continuously moving frames each — rolling waves, aurora, rain & traffic, petals, breathing halos & beat-synced synthwave — not still-image slideshows), plus 23 real photos. The <strong>1,000,000 unique media catalog</strong> (500K pictures + 500K animated synth-audio clips) is rendered deterministically in-browser via a zero-repeat Feistel bijection (0 MB extra storage). Each user receives at most <strong>1 bot friend request per day</strong>.</p>
                 <div class="row" style="gap:6px;flex-wrap:wrap;">
-                  ${vs.active ? `<button id="vbWaveBtn" class="btn btn-s btn-sm grow" type="button">⚡ Trigger Activity Wave</button><button id="vbGoPubBtn" class="btn btn-p btn-sm grow" type="button">🚀 Go Public</button>` : `<button id="vbResumeBtn" class="btn btn-p btn-sm btn-w" type="button">Resume Pre-Public 3M Bots</button>`}
+                  ${vs.active ? `<button id="vbWaveBtn" class="btn btn-s btn-sm grow" type="button">⚡ Trigger Activity Wave</button><button id="vbGoPubBtn" class="btn btn-p btn-sm grow" type="button">🚀 Go Public</button>` : `<button id="vbResumeBtn" class="btn btn-p btn-sm btn-w" type="button">Resume Pre-Public 2.2B Bots</button>`}
                 </div>
                 ${vs.active ? `<div class="row" style="gap:6px;"><button id="vbPhotoBtn" class="btn btn-s btn-sm grow" type="button">📸 Real Photo</button><button id="vbVideoBtn" class="btn btn-s btn-sm grow" type="button">🎬 3:00 Reel</button></div><div class="row" style="gap:6px;"><button id="vbProcPicBtn" class="btn btn-s btn-sm grow" type="button">🎨 Next #1M Pic</button><button id="vbProcVidBtn" class="btn btn-s btn-sm grow" type="button">🎞 3:00 #1M Reel</button></div>` : ''}`;
             })()}
@@ -16324,7 +16396,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         const vbProcPicBtn = vp.querySelector('#vbProcPicBtn'); if (vbProcPicBtn) vbProcPicBtn.onclick = () => { spawnVirtualBotPost(false, 'proc_photo'); save(); render(); };
         const vbProcVidBtn = vp.querySelector('#vbProcVidBtn'); if (vbProcVidBtn) vbProcVidBtn.onclick = () => { spawnVirtualBotPost(false, 'proc_video'); save(); render(); };
         const vbGoPubBtn = vp.querySelector('#vbGoPubBtn'); if (vbGoPubBtn) vbGoPubBtn.onclick = () => openGoPublicConfirmModal();
-        const vbResumeBtn = vp.querySelector('#vbResumeBtn'); if (vbResumeBtn) vbResumeBtn.onclick = () => { s.botNetworkEnabled = true; s.autoBotReplies = true; startBotNetworkPulse(); save(); render(); toast('Pre-Public 3M virtual bot network resumed!'); };
+        const vbResumeBtn = vp.querySelector('#vbResumeBtn'); if (vbResumeBtn) vbResumeBtn.onclick = () => { s.botNetworkEnabled = true; s.autoBotReplies = true; startBotNetworkPulse(); save(); render(); toast('Pre-Public 2.2B virtual bot network resumed!'); };
         const updCtr = vp.querySelector('#updCtr'); if (updCtr) updCtr.onclick = openUpdateCenter;
         const whatsNew = vp.querySelector('#whatsNew'); if (whatsNew) whatsNew.onclick = openChangelog;
         const chkUpd = vp.querySelector('#chkUpd'); if (chkUpd) chkUpd.onclick = async () => {
@@ -16409,14 +16481,14 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         vp.innerHTML = `<div class="pad">
           <div class="card" style="gap:10px;">
             <div class="rb"><h1 class="t-s">Find Friends &amp; Bots</h1><button id="pRef" class="btn btn-s btn-sm" type="button" aria-label="Refresh accounts and requests">↻ Refresh</button></div>
-            <p class="t-m" style="line-height:1.38;">Search <strong>Members (${memberCount})</strong> and ${isBotNetworkActive() ? `<strong>3,000,000 Pre-Public Bots</strong> <span class="pill p-i" style="padding:0 6px;font-size:9.5px;">Simulated</span>` : `<strong>Public Mode · Bots Off</strong>`} by name, @handle, interest, or <code>#123456</code>.${hasCloudAuth()?' Cloud directory synced.':''}</p>
+            <p class="t-m" style="line-height:1.38;">Search <strong>Members (${memberCount})</strong> and ${isBotNetworkActive() ? `<strong>2.2B Pre-Public Bots</strong> <span class="pill p-i" style="padding:0 6px;font-size:9.5px;">Simulated</span>` : `<strong>Public Mode · Bots Off</strong>`} by name, @handle, interest, or <code>#123456</code>.${hasCloudAuth()?' Cloud directory synced.':''}</p>
             <div class="search-wrap">
               <input id="pq" class="inp" placeholder="Search members, bots, @handle, or #123456…" value="${esc(state.peopleQuery)}" style="min-height:42px;border-radius:999px;padding:8px 42px 8px 15px;"/>
               ${qTrim ? `<button id="pqClr" class="search-clr" type="button" aria-label="Clear search">×</button>` : ''}
             </div>
             ${qTrim ? `<div class="t-m" style="font-size:11.5px;color:var(--em-hi);">Showing ${list.length} ${list.length===1?'result':'results'} for “${esc(qTrim)}”</div>` : ''}
             <div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;" aria-label="People tabs">
-              ${[['all','Discover',discoverAll.length],['bots','Bots',isBotNetworkActive() ? '3M' : botsAll.length],['friends','Friends',friendsAll.length],['requests','Requests',reqsAll.length],['sent','Sent',sentAll.length]].map(([k,l,c])=>`<button class="chip ${tab===k?'on':''}" data-ptab="${k}" type="button" style="min-height:44px;padding:4px 2px;border-radius:12px;flex-direction:column;justify-content:center;gap:1px;font-size:10px;line-height:1.15;white-space:nowrap;"><span>${l}</span><strong style="font-size:11.5px;">${c}</strong></button>`).join('')}
+              ${[['all','Discover',discoverAll.length],['bots','Bots',isBotNetworkActive() ? '2.2B' : botsAll.length],['friends','Friends',friendsAll.length],['requests','Requests',reqsAll.length],['sent','Sent',sentAll.length]].map(([k,l,c])=>`<button class="chip ${tab===k?'on':''}" data-ptab="${k}" type="button" style="min-height:44px;padding:4px 2px;border-radius:12px;flex-direction:column;justify-content:center;gap:1px;font-size:10px;line-height:1.15;white-space:nowrap;"><span>${l}</span><strong style="font-size:11.5px;">${c}</strong></button>`).join('')}
             </div>
           </div>
           ${list.length===0 ? `<div class="card" style="text-align:center;align-items:center;gap:10px;padding:20px 14px;"><p class="t-m">${emptyMsgs[tab] || 'No people match this view yet.'}</p>${tab!=='all'?`<button id="pGoDisc" class="btn btn-s btn-sm" type="button">Browse Discover</button>`:''}</div>` : list.map(u => {
@@ -19732,7 +19804,7 @@ I can still help right here with **safe post ideas, homework math, unit conversi
         return `<section class="daily-bar" aria-label="Daily bot feed status">
           <div class="rb" style="gap:8px;">
             <div style="display:flex;align-items:center;gap:6px;min-width:0;flex-wrap:wrap;">
-              <strong style="font-size:12px;color:var(--txt);">Daily Bot Feed</strong>${isBotNetworkActive() ? `<span class="pill p-i" style="padding:1px 6px;font-size:9.5px;">3M Bots · Sim</span>` : `<span class="pill p-em" style="padding:1px 6px;font-size:9.5px;">Public Mode</span>`}
+              <strong style="font-size:12px;color:var(--txt);">Daily Bot Feed</strong>${isBotNetworkActive() ? `<span class="pill p-i" style="padding:1px 6px;font-size:9.5px;">2.2B Bots · Sim</span>` : `<span class="pill p-em" style="padding:1px 6px;font-size:9.5px;">Public Mode</span>`}
               <span class="t-m" style="font-size:11px;">${label}</span>
             </div>
             <button id="dSyncBtn" class="chip" type="button" style="min-height:28px;padding:0 10px;font-size:11px;">↻ Check</button>
