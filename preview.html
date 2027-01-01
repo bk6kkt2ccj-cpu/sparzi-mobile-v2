@@ -3072,7 +3072,7 @@
   <div class="stage">
     <div id="frame" class="frame" role="application" aria-label="Sparzi Mobile 2.0">
       <header id="topbar" class="topbar" hidden></header>
-      <div id="demobar" class="demo-bar" hidden aria-hidden="true">BETA v5.27.0-beta.1 · Spark Engine v1.9</div>
+      <div id="demobar" class="demo-bar" hidden aria-hidden="true">BETA v5.28.0-beta.1 · Spark Engine v1.9</div>
       <div id="ptr" class="ptr" aria-live="polite" hidden><span class="ptr-pill"><span id="ptrRing" class="ptr-ring"><span id="ptrIco" class="ptr-ico" aria-hidden="true"><svg width="16" height="14" viewBox="0 0 120 104" aria-hidden="true"><defs><linearGradient id="ptrSbT" x1="0" y1="0" x2="1" y2="0.6"><stop offset="0%" stop-color="#00C6FF"/><stop offset="55%" stop-color="#0066FF"/><stop offset="100%" stop-color="#1CE84A"/></linearGradient><linearGradient id="ptrSgB" x1="0" y1="0.2" x2="1" y2="0.8"><stop offset="0%" stop-color="#0077FF"/><stop offset="50%" stop-color="#0CC43B"/><stop offset="100%" stop-color="#6BFF63"/></linearGradient></defs><path d="M92 24C80 12 46 10 27 25C16 33 17 48 31 54C42 58 63 59 73 63C66 49 48 48 42 42C37 37 44 29 59 29C71 29 83 32 90 36C96 31 95 27 92 24Z" fill="url(#ptrSbT)"/><path d="M25 78C39 92 73 94 92 78C103 68 101 52 85 46C73 41 53 41 44 37C51 52 70 53 77 60C82 65 75 74 59 74C46 74 34 70 26 65C20 71 21 75 25 78Z" fill="url(#ptrSgB)"/><path class="ptr-logo-star" d="M96 4 L99.5 16.5 L112 20 L99.5 23.5 L96 36 L92.5 23.5 L80 20 L92.5 16.5 Z"/></svg></span></span><span id="ptrTxt">Pull down to refresh…</span></span></div>
       <main id="vp" class="vp"></main>
       <nav id="tabbar" class="tabbar" aria-label="Primary tabs" hidden></nav>
@@ -5407,6 +5407,11 @@
       }
       if (syncChan) {
         syncChan.onmessage = (ev) => {
+          if (ev && ev.data && ev.data.type === 'beta_update_pushed' && ev.data.release) {
+            const rel = ev.data.release;
+            try { toast(`New Sparzi update v${rel.version}: ${rel.title}`); } catch {}
+            return;
+          }
           if (ev && ev.data && ev.data.type === 'sync' && ev.data.from !== TAB_ID) applyExternalSync();
         };
       }
@@ -7200,9 +7205,9 @@
         draft.aud = 'friends';
       }
 
-      const APP_VERSION = '5.27.0-beta.1';
+      const APP_VERSION = '5.28.0-beta.1';
       const RELEASE_CHANNEL = 'beta';
-      const BUILD_ID = '2027.01.01-b84';
+      const BUILD_ID = '2027.01.01-b85';
       const LEGAL_PAGE_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/legal.html';
       // ---- v2.3.4 Share Demo Link, QR Code & Invite Onboarding ----
       const SHARE_SIGNUP_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html?start=signup';
@@ -8329,6 +8334,7 @@
       function openChangelog() {
         const h = document.getElementById('modalHost'); h.hidden = false;
         const items = [
+          ['v5.28.0-beta.1 Live Admin Update Center Receiver', 'Connected Sparzi Beta Update Center & Check for Updates to Sparzi Admin v1.7.0 Releases (shared storage, BroadcastChannel live push alerts, and release-schedule.json checks) so scheduled and pushed bug fixes, speed updates, and crash patches appear instantly.'],
           ['v5.27.0-beta.1 Reinstall-Safe Login & Speed System Update', 'Upgraded login for reinstall durability: cloud logins now save to iCloud Passwords / Google Password Manager and request persistent PWA storage, added automatic .beta/.demo handle alias matching, added one-tap Connect cloud & Restore backup links right on the Log In screen, added AbortController timeouts across cloud/feed/geocode fetches so slow networks never freeze the app, added decoding="async" to images for smoother scrolling, added Supabase DNS-prefetch, and removed duplicate initial boot render.'],
           ['v5.26.2-beta.1 Log In Beta Branding Cleanup', 'Updated every “demo” label on the Log In screen (plus Create Account & Forgot Username placeholders and My Space persona pill) to say “beta”: e.g. jordanlee.beta, Or try a beta persona, @mayalin.beta / @devonb.beta / @priya.beta, and Adult Beta.'],
           ['v5.26.1-beta.1 Home Feed Sign Out Button', 'Moved the Sign Out of Beta button from Settings & Privacy into a compact pill right in the Home Feed top bar between the sparzi. logo and the Sierra AI bubble.'],
@@ -8476,6 +8482,17 @@
         h.querySelector('#mbg').onclick = (e) => { if (e.target.id === 'mbg') closeModal(); };
       }
 
+      // ---- v5.28.0-beta.1 Sparzi Admin Release Push Receiver ----
+      const ADMIN_RELEASES_KEY = 'sparzi_beta_pushed_updates_v1';
+      function getAdminReleases() {
+        try {
+          const r = JSON.parse(localStorage.getItem(ADMIN_RELEASES_KEY) || 'null');
+          if (r && typeof r === 'object') {
+            return { scheduled: Array.isArray(r.scheduled) ? r.scheduled : [], pushed: Array.isArray(r.pushed) ? r.pushed : [] };
+          }
+        } catch {}
+        return { scheduled: [], pushed: [] };
+      }
       function openUpdateCenter() {
         if (!Array.isArray(state.feedback)) state.feedback = [];
         let fbCat = 'Feature';
@@ -8483,7 +8500,22 @@
           const h = document.getElementById('modalHost'); h.hidden = false;
           h.innerHTML = `<div class="modal-bg" id="mbg"><div class="modal" role="dialog" aria-modal="true" aria-label="Update Center and Feedback">
             <div class="rb"><h3 class="t-s">Update Center · v${APP_VERSION}</h3><button class="ico-btn" id="mclose" type="button" aria-label="Close">✕</button></div>
-            <p class="t-m" style="font-size:12px;line-height:1.42;">Updates are released on demand right now (no fixed recurring schedule).</p>
+            ${(() => {
+              const rel = getAdminReleases();
+              const latest = rel.pushed[0] || null;
+              const nxt = rel.scheduled[0] || null;
+              if (!latest && !nxt) return `<p class="t-m" style="font-size:12px;line-height:1.42;">Updates are managed &amp; scheduled from <strong>Sparzi Admin → Updates</strong>.</p>`;
+              return `<div class="col" style="gap:6px;">
+                ${latest ? `<div style="padding:9px 11px;border-radius:12px;background:var(--em-soft);border:1px solid var(--em-brd);font-size:12px;line-height:1.38;">
+                  <strong style="color:var(--em-hi);display:block;">Latest Pushed · v${esc(latest.version)} (${esc(latest.title)})</strong>
+                  <span class="t-2">${esc(latest.notes || '')}</span>
+                  ${Array.isArray(latest.categories) && latest.categories.length ? `<div class="row wrap" style="gap:4px;margin-top:5px;">${latest.categories.map(c=>`<span class="pill p-em" style="font-size:9.5px;padding:1px 6px;">${esc(c)}</span>`).join('')}</div>` : ''}
+                </div>` : ''}
+                ${nxt ? `<div style="padding:8px 11px;border-radius:12px;background:var(--deep);border:1px solid var(--b-sub);font-size:11.5px;">
+                  <strong>Scheduled Next:</strong> v${esc(nxt.version)} · ${esc(nxt.title)} <span class="t-m">(${new Date(nxt.scheduledFor).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})})</span>
+                </div>` : ''}
+              </div>`;
+            })()}
             <div style="display:flex;flex-direction:column;gap:7px;">
               <span class="lbl" style="margin:0;">Log Feedback for Future Updates (Local)</span>
               <div class="rail" style="gap:6px;">
@@ -17637,6 +17669,22 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
                   setTimeout(() => location.reload(), 650);
                   return;
                 }
+              }
+            }
+          } catch {}
+          try {
+            const rel = getAdminReleases();
+            if (rel.pushed[0] && rel.pushed[0].version && rel.pushed[0].version !== APP_VERSION) {
+              toast(`Update v${rel.pushed[0].version} ready — tap What’s New / Update Center!`);
+              openUpdateCenter();
+              return;
+            }
+            const res = await fetchWithTimeout('./release-schedule.json?t=' + Date.now(), { cache: 'no-store' }, 5000);
+            if (res && res.ok) {
+              const rs = await res.json().catch(() => null);
+              if (rs && rs.version && rs.version !== APP_VERSION) {
+                toast(`New Beta v${rs.version} published — reload to update!`);
+                return;
               }
             }
           } catch {}

@@ -133,7 +133,7 @@
       display: none; position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
       padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px));
       background: var(--glass); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
-      border-top: 1px solid var(--line); grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px;
+      border-top: 1px solid var(--line); grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 2px;
     }
     .tab-btn {
       border: 0; background: transparent; color: var(--muted); border-radius: 12px; padding: 6px 2px;
@@ -329,7 +329,8 @@
     const THEME_KEY = 'sparzi_admin_theme_v1';
     const ADMIN_JWT_KEY = 'sparzi_admin_jwt_session_v1'; // sessionStorage only
     const DEFAULT_CLOUD_URL = 'https://xmgtvxfbkjvwvbkvlhch.supabase.co';
-    const ADMIN_VERSION = '1.6.0';
+    const ADMIN_VERSION = '1.7.0';
+    const RELEASES_KEY = 'sparzi_beta_pushed_updates_v1';
     const STABILITY_KEY = 'sparzi_admin_stability_v1';
 
     const SQL_MIGRATION = `-- Sparzi Admin — Cross-Device Monitoring & RLS Admin Policies
@@ -448,7 +449,13 @@ create policy "Admins delete unsafe posts" on public.posts for delete using (pub
       cloudPosts: [],
       cloudCircles: [],
       diagnostics: [],
-      selectedUserId: null
+      selectedUserId: null,
+      relDraftVer: '5.28.1-beta.1',
+      relDraftTitle: '',
+      relDraftNotes: '',
+      relDraftCats: ['Bug Fix', 'Speed'],
+      relDraftPrio: 'recommended',
+      relDraftWhen: ''
     };
 
     let refreshTimer = null;
@@ -840,6 +847,7 @@ create policy "Admins delete unsafe posts" on public.posts for delete using (pub
         users: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
         reports: '<path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/>',
         activity: '<polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>',
+        releases: '<path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/>',
         cloud: '<path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/>',
         lock: '<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
         sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"/>',
@@ -1314,7 +1322,7 @@ create policy "Admins delete unsafe posts" on public.posts for delete using (pub
               <span id="${p}StabPill" class="rt-pill ${rep.statusCls}"><span class="rt-dot ${rep.statusCls}"></span>${rep.active ? 'LIVE · ' + rep.status : 'PAUSED'}</span>
               <span id="${p}StabClock" class="muted mono" style="font-size:10.5px;">${esc(rep.updatedStr)}</span>
             </div>
-            <button class="btn btn-sm btn-em" type="button" id="${p}RunStabBtn">Run Check Now</button>
+            <div class="row" style="gap:6px;flex-wrap:wrap;"><button class="btn btn-sm" type="button" data-go="releases">Schedule Update →</button><button class="btn btn-sm btn-em" type="button" id="${p}RunStabBtn">Run Check Now</button></div>
           </div>
           <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(122px,1fr));gap:8px;">
             <div style="padding:9px 8px;border-radius:12px;background:var(--panel-2);border:1px solid var(--line);text-align:center;min-width:0;"><strong id="${p}StabScore" class="mono" style="font-size:15.5px;color:var(--em-hi);display:block;">${rep.score.toFixed(2)}%</strong><span class="muted" style="font-size:10px;">Health Score</span></div>
@@ -1344,6 +1352,209 @@ create policy "Admins delete unsafe posts" on public.posts for delete using (pub
             </div>
           </div>
         </section>`;
+    }
+
+    // Beta Release Scheduler & Update Push Store (shared with Sparzi Beta via localStorage + BroadcastChannel)
+    const REL_CATS = ['Bug Fix', 'Speed', 'Crash Fix', 'Improvement', 'Safety', 'Media'];
+    let _relCache = null, _relCacheTs = 0;
+    function loadReleasesStore(force = false) {
+      const now = Date.now();
+      if (!force && _relCache && (now - _relCacheTs) < 8000) return _relCache;
+      const raw = readJson(localStorage, RELEASES_KEY, null);
+      const out = (raw && typeof raw === 'object') ? {
+        scheduled: Array.isArray(raw.scheduled) ? raw.scheduled : [],
+        pushed: Array.isArray(raw.pushed) ? raw.pushed : [],
+        updatedAt: raw.updatedAt || ''
+      } : { scheduled: [], pushed: [], updatedAt: '' };
+      _relCache = out; _relCacheTs = now;
+      return out;
+    }
+    function saveReleasesStore(store, broadcastRelease = null) {
+      store.updatedAt = new Date().toISOString();
+      try { localStorage.setItem(RELEASES_KEY, JSON.stringify(store)); } catch { return false; }
+      _relCache = store; _relCacheTs = Date.now();
+      if (syncChan) {
+        try { syncChan.postMessage({ type: broadcastRelease ? 'beta_update_pushed' : 'beta_updates_sync', release: broadcastRelease, ts: Date.now() }); } catch {}
+      }
+      return true;
+    }
+    function bumpPatchVersion(ver) {
+      const m = String(ver || '5.28.0-beta.1').match(/^(\d+)\.(\d+)\.(\d+)(.*)$/);
+      if (!m) return '5.28.1-beta.1';
+      return `${m[1]}.${m[2]}.${Number(m[3]) + 1}${m[4] || '-beta.1'}`;
+    }
+    function buildReleaseScheduleJson(store) {
+      const latest = store.pushed[0] || null;
+      const curVer = latest ? latest.version : '5.28.0-beta.1';
+      return JSON.stringify({
+        app: 'Sparzi Mobile Beta',
+        url: 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html',
+        channel: 'beta',
+        version: curVer,
+        currentVersion: curVer,
+        lastUpdated: dateSlug(),
+        latestReleaseNotes: latest ? `${latest.version}: ${latest.title} — ${latest.notes}` : 'No admin-pushed release notes yet.',
+        cadence: {
+          status: store.scheduled.length ? 'scheduled' : 'on_demand',
+          note: store.scheduled.length ? `${store.scheduled.length} scheduled beta update(s) queued in Sparzi Admin.` : 'Updates ship on demand or via Sparzi Admin Releases.'
+        },
+        scheduledUpdates: store.scheduled.slice(0, 12),
+        pushedUpdates: store.pushed.slice(0, 20)
+      }, null, 2);
+    }
+    function promoteDueScheduledReleases() {
+      const store = loadReleasesStore();
+      if (!store.scheduled.length) return 0;
+      const now = Date.now();
+      const due = [], keep = [];
+      store.scheduled.forEach((r) => {
+        const ts = r.scheduledFor ? Date.parse(r.scheduledFor) : NaN;
+        if (Number.isFinite(ts) && ts <= now) due.push(r);
+        else keep.push(r);
+      });
+      if (!due.length) return 0;
+      store.scheduled = keep;
+      due.forEach((r) => {
+        const live = Object.assign({}, r, { status: 'pushed', pushedAt: new Date().toISOString() });
+        store.pushed.unshift(live);
+      });
+      if (store.pushed.length > 25) store.pushed = store.pushed.slice(0, 25);
+      saveReleasesStore(store, store.pushed[0]);
+      appState.note = `Auto-pushed scheduled update v${due[0].version} to Sparzi Beta!`;
+      return due.length;
+    }
+    function fmtRelCountdown(iso) {
+      const ms = Date.parse(iso) - Date.now();
+      if (!Number.isFinite(ms) || ms <= 0) return 'Due now';
+      const total = Math.ceil(ms / 1000);
+      const d = Math.floor(total / 86400);
+      const h = Math.floor((total % 86400) / 3600);
+      const m = Math.floor((total % 3600) / 60);
+      const s = total % 60;
+      return d > 0 ? `${d}d ${String(h).padStart(2,'0')}h ${String(m).padStart(2,'0')}m` : `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+    }
+    function viewReleases() {
+      const store = loadReleasesStore();
+      const latest = store.pushed[0] || null;
+      const prioCls = (p) => p === 'critical' ? 'bad' : (p === 'recommended' ? 'em' : 'sky');
+      const defWhen = appState.relDraftWhen || (() => {
+        const d = new Date(Date.now() + 60 * 60 * 1000);
+        const pad = (n) => String(n).padStart(2, '0');
+        return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+      })();
+      return `
+        <div class="kpi-grid">
+          <div class="kpi" style="--accent:var(--em);"><span class="k-lbl">Latest Pushed</span><span class="k-val" style="color:var(--em-hi);font-size:20px;">${latest ? 'v' + esc(latest.version) : 'v5.28.0'}</span><span class="k-sub">${latest ? fmtTime(latest.pushedAt) : 'Baseline live beta'}</span></div>
+          <div class="kpi" style="--accent:var(--sky);"><span class="k-lbl">Scheduled Queue</span><span class="k-val" id="relSchedCnt">${store.scheduled.length}</span><span class="k-sub">${store.scheduled.length ? 'Auto-pushes on schedule' : 'No pending releases'}</span></div>
+          <div class="kpi" style="--accent:var(--vio);"><span class="k-lbl">Total Pushed Updates</span><span class="k-val">${store.pushed.length}</span><span class="k-sub">Bug, speed &amp; safety releases</span></div>
+        </div>
+
+        <section class="card col" style="gap:12px;border-color:rgba(74,222,128,0.34);">
+          <div class="card-h" style="margin-bottom:0;">
+            <div>
+              <h2 style="margin:0;">Schedule or Push Beta Update</h2>
+              <span class="muted" style="font-size:11.5px;">Create software improvements, bug fixes, speed updates, or urgent crash patches for Sparzi Beta.</span>
+            </div>
+            <span class="pill em">Release Console</span>
+          </div>
+
+          <div class="two-col">
+            <div class="col" style="gap:5px;">
+              <label class="lbl" for="relVerIn" style="font-size:11.5px;color:var(--muted);font-weight:700;">Version Number</label>
+              <input id="relVerIn" class="inp mono" value="${esc(appState.relDraftVer)}" placeholder="5.28.1-beta.1" maxlength="24"/>
+            </div>
+            <div class="col" style="gap:5px;">
+              <label class="lbl" for="relTitleIn" style="font-size:11.5px;color:var(--muted);font-weight:700;">Update Title</label>
+              <input id="relTitleIn" class="inp" value="${esc(appState.relDraftTitle)}" placeholder="e.g. Faster Scrolling & Crash Fix" maxlength="60"/>
+            </div>
+          </div>
+
+          <div class="col" style="gap:6px;">
+            <span style="font-size:11.5px;color:var(--muted);font-weight:700;">Update Categories</span>
+            <div class="row wrap" style="gap:6px;">
+              ${REL_CATS.map((c) => `<button type="button" class="chip ${appState.relDraftCats.includes(c) ? 'on' : ''}" data-rcat="${esc(c)}">${esc(c)}</button>`).join('')}
+            </div>
+          </div>
+
+          <div class="two-col">
+            <div class="col" style="gap:6px;">
+              <span style="font-size:11.5px;color:var(--muted);font-weight:700;">Priority Level</span>
+              <div class="row wrap" style="gap:6px;">
+                ${[['normal','Normal'],['recommended','Recommended'],['critical','Critical']].map(([k, l]) => `<button type="button" class="chip ${appState.relDraftPrio === k ? 'on' : ''}" data-rprio="${k}">${l}</button>`).join('')}
+              </div>
+            </div>
+            <div class="col" style="gap:5px;">
+              <label class="lbl" for="relWhenIn" style="font-size:11.5px;color:var(--muted);font-weight:700;">Schedule Date &amp; Time (local)</label>
+              <input id="relWhenIn" class="inp mono" type="datetime-local" value="${esc(defWhen)}"/>
+            </div>
+          </div>
+
+          <div class="col" style="gap:5px;">
+            <label class="lbl" for="relNotesIn" style="font-size:11.5px;color:var(--muted);font-weight:700;">Release Notes (shown to Sparzi Beta users)</label>
+            <textarea id="relNotesIn" class="inp" rows="3" style="min-height:80px;resize:vertical;padding:10px 12px;" placeholder="Describe bug fixes, speed improvements, crash fixes, or changes…" maxlength="420">${esc(appState.relDraftNotes)}</textarea>
+          </div>
+
+          <div class="row wrap" style="gap:8px;">
+            <button id="relPushNowBtn" class="btn btn-p" type="button" style="flex:1;min-width:160px;">Push Update Now</button>
+            <button id="relScheduleBtn" class="btn btn-sky" type="button" style="flex:1;min-width:160px;">Schedule Update</button>
+          </div>
+          <div class="row wrap" style="gap:8px;">
+            <button id="relExportJsonBtn" class="btn btn-sm" type="button">Export release-schedule.json</button>
+            <button id="relCopyJsonBtn" class="btn btn-sm" type="button">Copy JSON</button>
+          </div>
+          <p class="muted" style="margin:0;font-size:11px;line-height:1.45;">
+            <strong>How delivery works:</strong> Pressing <em>Push Update Now</em> (or reaching a scheduled time) broadcasts live to Sparzi Beta on this browser/device via shared storage &amp; <code>BroadcastChannel</code>. To roll out globally to every iPhone &amp; Android user on GitHub Pages, export and commit <code>release-schedule.json</code> to the <code>gh-pages</code> branch (no GitHub tokens are stored in browser code for security).
+          </p>
+        </section>
+
+        <div class="two-col">
+          <section class="card col" style="gap:9px;">
+            <div class="card-h" style="margin-bottom:0;">
+              <h2 style="margin:0;">Scheduled Updates (${store.scheduled.length})</h2>
+              <span class="rt-pill ${store.scheduled.length ? '' : 'paused'}"><span class="rt-dot ${store.scheduled.length ? '' : 'paused'}"></span>${store.scheduled.length ? 'AUTO-ARMED' : 'IDLE'}</span>
+            </div>
+            ${store.scheduled.length ? store.scheduled.map((r, i) => `
+              <div style="padding:10px 12px;border-radius:14px;background:var(--panel-2);border:1px solid var(--line);display:flex;flex-direction:column;gap:6px;">
+                <div class="row-b wrap" style="gap:6px;">
+                  <strong class="mono" style="font-size:13px;color:var(--sky);">v${esc(r.version)} · ${esc(r.title)}</strong>
+                  <span class="pill ${prioCls(r.priority)}">${esc(r.priority)}</span>
+                </div>
+                <p class="t2" style="margin:0;font-size:12px;line-height:1.38;">${esc(r.notes)}</p>
+                <div class="row wrap" style="gap:5px;">${(r.categories || []).map((c) => `<span class="pill">${esc(c)}</span>`).join('')}</div>
+                <div class="row-b wrap" style="gap:6px;padding-top:4px;border-top:1px solid var(--line);">
+                  <span class="mono muted" style="font-size:11px;">Runs ${fmtTime(r.scheduledFor)} · <strong id="relCd${i}" data-rel-cd="${esc(r.scheduledFor)}" style="color:var(--em-hi);">${fmtRelCountdown(r.scheduledFor)}</strong></span>
+                  <div class="row" style="gap:6px;">
+                    <button class="btn btn-sm btn-em" type="button" data-rel-push="${esc(r.id)}">Push Now</button>
+                    <button class="btn btn-sm" type="button" data-rel-cancel="${esc(r.id)}">Cancel</button>
+                  </div>
+                </div>
+              </div>`).join('') : `<p class="muted" style="margin:0;font-size:12.5px;">No scheduled updates yet. Pick a date &amp; time above and tap <strong>Schedule Update</strong>.</p>`}
+          </section>
+
+          <section class="card col" style="gap:9px;">
+            <div class="card-h" style="margin-bottom:0;">
+              <h2 style="margin:0;">Pushed History (${store.pushed.length})</h2>
+              <span class="pill em">Live Feed</span>
+            </div>
+            ${store.pushed.length ? store.pushed.slice(0, 10).map((r) => `
+              <div style="padding:10px 12px;border-radius:14px;background:var(--panel-2);border:1px solid var(--line);display:flex;flex-direction:column;gap:6px;">
+                <div class="row-b wrap" style="gap:6px;">
+                  <strong class="mono" style="font-size:13px;color:var(--em-hi);">v${esc(r.version)} · ${esc(r.title)}</strong>
+                  <span class="pill ${prioCls(r.priority)}">${esc(r.priority)}</span>
+                </div>
+                <p class="t2" style="margin:0;font-size:12px;line-height:1.38;">${esc(r.notes)}</p>
+                <div class="row wrap" style="gap:5px;">${(r.categories || []).map((c) => `<span class="pill">${esc(c)}</span>`).join('')}</div>
+                <div class="row-b wrap" style="gap:6px;padding-top:4px;border-top:1px solid var(--line);">
+                  <span class="mono muted" style="font-size:11px;">Pushed ${fmtTime(r.pushedAt)}</span>
+                  <div class="row" style="gap:6px;">
+                    <button class="btn btn-sm" type="button" data-rel-repush="${esc(r.id)}">Push Again</button>
+                    <button class="btn btn-sm" type="button" data-rel-del="${esc(r.id)}">Delete</button>
+                  </div>
+                </div>
+              </div>`).join('') : `<p class="muted" style="margin:0;font-size:12.5px;">No updates pushed from Admin yet. Push your first update above to notify Sparzi Beta!</p>`}
+          </section>
+        </div>
+      `;
     }
 
     // Views
@@ -1935,6 +2146,7 @@ create policy "Admins delete unsafe posts" on public.posts for delete using (pub
         users: `Users (${users.length})`,
         reports: 'Safety & Reports',
         activity: 'Activity',
+        releases: 'Beta Updates & Releases',
         cloud: 'Cloud Setup'
       };
       const navItems = [
@@ -1942,6 +2154,7 @@ create policy "Admins delete unsafe posts" on public.posts for delete using (pub
         ['users', 'Users', String(users.length)],
         ['reports', 'Reports', String(reports.length), urgCnt > 0],
         ['activity', 'Activity', ''],
+        ['releases', 'Updates', (() => { const s = loadReleasesStore(); return s.scheduled.length ? String(s.scheduled.length) : ''; })()],
         ['cloud', 'Cloud', hasCloud() ? 'ON' : 'OFF']
       ];
 
@@ -1950,6 +2163,7 @@ create policy "Admins delete unsafe posts" on public.posts for delete using (pub
         appState.tab === 'users' ? viewUsers(users) :
         appState.tab === 'reports' ? viewReports(reports) :
         appState.tab === 'activity' ? viewActivity() :
+        appState.tab === 'releases' ? viewReleases() :
         viewCloud();
 
       root.innerHTML = `<div class="shell">
@@ -2170,6 +2384,114 @@ create policy "Admins delete unsafe posts" on public.posts for delete using (pub
         appState.err = ''; appState.note = 'Admin PIN updated ✓ (shared with Sparzi Beta).'; render();
       };
 
+      // Bind Beta Release Scheduler controls
+      const rVer = document.getElementById('relVerIn'); if (rVer) rVer.oninput = () => { appState.relDraftVer = rVer.value; };
+      const rTtl = document.getElementById('relTitleIn'); if (rTtl) rTtl.oninput = () => { appState.relDraftTitle = rTtl.value; };
+      const rNts = document.getElementById('relNotesIn'); if (rNts) rNts.oninput = () => { appState.relDraftNotes = rNts.value; };
+      const rWhn = document.getElementById('relWhenIn'); if (rWhn) rWhn.onchange = () => { appState.relDraftWhen = rWhn.value; };
+      root.querySelectorAll('[data-rcat]').forEach((b) => b.onclick = () => {
+        const c = b.getAttribute('data-rcat');
+        if (appState.relDraftCats.includes(c)) appState.relDraftCats = appState.relDraftCats.filter((x) => x !== c);
+        else appState.relDraftCats.push(c);
+        render();
+      });
+      root.querySelectorAll('[data-rprio]').forEach((b) => b.onclick = () => { appState.relDraftPrio = b.getAttribute('data-rprio'); render(); });
+      const collectRelease = (status, scheduledFor = '') => {
+        const version = String((document.getElementById('relVerIn')?.value) || appState.relDraftVer || '').trim().replace(/^v/i, '');
+        const title = String((document.getElementById('relTitleIn')?.value) || appState.relDraftTitle || '').trim();
+        const notes = String((document.getElementById('relNotesIn')?.value) || appState.relDraftNotes || '').trim();
+        if (!version) { appState.err = 'Enter a version number (e.g. 5.28.1-beta.1).'; render(); return null; }
+        if (!title) { appState.err = 'Enter a short update title.'; render(); return null; }
+        if (notes.length < 6) { appState.err = 'Write brief release notes describing the fixes or improvements.'; render(); return null; }
+        return {
+          id: `rel-${Date.now()}-${Math.floor(Math.random() * 999)}`,
+          version, title, notes,
+          categories: appState.relDraftCats.length ? appState.relDraftCats.slice() : ['Improvement'],
+          priority: appState.relDraftPrio || 'recommended',
+          status,
+          scheduledFor: scheduledFor || '',
+          createdAt: new Date().toISOString(),
+          pushedAt: status === 'pushed' ? new Date().toISOString() : ''
+        };
+      };
+      const rPushBtn = document.getElementById('relPushNowBtn');
+      if (rPushBtn) rPushBtn.onclick = () => {
+        const rel = collectRelease('pushed'); if (!rel) return;
+        const st = loadReleasesStore(true);
+        st.pushed.unshift(rel);
+        if (st.pushed.length > 25) st.pushed = st.pushed.slice(0, 25);
+        saveReleasesStore(st, rel);
+        appState.err = ''; appState.note = `Pushed update v${rel.version} (${rel.title}) live to Sparzi Beta!`;
+        appState.relDraftVer = bumpPatchVersion(rel.version); appState.relDraftTitle = ''; appState.relDraftNotes = '';
+        toast(`Pushed v${rel.version} to Sparzi Beta!`);
+        render();
+      };
+      const rSchBtn = document.getElementById('relScheduleBtn');
+      if (rSchBtn) rSchBtn.onclick = () => {
+        const rawWhen = (document.getElementById('relWhenIn')?.value) || appState.relDraftWhen || '';
+        const parsed = rawWhen ? Date.parse(rawWhen) : NaN;
+        if (!Number.isFinite(parsed)) { appState.err = 'Choose a valid schedule date and time.'; render(); return; }
+        if (parsed <= Date.now()) { appState.err = 'Pick a future time — or click Push Update Now.'; render(); return; }
+        const rel = collectRelease('scheduled', new Date(parsed).toISOString()); if (!rel) return;
+        const st = loadReleasesStore(true);
+        st.scheduled.push(rel);
+        st.scheduled.sort((a, b) => Date.parse(a.scheduledFor) - Date.parse(b.scheduledFor));
+        saveReleasesStore(st, null);
+        appState.err = ''; appState.note = `Scheduled v${rel.version} for ${fmtTime(rel.scheduledFor)}.`;
+        appState.relDraftVer = bumpPatchVersion(rel.version); appState.relDraftTitle = ''; appState.relDraftNotes = '';
+        toast(`Scheduled v${rel.version}!`);
+        render();
+      };
+      const rExpBtn = document.getElementById('relExportJsonBtn');
+      if (rExpBtn) rExpBtn.onclick = () => {
+        const blob = new Blob([buildReleaseScheduleJson(loadReleasesStore(true))], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob); a.download = 'release-schedule.json'; a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+        toast('Exported release-schedule.json!');
+      };
+      const rCopyBtn = document.getElementById('relCopyJsonBtn');
+      if (rCopyBtn) rCopyBtn.onclick = async () => {
+        try { await navigator.clipboard.writeText(buildReleaseScheduleJson(loadReleasesStore(true))); toast('Copied release-schedule.json!'); }
+        catch { toast('Copy unavailable — use Export instead.'); }
+      };
+      root.querySelectorAll('[data-rel-push]').forEach((b) => b.onclick = () => {
+        const id = b.getAttribute('data-rel-push');
+        const st = loadReleasesStore(true);
+        const item = st.scheduled.find((x) => x.id === id); if (!item) return;
+        st.scheduled = st.scheduled.filter((x) => x.id !== id);
+        const live = Object.assign({}, item, { status: 'pushed', pushedAt: new Date().toISOString() });
+        st.pushed.unshift(live);
+        saveReleasesStore(st, live);
+        appState.note = `Pushed scheduled update v${live.version} right now!`;
+        render();
+      });
+      root.querySelectorAll('[data-rel-cancel]').forEach((b) => b.onclick = () => {
+        const id = b.getAttribute('data-rel-cancel');
+        const st = loadReleasesStore(true);
+        st.scheduled = st.scheduled.filter((x) => x.id !== id);
+        saveReleasesStore(st, null);
+        appState.note = 'Scheduled update cancelled.';
+        render();
+      });
+      root.querySelectorAll('[data-rel-repush]').forEach((b) => b.onclick = () => {
+        const id = b.getAttribute('data-rel-repush');
+        const st = loadReleasesStore(true);
+        const item = st.pushed.find((x) => x.id === id); if (!item) return;
+        const live = Object.assign({}, item, { pushedAt: new Date().toISOString() });
+        saveReleasesStore(st, live);
+        appState.note = `Re-broadcast v${live.version} notification to Sparzi Beta!`;
+        toast(`Re-pushed v${live.version}!`);
+        render();
+      });
+      root.querySelectorAll('[data-rel-del]').forEach((b) => b.onclick = () => {
+        const id = b.getAttribute('data-rel-del');
+        const st = loadReleasesStore(true);
+        st.pushed = st.pushed.filter((x) => x.id !== id);
+        saveReleasesStore(st, null);
+        render();
+      });
+
       const _ovRun = document.getElementById('ovRunStabBtn'); if (_ovRun) _ovRun.onclick = runDailyStabilityCheck;
       const _rtRun = document.getElementById('rtRunStabBtn'); if (_rtRun) _rtRun.onclick = runDailyStabilityCheck;
       renderDrawer();
@@ -2215,6 +2537,11 @@ create policy "Admins delete unsafe posts" on public.posts for delete using (pub
       if (!appState.unlocked || document.visibilityState === 'hidden') return;
       const hasOv = Boolean(document.getElementById('ovBtActive'));
       const hasRt = Boolean(document.getElementById('rtActiveVal'));
+      if (promoteDueScheduledReleases() > 0) { render(); return; }
+      document.querySelectorAll('[data-rel-cd]').forEach((el) => {
+        const txt = fmtRelCountdown(el.getAttribute('data-rel-cd'));
+        if (el.textContent !== txt) el.textContent = txt;
+      });
       if (!hasOv && !hasRt) return;
       const ls = getLocalState();
       const vs = getBotNetworkStats(ls);
@@ -2335,7 +2662,7 @@ create policy "Admins delete unsafe posts" on public.posts for delete using (pub
     function ensureLiveBotTicker() {
       stopLiveBotTicker();
       if (!appState.unlocked || document.visibilityState === 'hidden') return;
-      if (appState.tab === 'overview' || (appState.tab === 'activity' && appState.activityTab === 'bots')) {
+      if (appState.tab === 'overview' || appState.tab === 'releases' || (appState.tab === 'activity' && appState.activityTab === 'bots')) {
         liveBotTimer = setInterval(tickLiveBotMetrics, 1000);
       }
     }
@@ -2343,7 +2670,7 @@ create policy "Admins delete unsafe posts" on public.posts for delete using (pub
     // Debounced cross-tab live sync prevents thrash re-renders during rapid saves
     let _storageSyncTimer = null;
     window.addEventListener('storage', (e) => {
-      if ([STATE_KEY, ACCT_KEY, CLOUD_CFG_KEY, STABILITY_KEY].includes(e.key)) invalidateLocalCaches();
+      if ([STATE_KEY, ACCT_KEY, CLOUD_CFG_KEY, STABILITY_KEY, RELEASES_KEY].includes(e.key)) { invalidateLocalCaches(); _relCache = null; _relCacheTs = 0; }
       if ([STATE_KEY, ACCT_KEY, CLOUD_CFG_KEY].includes(e.key) && appState.unlocked) {
         clearTimeout(_storageSyncTimer);
         _storageSyncTimer = setTimeout(() => { if (appState.unlocked) render(); }, 220);

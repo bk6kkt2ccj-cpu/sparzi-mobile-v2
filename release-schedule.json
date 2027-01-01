@@ -1,13 +1,13 @@
 {
   "app": "Sparzi Mobile Beta",
   "url": "https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html",
-  "currentVersion": "5.22.0-beta.1",
+  "currentVersion": "5.28.0-beta.1",
   "cadence": {
-    "status": "paused",
-    "note": "Scheduled biweekly Tuesday mini-fixes and end-of-month major updates are paused for now. Updates ship on demand."
+    "status": "on_demand",
+    "note": "Managed and scheduled via Sparzi Admin v1.7.0 Releases console."
   },
-  "lastUpdated": "2026-12-31",
-  "latestReleaseNotes": "v5.22.0-beta.1: Mobile speed/stability update for iOS & Android (removed full-screen modal blur, softened heavy glass blurs to 6px, switched bot saves to non-blocking saveSoon(), guarded pulses during scroll, added Circle chat & post pruning) + Daily Funny Memes from the 2.2B bot pool!",
+  "lastUpdated": "2027-01-01",
+  "latestReleaseNotes": "v5.28.0-beta.1: Connected live Update Center & Check for Updates to Sparzi Admin v1.7.0 Releases scheduler/push console.",
   "channel": "beta",
-  "version": "5.27.0-beta.1"
+  "version": "5.28.0-beta.1"
 }
