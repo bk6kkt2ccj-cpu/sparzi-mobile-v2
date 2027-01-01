@@ -326,7 +326,7 @@
     const THEME_KEY = 'sparzi_admin_theme_v1';
     const ADMIN_JWT_KEY = 'sparzi_admin_jwt_session_v1'; // sessionStorage only
     const DEFAULT_CLOUD_URL = 'https://xmgtvxfbkjvwvbkvlhch.supabase.co';
-    const ADMIN_VERSION = '1.4.2';
+    const ADMIN_VERSION = '1.4.3';
 
     const SQL_MIGRATION = `-- Sparzi Admin — Cross-Device Monitoring & RLS Admin Policies
 -- Project: https://xmgtvxfbkjvwvbkvlhch.supabase.co
@@ -864,7 +864,7 @@ create policy "Admins delete unsafe posts" on public.posts for delete using (pub
     function renderDonut(segments, idPrefix = 'ovDonut') {
       const sum = segments.reduce((s, x) => s + x.value, 0);
       const sumTxt = fmtCompact(sum);
-      const fSize = sumTxt.length >= 6 ? 14 : (sumTxt.length >= 5 ? 16 : 20);
+      const fSize = sumTxt.length >= 7 ? 11.5 : (sumTxt.length >= 5 ? 13.5 : 20);
       return `<div class="row" style="gap:16px;flex-wrap:wrap;align-items:center;">
         <svg viewBox="0 0 112 112" width="112" height="112" aria-label="User source breakdown" style="flex-shrink:0;">
           <circle cx="56" cy="56" r="42" fill="none" stroke="var(--elev)" stroke-width="14"/>
@@ -2044,7 +2044,7 @@ create policy "Admins delete unsafe posts" on public.posts for delete using (pub
             const sumTxt = fmtCompact(lb.srcTotal);
             if (totEl) {
               if (totEl.textContent !== sumTxt) totEl.textContent = sumTxt;
-              totEl.setAttribute('font-size', sumTxt.length >= 6 ? '14' : (sumTxt.length >= 5 ? '16' : '20'));
+              totEl.setAttribute('font-size', sumTxt.length >= 7 ? '11.5' : (sumTxt.length >= 5 ? '13.5' : '20'));
             }
             flashNode(document.getElementById('ovSrcVal0'), fmtCompact(lb.cloudCnt));
             flashNode(document.getElementById('ovSrcVal1'), fmtCompact(lb.devCnt));
