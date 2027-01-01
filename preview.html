@@ -2031,6 +2031,11 @@
     .chip.lens-chip { display: inline-flex; align-items: center; gap: 5px; border-color: rgba(167,139,250,0.42); }
     .chip.lens-chip.on { border-color: transparent; }
     body.app-hidden *, body.app-hidden *::before, body.app-hidden *::after { animation-play-state: paused !important; }
+    .top-signout-btn { display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-height: 31px; padding: 0 9px; border-radius: 999px; background: rgba(244,63,94,0.16); border: 1px solid rgba(251,113,133,0.42); color: #FECDD3; font-size: 11px; font-weight: 800; line-height: 1; white-space: nowrap; cursor: pointer; flex-shrink: 0; -webkit-appearance: none; appearance: none; transition: transform .12s ease, background .15s ease; }
+    .top-signout-btn:active { transform: scale(0.95); }
+    .top-signout-btn svg.s-ico { width: 13px; height: 13px; flex-shrink: 0; }
+    body.light .top-signout-btn { background: rgba(244,63,94,0.10); border-color: rgba(225,29,72,0.34); color: #BE123C; }
+    @media (max-width: 365px) { .top-signout-btn { padding: 0 7px; font-size: 10.5px; gap: 3px; } }
     @media (max-width: 900px) { .card, .post-photo-card { contain: layout style; } }
     .ms-hl-btn { display: flex; flex-direction: column; align-items: center; gap: 5px; background: none; border: none; color: var(--txt2); cursor: pointer; font-size: 11px; font-weight: 700; width: 64px; flex-shrink: 0; padding: 0; }
     .ms-hl-ring { width: 54px; height: 54px; border-radius: 999px; border: 2px solid var(--em-hi); background: var(--deep); display: flex; align-items: center; justify-content: center; font-size: 22px; }
@@ -3066,7 +3071,7 @@
   <div class="stage">
     <div id="frame" class="frame" role="application" aria-label="Sparzi Mobile 2.0">
       <header id="topbar" class="topbar" hidden></header>
-      <div id="demobar" class="demo-bar" hidden aria-hidden="true">BETA v5.26.0-beta.1 · Spark Engine v1.9</div>
+      <div id="demobar" class="demo-bar" hidden aria-hidden="true">BETA v5.26.1-beta.1 · Spark Engine v1.9</div>
       <div id="ptr" class="ptr" aria-live="polite" hidden><span class="ptr-pill"><span id="ptrRing" class="ptr-ring"><span id="ptrIco" class="ptr-ico" aria-hidden="true"><svg width="16" height="14" viewBox="0 0 120 104" aria-hidden="true"><defs><linearGradient id="ptrSbT" x1="0" y1="0" x2="1" y2="0.6"><stop offset="0%" stop-color="#00C6FF"/><stop offset="55%" stop-color="#0066FF"/><stop offset="100%" stop-color="#1CE84A"/></linearGradient><linearGradient id="ptrSgB" x1="0" y1="0.2" x2="1" y2="0.8"><stop offset="0%" stop-color="#0077FF"/><stop offset="50%" stop-color="#0CC43B"/><stop offset="100%" stop-color="#6BFF63"/></linearGradient></defs><path d="M92 24C80 12 46 10 27 25C16 33 17 48 31 54C42 58 63 59 73 63C66 49 48 48 42 42C37 37 44 29 59 29C71 29 83 32 90 36C96 31 95 27 92 24Z" fill="url(#ptrSbT)"/><path d="M25 78C39 92 73 94 92 78C103 68 101 52 85 46C73 41 53 41 44 37C51 52 70 53 77 60C82 65 75 74 59 74C46 74 34 70 26 65C20 71 21 75 25 78Z" fill="url(#ptrSgB)"/><path class="ptr-logo-star" d="M96 4 L99.5 16.5 L112 20 L99.5 23.5 L96 36 L92.5 23.5 L80 20 L92.5 16.5 Z"/></svg></span></span><span id="ptrTxt">Pull down to refresh…</span></span></div>
       <main id="vp" class="vp"></main>
       <nav id="tabbar" class="tabbar" aria-label="Primary tabs" hidden></nav>
@@ -7165,9 +7170,9 @@
         draft.aud = 'friends';
       }
 
-      const APP_VERSION = '5.26.0-beta.1';
+      const APP_VERSION = '5.26.1-beta.1';
       const RELEASE_CHANNEL = 'beta';
-      const BUILD_ID = '2026.12.31-b81';
+      const BUILD_ID = '2027.01.01-b82';
       const LEGAL_PAGE_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/legal.html';
       // ---- v2.3.4 Share Demo Link, QR Code & Invite Onboarding ----
       const SHARE_SIGNUP_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html?start=signup';
@@ -8294,6 +8299,7 @@
       function openChangelog() {
         const h = document.getElementById('modalHost'); h.hidden = false;
         const items = [
+          ['v5.26.1-beta.1 Home Feed Sign Out Button', 'Moved the Sign Out of Beta button from Settings & Privacy into a compact pill right in the Home Feed top bar between the sparzi. logo and the Sierra AI bubble.'],
           ['v5.26.0-beta.1 iOS & Android Speed, Crash-Fix & Battery Update', 'Eliminated 30+ heavy backdrop-filter blur layers across scrolling overlays/cards (keeping light 4px frosted glass only on the fixed top/bottom bars), swapped box-shadow pulses to GPU-composited opacity/transform, added automatic animation pausing when backgrounded, consolidated duplicate pagehide listeners, cleared leaked timers & video decoders on tab/background switches, upgraded localStorage save() to 3-tier iOS 5MB quota-safe persistence, rAF-debounced resize/scroll handlers, debounced Spark Lens slider previews, and removed dead leftover Daily Bot Feed/Stories DOM hooks.'],
           ['v5.25.0-beta.1 Dedicated Spark Lens Tab & Cleaner Home Feed', 'Removed the Daily Bot Feed box and the old inline Spark ML v2 bar from the Home Feed. Promoted Spark Lens into its own full dedicated tab right in the Home Feed bar with Spark ML v2 status, 5 presets, 6 live signal sliders, Anti-ragebait indicator, custom mix saving, and a live Top 3 Feed Preview.'],
           ['v5.24.2-beta.1 Cleaner Home Feed Layout', 'Removed the circular Stories avatar row between the Spark ML v2 bar and Happening now · Beta on the Home Feed for a cleaner layout.'],
@@ -9344,6 +9350,27 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         h.querySelector('#mbg').onclick = (e) => { if (e.target.id === 'mbg') closeModal(); };
       }
 
+      function signOutOfBeta() {
+        stopInstantCamera(); pauseAllVideos(); stopActiveProcMedia(); stopReelPianoMusic();
+        persistActiveAccountSnapshot(); cloudLogout();
+        if (typeof stopCloudLiveSync === 'function') stopCloudLiveSync();
+        if (typeof mlSaveTimer !== 'undefined' && mlSaveTimer) { clearTimeout(mlSaveTimer); mlSaveTimer = null; }
+        closeFullScreenReels(); clearInterval(playTimer); clearInterval(liveTimer); liveTimer = null; clearFriendTimers(); clearBotTimers(); clearBotNetworkTimer(); resetEndlessSession();
+        closeModal(); toastEl.classList.remove('chat'); document.body.classList.remove('in-chat','in-live','in-ai','kb-open'); if (typeof resetDockCompact === 'function') resetDockCompact();
+        cleanupDraftMedia(draft.media);
+        chatDraftText = ''; keepChatFocus = false; fbDraftText = ''; fbDraftRating = 0; fbDraftCat = 'Feature'; actFeedCollapsed = false;
+        invitedSignup = false; activeLightboxPostId = null; openSparks = {}; infLoading = false;
+        draft = { body:'', aud:'circles', cid:'c-build', tone:'none', tags:'', pollOn:false, pq:'', po1:'', po2:'', media:null, alt:'', postToReels:true };
+        liveDraft = { title:'', cid:'c-build', tone:'cafe', aud:'circles', caps:true, shield:true };
+        state.auth = false; state.user = null; state.typingConv = null;
+        state.playingId = null; state.selConv = null; state.selCircle = null; state.selProfile = null; state.selLive = null;
+        if (typeof msAnthemPlaying !== 'undefined') msAnthemPlaying = false;
+        if (typeof msgSelectMode !== 'undefined') { msgSelectMode = false; msgSelectedIds.clear(); }
+        state.tab = 'home'; state.peopleQuery = ''; state.peopleTab = 'all'; state.sparkLens = null; state.myActFilter = 'all';
+        try { if (typeof resetSierraChat === 'function') resetSierraChat({ persist: true }); } catch {}
+        go('welcome'); toast('Signed out');
+      }
+
       function renderChrome() {
         const isAuth = !state.auth || !state.user || ['welcome','registration','login'].includes(state.screen);
         const inActiveChat = !isAuth && state.screen === 'messages' && Boolean(state.selConv);
@@ -9367,13 +9394,14 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         const frc = state.incomingFriendIds.filter(id=>!bl.has(id)).length;
         const ttl = { messages: 'Messages', notifications: 'Notifications', settings: 'Settings & Privacy', people: 'Find Friends', user_profile: 'Profile', ai: 'Sierra AI', live: 'Sparzi Live' }[state.screen];
         const bk = Boolean(ttl);
-        tb.innerHTML = `<div class="row">${bk ? `<button class="ico-btn" id="bk" type="button" aria-label="Back">${ico.back}</button><span style="font-size:18px;font-weight:800;">${esc(ttl)}</span>` : `<button type="button" id="brandHomeBtn" class="brand-word" aria-label="Home — scroll to top" style="background:none;border:none;padding:0;margin:0;cursor:pointer;text-align:left;line-height:inherit;color:var(--txt);font-family:inherit;-webkit-appearance:none;appearance:none;">sparzi<span class="brand-dot">.</span></button>`}</div>
-          <div class="row">${!bk ? `<button class="ico-btn ai" id="goAI" type="button" aria-label="Sierra AI assistant">${sierraBubbleHtml(22, "topSierraOrb", false)}</button><button class="ico-btn" id="goP" type="button" aria-label="${frc?`Find Friends, ${frc} requests`:`Search people`}">${ico.search || '🔍'}${frc?`<span class="dot">${frc}</span>`:""}</button>` : ''}<button class="ico-btn ${state.screen==='messages'?'on':''}" id="goM" type="button" aria-label="Messages">${ico.msg}${mc?`<span class="dot">${mc}</span>`:''}</button>
+        tb.innerHTML = `<div class="row" style="gap:8px;min-width:0;">${bk ? `<button class="ico-btn" id="bk" type="button" aria-label="Back">${ico.back}</button><span style="font-size:18px;font-weight:800;">${esc(ttl)}</span>` : `<button type="button" id="brandHomeBtn" class="brand-word" aria-label="Home — scroll to top" style="background:none;border:none;padding:0;margin:0;cursor:pointer;text-align:left;line-height:inherit;color:var(--txt);font-family:inherit;-webkit-appearance:none;appearance:none;">sparzi<span class="brand-dot">.</span></button>${state.screen==='home' ? `<button type="button" id="homeSignOutBtn" class="top-signout-btn" aria-label="Sign Out of Beta">${setIco.logout}<span>Sign Out</span></button>` : ''}`}</div>
+          <div class="row" style="gap:6px;flex-shrink:0;">${!bk ? `<button class="ico-btn ai" id="goAI" type="button" aria-label="Sierra AI assistant">${sierraBubbleHtml(22, "topSierraOrb", false)}</button><button class="ico-btn" id="goP" type="button" aria-label="${frc?`Find Friends, ${frc} requests`:`Search people`}">${ico.search || '🔍'}${frc?`<span class="dot">${frc}</span>`:""}</button>` : ''}<button class="ico-btn ${state.screen==='messages'?'on':''}" id="goM" type="button" aria-label="Messages">${ico.msg}${mc?`<span class="dot">${mc}</span>`:''}</button>
           <button class="ico-btn ${state.screen==='notifications'?'on':''}" id="goN" type="button" aria-label="Notifications">${ico.bell}${nc?`<span class="dot">${nc}</span>`:''}</button></div>`;
         if (bk) tb.querySelector('#bk').onclick = () => go(state.screen==='settings'?'my_space':state.screen==='user_profile'?'people':state.tab);
         const goAI = tb.querySelector('#goAI'); if (goAI) goAI.onclick = () => go('ai');
         const goP = tb.querySelector('#goP'); if (goP) goP.onclick = () => go('people');
         const _bhb = tb.querySelector('#brandHomeBtn'); if (_bhb) _bhb.onclick = () => goHomeAndTop();
+        const _hso = tb.querySelector('#homeSignOutBtn'); if (_hso) _hso.onclick = () => signOutOfBeta();
         tb.querySelector('#goM').onclick = () => go('messages');
         tb.querySelector('#goN').onclick = () => go('notifications');
         const tabs = [['home','Home',ico.home],['watch','Watch',ico.watch],['create','',ico.plus],['circles','Circles',ico.circles],['my_space','My Space',ico.user]];
@@ -17451,7 +17479,6 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
             <button id="deactBtn" class="btn btn-s btn-w btn-deact" type="button">${setIco.pause}<span>Deactivate Account</span></button>
             <button id="exp" class="btn btn-s btn-w" type="button">${setIco.export}<span>Export Beta JSON Snapshot</span></button>
             <button id="rst" class="btn btn-s btn-w" type="button">${setIco.refresh}<span>Reset Beta Data</span></button>
-            <button id="out" class="btn btn-d btn-w" type="button">${setIco.logout}<span>Sign Out of Beta</span></button>
           </div>
         </div>`;
         vp.querySelectorAll('[data-tg]').forEach(b=>b.onclick=()=>{
@@ -17598,21 +17625,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           try{idbClearAllVideos();}catch{}
           state=freshState(); render(); vp.scrollTop=0; toast('Beta data reset');
         };
-        vp.querySelector('#out').onclick=()=>{
-          stopInstantCamera(); pauseAllVideos(); persistActiveAccountSnapshot(); cloudLogout();
-          if (typeof mlSaveTimer !== 'undefined' && mlSaveTimer) { clearTimeout(mlSaveTimer); mlSaveTimer = null; }
-          closeFullScreenReels(); clearInterval(playTimer); clearInterval(liveTimer); liveTimer=null; clearFriendTimers(); clearBotTimers(); clearBotNetworkTimer(); resetEndlessSession();
-          closeModal(); toastEl.classList.remove('chat'); document.body.classList.remove('in-chat','in-live','in-ai','kb-open'); if (typeof resetDockCompact === 'function') resetDockCompact();
-          cleanupDraftMedia(draft.media);
-          chatDraftText=''; keepChatFocus=false; fbDraftText=''; fbDraftRating=0; fbDraftCat='Feature'; actFeedCollapsed=false;
-          invitedSignup=false; activeLightboxPostId=null; openSparks={}; infLoading=false;
-          draft={ body:'', aud:'circles', cid:'c-build', tone:'none', tags:'', pollOn:false, pq:'', po1:'', po2:'', media:null, alt:'', postToReels:true };
-          liveDraft={ title:'', cid:'c-build', tone:'cafe', aud:'circles', caps:true, shield:true };
-          state.auth=false; state.user=null; state.typingConv=null;
-          state.playingId=null; state.selConv=null; state.selCircle=null; state.selProfile=null; state.selLive=null; if (typeof msAnthemPlaying !== 'undefined') msAnthemPlaying = false; if (typeof msgSelectMode !== 'undefined') { msgSelectMode = false; msgSelectedIds.clear(); }
-          state.tab='home'; state.peopleQuery=''; state.peopleTab='all'; state.sparkLens=null; state.myActFilter='all';
-          go('welcome'); toast('Signed out');
-        };
+        // Sign Out of Beta button moved to Home Feed top bar (signOutOfBeta)
       }
 
       function rPeople(vp) {
