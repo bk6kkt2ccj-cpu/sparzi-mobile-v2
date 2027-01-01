@@ -3071,7 +3071,7 @@
   <div class="stage">
     <div id="frame" class="frame" role="application" aria-label="Sparzi Mobile 2.0">
       <header id="topbar" class="topbar" hidden></header>
-      <div id="demobar" class="demo-bar" hidden aria-hidden="true">BETA v5.26.1-beta.1 · Spark Engine v1.9</div>
+      <div id="demobar" class="demo-bar" hidden aria-hidden="true">BETA v5.26.2-beta.1 · Spark Engine v1.9</div>
       <div id="ptr" class="ptr" aria-live="polite" hidden><span class="ptr-pill"><span id="ptrRing" class="ptr-ring"><span id="ptrIco" class="ptr-ico" aria-hidden="true"><svg width="16" height="14" viewBox="0 0 120 104" aria-hidden="true"><defs><linearGradient id="ptrSbT" x1="0" y1="0" x2="1" y2="0.6"><stop offset="0%" stop-color="#00C6FF"/><stop offset="55%" stop-color="#0066FF"/><stop offset="100%" stop-color="#1CE84A"/></linearGradient><linearGradient id="ptrSgB" x1="0" y1="0.2" x2="1" y2="0.8"><stop offset="0%" stop-color="#0077FF"/><stop offset="50%" stop-color="#0CC43B"/><stop offset="100%" stop-color="#6BFF63"/></linearGradient></defs><path d="M92 24C80 12 46 10 27 25C16 33 17 48 31 54C42 58 63 59 73 63C66 49 48 48 42 42C37 37 44 29 59 29C71 29 83 32 90 36C96 31 95 27 92 24Z" fill="url(#ptrSbT)"/><path d="M25 78C39 92 73 94 92 78C103 68 101 52 85 46C73 41 53 41 44 37C51 52 70 53 77 60C82 65 75 74 59 74C46 74 34 70 26 65C20 71 21 75 25 78Z" fill="url(#ptrSgB)"/><path class="ptr-logo-star" d="M96 4 L99.5 16.5 L112 20 L99.5 23.5 L96 36 L92.5 23.5 L80 20 L92.5 16.5 Z"/></svg></span></span><span id="ptrTxt">Pull down to refresh…</span></span></div>
       <main id="vp" class="vp"></main>
       <nav id="tabbar" class="tabbar" aria-label="Primary tabs" hidden></nav>
@@ -7170,9 +7170,9 @@
         draft.aud = 'friends';
       }
 
-      const APP_VERSION = '5.26.1-beta.1';
+      const APP_VERSION = '5.26.2-beta.1';
       const RELEASE_CHANNEL = 'beta';
-      const BUILD_ID = '2027.01.01-b82';
+      const BUILD_ID = '2027.01.01-b83';
       const LEGAL_PAGE_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/legal.html';
       // ---- v2.3.4 Share Demo Link, QR Code & Invite Onboarding ----
       const SHARE_SIGNUP_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html?start=signup';
@@ -8299,6 +8299,7 @@
       function openChangelog() {
         const h = document.getElementById('modalHost'); h.hidden = false;
         const items = [
+          ['v5.26.2-beta.1 Log In Beta Branding Cleanup', 'Updated every “demo” label on the Log In screen (plus Create Account & Forgot Username placeholders and My Space persona pill) to say “beta”: e.g. jordanlee.beta, Or try a beta persona, @mayalin.beta / @devonb.beta / @priya.beta, and Adult Beta.'],
           ['v5.26.1-beta.1 Home Feed Sign Out Button', 'Moved the Sign Out of Beta button from Settings & Privacy into a compact pill right in the Home Feed top bar between the sparzi. logo and the Sierra AI bubble.'],
           ['v5.26.0-beta.1 iOS & Android Speed, Crash-Fix & Battery Update', 'Eliminated 30+ heavy backdrop-filter blur layers across scrolling overlays/cards (keeping light 4px frosted glass only on the fixed top/bottom bars), swapped box-shadow pulses to GPU-composited opacity/transform, added automatic animation pausing when backgrounded, consolidated duplicate pagehide listeners, cleared leaked timers & video decoders on tab/background switches, upgraded localStorage save() to 3-tier iOS 5MB quota-safe persistence, rAF-debounced resize/scroll handlers, debounced Spark Lens slider previews, and removed dead leftover Daily Bot Feed/Stories DOM hooks.'],
           ['v5.25.0-beta.1 Dedicated Spark Lens Tab & Cleaner Home Feed', 'Removed the Daily Bot Feed box and the old inline Spark ML v2 bar from the Home Feed. Promoted Spark Lens into its own full dedicated tab right in the Home Feed bar with Spark ML v2 status, 5 presets, 6 live signal sliders, Anti-ragebait indicator, custom mix saving, and a live Top 3 Feed Preview.'],
@@ -8702,7 +8703,7 @@
             ${msg ? `<div class="${msgOk?'pill p-em':'err'}" style="display:block;width:100%;text-align:left;padding:9px 11px;border-radius:12px;font-size:12.5px;line-height:1.4;">${esc(msg)}</div>` : ''}
             ${mode === 'password' ? `
               <p class="t-m" style="font-size:12px;line-height:1.42;">${hasCloudAuth() ? 'For accounts saved on this device, reset your password right below. Cloud-only resets require email verification once SMTP is connected.' : 'Reset the encrypted password for any account saved on this device (PBKDF2-SHA256).'}</p>
-              <div><label class="lbl" for="fgHandle">Username / Handle</label><input id="fgHandle" class="inp" placeholder="e.g. jordanlee.demo" value="${esc(allHandles[0] || '')}" autocapitalize="none" spellcheck="false"/></div>
+              <div><label class="lbl" for="fgHandle">Username / Handle</label><input id="fgHandle" class="inp" placeholder="e.g. jordanlee.beta" value="${esc(allHandles[0] || '')}" autocapitalize="none" spellcheck="false"/></div>
               <div><label class="lbl" for="fgNewPw">New Password (8+ chars)</label><input id="fgNewPw" class="inp" type="password" placeholder="Create a new password" autocomplete="new-password"/></div>
               <div><label class="lbl" for="fgConfPw">Confirm New Password</label><input id="fgConfPw" class="inp" type="password" placeholder="Re-enter new password" autocomplete="new-password"/></div>
               <button id="fgResetBtn" class="btn btn-p btn-w" type="button">Reset Password</button>
@@ -9510,7 +9511,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           <div style="text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px;">${logo(54)}${invitedSignup?'<span class="pill p-em">🎉 You’re invited to try Sparzi!</span>':''}<h1 class="t-h">Create Account</h1><span class="pill ${hasCloudAuth()?'p-em':'p-w'}">${hasCloudAuth()?'CLOUD ACCOUNT · ALL DEVICES':'DEVICE ACCOUNT · ENCRYPTED'}</span></div>
           <form id="regForm" class="card" action="https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html" method="post" autocomplete="on" novalidate>
             <div><label class="lbl" for="rn">Fictional Display Name</label><input id="rn" name="name" class="inp" value="Jordan Lee" maxlength="40" autocomplete="name"/></div>
-            <div><label class="lbl" for="rh">Username / Handle</label><input id="rh" name="username" class="inp" value="jordanlee.demo" maxlength="24" autocomplete="username" autocapitalize="none" spellcheck="false"/></div>
+            <div><label class="lbl" for="rh">Username / Handle</label><input id="rh" name="username" class="inp" value="jordanlee.beta" maxlength="24" autocomplete="username" autocapitalize="none" spellcheck="false"/></div>
             <div><label class="lbl" for="rpw">Password (8+ characters)</label><div class="pw-wrap"><input id="rpw" name="password" class="inp" type="password" placeholder="Create a password" autocomplete="new-password" minlength="8"/><button id="rpwEye" class="pw-eye" type="button" aria-label="Show password">Show</button></div><div class="pw-meter"><span id="rpwBar" style="width:0%;background:#F87171;"></span></div><span id="rpwLbl" class="t-m" style="font-size:11px;display:block;margin-top:3px;">${hasCloudAuth()?'Hashed securely by Supabase Auth for cross-device login.':'Hashed locally with PBKDF2-SHA256 (never stored in plain text). Connect Supabase key for cross-device login.'}</span></div>
             <div><label class="lbl" for="rpw2">Confirm Password</label><input id="rpw2" class="inp" type="password" placeholder="Re-enter password" autocomplete="new-password"/></div>
             <div>
@@ -9801,7 +9802,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         vp.innerHTML = `<div class="pad auth-pad" style="padding-top:calc(14px + env(safe-area-inset-top));padding-bottom:max(24px, env(safe-area-inset-bottom));"><button id="lb" class="btn btn-g" style="align-self:flex-start;padding-left:0;" type="button">← Back</button>
           <div style="text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px;">${logo(56)}<h1 class="t-h">Log In</h1><span class="pill ${hasCloudAuth()?'p-em':'p-i'}">${hasCloudAuth()?'CLOUD SYNCED · ALL DEVICES':'USERNAME & PASSWORD'}</span></div>
           <form id="loginForm" class="card" action="https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html" method="post" autocomplete="on" novalidate>
-            <div><label class="lbl" for="lh">Username / Handle</label><input id="lh" name="username" class="inp" placeholder="e.g. jordanlee.demo" value="${esc(savedHandles[0]||'')}" maxlength="24" autocomplete="username" autocapitalize="none" spellcheck="false"/></div>
+            <div><label class="lbl" for="lh">Username / Handle</label><input id="lh" name="username" class="inp" placeholder="e.g. jordanlee.beta" value="${esc(savedHandles[0]||'')}" maxlength="24" autocomplete="username" autocapitalize="none" spellcheck="false"/></div>
             <div><label class="lbl" for="lpw">Password</label><div class="pw-wrap"><input id="lpw" name="password" class="inp" type="password" placeholder="Enter your password" autocomplete="current-password"/><button id="lpwEye" class="pw-eye" type="button" aria-label="Show password">Show</button></div></div>
             ${savedHandles.length ? `<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;"><span class="t-m" style="font-size:11px;">Saved here:</span>${savedHandles.map(h => `<button type="button" class="chip" style="min-height:28px;padding:0 10px;font-size:11px;" data-fill-h="${esc(h)}">@${esc(h)}</button>`).join('')}</div>` : ''}
             <div id="lerr" class="err" hidden></div>
@@ -9815,9 +9816,9 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
             </div>
             <p class="t-m" style="font-size:11px;text-align:center;line-height:1.4;">${hasCloudAuth()?'Connected to Supabase Cloud — log in on any iPhone, iPad, or Android with your username & password.':'Supports iCloud / Google Password Manager autofill + encrypted backups so logins survive deleting the beta app. Automatic cloud sync activates once Supabase key is linked.'}</p>
           </form>
-          <div class="auth-div">Or try a demo persona</div>
+          <div class="auth-div">Or try a beta persona</div>
           ${PERSONAS.map(p=>`<button class="card" data-p="${p.id}" type="button" style="text-align:left;cursor:pointer;width:100%;"><div class="row" style="gap:12px;">
-            <div class="grow col" style="gap:2px;"><strong style="font-size:15px;color:var(--txt);">${esc(p.displayName)}</strong><span class="t-m">@${esc(p.handle)}</span><span class="pill ${p.ageBand==='adult_18_plus'?'p-em':'p-i'}" style="align-self:flex-start;margin-top:2px;">${p.ageBand==='adult_18_plus'?'Adult Demo':'Teen Safety Defaults'}</span></div>
+            <div class="grow col" style="gap:2px;"><strong style="font-size:15px;color:var(--txt);">${esc(p.displayName)}</strong><span class="t-m">@${esc(String(p.handle || '').replace(/\.demo$/i, '.beta'))}</span><span class="pill ${p.ageBand==='adult_18_plus'?'p-em':'p-i'}" style="align-self:flex-start;margin-top:2px;">${p.ageBand==='adult_18_plus'?'Adult Beta':'Teen Safety Defaults'}</span></div>
             <span style="color:var(--em-hi);font-weight:900;font-size:20px;">→</span>
           </div></button>`).join('')}
         </div>`;
@@ -16736,7 +16737,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
                 <span class="t-m">@${esc(u.handle)}</span>
               </div>
               ${(m.statusNote || !state.previewAsStranger) ? `<button id="msMoodBtn" class="ms-note-pill" type="button" ${state.previewAsStranger?'disabled style="cursor:default;"':''}><span class="ms-ico-inline">${msEmojiToSvg(m.moodEmoji || '😎', 16)}</span><span class="ms-note-txt">${esc(m.statusNote || 'Tap to set a status note…')}</span>${!state.previewAsStranger?`<span class="ms-ico-inline" aria-hidden="true">${setIco.pencil}</span>`:''}</button>` : ''}
-              <div class="row wrap" style="gap:5px;"><span class="pill ms-ico-inline ${state.settings.privateProfile?'p-em':'p-n'}">${state.settings.privateProfile?setIco.lock:msIco.globe}<span>${state.settings.privateProfile?'Private Page':'Public Page'}</span></span><span class="pill ms-ico-inline ${state.settings.privatePostsAndMedia?'p-em':'p-n'}">${state.settings.privatePostsAndMedia?setIco.lock:setIco.cam}<span>${state.settings.privatePostsAndMedia?'Media Private':'Public Media'}</span></span>${isUserVerified(u.id, u)?'<span class="pill p-ver" data-verified-pill="true">✓ Verified</span>':''}<span class="pill ms-ico-inline ${u.cloudBacked?'p-em':'p-w'}">${u.cloudBacked?setIco.cloud:u.isCustomAccount?setIco.phone:ico.spark}<span>${u.cloudBacked?'Cloud Synced':u.isCustomAccount?'Device Account':'Demo Persona'}</span></span>${isMinorUser()?`<span class="pill ms-ico-inline p-i">${setIco.shield}<span>Under-18 Protected</span></span>`:''}${u.interests.map(i=>`<span class="pill p-n">${esc(i)}</span>`).join('')}</div>
+              <div class="row wrap" style="gap:5px;"><span class="pill ms-ico-inline ${state.settings.privateProfile?'p-em':'p-n'}">${state.settings.privateProfile?setIco.lock:msIco.globe}<span>${state.settings.privateProfile?'Private Page':'Public Page'}</span></span><span class="pill ms-ico-inline ${state.settings.privatePostsAndMedia?'p-em':'p-n'}">${state.settings.privatePostsAndMedia?setIco.lock:setIco.cam}<span>${state.settings.privatePostsAndMedia?'Media Private':'Public Media'}</span></span>${isUserVerified(u.id, u)?'<span class="pill p-ver" data-verified-pill="true">✓ Verified</span>':''}<span class="pill ms-ico-inline ${u.cloudBacked?'p-em':'p-w'}">${u.cloudBacked?setIco.cloud:u.isCustomAccount?setIco.phone:ico.spark}<span>${u.cloudBacked?'Cloud Synced':u.isCustomAccount?'Device Account':'Beta Persona'}</span></span>${isMinorUser()?`<span class="pill ms-ico-inline p-i">${setIco.shield}<span>Under-18 Protected</span></span>`:''}${u.interests.map(i=>`<span class="pill p-n">${esc(i)}</span>`).join('')}</div>
               <p class="t-2">${esc(u.bio)}</p>
               <div class="ms-anthem ${msAnthemPlaying?'playing':''}" id="msAnthemCard">
                 <span class="ms-eq" aria-hidden="true"><i></i><i></i><i></i></span>
