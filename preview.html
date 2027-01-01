@@ -2237,9 +2237,9 @@
       .tabbar { display: flex !important; justify-content: center !important; gap: 18px !important; }
       .tabbar .tab { width: 92px; }
     }
-    /* v5.30.2-beta.1 Ultra-Smooth Spring-Bounce Pull-to-Refresh + Sparzi App Logo */
+    /* v5.30.3-beta.1 Extra-Bouncy Elastic Spring-Bounce Pull-to-Refresh + Sparzi App Logo */
     .vp > .pad {
-      transition: transform .48s cubic-bezier(0.34, 1.56, 0.64, 1);
+      transition: transform .54s cubic-bezier(0.22, 1.65, 0.42, 1);
     }
     body.ptr-dragging .vp > .pad {
       transition: none !important;
@@ -2247,16 +2247,17 @@
     }
     .vp > .pad.ptr-bounce {
       transition: none !important;
-      animation: ptrPageBounce .88s cubic-bezier(0.22, 1, 0.36, 1) both;
+      animation: ptrPageBounce 1.06s cubic-bezier(0.22, 1, 0.36, 1) both;
       will-change: transform;
     }
     @keyframes ptrPageBounce {
-      0%   { transform: translate3d(0, 72px, 0); }
-      20%  { transform: translate3d(0, -22px, 0); }
-      38%  { transform: translate3d(0, 14px, 0); }
-      56%  { transform: translate3d(0, -7.5px, 0); }
-      72%  { transform: translate3d(0, 3.5px, 0); }
-      86%  { transform: translate3d(0, -1.2px, 0); }
+      0%   { transform: translate3d(0, 88px, 0); }
+      18%  { transform: translate3d(0, -32px, 0); }
+      34%  { transform: translate3d(0, 21px, 0); }
+      49%  { transform: translate3d(0, -12px, 0); }
+      63%  { transform: translate3d(0, 6.5px, 0); }
+      76%  { transform: translate3d(0, -3px, 0); }
+      88%  { transform: translate3d(0, 1.2px, 0); }
       100% { transform: translate3d(0, 0, 0); }
     }
     .ptr {
@@ -2268,31 +2269,31 @@
     .ptr.pulling { transition: none !important; }
     .ptr.loading {
       opacity: 1 !important;
-      transform: translate3d(0, 8px, 0) !important;
-      transition: transform .38s cubic-bezier(0.34, 1.62, 0.64, 1), opacity .16s ease !important;
+      transform: translate3d(0, 10px, 0) !important;
+      transition: transform .42s cubic-bezier(0.22, 1.85, 0.42, 1), opacity .16s ease !important;
     }
     .ptr.loading .ptr-pill {
-      animation: ptrPillDrop .48s cubic-bezier(0.34, 1.68, 0.64, 1) both;
+      animation: ptrPillDrop .56s cubic-bezier(0.22, 1, 0.36, 1) both;
     }
     .ptr.closing {
       opacity: 0 !important;
-      transform: translate3d(0, -120%, 0) !important;
-      transition: transform .36s cubic-bezier(0.34, 1.38, 0.64, 1), opacity .22s ease !important;
+      transform: translate3d(0, -128%, 0) !important;
+      transition: transform .40s cubic-bezier(0.34, 1.56, 0.56, 1), opacity .22s ease !important;
     }
     .ptr.closing .ptr-pill {
-      animation: ptrPillBounceOut .34s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+      animation: ptrPillBounceOut .38s cubic-bezier(0.22, 1, 0.36, 1) both;
     }
     @keyframes ptrPillDrop {
-      0%   { transform: translate3d(0, -12px, 0) scale(0.82); }
-      40%  { transform: translate3d(0, 9px, 0) scale(1.13); }
-      68%  { transform: translate3d(0, -3.5px, 0) scale(0.95); }
-      86%  { transform: translate3d(0, 1.5px, 0) scale(1.02); }
-      100% { transform: translate3d(0, 0, 0) scale(1); }
+      0%   { transform: translate3d(0, -18px, 0) scale(0.76); }
+      34%  { transform: translate3d(0, 14px, 0) scale(1.18, 0.90); }
+      58%  { transform: translate3d(0, -7px, 0) scale(0.92, 1.09); }
+      78%  { transform: translate3d(0, 3.5px, 0) scale(1.04, 0.97); }
+      100% { transform: translate3d(0, 0, 0) scale(1, 1); }
     }
     @keyframes ptrPillBounceOut {
-      0%   { transform: translate3d(0, 0, 0) scale(1); }
-      30%  { transform: translate3d(0, 8px, 0) scale(1.11); }
-      100% { transform: translate3d(0, -20px, 0) scale(0.80); }
+      0%   { transform: translate3d(0, 0, 0) scale(1, 1); }
+      30%  { transform: translate3d(0, 12px, 0) scale(1.16, 0.88); }
+      100% { transform: translate3d(0, -24px, 0) scale(0.74, 1.12); }
     }
     .ptr-pill {
       position: relative; overflow: hidden;
@@ -2303,19 +2304,20 @@
       font-size: 12px; font-weight: 800; letter-spacing: -0.01em; color: var(--txt);
       transform-origin: center top;
       will-change: transform;
-      transition: transform .26s cubic-bezier(0.34, 1.62, 0.64, 1), border-color .16s ease, box-shadow .16s ease;
+      transition: transform .30s cubic-bezier(0.22, 1.80, 0.42, 1), border-color .16s ease, box-shadow .16s ease;
     }
     .ptr.pulling .ptr-pill { transition: border-color .16s ease, box-shadow .16s ease; }
     .ptr.ready .ptr-pill {
       border-color: rgba(78, 255, 133, 0.72);
       box-shadow: 0 10px 26px rgba(24, 216, 87, 0.34);
-      animation: ptrReadyPop .40s cubic-bezier(0.34, 1.72, 0.64, 1) both;
+      animation: ptrReadyPop .48s cubic-bezier(0.22, 1, 0.36, 1) both;
     }
     @keyframes ptrReadyPop {
-      0%   { transform: scale(0.92); }
-      44%  { transform: scale(1.14); }
-      74%  { transform: scale(0.98); }
-      100% { transform: scale(1.04); }
+      0%   { transform: scale(0.88, 1.06); }
+      36%  { transform: scale(1.20, 0.88); }
+      62%  { transform: scale(0.94, 1.06); }
+      82%  { transform: scale(1.06, 0.97); }
+      100% { transform: scale(1.04, 1.04); }
     }
     .ptr.loading .ptr-pill::after {
       content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 2.5px;
@@ -2334,7 +2336,7 @@
       border: 1.5px solid rgba(124, 235, 255, 0.50);
       box-shadow: 0 3px 10px rgba(18, 54, 153, 0.42);
       transform: rotate(var(--ptr-rot, 0deg));
-      transition: box-shadow .18s ease, transform .24s cubic-bezier(0.34, 1.62, 0.64, 1);
+      transition: box-shadow .18s ease, transform .28s cubic-bezier(0.22, 1.85, 0.42, 1);
     }
     .ptr-ring::before { display: none; }
     .ptr-ring::after {
@@ -2344,32 +2346,33 @@
     }
     .ptr.pulling .ptr-ring { transition: box-shadow .16s ease; }
     .ptr.ready .ptr-ring { box-shadow: 0 0 16px rgba(78, 255, 133, 0.58), 0 4px 12px rgba(18, 54, 153, 0.46); }
-    .ptr.ready .ptr-ring::after { animation: ptrPulseWave .92s ease-out infinite; }
-    .ptr.loading .ptr-ring { transform: none; animation: ptrLogoBounce .72s cubic-bezier(0.34, 1.56, 0.64, 1) infinite; }
-    .ptr.loading .ptr-ring::after { animation: ptrPulseWave .95s ease-out infinite; }
+    .ptr.ready .ptr-ring::after { animation: ptrPulseWave .88s ease-out infinite; }
+    .ptr.loading .ptr-ring { transform: none; animation: ptrLogoBounce .66s cubic-bezier(0.22, 1, 0.36, 1) infinite; }
+    .ptr.loading .ptr-ring::after { animation: ptrPulseWave .92s ease-out infinite; }
     @keyframes ptrPulseWave {
-      0%   { opacity: 0.78; transform: scale(0.92); }
-      100% { opacity: 0; transform: scale(1.42); }
+      0%   { opacity: 0.82; transform: scale(0.90); }
+      100% { opacity: 0; transform: scale(1.52); }
     }
     .ptr-ico { position: relative; z-index: 1; width: 20px; height: 18px; display: inline-flex; align-items: center; justify-content: center; }
     .ptr-ico svg { width: 20px; height: 18px; display: block; }
-    .ptr.ready .ptr-ico { animation: ptrLogoHop .48s cubic-bezier(0.34, 1.68, 0.64, 1) both; }
-    .ptr.loading .ptr-ico { animation: ptrLogoSpark .72s ease-in-out infinite; }
+    .ptr.ready .ptr-ico { animation: ptrLogoHop .54s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .ptr.loading .ptr-ico { animation: ptrLogoSpark .66s ease-in-out infinite; }
     @keyframes ptrLogoHop {
-      0%   { transform: translate3d(0, 0, 0) scale(1) rotate(0deg); }
-      30%  { transform: translate3d(0, -4.5px, 0) scale(1.24) rotate(-10deg); }
-      62%  { transform: translate3d(0, 2px, 0) scale(0.92) rotate(8deg); }
-      100% { transform: translate3d(0, 0, 0) scale(1.06) rotate(0deg); }
+      0%   { transform: translate3d(0, 0, 0) scale(1, 1) rotate(0deg); }
+      28%  { transform: translate3d(0, -7px, 0) scale(1.22, 1.32) rotate(-13deg); }
+      56%  { transform: translate3d(0, 3px, 0) scale(1.14, 0.84) rotate(10deg); }
+      78%  { transform: translate3d(0, -2px, 0) scale(0.96, 1.06) rotate(-4deg); }
+      100% { transform: translate3d(0, 0, 0) scale(1.06, 1.06) rotate(0deg); }
     }
     @keyframes ptrLogoBounce {
-      0%, 100% { transform: translate3d(0, 0, 0) scale(1, 1) rotate(0deg); }
-      28%      { transform: translate3d(0, -4px, 0) scale(0.94, 1.09) rotate(-6deg); }
-      56%      { transform: translate3d(0, 2px, 0) scale(1.08, 0.92) rotate(5deg); }
-      80%      { transform: translate3d(0, -1px, 0) scale(0.98, 1.02) rotate(-2deg); }
+      0%, 100% { transform: translate3d(0, 0, 0) scale(1.10, 0.90) rotate(0deg); }
+      28%      { transform: translate3d(0, -7px, 0) scale(0.86, 1.18) rotate(-8deg); }
+      56%      { transform: translate3d(0, 3px, 0) scale(1.15, 0.86) rotate(7deg); }
+      78%      { transform: translate3d(0, -2px, 0) scale(0.96, 1.06) rotate(-3deg); }
     }
     @keyframes ptrLogoSpark {
       0%, 100% { transform: scale(1); }
-      50%      { transform: scale(1.12); }
+      50%      { transform: scale(1.16); }
     }
     .ptr-logo-star { fill: #FFFFFF; }
     body.light .ptr-logo-star { fill: #FFFFFF; }
@@ -2377,12 +2380,13 @@
     body.rm .vp > .pad.ptr-bounce, body.rm .ptr.loading .ptr-ring, body.rm .ptr.loading .ptr-ring::after, body.rm .ptr.ready .ptr-ring::after, body.rm .ptr.loading .ptr-pill, body.rm .ptr.loading .ptr-pill::after, body.rm .ptr.ready .ptr-pill, body.rm .ptr.closing .ptr-pill, body.rm .ptr.ready .ptr-ico, body.rm .ptr.loading .ptr-ico { animation: none !important; }
     @keyframes ptrShimmer { 0% { background-position: 100% 0; } 100% { background-position: -100% 0; } }
     @keyframes feedFreshIn {
-      0%   { opacity: 0; transform: translate3d(0, -20px, 0) scale(0.94); }
-      52%  { opacity: 1; transform: translate3d(0, 6px, 0) scale(1.022); }
-      78%  { transform: translate3d(0, -2px, 0) scale(0.994); }
+      0%   { opacity: 0; transform: translate3d(0, -28px, 0) scale(0.92); }
+      44%  { opacity: 1; transform: translate3d(0, 11px, 0) scale(1.036); }
+      68%  { transform: translate3d(0, -5px, 0) scale(0.988); }
+      84%  { transform: translate3d(0, 2px, 0) scale(1.006); }
       100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
     }
-    .feed-fresh-in { animation: feedFreshIn .54s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .feed-fresh-in { animation: feedFreshIn .66s cubic-bezier(0.22, 1, 0.36, 1) both; }
     /* Interactive Button Animations & Floating Burst */
     @keyframes spLikePop { 0% { transform: scale(1); } 28% { transform: scale(1.36); color: #FF3B7F; } 55% { transform: scale(0.90); } 80% { transform: scale(1.10); } 100% { transform: scale(1); } }
     @keyframes spCmtBounce { 0% { transform: scale(1) translateY(0); } 35% { transform: scale(1.22) translateY(-3px); } 70% { transform: scale(0.96) translateY(0); } 100% { transform: scale(1); } }
@@ -3363,7 +3367,7 @@
   <div class="stage">
     <div id="frame" class="frame" role="application" aria-label="Sparzi Mobile 2.0">
       <header id="topbar" class="topbar" hidden></header>
-      <div id="demobar" class="demo-bar" hidden aria-hidden="true">BETA v5.30.2-beta.1 · Spark Engine v1.9</div>
+      <div id="demobar" class="demo-bar" hidden aria-hidden="true">BETA v5.30.3-beta.1 · Spark Engine v1.9</div>
       <div id="ptr" class="ptr" aria-live="polite" hidden><span class="ptr-pill"><span id="ptrRing" class="ptr-ring"><span id="ptrIco" class="ptr-ico" aria-hidden="true"><svg width="20" height="18" viewBox="0 0 120 104" aria-hidden="true"><defs><linearGradient id="ptrSbT" x1="0" y1="0" x2="1" y2="0.6"><stop offset="0%" stop-color="#00C6FF"/><stop offset="55%" stop-color="#0066FF"/><stop offset="100%" stop-color="#1CE84A"/></linearGradient><linearGradient id="ptrSgB" x1="0" y1="0.2" x2="1" y2="0.8"><stop offset="0%" stop-color="#0077FF"/><stop offset="50%" stop-color="#0CC43B"/><stop offset="100%" stop-color="#6BFF63"/></linearGradient></defs><path d="M92 24C80 12 46 10 27 25C16 33 17 48 31 54C42 58 63 59 73 63C66 49 48 48 42 42C37 37 44 29 59 29C71 29 83 32 90 36C96 31 95 27 92 24Z" fill="url(#ptrSbT)"/><path d="M25 78C39 92 73 94 92 78C103 68 101 52 85 46C73 41 53 41 44 37C51 52 70 53 77 60C82 65 75 74 59 74C46 74 34 70 26 65C20 71 21 75 25 78Z" fill="url(#ptrSgB)"/><path class="ptr-logo-star" d="M96 4 L99.5 16.5 L112 20 L99.5 23.5 L96 36 L92.5 23.5 L80 20 L92.5 16.5 Z"/></svg></span></span><span id="ptrTxt">Release to refresh</span></span></div>
       <main id="vp" class="vp"></main>
       <nav id="tabbar" class="tabbar" aria-label="Primary tabs" hidden></nav>
@@ -7554,9 +7558,9 @@
         draft.aud = 'friends';
       }
 
-      const APP_VERSION = '5.30.2-beta.1';
+      const APP_VERSION = '5.30.3-beta.1';
       const RELEASE_CHANNEL = 'beta';
-      const BUILD_ID = '2027.01.01-b90';
+      const BUILD_ID = '2027.01.01-b91';
       const LEGAL_PAGE_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/legal.html';
       // ---- v2.3.4 Share Demo Link, QR Code & Invite Onboarding ----
       const SHARE_SIGNUP_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html?start=signup';
@@ -8683,6 +8687,7 @@
       function openChangelog() {
         const h = document.getElementById('modalHost'); h.hidden = false;
         const items = [
+          ['v5.30.3-beta.1 Extra-Bouncy Elastic Home Feed Refresh', 'Boosted pull-to-refresh spring-bounce physics across the Home Feed and app (88px → -32px → 21px → -12px → 6.5px → -3px → 1.2px → 0px), added squash-and-stretch logo hop & elastic pill drop/exit, enhanced rubber-band pull travel (118px), boosted fresh feed card cascade bounce, and guarded mid-bounce re-pulls and vertical drags starting over the Live rail so refreshing always feels bouncy and silky smooth.'],
           ['v5.30.2-beta.1 Ultra-Smooth Spring-Bounce Refresh & App Logo', 'Upgraded pull-to-refresh with a crisp rounded Sparzi sapphire app logo tile and clean “Release to refresh” label, richer multi-oscillation spring-bounce physics (72px → -22px → 14px → -7.5px → 3.5px → 0px), removed the forced reflow, guarded double-pulls and added a safety unlock timer so refresh never freezes, and enabled smooth pull-to-refresh across My Space too.'],
           ['v5.30.1-beta.1 Sign-Out Bug Fix Update', 'Fixed the sign-out bounce-back bug across iPhone, iPad, Android, and multiple tabs: added a persistent signed-out lock flag, flushed sign-out synchronously instead of waiting on a delayed save, cancelled all background bot/cadence/sync/vault timers on sign-out, mirrored sign-out across open tabs & Safari/Home Screen windows, guarded in-flight daily feed fetches from re-rendering signed-out views, cleared stale URL/history parameters, and added bfcache protection on pageshow.'],
           ['v5.30.0-beta.1 Real-Motion People Videos & iPad Beta', 'Replaced all static crossfade bot video slideshows (and shrunk ~270 MB of media down to ~20 MB for instant mobile playback) with 19 real-life moving people videos performing each exact post activity (beach run, roller skating, guitar sing-along, snow sledding, ice cream walk, outdoor dinner, bowling, park bike ride, dog fetch, beach bonfire, barista latte art, skateboarding, wood-fired pizza baking, home workout, DJ vinyl mixing, street taco prep, basketball pickup, and plant watering). Added native iPad Beta layout with iPadOS detection, left navigation rail/sidebar, 2-column Watch grid, 4-column badges, centered popover modals, Magic Keyboard shortcuts (Cmd+1–5 / Esc), and ipad.html launcher.'],
@@ -20966,6 +20971,7 @@ I can still help right here with **safe post ideas, homework math, unit conversi
         { authorId:'user-leo', name:'Leo Martinez', handle:'leo.demo', initials:'LM', color:'#059669', cid:'c-grn', cname:'Home & Garden', body:'Friendly tip: a 10-minute walk right after lunch resets focus way better than scrolling. Glad to be connected with everyone here!', tags:['wellbeing','fitness','community'], likes:53, resparks:9 }
       ];
       let ptrBusy = false;
+      let ptrBounceToken = 0;
       function spawnDemoFriendRequest() {
         const bl = new Set(state.blocked);
         const fr = new Set(state.friendIds);
@@ -21071,8 +21077,12 @@ I can still help right here with **safe post ideas, homework math, unit conversi
         if (!vpEl) return;
         const inner = vpEl.querySelector(':scope > .pad');
         if (!inner) return;
-        if (px > 0) inner.style.transform = `translate3d(0, ${px.toFixed(1)}px, 0)`;
-        else inner.style.transform = '';
+        if (px > 0) {
+          if (inner.classList.contains('ptr-bounce')) { inner.classList.remove('ptr-bounce'); ptrBounceToken++; }
+          inner.style.transform = `translate3d(0, ${px.toFixed(1)}px, 0)`;
+        } else {
+          inner.style.transform = '';
+        }
       }
       function triggerDemoRefresh() {
         if (ptrBusy) return;
@@ -21095,7 +21105,7 @@ I can still help right here with **safe post ideas, homework math, unit conversi
           if (ptrPill) ptrPill.style.transform = '';
           document.body.classList.remove('ptr-dragging');
           setPtrFeedShift(0);
-        }, 2600);
+        }, 2800);
         document.body.classList.remove('ptr-dragging');
         if (ptrEl) {
           ptrEl.hidden = false;
@@ -21107,7 +21117,7 @@ I can still help right here with **safe post ideas, homework math, unit conversi
           if (ptrTxt) ptrTxt.textContent = 'Release to refresh';
           requestAnimationFrame(() => { if (ptrBusy && ptrEl) ptrEl.classList.add('loading'); });
         }
-        setPtrFeedShift(72);
+        setPtrFeedShift(88);
         setTimeout(() => {
           try {
             if (!state.auth || !state.user) return;
@@ -21127,15 +21137,15 @@ I can still help right here with **safe post ideas, homework math, unit conversi
             render();
             const vpNow = document.getElementById('vp');
             if (vpNow) vpNow.scrollTop = 0;
-            // Hold fresh content cleanly at 72px before springing smoothly back with bounce
+            // Hold fresh content cleanly at 88px to match ptrPageBounce 0% keyframe
             const freshInner = vpNow ? vpNow.querySelector(':scope > .pad') : null;
             if (freshInner) {
               freshInner.style.transition = 'none';
-              freshInner.style.transform = 'translate3d(0, 72px, 0)';
+              freshInner.style.transform = 'translate3d(0, 88px, 0)';
             }
             if (state.screen === 'home') {
               document.querySelectorAll('#feedStream > article.card').forEach((card, idx) => {
-                if (idx < 5) { card.classList.add('feed-fresh-in'); card.style.animationDelay = `${idx * 50}ms`; }
+                if (idx < 5) { card.classList.add('feed-fresh-in'); card.style.animationDelay = `${idx * 55}ms`; }
               });
             }
             if (batch.length && reqUser) {
@@ -21161,11 +21171,13 @@ I can still help right here with **safe post ideas, homework math, unit conversi
             const padEnd = vpEnd ? vpEnd.querySelector(':scope > .pad') : null;
             if (padEnd && !state.settings.reducedMotion) {
               padEnd.classList.remove('ptr-bounce');
+              const tok = ++ptrBounceToken;
               requestAnimationFrame(() => {
+                if (tok !== ptrBounceToken) return;
                 padEnd.style.transition = '';
                 padEnd.style.transform = '';
                 padEnd.classList.add('ptr-bounce');
-                setTimeout(() => { padEnd.classList.remove('ptr-bounce'); }, 920);
+                setTimeout(() => { if (tok === ptrBounceToken && padEnd) padEnd.classList.remove('ptr-bounce'); }, 1100);
               });
             } else {
               if (padEnd) { padEnd.style.transition = ''; padEnd.style.transform = ''; }
@@ -21181,7 +21193,7 @@ I can still help right here with **safe post ideas, homework math, unit conversi
                 if (ptrPill) ptrPill.style.transform = '';
                 ptrEl.hidden = true;
               }
-            }, 380);
+            }, 400);
           }, 280);
         }, 420);
       }
@@ -21198,12 +21210,12 @@ I can still help right here with **safe post ideas, homework math, unit conversi
           return !ptrBusy && state.auth && state.user && PTR_SCREENS.has(state.screen) && vpEl && vpEl.scrollTop <= 1;
         }
         function showPull(dist) {
-          const clamped = Math.min(200, Math.max(0, dist));
-          // Silky elastic rubber-band resistance curve
-          const feedShift = Math.min(104, 104 * (1 - Math.exp(-clamped / 94)));
+          const clamped = Math.min(220, Math.max(0, dist));
+          // Silky elastic rubber-band resistance curve with generous spring travel
+          const feedShift = Math.min(118, 118 * (1 - Math.exp(-clamped / 100)));
           const prog = Math.min(1, clamped / THRESH);
           const isReady = clamped >= THRESH;
-          const slideY = Math.min(10, feedShift - 54);
+          const slideY = Math.min(12, feedShift - 54);
           const pr = document.getElementById('ptrRing');
           document.body.classList.add('ptr-dragging');
           if (ptrEl) {
@@ -21215,7 +21227,7 @@ I can still help right here with **safe post ideas, homework math, unit conversi
             ptrEl.style.opacity = String(Math.min(1, prog * 1.25).toFixed(2));
           }
           if (ptrPill) {
-            ptrPill.style.transform = `scale(${(0.84 + prog * 0.20).toFixed(3)})`;
+            ptrPill.style.transform = `scale(${(0.84 + prog * 0.22).toFixed(3)})`;
           }
           if (pr) {
             pr.style.setProperty('--ptr-rot', `${Math.round(Math.min(1.4, clamped / THRESH) * 18 - 10)}deg`);
@@ -21246,7 +21258,7 @@ I can still help right here with **safe post ideas, homework math, unit conversi
                   if (ptrPill) ptrPill.style.transform = '';
                   ptrEl.hidden = true;
                 }
-              }, 360);
+              }, 380);
             } else {
               ptrEl.classList.remove('closing');
               ptrEl.style.transform = '';
@@ -21306,7 +21318,7 @@ I can still help right here with **safe post ideas, homework math, unit conversi
         // Pointer drag fallback for desktop / iPad trackpad testing
         vpEl.addEventListener('pointerdown', (e) => {
           if (e.pointerType !== 'mouse' || e.button !== 0 || !canPull()) return;
-          if (e.target && e.target.closest && e.target.closest('button,input,textarea,a,select,video,.rail')) return;
+          if (e.target && e.target.closest && e.target.closest('button,input,textarea,a,select,video')) return;
           startX = e.clientX;
           startY = e.clientY;
           pullDist = 0;
