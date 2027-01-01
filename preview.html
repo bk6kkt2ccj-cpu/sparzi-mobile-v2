@@ -332,7 +332,7 @@
     }
     .cadence-dot {
       width: 7px; height: 7px; border-radius: 999px; background: var(--em-hi); flex-shrink: 0;
-      box-shadow: 0 0 0 0 rgba(78,255,133,0.65); animation: cadencePulse 1.8s ease-in-out infinite;
+      animation: livePulse 1.8s ease-in-out infinite; will-change: opacity, transform;
     }
     @keyframes cadencePulse {
       0%, 100% { box-shadow: 0 0 0 0 rgba(78,255,133,0.55); opacity: 1; }
@@ -673,7 +673,7 @@
       background: rgba(0, 0, 0, 0.56); border: 1.5px solid rgba(255, 255, 255, 0.36);
       color: #FFFFFF; font-size: 13.5px; font-weight: 800; cursor: pointer;
       display: inline-flex; align-items: center; gap: 6px;
-      backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+      backdrop-filter: none; -webkit-backdrop-filter: none;
     }
     .fs-back-btn:active { transform: scale(0.94); }
     .fs-cmt-bar {
@@ -682,7 +682,7 @@
       display: flex; align-items: center; gap: 8px;
       background: rgba(6, 12, 24, 0.72); border: 1px solid rgba(255, 255, 255, 0.24);
       border-radius: 999px; padding: 5px 6px 5px 14px;
-      backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+      backdrop-filter: none; -webkit-backdrop-filter: none;
     }
     .fs-cmt-bar input {
       flex: 1; min-width: 0; border: none; outline: none; background: transparent;
@@ -1315,15 +1315,15 @@
       padding-top: calc(4px + env(safe-area-inset-top));
       padding-bottom: 7px;
       background: rgba(10, 17, 32, 0.34);
-      -webkit-backdrop-filter: blur(6px);
-      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
       border-bottom: 1px solid rgba(255, 255, 255, 0.08);
       box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.04);
     }
     body.light .topbar {
       background: rgba(255, 255, 255, 0.78);
-      -webkit-backdrop-filter: blur(6px);
-      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
       border-bottom: 1px solid rgba(15, 23, 42, 0.08);
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 4px 20px rgba(15, 23, 42, 0.06);
     }
@@ -1432,8 +1432,8 @@
       padding: 6px 8px;
       border-radius: 30px;
       background: rgba(10, 15, 28, 0.88);
-      -webkit-backdrop-filter: blur(6px);
-      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
       border: 1px solid rgba(255, 255, 255, 0.16);
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 14px 36px rgba(0, 0, 0, 0.46);
       z-index: 35;
@@ -1493,8 +1493,8 @@
     }
     body.light .tabbar {
       background: rgba(255, 255, 255, 0.90);
-      -webkit-backdrop-filter: blur(6px);
-      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
       border: 1px solid rgba(15, 23, 42, 0.10);
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.96), 0 12px 32px rgba(15, 23, 42, 0.14);
     }
@@ -1533,14 +1533,14 @@
     }
     .toast {
       bottom: calc(88px + env(safe-area-inset-bottom));
-      -webkit-backdrop-filter: blur(6px);
-      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 12px 32px rgba(0, 0, 0, 0.42);
     }
     .modal-bg {
       background: rgba(4, 7, 14, 0.62);
-      -webkit-backdrop-filter: blur(6px);
-      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
       padding-bottom: max(14px, env(safe-area-inset-bottom));
     }
     .modal {
@@ -1548,8 +1548,8 @@
       border-radius: 28px;
       border: 1px solid rgba(255, 255, 255, 0.16);
       background: rgba(16, 24, 40, 0.94);
-      -webkit-backdrop-filter: blur(6px);
-      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 24px 64px rgba(0, 0, 0, 0.56);
       padding-top: 22px;
     }
@@ -1779,7 +1779,7 @@
       display: inline-flex; align-items: center; gap: 4px; align-self: flex-start;
       padding: 2px 8px; border-radius: 999px; font-size: 10px; font-weight: 800;
       background: rgba(24, 216, 87, 0.22); border: 1px solid rgba(78, 255, 133, 0.50);
-      color: #4EFF85; margin-bottom: 4px; backdrop-filter: blur(6px);
+      color: #4EFF85; margin-bottom: 4px; backdrop-filter: none;
     }
     /* v5.14.1-beta.1 Flat Kid-Friendly Sierra AI Kids Mode Pill */
     .kids-mode-btn {
@@ -1821,7 +1821,7 @@
     .proc-shell.playing .proc-play-btn { opacity: 0; pointer-events: none; }
     .proc-badge {
       position: absolute; top: 9px; left: 9px; padding: 3px 8px; border-radius: 999px;
-      background: rgba(6, 12, 26, 0.78); backdrop-filter: blur(8px);
+      background: rgba(6, 12, 26, 0.78); backdrop-filter: none;
       border: 1px solid rgba(78, 255, 133, 0.38); color: #4EFF85;
       font-size: 10px; font-weight: 800; letter-spacing: 0.25px; pointer-events: none;
     }
@@ -1841,7 +1841,7 @@
     }
     .proc-fs-bg {
       position: fixed; inset: 0; z-index: 9990;
-      background: rgba(3, 6, 14, 0.96); backdrop-filter: blur(6px);
+      background: rgba(3, 6, 14, 0.96); backdrop-filter: none;
       display: flex; flex-direction: column; align-items: center; justify-content: center;
       padding: calc(16px + env(safe-area-inset-top)) 14px calc(18px + env(safe-area-inset-bottom));
       gap: 12px;
@@ -2030,6 +2030,8 @@
     .lens-prev-thumb { width: 46px; height: 46px; border-radius: 10px; object-fit: cover; flex-shrink: 0; background: var(--base); }
     .chip.lens-chip { display: inline-flex; align-items: center; gap: 5px; border-color: rgba(167,139,250,0.42); }
     .chip.lens-chip.on { border-color: transparent; }
+    body.app-hidden *, body.app-hidden *::before, body.app-hidden *::after { animation-play-state: paused !important; }
+    @media (max-width: 900px) { .card, .post-photo-card { contain: layout style; } }
     .ms-hl-btn { display: flex; flex-direction: column; align-items: center; gap: 5px; background: none; border: none; color: var(--txt2); cursor: pointer; font-size: 11px; font-weight: 700; width: 64px; flex-shrink: 0; padding: 0; }
     .ms-hl-ring { width: 54px; height: 54px; border-radius: 999px; border: 2px solid var(--em-hi); background: var(--deep); display: flex; align-items: center; justify-content: center; font-size: 22px; }
     .ms-badge-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
@@ -2411,7 +2413,7 @@
       background: rgba(0, 0, 0, 0.48); border: 1.5px solid rgba(255, 255, 255, 0.32);
       color: #FFFFFF; font-size: 16px; cursor: pointer;
       display: inline-flex; align-items: center; justify-content: center;
-      backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+      backdrop-filter: none; -webkit-backdrop-filter: none;
     }
     .fs-ig-scrim-top {
       position: absolute; top: 0; left: 0; right: 0; height: 110px; pointer-events: none;
@@ -2436,7 +2438,7 @@
       background: rgba(0,0,0,0.34); border: 1px solid rgba(255,255,255,0.22);
       display: inline-flex; align-items: center; justify-content: center;
       font-size: 20px; line-height: 1;
-      backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+      backdrop-filter: none; -webkit-backdrop-filter: none;
     }
     .fs-ig-act.on-like .fs-ig-ico { background: rgba(255,59,127,0.24); border-color: #FF3B7F; color: #FF3B7F; }
     .fs-ig-act.on-save .fs-ig-ico { background: rgba(250,204,21,0.22); border-color: #FACC15; color: #FACC15; }
@@ -2657,9 +2659,9 @@
       left: 0 !important;
       right: 0 !important;
       z-index: 32 !important;
-      background: rgba(10, 17, 32, 0.60) !important;
-      -webkit-backdrop-filter: blur(6px) !important;
-      backdrop-filter: blur(6px) !important;
+      background: rgba(10, 17, 32, 0.84) !important;
+      -webkit-backdrop-filter: blur(4px) !important;
+      backdrop-filter: blur(4px) !important;
       border-bottom: 1px solid rgba(255, 255, 255, 0.11) !important;
       box-shadow: 0 2px 12px rgba(0, 0, 0, 0.16) !important;
       transform: translateZ(0);
@@ -2675,9 +2677,9 @@
       left: 0 !important;
       right: 0 !important;
       z-index: 31 !important;
-      background: rgba(10, 17, 32, 0.48) !important;
-      -webkit-backdrop-filter: blur(8px) saturate(120%) !important;
-      backdrop-filter: blur(8px) saturate(120%) !important;
+      background: rgba(10, 17, 32, 0.86) !important;
+      -webkit-backdrop-filter: none !important;
+      backdrop-filter: none !important;
       border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
     }
     body.light.has-glass-bars .demo-bar {
@@ -2695,9 +2697,9 @@
       right: 0 !important;
       bottom: 0 !important;
       z-index: 32 !important;
-      background: rgba(10, 17, 32, 0.62) !important;
-      -webkit-backdrop-filter: blur(6px) !important;
-      backdrop-filter: blur(6px) !important;
+      background: rgba(10, 17, 32, 0.86) !important;
+      -webkit-backdrop-filter: blur(4px) !important;
+      backdrop-filter: blur(4px) !important;
       border-top: 1px solid rgba(255, 255, 255, 0.12) !important;
       box-shadow: 0 -4px 14px rgba(0, 0, 0, 0.20) !important;
       transform: translateZ(0);
@@ -3003,7 +3005,7 @@
     .fs-ig-fol.on { background: rgba(78, 255, 133, 0.18); border-color: rgba(78, 255, 133, 0.72); color: rgba(134, 255, 174, 0.95); }
     .fs-cmt-bar {
       background: rgba(0, 0, 0, 0.22); border: 1px solid rgba(255, 255, 255, 0.20);
-      backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+      backdrop-filter: none; -webkit-backdrop-filter: none;
     }
     .fs-cmt-bar input::placeholder { color: rgba(255, 255, 255, 0.62); }
     .fs-cmt-bar button {
@@ -3064,7 +3066,7 @@
   <div class="stage">
     <div id="frame" class="frame" role="application" aria-label="Sparzi Mobile 2.0">
       <header id="topbar" class="topbar" hidden></header>
-      <div id="demobar" class="demo-bar" hidden aria-hidden="true">BETA v5.25.0-beta.1 · Spark Engine v1.9</div>
+      <div id="demobar" class="demo-bar" hidden aria-hidden="true">BETA v5.26.0-beta.1 · Spark Engine v1.9</div>
       <div id="ptr" class="ptr" aria-live="polite" hidden><span class="ptr-pill"><span id="ptrRing" class="ptr-ring"><span id="ptrIco" class="ptr-ico" aria-hidden="true"><svg width="16" height="14" viewBox="0 0 120 104" aria-hidden="true"><defs><linearGradient id="ptrSbT" x1="0" y1="0" x2="1" y2="0.6"><stop offset="0%" stop-color="#00C6FF"/><stop offset="55%" stop-color="#0066FF"/><stop offset="100%" stop-color="#1CE84A"/></linearGradient><linearGradient id="ptrSgB" x1="0" y1="0.2" x2="1" y2="0.8"><stop offset="0%" stop-color="#0077FF"/><stop offset="50%" stop-color="#0CC43B"/><stop offset="100%" stop-color="#6BFF63"/></linearGradient></defs><path d="M92 24C80 12 46 10 27 25C16 33 17 48 31 54C42 58 63 59 73 63C66 49 48 48 42 42C37 37 44 29 59 29C71 29 83 32 90 36C96 31 95 27 92 24Z" fill="url(#ptrSbT)"/><path d="M25 78C39 92 73 94 92 78C103 68 101 52 85 46C73 41 53 41 44 37C51 52 70 53 77 60C82 65 75 74 59 74C46 74 34 70 26 65C20 71 21 75 25 78Z" fill="url(#ptrSgB)"/><path class="ptr-logo-star" d="M96 4 L99.5 16.5 L112 20 L99.5 23.5 L96 36 L92.5 23.5 L80 20 L92.5 16.5 Z"/></svg></span></span><span id="ptrTxt">Pull down to refresh…</span></span></div>
       <main id="vp" class="vp"></main>
       <nav id="tabbar" class="tabbar" aria-label="Primary tabs" hidden></nav>
@@ -5287,15 +5289,28 @@
           try {
             localStorage.setItem(KEY, JSON.stringify(payload));
           } catch {
-            // Only strip embedded media from the persisted copy if KEY itself hit quota; never wipe active in-memory posts
-            const textOnly = cleanPosts.slice(0, 75).map(p => (p && p.media ? Object.assign({}, p, { media: null }) : p));
+            // Tier 2: strip embedded media + trim high-volume collections safely for iOS 5MB quota
+            const textOnly = cleanPosts.slice(0, 60).map(p => (p && p.media ? Object.assign({}, p, { media: null }) : p));
+            const leanNotifs = Array.isArray(state.notifs) ? state.notifs.slice(0, 40) : [];
+            const leanConvs = Array.isArray(state.convs) ? state.convs.slice(0, 30).map(c => c && Array.isArray(c.msgs) ? Object.assign({}, c, { msgs: c.msgs.slice(-40) }) : c) : [];
+            const leanChats = {};
+            if (state.circleChats && typeof state.circleChats === 'object') {
+              Object.keys(state.circleChats).forEach(cid => { if (Array.isArray(state.circleChats[cid])) leanChats[cid] = state.circleChats[cid].slice(-25); });
+            }
             try {
-              localStorage.setItem(KEY, JSON.stringify(Object.assign({}, state, { posts: textOnly, watch: cleanWatch })));
+              localStorage.setItem(KEY, JSON.stringify(Object.assign({}, state, { posts: textOnly, watch: cleanWatch.slice(0, 28), notifs: leanNotifs, convs: leanConvs, circleChats: leanChats })));
               if (!quotaWarned && typeof toast === 'function') {
                 quotaWarned = true;
                 toast('Storage almost full — recent media kept for this session only.');
               }
-            } catch {}
+            } catch {
+              // Tier 3: ultra-lean emergency save so account & recent text never drop on low-storage phones
+              try {
+                const tinyPosts = textOnly.slice(0, 30);
+                const tinyConvs = leanConvs.slice(0, 15).map(c => c && Array.isArray(c.msgs) ? Object.assign({}, c, { msgs: c.msgs.slice(-20) }) : c);
+                localStorage.setItem(KEY, JSON.stringify(Object.assign({}, state, { posts: tinyPosts, watch: cleanWatch.slice(0, 16), notifs: leanNotifs.slice(0, 20), convs: tinyConvs, circleChats: {} })));
+              } catch {}
+            }
           }
           scheduleVaultSnapshot();
           if (syncChan) { try { syncChan.postMessage({ type: 'sync', from: TAB_ID, ts: Date.now() }); } catch {} }
@@ -7150,9 +7165,9 @@
         draft.aud = 'friends';
       }
 
-      const APP_VERSION = '5.25.0-beta.1';
+      const APP_VERSION = '5.26.0-beta.1';
       const RELEASE_CHANNEL = 'beta';
-      const BUILD_ID = '2026.12.31-b80';
+      const BUILD_ID = '2026.12.31-b81';
       const LEGAL_PAGE_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/legal.html';
       // ---- v2.3.4 Share Demo Link, QR Code & Invite Onboarding ----
       const SHARE_SIGNUP_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html?start=signup';
@@ -8279,6 +8294,7 @@
       function openChangelog() {
         const h = document.getElementById('modalHost'); h.hidden = false;
         const items = [
+          ['v5.26.0-beta.1 iOS & Android Speed, Crash-Fix & Battery Update', 'Eliminated 30+ heavy backdrop-filter blur layers across scrolling overlays/cards (keeping light 4px frosted glass only on the fixed top/bottom bars), swapped box-shadow pulses to GPU-composited opacity/transform, added automatic animation pausing when backgrounded, consolidated duplicate pagehide listeners, cleared leaked timers & video decoders on tab/background switches, upgraded localStorage save() to 3-tier iOS 5MB quota-safe persistence, rAF-debounced resize/scroll handlers, debounced Spark Lens slider previews, and removed dead leftover Daily Bot Feed/Stories DOM hooks.'],
           ['v5.25.0-beta.1 Dedicated Spark Lens Tab & Cleaner Home Feed', 'Removed the Daily Bot Feed box and the old inline Spark ML v2 bar from the Home Feed. Promoted Spark Lens into its own full dedicated tab right in the Home Feed bar with Spark ML v2 status, 5 presets, 6 live signal sliders, Anti-ragebait indicator, custom mix saving, and a live Top 3 Feed Preview.'],
           ['v5.24.2-beta.1 Cleaner Home Feed Layout', 'Removed the circular Stories avatar row between the Spark ML v2 bar and Happening now · Beta on the Home Feed for a cleaner layout.'],
           ['v5.24.0-beta.1 Cute Flat My Space Icons', 'Upgraded every icon across the My Space page — mood pill, privacy/account pills, anthem Vibe button, Edit/Share/Settings/Find Friends/Stranger View buttons, Space Complete badge, Highlight rings, Top Friends star, Pinned Post pin, all 7 section tabs, Activity filter chips, Achievements & Badges grid, post actions, and private locks — into the cohesive cute, flat, colorful SVG icon family for Dark and Light modes.'],
@@ -11557,6 +11573,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         if (cadenceUiTimer) { clearInterval(cadenceUiTimer); cadenceUiTimer = null; }
         let cadenceTick = 0;
         cadenceUiTimer = setInterval(() => {
+          if (typeof _lastScrollTs !== 'undefined' && Date.now() - _lastScrollTs < 900) return;
           if (document.visibilityState !== 'visible') return;
           cadenceTick++;
           updateCadenceCountdowns();
@@ -13445,8 +13462,12 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
             if (rt) rt.textContent = formatLensRecipe(cur);
             const cw = root.querySelector('#tLensCalmWrap');
             if (cw) cw.innerHTML = Math.round(cur.engagement * 100) === 0 ? `<span class="lens-calm-badge ms-ico-inline">${setIco.dove}<span>Anti-ragebait ON</span></span>` : '';
-            const pv = root.querySelector('#tLensPreview');
-            if (pv) pv.innerHTML = renderPreviewHtml(cur);
+            if (root._pvTimer) clearTimeout(root._pvTimer);
+            root._pvTimer = setTimeout(() => {
+              root._pvTimer = null;
+              const pv = root.querySelector('#tLensPreview');
+              if (pv && root.isConnected) pv.innerHTML = renderPreviewHtml(normalizeLensWeights(rawVals));
+            }, 100);
           };
 
           root.querySelectorAll('[data-tlp]').forEach(b => b.onclick = () => {
@@ -14626,8 +14647,6 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           if (stEl) stEl.textContent = infLoading ? 'Loading personalized posts, photos & videos…' : `Endless Feed · ${count} shown · ${ms.stage}`;
           if (spEl) spEl.hidden = !infLoading;
           if (btnEl) { btnEl.disabled = infLoading; btnEl.textContent = infLoading ? 'Loading…' : 'Load more now'; }
-          const mlBarEl = vp.querySelector('#mlHomeBar > span');
-          if (mlBarEl) mlBarEl.innerHTML = `🧠 <strong>Spark ML v2</strong> · ${state.settings.sparkMlEnabled ? `${esc(ms.stage)} (${ms.sigs} signals)${ms.topTags.length ? ' · #' + esc(ms.topTags[0]) : ''}` : 'Paused'}`;
         }
 
         function triggerInf() {
@@ -14666,6 +14685,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           }, state.settings.reducedMotion ? 30 : 120);
         }
 
+        if (!canInf && typeof disconnectFeedObservers === 'function') { try { disconnectFeedObservers(); } catch {} }
         if (canInf && typeof IntersectionObserver !== 'undefined') {
           const sent = vp.querySelector('#infSentinel');
           if (sent) {
@@ -14687,8 +14707,6 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         } : null;
         const infMoreBtn = vp.querySelector('#infMore');
         if (infMoreBtn) infMoreBtn.onclick = triggerInf;
-        const mlTuneBtn = vp.querySelector('#mlTuneBtn');
-        if (mlTuneBtn) mlTuneBtn.onclick = () => openSparkLensModal();
 
         const fqInp = vp.querySelector('#fq');
         if (fqInp) fqInp.oninput = (e) => {
@@ -14714,8 +14732,6 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         vp.querySelectorAll('[data-lv]').forEach(b=>b.onclick=()=>{ state.selLive=b.getAttribute('data-lv'); state.liveTab='rooms'; go('live'); });
         const hPpl = vp.querySelector('#hPpl'); if (hPpl) hPpl.onclick = () => go('people');
         const hRef = vp.querySelector('#hRef'); if (hRef) hRef.onclick = () => triggerDemoRefresh();
-        const dSync = vp.querySelector('#dSyncBtn'); if (dSync) dSync.onclick = () => syncDailyBotFeed(true);
-        const tmBtn = vp.querySelector('#tenMinDropBtn'); if (tmBtn) tmBtn.onclick = () => dropTenMinFreshPack(true);
         vp.querySelectorAll('[data-open-watch]').forEach(el => el.onclick = () => { const wid = el.getAttribute('data-open-watch'); go('watch'); if (wid) { setTimeout(() => { const vid = document.querySelector(`video[data-wid="${wid}"]`); if (vid) { vid.scrollIntoView({ behavior: 'smooth', block: 'center' }); vid.play().catch(() => {}); } else { const pbtn = document.querySelector(`[data-pl="${wid}"]`); if (pbtn) pbtn.click(); } }, 90); } });
         const mpAll = vp.querySelector('#mpAll'); if (mpAll) mpAll.onclick = () => { state.peopleQuery = state.feedQuery; state.peopleTab = 'all'; go('people'); };
         vp.querySelectorAll('[data-tf]').forEach(b=>b.onclick=()=>toggleFriend(b.getAttribute('data-tf')));
@@ -20735,7 +20751,7 @@ I can still help right here with **safe post ideas, homework math, unit conversi
         document.documentElement.classList.toggle('is-standalone', Boolean(st));
       };
       _syncStandaloneCls();
-      window.addEventListener('resize', () => { _syncStandaloneCls(); if (typeof syncViewport === 'function') syncViewport(); });
+      let _reszRaf = 0; window.addEventListener('resize', () => { if (_reszRaf) return; _reszRaf = requestAnimationFrame(() => { _reszRaf = 0; _syncStandaloneCls(); if (typeof syncViewport === 'function') syncViewport(); }); }, { passive: true });
       window.addEventListener('orientationchange', () => setTimeout(() => { _syncStandaloneCls(); if (typeof syncViewport === 'function') syncViewport(); }, 250));
       window.addEventListener('pageshow', () => { _syncStandaloneCls(); if (typeof syncViewport === 'function') { syncViewport(); setTimeout(syncViewport, 500); setTimeout(syncViewport, 1000); } });
       const isStandalone = () => (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
@@ -21040,22 +21056,34 @@ I can still help right here with **safe post ideas, homework math, unit conversi
           if (typeof playTimer !== 'undefined' && playTimer) { clearInterval(playTimer); playTimer = null; }
           if (typeof liveTimer !== 'undefined' && liveTimer) { clearInterval(liveTimer); liveTimer = null; }
           if (typeof dailySyncTimer !== 'undefined' && dailySyncTimer) { clearInterval(dailySyncTimer); dailySyncTimer = null; }
+          if (typeof stopCloudLiveSync === 'function') stopCloudLiveSync();
           if (sparziSfxCtx && sparziSfxCtx.state === 'running') { const p = sparziSfxCtx.suspend(); if (p && typeof p.catch === 'function') p.catch(() => {}); }
         } catch {}
       });
       document.addEventListener('visibilitychange', () => {
         if (document.visibilityState === 'hidden') {
+          try { document.body.classList.add('app-hidden'); } catch {}
           try { if (typeof resetSierraChat === 'function') resetSierraChat({ persist: true }); } catch {}
           try { flushPendingSave(); } catch {}
           try { if (typeof ai2StopStream === 'function') ai2StopStream(); } catch {}
           try { pauseAllVideos(); stopActiveProcMedia(); stopReelPianoMusic(); } catch {}
+          try { if (typeof disconnectFeedObservers === 'function') disconnectFeedObservers(); } catch {}
+          try { if (typeof disconnectWatchObserver === 'function') disconnectWatchObserver(); } catch {}
+          try { if (typeof _procCvObserver !== 'undefined' && _procCvObserver) _procCvObserver.disconnect(); } catch {}
           try { if (typeof cadenceUiTimer !== 'undefined' && cadenceUiTimer) { clearInterval(cadenceUiTimer); cadenceUiTimer = null; } } catch {}
           try { if (typeof botNetworkTimer !== 'undefined' && botNetworkTimer) { clearInterval(botNetworkTimer); botNetworkTimer = null; } } catch {}
           try { if (typeof dailySyncTimer !== 'undefined' && dailySyncTimer) { clearInterval(dailySyncTimer); dailySyncTimer = null; } } catch {}
+          try { if (typeof playTimer !== 'undefined' && playTimer) { clearInterval(playTimer); playTimer = null; } } catch {}
+          try { if (typeof liveTimer !== 'undefined' && liveTimer) { clearInterval(liveTimer); liveTimer = null; } } catch {}
+          try { if (typeof scrubTimer !== 'undefined' && scrubTimer) { clearInterval(scrubTimer); scrubTimer = null; } } catch {}
+          try { if (typeof sierraReplyTimer !== 'undefined' && sierraReplyTimer) { clearTimeout(sierraReplyTimer); sierraReplyTimer = null; } } catch {}
+          try { if (typeof ai2SearchDebounce !== 'undefined' && ai2SearchDebounce) { clearTimeout(ai2SearchDebounce); ai2SearchDebounce = null; } } catch {}
+          try { if (typeof _fqDebounce !== 'undefined' && _fqDebounce) { clearTimeout(_fqDebounce); _fqDebounce = null; } } catch {}
           try { if (typeof stopCloudLiveSync === 'function') stopCloudLiveSync(); } catch {}
           try { if (typeof activeRecTimer !== 'undefined' && activeRecTimer) { clearInterval(activeRecTimer); activeRecTimer = null; } } catch {}
           return;
         }
+        try { document.body.classList.remove('app-hidden'); } catch {}
         if (document.visibilityState === 'visible' && state.auth && state.user) {
           if (state.screen === 'ai' && state.aiMsgs && state.aiMsgs.length <= 1) {
             const _sc = document.getElementById('aiScroll');
@@ -21089,6 +21117,7 @@ I can still help right here with **safe post ideas, homework math, unit conversi
           try { if (typeof seedRealisticHumanBotPosts === 'function') seedRealisticHumanBotPosts(); } catch {}
           try { if (typeof seedDailyBotMemes === 'function') seedDailyBotMemes(3); } catch {}
         }
+        if (next !== state.screen) { try { pauseAllVideos(); stopActiveProcMedia(); } catch {} }
         _origGoDaily(next);
         if (next === 'home' && state.auth && state.user) {
           startBotNetworkPulse();
@@ -21106,19 +21135,7 @@ I can still help right here with **safe post ideas, homework math, unit conversi
       let _lastScrollTs = 0;
       window.addEventListener('scroll', () => { _lastScrollTs = Date.now(); }, { passive: true, capture: true });
 
-      // Clean background timer teardown on pagehide to prevent duplicate intervals & lag
-      window.addEventListener('pagehide', () => {
-        try { if (cadenceUiTimer) { clearInterval(cadenceUiTimer); cadenceUiTimer = null; } } catch {}
-        try { if (dailySyncTimer) { clearInterval(dailySyncTimer); dailySyncTimer = null; } } catch {}
-        try { clearBotNetworkTimer(); } catch {}
-        try { stopCloudLiveSync(); } catch {}
-        try { if (typeof activeRecTimer !== 'undefined' && activeRecTimer) { clearInterval(activeRecTimer); activeRecTimer = null; } } catch {}
-        try { pauseAllVideos(); stopActiveProcMedia(); stopReelPianoMusic(); } catch {}
-        try { flushPendingSave(); } catch {}
-        try { if (typeof playTimer !== 'undefined' && playTimer) { clearInterval(playTimer); playTimer = null; } } catch {}
-        try { if (typeof liveTimer !== 'undefined' && liveTimer) { clearInterval(liveTimer); liveTimer = null; } } catch {}
-        try { if (typeof scrubTimer !== 'undefined' && scrubTimer) { clearInterval(scrubTimer); scrubTimer = null; } } catch {}
-      });
+      // Duplicate pagehide handler consolidated into primary lifecycle teardown above
 
       // Lightweight runtime resilience guards (ignore benign abort/resize/media noise)
       window.addEventListener('error', (ev) => {
