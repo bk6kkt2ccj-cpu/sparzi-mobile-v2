@@ -2237,9 +2237,9 @@
       .tabbar { display: flex !important; justify-content: center !important; gap: 18px !important; }
       .tabbar .tab { width: 92px; }
     }
-    /* v5.13.0-beta.1 Animated Spring-Bounce Swipe-Down Pull-to-Refresh */
+    /* v5.30.2-beta.1 Ultra-Smooth Spring-Bounce Pull-to-Refresh + Sparzi App Logo */
     .vp > .pad {
-      transition: transform .38s cubic-bezier(0.34, 1.56, 0.64, 1);
+      transition: transform .48s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
     body.ptr-dragging .vp > .pad {
       transition: none !important;
@@ -2247,127 +2247,134 @@
     }
     .vp > .pad.ptr-bounce {
       transition: none !important;
-      animation: ptrPageBounce .76s cubic-bezier(0.22, 1, 0.36, 1) both;
+      animation: ptrPageBounce .88s cubic-bezier(0.22, 1, 0.36, 1) both;
       will-change: transform;
     }
     @keyframes ptrPageBounce {
-      0%   { transform: translate3d(0, 66px, 0); }
-      24%  { transform: translate3d(0, -16px, 0); }
-      44%  { transform: translate3d(0, 10px, 0); }
-      64%  { transform: translate3d(0, -4.5px, 0); }
-      82%  { transform: translate3d(0, 1.8px, 0); }
+      0%   { transform: translate3d(0, 72px, 0); }
+      20%  { transform: translate3d(0, -22px, 0); }
+      38%  { transform: translate3d(0, 14px, 0); }
+      56%  { transform: translate3d(0, -7.5px, 0); }
+      72%  { transform: translate3d(0, 3.5px, 0); }
+      86%  { transform: translate3d(0, -1.2px, 0); }
       100% { transform: translate3d(0, 0, 0); }
     }
     .ptr {
       background: transparent !important;
       border-bottom: none !important;
+      will-change: transform, opacity;
+      pointer-events: none;
     }
     .ptr.pulling { transition: none !important; }
     .ptr.loading {
       opacity: 1 !important;
-      transform: translate3d(0, 0, 0) !important;
-      transition: transform .36s cubic-bezier(0.34, 1.56, 0.64, 1), opacity .18s ease !important;
+      transform: translate3d(0, 8px, 0) !important;
+      transition: transform .38s cubic-bezier(0.34, 1.62, 0.64, 1), opacity .16s ease !important;
     }
     .ptr.loading .ptr-pill {
-      animation: ptrPillDrop .42s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+      animation: ptrPillDrop .48s cubic-bezier(0.34, 1.68, 0.64, 1) both;
     }
     .ptr.closing {
       opacity: 0 !important;
-      transform: translate3d(0, -115%, 0) !important;
-      transition: transform .32s cubic-bezier(0.34, 1.25, 0.64, 1), opacity .22s ease !important;
+      transform: translate3d(0, -120%, 0) !important;
+      transition: transform .36s cubic-bezier(0.34, 1.38, 0.64, 1), opacity .22s ease !important;
     }
     .ptr.closing .ptr-pill {
-      animation: ptrPillBounceOut .30s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+      animation: ptrPillBounceOut .34s cubic-bezier(0.34, 1.56, 0.64, 1) both;
     }
     @keyframes ptrPillDrop {
-      0%   { transform: translate3d(0, -10px, 0) scale(0.86); }
-      48%  { transform: translate3d(0, 6px, 0) scale(1.10); }
-      74%  { transform: translate3d(0, -2px, 0) scale(0.97); }
+      0%   { transform: translate3d(0, -12px, 0) scale(0.82); }
+      40%  { transform: translate3d(0, 9px, 0) scale(1.13); }
+      68%  { transform: translate3d(0, -3.5px, 0) scale(0.95); }
+      86%  { transform: translate3d(0, 1.5px, 0) scale(1.02); }
       100% { transform: translate3d(0, 0, 0) scale(1); }
     }
     @keyframes ptrPillBounceOut {
       0%   { transform: translate3d(0, 0, 0) scale(1); }
-      32%  { transform: translate3d(0, 7px, 0) scale(1.10); }
-      100% { transform: translate3d(0, -18px, 0) scale(0.82); }
+      30%  { transform: translate3d(0, 8px, 0) scale(1.11); }
+      100% { transform: translate3d(0, -20px, 0) scale(0.80); }
     }
     .ptr-pill {
       position: relative; overflow: hidden;
-      display: inline-flex; align-items: center; gap: 8px;
-      padding: 6px 14px; border-radius: 999px;
-      background: rgba(15, 23, 42, 0.94); border: 1px solid rgba(148, 163, 184, 0.24);
-      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
-      font-size: 11.5px; font-weight: 800; color: var(--txt);
+      display: inline-flex; align-items: center; gap: 9px;
+      padding: 6px 14px 6px 7px; border-radius: 999px;
+      background: rgba(15, 23, 42, 0.94); border: 1px solid rgba(148, 163, 184, 0.28);
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.30);
+      font-size: 12px; font-weight: 800; letter-spacing: -0.01em; color: var(--txt);
       transform-origin: center top;
-      transition: transform .22s cubic-bezier(0.34, 1.56, 0.64, 1), border-color .16s ease, box-shadow .16s ease;
+      will-change: transform;
+      transition: transform .26s cubic-bezier(0.34, 1.62, 0.64, 1), border-color .16s ease, box-shadow .16s ease;
     }
     .ptr.pulling .ptr-pill { transition: border-color .16s ease, box-shadow .16s ease; }
     .ptr.ready .ptr-pill {
-      border-color: rgba(78, 255, 133, 0.68);
-      box-shadow: 0 8px 24px rgba(24, 216, 87, 0.34);
-      animation: ptrReadyPop .34s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+      border-color: rgba(78, 255, 133, 0.72);
+      box-shadow: 0 10px 26px rgba(24, 216, 87, 0.34);
+      animation: ptrReadyPop .40s cubic-bezier(0.34, 1.72, 0.64, 1) both;
     }
     @keyframes ptrReadyPop {
-      0%   { transform: scale(0.95); }
-      52%  { transform: scale(1.11); }
-      100% { transform: scale(1.03); }
+      0%   { transform: scale(0.92); }
+      44%  { transform: scale(1.14); }
+      74%  { transform: scale(0.98); }
+      100% { transform: scale(1.04); }
     }
     .ptr.loading .ptr-pill::after {
       content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 2.5px;
-      background: linear-gradient(90deg, transparent, #4EFF85, #38BDF8, #C084FC, transparent);
+      background: linear-gradient(90deg, transparent, #38BDF8, #4EFF85, #38BDF8, transparent);
       background-size: 200% 100%;
-      animation: ptrShimmer .85s linear infinite;
+      animation: ptrShimmer .82s linear infinite;
     }
-    body.light .ptr-pill { background: rgba(255, 255, 255, 0.97); border-color: rgba(15, 23, 42, 0.12); box-shadow: 0 6px 16px rgba(15, 23, 42, 0.12); }
-    body.light .ptr.ready .ptr-pill { border-color: rgba(16, 185, 129, 0.60); box-shadow: 0 8px 22px rgba(16, 185, 129, 0.24); }
+    body.light .ptr-pill { background: rgba(255, 255, 255, 0.97); border-color: rgba(15, 23, 42, 0.14); box-shadow: 0 8px 20px rgba(15, 23, 42, 0.13); }
+    body.light .ptr.ready .ptr-pill { border-color: rgba(16, 185, 129, 0.62); box-shadow: 0 10px 24px rgba(16, 185, 129, 0.25); }
     .ptr-ring {
       position: relative;
-      width: 28px; height: 28px; border-radius: 999px;
+      width: 30px; height: 30px; border-radius: 10px;
       display: inline-flex; align-items: center; justify-content: center;
-      color: var(--em-hi);
-      transition: opacity .16s ease, box-shadow .16s ease, transform .22s cubic-bezier(0.34, 1.56, 0.64, 1);
-    }
-    .ptr-ring::before {
-      content: ''; position: absolute; inset: 0; border-radius: 999px;
-      border: 2.2px solid rgba(78, 255, 133, 0.24);
-      border-top-color: #4EFF85;
-      border-right-color: #38BDF8;
+      flex-shrink: 0;
+      background: radial-gradient(circle at 26% 18%, rgba(56,189,248,0.52), transparent 58%), radial-gradient(circle at 76% 84%, rgba(16,185,129,0.40), transparent 56%), linear-gradient(160deg, #1E4FD6 0%, #123699 54%, #0B2261 100%);
+      border: 1.5px solid rgba(124, 235, 255, 0.50);
+      box-shadow: 0 3px 10px rgba(18, 54, 153, 0.42);
       transform: rotate(var(--ptr-rot, 0deg));
-      transition: border-color .16s ease;
+      transition: box-shadow .18s ease, transform .24s cubic-bezier(0.34, 1.62, 0.64, 1);
     }
+    .ptr-ring::before { display: none; }
     .ptr-ring::after {
-      content: ''; position: absolute; inset: -3px; border-radius: 999px;
-      border: 1.5px solid rgba(78, 255, 133, 0.55);
+      content: ''; position: absolute; inset: -3px; border-radius: 12px;
+      border: 1.8px solid rgba(78, 255, 133, 0.62);
       opacity: 0; pointer-events: none;
     }
-    .ptr.pulling .ptr-ring::before { transition: border-color .16s ease; }
-    .ptr.ready .ptr-ring { box-shadow: 0 0 14px rgba(78, 255, 133, 0.55); transform: scale(1.1); }
-    .ptr.ready .ptr-ring::before { border-color: #4EFF85; border-right-color: #38BDF8; }
-    .ptr.ready .ptr-ring::after { animation: ptrPulseWave .95s ease-out infinite; }
-    .ptr.loading .ptr-ring::before { animation: ptrSpin .62s linear infinite; }
-    .ptr.loading .ptr-ring::after { animation: ptrPulseWave 1.05s ease-out infinite; }
+    .ptr.pulling .ptr-ring { transition: box-shadow .16s ease; }
+    .ptr.ready .ptr-ring { box-shadow: 0 0 16px rgba(78, 255, 133, 0.58), 0 4px 12px rgba(18, 54, 153, 0.46); }
+    .ptr.ready .ptr-ring::after { animation: ptrPulseWave .92s ease-out infinite; }
+    .ptr.loading .ptr-ring { transform: none; animation: ptrLogoBounce .72s cubic-bezier(0.34, 1.56, 0.64, 1) infinite; }
+    .ptr.loading .ptr-ring::after { animation: ptrPulseWave .95s ease-out infinite; }
     @keyframes ptrPulseWave {
-      0%   { opacity: 0.72; transform: scale(0.88); }
-      100% { opacity: 0; transform: scale(1.52); }
+      0%   { opacity: 0.78; transform: scale(0.92); }
+      100% { opacity: 0; transform: scale(1.42); }
     }
-    .ptr-ico { position: relative; z-index: 1; width: 16px; height: 14px; display: inline-flex; align-items: center; justify-content: center; }
-    .ptr-ico svg { width: 16px; height: 14px; display: block; }
-    .ptr.ready .ptr-ico { animation: ptrLogoHop .46s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
-    .ptr.loading .ptr-ico { animation: ptrLogoBounce .68s ease-in-out infinite; }
+    .ptr-ico { position: relative; z-index: 1; width: 20px; height: 18px; display: inline-flex; align-items: center; justify-content: center; }
+    .ptr-ico svg { width: 20px; height: 18px; display: block; }
+    .ptr.ready .ptr-ico { animation: ptrLogoHop .48s cubic-bezier(0.34, 1.68, 0.64, 1) both; }
+    .ptr.loading .ptr-ico { animation: ptrLogoSpark .72s ease-in-out infinite; }
     @keyframes ptrLogoHop {
       0%   { transform: translate3d(0, 0, 0) scale(1) rotate(0deg); }
-      35%  { transform: translate3d(0, -5px, 0) scale(1.26) rotate(-8deg); }
-      68%  { transform: translate3d(0, 2px, 0) scale(0.94) rotate(7deg); }
-      100% { transform: translate3d(0, 0, 0) scale(1.08) rotate(0deg); }
+      30%  { transform: translate3d(0, -4.5px, 0) scale(1.24) rotate(-10deg); }
+      62%  { transform: translate3d(0, 2px, 0) scale(0.92) rotate(8deg); }
+      100% { transform: translate3d(0, 0, 0) scale(1.06) rotate(0deg); }
     }
     @keyframes ptrLogoBounce {
-      0%, 100% { transform: translate3d(0, 0, 0) scale(1) rotate(0deg); }
-      25%      { transform: translate3d(0, -3px, 0) scale(1.14) rotate(-6deg); }
-      75%      { transform: translate3d(0, -2px, 0) scale(1.10) rotate(6deg); }
+      0%, 100% { transform: translate3d(0, 0, 0) scale(1, 1) rotate(0deg); }
+      28%      { transform: translate3d(0, -4px, 0) scale(0.94, 1.09) rotate(-6deg); }
+      56%      { transform: translate3d(0, 2px, 0) scale(1.08, 0.92) rotate(5deg); }
+      80%      { transform: translate3d(0, -1px, 0) scale(0.98, 1.02) rotate(-2deg); }
+    }
+    @keyframes ptrLogoSpark {
+      0%, 100% { transform: scale(1); }
+      50%      { transform: scale(1.12); }
     }
     .ptr-logo-star { fill: #FFFFFF; }
-    body.light .ptr-logo-star { fill: #0EA5E9; }
+    body.light .ptr-logo-star { fill: #FFFFFF; }
     body.rm .vp > .pad, body.rm .ptr { transition: none !important; }
-    body.rm .vp > .pad.ptr-bounce, body.rm .ptr.loading .ptr-ring::before, body.rm .ptr.loading .ptr-ring::after, body.rm .ptr.ready .ptr-ring::after, body.rm .ptr.loading .ptr-pill, body.rm .ptr.loading .ptr-pill::after, body.rm .ptr.ready .ptr-pill, body.rm .ptr.closing .ptr-pill, body.rm .ptr.ready .ptr-ico, body.rm .ptr.loading .ptr-ico { animation: none !important; }
+    body.rm .vp > .pad.ptr-bounce, body.rm .ptr.loading .ptr-ring, body.rm .ptr.loading .ptr-ring::after, body.rm .ptr.ready .ptr-ring::after, body.rm .ptr.loading .ptr-pill, body.rm .ptr.loading .ptr-pill::after, body.rm .ptr.ready .ptr-pill, body.rm .ptr.closing .ptr-pill, body.rm .ptr.ready .ptr-ico, body.rm .ptr.loading .ptr-ico { animation: none !important; }
     @keyframes ptrShimmer { 0% { background-position: 100% 0; } 100% { background-position: -100% 0; } }
     @keyframes feedFreshIn {
       0%   { opacity: 0; transform: translate3d(0, -20px, 0) scale(0.94); }
@@ -3356,8 +3363,8 @@
   <div class="stage">
     <div id="frame" class="frame" role="application" aria-label="Sparzi Mobile 2.0">
       <header id="topbar" class="topbar" hidden></header>
-      <div id="demobar" class="demo-bar" hidden aria-hidden="true">BETA v5.30.1-beta.1 · Spark Engine v1.9</div>
-      <div id="ptr" class="ptr" aria-live="polite" hidden><span class="ptr-pill"><span id="ptrRing" class="ptr-ring"><span id="ptrIco" class="ptr-ico" aria-hidden="true"><svg width="16" height="14" viewBox="0 0 120 104" aria-hidden="true"><defs><linearGradient id="ptrSbT" x1="0" y1="0" x2="1" y2="0.6"><stop offset="0%" stop-color="#00C6FF"/><stop offset="55%" stop-color="#0066FF"/><stop offset="100%" stop-color="#1CE84A"/></linearGradient><linearGradient id="ptrSgB" x1="0" y1="0.2" x2="1" y2="0.8"><stop offset="0%" stop-color="#0077FF"/><stop offset="50%" stop-color="#0CC43B"/><stop offset="100%" stop-color="#6BFF63"/></linearGradient></defs><path d="M92 24C80 12 46 10 27 25C16 33 17 48 31 54C42 58 63 59 73 63C66 49 48 48 42 42C37 37 44 29 59 29C71 29 83 32 90 36C96 31 95 27 92 24Z" fill="url(#ptrSbT)"/><path d="M25 78C39 92 73 94 92 78C103 68 101 52 85 46C73 41 53 41 44 37C51 52 70 53 77 60C82 65 75 74 59 74C46 74 34 70 26 65C20 71 21 75 25 78Z" fill="url(#ptrSgB)"/><path class="ptr-logo-star" d="M96 4 L99.5 16.5 L112 20 L99.5 23.5 L96 36 L92.5 23.5 L80 20 L92.5 16.5 Z"/></svg></span></span><span id="ptrTxt">Pull down to refresh…</span></span></div>
+      <div id="demobar" class="demo-bar" hidden aria-hidden="true">BETA v5.30.2-beta.1 · Spark Engine v1.9</div>
+      <div id="ptr" class="ptr" aria-live="polite" hidden><span class="ptr-pill"><span id="ptrRing" class="ptr-ring"><span id="ptrIco" class="ptr-ico" aria-hidden="true"><svg width="20" height="18" viewBox="0 0 120 104" aria-hidden="true"><defs><linearGradient id="ptrSbT" x1="0" y1="0" x2="1" y2="0.6"><stop offset="0%" stop-color="#00C6FF"/><stop offset="55%" stop-color="#0066FF"/><stop offset="100%" stop-color="#1CE84A"/></linearGradient><linearGradient id="ptrSgB" x1="0" y1="0.2" x2="1" y2="0.8"><stop offset="0%" stop-color="#0077FF"/><stop offset="50%" stop-color="#0CC43B"/><stop offset="100%" stop-color="#6BFF63"/></linearGradient></defs><path d="M92 24C80 12 46 10 27 25C16 33 17 48 31 54C42 58 63 59 73 63C66 49 48 48 42 42C37 37 44 29 59 29C71 29 83 32 90 36C96 31 95 27 92 24Z" fill="url(#ptrSbT)"/><path d="M25 78C39 92 73 94 92 78C103 68 101 52 85 46C73 41 53 41 44 37C51 52 70 53 77 60C82 65 75 74 59 74C46 74 34 70 26 65C20 71 21 75 25 78Z" fill="url(#ptrSgB)"/><path class="ptr-logo-star" d="M96 4 L99.5 16.5 L112 20 L99.5 23.5 L96 36 L92.5 23.5 L80 20 L92.5 16.5 Z"/></svg></span></span><span id="ptrTxt">Release to refresh</span></span></div>
       <main id="vp" class="vp"></main>
       <nav id="tabbar" class="tabbar" aria-label="Primary tabs" hidden></nav>
       <div id="toast" class="toast" role="alert" hidden></div>
@@ -7547,9 +7554,9 @@
         draft.aud = 'friends';
       }
 
-      const APP_VERSION = '5.30.1-beta.1';
+      const APP_VERSION = '5.30.2-beta.1';
       const RELEASE_CHANNEL = 'beta';
-      const BUILD_ID = '2027.01.01-b89';
+      const BUILD_ID = '2027.01.01-b90';
       const LEGAL_PAGE_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/legal.html';
       // ---- v2.3.4 Share Demo Link, QR Code & Invite Onboarding ----
       const SHARE_SIGNUP_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html?start=signup';
@@ -8676,6 +8683,7 @@
       function openChangelog() {
         const h = document.getElementById('modalHost'); h.hidden = false;
         const items = [
+          ['v5.30.2-beta.1 Ultra-Smooth Spring-Bounce Refresh & App Logo', 'Upgraded pull-to-refresh with a crisp rounded Sparzi sapphire app logo tile and clean “Release to refresh” label, richer multi-oscillation spring-bounce physics (72px → -22px → 14px → -7.5px → 3.5px → 0px), removed the forced reflow, guarded double-pulls and added a safety unlock timer so refresh never freezes, and enabled smooth pull-to-refresh across My Space too.'],
           ['v5.30.1-beta.1 Sign-Out Bug Fix Update', 'Fixed the sign-out bounce-back bug across iPhone, iPad, Android, and multiple tabs: added a persistent signed-out lock flag, flushed sign-out synchronously instead of waiting on a delayed save, cancelled all background bot/cadence/sync/vault timers on sign-out, mirrored sign-out across open tabs & Safari/Home Screen windows, guarded in-flight daily feed fetches from re-rendering signed-out views, cleared stale URL/history parameters, and added bfcache protection on pageshow.'],
           ['v5.30.0-beta.1 Real-Motion People Videos & iPad Beta', 'Replaced all static crossfade bot video slideshows (and shrunk ~270 MB of media down to ~20 MB for instant mobile playback) with 19 real-life moving people videos performing each exact post activity (beach run, roller skating, guitar sing-along, snow sledding, ice cream walk, outdoor dinner, bowling, park bike ride, dog fetch, beach bonfire, barista latte art, skateboarding, wood-fired pizza baking, home workout, DJ vinyl mixing, street taco prep, basketball pickup, and plant watering). Added native iPad Beta layout with iPadOS detection, left navigation rail/sidebar, 2-column Watch grid, 4-column badges, centered popover modals, Magic Keyboard shortcuts (Cmd+1–5 / Esc), and ipad.html launcher.'],
           ['v5.29.0-beta.1 Profile Background Color Theme Picker', 'Added a compact Theme pill right in the My Space (profile) top bar between the sparzi. logo and the Sierra AI bubble. Pick from 8 curated page background color themes (Classic, Ocean Deep, Forest Pine, Sunset Plum, Soft Lavender, Carbon Black, Sky Breeze, Warm Cream) or any custom color to restyle every page, top bar, bottom bar, and dock instantly. Synced with Settings & Privacy → Appearance.'],
@@ -21067,21 +21075,27 @@ I can still help right here with **safe post ideas, homework math, unit conversi
         else inner.style.transform = '';
       }
       function triggerDemoRefresh() {
+        if (ptrBusy) return;
+        const isAuth = state.auth && state.user && !['welcome','registration','login'].includes(state.screen);
+        if (!isAuth) return;
         playCuteSfx('refresh');
         let dailyRefreshReq = null;
         if (typeof isBotNetworkActive === 'function' && isBotNetworkActive()) {
           spawnVirtualBotPost(true);
           dailyRefreshReq = spawnVirtualBotFriendRequest(true);
         }
-        if (ptrBusy) return;
-        const isAuth = state.auth && state.user && !['welcome','registration','login'].includes(state.screen);
-        if (!isAuth) return;
         const ptrEl = document.getElementById('ptr');
         const ptrPill = ptrEl ? ptrEl.querySelector('.ptr-pill') : null;
-        const ptrIco = document.getElementById('ptrIco');
         const ptrTxt = document.getElementById('ptrTxt');
         const ptrRing = document.getElementById('ptrRing');
         ptrBusy = true;
+        const ptrSafety = setTimeout(() => {
+          ptrBusy = false;
+          if (ptrEl) { ptrEl.classList.remove('pulling', 'ready', 'loading', 'closing'); ptrEl.style.transform = ''; ptrEl.style.opacity = ''; ptrEl.hidden = true; }
+          if (ptrPill) ptrPill.style.transform = '';
+          document.body.classList.remove('ptr-dragging');
+          setPtrFeedShift(0);
+        }, 2600);
         document.body.classList.remove('ptr-dragging');
         if (ptrEl) {
           ptrEl.hidden = false;
@@ -21089,53 +21103,55 @@ I can still help right here with **safe post ideas, homework math, unit conversi
           ptrEl.style.transform = '';
           ptrEl.style.opacity = '';
           if (ptrPill) ptrPill.style.transform = '';
-          void ptrEl.offsetWidth;
-          ptrEl.classList.add('loading');
-          if (ptrRing) { ptrRing.style.transform = ''; ptrRing.style.opacity = '1'; }
-          if (ptrTxt) ptrTxt.textContent = state.screen === 'watch' ? 'Loading fresh bot video & requests…' : 'Refreshing new posts, videos & photos…';
+          if (ptrRing) { ptrRing.style.setProperty('--ptr-rot', '0deg'); ptrRing.style.opacity = '1'; }
+          if (ptrTxt) ptrTxt.textContent = 'Release to refresh';
+          requestAnimationFrame(() => { if (ptrBusy && ptrEl) ptrEl.classList.add('loading'); });
         }
-        setPtrFeedShift(58);
+        setPtrFeedShift(72);
         setTimeout(() => {
-          if (state.settings.autoDailyUpdates) applyDailyEdition(buildLocalDailyEdition(new Date()), { force: false });
-          const reqUser = dailyRefreshReq;
-          let batch = [];
-          let watchAdded = null;
-          if (state.screen === 'home') {
-            batch = spawnRefreshBatch();
-          } else if (state.screen === 'watch') {
-            watchAdded = spawnBotVideoDrop('Just now');
-          }
-          if (reqUser && state.screen === 'people') {
-            state.peopleTab = 'requests';
-          }
-          save();
-          render();
-          const vpNow = document.getElementById('vp');
-          if (vpNow) vpNow.scrollTop = 0;
-          // Hold slide-down cleanly while freshly loaded posts settle in (zero forced reflow)
-          const freshInner = vpNow ? vpNow.querySelector(':scope > .pad') : null;
-          if (freshInner) {
-            freshInner.style.transition = 'none';
-            freshInner.style.transform = 'translate3d(0, 66px, 0)';
-          }
-          if (state.screen === 'home') {
-            document.querySelectorAll('#feedStream > article.card').forEach((card, idx) => {
-              if (idx < 5) { card.classList.add('feed-fresh-in'); card.style.animationDelay = `${idx * 55}ms`; }
-            });
-          }
-          if (batch.length && reqUser) {
-            toast('Refreshed! New photo, video & post from bots + request from ' + reqUser.displayName + ' 👋');
-          } else if (batch.length) {
-            toast('Refreshed! New photo, video & post from demo bots ✨');
-          } else if (watchAdded && reqUser) {
-            toast('New video: “' + watchAdded.tpl.title + '” + request from ' + reqUser.displayName + ' 👋');
-          } else if (watchAdded) {
-            toast('New bot video added: “' + watchAdded.tpl.title + '” 🎬');
-          } else if (reqUser) {
-            toast('New friend request from ' + reqUser.displayName + ' 👋');
-          } else {
-            toast('All caught up! Every demo member is connected.');
-          }
+          try {
+            if (!state.auth || !state.user) return;
+            if (state.settings.autoDailyUpdates) applyDailyEdition(buildLocalDailyEdition(new Date()), { force: false });
+            const reqUser = dailyRefreshReq;
+            let batch = [];
+            let watchAdded = null;
+            if (state.screen === 'home') {
+              batch = spawnRefreshBatch();
+            } else if (state.screen === 'watch') {
+              watchAdded = spawnBotVideoDrop('Just now');
+            }
+            if (reqUser && state.screen === 'people') {
+              state.peopleTab = 'requests';
+            }
+            save();
+            render();
+            const vpNow = document.getElementById('vp');
+            if (vpNow) vpNow.scrollTop = 0;
+            // Hold fresh content cleanly at 72px before springing smoothly back with bounce
+            const freshInner = vpNow ? vpNow.querySelector(':scope > .pad') : null;
+            if (freshInner) {
+              freshInner.style.transition = 'none';
+              freshInner.style.transform = 'translate3d(0, 72px, 0)';
+            }
+            if (state.screen === 'home') {
+              document.querySelectorAll('#feedStream > article.card').forEach((card, idx) => {
+                if (idx < 5) { card.classList.add('feed-fresh-in'); card.style.animationDelay = `${idx * 50}ms`; }
+              });
+            }
+            if (batch.length && reqUser) {
+              toast('Refreshed! New photo, video & post from bots + request from ' + reqUser.displayName + ' 👋');
+            } else if (batch.length) {
+              toast('Refreshed! New photo, video & post from Sparzi bots ✨');
+            } else if (watchAdded && reqUser) {
+              toast('New video: “' + watchAdded.tpl.title + '” + request from ' + reqUser.displayName + ' 👋');
+            } else if (watchAdded) {
+              toast('New bot video added: “' + watchAdded.tpl.title + '” 🎬');
+            } else if (reqUser) {
+              toast('New friend request from ' + reqUser.displayName + ' 👋');
+            } else {
+              toast('All caught up!');
+            }
+          } catch {}
           setTimeout(() => {
             if (ptrEl) {
               ptrEl.classList.remove('loading', 'ready', 'pulling');
@@ -21149,45 +21165,45 @@ I can still help right here with **safe post ideas, homework math, unit conversi
                 padEnd.style.transition = '';
                 padEnd.style.transform = '';
                 padEnd.classList.add('ptr-bounce');
-                setTimeout(() => padEnd.classList.remove('ptr-bounce'), 800);
+                setTimeout(() => { padEnd.classList.remove('ptr-bounce'); }, 920);
               });
             } else {
               if (padEnd) { padEnd.style.transition = ''; padEnd.style.transform = ''; }
               setPtrFeedShift(0);
             }
             setTimeout(() => {
-              if (!ptrBusy && ptrEl) {
+              clearTimeout(ptrSafety);
+              ptrBusy = false;
+              if (ptrEl) {
                 ptrEl.classList.remove('closing');
                 ptrEl.style.transform = '';
                 ptrEl.style.opacity = '';
                 if (ptrPill) ptrPill.style.transform = '';
                 ptrEl.hidden = true;
               }
-            }, 340);
-            ptrBusy = false;
-          }, 300);
-        }, 460);
+            }, 380);
+          }, 280);
+        }, 420);
       }
-      // Swipe-down Pull-to-Refresh (Touch + Pointer drag) with smooth feed slide-down animation
+      // Swipe-down Pull-to-Refresh (Touch + Pointer drag) with elastic rubber-band & spring-bounce
       (function initPullToRefresh() {
-        const PTR_SCREENS = new Set(['home', 'people', 'notifications', 'circles', 'watch']);
-        const THRESH = 68;
+        const PTR_SCREENS = new Set(['home', 'people', 'notifications', 'circles', 'watch', 'my_space']);
+        const THRESH = 64;
         let startX = null, startY = null, pullDist = 0, activeDrag = false, axisLocked = null, wasReady = false, dragRaf = 0, pendingDist = 0;
         const vpEl = document.getElementById('vp');
         const ptrEl = document.getElementById('ptr');
         const ptrPill = ptrEl ? ptrEl.querySelector('.ptr-pill') : null;
-        const ptrIco = document.getElementById('ptrIco');
         const ptrTxt = document.getElementById('ptrTxt');
         function canPull() {
           return !ptrBusy && state.auth && state.user && PTR_SCREENS.has(state.screen) && vpEl && vpEl.scrollTop <= 1;
         }
         function showPull(dist) {
-          const clamped = Math.min(180, Math.max(0, dist));
-          // Elastic rubber-band resistance curve (feels weighted & springy like iOS)
-          const feedShift = Math.min(92, 92 * (1 - Math.exp(-clamped / 96)));
+          const clamped = Math.min(200, Math.max(0, dist));
+          // Silky elastic rubber-band resistance curve
+          const feedShift = Math.min(104, 104 * (1 - Math.exp(-clamped / 94)));
           const prog = Math.min(1, clamped / THRESH);
           const isReady = clamped >= THRESH;
-          const slideY = Math.min(6, feedShift - 54);
+          const slideY = Math.min(10, feedShift - 54);
           const pr = document.getElementById('ptrRing');
           document.body.classList.add('ptr-dragging');
           if (ptrEl) {
@@ -21196,20 +21212,20 @@ I can still help right here with **safe post ideas, homework math, unit conversi
             ptrEl.classList.add('pulling');
             ptrEl.classList.toggle('ready', isReady);
             ptrEl.style.transform = `translate3d(0, ${slideY.toFixed(1)}px, 0)`;
-            ptrEl.style.opacity = String(Math.min(1, prog * 1.15).toFixed(2));
+            ptrEl.style.opacity = String(Math.min(1, prog * 1.25).toFixed(2));
           }
           if (ptrPill) {
-            ptrPill.style.transform = `scale(${(0.82 + prog * 0.20).toFixed(3)})`;
+            ptrPill.style.transform = `scale(${(0.84 + prog * 0.20).toFixed(3)})`;
           }
           if (pr) {
-            pr.style.setProperty('--ptr-rot', `${Math.round(Math.min(1.6, clamped / THRESH) * 320)}deg`);
-            pr.style.opacity = String(Math.max(0.45, prog).toFixed(2));
+            pr.style.setProperty('--ptr-rot', `${Math.round(Math.min(1.4, clamped / THRESH) * 18 - 10)}deg`);
+            pr.style.opacity = String(Math.max(0.55, prog).toFixed(2));
           }
-          if (ptrTxt && isReady !== wasReady) ptrTxt.textContent = isReady ? 'Release to refresh…' : 'Pull down to refresh…';
+          if (ptrTxt && ptrTxt.textContent !== 'Release to refresh') ptrTxt.textContent = 'Release to refresh';
           setPtrFeedShift(feedShift);
           if (isReady && !wasReady) {
             wasReady = true;
-            try { if (navigator.vibrate) navigator.vibrate(8); } catch {}
+            try { if (navigator.vibrate) navigator.vibrate(10); } catch {}
           } else if (!isReady) {
             wasReady = false;
           }
@@ -21230,7 +21246,7 @@ I can still help right here with **safe post ideas, homework math, unit conversi
                   if (ptrPill) ptrPill.style.transform = '';
                   ptrEl.hidden = true;
                 }
-              }, 340);
+              }, 360);
             } else {
               ptrEl.classList.remove('closing');
               ptrEl.style.transform = '';
@@ -21252,7 +21268,7 @@ I can still help right here with **safe post ideas, homework math, unit conversi
           pullDist = 0;
           axisLocked = null;
           wasReady = false;
-          if (ptrTxt) ptrTxt.textContent = 'Pull down to refresh…';
+          if (ptrTxt) ptrTxt.textContent = 'Release to refresh';
           activeDrag = true;
         }, { passive: true });
         vpEl.addEventListener('touchmove', (e) => {
@@ -21270,7 +21286,7 @@ I can still help right here with **safe post ideas, homework math, unit conversi
           }
           if (dy <= 0) { resetPull(true); return; }
           pullDist = dy;
-          if (dy > 6) {
+          if (dy > 5) {
             pendingDist = dy; if (!dragRaf) dragRaf = requestAnimationFrame(() => { dragRaf = 0; if (activeDrag) showPull(pendingDist); });
             if (e.cancelable) e.preventDefault();
           }
@@ -21279,7 +21295,7 @@ I can still help right here with **safe post ideas, homework math, unit conversi
           const triggered = activeDrag && axisLocked === 'y' && pullDist >= THRESH && canPull();
           if (triggered) {
             if (dragRaf) { cancelAnimationFrame(dragRaf); dragRaf = 0; }
-          startX = null; startY = null; pullDist = 0; activeDrag = false; axisLocked = null; wasReady = false;
+            startX = null; startY = null; pullDist = 0; activeDrag = false; axisLocked = null; wasReady = false;
             document.body.classList.remove('ptr-dragging');
             triggerDemoRefresh();
           } else {
@@ -21287,7 +21303,7 @@ I can still help right here with **safe post ideas, homework math, unit conversi
           }
         }, { passive: true });
         vpEl.addEventListener('touchcancel', () => resetPull(true), { passive: true });
-        // Pointer drag fallback for desktop / side-by-side mouse testing
+        // Pointer drag fallback for desktop / iPad trackpad testing
         vpEl.addEventListener('pointerdown', (e) => {
           if (e.pointerType !== 'mouse' || e.button !== 0 || !canPull()) return;
           if (e.target && e.target.closest && e.target.closest('button,input,textarea,a,select,video,.rail')) return;
@@ -21296,7 +21312,7 @@ I can still help right here with **safe post ideas, homework math, unit conversi
           pullDist = 0;
           axisLocked = null;
           wasReady = false;
-          if (ptrTxt) ptrTxt.textContent = 'Pull down to refresh…';
+          if (ptrTxt) ptrTxt.textContent = 'Release to refresh';
           activeDrag = true;
         });
         vpEl.addEventListener('pointermove', (e) => {
@@ -21309,8 +21325,9 @@ I can still help right here with **safe post ideas, homework math, unit conversi
           }
           if (axisLocked !== 'y' || dy <= 0) return;
           pullDist = dy;
-          if (dy > 8) { pendingDist = dy; if (!dragRaf) dragRaf = requestAnimationFrame(() => { dragRaf = 0; if (activeDrag) showPull(pendingDist); }); }
+          if (dy > 6) { pendingDist = dy; if (!dragRaf) dragRaf = requestAnimationFrame(() => { dragRaf = 0; if (activeDrag) showPull(pendingDist); }); }
         });
+        window.addEventListener('pointercancel', () => { if (activeDrag) resetPull(true); });
         window.addEventListener('pointerup', () => {
           if (!activeDrag) return;
           const triggered = axisLocked === 'y' && pullDist >= THRESH && canPull();

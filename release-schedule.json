@@ -1,13 +1,13 @@
 {
   "app": "Sparzi Mobile Beta",
   "url": "https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html",
-  "currentVersion": "5.30.1-beta.1",
+  "currentVersion": "5.30.2-beta.1",
   "cadence": {
     "status": "on_demand",
     "note": "Managed and scheduled via Sparzi Admin v1.7.0 Releases console."
   },
   "lastUpdated": "2027-01-01",
-  "latestReleaseNotes": "v5.30.1-beta.1: Fixed sign-out bounce-back bug (persistent signed-out lock, synchronous flush on sign-out, full timer/observer cleanup, cross-tab sign-out sync, daily-feed async guard, URL cleanup, and bfcache pageshow protection).",
+  "latestReleaseNotes": "v5.30.2-beta.1: Upgraded pull-to-refresh with smooth multi-oscillation spring bounce, rounded Sparzi sapphire app logo tile, clean Release to refresh label, no forced reflow, double-pull guard, safety unlock timer, and My Space PTR support.",
   "channel": "beta",
-  "version": "5.30.1-beta.1"
+  "version": "5.30.2-beta.1"
 }
