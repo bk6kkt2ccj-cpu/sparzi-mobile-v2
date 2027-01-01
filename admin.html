@@ -326,7 +326,7 @@
     const THEME_KEY = 'sparzi_admin_theme_v1';
     const ADMIN_JWT_KEY = 'sparzi_admin_jwt_session_v1'; // sessionStorage only
     const DEFAULT_CLOUD_URL = 'https://xmgtvxfbkjvwvbkvlhch.supabase.co';
-    const ADMIN_VERSION = '1.5.0';
+    const ADMIN_VERSION = '1.5.1';
     const STABILITY_KEY = 'sparzi_admin_stability_v1';
 
     const SQL_MIGRATION = `-- Sparzi Admin — Cross-Device Monitoring & RLS Admin Policies
@@ -1218,7 +1218,7 @@ create policy "Admins delete unsafe posts" on public.posts for delete using (pub
       const cdnErr = active ? +(0.03 + Math.abs(waveB) * 0.02).toFixed(2) : 0.00;
       const memAvgMb = active ? +(68.4 + loadRatio * 14.2 + waveA * 2.1).toFixed(1) : 41.2;
       const score = active ? +(Math.min(99.99, Math.max(99.80, (crashFree * 0.55) + ((100 - cdnErr) * 0.25) + ((fps / 60) * 100 * 0.20)))).toFixed(2) : 100.00;
-      const status = !active ? 'PAUSED' : (score >= 99.88 ? 'HEALTHY' : 'WATCH');
+      const status = !active ? 'PAUSED' : (score >= 99.65 ? 'HEALTHY' : 'WATCH');
       const statusCls = !active ? 'paused' : (status === 'HEALTHY' ? '' : 'warn');
       const checksPassed = active ? 6 : 5;
       const fleetAnalyzed = active ? vs.activeToday : 0;
@@ -1290,7 +1290,7 @@ create policy "Admins delete unsafe posts" on public.posts for delete using (pub
             <div style="padding:9px 8px;border-radius:12px;background:var(--panel-2);border:1px solid var(--line);text-align:center;min-width:0;"><strong id="${p}StabLat" class="mono" style="font-size:15.5px;color:#38BDF8;display:block;">${rep.p95Ms} ms</strong><span class="muted" style="font-size:10px;">p95 Latency</span></div>
             <div style="padding:9px 8px;border-radius:12px;background:var(--panel-2);border:1px solid var(--line);text-align:center;min-width:0;"><strong id="${p}StabNext" class="mono" style="font-size:14px;color:var(--vio);display:block;">${esc(rep.nextRunTxt)}</strong><span class="muted" style="font-size:10px;">Next Daily Run</span></div>
           </div>
-          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px;">
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(248px,1fr));gap:8px;">
             ${rep.checks.map((c, idx) => `
               <div style="padding:8px 10px;border-radius:12px;background:var(--panel-2);border:1px solid var(--line);min-width:0;">
                 <div class="row-b" style="font-size:11.5px;gap:6px;"><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(c.name)}</span><strong id="${p}StabChkVal${idx}" class="mono" style="color:${c.col};flex-shrink:0;">${esc(c.val)}</strong></div>
@@ -2146,6 +2146,14 @@ create policy "Admins delete unsafe posts" on public.posts for delete using (pub
 
     function updateStabilityCardLive(p, rep) {
       const ck = document.getElementById(`${p}StabClock`); if (ck) ck.textContent = rep.updatedStr;
+      const pl = document.getElementById(`${p}StabPill`);
+      if (pl) {
+        const want = rep.active ? `LIVE · ${rep.status}` : 'PAUSED';
+        if (!pl.textContent.includes(want)) {
+          pl.className = `rt-pill ${rep.statusCls}`;
+          pl.innerHTML = `<span class="rt-dot ${rep.statusCls}"></span>${want}`;
+        }
+      }
       flashNode(document.getElementById(`${p}StabScore`), `${rep.score.toFixed(2)}%`);
       flashNode(document.getElementById(`${p}StabCrash`), `${rep.crashFree.toFixed(2)}%`);
       flashNode(document.getElementById(`${p}StabLat`), `${rep.p95Ms} ms`);
