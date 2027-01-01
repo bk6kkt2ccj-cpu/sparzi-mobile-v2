@@ -2,7 +2,7 @@
   "expo": {
     "name": "Sparzi Beta",
     "slug": "sparzi-mobile-v2",
-    "version": "5.21.0-beta.1",
+    "version": "5.22.0-beta.1",
     "orientation": "default",
     "userInterfaceStyle": "automatic",
     "backgroundColor": "#080D18",
@@ -16,7 +16,7 @@
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.sparzi.mobile.v2",
-      "buildNumber": "6",
+      "buildNumber": "7",
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false,
         "NSCameraUsageDescription": "Sparzi uses your camera so you can capture photos, Reels, and go Live with friends.",
@@ -65,7 +65,7 @@
     },
     "android": {
       "package": "com.sparzi.mobile.v2",
-      "versionCode": 6,
+      "versionCode": 7,
       "permissions": [
         "CAMERA",
         "RECORD_AUDIO",
