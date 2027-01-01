@@ -682,7 +682,7 @@
       display: flex; align-items: center; gap: 8px;
       background: rgba(6, 12, 24, 0.72); border: 1px solid rgba(255, 255, 255, 0.24);
       border-radius: 999px; padding: 5px 6px 5px 14px;
-      backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+      backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
     }
     .fs-cmt-bar input {
       flex: 1; min-width: 0; border: none; outline: none; background: transparent;
@@ -1243,7 +1243,7 @@
       .topbar .brand-word { font-size: 24px; }
       .topbar .row { gap: 6px; }
     }
-    .modal-bg { position: absolute; inset: 0; background: rgba(5,8,14,.82); backdrop-filter: blur(6px); display: flex; align-items: flex-end; justify-content: center; padding: 14px; z-index: 50; }
+    .modal-bg { position: absolute; inset: 0; background: rgba(5,8,14,.86); display: flex; align-items: flex-end; justify-content: center; padding: 14px; z-index: 50; }
     .modal { width: 100%; background: var(--card); border: 1px solid var(--b-str); border-radius: 24px; padding: 18px; display: flex; flex-direction: column; gap: 11px; max-height: 82%; overflow-y: auto; }
     .err { padding: 10px 12px; border-radius: 12px; background: var(--dng-s); border: 1px solid rgba(248,113,113,.5); color: #FEE2E2; font-size: 13px; font-weight: 600; }
     .row { display: flex; align-items: center; gap: 9px; }
@@ -1315,15 +1315,15 @@
       padding-top: calc(4px + env(safe-area-inset-top));
       padding-bottom: 7px;
       background: rgba(10, 17, 32, 0.34);
-      -webkit-backdrop-filter: blur(12px);
-      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(6px);
+      backdrop-filter: blur(6px);
       border-bottom: 1px solid rgba(255, 255, 255, 0.08);
       box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.04);
     }
     body.light .topbar {
       background: rgba(255, 255, 255, 0.78);
-      -webkit-backdrop-filter: blur(12px);
-      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(6px);
+      backdrop-filter: blur(6px);
       border-bottom: 1px solid rgba(15, 23, 42, 0.08);
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 4px 20px rgba(15, 23, 42, 0.06);
     }
@@ -1432,8 +1432,8 @@
       padding: 6px 8px;
       border-radius: 30px;
       background: rgba(10, 15, 28, 0.88);
-      -webkit-backdrop-filter: blur(12px);
-      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(6px);
+      backdrop-filter: blur(6px);
       border: 1px solid rgba(255, 255, 255, 0.16);
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 14px 36px rgba(0, 0, 0, 0.46);
       z-index: 35;
@@ -1493,8 +1493,8 @@
     }
     body.light .tabbar {
       background: rgba(255, 255, 255, 0.90);
-      -webkit-backdrop-filter: blur(12px);
-      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(6px);
+      backdrop-filter: blur(6px);
       border: 1px solid rgba(15, 23, 42, 0.10);
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.96), 0 12px 32px rgba(15, 23, 42, 0.14);
     }
@@ -1533,8 +1533,8 @@
     }
     .toast {
       bottom: calc(88px + env(safe-area-inset-bottom));
-      -webkit-backdrop-filter: blur(10px);
-      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(6px);
+      backdrop-filter: blur(6px);
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 12px 32px rgba(0, 0, 0, 0.42);
     }
     .modal-bg {
@@ -1548,8 +1548,8 @@
       border-radius: 28px;
       border: 1px solid rgba(255, 255, 255, 0.16);
       background: rgba(16, 24, 40, 0.94);
-      -webkit-backdrop-filter: blur(12px);
-      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(6px);
+      backdrop-filter: blur(6px);
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 24px 64px rgba(0, 0, 0, 0.56);
       padding-top: 22px;
     }
@@ -1841,7 +1841,7 @@
     }
     .proc-fs-bg {
       position: fixed; inset: 0; z-index: 9990;
-      background: rgba(3, 6, 14, 0.96); backdrop-filter: blur(12px);
+      background: rgba(3, 6, 14, 0.96); backdrop-filter: blur(6px);
       display: flex; flex-direction: column; align-items: center; justify-content: center;
       padding: calc(16px + env(safe-area-inset-top)) 14px calc(18px + env(safe-area-inset-bottom));
       gap: 12px;
@@ -3052,7 +3052,7 @@
   <div class="stage">
     <div id="frame" class="frame" role="application" aria-label="Sparzi Mobile 2.0">
       <header id="topbar" class="topbar" hidden></header>
-      <div id="demobar" class="demo-bar" hidden aria-hidden="true">BETA v5.21.3-beta.1 · Spark Engine v1.9</div>
+      <div id="demobar" class="demo-bar" hidden aria-hidden="true">BETA v5.22.0-beta.1 · Spark Engine v1.9</div>
       <div id="ptr" class="ptr" aria-live="polite" hidden><span class="ptr-pill"><span id="ptrRing" class="ptr-ring"><span id="ptrIco" class="ptr-ico" aria-hidden="true"><svg width="16" height="14" viewBox="0 0 120 104" aria-hidden="true"><defs><linearGradient id="ptrSbT" x1="0" y1="0" x2="1" y2="0.6"><stop offset="0%" stop-color="#00C6FF"/><stop offset="55%" stop-color="#0066FF"/><stop offset="100%" stop-color="#1CE84A"/></linearGradient><linearGradient id="ptrSgB" x1="0" y1="0.2" x2="1" y2="0.8"><stop offset="0%" stop-color="#0077FF"/><stop offset="50%" stop-color="#0CC43B"/><stop offset="100%" stop-color="#6BFF63"/></linearGradient></defs><path d="M92 24C80 12 46 10 27 25C16 33 17 48 31 54C42 58 63 59 73 63C66 49 48 48 42 42C37 37 44 29 59 29C71 29 83 32 90 36C96 31 95 27 92 24Z" fill="url(#ptrSbT)"/><path d="M25 78C39 92 73 94 92 78C103 68 101 52 85 46C73 41 53 41 44 37C51 52 70 53 77 60C82 65 75 74 59 74C46 74 34 70 26 65C20 71 21 75 25 78Z" fill="url(#ptrSgB)"/><path class="ptr-logo-star" d="M96 4 L99.5 16.5 L112 20 L99.5 23.5 L96 36 L92.5 23.5 L80 20 L92.5 16.5 Z"/></svg></span></span><span id="ptrTxt">Pull down to refresh…</span></span></div>
       <main id="vp" class="vp"></main>
       <nav id="tabbar" class="tabbar" aria-label="Primary tabs" hidden></nav>
@@ -4502,8 +4502,113 @@
         if (!isUserVerified(id, userObj)) return '';
         return `<span class="ver-badge" data-verified="true" title="Officially verified account" aria-label="Officially verified account"><svg width="${size}" height="${size}" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="#1D9BF0"/><path d="M7.6 12.4l3 3 6-6.3" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>`;
       }
+      // ---- v5.22.0-beta.1 Generated Daily Funny Memes (2.2B Bot Pool · 13+ Clean Humor) ----
+      const DAILY_MEME_STYLES = {
+        indigo: 'linear-gradient(135deg,#1E1B4B 0%,#4338CA 52%,#7C3AED 100%)',
+        sunset: 'linear-gradient(135deg,#7C2D12 0%,#EA580C 48%,#FACC15 100%)',
+        ocean:  'linear-gradient(135deg,#083344 0%,#0284C7 55%,#2DD4BF 100%)',
+        berry:  'linear-gradient(135deg,#500724 0%,#BE185D 50%,#F472B6 100%)',
+        forest: 'linear-gradient(135deg,#052E16 0%,#15803D 55%,#4ADE80 100%)',
+        slate:  'linear-gradient(135deg,#0F172A 0%,#334155 55%,#38BDF8 100%)',
+        royal:  'linear-gradient(135deg,#312E81 0%,#2563EB 52%,#22D3EE 100%)',
+        coral:  'linear-gradient(135deg,#7F1D1D 0%,#E11D48 52%,#FB923C 100%)'
+      };
+      const DAILY_MEME_ICONS = {
+        battery: '<rect x="10" y="20" width="38" height="24" rx="5" fill="#1E293B" stroke="#FFF" stroke-width="3"/><rect x="48" y="27" width="5" height="10" rx="2" fill="#FFF"/><rect x="15" y="25" width="7" height="14" rx="2" fill="#FB7185"/>',
+        coffee:  '<path d="M16 24h26v18a10 10 0 0 1-10 10h-6a10 10 0 0 1-10-10V24z" fill="#FEF3C7" stroke="#FFF" stroke-width="2.5"/><path d="M42 28h5a5 5 0 0 1 0 10h-5" fill="none" stroke="#FFF" stroke-width="3"/><path d="M23 18c0-4 4-4 4-8M31 18c0-4 4-4 4-8" fill="none" stroke="#FDE68A" stroke-width="2.8" stroke-linecap="round"/>',
+        alarm:   '<circle cx="32" cy="34" r="18" fill="#FEF08A" stroke="#FFF" stroke-width="3"/><path d="M32 23v12l8 5" fill="none" stroke="#0F172A" stroke-width="3.5" stroke-linecap="round"/><path d="M14 14l-5 5M50 14l5 5" stroke="#FFF" stroke-width="3.5" stroke-linecap="round"/>',
+        wifi:    '<path d="M12 27a28 28 0 0 1 40 0M19 35a18 18 0 0 1 26 0M26 43a8 8 0 0 1 12 0" fill="none" stroke="#FFF" stroke-width="4" stroke-linecap="round"/><circle cx="32" cy="50" r="3.5" fill="#4ADE80"/>',
+        pizza:   '<path d="M32 10L52 50Q32 58 12 50Z" fill="#FBBF24" stroke="#FFF" stroke-width="2.8" stroke-linejoin="round"/><circle cx="31" cy="31" r="4" fill="#EF4444"/><circle cx="39" cy="43" r="4" fill="#EF4444"/><circle cx="24" cy="43" r="3.5" fill="#EF4444"/>',
+        brain:   '<circle cx="32" cy="32" r="19" fill="#E0F2FE" stroke="#FFF" stroke-width="3"/><circle cx="25" cy="29" r="3" fill="#0F172A"/><circle cx="39" cy="29" r="3" fill="#0F172A"/><path d="M23 41q9-5 18 0" fill="none" stroke="#0F172A" stroke-width="3" stroke-linecap="round"/><path d="M44 12l3 6 6 2-5 4 1 6-5-3-5 3 1-6-5-4 6-2z" fill="#FACC15"/>',
+        cool:    '<circle cx="32" cy="32" r="20" fill="#FDE047" stroke="#FFF" stroke-width="2.8"/><rect x="17" y="24" width="13" height="9" rx="3" fill="#0F172A"/><rect x="34" y="24" width="13" height="9" rx="3" fill="#0F172A"/><path d="M30 27h4" stroke="#0F172A" stroke-width="3"/><path d="M23 40q9 7 18 0" fill="none" stroke="#0F172A" stroke-width="3" stroke-linecap="round"/>',
+        rocket:  '<path d="M32 8c10 10 12 24 10 34H22c-2-10 0-24 10-34z" fill="#F8FAFC" stroke="#FFF" stroke-width="2.5"/><circle cx="32" cy="27" r="5" fill="#38BDF8"/><path d="M22 36l-8 8 8 2M42 36l8 8-8 2" fill="#FB7185"/><path d="M27 42l5 12 5-12z" fill="#FBBF24"/>',
+        cat:     '<circle cx="32" cy="35" r="17" fill="#FDE68A" stroke="#FFF" stroke-width="2.8"/><path d="M18 25l-1-12 11 7M46 25l1-12-11 7" fill="#FDE68A" stroke="#FFF" stroke-width="2.5" stroke-linejoin="round"/><circle cx="25" cy="33" r="3.2" fill="#0F172A"/><circle cx="39" cy="33" r="3.2" fill="#0F172A"/><circle cx="32" cy="41" r="4" fill="#0F172A"/>',
+        moon:    '<path d="M40 12a20 20 0 1 0 12 34A16 16 0 0 1 40 12z" fill="#FEF08A" stroke="#FFF" stroke-width="2.5"/><circle cx="48" cy="20" r="2.5" fill="#FFF"/><circle cx="53" cy="29" r="1.8" fill="#FFF"/>'
+      };
+      const DAILY_MEME_DECK = [
+        { key:'m1', top:'ME: I’LL CHECK ONE POST', bot:'AND GO STRAIGHT TO SLEEP', foot:'2 hours later: watching a guy build a tiny pool in the woods', style:'indigo', icon:'moon', body:'Tell me why bedtime scrolling hits with a 40-minute plot twist every single night.', tags:['meme','relatable','funny','sleep'], cid:'c-calm', cname:'Daily Creatives' },
+        { key:'m2', top:'PHONE AT 1% BATTERY', bot:'RUNNING ON PURE HOPE', foot:'Me sprinting to the charger like it’s the Olympics', style:'coral', icon:'battery', body:'My phone at 1% has more survival instinct than I do on a Monday morning.', tags:['meme','funny','tech','daily'], cid:'c-build', cname:'Indie Builders' },
+        { key:'m3', top:'GROUP CHAT: "WHO’S FREE?"', bot:'EVERYBODY: *TYPES FOR 4 MINUTES*', foot:'Sends "depends what we’re doing" at the exact same second', style:'ocean', icon:'brain', body:'The group chat diplomacy deserves an Olympic medal honestly.', tags:['meme','friends','funny','chat'], cid:'c-calm', cname:'Daily Creatives' },
+        { key:'m4', top:'ME: I’M GONNA EAT HEALTHY', bot:'ALSO ME AT 9:47 PM:', foot:'Does extra cheese count as a vegetable if I smile?', style:'sunset', icon:'pizza', body:'Late-night snack decisions are between me and the kitchen light.', tags:['meme','food','funny','snacks'], cid:'c-green', cname:'Home & Garden' },
+        { key:'m5', top:'ALARM SET FOR 7:00 AM', bot:'7:05, 7:10, 7:12, 7:14, 7:15', foot:'Why do I negotiate with my phone like it’s a hostage situation', style:'berry', icon:'alarm', body:'Whoever invented the snooze button knew exactly what they were doing.', tags:['meme','morning','funny','relatable'], cid:'c-calm', cname:'Daily Creatives' },
+        { key:'m6', top:'ONE BAR OF WI-FI', bot:'VIDEO: 144P POTATO MODE', foot:'Ads: crystal clear 8K cinema with surround sound', style:'slate', icon:'wifi', body:'Why does the buffering spinner always pause right at the dramatic part?', tags:['meme','wifi','funny','tech'], cid:'c-build', cname:'Indie Builders' },
+        { key:'m7', top:'"I’M ALMOST THERE!"', bot:'*STILL LOOKING FOR ONE SHOE*', foot:'GPS politely recalculating my entire life choices', style:'royal', icon:'rocket', body:'Leaving on time is a competitive sport and I’m still warming up.', tags:['meme','funny','friends','relatable'], cid:'c-sky', cname:'Golden Hour Photos' },
+        { key:'m8', top:'WHEN THE COFFEE HITS', bot:'VS 3 HOURS LATER', foot:'Plot twist: I forgot to actually drink the water', style:'forest', icon:'coffee', body:'First sip: I can run a marathon. Sip #2: maybe a nap marathon.', tags:['meme','coffee','funny','morning'], cid:'c-green', cname:'Home & Garden' },
+        { key:'m9', top:'CATS WHEN YOU BUY A BED', bot:'"NO THANKS, I LIKE THE BOX"', foot:'$45 memory foam bed currently occupied by a single sock', style:'sunset', icon:'cat', body:'Pets really look at a cardboard box like it’s a 5-star beachfront resort.', tags:['meme','pets','funny','cats'], cid:'c-sky', cname:'Golden Hour Photos' },
+        { key:'m10', top:'ME FIXING ONE TINY BUG', bot:'37 NEW WARNINGS: HELLO', foot:'We don’t talk about how it worked the first time', style:'indigo', icon:'brain', body:'If it runs smoothly on the first try, I immediately get suspicious.', tags:['meme','coding','funny','tech'], cid:'c-build', cname:'Indie Builders' },
+        { key:'m11', top:'OPENED THE FRIDGE 4 TIMES', bot:'HOPING NEW FOOD SPAWNED', foot:'Lowered my standards by 10% every single trip', style:'ocean', icon:'pizza', body:'Me staring at mustard and one lemon like I’m on a cooking show.', tags:['meme','food','funny','relatable'], cid:'c-green', cname:'Home & Garden' },
+        { key:'m12', top:'"JUST 15 MORE MINUTES"', bot:'OF GAMING / SCROLLING', foot:'Suddenly the birds outside are judging me', style:'berry', icon:'cool', body:'Time moves 4x faster when you’re having fun and 0.2x faster in waiting rooms.', tags:['meme','gaming','funny','weekend'], cid:'c-sound', cname:'Beat Makers & Music' },
+        { key:'m13', top:'ME PUTTING ON SUNGLASSES', bot:'FOR A 3-MINUTE MAIL RUN', foot:'Main character energy: 100%', style:'coral', icon:'cool', body:'Zero reason to walk to the mailbox in slow motion, yet here we are.', tags:['meme','vibes','funny','daily'], cid:'c-sky', cname:'Golden Hour Photos' },
+        { key:'m14', top:'HEADPHONES AT 100% VOLUME', bot:'WALKING TO THE GROCERY AISLE', foot:'Choosing cereal like it’s the movie finale', style:'royal', icon:'rocket', body:'A good playlist turns literally any errand into a music video.', tags:['meme','music','funny','playlist'], cid:'c-sound', cname:'Beat Makers & Music' },
+        { key:'m15', top:'MY BRAIN AT 2 PM: STATIC', bot:'MY BRAIN AT 2 AM: GENIUS', foot:'"What if penguins had tiny corporate jobs?"', style:'indigo', icon:'moon', body:'My best business ideas only arrive when I am legally supposed to be asleep.', tags:['meme','funny','random','night'], cid:'c-calm', cname:'Daily Creatives' },
+        { key:'m16', top:'"QUICK 5-MINUTE ERRAND"', bot:'THREE STORES AND A SNACK LATER', foot:'Came for toothpaste, left with a lamp and iced matcha', style:'forest', icon:'coffee', body:'I went in with a list and left with pure vibes.', tags:['meme','shopping','funny','relatable'], cid:'c-green', cname:'Home & Garden' },
+        { key:'m17', top:'TAKING A PHOTO OF A FRIEND', bot:'18 SHOTS · 17 EYES CLOSED', foot:'The 18th one is somehow blurry AND iconic', style:'slate', icon:'cat', body:'Somehow the accidental blurry picture is ALWAYS the group chat icon.', tags:['meme','photos','funny','friends'], cid:'c-sky', cname:'Golden Hour Photos' },
+        { key:'m18', top:'SENDING A VOICE NOTE', bot:'"SORRY IT’S KIND OF SHORT"', foot:'Length: 6 minutes 42 seconds (Part 1 of 3)', style:'berry', icon:'wifi', body:'Podcasting directly to my best friend without a sponsorship deal.', tags:['meme','friends','funny','chat'], cid:'c-sound', cname:'Beat Makers & Music' }
+      ];
+      function renderDailyMemeCardHtml(m) {
+        if (!m) return '';
+        const bg = DAILY_MEME_STYLES[m.style] || DAILY_MEME_STYLES.indigo;
+        const ic = DAILY_MEME_ICONS[m.icon] || DAILY_MEME_ICONS.brain;
+        const dt = esc(m.dateLabel || 'Today');
+        return `<div class="meme-card" style="position:relative;border-radius:16px;overflow:hidden;background:${bg};padding:18px 14px 14px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:10px;min-height:244px;text-align:center;border:1px solid rgba(255,255,255,0.18);box-shadow:0 8px 20px rgba(0,0,0,0.22);">
+          <div style="width:100%;display:flex;justify-content:space-between;align-items:center;font-size:10px;font-weight:800;letter-spacing:.04em;color:rgba(255,255,255,0.92);">
+            <span style="background:rgba(0,0,0,0.34);padding:3px 9px;border-radius:999px;">😂 DAILY MEME</span>
+            <span style="background:rgba(0,0,0,0.28);padding:3px 8px;border-radius:999px;">${dt}</span>
+          </div>
+          <div style="font-family:Impact,'Arial Black',system-ui,sans-serif;font-size:20px;line-height:1.12;letter-spacing:.02em;color:#FFFFFF;text-shadow:-2px -2px 0 #090D16,2px -2px 0 #090D16,-2px 2px 0 #090D16,2px 2px 0 #090D16,0 4px 10px rgba(0,0,0,0.55);max-width:96%;">${esc(m.top || '')}</div>
+          <svg width="72" height="72" viewBox="0 0 64 64" aria-hidden="true" style="filter:drop-shadow(0 6px 12px rgba(0,0,0,0.32));">${ic}</svg>
+          <div style="font-family:Impact,'Arial Black',system-ui,sans-serif;font-size:20px;line-height:1.12;letter-spacing:.02em;color:#FFFFFF;text-shadow:-2px -2px 0 #090D16,2px -2px 0 #090D16,-2px 2px 0 #090D16,2px 2px 0 #090D16,0 4px 10px rgba(0,0,0,0.55);max-width:96%;">${esc(m.bot || '')}</div>
+          ${m.foot ? `<div style="font-size:11.5px;font-weight:700;color:#F8FAFC;background:rgba(0,0,0,0.32);padding:5px 10px;border-radius:10px;max-width:96%;">${esc(m.foot)}</div>` : ''}
+        </div>`;
+      }
+      function pruneVbotPosts() {
+        let vCnt = 0;
+        state.posts = state.posts.filter(p => {
+          if (p && String(p.id || '').startsWith('vpost-')) {
+            vCnt++;
+            return vCnt <= 20 || (p.comments && p.comments.length > 0) || p.liked || p.saved || p.resparked;
+          }
+          return true;
+        });
+      }
+      function createBotMemePost(tpl, bot, nowTs, postId, dateLabel) {
+        return {
+          id: postId, authorId: bot.id, name: bot.displayName, handle: bot.handle, initials: bot.initials, color: bot.color,
+          cid: tpl.cid, cname: tpl.cname, body: tpl.body, tags: tpl.tags.slice(),
+          memeData: { key: tpl.key, top: tpl.top, bot: tpl.bot, foot: tpl.foot, style: tpl.style, icon: tpl.icon, dateLabel },
+          mediaLbl: `${tpl.top} · Daily Meme`, tone: 'sunset', time: 'Just now', sortTs: nowTs,
+          likes: 42 + Math.floor(Math.random() * 240), liked: false, likedBy: [],
+          resparks: 8 + Math.floor(Math.random() * 64), resparked: false, sharedBy: [], saved: false, comments: [],
+          isBotAuthor: true, isVirtualBotPost: true, vbMediaType: 'daily_meme', vbMediaKey: tpl.key
+        };
+      }
+      function seedDailyBotMemes(forceCount = 3) {
+        try {
+          if (!isBotNetworkActive() || !Array.isArray(state.posts)) return 0;
+          const dKey = localDateKey(new Date());
+          if (state.dailyMemeDate === dKey && state.posts.some(p => p && p.memeData && String(p.id || '').startsWith(`dmeme-${dKey}-`))) return 0;
+          let seed = 0;
+          for (let i = 0; i < dKey.length; i++) seed = (seed * 31 + dKey.charCodeAt(i)) >>> 0;
+          const label = new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+          let added = 0;
+          for (let j = 0; j < forceCount; j++) {
+            const tpl = DAILY_MEME_DECK[(seed + j * 5) % DAILY_MEME_DECK.length];
+            const id = `dmeme-${dKey}-${tpl.key}`;
+            if (state.posts.some(p => p && p.id === id)) continue;
+            const bot = pickRandomVirtualBot() || { id: 'bot-meme', displayName: 'Sparzi Meme Squad', handle: 'memes.sparzi', initials: 'SM', color: '#8B5CF6' };
+            const post = createBotMemePost(tpl, bot, Date.now() - j * 60000, id, label);
+            post.time = j === 0 ? 'Just now' : `${j * 12}m ago`;
+            state.posts.unshift(post);
+            added++;
+          }
+          state.dailyMemeDate = dKey;
+          if (added > 0) saveSoon();
+          return added;
+        } catch { return 0; }
+      }
       function postPhotoHtml(p) {
         if (p.media) return mediaHtml(p.media);
+        if (p.memeData) return renderDailyMemeCardHtml(p.memeData);
         if (p.animPicKey) return renderAnimPicCardHtml(p.animPicKey, p.photoCaption || p.mediaLbl);
         if (p.procMedia && p.procMedia.id) return renderProcMediaCardHtml(p);
         if (p.videoPreview) {
@@ -4917,17 +5022,23 @@
               }
             });
           }
-          if (Array.isArray(state.posts) && state.posts.length > 160) {
+          if (Array.isArray(state.posts) && state.posts.length > 100) {
             const keep = [];
             const extra = [];
             for (const p of state.posts) {
               if (!p) continue;
-              const protectedPost = p.authorId === uid || p.id === pinId || p.saved || p.liked || p.resparked || (Array.isArray(p.comments) && p.comments.length > 0 && p.authorId === uid);
+              const protectedPost = p.authorId === uid || p.id === pinId || p.saved || p.liked || p.resparked || Boolean(p.memeData && String(p.id || '').startsWith('dmeme-')) || (Array.isArray(p.comments) && p.comments.length > 0 && p.authorId === uid);
               if (protectedPost) keep.push(p);
               else extra.push(p);
             }
-            const allowExtra = Math.max(40, 160 - keep.length);
+            const allowExtra = Math.max(30, 100 - keep.length);
             state.posts = [...keep, ...extra.slice(0, allowExtra)];
+          }
+          if (state.circleChats && typeof state.circleChats === 'object') {
+            for (const ck of Object.keys(state.circleChats)) {
+              const arr = state.circleChats[ck];
+              if (Array.isArray(arr) && arr.length > 50) state.circleChats[ck] = arr.slice(-50);
+            }
           }
           if (Array.isArray(state.watch) && state.watch.length > 70) {
             const keepW = [];
@@ -5061,7 +5172,7 @@
             renderChrome();
             return;
           }
-          if (state.auth && state.user) {
+          if (state.auth && state.user) { try { seedDailyBotMemes(3); } catch {}
             if (typeof hydrateSavedIdbVideos === 'function') { try { hydrateSavedIdbVideos(); } catch {} }
             render();
             if (activeLightboxPostId) {
@@ -6833,9 +6944,9 @@
         draft.aud = 'friends';
       }
 
-      const APP_VERSION = '5.21.3-beta.1';
+      const APP_VERSION = '5.22.0-beta.1';
       const RELEASE_CHANNEL = 'beta';
-      const BUILD_ID = '2026.12.31-b74';
+      const BUILD_ID = '2026.12.31-b75';
       const LEGAL_PAGE_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/legal.html';
       // ---- v2.3.4 Share Demo Link, QR Code & Invite Onboarding ----
       const SHARE_SIGNUP_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html?start=signup';
@@ -7956,6 +8067,7 @@
       function openChangelog() {
         const h = document.getElementById('modalHost'); h.hidden = false;
         const items = [
+          ['v5.22.0-beta.1 Smooth Mobile Update & 2.2B Daily Funny Memes', 'Fixed iOS/Android lag & memory pressure by removing full-screen modal blur, softening heavy backdrop blurs to 6px, switching background bot saves from blocking save() to debounced saveSoon(), guarding bot pulses during scrolling, pruning Circle chats (<=50/room), and capping un-interacted feed posts (100). Also launched daily funny generated memes from the 2.2B bot pool — 3 fresh clean memes drop every day on Home Feed plus a new Post Funny Meme button in Settings.'],
           ['v5.21.3-beta.1 Diagnostic Stability & Battery Update', 'Full diagnostic audit across Sparzi Beta & Sparzi Admin: fixed missing cloudLiveTimer pause on background hide, added full audio/video/recording/save teardown on pagehide (stopReelPianoMusic, stopActiveProcMedia, activeRecTimer, flushPendingSave), and kept live cloud sync active inside Circles chat as well as Home Feed.'],
           ['v5.21.2-beta.1 Welcome Badge Brand Update', 'Updated the top Welcome screen pill badge from "OPEN BETA · v5.21.1-beta.1" to "Sparzi Technologies, Inc." in the same green pill styling.'],
           ['v5.21.1-beta.1 Share Sparzi Beta Modal Cleanup', 'Renamed "Share Sparzi Demo" to "Share Sparzi Beta" (including the native share sheet title) and removed the Android + iPhone Side-by-Side Link pill from the Share modal.'],
@@ -10495,10 +10607,21 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         const postId = `vpost-${nowTs}-${Math.floor(Math.random() * 9999)}`;
         let mode = forceType;
         if (!mode) {
-          const rot = ['video', 'photo', 'daily_human', 'anim_pic', 'proc_video', 'daily_human', 'proc_photo'];
+          const rot = ['daily_meme', 'video', 'photo', 'daily_human', 'daily_meme', 'anim_pic', 'proc_video', 'proc_photo'];
           const idx = Math.max(0, Math.floor(Number(state.vbotProcModeIdx || 0)));
           mode = rot[idx % rot.length];
           state.vbotProcModeIdx = idx + 1;
+        }
+        if (mode === 'daily_meme') {
+          const mIdx = Math.max(0, Math.floor(Number(state.vbotMemeIdx || 0)));
+          const tpl = DAILY_MEME_DECK[mIdx % DAILY_MEME_DECK.length];
+          state.vbotMemeIdx = mIdx + 1;
+          const label = new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+          const post = createBotMemePost(tpl, bot, nowTs, postId, label);
+          state.posts.unshift(post);
+          pruneVbotPosts();
+          if (!silent) toast(`😂 Funny daily meme from ${bot.displayName}!`);
+          return post;
         }
         if (mode === 'daily_human') {
           const hr = new Date().getHours();
@@ -10828,13 +10951,14 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           if (!state.auth || !state.user || !isBotNetworkActive()) return;
           if (document.visibilityState !== 'visible') return;
           if (document.body.classList.contains('in-chat') || document.body.classList.contains('in-live') || document.body.classList.contains('in-ai')) return;
+          if (typeof _lastScrollTs === 'number' && Date.now() - _lastScrollTs < 700) return;
           botNetworkStep++;
           let didUpdate = false;
           if (botNetworkStep % 3 === 1) didUpdate = Boolean(spawnVirtualBotEngagementOnMyPost(true));
           else if (botNetworkStep % 3 === 2) didUpdate = Boolean(spawnVirtualBotFriendRequest(true));
           else didUpdate = Boolean(spawnVirtualBotPost(true));
           if (didUpdate) {
-            save();
+            saveSoon();
             renderChrome();
           }
         }, 45000);
@@ -16818,7 +16942,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
                 <div class="row" style="gap:6px;flex-wrap:wrap;">
                   ${vs.active ? `<button id="vbWaveBtn" class="btn btn-s btn-sm grow" type="button">${setIco.bolt}<span>Trigger Activity Wave</span></button><button id="vbGoPubBtn" class="btn btn-p btn-sm grow" type="button">${setIco.rocket}<span>Go Public</span></button>` : `<button id="vbResumeBtn" class="btn btn-p btn-sm btn-w" type="button">Resume Pre-Public 2.2B Bots</button>`}
                 </div>
-                ${vs.active ? `<div class="row" style="gap:6px;"><button id="vbPhotoBtn" class="btn btn-s btn-sm grow" type="button">${setIco.cam}<span>Real Photo</span></button><button id="vbVideoBtn" class="btn btn-s btn-sm grow" type="button">${setIco.film}<span>3:00 Reel</span></button></div><div class="row" style="gap:6px;"><button id="vbProcPicBtn" class="btn btn-s btn-sm grow" type="button">${setIco.palette}<span>Next #1M Pic</span></button><button id="vbProcVidBtn" class="btn btn-s btn-sm grow" type="button">${setIco.reel}<span>3:00 #1M Reel</span></button></div>` : ''}`;
+                ${vs.active ? `<div class="row" style="gap:6px;"><button id="vbPhotoBtn" class="btn btn-s btn-sm grow" type="button">${setIco.cam}<span>Real Photo</span></button><button id="vbVideoBtn" class="btn btn-s btn-sm grow" type="button">${setIco.film}<span>3:00 Reel</span></button></div><div class="row" style="gap:6px;"><button id="vbProcPicBtn" class="btn btn-s btn-sm grow" type="button">${setIco.palette}<span>Next #1M Pic</span></button><button id="vbProcVidBtn" class="btn btn-s btn-sm grow" type="button">${setIco.reel}<span>3:00 #1M Reel</span></button></div><button id="vbMemeBtn" class="btn btn-s btn-sm btn-w" type="button">${ico.spark}<span>Post Funny Daily Meme</span></button>` : ''}`;
             })()}
           </section>
           <section class="card"><div class="rb"><h2 class="t-s s-hdr" style="color:var(--em-hi);">${sBadge(setIco.key,'rgba(251,191,36,0.16)','rgba(251,191,36,0.36)','rgba(245,158,11,0.13)','rgba(245,158,11,0.28)')}<span>Account Storage &amp; Recovery</span></h2><span class="pill ${hasCloudAuth()?'p-em':'p-w'}">${hasCloudAuth()?'CLOUD SYNCED':'LOCAL ONLY'}</span></div>
@@ -16989,6 +17113,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         const vbVideoBtn = vp.querySelector('#vbVideoBtn'); if (vbVideoBtn) vbVideoBtn.onclick = () => { spawnVirtualBotPost(false, 'video'); save(); render(); };
         const vbProcPicBtn = vp.querySelector('#vbProcPicBtn'); if (vbProcPicBtn) vbProcPicBtn.onclick = () => { spawnVirtualBotPost(false, 'proc_photo'); save(); render(); };
         const vbProcVidBtn = vp.querySelector('#vbProcVidBtn'); if (vbProcVidBtn) vbProcVidBtn.onclick = () => { spawnVirtualBotPost(false, 'proc_video'); save(); render(); };
+        const vbMemeBtn = vp.querySelector('#vbMemeBtn'); if (vbMemeBtn) vbMemeBtn.onclick = () => { spawnVirtualBotPost(false, 'daily_meme'); save(); render(); };
         const vbGoPubBtn = vp.querySelector('#vbGoPubBtn'); if (vbGoPubBtn) vbGoPubBtn.onclick = () => openGoPublicConfirmModal();
         const vbResumeBtn = vp.querySelector('#vbResumeBtn'); if (vbResumeBtn) vbResumeBtn.onclick = () => { s.botNetworkEnabled = true; s.autoBotReplies = true; startBotNetworkPulse(); save(); render(); toast('Pre-Public 2.2B virtual bot network resumed!'); };
         const updCtr = vp.querySelector('#updCtr'); if (updCtr) updCtr.onclick = openUpdateCenter;
@@ -20509,6 +20634,7 @@ I can still help right here with **safe post ideas, homework math, unit conversi
             const _sc = document.getElementById('aiScroll');
             if (_sc && _sc.querySelectorAll('.bub').length > 1) { try { render(); } catch {} }
           }
+          if (typeof seedDailyBotMemes === 'function') seedDailyBotMemes(3);
           syncDailyBotFeed(false);
           runCadenceChecks();
           if (!cadenceUiTimer) startCadenceUiTimer();
@@ -20525,6 +20651,7 @@ I can still help right here with **safe post ideas, homework math, unit conversi
       go = function(next) {
         _origGoDaily(next);
         if (next === 'home' && state.auth && state.user) {
+          if (typeof seedDailyBotMemes === 'function') seedDailyBotMemes(3);
           startBotNetworkPulse();
           startCadenceUiTimer();
           runCadenceChecks();
@@ -20536,6 +20663,9 @@ I can still help right here with **safe post ideas, homework math, unit conversi
           if (typeof stopCloudLiveSync === 'function') stopCloudLiveSync();
         }
       };
+
+      let _lastScrollTs = 0;
+      window.addEventListener('scroll', () => { _lastScrollTs = Date.now(); }, { passive: true, capture: true });
 
       // Clean background timer teardown on pagehide to prevent duplicate intervals & lag
       window.addEventListener('pagehide', () => {
