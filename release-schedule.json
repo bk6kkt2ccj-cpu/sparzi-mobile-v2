@@ -1,13 +1,13 @@
 {
   "app": "Sparzi Mobile Beta",
   "url": "https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html",
-  "currentVersion": "5.30.0-beta.1",
+  "currentVersion": "5.30.1-beta.1",
   "cadence": {
     "status": "on_demand",
     "note": "Managed and scheduled via Sparzi Admin v1.7.0 Releases console."
   },
   "lastUpdated": "2027-01-01",
-  "latestReleaseNotes": "v5.30.0-beta.1: Replaced static crossfade bot video slideshows with 19 real-life moving people videos matching each post activity, plus native iPad Beta adaptive sidebar layout, 2-column Watch grid, centered modals, Magic Keyboard shortcuts, and ipad.html launcher.",
+  "latestReleaseNotes": "v5.30.1-beta.1: Fixed sign-out bounce-back bug (persistent signed-out lock, synchronous flush on sign-out, full timer/observer cleanup, cross-tab sign-out sync, daily-feed async guard, URL cleanup, and bfcache pageshow protection).",
   "channel": "beta",
-  "version": "5.30.0-beta.1"
+  "version": "5.30.1-beta.1"
 }

@@ -3356,7 +3356,7 @@
   <div class="stage">
     <div id="frame" class="frame" role="application" aria-label="Sparzi Mobile 2.0">
       <header id="topbar" class="topbar" hidden></header>
-      <div id="demobar" class="demo-bar" hidden aria-hidden="true">BETA v5.30.0-beta.1 · Spark Engine v1.9</div>
+      <div id="demobar" class="demo-bar" hidden aria-hidden="true">BETA v5.30.1-beta.1 · Spark Engine v1.9</div>
       <div id="ptr" class="ptr" aria-live="polite" hidden><span class="ptr-pill"><span id="ptrRing" class="ptr-ring"><span id="ptrIco" class="ptr-ico" aria-hidden="true"><svg width="16" height="14" viewBox="0 0 120 104" aria-hidden="true"><defs><linearGradient id="ptrSbT" x1="0" y1="0" x2="1" y2="0.6"><stop offset="0%" stop-color="#00C6FF"/><stop offset="55%" stop-color="#0066FF"/><stop offset="100%" stop-color="#1CE84A"/></linearGradient><linearGradient id="ptrSgB" x1="0" y1="0.2" x2="1" y2="0.8"><stop offset="0%" stop-color="#0077FF"/><stop offset="50%" stop-color="#0CC43B"/><stop offset="100%" stop-color="#6BFF63"/></linearGradient></defs><path d="M92 24C80 12 46 10 27 25C16 33 17 48 31 54C42 58 63 59 73 63C66 49 48 48 42 42C37 37 44 29 59 29C71 29 83 32 90 36C96 31 95 27 92 24Z" fill="url(#ptrSbT)"/><path d="M25 78C39 92 73 94 92 78C103 68 101 52 85 46C73 41 53 41 44 37C51 52 70 53 77 60C82 65 75 74 59 74C46 74 34 70 26 65C20 71 21 75 25 78Z" fill="url(#ptrSgB)"/><path class="ptr-logo-star" d="M96 4 L99.5 16.5 L112 20 L99.5 23.5 L96 36 L92.5 23.5 L80 20 L92.5 16.5 Z"/></svg></span></span><span id="ptrTxt">Pull down to refresh…</span></span></div>
       <main id="vp" class="vp"></main>
       <nav id="tabbar" class="tabbar" aria-label="Primary tabs" hidden></nav>
@@ -3369,6 +3369,10 @@
   <script>
     (() => {
       const KEY = 'sparzi_mobile_v2_preview_state';
+      const SIGNED_OUT_KEY = 'sparzi_signed_out_v1';
+      const markSignedOutFlag = () => { try { localStorage.setItem(SIGNED_OUT_KEY, String(Date.now())); } catch {} };
+      const clearSignedOutFlag = () => { try { localStorage.removeItem(SIGNED_OUT_KEY); } catch {} };
+      const isSignedOutFlagSet = () => { try { return Boolean(localStorage.getItem(SIGNED_OUT_KEY)); } catch { return false; } };
       // ---- v2.2.6 Account Vault (PBKDF2-SHA256 local + Supabase Cloud Auth ready) ----
       const ACCT_KEY = 'sparzi_mobile_v2_accounts_v1';
       const CLOUD_KEY_OVERRIDE = 'sparzi_mobile_v2_cloud_cfg_v1';
@@ -3533,21 +3537,27 @@
         if (hasCloudAuth() && state.cloudToken && curUser.cloudBacked && typeof cloudPatchProfile === 'function') {
           try { await cloudPatchProfile({ is_deactivated: true, deactivated_at: new Date().toISOString() }); } catch {}
         }
-        stopInstantCamera(); pauseAllVideos(); cloudLogout();
-        if (typeof mlSaveTimer !== 'undefined' && mlSaveTimer) { clearTimeout(mlSaveTimer); mlSaveTimer = null; }
-        closeFullScreenReels(); clearInterval(playTimer); clearInterval(liveTimer); liveTimer = null; clearFriendTimers(); clearBotTimers(); clearBotNetworkTimer(); resetEndlessSession();
+        try { markSignedOutFlag(); } catch {}
+        try { stopInstantCamera(); } catch {}
+        try { pauseAllVideos(); } catch {}
+        try { state.cloudToken = null; state.cloudRefreshToken = null; cloudLogout(); } catch {}
+        try { if (typeof stopAllSignedInTimers === 'function') stopAllSignedInTimers(); } catch {}
+        try { if (typeof mlSaveTimer !== 'undefined' && mlSaveTimer) { clearTimeout(mlSaveTimer); mlSaveTimer = null; } } catch {}
+        try { closeFullScreenReels(); clearInterval(playTimer); clearInterval(liveTimer); liveTimer = null; clearFriendTimers(); clearBotTimers(); clearBotNetworkTimer(); resetEndlessSession(); } catch {}
         closeModal(); toastEl.classList.remove('chat'); document.body.classList.remove('in-chat','in-live','in-ai','kb-open'); if (typeof resetDockCompact === 'function') resetDockCompact();
         cleanupDraftMedia(draft.media);
         chatDraftText=''; keepChatFocus=false; fbDraftText=''; fbDraftRating=0; fbDraftCat='Feature'; actFeedCollapsed=false;
         invitedSignup=false; activeLightboxPostId=null; openSparks={}; infLoading=false;
         draft={ body:'', aud:'circles', cid:'c-build', tone:'none', tags:'', pollOn:false, pq:'', po1:'', po2:'', media:null, alt:'', postToReels:true };
         liveDraft={ title:'', cid:'c-build', tone:'cafe', aud:'circles', caps:true, shield:true };
-        state.auth=false; state.user=null; state.typingConv=null;
+        state.auth=false; state.user=null; state.typingConv=null; state.cloudToken=null; state.cloudRefreshToken=null;
         state.playingId=null; state.selConv=null; state.selCircle=null; state.selProfile=null; state.selLive=null;
         if (typeof msAnthemPlaying !== 'undefined') msAnthemPlaying = false;
         if (typeof msgSelectMode !== 'undefined') { msgSelectMode = false; msgSelectedIds.clear(); }
         state.tab='home'; state.peopleQuery=''; state.peopleTab='all'; state.sparkLens=null; state.myActFilter='all';
         go('welcome');
+        try { save(); } catch {}
+        if (syncChan) { try { syncChan.postMessage({ type: 'signed_out', from: TAB_ID, ts: Date.now() }); } catch {} }
         toast(`Account @${h || 'account'} deactivated — log back in anytime to reactivate.`);
       }
       function openDeactivateModal() {
@@ -5471,6 +5481,17 @@
             merged.videoVersion = '5.7.0-real-v1';
             try { localStorage.setItem(KEY, JSON.stringify(merged)); } catch {}
           }
+          if (isSignedOutFlagSet()) {
+            merged.auth = false;
+            merged.user = null;
+            merged.cloudToken = null;
+            merged.cloudRefreshToken = null;
+            merged.screen = 'welcome';
+            merged.selConv = null;
+            merged.selCircle = null;
+            merged.selLive = null;
+            merged.selProfile = null;
+          }
           return merged;
         } catch { return base; }
       })();
@@ -5650,6 +5671,8 @@
               } catch {}
             }
           }
+          if (_saveTimer) { clearTimeout(_saveTimer); _saveTimer = null; }
+          _saveDirty = false;
           scheduleVaultSnapshot();
           if (syncChan) { try { syncChan.postMessage({ type: 'sync', from: TAB_ID, ts: Date.now() }); } catch {} }
         } catch {}
@@ -5660,6 +5683,14 @@
           if (!raw) return;
           const inc = JSON.parse(raw);
           if (!inc || typeof inc !== 'object') return;
+          if (inc.auth === false || isSignedOutFlagSet()) {
+            if (state.auth || state.user) {
+              if (typeof signOutOfBeta === 'function') { signOutOfBeta({ silent: true, fromSync: true }); return; }
+              state.auth = false; state.user = null; state.cloudToken = null; state.cloudRefreshToken = null; state.screen = 'welcome';
+              render();
+            }
+            return;
+          }
           const activeEl = document.activeElement;
           const isTyping = activeEl && (activeEl.tagName === 'INPUT' || activeEl.tagName === 'TEXTAREA');
           const curDraftId = isTyping ? (activeEl.id || activeEl.getAttribute('data-ci') || '') : '';
@@ -5715,10 +5746,18 @@
             try { toast(`New Sparzi update v${rel.version}: ${rel.title}`); } catch {}
             return;
           }
+          if (ev && ev.data && ev.data.type === 'signed_out' && ev.data.from !== TAB_ID) {
+            if (typeof signOutOfBeta === 'function') signOutOfBeta({ silent: true, fromSync: true });
+            return;
+          }
           if (ev && ev.data && ev.data.type === 'sync' && ev.data.from !== TAB_ID) applyExternalSync();
         };
       }
       window.addEventListener('storage', (ev) => {
+        if (ev.key === SIGNED_OUT_KEY && ev.newValue) {
+          if (typeof signOutOfBeta === 'function') signOutOfBeta({ silent: true, fromSync: true });
+          return;
+        }
         if (ev.key === KEY && ev.newValue) applyExternalSync();
       });
       function mediaHtml(m) {
@@ -7508,9 +7547,9 @@
         draft.aud = 'friends';
       }
 
-      const APP_VERSION = '5.30.0-beta.1';
+      const APP_VERSION = '5.30.1-beta.1';
       const RELEASE_CHANNEL = 'beta';
-      const BUILD_ID = '2027.01.01-b88';
+      const BUILD_ID = '2027.01.01-b89';
       const LEGAL_PAGE_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/legal.html';
       // ---- v2.3.4 Share Demo Link, QR Code & Invite Onboarding ----
       const SHARE_SIGNUP_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html?start=signup';
@@ -8637,6 +8676,7 @@
       function openChangelog() {
         const h = document.getElementById('modalHost'); h.hidden = false;
         const items = [
+          ['v5.30.1-beta.1 Sign-Out Bug Fix Update', 'Fixed the sign-out bounce-back bug across iPhone, iPad, Android, and multiple tabs: added a persistent signed-out lock flag, flushed sign-out synchronously instead of waiting on a delayed save, cancelled all background bot/cadence/sync/vault timers on sign-out, mirrored sign-out across open tabs & Safari/Home Screen windows, guarded in-flight daily feed fetches from re-rendering signed-out views, cleared stale URL/history parameters, and added bfcache protection on pageshow.'],
           ['v5.30.0-beta.1 Real-Motion People Videos & iPad Beta', 'Replaced all static crossfade bot video slideshows (and shrunk ~270 MB of media down to ~20 MB for instant mobile playback) with 19 real-life moving people videos performing each exact post activity (beach run, roller skating, guitar sing-along, snow sledding, ice cream walk, outdoor dinner, bowling, park bike ride, dog fetch, beach bonfire, barista latte art, skateboarding, wood-fired pizza baking, home workout, DJ vinyl mixing, street taco prep, basketball pickup, and plant watering). Added native iPad Beta layout with iPadOS detection, left navigation rail/sidebar, 2-column Watch grid, 4-column badges, centered popover modals, Magic Keyboard shortcuts (Cmd+1–5 / Esc), and ipad.html launcher.'],
           ['v5.29.0-beta.1 Profile Background Color Theme Picker', 'Added a compact Theme pill right in the My Space (profile) top bar between the sparzi. logo and the Sierra AI bubble. Pick from 8 curated page background color themes (Classic, Ocean Deep, Forest Pine, Sunset Plum, Soft Lavender, Carbon Black, Sky Breeze, Warm Cream) or any custom color to restyle every page, top bar, bottom bar, and dock instantly. Synced with Settings & Privacy → Appearance.'],
           ['v5.28.0-beta.1 Live Admin Update Center Receiver', 'Connected Sparzi Beta Update Center & Check for Updates to Sparzi Admin v1.7.0 Releases (shared storage, BroadcastChannel live push alerts, and release-schedule.json checks) so scheduled and pushed bug fixes, speed updates, and crash patches appear instantly.'],
@@ -9719,25 +9759,92 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         h.querySelector('#mbg').onclick = (e) => { if (e.target.id === 'mbg') closeModal(); };
       }
 
-      function signOutOfBeta() {
-        stopInstantCamera(); pauseAllVideos(); stopActiveProcMedia(); stopReelPianoMusic();
-        persistActiveAccountSnapshot(); cloudLogout();
-        if (typeof stopCloudLiveSync === 'function') stopCloudLiveSync();
-        if (typeof mlSaveTimer !== 'undefined' && mlSaveTimer) { clearTimeout(mlSaveTimer); mlSaveTimer = null; }
-        closeFullScreenReels(); clearInterval(playTimer); clearInterval(liveTimer); liveTimer = null; clearFriendTimers(); clearBotTimers(); clearBotNetworkTimer(); resetEndlessSession();
-        closeModal(); toastEl.classList.remove('chat'); document.body.classList.remove('in-chat','in-live','in-ai','kb-open'); if (typeof resetDockCompact === 'function') resetDockCompact();
-        cleanupDraftMedia(draft.media);
-        chatDraftText = ''; keepChatFocus = false; fbDraftText = ''; fbDraftRating = 0; fbDraftCat = 'Feature'; actFeedCollapsed = false;
-        invitedSignup = false; activeLightboxPostId = null; openSparks = {}; infLoading = false;
-        draft = { body:'', aud:'circles', cid:'c-build', tone:'none', tags:'', pollOn:false, pq:'', po1:'', po2:'', media:null, alt:'', postToReels:true };
-        liveDraft = { title:'', cid:'c-build', tone:'cafe', aud:'circles', caps:true, shield:true };
-        state.auth = false; state.user = null; state.typingConv = null;
-        state.playingId = null; state.selConv = null; state.selCircle = null; state.selProfile = null; state.selLive = null;
-        if (typeof msAnthemPlaying !== 'undefined') msAnthemPlaying = false;
-        if (typeof msgSelectMode !== 'undefined') { msgSelectMode = false; msgSelectedIds.clear(); }
-        state.tab = 'home'; state.peopleQuery = ''; state.peopleTab = 'all'; state.sparkLens = null; state.myActFilter = 'all';
-        try { if (typeof resetSierraChat === 'function') resetSierraChat({ persist: true }); } catch {}
-        go('welcome'); toast('Signed out');
+      let _signingOut = false;
+      function stopAllSignedInTimers() {
+        try { if (typeof _saveTimer !== 'undefined' && _saveTimer) { clearTimeout(_saveTimer); _saveTimer = null; } _saveDirty = false; } catch {}
+        try { if (typeof _vaultSnapTimer !== 'undefined' && _vaultSnapTimer) { clearTimeout(_vaultSnapTimer); _vaultSnapTimer = null; } _vaultSnapDirty = false; } catch {}
+        try { if (typeof mlSaveTimer !== 'undefined' && mlSaveTimer) { clearTimeout(mlSaveTimer); mlSaveTimer = null; } } catch {}
+        try { if (typeof playTimer !== 'undefined' && playTimer) { clearInterval(playTimer); playTimer = null; } } catch {}
+        try { if (typeof liveTimer !== 'undefined' && liveTimer) { clearInterval(liveTimer); liveTimer = null; } } catch {}
+        try { if (typeof cadenceUiTimer !== 'undefined' && cadenceUiTimer) { clearInterval(cadenceUiTimer); cadenceUiTimer = null; } } catch {}
+        try { if (typeof botNetworkTimer !== 'undefined' && botNetworkTimer) { clearInterval(botNetworkTimer); botNetworkTimer = null; } } catch {}
+        try { if (typeof dailySyncTimer !== 'undefined' && dailySyncTimer) { clearInterval(dailySyncTimer); dailySyncTimer = null; } } catch {}
+        try { if (typeof scrubTimer !== 'undefined' && scrubTimer) { clearInterval(scrubTimer); scrubTimer = null; } } catch {}
+        try { if (typeof activeRecTimer !== 'undefined' && activeRecTimer) { clearInterval(activeRecTimer); activeRecTimer = null; } } catch {}
+        try { if (typeof sierraReplyTimer !== 'undefined' && sierraReplyTimer) { clearTimeout(sierraReplyTimer); sierraReplyTimer = null; } } catch {}
+        try { if (typeof ai2SearchDebounce !== 'undefined' && ai2SearchDebounce) { clearTimeout(ai2SearchDebounce); ai2SearchDebounce = null; } } catch {}
+        try { if (typeof _fqDebounce !== 'undefined' && _fqDebounce) { clearTimeout(_fqDebounce); _fqDebounce = null; } } catch {}
+        try { if (typeof stopCloudLiveSync === 'function') stopCloudLiveSync(); } catch {}
+        try { if (typeof clearFriendTimers === 'function') clearFriendTimers(); } catch {}
+        try { if (typeof clearBotTimers === 'function') clearBotTimers(); } catch {}
+        try { if (typeof clearBotNetworkTimer === 'function') clearBotNetworkTimer(); } catch {}
+        try { if (typeof disconnectFeedObservers === 'function') disconnectFeedObservers(); } catch {}
+        try { if (typeof disconnectWatchObserver === 'function') disconnectWatchObserver(); } catch {}
+      }
+
+      function signOutOfBeta(opts = {}) {
+        if (_signingOut) return;
+        _signingOut = true;
+        const silent = Boolean(opts && opts.silent);
+        const fromSync = Boolean(opts && opts.fromSync);
+        try {
+          // 1. Lock signed-out state FIRST so no reload/bfcache/other tab can bounce back in
+          markSignedOutFlag();
+          // 2. Persist current custom account snapshot before clearing user (only if initiated locally)
+          if (!fromSync && state.auth && state.user) {
+            try { persistActiveAccountSnapshot(); } catch {}
+          }
+          // 3. Stop media & every background timer/observer/pending save
+          try { stopInstantCamera(); } catch {}
+          try { pauseAllVideos(); } catch {}
+          try { stopActiveProcMedia(); } catch {}
+          try { stopReelPianoMusic(); } catch {}
+          try { closeFullScreenReels(); } catch {}
+          try { resetEndlessSession(); } catch {}
+          stopAllSignedInTimers();
+          // 4. Clear cloud auth tokens & call remote logout safely
+          const hadCloudToken = Boolean(state.cloudToken);
+          if (!fromSync && hadCloudToken) {
+            try { cloudLogout(); } catch {}
+          }
+          state.cloudToken = null;
+          state.cloudRefreshToken = null;
+          // 5. Reset transient UI & draft state
+          try { closeModal(); } catch {}
+          try { toastEl.classList.remove('chat'); document.body.classList.remove('in-chat','in-live','in-ai','kb-open'); } catch {}
+          try { if (typeof resetDockCompact === 'function') resetDockCompact(); } catch {}
+          try { cleanupDraftMedia(draft.media); } catch {}
+          chatDraftText = ''; keepChatFocus = false; fbDraftText = ''; fbDraftRating = 0; fbDraftCat = 'Feature'; actFeedCollapsed = false;
+          invitedSignup = false; activeLightboxPostId = null; openSparks = {}; infLoading = false;
+          draft = { body:'', aud:'circles', cid:'c-build', tone:'none', tags:'', pollOn:false, pq:'', po1:'', po2:'', media:null, alt:'', postToReels:true };
+          liveDraft = { title:'', cid:'c-build', tone:'cafe', aud:'circles', caps:true, shield:true };
+          state.auth = false; state.user = null; state.typingConv = null;
+          state.playingId = null; state.selConv = null; state.selCircle = null; state.selProfile = null; state.selLive = null;
+          if (typeof msAnthemPlaying !== 'undefined') msAnthemPlaying = false;
+          if (typeof msgSelectMode !== 'undefined') { msgSelectMode = false; msgSelectedIds.clear(); }
+          state.tab = 'home'; state.peopleQuery = ''; state.peopleTab = 'all'; state.sparkLens = null; state.myActFilter = 'all';
+          try { if (typeof resetSierraChat === 'function') resetSierraChat({ persist: false }); } catch {}
+          // 6. Clean stale query params (like ?start=signup) while keeping safe platform hint
+          try {
+            if (window.history && typeof window.history.replaceState === 'function') {
+              const qp = new URLSearchParams(location.search);
+              const plat = qp.get('platform');
+              const cleanUrl = location.pathname + (plat && ['ipad','android','ios'].includes(plat) ? `?platform=${plat}` : '');
+              window.history.replaceState({ sparziSignedOut: true }, '', cleanUrl);
+            }
+          } catch {}
+          // 7. Navigate to Welcome and flush signed-out state SYNCHRONOUSLY to localStorage
+          state.screen = 'welcome';
+          try { render(); } catch {}
+          try { save(); } catch {}
+          // 8. Notify other open tabs/windows immediately
+          if (!fromSync && syncChan) {
+            try { syncChan.postMessage({ type: 'signed_out', from: TAB_ID, ts: Date.now() }); } catch {}
+          }
+          if (!silent) toast('Signed out');
+        } finally {
+          _signingOut = false;
+        }
       }
 
       // ---- v5.29.0-beta.1 App-Wide Background Color Themes & Profile Topbar Picker ----
@@ -10349,6 +10456,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
               isCustomAccount: true, cloudBacked,
               termsAccepted: true, termsVersion: TERMS_VERSION, termsAcceptedAt: new Date().toISOString()
             };
+            clearSignedOutFlag();
             state.auth = true;
             applyAge(age);
             if (parentControls) {
@@ -10457,6 +10565,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
               });
               saveOsCredential(state.user.handle || h, pw, state.user.displayName || h);
               requestPersistentPwaStorage();
+              clearSignedOutFlag();
               state.auth = true;
               loginAttempts = 0;
               startFreshVideoSession(state.user);
@@ -10489,6 +10598,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
             applyAccountSnapshot(rec.snapshot);
             saveOsCredential(matchedKey || h, pw, state.user?.displayName || h);
             requestPersistentPwaStorage();
+            clearSignedOutFlag();
             state.auth = true;
             startFreshVideoSession(state.user);
             go('home');
@@ -10504,7 +10614,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         lpw.onkeydown = (ev) => { if (ev.key === 'Enter') { ev.preventDefault(); doLogin(ev); } };
         vp.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{
           const p = PERSONAS.find(x=>x.id===b.getAttribute('data-p'));
-          if(p){ const ph = String(p.handle||'').toLowerCase(); const wasD = isHandleDeactivated(ph); if (wasD) state.deactivatedHandles = state.deactivatedHandles.filter(x => x !== ph); state.user=Object.assign({},p); state.auth=true; applyAge(p.ageBand); startFreshVideoSession(state.user); go('home'); toast(wasD ? `Welcome back, ${p.displayName}! Account reactivated.` : `${p.displayName} · ${getUserCustomAlgorithm(p).shortName} loaded!`); }
+          if(p){ clearSignedOutFlag(); const ph = String(p.handle||'').toLowerCase(); const wasD = isHandleDeactivated(ph); if (wasD) state.deactivatedHandles = state.deactivatedHandles.filter(x => x !== ph); state.user=Object.assign({},p); state.auth=true; applyAge(p.ageBand); startFreshVideoSession(state.user); go('home'); toast(wasD ? `Welcome back, ${p.displayName}! Account reactivated.` : `${p.displayName} · ${getUserCustomAlgorithm(p).shortName} loaded!`); }
         });
       }
 
@@ -21403,7 +21513,15 @@ I can still help right here with **safe post ideas, homework math, unit conversi
       _syncStandaloneCls();
       let _reszRaf = 0; window.addEventListener('resize', () => { if (_reszRaf) return; _reszRaf = requestAnimationFrame(() => { _reszRaf = 0; _syncStandaloneCls(); if (typeof syncViewport === 'function') syncViewport(); }); }, { passive: true });
       window.addEventListener('orientationchange', () => setTimeout(() => { _syncStandaloneCls(); if (typeof syncViewport === 'function') syncViewport(); }, 250));
-      window.addEventListener('pageshow', () => { _syncStandaloneCls(); if (typeof syncViewport === 'function') { syncViewport(); setTimeout(syncViewport, 500); setTimeout(syncViewport, 1000); } });
+      window.addEventListener('pageshow', (ev) => {
+        _syncStandaloneCls();
+        if (isSignedOutFlagSet() && (state.auth || state.user || (ev && ev.persisted))) {
+          state.auth = false; state.user = null; state.cloudToken = null; state.cloudRefreshToken = null; state.screen = 'welcome';
+          try { if (typeof stopAllSignedInTimers === 'function') stopAllSignedInTimers(); } catch {}
+          try { render(); } catch {}
+        }
+        if (typeof syncViewport === 'function') { syncViewport(); setTimeout(syncViewport, 500); setTimeout(syncViewport, 1000); }
+      });
       const isStandalone = () => (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
       window.addEventListener('beforeinstallprompt', (e) => {
         e.preventDefault();
@@ -21648,6 +21766,7 @@ I can still help right here with **safe post ideas, homework math, unit conversi
       let dailySyncBusy = false;
       function syncDailyBotFeed(manual = false) {
         if (dailySyncBusy) return;
+        if (!state.auth || !state.user || isSignedOutFlagSet()) return;
         if (!state.settings.autoDailyUpdates && !manual) return;
         dailySyncBusy = true;
         // 1. Apply deterministic local edition immediately (and yesterday's latest if before 6am so feed is always fresh!)
@@ -21658,13 +21777,14 @@ I can still help right here with **safe post ideas, homework math, unit conversi
           localAdded += applyDailyEdition(buildLocalDailyEdition(yday), { force: manual });
         }
         localAdded += applyDailyEdition(buildLocalDailyEdition(nowLocal), { force: manual });
-        if (localAdded > 0 && state.screen === 'home') render();
+        if (localAdded > 0 && state.auth && state.user && state.screen === 'home') render();
         // 2. Also fetch ./daily-feed.json (updated 4x daily by GitHub Actions on gh-pages)
         if (location.protocol === 'http:' || location.protocol === 'https:') {
           fetchWithTimeout('./daily-feed.json?t=' + Math.floor(Date.now() / 60000), { cache: 'no-store' }, 6000)
             .then(r => r.ok ? r.json() : null)
             .then(data => {
               dailySyncBusy = false;
+              if (!state.auth || !state.user || isSignedOutFlagSet()) return;
               let remoteAdded = 0;
               if (data && data.schemaVersion === '1.0' && Array.isArray(data.slots)) {
                 remoteAdded = applyDailyEdition(data, { force: manual });
@@ -21679,11 +21799,11 @@ I can still help right here with **safe post ideas, homework math, unit conversi
             })
             .catch(() => {
               dailySyncBusy = false;
-              if (manual) toast(localAdded > 0 ? `Added ${localAdded} daily bot updates!` : 'Today’s local bot feed is up to date.');
+              if (manual && state.auth && state.user) toast(localAdded > 0 ? `Added ${localAdded} daily bot updates!` : 'Today’s local bot feed is up to date.');
             });
         } else {
           dailySyncBusy = false;
-          if (manual) toast(localAdded > 0 ? `Added ${localAdded} daily bot updates!` : 'Today’s local bot feed is up to date.');
+          if (manual && state.auth && state.user) toast(localAdded > 0 ? `Added ${localAdded} daily bot updates!` : 'Today’s local bot feed is up to date.');
         }
       }
       window.addEventListener('beforeunload', () => { try { if (typeof resetSierraChat === 'function') resetSierraChat({ persist: true }); flushPendingSave(); } catch {} });
