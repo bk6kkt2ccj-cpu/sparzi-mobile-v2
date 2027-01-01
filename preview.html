@@ -1635,7 +1635,7 @@
       display: flex; align-items: center; gap: 7px; padding: 8px 12px;
       background: var(--card); border-bottom: 1px solid var(--b-sub); flex-shrink: 0;
     }
-    body.in-ai .vp { overflow: hidden; }
+    body.in-ai .vp { overflow: hidden !important; overflow-y: hidden !important; overscroll-behavior: none !important; }
     body.in-ai .tabbar { display: none !important; }
     body.in-ai .toast.chat { bottom: calc(76px + env(safe-area-inset-bottom)); }
     body.kb-open.in-ai .toast.chat { bottom: 68px; }
@@ -3316,7 +3316,7 @@
   <div class="stage">
     <div id="frame" class="frame" role="application" aria-label="Sparzi Mobile 2.0">
       <header id="topbar" class="topbar" hidden></header>
-      <div id="demobar" class="demo-bar" hidden aria-hidden="true">BETA v5.30.4-beta.1 · Spark Engine v1.9</div>
+      <div id="demobar" class="demo-bar" hidden aria-hidden="true">BETA v5.30.5-beta.1 · Spark Engine v1.9</div>
       <div id="ptr" class="ptr" aria-live="polite" hidden><span class="ptr-pill"><span id="ptrRing" class="ptr-ring"><span id="ptrIco" class="ptr-ico" aria-hidden="true"><svg width="20" height="18" viewBox="0 0 120 104" aria-hidden="true"><defs><linearGradient id="ptrSbT" x1="0" y1="0" x2="1" y2="0.6"><stop offset="0%" stop-color="#00C6FF"/><stop offset="55%" stop-color="#0066FF"/><stop offset="100%" stop-color="#1CE84A"/></linearGradient><linearGradient id="ptrSgB" x1="0" y1="0.2" x2="1" y2="0.8"><stop offset="0%" stop-color="#0077FF"/><stop offset="50%" stop-color="#0CC43B"/><stop offset="100%" stop-color="#6BFF63"/></linearGradient></defs><path d="M92 24C80 12 46 10 27 25C16 33 17 48 31 54C42 58 63 59 73 63C66 49 48 48 42 42C37 37 44 29 59 29C71 29 83 32 90 36C96 31 95 27 92 24Z" fill="url(#ptrSbT)"/><path d="M25 78C39 92 73 94 92 78C103 68 101 52 85 46C73 41 53 41 44 37C51 52 70 53 77 60C82 65 75 74 59 74C46 74 34 70 26 65C20 71 21 75 25 78Z" fill="url(#ptrSgB)"/><path class="ptr-logo-star" d="M96 4 L99.5 16.5 L112 20 L99.5 23.5 L96 36 L92.5 23.5 L80 20 L92.5 16.5 Z"/></svg></span></span><span id="ptrTxt">Release to refresh</span></span></div>
       <main id="vp" class="vp"></main>
       <nav id="tabbar" class="tabbar" aria-label="Primary tabs" hidden></nav>
@@ -7507,9 +7507,9 @@
         draft.aud = 'friends';
       }
 
-      const APP_VERSION = '5.30.4-beta.1';
+      const APP_VERSION = '5.30.5-beta.1';
       const RELEASE_CHANNEL = 'beta';
-      const BUILD_ID = '2027.01.01-b92';
+      const BUILD_ID = '2027.01.01-b93';
       const LEGAL_PAGE_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/legal.html';
       // ---- v2.3.4 Share Demo Link, QR Code & Invite Onboarding ----
       const SHARE_SIGNUP_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html?start=signup';
@@ -8588,13 +8588,23 @@
           if (typeof resetDockCompact === 'function') resetDockCompact();
         });
       }
+      function sierraDefaultGreeting() {
+        return { id: 'ai-0', role: 'ai', text: "Hey! I'm Sierra AI, your creative, youth-safe virtual helper. Ask me post ideas, hashtags, Circle picks, and video ideas.", time: 'Now' };
+      }
+      function ensureAiMsgs() {
+        if (typeof state === 'undefined' || !state) return [sierraDefaultGreeting()];
+        if (!Array.isArray(state.aiMsgs)) state.aiMsgs = [];
+        state.aiMsgs = state.aiMsgs.filter(m => m && typeof m === 'object' && typeof m.text === 'string');
+        if (!state.aiMsgs.length) state.aiMsgs = [sierraDefaultGreeting()];
+        return state.aiMsgs;
+      }
       function resetSierraChat(opts = {}) {
         const { persist = true } = opts;
         try { if (typeof _sierraActiveStream !== 'undefined') _sierraActiveStream = null; } catch {}
         try { if (typeof stopAllSierraTimers === 'function') stopAllSierraTimers(); } catch {}
         try { if (typeof setSierraBubbleState === 'function') setSierraBubbleState('idle'); } catch {}
         if (typeof state !== 'undefined' && state) {
-          state.aiMsgs = [freshState().aiMsgs[0]];
+          state.aiMsgs = [sierraDefaultGreeting()];
           if (persist) {
             try { save(); } catch {}
           }
@@ -8604,6 +8614,20 @@
         closeFullScreenReels();
         releaseVideosIn(document.getElementById('vp'));
         pauseAllVideos();
+        if (typeof stopPtrSpring === 'function') stopPtrSpring();
+        if (typeof ptrBusy !== 'undefined' && ptrBusy) ptrBusy = false;
+        const _ptrNav = document.getElementById('ptr');
+        if (_ptrNav) {
+          _ptrNav.hidden = true;
+          _ptrNav.style.transform = '';
+          _ptrNav.style.opacity = '';
+          _ptrNav.classList.remove('pulling', 'ready', 'loading', 'closing');
+          const _ppNav = _ptrNav.querySelector('.ptr-pill');
+          if (_ppNav) _ppNav.style.transform = '';
+        }
+        const _frNav = document.getElementById('frame');
+        if (_frNav) { _frNav.style.setProperty('--ptr-y', '0px'); _frNav.style.setProperty('--ptr-p', '0'); }
+        document.body.classList.remove('ptr-dragging', 'ptr-active');
         if (['home','watch','create','circles','my_space'].includes(next)) state.tab = next;
         if (next !== 'messages') { state.selConv = null; chatDraftText = ''; keepChatFocus = false; if (typeof msgSelectMode !== 'undefined') { msgSelectMode = false; msgSelectedIds.clear(); } document.body.classList.remove('in-chat', 'kb-open'); }
         if (next !== 'circles') state.selCircle = null;
@@ -8613,6 +8637,10 @@
           document.body.classList.remove('in-ai');
           if (state.screen === 'ai' && typeof resetSierraChat === 'function') resetSierraChat({ persist: true });
           else if (typeof stopAllSierraTimers === 'function') stopAllSierraTimers();
+        } else if (state.screen !== 'ai') {
+          if (typeof stopAllSierraTimers === 'function') stopAllSierraTimers();
+          if (typeof setSierraBubbleState === 'function') setSierraBubbleState('idle');
+          ensureAiMsgs();
         }
         if (next !== 'home') {
           const vpEl = document.getElementById('vp');
@@ -8636,6 +8664,7 @@
       function openChangelog() {
         const h = document.getElementById('modalHost'); h.hidden = false;
         const items = [
+          ['v5.30.5-beta.1 Sierra AI Loading & Stability Bug Fix', 'Fixed multiple Sierra AI loading and layout issues: locked outer viewport scrolling in Sierra AI (body.in-ai .vp) to stop double-scroll/layout glitches on iOS & Android, fixed long replies getting clipped behind the Ask bar (Google Maps/Copy/suggestion chips always stay visible), cleared Home Feed pull-to-refresh overlays cleanly when opening Sierra AI, added lightweight ensureAiMsgs() / sierraDefaultGreeting() guards so Sierra AI never opens blank or clones freshState() on reset, wrapped reply generation in try/catch to prevent stuck typing spinners, improved visibility resume recovery, and added type="text" enterkeyhint="send" for smoother mobile keyboards.'],
           ['v5.30.4-beta.1 Seamless Unified Spring Home Feed Refresh', 'Rebuilt Home Feed pull-to-refresh on a single damped rAF spring engine (keeping the sapphire Sparzi logo tile and clean “Release to refresh” pill). Carries your exact release position into the 72px hold with zero jump, prepends fresh cards directly into #feedStream without tearing down the composer/Live rail/videos, defers save() until after settle, drives pill and feed on one synchronized frame, smooths the bounce-back curve (72px → ~-14px → ~3px → 0px in ~680ms) so the composer never clips harshly under the header, adds cohesive card reveals, smooth mid-drag push-back, and cleans up legacy conflicting CSS.'],
           ['v5.30.3-beta.1 Extra-Bouncy Elastic Home Feed Refresh', 'Boosted pull-to-refresh spring-bounce physics across the Home Feed and app (88px → -32px → 21px → -12px → 6.5px → -3px → 1.2px → 0px), added squash-and-stretch logo hop & elastic pill drop/exit, enhanced rubber-band pull travel (118px), boosted fresh feed card cascade bounce, and guarded mid-bounce re-pulls and vertical drags starting over the Live rail so refreshing always feels bouncy and silky smooth.'],
           ['v5.30.2-beta.1 Ultra-Smooth Spring-Bounce Refresh & App Logo', 'Upgraded pull-to-refresh with a crisp rounded Sparzi sapphire app logo tile and clean “Release to refresh” label, richer multi-oscillation spring-bounce physics (72px → -22px → 14px → -7.5px → 3.5px → 0px), removed the forced reflow, guarded double-pulls and added a safety unlock timer so refresh never freezes, and enabled smooth pull-to-refresh across My Space too.'],
@@ -20469,8 +20498,11 @@ I can still help right here with **safe post ideas, homework math, unit conversi
       }
 
       function rAi(vp) {
-        if (Array.isArray(state.aiMsgs)) state.aiMsgs.forEach(m => { if (!m || m.role !== 'ai' || typeof m.text !== 'string') return; if (m.text.includes('Spark AI')) m.text = m.text.replace(/Spark AI/g, 'Sierra AI'); if (m.id === 'ai-0') { m.text = "Hey! I'm Sierra AI, your creative, youth-safe virtual helper. Ask me post ideas, hashtags, Circle picks, and video ideas."; m.time = 'Now'; } });
-        ensureSparkSearchMl();
+        if (!vp) return;
+        const msgsInit = ensureAiMsgs();
+        msgsInit.forEach(m => { if (!m || m.role !== 'ai' || typeof m.text !== 'string') return; if (m.text.includes('Spark AI')) m.text = m.text.replace(/Spark AI/g, 'Sierra AI'); if (m.id === 'ai-0') { m.text = sierraDefaultGreeting().text; m.time = 'Now'; } });
+        try { ensureSparkSearchMl(); } catch {}
+        try { ensureSierraMemory(); } catch {}
 
         vp.innerHTML = `<div class="chat-wrap">
           <div class="ai2-hdr">
@@ -20489,7 +20521,7 @@ I can still help right here with **safe post ideas, homework math, unit conversi
           <div id="aiScroll" class="ai5-chat-box" aria-label="Ask Sierra AI Conversation"></div>
 
           <div id="aiDock" class="ai-dock">
-            <input id="aiInp" class="inp" value="" placeholder="Ask Sierra AI…" autocomplete="off" style="min-height:44px;border-radius:999px;font-size:16px;padding:10px 14px;flex:1;min-width:0;"/>
+            <input id="aiInp" type="text" enterkeyhint="send" class="inp" value="" placeholder="Ask Sierra AI…" autocomplete="off" style="min-height:44px;border-radius:999px;font-size:16px;padding:10px 14px;flex:1;min-width:0;"/>
             <button id="aiSend" class="btn btn-p btn-sm" style="min-height:44px;padding:0 18px;flex-shrink:0;" type="button">Ask</button>
           </div>
         </div>`;
@@ -20497,7 +20529,7 @@ I can still help right here with **safe post ideas, homework math, unit conversi
         const scrollAiBottom = (force = false) => {
           const sc = vp.querySelector('#aiScroll');
           if (!sc) return;
-          if (force || (sc.scrollHeight - sc.scrollTop - sc.clientHeight) < 180) {
+          if (force || (sc.scrollHeight - sc.scrollTop - sc.clientHeight) < 280) {
             sc.scrollTop = sc.scrollHeight;
           }
         };
@@ -20520,7 +20552,7 @@ I can still help right here with **safe post ideas, homework math, unit conversi
         const bindChatEvents = (root) => {
           if (!root) return;
           root.querySelectorAll('[data-aicp]').forEach(b => b.onclick = () => {
-            const msg = state.aiMsgs.find(x => x.id === b.getAttribute('data-aicp'));
+            const msg = ensureAiMsgs().find(x => x.id === b.getAttribute('data-aicp'));
             if (!msg) return;
             if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(msg.text).catch(() => {});
             toast('Copied Sierra AI response!');
@@ -20550,11 +20582,11 @@ I can still help right here with **safe post ideas, homework math, unit conversi
             }
           };
           root.querySelectorAll('[data-aia]').forEach(b => b.onclick = () => {
-            const msg = state.aiMsgs.find(x => x.id === b.getAttribute('data-aia'));
+            const msg = ensureAiMsgs().find(x => x.id === b.getAttribute('data-aia'));
             runAiAction(msg && msg.action);
           });
           root.querySelectorAll('[data-aia2]').forEach(b => b.onclick = () => {
-            const msg = state.aiMsgs.find(x => x.id === b.getAttribute('data-aia2'));
+            const msg = ensureAiMsgs().find(x => x.id === b.getAttribute('data-aia2'));
             runAiAction(msg && msg.action2);
           });
         };
@@ -20562,8 +20594,9 @@ I can still help right here with **safe post ideas, homework math, unit conversi
         const renderChat = () => {
           const sc = vp.querySelector('#aiScroll');
           if (!sc) return;
-          const lastIdx = state.aiMsgs.length - 1;
-          sc.innerHTML = state.aiMsgs.map((msg, idx) => {
+          const list = ensureAiMsgs();
+          const lastIdx = list.length - 1;
+          sc.innerHTML = list.map((msg, idx) => {
             if (!msg || typeof msg !== 'object') return '';
             const isLastAi = msg.role !== 'user' && idx === lastIdx;
             const showFups = isLastAi && Array.isArray(msg.followUps) && msg.followUps.length > 0;
@@ -20571,6 +20604,7 @@ I can still help right here with **safe post ideas, homework math, unit conversi
           }).join('');
           bindChatEvents(sc);
           scrollAiBottom(true);
+          requestAnimationFrame(() => scrollAiBottom(true));
         };
 
         const appendAndStreamAi = (msg) => {
@@ -20588,6 +20622,7 @@ I can still help right here with **safe post ideas, homework math, unit conversi
           if (instant) {
             bindChatEvents(bub);
             scrollAiBottom(true);
+            requestAnimationFrame(() => scrollAiBottom(true));
             return;
           }
           const txtEl = bub.querySelector('.sierra-txt');
@@ -20597,7 +20632,8 @@ I can still help right here with **safe post ideas, homework math, unit conversi
           const finishBub = () => {
             bub.innerHTML = sierraMsgInner(msg, hasFups, false);
             bindChatEvents(bub);
-            scrollAiBottom(false);
+            scrollAiBottom(true);
+            requestAnimationFrame(() => scrollAiBottom(true));
           };
           ai2StopStream(true);
           _sierraActiveStream = { bub, finish: finishBub };
@@ -20608,7 +20644,7 @@ I can still help right here with **safe post ideas, homework math, unit conversi
               const end = Math.min(words.length, wi + step);
               while (wi < end) acc += words[wi++];
               if (txtEl) txtEl.textContent = acc.replace(/\*\*/g, '') + (wi < words.length ? ' ▍' : '');
-              scrollAiBottom(false);
+              scrollAiBottom(true);
               if (wi >= words.length) {
                 _sierraActiveStream = null;
                 _sierraStreamTimer = null;
@@ -20625,8 +20661,9 @@ I can still help right here with **safe post ideas, homework math, unit conversi
           const val = clean(txt, 320); if (!val) return;
           ai2StopStream(true);
           if (sierraReplyTimer) { clearTimeout(sierraReplyTimer); sierraReplyTimer = null; }
+          const list = ensureAiMsgs();
           const uMsg = { id: `ai-u-${Date.now()}`, role: 'user', text: val, time: 'Just now' };
-          state.aiMsgs.push(uMsg);
+          list.push(uMsg);
           const inp = vp.querySelector('#aiInp'); if (inp) inp.value = '';
           const scNow = vp.querySelector('#aiScroll');
           if (scNow) {
@@ -20645,13 +20682,22 @@ I can still help right here with **safe post ideas, homework math, unit conversi
           const delayMs = (state.settings && state.settings.reducedMotion) ? 0 : 110;
           sierraReplyTimer = setTimeout(() => {
             sierraReplyTimer = null;
-            const repObj = generateSparkAiReply(val);
-            const rMsg = { id: `ai-r-${Date.now() + 1}`, role: 'ai', text: repObj.text, action: repObj.action, action2: repObj.action2 || null, followUps: repObj.followUps || [], time: 'Just now' };
-            state.aiMsgs.push(rMsg);
-            if (state.aiMsgs.length > 40) {
-              const firstAi = state.aiMsgs[0];
-              const tail = state.aiMsgs.slice(-39);
-              state.aiMsgs = (firstAi && firstAi.id === 'ai-0' && tail[0]?.id !== 'ai-0') ? [firstAi, ...tail] : state.aiMsgs.slice(-40);
+            let repObj;
+            try {
+              repObj = generateSparkAiReply(val);
+            } catch {
+              repObj = { text: "Sorry — I hit a tiny hiccup answering that! Try asking again and I'll jump right on it.", followUps: ['Give me a post idea', 'Tell me a fun fact'] };
+            }
+            if (!repObj || typeof repObj.text !== 'string') {
+              repObj = { text: "I'm right here! Ask me for a post idea, hashtags, a Circle pick, or a quick note.", followUps: ['Give me a post idea', 'Tell me a fun fact'] };
+            }
+            const rMsg = { id: `ai-r-${Date.now() + 1}`, role: 'ai', text: repObj.text, action: repObj.action || null, action2: repObj.action2 || null, followUps: Array.isArray(repObj.followUps) ? repObj.followUps : [], time: 'Just now' };
+            const curList = ensureAiMsgs();
+            curList.push(rMsg);
+            if (curList.length > 40) {
+              const firstAi = curList[0];
+              const tail = curList.slice(-39);
+              state.aiMsgs = (firstAi && firstAi.id === 'ai-0' && tail[0]?.id !== 'ai-0') ? [firstAi, ...tail] : curList.slice(-40);
             }
             saveSoon(650);
             try { playCuteSfx('receive'); } catch {}
@@ -20665,13 +20711,19 @@ I can still help right here with **safe post ideas, homework math, unit conversi
         };
 
         const _aiInpEl = vp.querySelector('#aiInp');
-        _aiInpEl.onfocus = () => { if (sierraMode === 'idle') setSierraBubbleState('listening'); };
-        _aiInpEl.oninput = () => {
-          setSierraBubbleState(_aiInpEl.value.trim() ? 'listening' : 'idle');
-        };
-        _aiInpEl.onblur = () => { if (sierraMode === 'listening') setSierraBubbleState('idle'); };
-        _aiInpEl.onkeydown = (e) => { if (e.key === 'Enter') sendPrompt(_aiInpEl.value); };
-        vp.querySelector('#aiSend').onclick = () => sendPrompt(_aiInpEl.value);
+        if (_aiInpEl) {
+          _aiInpEl.onfocus = () => {
+            if (sierraMode === 'idle') setSierraBubbleState('listening');
+            setTimeout(() => scrollAiBottom(true), 120);
+          };
+          _aiInpEl.oninput = () => {
+            setSierraBubbleState(_aiInpEl.value.trim() ? 'listening' : 'idle');
+          };
+          _aiInpEl.onblur = () => { if (sierraMode === 'listening') setSierraBubbleState('idle'); };
+          _aiInpEl.onkeydown = (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendPrompt(_aiInpEl.value); } };
+        }
+        const _aiSendEl = vp.querySelector('#aiSend');
+        if (_aiSendEl && _aiInpEl) _aiSendEl.onclick = () => sendPrompt(_aiInpEl.value);
 
         const _kidsBtn = vp.querySelector('#aiKidsBtn');
         if (_kidsBtn) _kidsBtn.onclick = () => openSierraKidsModeModal();
@@ -21981,9 +22033,15 @@ I can still help right here with **safe post ideas, homework math, unit conversi
         }
         try { document.body.classList.remove('app-hidden'); } catch {}
         if (document.visibilityState === 'visible' && state.auth && state.user) {
-          if (state.screen === 'ai' && state.aiMsgs && state.aiMsgs.length <= 1) {
+          if (state.screen === 'ai') {
             const _sc = document.getElementById('aiScroll');
-            if (_sc && _sc.querySelectorAll('.bub').length > 1) { try { render(); } catch {} }
+            const _aiLen = (typeof ensureAiMsgs === 'function') ? ensureAiMsgs().length : (Array.isArray(state.aiMsgs) ? state.aiMsgs.length : 0);
+            const _stuckTyping = Boolean(_sc && _sc.querySelector('#sierraTypingRow') && !sierraReplyTimer);
+            const _mismatch = !_sc || _sc.querySelectorAll('.bub').length === 0 || _sc.querySelectorAll('.bub').length > _aiLen;
+            if (_stuckTyping || _mismatch) {
+              try { if (typeof setSierraBubbleState === 'function') setSierraBubbleState('idle'); } catch {}
+              try { render(); } catch {}
+            }
           }
           if (typeof seedRealisticHumanBotPosts === 'function') seedRealisticHumanBotPosts();
           if (typeof seedDailyBotMemes === 'function') seedDailyBotMemes(3);

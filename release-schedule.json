@@ -1,14 +1,14 @@
 {
   "app": "Sparzi Mobile Beta",
   "url": "https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html",
-  "currentVersion": "5.30.4-beta.1",
+  "currentVersion": "5.30.5-beta.1",
   "cadence": {
     "status": "on_demand",
     "note": "Managed and scheduled via Sparzi Admin v1.7.0 Releases console."
   },
   "lastUpdated": "2027-01-01",
-  "latestReleaseNotes": "v5.30.4-beta.1: Unified damped rAF spring Home Feed pull-to-refresh (keeps sapphire Sparzi logo tile & Release to refresh pill), zero-jump release handoff, incremental #feedStream card prepend (no composer/Live rail flash), deferred save(), synchronized pill & feed recoil (72px \u2192 ~-15px \u2192 ~3px \u2192 0px), smooth mid-drag push-back, and legacy CSS cleanup.",
+  "latestReleaseNotes": "v5.30.5-beta.1: Sierra AI loading & stability bug fix \u2014 locked outer viewport scroll (body.in-ai .vp !important), fixed long replies clipping behind the Ask bar, cleared Home Feed PTR overlays when opening AI, added lightweight ensureAiMsgs()/sierraDefaultGreeting() guards, wrapped reply generation in try/catch, improved visibility resume recovery, and added type=text enterkeyhint=send.",
   "channel": "beta",
-  "version": "5.30.4-beta.1",
-  "updatedAt": "2027-01-01T21:56:40Z"
+  "version": "5.30.5-beta.1",
+  "updatedAt": "2027-01-01T22:40:15Z"
 }
