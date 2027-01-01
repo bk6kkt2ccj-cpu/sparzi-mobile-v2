@@ -7,8 +7,8 @@
     "note": "Managed and scheduled via Sparzi Admin v1.7.0 Releases console."
   },
   "lastUpdated": "2027-01-01",
-  "latestReleaseNotes": "v5.30.2-beta.1: Upgraded pull-to-refresh with smooth multi-oscillation spring bounce, rounded Sparzi sapphire app logo tile, clean Release to refresh label, no forced reflow, double-pull guard, safety unlock timer, and My Space PTR support.",
+  "latestReleaseNotes": "v5.30.3-beta.1: Extra-bouncy elastic Home Feed pull-to-refresh (88px \u2192 -32px \u2192 21px \u2192 -12px \u2192 6.5px \u2192 -3px \u2192 1.2px \u2192 0px), squash-and-stretch Sparzi sapphire app logo hop, clean Release to refresh label, boosted card bounce cascade, mid-bounce re-pull guard, and Live rail vertical drag support.",
   "channel": "beta",
-  "version": "5.30.2-beta.1",
-  "updatedAt": "2027-01-01T21:47:00Z"
+  "version": "5.30.3-beta.1",
+  "updatedAt": "2027-01-01T21:47:45Z"
 }
