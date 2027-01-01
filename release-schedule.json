@@ -9,5 +9,5 @@
   "lastUpdated": "2026-12-31",
   "latestReleaseNotes": "v5.22.0-beta.1: Mobile speed/stability update for iOS & Android (removed full-screen modal blur, softened heavy glass blurs to 6px, switched bot saves to non-blocking saveSoon(), guarded pulses during scroll, added Circle chat & post pruning) + Daily Funny Memes from the 2.2B bot pool!",
   "channel": "beta",
-  "version": "5.23.0-beta.1"
+  "version": "5.24.0-beta.1"
 }
