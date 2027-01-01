@@ -2818,11 +2818,16 @@
     body.light #aiScroll .bub.sierra-chat-ai .sierra-chat-meta {
       color: rgba(51, 65, 85, 0.78);
     }
-    /* v5.31.1-beta.1 Moving Rainbow Glow when Sierra AI is active in Messaging */
+    /* v5.31.2-beta.1 Moving Rainbow Glow when Sierra AI is active in Messaging */
     @keyframes sierraRainbowFlow {
       0%   { background-position: 0% 50%; }
       50%  { background-position: 100% 50%; }
       100% { background-position: 0% 50%; }
+    }
+    @keyframes sierraRainbowEdgeFlow {
+      0%   { background-position: 0% 0%, 100% 100%, 0% 0%, 100% 100%; }
+      50%  { background-position: 100% 0%, 0% 100%, 0% 100%, 100% 0%; }
+      100% { background-position: 0% 0%, 100% 100%, 0% 0%, 100% 100%; }
     }
     @keyframes sierraRainbowGlowPulse {
       0%, 100% { opacity: 0.78; }
@@ -2831,7 +2836,7 @@
     body.in-ai .chat-wrap {
       position: relative;
     }
-    /* Ambient moving rainbow edge aura around the active Sierra AI message pane */
+    /* Ambient moving rainbow edge aura locked strictly to the outer 4 edges */
     body.in-ai .chat-wrap::before {
       content: '';
       position: absolute;
@@ -2844,11 +2849,14 @@
         inset 0 0 26px rgba(255, 77, 141, 0.24),
         inset 0 0 42px rgba(56, 189, 248, 0.22),
         inset 0 0 18px rgba(78, 255, 133, 0.16);
-      background:
-        linear-gradient(90deg, #FF4D8D, #FF9F1C, #FFE047, #4EFF85, #38BDF8, #818CF8, #C084FC, #FF4D8D) top / 260% 3px no-repeat,
-        linear-gradient(90deg, #C084FC, #38BDF8, #4EFF85, #FFE047, #FF9F1C, #FF4D8D, #818CF8, #C084FC) bottom / 260% 3px no-repeat,
-        linear-gradient(180deg, #FF4D8D, #FF9F1C, #FFE047, #4EFF85, #38BDF8, #818CF8, #C084FC, #FF4D8D) left / 3px 260% no-repeat,
-        linear-gradient(180deg, #38BDF8, #4EFF85, #FFE047, #FF9F1C, #FF4D8D, #C084FC, #818CF8, #38BDF8) right / 3px 260% no-repeat;
+      background-image:
+        linear-gradient(90deg, #FF4D8D, #FF9F1C, #FFE047, #4EFF85, #38BDF8, #818CF8, #C084FC, #FF4D8D),
+        linear-gradient(90deg, #C084FC, #38BDF8, #4EFF85, #FFE047, #FF9F1C, #FF4D8D, #818CF8, #C084FC),
+        linear-gradient(180deg, #FF4D8D, #FF9F1C, #FFE047, #4EFF85, #38BDF8, #818CF8, #C084FC, #FF4D8D),
+        linear-gradient(180deg, #38BDF8, #4EFF85, #FFE047, #FF9F1C, #FF4D8D, #C084FC, #818CF8, #38BDF8);
+      background-size: 260% 3px, 260% 3px, 3px 260%, 3px 260%;
+      background-position: 0% 0%, 100% 100%, 0% 0%, 100% 100%;
+      background-repeat: no-repeat;
     }
     body.light.in-ai .chat-wrap::before {
       box-shadow:
@@ -2858,15 +2866,15 @@
     }
     body.in-ai.sierra-active .chat-wrap::before {
       opacity: 0.72;
-      animation: sierraRainbowFlow 3.8s linear infinite;
+      animation: sierraRainbowEdgeFlow 3.8s linear infinite;
     }
     body.in-ai.sierra-mode-thinking .chat-wrap::before {
       opacity: 1;
-      animation: sierraRainbowFlow 1.7s linear infinite, sierraRainbowGlowPulse 1.1s ease-in-out infinite;
+      animation: sierraRainbowEdgeFlow 1.7s linear infinite, sierraRainbowGlowPulse 1.1s ease-in-out infinite;
     }
     body.in-ai.sierra-mode-talking .chat-wrap::before {
       opacity: 0.94;
-      animation: sierraRainbowFlow 2.3s linear infinite;
+      animation: sierraRainbowEdgeFlow 2.3s linear infinite;
     }
     /* Sliding rainbow underline on Sierra AI header when active */
     body.in-ai .ai2-hdr {
@@ -3489,7 +3497,7 @@
   <div class="stage">
     <div id="frame" class="frame" role="application" aria-label="Sparzi Mobile 2.0">
       <header id="topbar" class="topbar" hidden></header>
-      <div id="demobar" class="demo-bar" hidden aria-hidden="true">BETA v5.31.1-beta.1 · Spark Engine v1.9</div>
+      <div id="demobar" class="demo-bar" hidden aria-hidden="true">BETA v5.31.2-beta.1 · Spark Engine v1.9</div>
       <div id="ptr" class="ptr" aria-live="polite" hidden><span class="ptr-pill"><span id="ptrRing" class="ptr-ring"><span id="ptrIco" class="ptr-ico" aria-hidden="true"><svg width="20" height="18" viewBox="0 0 120 104" aria-hidden="true"><defs><linearGradient id="ptrSbT" x1="0" y1="0" x2="1" y2="0.6"><stop offset="0%" stop-color="#00C6FF"/><stop offset="55%" stop-color="#0066FF"/><stop offset="100%" stop-color="#1CE84A"/></linearGradient><linearGradient id="ptrSgB" x1="0" y1="0.2" x2="1" y2="0.8"><stop offset="0%" stop-color="#0077FF"/><stop offset="50%" stop-color="#0CC43B"/><stop offset="100%" stop-color="#6BFF63"/></linearGradient></defs><path d="M92 24C80 12 46 10 27 25C16 33 17 48 31 54C42 58 63 59 73 63C66 49 48 48 42 42C37 37 44 29 59 29C71 29 83 32 90 36C96 31 95 27 92 24Z" fill="url(#ptrSbT)"/><path d="M25 78C39 92 73 94 92 78C103 68 101 52 85 46C73 41 53 41 44 37C51 52 70 53 77 60C82 65 75 74 59 74C46 74 34 70 26 65C20 71 21 75 25 78Z" fill="url(#ptrSgB)"/><path class="ptr-logo-star" d="M96 4 L99.5 16.5 L112 20 L99.5 23.5 L96 36 L92.5 23.5 L80 20 L92.5 16.5 Z"/></svg></span></span><span id="ptrTxt">Release to refresh</span></span></div>
       <main id="vp" class="vp"></main>
       <nav id="tabbar" class="tabbar" aria-label="Primary tabs" hidden></nav>
@@ -7811,9 +7819,9 @@
         draft.aud = 'friends';
       }
 
-      const APP_VERSION = '5.31.1-beta.1';
+      const APP_VERSION = '5.31.2-beta.1';
       const RELEASE_CHANNEL = 'beta';
-      const BUILD_ID = '2027.01.01-b95';
+      const BUILD_ID = '2027.01.01-b96';
       const LEGAL_PAGE_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/legal.html';
       // ---- v2.3.4 Share Demo Link, QR Code & Invite Onboarding ----
       const SHARE_SIGNUP_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html?start=signup';
