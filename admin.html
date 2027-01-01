@@ -2,6 +2,7 @@
 <html lang="en" data-theme="dark">
 <head>
   <meta charset="utf-8"/>
+  <link rel="dns-prefetch" href="https://xmgtvxfbkjvwvbkvlhch.supabase.co"/>
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
   <meta name="theme-color" content="#0A1120"/>
   <meta name="apple-mobile-web-app-capable" content="yes"/>
@@ -74,7 +75,7 @@
     /* Shell */
     .shell { display: flex; min-height: 100dvh; }
     .sidebar {
-      width: 242px; flex-shrink: 0; background: var(--glass); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+      width: 242px; flex-shrink: 0; background: var(--glass); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
       border-right: 1px solid var(--line); padding: calc(18px + env(safe-area-inset-top, 0px)) 14px calc(18px + env(safe-area-inset-bottom, 0px)) calc(14px + env(safe-area-inset-left, 0px)); display: flex; flex-direction: column; gap: 18px;
       position: sticky; top: 0; height: 100dvh; z-index: 20;
     }
@@ -103,7 +104,7 @@
     .topbar {
       position: sticky; top: 0; z-index: 30; display: flex; align-items: center; justify-content: space-between; gap: 10px;
       padding: calc(12px + env(safe-area-inset-top, 0px)) calc(22px + env(safe-area-inset-right, 0px)) 12px 22px;
-      background: var(--glass); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+      background: var(--glass); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
       border-bottom: 1px solid var(--line);
     }
     .topbar-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
@@ -116,6 +117,8 @@
     /* Real-time pulse indicator */
     @keyframes rtPulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.42; transform: scale(0.82); } }
     @keyframes rtFlash { 0% { filter: brightness(1.45); } 100% { filter: brightness(1); } }
+    body.app-hidden *, body.app-hidden *::before, body.app-hidden *::after { animation-play-state: paused !important; }
+    .card, .kpi { contain: layout style; }
     .rt-dot { width: 8px; height: 8px; border-radius: 999px; background: #4ADE80; display: inline-block; box-shadow: 0 0 8px rgba(74,222,128,0.85); animation: rtPulse 1.4s ease-in-out infinite; flex-shrink: 0; }
     .rt-dot.paused { background: var(--amb); box-shadow: none; animation: none; }
     .rt-pill { display: inline-flex; align-items: center; gap: 5px; font-size: 10px; font-weight: 800; padding: 2px 8px; border-radius: 999px; background: var(--em-soft); border: 1px solid rgba(34,197,94,0.38); color: var(--em-hi); white-space: nowrap; }
@@ -129,7 +132,7 @@
     .tabbar {
       display: none; position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
       padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px));
-      background: var(--glass); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+      background: var(--glass); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
       border-top: 1px solid var(--line); grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px;
     }
     .tab-btn {
@@ -261,7 +264,7 @@
 
     /* Drawer */
     .drawer-bg {
-      position: fixed; inset: 0; background: rgba(2, 6, 23, 0.62); backdrop-filter: blur(4px);
+      position: fixed; inset: 0; background: rgba(2, 6, 23, 0.78); backdrop-filter: none;
       z-index: 60; display: flex; justify-content: flex-end; align-items: stretch;
     }
     .drawer {
@@ -326,7 +329,7 @@
     const THEME_KEY = 'sparzi_admin_theme_v1';
     const ADMIN_JWT_KEY = 'sparzi_admin_jwt_session_v1'; // sessionStorage only
     const DEFAULT_CLOUD_URL = 'https://xmgtvxfbkjvwvbkvlhch.supabase.co';
-    const ADMIN_VERSION = '1.5.1';
+    const ADMIN_VERSION = '1.6.0';
     const STABILITY_KEY = 'sparzi_admin_stability_v1';
 
     const SQL_MIGRATION = `-- Sparzi Admin — Cross-Device Monitoring & RLS Admin Policies
@@ -480,11 +483,28 @@ create policy "Admins delete unsafe posts" on public.posts for delete using (pub
       }
       return false;
     }
-    const getLocalState = () => readJson(localStorage, STATE_KEY, {}) || {};
+    function fetchWithTimeout(url, opts = {}, ms = 9000) {
+      if (typeof AbortController !== 'function') return fetch(url, opts);
+      const ac = new AbortController();
+      const tid = setTimeout(() => { try { ac.abort(); } catch {} }, ms);
+      return fetch(url, Object.assign({}, opts, { signal: ac.signal })).finally(() => clearTimeout(tid));
+    }
+    let _lsCache = null, _lsCacheTs = 0;
+    let _probeCache = null, _probeCacheTs = 0;
+    let _stabRunCache = undefined, _stabRunCacheTs = 0;
+    function invalidateLocalCaches() { _lsCache = null; _lsCacheTs = 0; _probeCache = null; _probeCacheTs = 0; _stabRunCache = undefined; _stabRunCacheTs = 0; }
+    const getLocalState = (force = false) => {
+      const now = Date.now();
+      if (!force && _lsCache && (now - _lsCacheTs) < 12000) return _lsCache;
+      _lsCache = readJson(localStorage, STATE_KEY, {}) || {};
+      _lsCacheTs = now;
+      return _lsCache;
+    };
     const saveLocalStatePatch = (fn) => {
-      const cur = getLocalState();
+      const cur = getLocalState(true);
       fn(cur);
       try { localStorage.setItem(STATE_KEY, JSON.stringify(cur)); } catch {}
+      invalidateLocalCaches();
     };
     const getLocalVault = () => {
       const raw = readJson(localStorage, ACCT_KEY, {});
@@ -710,7 +730,7 @@ create policy "Admins delete unsafe posts" on public.posts for delete using (pub
       const headers = { apikey: cfg.anonKey };
       if (useJwt && jwt && jwt.access_token) headers.Authorization = `Bearer ${jwt.access_token}`;
       const t0 = performance.now();
-      const res = await fetch(`${cfg.url}${path}`, { headers });
+      const res = await fetchWithTimeout(`${cfg.url}${path}`, { headers }, 9000);
       const ms = Math.round(performance.now() - t0);
       return { res, ms };
     }
@@ -1173,13 +1193,17 @@ create policy "Admins delete unsafe posts" on public.posts for delete using (pub
     }
 
     // Daily Stability Task based on the 2.2B daily active fleet + real browser diagnostics
-    function getLocalHealthProbe() {
+    function getLocalHealthProbe(force = false) {
       let heapMb = null;
       try {
         if (performance && performance.memory && performance.memory.usedJSHeapSize) {
           heapMb = +(performance.memory.usedJSHeapSize / (1024 * 1024)).toFixed(1);
         }
       } catch {}
+      const now = Date.now();
+      if (!force && _probeCache && (now - _probeCacheTs) < 12000) {
+        return { heapMb, lsKb: _probeCache.lsKb };
+      }
       let lsKb = 0;
       try {
         let total = 0;
@@ -1189,10 +1213,16 @@ create policy "Admins delete unsafe posts" on public.posts for delete using (pub
         }
         lsKb = +(total * 2 / 1024).toFixed(1);
       } catch {}
+      _probeCache = { lsKb };
+      _probeCacheTs = now;
       return { heapMb, lsKb };
     }
-    function loadSavedStabilityRun() {
-      try { return JSON.parse(localStorage.getItem(STABILITY_KEY) || 'null'); } catch { return null; }
+    function loadSavedStabilityRun(force = false) {
+      const now = Date.now();
+      if (!force && _stabRunCache !== undefined && (now - _stabRunCacheTs) < 12000) return _stabRunCache;
+      try { _stabRunCache = JSON.parse(localStorage.getItem(STABILITY_KEY) || 'null'); } catch { _stabRunCache = null; }
+      _stabRunCacheTs = now;
+      return _stabRunCache;
     }
     function getDailyStabilityReport(ls) {
       const now = new Date();
@@ -1263,13 +1293,15 @@ create policy "Admins delete unsafe posts" on public.posts for delete using (pub
       };
     }
     function runDailyStabilityCheck() {
-      const ls = getLocalState();
+      invalidateLocalCaches();
+      const ls = getLocalState(true);
       const rep = getDailyStabilityReport(ls);
       const ts = new Date().toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit', second: '2-digit' });
       const prev = loadSavedStabilityRun() || { manualLogs: [] };
       const msg = `Manual check passed (${rep.checksPassed}/6): ${rep.score.toFixed(2)}% score · ${rep.p95Ms} ms p95 · ${rep.fps.toFixed(1)} fps · ${rep.lsKb} KB local${rep.heapMb ? ` · ${rep.heapMb} MB heap` : ''}.`;
       const manualLogs = [{ ts, msg, kind: 'manual' }, ...(prev.manualLogs || [])].slice(0, 5);
       try { localStorage.setItem(STABILITY_KEY, JSON.stringify({ lastManualAt: ts, score: rep.score, taskId: rep.taskId, manualLogs })); } catch {}
+      invalidateLocalCaches();
       appState.note = `Daily Stability Check ${rep.taskId} completed (${rep.score.toFixed(2)}% healthy).`;
       render();
     }
@@ -1859,7 +1891,7 @@ create policy "Admins delete unsafe posts" on public.posts for delete using (pub
             try {
               const salt = window.crypto.getRandomValues(new Uint8Array(16));
               const hash = await derivePinHash(p1, salt);
-              localStorage.setItem(ADMIN_PIN_KEY, JSON.stringify({ pinSalt: bufToB64(salt), pinHash: bufToB64(hash), createdAt: new Date().toISOString() }));
+              try { localStorage.setItem(ADMIN_PIN_KEY, JSON.stringify({ pinSalt: bufToB64(salt), pinHash: bufToB64(hash), createdAt: new Date().toISOString() })); } catch { appState.err = 'Could not save Admin PIN (storage full).'; render(); return; }
               appState.err = ''; appState.unlocked = true;
               toast('Admin PIN created ✓');
               render();
@@ -2019,7 +2051,7 @@ create policy "Admins delete unsafe posts" on public.posts for delete using (pub
           const cfg = getCloudCfg(); const jwt = getAdminJwt();
           if (!jwt) { appState.err = 'Sign in with Owner account in Cloud tab to update cloud reports.'; render(); return; }
           try {
-            const res = await fetch(`${cfg.url}/rest/v1/safety_reports?id=eq.${encodeURIComponent(rid)}`, {
+            const res = await fetchWithTimeout(`${cfg.url}/rest/v1/safety_reports?id=eq.${encodeURIComponent(rid)}`, {
               method: 'PATCH',
               headers: { 'Content-Type': 'application/json', apikey: cfg.anonKey, Authorization: `Bearer ${jwt.access_token}` },
               body: JSON.stringify({ status: 'reviewed' })
@@ -2064,7 +2096,7 @@ create policy "Admins delete unsafe posts" on public.posts for delete using (pub
         if (!url || !/^https:\/\//i.test(url)) { appState.err = 'Enter a valid https:// Supabase project URL.'; render(); return; }
         if (!key) { appState.err = 'Paste your public Supabase anon key first.'; render(); return; }
         if (isSupabaseSecretKey(key)) { appState.err = 'Security block: never paste a private service_role or secret key into a browser app. Use the public anon key only.'; render(); return; }
-        localStorage.setItem(CLOUD_CFG_KEY, JSON.stringify({ url, anonKey: key }));
+        try { localStorage.setItem(CLOUD_CFG_KEY, JSON.stringify({ url, anonKey: key })); } catch { appState.err = 'Could not save cloud settings (storage full).'; render(); return; }
         appState.err = '';
         await syncCloud(true);
         updateAutoRefresh();
@@ -2076,7 +2108,7 @@ create policy "Admins delete unsafe posts" on public.posts for delete using (pub
         const cfg = getCloudCfg(); const jwt = getAdminJwt();
         if (!jwt) { appState.err = 'Sign in with Owner account in Cloud tab to triage feedback.'; render(); return; }
         try {
-          const res = await fetch(`${cfg.url}/rest/v1/feedback_items?id=eq.${encodeURIComponent(fid)}`, {
+          const res = await fetchWithTimeout(`${cfg.url}/rest/v1/feedback_items?id=eq.${encodeURIComponent(fid)}`, {
             method: 'PATCH',
             headers: { 'Content-Type': 'application/json', apikey: cfg.anonKey, Authorization: `Bearer ${jwt.access_token}` },
             body: JSON.stringify({ status: nextSt })
@@ -2106,7 +2138,7 @@ create policy "Admins delete unsafe posts" on public.posts for delete using (pub
         const cfg = getCloudCfg();
         jwtIn.disabled = true; jwtIn.textContent = 'Signing in…';
         try {
-          const res = await fetch(`${cfg.url}/auth/v1/token?grant_type=password`, {
+          const res = await fetchWithTimeout(`${cfg.url}/auth/v1/token?grant_type=password`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', apikey: cfg.anonKey },
             body: JSON.stringify({ email, password: pw })
@@ -2134,7 +2166,7 @@ create policy "Admins delete unsafe posts" on public.posts for delete using (pub
         if (!/^\d{4}$/.test(np)) { appState.err = 'New PIN must be exactly 4 digits.'; render(); return; }
         const salt = window.crypto.getRandomValues(new Uint8Array(16));
         const hash = await derivePinHash(np, salt);
-        localStorage.setItem(ADMIN_PIN_KEY, JSON.stringify({ pinSalt: bufToB64(salt), pinHash: bufToB64(hash), updatedAt: new Date().toISOString() }));
+        try { localStorage.setItem(ADMIN_PIN_KEY, JSON.stringify({ pinSalt: bufToB64(salt), pinHash: bufToB64(hash), updatedAt: new Date().toISOString() })); } catch { appState.err = 'Could not update Admin PIN (storage full).'; render(); return; }
         appState.err = ''; appState.note = 'Admin PIN updated ✓ (shared with Sparzi Beta).'; render();
       };
 
@@ -2177,8 +2209,7 @@ create policy "Admins delete unsafe posts" on public.posts for delete using (pub
       if (!el || el.textContent === txt) return;
       el.textContent = txt;
       el.classList.remove('rt-tick');
-      void el.offsetWidth;
-      el.classList.add('rt-tick');
+      requestAnimationFrame(() => { if (el.isConnected) el.classList.add('rt-tick'); });
     }
     function tickLiveBotMetrics() {
       if (!appState.unlocked || document.visibilityState === 'hidden') return;
@@ -2312,6 +2343,7 @@ create policy "Admins delete unsafe posts" on public.posts for delete using (pub
     // Debounced cross-tab live sync prevents thrash re-renders during rapid saves
     let _storageSyncTimer = null;
     window.addEventListener('storage', (e) => {
+      if ([STATE_KEY, ACCT_KEY, CLOUD_CFG_KEY, STABILITY_KEY].includes(e.key)) invalidateLocalCaches();
       if ([STATE_KEY, ACCT_KEY, CLOUD_CFG_KEY].includes(e.key) && appState.unlocked) {
         clearTimeout(_storageSyncTimer);
         _storageSyncTimer = setTimeout(() => { if (appState.unlocked) render(); }, 220);
@@ -2319,6 +2351,7 @@ create policy "Admins delete unsafe posts" on public.posts for delete using (pub
     });
     if (syncChan) {
       syncChan.onmessage = () => {
+        invalidateLocalCaches();
         if (!appState.unlocked) return;
         clearTimeout(_storageSyncTimer);
         _storageSyncTimer = setTimeout(() => { if (appState.unlocked) render(); }, 180);
@@ -2330,8 +2363,14 @@ create policy "Admins delete unsafe posts" on public.posts for delete using (pub
       clearTimeout(_storageSyncTimer); _storageSyncTimer = null;
     });
     document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'hidden') { clearInterval(refreshTimer); refreshTimer = null; stopLiveBotTicker(); }
-      else {
+      if (document.visibilityState === 'hidden') {
+        try { document.body.classList.add('app-hidden'); } catch {}
+        clearInterval(refreshTimer); refreshTimer = null;
+        stopLiveBotTicker();
+        clearTimeout(_storageSyncTimer); _storageSyncTimer = null;
+      } else {
+        try { document.body.classList.remove('app-hidden'); } catch {}
+        invalidateLocalCaches();
         if (appState.autoRefresh && appState.unlocked && hasCloud()) updateAutoRefresh();
         ensureLiveBotTicker();
         tickLiveBotMetrics();
@@ -2348,7 +2387,18 @@ create policy "Admins delete unsafe posts" on public.posts for delete using (pub
 
     // Dedicated Service Worker scoped to admin.html
     if ('serviceWorker' in navigator && location.protocol === 'https:') {
-      navigator.serviceWorker.register('./sw-admin.js', { scope: './admin.html' }).catch(() => {});
+      navigator.serviceWorker.register('./sw-admin.js', { scope: './admin.html' }).then((reg) => {
+        reg.addEventListener('updatefound', () => {
+          const nw = reg.installing;
+          if (!nw) return;
+          nw.addEventListener('statechange', () => {
+            if (nw.state === 'installed' && navigator.serviceWorker.controller) {
+              appState.note = 'New Sparzi Admin update ready — reopen to refresh.';
+              if (appState.unlocked) render();
+            }
+          });
+        });
+      }).catch(() => {});
     }
 
     render();
