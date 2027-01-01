@@ -87,8 +87,6 @@
     body.light .topbar { background: rgba(255, 255, 255, 0.96); border-bottom-color: rgba(15, 23, 42, 0.12); box-shadow: 0 2px 10px rgba(15, 23, 42, 0.06); }
     body.light .tabbar { background: rgba(255, 255, 255, 0.98); border-top-color: rgba(15, 23, 42, 0.12); box-shadow: 0 -2px 10px rgba(15, 23, 42, 0.05); }
     body.light .demo-bar { background: rgba(18, 179, 75, 0.10); color: #0A7A32; border-bottom-color: rgba(10, 122, 50, 0.20); }
-    body.light .ptr { background: linear-gradient(180deg, rgba(18, 179, 75, 0.14), rgba(243, 245, 249, 0.96)); color: #0A7A32; }
-    body.light .ptr.ready { background: linear-gradient(180deg, rgba(18, 179, 75, 0.24), rgba(255, 255, 255, 0.98)); color: #065F2A; }
     body.light .card, body.light .fb-comp-card { box-shadow: 0 2px 10px rgba(15, 23, 42, 0.06); }
     body.light .fb-comp-pill { border-color: rgba(15, 23, 42, 0.10); color: var(--muted); }
     body.light .btn-p { background: linear-gradient(135deg, #16C653 0%, #0A8E39 100%); border-color: #0A7A32; color: #FFFFFF; box-shadow: 0 4px 14px rgba(18, 179, 75, 0.24); }
@@ -150,14 +148,7 @@
       display: flex; align-items: center; justify-content: center;
       pointer-events: none; opacity: 0; transform: translate3d(0, -100%, 0);
       background: transparent; border-bottom: none;
-      transition: transform .24s cubic-bezier(0.22, 1, 0.36, 1), opacity .18s ease;
     }
-    .ptr.pulling { transition: none; opacity: 1; }
-    .ptr.loading { opacity: 1; transform: translate3d(0, 0, 0); }
-    .ptr.closing { opacity: 0; transform: translate3d(0, -100%, 0); transition: transform .24s cubic-bezier(0.4, 0, 0.2, 1), opacity .18s ease; }
-    .ptr-ico { display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 14px; transition: transform .18s cubic-bezier(0.22, 1, 0.36, 1); }
-    .ptr.ready .ptr-ico { transform: scale(1.12); }
-    @keyframes ptrSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
     .vp {
       flex: 1; min-height: 0; width: 100%; overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; overscroll-behavior-y: contain; display: flex; flex-direction: column;
       background: var(--base);
@@ -2237,96 +2228,67 @@
       .tabbar { display: flex !important; justify-content: center !important; gap: 18px !important; }
       .tabbar .tab { width: 92px; }
     }
-    /* v5.30.3-beta.1 Extra-Bouncy Elastic Spring-Bounce Pull-to-Refresh + Sparzi App Logo */
+    /* v5.30.4-beta.1 Unified Seamless Spring Pull-to-Refresh + Sparzi App Logo */
+    #frame {
+      --ptr-y: 0px;
+      --ptr-p: 0;
+    }
     .vp > .pad {
-      transition: transform .54s cubic-bezier(0.22, 1.65, 0.42, 1);
+      transform: translate3d(0, 0, 0);
+      transition: none;
     }
-    body.ptr-dragging .vp > .pad {
+    body.ptr-dragging .vp > .pad,
+    body.ptr-active .vp > .pad {
       transition: none !important;
       will-change: transform;
-    }
-    .vp > .pad.ptr-bounce {
-      transition: none !important;
-      animation: ptrPageBounce 1.06s cubic-bezier(0.22, 1, 0.36, 1) both;
-      will-change: transform;
-    }
-    @keyframes ptrPageBounce {
-      0%   { transform: translate3d(0, 88px, 0); }
-      18%  { transform: translate3d(0, -32px, 0); }
-      34%  { transform: translate3d(0, 21px, 0); }
-      49%  { transform: translate3d(0, -12px, 0); }
-      63%  { transform: translate3d(0, 6.5px, 0); }
-      76%  { transform: translate3d(0, -3px, 0); }
-      88%  { transform: translate3d(0, 1.2px, 0); }
-      100% { transform: translate3d(0, 0, 0); }
     }
     .ptr {
       background: transparent !important;
       border-bottom: none !important;
       will-change: transform, opacity;
       pointer-events: none;
-    }
-    .ptr.pulling { transition: none !important; }
-    .ptr.loading {
-      opacity: 1 !important;
-      transform: translate3d(0, 10px, 0) !important;
-      transition: transform .42s cubic-bezier(0.22, 1.85, 0.42, 1), opacity .16s ease !important;
-    }
-    .ptr.loading .ptr-pill {
-      animation: ptrPillDrop .56s cubic-bezier(0.22, 1, 0.36, 1) both;
-    }
-    .ptr.closing {
-      opacity: 0 !important;
-      transform: translate3d(0, -128%, 0) !important;
-      transition: transform .40s cubic-bezier(0.34, 1.56, 0.56, 1), opacity .22s ease !important;
-    }
-    .ptr.closing .ptr-pill {
-      animation: ptrPillBounceOut .38s cubic-bezier(0.22, 1, 0.36, 1) both;
-    }
-    @keyframes ptrPillDrop {
-      0%   { transform: translate3d(0, -18px, 0) scale(0.76); }
-      34%  { transform: translate3d(0, 14px, 0) scale(1.18, 0.90); }
-      58%  { transform: translate3d(0, -7px, 0) scale(0.92, 1.09); }
-      78%  { transform: translate3d(0, 3.5px, 0) scale(1.04, 0.97); }
-      100% { transform: translate3d(0, 0, 0) scale(1, 1); }
-    }
-    @keyframes ptrPillBounceOut {
-      0%   { transform: translate3d(0, 0, 0) scale(1, 1); }
-      30%  { transform: translate3d(0, 12px, 0) scale(1.16, 0.88); }
-      100% { transform: translate3d(0, -24px, 0) scale(0.74, 1.12); }
+      opacity: 0;
+      transform: translate3d(0, -18px, 0);
+      transition: none;
     }
     .ptr-pill {
       position: relative; overflow: hidden;
       display: inline-flex; align-items: center; gap: 9px;
       padding: 6px 14px 6px 7px; border-radius: 999px;
       background: rgba(15, 23, 42, 0.94); border: 1px solid rgba(148, 163, 184, 0.28);
-      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.30);
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.28);
       font-size: 12px; font-weight: 800; letter-spacing: -0.01em; color: var(--txt);
-      transform-origin: center top;
+      transform-origin: center center;
       will-change: transform;
-      transition: transform .30s cubic-bezier(0.22, 1.80, 0.42, 1), border-color .16s ease, box-shadow .16s ease;
+      transition: border-color .18s ease, box-shadow .18s ease;
     }
-    .ptr.pulling .ptr-pill { transition: border-color .16s ease, box-shadow .16s ease; }
     .ptr.ready .ptr-pill {
       border-color: rgba(78, 255, 133, 0.72);
-      box-shadow: 0 10px 26px rgba(24, 216, 87, 0.34);
-      animation: ptrReadyPop .48s cubic-bezier(0.22, 1, 0.36, 1) both;
+      box-shadow: 0 10px 26px rgba(24, 216, 87, 0.30);
     }
-    @keyframes ptrReadyPop {
-      0%   { transform: scale(0.88, 1.06); }
-      36%  { transform: scale(1.20, 0.88); }
-      62%  { transform: scale(0.94, 1.06); }
-      82%  { transform: scale(1.06, 0.97); }
-      100% { transform: scale(1.04, 1.04); }
+    .ptr.loading .ptr-pill {
+      border-color: rgba(56, 189, 248, 0.56);
+      box-shadow: 0 10px 24px rgba(14, 165, 233, 0.24), 0 4px 16px rgba(0, 0, 0, 0.26);
     }
     .ptr.loading .ptr-pill::after {
       content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 2.5px;
       background: linear-gradient(90deg, transparent, #38BDF8, #4EFF85, #38BDF8, transparent);
       background-size: 200% 100%;
-      animation: ptrShimmer .82s linear infinite;
+      animation: ptrShimmer .86s linear infinite;
     }
-    body.light .ptr-pill { background: rgba(255, 255, 255, 0.97); border-color: rgba(15, 23, 42, 0.14); box-shadow: 0 8px 20px rgba(15, 23, 42, 0.13); }
-    body.light .ptr.ready .ptr-pill { border-color: rgba(16, 185, 129, 0.62); box-shadow: 0 10px 24px rgba(16, 185, 129, 0.25); }
+    body.light .ptr-pill {
+      background: rgba(255, 255, 255, 0.97);
+      border-color: rgba(15, 23, 42, 0.14);
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.13);
+    }
+    body.light .ptr.ready .ptr-pill {
+      border-color: rgba(16, 185, 129, 0.62);
+      box-shadow: 0 10px 24px rgba(16, 185, 129, 0.24);
+    }
+    body.light .ptr.loading .ptr-pill {
+      border-color: rgba(14, 165, 233, 0.52);
+      box-shadow: 0 10px 22px rgba(14, 165, 233, 0.18), 0 4px 12px rgba(15, 23, 42, 0.08);
+    }
     .ptr-ring {
       position: relative;
       width: 30px; height: 30px; border-radius: 10px;
@@ -2336,7 +2298,7 @@
       border: 1.5px solid rgba(124, 235, 255, 0.50);
       box-shadow: 0 3px 10px rgba(18, 54, 153, 0.42);
       transform: rotate(var(--ptr-rot, 0deg));
-      transition: box-shadow .18s ease, transform .28s cubic-bezier(0.22, 1.85, 0.42, 1);
+      transition: box-shadow .18s ease;
     }
     .ptr-ring::before { display: none; }
     .ptr-ring::after {
@@ -2344,49 +2306,36 @@
       border: 1.8px solid rgba(78, 255, 133, 0.62);
       opacity: 0; pointer-events: none;
     }
-    .ptr.pulling .ptr-ring { transition: box-shadow .16s ease; }
-    .ptr.ready .ptr-ring { box-shadow: 0 0 16px rgba(78, 255, 133, 0.58), 0 4px 12px rgba(18, 54, 153, 0.46); }
-    .ptr.ready .ptr-ring::after { animation: ptrPulseWave .88s ease-out infinite; }
-    .ptr.loading .ptr-ring { transform: none; animation: ptrLogoBounce .66s cubic-bezier(0.22, 1, 0.36, 1) infinite; }
-    .ptr.loading .ptr-ring::after { animation: ptrPulseWave .92s ease-out infinite; }
+    .ptr.ready .ptr-ring { box-shadow: 0 0 15px rgba(78, 255, 133, 0.54), 0 4px 12px rgba(18, 54, 153, 0.44); }
+    .ptr.ready .ptr-ring::after { animation: ptrPulseWave .92s ease-out infinite; }
+    .ptr.loading .ptr-ring { animation: ptrLogoBreathe .72s cubic-bezier(0.37, 0, 0.63, 1) infinite; }
+    .ptr.loading .ptr-ring::after { animation: ptrPulseWave .96s ease-out infinite; }
     @keyframes ptrPulseWave {
-      0%   { opacity: 0.82; transform: scale(0.90); }
-      100% { opacity: 0; transform: scale(1.52); }
+      0%   { opacity: 0.78; transform: scale(0.92); }
+      100% { opacity: 0; transform: scale(1.48); }
     }
     .ptr-ico { position: relative; z-index: 1; width: 20px; height: 18px; display: inline-flex; align-items: center; justify-content: center; }
     .ptr-ico svg { width: 20px; height: 18px; display: block; }
-    .ptr.ready .ptr-ico { animation: ptrLogoHop .54s cubic-bezier(0.22, 1, 0.36, 1) both; }
-    .ptr.loading .ptr-ico { animation: ptrLogoSpark .66s ease-in-out infinite; }
-    @keyframes ptrLogoHop {
-      0%   { transform: translate3d(0, 0, 0) scale(1, 1) rotate(0deg); }
-      28%  { transform: translate3d(0, -7px, 0) scale(1.22, 1.32) rotate(-13deg); }
-      56%  { transform: translate3d(0, 3px, 0) scale(1.14, 0.84) rotate(10deg); }
-      78%  { transform: translate3d(0, -2px, 0) scale(0.96, 1.06) rotate(-4deg); }
-      100% { transform: translate3d(0, 0, 0) scale(1.06, 1.06) rotate(0deg); }
-    }
-    @keyframes ptrLogoBounce {
-      0%, 100% { transform: translate3d(0, 0, 0) scale(1.10, 0.90) rotate(0deg); }
-      28%      { transform: translate3d(0, -7px, 0) scale(0.86, 1.18) rotate(-8deg); }
-      56%      { transform: translate3d(0, 3px, 0) scale(1.15, 0.86) rotate(7deg); }
-      78%      { transform: translate3d(0, -2px, 0) scale(0.96, 1.06) rotate(-3deg); }
+    .ptr.ready .ptr-ico { transform: scale(1.08); transition: transform .22s cubic-bezier(0.22, 1, 0.36, 1); }
+    .ptr.loading .ptr-ico { animation: ptrLogoSpark .72s ease-in-out infinite; }
+    @keyframes ptrLogoBreathe {
+      0%, 100% { transform: scale(1) translate3d(0, 0, 0); }
+      50%      { transform: scale(1.07, 0.95) translate3d(0, -1.5px, 0); }
     }
     @keyframes ptrLogoSpark {
       0%, 100% { transform: scale(1); }
-      50%      { transform: scale(1.16); }
+      50%      { transform: scale(1.12); }
     }
     .ptr-logo-star { fill: #FFFFFF; }
     body.light .ptr-logo-star { fill: #FFFFFF; }
     body.rm .vp > .pad, body.rm .ptr { transition: none !important; }
-    body.rm .vp > .pad.ptr-bounce, body.rm .ptr.loading .ptr-ring, body.rm .ptr.loading .ptr-ring::after, body.rm .ptr.ready .ptr-ring::after, body.rm .ptr.loading .ptr-pill, body.rm .ptr.loading .ptr-pill::after, body.rm .ptr.ready .ptr-pill, body.rm .ptr.closing .ptr-pill, body.rm .ptr.ready .ptr-ico, body.rm .ptr.loading .ptr-ico { animation: none !important; }
+    body.rm .ptr.loading .ptr-ring, body.rm .ptr.loading .ptr-ring::after, body.rm .ptr.ready .ptr-ring::after, body.rm .ptr.loading .ptr-pill::after, body.rm .ptr.loading .ptr-ico { animation: none !important; }
     @keyframes ptrShimmer { 0% { background-position: 100% 0; } 100% { background-position: -100% 0; } }
     @keyframes feedFreshIn {
-      0%   { opacity: 0; transform: translate3d(0, -28px, 0) scale(0.92); }
-      44%  { opacity: 1; transform: translate3d(0, 11px, 0) scale(1.036); }
-      68%  { transform: translate3d(0, -5px, 0) scale(0.988); }
-      84%  { transform: translate3d(0, 2px, 0) scale(1.006); }
+      0%   { opacity: 0; transform: translate3d(0, 14px, 0) scale(0.985); }
       100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
     }
-    .feed-fresh-in { animation: feedFreshIn .66s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .feed-fresh-in { animation: feedFreshIn .38s cubic-bezier(0.22, 1, 0.36, 1) both; }
     /* Interactive Button Animations & Floating Burst */
     @keyframes spLikePop { 0% { transform: scale(1); } 28% { transform: scale(1.36); color: #FF3B7F; } 55% { transform: scale(0.90); } 80% { transform: scale(1.10); } 100% { transform: scale(1); } }
     @keyframes spCmtBounce { 0% { transform: scale(1) translateY(0); } 35% { transform: scale(1.22) translateY(-3px); } 70% { transform: scale(0.96) translateY(0); } 100% { transform: scale(1); } }
@@ -3367,7 +3316,7 @@
   <div class="stage">
     <div id="frame" class="frame" role="application" aria-label="Sparzi Mobile 2.0">
       <header id="topbar" class="topbar" hidden></header>
-      <div id="demobar" class="demo-bar" hidden aria-hidden="true">BETA v5.30.3-beta.1 · Spark Engine v1.9</div>
+      <div id="demobar" class="demo-bar" hidden aria-hidden="true">BETA v5.30.4-beta.1 · Spark Engine v1.9</div>
       <div id="ptr" class="ptr" aria-live="polite" hidden><span class="ptr-pill"><span id="ptrRing" class="ptr-ring"><span id="ptrIco" class="ptr-ico" aria-hidden="true"><svg width="20" height="18" viewBox="0 0 120 104" aria-hidden="true"><defs><linearGradient id="ptrSbT" x1="0" y1="0" x2="1" y2="0.6"><stop offset="0%" stop-color="#00C6FF"/><stop offset="55%" stop-color="#0066FF"/><stop offset="100%" stop-color="#1CE84A"/></linearGradient><linearGradient id="ptrSgB" x1="0" y1="0.2" x2="1" y2="0.8"><stop offset="0%" stop-color="#0077FF"/><stop offset="50%" stop-color="#0CC43B"/><stop offset="100%" stop-color="#6BFF63"/></linearGradient></defs><path d="M92 24C80 12 46 10 27 25C16 33 17 48 31 54C42 58 63 59 73 63C66 49 48 48 42 42C37 37 44 29 59 29C71 29 83 32 90 36C96 31 95 27 92 24Z" fill="url(#ptrSbT)"/><path d="M25 78C39 92 73 94 92 78C103 68 101 52 85 46C73 41 53 41 44 37C51 52 70 53 77 60C82 65 75 74 59 74C46 74 34 70 26 65C20 71 21 75 25 78Z" fill="url(#ptrSgB)"/><path class="ptr-logo-star" d="M96 4 L99.5 16.5 L112 20 L99.5 23.5 L96 36 L92.5 23.5 L80 20 L92.5 16.5 Z"/></svg></span></span><span id="ptrTxt">Release to refresh</span></span></div>
       <main id="vp" class="vp"></main>
       <nav id="tabbar" class="tabbar" aria-label="Primary tabs" hidden></nav>
@@ -7558,9 +7507,9 @@
         draft.aud = 'friends';
       }
 
-      const APP_VERSION = '5.30.3-beta.1';
+      const APP_VERSION = '5.30.4-beta.1';
       const RELEASE_CHANNEL = 'beta';
-      const BUILD_ID = '2027.01.01-b91';
+      const BUILD_ID = '2027.01.01-b92';
       const LEGAL_PAGE_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/legal.html';
       // ---- v2.3.4 Share Demo Link, QR Code & Invite Onboarding ----
       const SHARE_SIGNUP_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html?start=signup';
@@ -8687,6 +8636,7 @@
       function openChangelog() {
         const h = document.getElementById('modalHost'); h.hidden = false;
         const items = [
+          ['v5.30.4-beta.1 Seamless Unified Spring Home Feed Refresh', 'Rebuilt Home Feed pull-to-refresh on a single damped rAF spring engine (keeping the sapphire Sparzi logo tile and clean “Release to refresh” pill). Carries your exact release position into the 72px hold with zero jump, prepends fresh cards directly into #feedStream without tearing down the composer/Live rail/videos, defers save() until after settle, drives pill and feed on one synchronized frame, smooths the bounce-back curve (72px → ~-14px → ~3px → 0px in ~680ms) so the composer never clips harshly under the header, adds cohesive card reveals, smooth mid-drag push-back, and cleans up legacy conflicting CSS.'],
           ['v5.30.3-beta.1 Extra-Bouncy Elastic Home Feed Refresh', 'Boosted pull-to-refresh spring-bounce physics across the Home Feed and app (88px → -32px → 21px → -12px → 6.5px → -3px → 1.2px → 0px), added squash-and-stretch logo hop & elastic pill drop/exit, enhanced rubber-band pull travel (118px), boosted fresh feed card cascade bounce, and guarded mid-bounce re-pulls and vertical drags starting over the Live rail so refreshing always feels bouncy and silky smooth.'],
           ['v5.30.2-beta.1 Ultra-Smooth Spring-Bounce Refresh & App Logo', 'Upgraded pull-to-refresh with a crisp rounded Sparzi sapphire app logo tile and clean “Release to refresh” label, richer multi-oscillation spring-bounce physics (72px → -22px → 14px → -7.5px → 3.5px → 0px), removed the forced reflow, guarded double-pulls and added a safety unlock timer so refresh never freezes, and enabled smooth pull-to-refresh across My Space too.'],
           ['v5.30.1-beta.1 Sign-Out Bug Fix Update', 'Fixed the sign-out bounce-back bug across iPhone, iPad, Android, and multiple tabs: added a persistent signed-out lock flag, flushed sign-out synchronously instead of waiting on a delayed save, cancelled all background bot/cadence/sync/vault timers on sign-out, mirrored sign-out across open tabs & Safari/Home Screen windows, guarded in-flight daily feed fetches from re-rendering signed-out views, cleared stale URL/history parameters, and added bfcache protection on pageshow.'],
@@ -10087,7 +10037,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         tb.style.display = (isAuth || inActiveChat) ? 'none' : '';
         db.style.display = 'none';
         nav.style.display = hideDock ? 'none' : '';
-        if (isAuth) { tb.innerHTML = ''; nav.innerHTML = ''; const pt = document.getElementById('ptr'); if (pt) { pt.hidden = true; pt.style.transform = ''; pt.style.opacity = ''; pt.classList.remove('pulling','ready','loading','closing'); } document.querySelectorAll('#vp > .pad.ptr-bounce').forEach(el => el.classList.remove('ptr-bounce')); document.body.classList.remove('ptr-dragging'); return; }
+        if (isAuth) { tb.innerHTML = ''; nav.innerHTML = ''; if (typeof stopPtrSpring === 'function') stopPtrSpring(); const pt = document.getElementById('ptr'); if (pt) { pt.hidden = true; pt.style.transform = ''; pt.style.opacity = ''; pt.classList.remove('pulling','ready','loading','closing'); } document.body.classList.remove('ptr-dragging','ptr-active'); return; }
         const bl = new Set(state.blocked);
         const mc = state.convs.reduce((s,c)=>s+(bl.has(c.pid)?0:c.unread),0);
         const nc = state.notifs.filter(n=>!n.read).length;
@@ -15147,6 +15097,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           </div>`:''}
         </article>`;
       }
+      let _homeBindCards = null;
       function rHome(vp) {
         const prevScroll = vp.scrollTop;
         const joined = new Set(state.circles.filter(c=>c.joined).map(c=>c.id));
@@ -15484,6 +15435,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           const p = findAnyPost(b.getAttribute('data-pact'));
           if (p) openPostActivityModal(p, b.getAttribute('data-pact-tab') || 'all');
         });
+        _homeBindCards = bindCardHandlers;
         if (streamEl) { bindCardHandlers(streamEl); attachInlineReelAutoplay(streamEl); }
         // Bind non-card profile links (e.g., search people matches)
         vp.querySelectorAll('.card [data-up]').forEach(b=>{ if(!b.closest('#feedStream')) b.onclick=()=>openUserProfile(b.getAttribute('data-up')); });
@@ -20971,7 +20923,6 @@ I can still help right here with **safe post ideas, homework math, unit conversi
         { authorId:'user-leo', name:'Leo Martinez', handle:'leo.demo', initials:'LM', color:'#059669', cid:'c-grn', cname:'Home & Garden', body:'Friendly tip: a 10-minute walk right after lunch resets focus way better than scrolling. Glad to be connected with everyone here!', tags:['wellbeing','fitness','community'], likes:53, resparks:9 }
       ];
       let ptrBusy = false;
-      let ptrBounceToken = 0;
       function spawnDemoFriendRequest() {
         const bl = new Set(state.blocked);
         const fr = new Set(state.friendIds);
@@ -21072,17 +21023,151 @@ I can still help right here with **safe post ideas, homework math, unit conversi
         created.push(...order);
         return created;
       }
-      function setPtrFeedShift(px) {
+      let ptrCurY = 0, ptrVelY = 0, ptrSpringRaf = 0, ptrSpringTok = 0, ptrSuppressClick = false;
+      const PTR_HOLD_Y = 72;
+      const PTR_FRAME_EL = () => document.getElementById('frame');
+      function applyPtrFrame(y, opts = {}) {
+        ptrCurY = y;
+        const fr = PTR_FRAME_EL();
         const vpEl = document.getElementById('vp');
-        if (!vpEl) return;
-        const inner = vpEl.querySelector(':scope > .pad');
-        if (!inner) return;
-        if (px > 0) {
-          if (inner.classList.contains('ptr-bounce')) { inner.classList.remove('ptr-bounce'); ptrBounceToken++; }
-          inner.style.transform = `translate3d(0, ${px.toFixed(1)}px, 0)`;
-        } else {
-          inner.style.transform = '';
+        const inner = vpEl ? vpEl.querySelector(':scope > .pad') : null;
+        const ptrEl = document.getElementById('ptr');
+        const ptrPill = ptrEl ? ptrEl.querySelector('.ptr-pill') : null;
+        const pr = document.getElementById('ptrRing');
+        const clampedY = Math.max(-24, Math.min(130, y));
+        const prog = Math.max(0, Math.min(1.25, clampedY / 64));
+        if (fr) {
+          fr.style.setProperty('--ptr-y', `${clampedY.toFixed(1)}px`);
+          fr.style.setProperty('--ptr-p', prog.toFixed(3));
         }
+        if (inner) {
+          if (Math.abs(clampedY) > 0.05) {
+            inner.style.transform = `translate3d(0, ${clampedY.toFixed(2)}px, 0)`;
+          } else {
+            inner.style.transform = '';
+          }
+        }
+        if (ptrEl && opts.updatePill !== false) {
+          const pillY = Math.max(-26, Math.min(14, clampedY - 54));
+          const op = opts.loading ? 1 : Math.max(0, Math.min(1, clampedY / 46));
+          const sc = opts.loading ? 1.0 : (0.86 + Math.min(1.12, prog) * 0.14);
+          if (op > 0.01 || opts.keepVisible) ptrEl.hidden = false;
+          ptrEl.style.transform = `translate3d(0, ${pillY.toFixed(2)}px, 0)`;
+          ptrEl.style.opacity = op.toFixed(3);
+          if (ptrPill) ptrPill.style.transform = `scale(${sc.toFixed(3)})`;
+          if (pr) {
+            const rot = opts.loading ? 0 : Math.max(-10, Math.min(14, (clampedY / PTR_HOLD_Y) * 20 - 10));
+            pr.style.setProperty('--ptr-rot', `${rot.toFixed(1)}deg`);
+            pr.style.opacity = Math.max(0.60, Math.min(1, op * 1.1)).toFixed(2);
+          }
+        }
+      }
+      function stopPtrSpring() {
+        ptrSpringTok++;
+        if (ptrSpringRaf) { cancelAnimationFrame(ptrSpringRaf); ptrSpringRaf = 0; }
+      }
+      function animatePtrSpring(targetY, opts = {}) {
+        stopPtrSpring();
+        const tok = ptrSpringTok;
+        const k = opts.k ?? 200;
+        const c = opts.c ?? 12.5;
+        const onDone = opts.onDone || null;
+        if (state?.settings?.reducedMotion || document.body.classList.contains('rm')) {
+          ptrVelY = 0;
+          applyPtrFrame(targetY, opts);
+          if (onDone) onDone();
+          return;
+        }
+        document.body.classList.add('ptr-active');
+        let lastT = performance.now();
+        const step = (now) => {
+          if (tok !== ptrSpringTok) return;
+          const totalDt = Math.min(0.032, Math.max(0.001, (now - lastT) / 1000));
+          lastT = now;
+          const sub = Math.max(1, Math.ceil(totalDt / 0.008));
+          const dt = totalDt / sub;
+          for (let i = 0; i < sub; i++) {
+            const force = -k * (ptrCurY - targetY) - c * ptrVelY;
+            ptrVelY += force * dt;
+            ptrCurY += ptrVelY * dt;
+          }
+          if (Math.abs(ptrCurY - targetY) < 0.25 && Math.abs(ptrVelY) < 1.2) {
+            ptrVelY = 0;
+            ptrSpringRaf = 0;
+            applyPtrFrame(targetY, opts);
+            if (targetY === 0) document.body.classList.remove('ptr-active');
+            if (onDone) onDone();
+            return;
+          }
+          applyPtrFrame(ptrCurY, opts);
+          ptrSpringRaf = requestAnimationFrame(step);
+        };
+        ptrSpringRaf = requestAnimationFrame(step);
+      }
+      function setPtrFeedShift(px) {
+        stopPtrSpring();
+        ptrVelY = 0;
+        applyPtrFrame(px, { updatePill: false });
+      }
+      function updateTopbarFriendBadge() {
+        const goP = document.getElementById('goP');
+        if (!goP) return;
+        const bl = new Set(state.blocked || []);
+        const frc = (state.incomingFriendIds || []).filter(id => !bl.has(id)).length;
+        let dot = goP.querySelector('.dot');
+        if (frc > 0) {
+          if (!dot) { dot = document.createElement('span'); dot.className = 'dot'; goP.appendChild(dot); }
+          dot.textContent = String(frc);
+          goP.setAttribute('aria-label', `Find Friends, ${frc} requests`);
+        } else if (dot) {
+          dot.remove();
+          goP.setAttribute('aria-label', 'Search people');
+        }
+      }
+      function prependHomePostsIncremental(posts) {
+        const streamEl = document.getElementById('feedStream');
+        if (!streamEl || !posts || !posts.length) return false;
+        if (state.feedFilter === 'saved' || (state.feedQuery || '').trim().length > 0) return false;
+        const joined = new Set((state.circles || []).filter(c => c.joined).map(c => c.id));
+        const hide = new Set([...(state.blocked || []), ...(state.muted || [])]);
+        const effDropAlgo = (typeof getEffectiveAlgorithm === 'function') ? getEffectiveAlgorithm(state.user) : null;
+        const dropWeights = safeSparkWeights(effDropAlgo ? effDropAlgo.weights : null);
+        const dropStage = state.settings.sparkMlEnabled ? getSparkMlSummary().stage : 'Paused';
+        const frIds = Array.isArray(state.friendIds) ? state.friendIds : [];
+        const items = posts.filter(p => {
+          if (!p || !p.id || hide.has(p.authorId)) return false;
+          if (state.feedFilter === 'circles' && !(p.cid && joined.has(p.cid))) return false;
+          if (state.feedFilter === 'polls' && !p.poll) return false;
+          return true;
+        }).map(p => {
+          const tags = Array.isArray(p.tags) ? p.tags : [];
+          const normTags = tags.map(normalizeSparkTag).filter(Boolean);
+          const signals = { interest: 88, connection: frIds.includes(p.authorId) ? 94 : 74, quality: (p.photoKey || p.videoPreview || p.media) ? 95 : 82, engagement: Math.min(100, 40 + Math.max(0, Number(p.likes) || 0)), freshness: p.isDaily ? 98 : 99, discovery: 84 };
+          const baseScore = calculateSparkScore(signals, { safetyApproved: true, privacyAllowed: true, ageAppropriate: !state.settings.youthSafetyMode || !normTags.some(t => YOUTH_BLOCKED_TAGS.has(t)), blocked: hide.has(p.authorId) }, dropWeights);
+          if (baseScore === null) return null;
+          const mlInfo = getSparkMlBoost(p, dropStage);
+          const score = Math.round(Math.max(0, Math.min(100, baseScore + mlInfo.boost)) * 100) / 100;
+          return { p, score, baseScore, signals, mlInfo, weights: dropWeights, algoName: effDropAlgo?.name || 'Balanced Spark', algoCode: effDropAlgo?.code || 'SPARK' };
+        }).filter(Boolean);
+        if (!items.length) return true;
+        const emptyCard = streamEl.querySelector(':scope > .card:only-child');
+        if (emptyCard && /No sparks match/i.test(emptyCard.textContent || '')) emptyCard.remove();
+        const tmp = document.createElement('div');
+        tmp.innerHTML = items.map(it => renderPostCardHtml(it)).join('');
+        const newNodes = Array.from(tmp.children);
+        const frag = document.createDocumentFragment();
+        newNodes.forEach((node, idx) => {
+          node.classList.add('feed-fresh-in');
+          node.style.animationDelay = `${idx * 40}ms`;
+          frag.appendChild(node);
+        });
+        streamEl.insertBefore(frag, streamEl.firstChild);
+        newNodes.forEach(node => {
+          if (typeof _homeBindCards === 'function') _homeBindCards(node);
+          if (typeof attachInlineReelAutoplay === 'function') attachInlineReelAutoplay(node);
+        });
+        if (typeof hydrateProceduralCanvases === 'function') hydrateProceduralCanvases(streamEl);
+        return true;
       }
       function triggerDemoRefresh() {
         if (ptrBusy) return;
@@ -21095,58 +21180,66 @@ I can still help right here with **safe post ideas, homework math, unit conversi
           dailyRefreshReq = spawnVirtualBotFriendRequest(true);
         }
         const ptrEl = document.getElementById('ptr');
-        const ptrPill = ptrEl ? ptrEl.querySelector('.ptr-pill') : null;
         const ptrTxt = document.getElementById('ptrTxt');
-        const ptrRing = document.getElementById('ptrRing');
         ptrBusy = true;
-        const ptrSafety = setTimeout(() => {
+        const finishHidePtr = () => {
+          stopPtrSpring();
+          ptrVelY = 0;
           ptrBusy = false;
-          if (ptrEl) { ptrEl.classList.remove('pulling', 'ready', 'loading', 'closing'); ptrEl.style.transform = ''; ptrEl.style.opacity = ''; ptrEl.hidden = true; }
-          if (ptrPill) ptrPill.style.transform = '';
-          document.body.classList.remove('ptr-dragging');
-          setPtrFeedShift(0);
-        }, 2800);
+          document.body.classList.remove('ptr-dragging', 'ptr-active');
+          applyPtrFrame(0, { updatePill: false });
+          if (ptrEl) {
+            ptrEl.classList.remove('pulling', 'ready', 'loading', 'closing');
+            ptrEl.style.transform = '';
+            ptrEl.style.opacity = '';
+            const pp = ptrEl.querySelector('.ptr-pill');
+            if (pp) pp.style.transform = '';
+            ptrEl.hidden = true;
+          }
+          const fr = PTR_FRAME_EL();
+          if (fr) { fr.style.setProperty('--ptr-y', '0px'); fr.style.setProperty('--ptr-p', '0'); }
+        };
+        const ptrSafety = setTimeout(finishHidePtr, 2600);
         document.body.classList.remove('ptr-dragging');
         if (ptrEl) {
           ptrEl.hidden = false;
           ptrEl.classList.remove('pulling', 'ready', 'closing');
-          ptrEl.style.transform = '';
-          ptrEl.style.opacity = '';
-          if (ptrPill) ptrPill.style.transform = '';
-          if (ptrRing) { ptrRing.style.setProperty('--ptr-rot', '0deg'); ptrRing.style.opacity = '1'; }
+          ptrEl.classList.add('loading');
           if (ptrTxt) ptrTxt.textContent = 'Release to refresh';
-          requestAnimationFrame(() => { if (ptrBusy && ptrEl) ptrEl.classList.add('loading'); });
         }
-        setPtrFeedShift(88);
+        // Carry exact release offset seamlessly into the 72px loading hold (zero jump)
+        animatePtrSpring(PTR_HOLD_Y, { k: 240, c: 30, loading: true, keepVisible: true });
         setTimeout(() => {
+          let needsSave = false;
           try {
-            if (!state.auth || !state.user) return;
-            if (state.settings.autoDailyUpdates) applyDailyEdition(buildLocalDailyEdition(new Date()), { force: false });
+            if (!state.auth || !state.user) { clearTimeout(ptrSafety); finishHidePtr(); return; }
+            const dailyAdded = state.settings.autoDailyUpdates ? applyDailyEdition(buildLocalDailyEdition(new Date()), { force: false }) : 0;
             const reqUser = dailyRefreshReq;
             let batch = [];
             let watchAdded = null;
             if (state.screen === 'home') {
               batch = spawnRefreshBatch();
-            } else if (state.screen === 'watch') {
-              watchAdded = spawnBotVideoDrop('Just now');
-            }
-            if (reqUser && state.screen === 'people') {
-              state.peopleTab = 'requests';
-            }
-            save();
-            render();
-            const vpNow = document.getElementById('vp');
-            if (vpNow) vpNow.scrollTop = 0;
-            // Hold fresh content cleanly at 88px to match ptrPageBounce 0% keyframe
-            const freshInner = vpNow ? vpNow.querySelector(':scope > .pad') : null;
-            if (freshInner) {
-              freshInner.style.transition = 'none';
-              freshInner.style.transform = 'translate3d(0, 88px, 0)';
-            }
-            if (state.screen === 'home') {
-              document.querySelectorAll('#feedStream > article.card').forEach((card, idx) => {
-                if (idx < 5) { card.classList.add('feed-fresh-in'); card.style.animationDelay = `${idx * 55}ms`; }
-              });
+              needsSave = true;
+              const didInPlace = (!dailyAdded) && prependHomePostsIncremental(batch);
+              if (didInPlace) {
+                if (reqUser) updateTopbarFriendBadge();
+              } else {
+                render();
+                const vpNow = document.getElementById('vp');
+                if (vpNow) vpNow.scrollTop = 0;
+                applyPtrFrame(ptrCurY, { loading: true, keepVisible: true });
+                document.querySelectorAll('#feedStream > article.card').forEach((card, idx) => {
+                  if (idx < 4) { card.classList.add('feed-fresh-in'); card.style.animationDelay = `${idx * 40}ms`; }
+                });
+              }
+            } else {
+              if (state.screen === 'watch') watchAdded = spawnBotVideoDrop('Just now');
+              if (reqUser && state.screen === 'people') state.peopleTab = 'requests';
+              needsSave = true;
+              render();
+              const vpNow = document.getElementById('vp');
+              if (vpNow) vpNow.scrollTop = 0;
+              applyPtrFrame(ptrCurY, { loading: true, keepVisible: true });
             }
             if (batch.length && reqUser) {
               toast('Refreshed! New photo, video & post from bots + request from ' + reqUser.displayName + ' 👋');
@@ -21163,78 +21256,51 @@ I can still help right here with **safe post ideas, homework math, unit conversi
             }
           } catch {}
           setTimeout(() => {
-            if (ptrEl) {
-              ptrEl.classList.remove('loading', 'ready', 'pulling');
-              ptrEl.classList.add('closing');
-            }
-            const vpEnd = document.getElementById('vp');
-            const padEnd = vpEnd ? vpEnd.querySelector(':scope > .pad') : null;
-            if (padEnd && !state.settings.reducedMotion) {
-              padEnd.classList.remove('ptr-bounce');
-              const tok = ++ptrBounceToken;
-              requestAnimationFrame(() => {
-                if (tok !== ptrBounceToken) return;
-                padEnd.style.transition = '';
-                padEnd.style.transform = '';
-                padEnd.classList.add('ptr-bounce');
-                setTimeout(() => { if (tok === ptrBounceToken && padEnd) padEnd.classList.remove('ptr-bounce'); }, 1100);
-              });
-            } else {
-              if (padEnd) { padEnd.style.transition = ''; padEnd.style.transform = ''; }
-              setPtrFeedShift(0);
-            }
-            setTimeout(() => {
-              clearTimeout(ptrSafety);
-              ptrBusy = false;
-              if (ptrEl) {
-                ptrEl.classList.remove('closing');
-                ptrEl.style.transform = '';
-                ptrEl.style.opacity = '';
-                if (ptrPill) ptrPill.style.transform = '';
-                ptrEl.hidden = true;
+            if (ptrEl) ptrEl.classList.remove('loading', 'ready', 'pulling');
+            // Single silky damped spring drives BOTH the feed and the pill up together (~680ms, ~-15px overshoot)
+            ptrVelY = -45;
+            animatePtrSpring(0, {
+              k: 200,
+              c: 12.5,
+              loading: false,
+              onDone: () => {
+                clearTimeout(ptrSafety);
+                finishHidePtr();
+                if (needsSave) {
+                  if (typeof requestIdleCallback === 'function') requestIdleCallback(() => { try { save(); } catch {} }, { timeout: 500 });
+                  else setTimeout(() => { try { save(); } catch {} }, 60);
+                }
               }
-            }, 400);
-          }, 280);
-        }, 420);
+            });
+          }, 220);
+        }, 320);
       }
-      // Swipe-down Pull-to-Refresh (Touch + Pointer drag) with elastic rubber-band & spring-bounce
+      // Swipe-down Pull-to-Refresh (Touch + Pointer drag) on unified damped-spring physics
       (function initPullToRefresh() {
         const PTR_SCREENS = new Set(['home', 'people', 'notifications', 'circles', 'watch', 'my_space']);
         const THRESH = 64;
-        let startX = null, startY = null, pullDist = 0, activeDrag = false, axisLocked = null, wasReady = false, dragRaf = 0, pendingDist = 0;
+        let startX = null, startY = null, pullDist = 0, activeDrag = false, axisLocked = null, wasReady = false, dragRaf = 0, pendingDist = 0, isMouse = false;
         const vpEl = document.getElementById('vp');
         const ptrEl = document.getElementById('ptr');
-        const ptrPill = ptrEl ? ptrEl.querySelector('.ptr-pill') : null;
         const ptrTxt = document.getElementById('ptrTxt');
         function canPull() {
           return !ptrBusy && state.auth && state.user && PTR_SCREENS.has(state.screen) && vpEl && vpEl.scrollTop <= 1;
         }
         function showPull(dist) {
+          stopPtrSpring();
+          ptrVelY = 0;
           const clamped = Math.min(220, Math.max(0, dist));
-          // Silky elastic rubber-band resistance curve with generous spring travel
-          const feedShift = Math.min(118, 118 * (1 - Math.exp(-clamped / 100)));
-          const prog = Math.min(1, clamped / THRESH);
+          const feedShift = clamped <= 0 ? 0 : Math.min(112, 112 * (1 - Math.exp(-clamped / 96)));
           const isReady = clamped >= THRESH;
-          const slideY = Math.min(12, feedShift - 54);
-          const pr = document.getElementById('ptrRing');
           document.body.classList.add('ptr-dragging');
           if (ptrEl) {
-            ptrEl.hidden = false;
+            ptrEl.hidden = feedShift <= 0.5;
             ptrEl.classList.remove('closing', 'loading');
-            ptrEl.classList.add('pulling');
+            ptrEl.classList.toggle('pulling', feedShift > 0.5);
             ptrEl.classList.toggle('ready', isReady);
-            ptrEl.style.transform = `translate3d(0, ${slideY.toFixed(1)}px, 0)`;
-            ptrEl.style.opacity = String(Math.min(1, prog * 1.25).toFixed(2));
-          }
-          if (ptrPill) {
-            ptrPill.style.transform = `scale(${(0.84 + prog * 0.22).toFixed(3)})`;
-          }
-          if (pr) {
-            pr.style.setProperty('--ptr-rot', `${Math.round(Math.min(1.4, clamped / THRESH) * 18 - 10)}deg`);
-            pr.style.opacity = String(Math.max(0.55, prog).toFixed(2));
           }
           if (ptrTxt && ptrTxt.textContent !== 'Release to refresh') ptrTxt.textContent = 'Release to refresh';
-          setPtrFeedShift(feedShift);
+          applyPtrFrame(feedShift, { loading: false, keepVisible: feedShift > 0.5 });
           if (isReady && !wasReady) {
             wasReady = true;
             try { if (navigator.vibrate) navigator.vibrate(10); } catch {}
@@ -21244,33 +21310,40 @@ I can still help right here with **safe post ideas, homework math, unit conversi
         }
         function resetPull(animateClose = true) {
           document.body.classList.remove('ptr-dragging');
+          if (dragRaf) { cancelAnimationFrame(dragRaf); dragRaf = 0; }
           if (!ptrBusy && ptrEl) {
-            const hadPull = ptrEl.classList.contains('pulling');
             ptrEl.classList.remove('pulling', 'ready');
-            if (hadPull && animateClose) {
-              ptrEl.classList.add('closing');
-              ptrEl.style.transform = '';
-              ptrEl.style.opacity = '';
-              setPtrFeedShift(0);
-              setTimeout(() => {
-                if (!ptrBusy && !activeDrag) {
-                  ptrEl.classList.remove('closing');
-                  if (ptrPill) ptrPill.style.transform = '';
-                  ptrEl.hidden = true;
+            if (animateClose && ptrCurY > 1) {
+              animatePtrSpring(0, {
+                k: 260,
+                c: 26,
+                loading: false,
+                onDone: () => {
+                  if (!ptrBusy && !activeDrag && ptrEl) {
+                    ptrEl.hidden = true;
+                    ptrEl.style.transform = '';
+                    ptrEl.style.opacity = '';
+                    const pp = ptrEl.querySelector('.ptr-pill');
+                    if (pp) pp.style.transform = '';
+                  }
                 }
-              }, 380);
+              });
             } else {
-              ptrEl.classList.remove('closing');
+              stopPtrSpring();
+              ptrVelY = 0;
+              applyPtrFrame(0, { updatePill: false });
+              ptrEl.hidden = true;
               ptrEl.style.transform = '';
               ptrEl.style.opacity = '';
-              if (ptrPill) ptrPill.style.transform = '';
-              setPtrFeedShift(0);
-              ptrEl.hidden = true;
+              const pp = ptrEl.querySelector('.ptr-pill');
+              if (pp) pp.style.transform = '';
             }
           }
-          if (dragRaf) { cancelAnimationFrame(dragRaf); dragRaf = 0; }
-          startX = null; startY = null; pullDist = 0; activeDrag = false; axisLocked = null; wasReady = false;
+          startX = null; startY = null; pullDist = 0; activeDrag = false; axisLocked = null; wasReady = false; isMouse = false;
         }
+        vpEl.addEventListener('click', (e) => {
+          if (ptrSuppressClick) { ptrSuppressClick = false; e.preventDefault(); e.stopPropagation(); }
+        }, true);
         vpEl.addEventListener('touchstart', (e) => {
           if (!canPull() || e.touches.length !== 1) return;
           const _tCtrl = e.target && e.target.closest ? e.target.closest('input,textarea,select') : null;
@@ -21280,11 +21353,12 @@ I can still help right here with **safe post ideas, homework math, unit conversi
           pullDist = 0;
           axisLocked = null;
           wasReady = false;
+          isMouse = false;
           if (ptrTxt) ptrTxt.textContent = 'Release to refresh';
           activeDrag = true;
         }, { passive: true });
         vpEl.addEventListener('touchmove', (e) => {
-          if (!activeDrag || startY === null) return;
+          if (!activeDrag || isMouse || startY === null) return;
           if (!canPull()) { resetPull(true); return; }
           const dx = e.touches[0].clientX - startX;
           const dy = e.touches[0].clientY - startY;
@@ -21296,7 +21370,13 @@ I can still help right here with **safe post ideas, homework math, unit conversi
             if (axisLocked === 'x' && pullDist === 0) { activeDrag = false; startY = null; }
             return;
           }
-          if (dy <= 0) { resetPull(true); return; }
+          if (dy <= 0) {
+            // Smoothly clamp back to 0 without abruptly aborting tracking
+            pullDist = 0;
+            pendingDist = 0;
+            if (!dragRaf) dragRaf = requestAnimationFrame(() => { dragRaf = 0; if (activeDrag) showPull(0); });
+            return;
+          }
           pullDist = dy;
           if (dy > 5) {
             pendingDist = dy; if (!dragRaf) dragRaf = requestAnimationFrame(() => { dragRaf = 0; if (activeDrag) showPull(pendingDist); });
@@ -21304,7 +21384,8 @@ I can still help right here with **safe post ideas, homework math, unit conversi
           }
         }, { passive: false });
         vpEl.addEventListener('touchend', () => {
-          const triggered = activeDrag && axisLocked === 'y' && pullDist >= THRESH && canPull();
+          if (!activeDrag || isMouse) return;
+          const triggered = axisLocked === 'y' && pullDist >= THRESH && canPull();
           if (triggered) {
             if (dragRaf) { cancelAnimationFrame(dragRaf); dragRaf = 0; }
             startX = null; startY = null; pullDist = 0; activeDrag = false; axisLocked = null; wasReady = false;
@@ -21315,37 +21396,47 @@ I can still help right here with **safe post ideas, homework math, unit conversi
           }
         }, { passive: true });
         vpEl.addEventListener('touchcancel', () => resetPull(true), { passive: true });
-        // Pointer drag fallback for desktop / iPad trackpad testing
+        // Pointer drag fallback for desktop / iPad trackpad (works over Live rail cards; cancels accidental click if dragged)
         vpEl.addEventListener('pointerdown', (e) => {
           if (e.pointerType !== 'mouse' || e.button !== 0 || !canPull()) return;
-          if (e.target && e.target.closest && e.target.closest('button,input,textarea,a,select,video')) return;
+          if (e.target && e.target.closest && e.target.closest('input,textarea,select,video')) return;
           startX = e.clientX;
           startY = e.clientY;
           pullDist = 0;
           axisLocked = null;
           wasReady = false;
+          isMouse = true;
+          ptrSuppressClick = false;
           if (ptrTxt) ptrTxt.textContent = 'Release to refresh';
           activeDrag = true;
         });
         vpEl.addEventListener('pointermove', (e) => {
-          if (!activeDrag || e.pointerType !== 'mouse' || startY === null || !canPull()) return;
+          if (!activeDrag || !isMouse || e.pointerType !== 'mouse' || startY === null || !canPull()) return;
           const dx = e.clientX - startX;
           const dy = e.clientY - startY;
           if (axisLocked === null) {
             if (Math.abs(dx) < 6 && Math.abs(dy) < 6) return;
             axisLocked = (dy > 0 && Math.abs(dy) > Math.abs(dx) * 1.15) ? 'y' : 'x';
           }
-          if (axisLocked !== 'y' || dy <= 0) return;
+          if (axisLocked !== 'y') return;
+          if (dy <= 0) {
+            pullDist = 0;
+            pendingDist = 0;
+            if (!dragRaf) dragRaf = requestAnimationFrame(() => { dragRaf = 0; if (activeDrag) showPull(0); });
+            return;
+          }
           pullDist = dy;
+          if (dy > 10) ptrSuppressClick = true;
           if (dy > 6) { pendingDist = dy; if (!dragRaf) dragRaf = requestAnimationFrame(() => { dragRaf = 0; if (activeDrag) showPull(pendingDist); }); }
         });
         window.addEventListener('pointercancel', () => { if (activeDrag) resetPull(true); });
         window.addEventListener('pointerup', () => {
-          if (!activeDrag) return;
+          if (!activeDrag || !isMouse) return;
           const triggered = axisLocked === 'y' && pullDist >= THRESH && canPull();
+          if (ptrSuppressClick) setTimeout(() => { ptrSuppressClick = false; }, 120);
           if (triggered) {
             if (dragRaf) { cancelAnimationFrame(dragRaf); dragRaf = 0; }
-          startX = null; startY = null; pullDist = 0; activeDrag = false; axisLocked = null; wasReady = false;
+            startX = null; startY = null; pullDist = 0; activeDrag = false; axisLocked = null; wasReady = false; isMouse = false;
             document.body.classList.remove('ptr-dragging');
             triggerDemoRefresh();
           } else {

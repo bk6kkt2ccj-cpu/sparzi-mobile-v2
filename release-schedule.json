@@ -1,14 +1,14 @@
 {
   "app": "Sparzi Mobile Beta",
   "url": "https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html",
-  "currentVersion": "5.30.3-beta.1",
+  "currentVersion": "5.30.4-beta.1",
   "cadence": {
     "status": "on_demand",
     "note": "Managed and scheduled via Sparzi Admin v1.7.0 Releases console."
   },
   "lastUpdated": "2027-01-01",
-  "latestReleaseNotes": "v5.30.3-beta.1: Extra-bouncy elastic Home Feed pull-to-refresh (88px \u2192 -32px \u2192 21px \u2192 -12px \u2192 6.5px \u2192 -3px \u2192 1.2px \u2192 0px), squash-and-stretch Sparzi sapphire app logo hop, clean Release to refresh label, boosted card bounce cascade, mid-bounce re-pull guard, and Live rail vertical drag support.",
+  "latestReleaseNotes": "v5.30.4-beta.1: Unified damped rAF spring Home Feed pull-to-refresh (keeps sapphire Sparzi logo tile & Release to refresh pill), zero-jump release handoff, incremental #feedStream card prepend (no composer/Live rail flash), deferred save(), synchronized pill & feed recoil (72px \u2192 ~-15px \u2192 ~3px \u2192 0px), smooth mid-drag push-back, and legacy CSS cleanup.",
   "channel": "beta",
-  "version": "5.30.3-beta.1",
-  "updatedAt": "2027-01-01T21:47:45Z"
+  "version": "5.30.4-beta.1",
+  "updatedAt": "2027-01-01T21:56:40Z"
 }
