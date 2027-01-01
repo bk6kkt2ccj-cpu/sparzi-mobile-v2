@@ -3058,7 +3058,7 @@
   <div class="stage">
     <div id="frame" class="frame" role="application" aria-label="Sparzi Mobile 2.0">
       <header id="topbar" class="topbar" hidden></header>
-      <div id="demobar" class="demo-bar" hidden aria-hidden="true">BETA v5.24.1-beta.1 · Spark Engine v1.9</div>
+      <div id="demobar" class="demo-bar" hidden aria-hidden="true">BETA v5.24.2-beta.1 · Spark Engine v1.9</div>
       <div id="ptr" class="ptr" aria-live="polite" hidden><span class="ptr-pill"><span id="ptrRing" class="ptr-ring"><span id="ptrIco" class="ptr-ico" aria-hidden="true"><svg width="16" height="14" viewBox="0 0 120 104" aria-hidden="true"><defs><linearGradient id="ptrSbT" x1="0" y1="0" x2="1" y2="0.6"><stop offset="0%" stop-color="#00C6FF"/><stop offset="55%" stop-color="#0066FF"/><stop offset="100%" stop-color="#1CE84A"/></linearGradient><linearGradient id="ptrSgB" x1="0" y1="0.2" x2="1" y2="0.8"><stop offset="0%" stop-color="#0077FF"/><stop offset="50%" stop-color="#0CC43B"/><stop offset="100%" stop-color="#6BFF63"/></linearGradient></defs><path d="M92 24C80 12 46 10 27 25C16 33 17 48 31 54C42 58 63 59 73 63C66 49 48 48 42 42C37 37 44 29 59 29C71 29 83 32 90 36C96 31 95 27 92 24Z" fill="url(#ptrSbT)"/><path d="M25 78C39 92 73 94 92 78C103 68 101 52 85 46C73 41 53 41 44 37C51 52 70 53 77 60C82 65 75 74 59 74C46 74 34 70 26 65C20 71 21 75 25 78Z" fill="url(#ptrSgB)"/><path class="ptr-logo-star" d="M96 4 L99.5 16.5 L112 20 L99.5 23.5 L96 36 L92.5 23.5 L80 20 L92.5 16.5 Z"/></svg></span></span><span id="ptrTxt">Pull down to refresh…</span></span></div>
       <main id="vp" class="vp"></main>
       <nav id="tabbar" class="tabbar" aria-label="Primary tabs" hidden></nav>
@@ -7144,9 +7144,9 @@
         draft.aud = 'friends';
       }
 
-      const APP_VERSION = '5.24.1-beta.1';
+      const APP_VERSION = '5.24.2-beta.1';
       const RELEASE_CHANNEL = 'beta';
-      const BUILD_ID = '2026.12.31-b78';
+      const BUILD_ID = '2026.12.31-b79';
       const LEGAL_PAGE_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/legal.html';
       // ---- v2.3.4 Share Demo Link, QR Code & Invite Onboarding ----
       const SHARE_SIGNUP_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html?start=signup';
@@ -8267,6 +8267,7 @@
       function openChangelog() {
         const h = document.getElementById('modalHost'); h.hidden = false;
         const items = [
+          ['v5.24.2-beta.1 Cleaner Home Feed Layout', 'Removed the circular Stories avatar row between the Spark ML v2 bar and Happening now · Beta on the Home Feed for a cleaner layout.'],
           ['v5.24.0-beta.1 Cute Flat My Space Icons', 'Upgraded every icon across the My Space page — mood pill, privacy/account pills, anthem Vibe button, Edit/Share/Settings/Find Friends/Stranger View buttons, Space Complete badge, Highlight rings, Top Friends star, Pinned Post pin, all 7 section tabs, Activity filter chips, Achievements & Badges grid, post actions, and private locks — into the cohesive cute, flat, colorful SVG icon family for Dark and Light modes.'],
           ['v5.23.0-beta.1 Real Human Bot Posts & Zero Demo Artwork', 'Removed every Demo Artwork placeholder card from the Home Feed and upgraded daily bot posts to authentic, everyday human lifestyle photography and 20s moving video clips — including 4 new candid real-life photo posts (coffee patio, taco kitchen, golden-hour dog trail, pickup basketball), 2 new video posts, and real photos/videos mapped to all 16 daily human bot prompts. Legacy cached artwork posts auto-upgrade cleanly to real photos.'],
           ['v5.22.0-beta.1 Smooth Mobile Update & 2.2B Daily Funny Memes', 'Fixed iOS/Android lag & memory pressure by removing full-screen modal blur, softening heavy backdrop blurs to 6px, switching background bot saves from blocking save() to debounced saveSoon(), guarding bot pulses during scrolling, pruning Circle chats (<=50/room), and capping un-interacted feed posts (100). Also launched daily funny generated memes from the 2.2B bot pool — 3 fresh clean memes drop every day on Home Feed plus a new Post Funny Meme button in Settings.'],
@@ -14229,9 +14230,6 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
             <span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">🧠 <strong>Spark ML v2</strong> · ${state.settings.sparkMlEnabled ? `${esc(mlSum.stage)} (${mlSum.sigs} signals)${mlSum.topTags.length ? ' · #' + esc(mlSum.topTags[0]) : ''}` : 'Paused'}</span>
             <button id="mlTuneBtn" class="btn-g" type="button" style="min-height:24px;padding:0 6px;font-size:11px;font-weight:800;border:none;cursor:pointer;flex-shrink:0;">◈ Spark Lens</button>
           </div>
-          <div class="rail" aria-label="Spark stories">
-            ${state.stories.map(st=>`<button class="st-btn" data-st="${st.id}" type="button"><span class="av-wrap"><div class="st-ring ${st.seen?'seen':''}"><div class="av" style="background:${st.color};width:44px;height:44px;font-size:12.5px;">${avInner(st.id, st.initials, st.name)}</div></div>${presenceDotHtml(STORY_USER_MAP[st.id] || st.id)}</span><span style="display:inline-flex;align-items:center;gap:2px;max-width:100%;justify-content:center;"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(st.name)}</span>${verifiedBadgeHtml(STORY_USER_MAP[st.id] || st.id, null, 11)}</span></button>`).join('')}
-          </div>
           ${!q && state.feedFilter === 'all' && state.liveRooms.length ? `<div class="col" style="gap:6px;">
             <div class="rb"><span class="row" style="gap:6px;font-size:12.5px;font-weight:800;"><span class="live-badge"><span class="live-dot"></span>LIVE</span><span style="color:var(--txt2);">Happening now · Beta</span></span><button id="hAllLive" class="btn-g" style="border:none;font-size:12px;font-weight:700;min-height:28px;padding:0;cursor:pointer;" type="button">See all →</button></div>
             <div class="rail" aria-label="Active live rooms">
@@ -14475,7 +14473,6 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         const mlTuneBtn = vp.querySelector('#mlTuneBtn');
         if (mlTuneBtn) mlTuneBtn.onclick = () => openSparkLensModal();
 
-        vp.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{const st=state.stories.find(x=>x.id===b.getAttribute('data-st'));if(st)openStory(st);});
         const fqInp = vp.querySelector('#fq');
         if (fqInp) fqInp.oninput = (e) => {
           state.feedQuery = e.target.value;
