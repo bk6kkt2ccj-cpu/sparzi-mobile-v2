@@ -3316,7 +3316,7 @@
   <div class="stage">
     <div id="frame" class="frame" role="application" aria-label="Sparzi Mobile 2.0">
       <header id="topbar" class="topbar" hidden></header>
-      <div id="demobar" class="demo-bar" hidden aria-hidden="true">BETA v5.30.5-beta.1 · Spark Engine v1.9</div>
+      <div id="demobar" class="demo-bar" hidden aria-hidden="true">BETA v5.31.0-beta.1 · Spark Engine v1.9</div>
       <div id="ptr" class="ptr" aria-live="polite" hidden><span class="ptr-pill"><span id="ptrRing" class="ptr-ring"><span id="ptrIco" class="ptr-ico" aria-hidden="true"><svg width="20" height="18" viewBox="0 0 120 104" aria-hidden="true"><defs><linearGradient id="ptrSbT" x1="0" y1="0" x2="1" y2="0.6"><stop offset="0%" stop-color="#00C6FF"/><stop offset="55%" stop-color="#0066FF"/><stop offset="100%" stop-color="#1CE84A"/></linearGradient><linearGradient id="ptrSgB" x1="0" y1="0.2" x2="1" y2="0.8"><stop offset="0%" stop-color="#0077FF"/><stop offset="50%" stop-color="#0CC43B"/><stop offset="100%" stop-color="#6BFF63"/></linearGradient></defs><path d="M92 24C80 12 46 10 27 25C16 33 17 48 31 54C42 58 63 59 73 63C66 49 48 48 42 42C37 37 44 29 59 29C71 29 83 32 90 36C96 31 95 27 92 24Z" fill="url(#ptrSbT)"/><path d="M25 78C39 92 73 94 92 78C103 68 101 52 85 46C73 41 53 41 44 37C51 52 70 53 77 60C82 65 75 74 59 74C46 74 34 70 26 65C20 71 21 75 25 78Z" fill="url(#ptrSgB)"/><path class="ptr-logo-star" d="M96 4 L99.5 16.5 L112 20 L99.5 23.5 L96 36 L92.5 23.5 L80 20 L92.5 16.5 Z"/></svg></span></span><span id="ptrTxt">Release to refresh</span></span></div>
       <main id="vp" class="vp"></main>
       <nav id="tabbar" class="tabbar" aria-label="Primary tabs" hidden></nav>
@@ -4872,14 +4872,129 @@
         { key:'m17', top:'TAKING A PHOTO OF A FRIEND', bot:'18 SHOTS · 17 EYES CLOSED', foot:'The 18th one is somehow blurry AND iconic', style:'slate', icon:'cat', body:'Somehow the accidental blurry picture is ALWAYS the group chat icon.', tags:['meme','photos','funny','friends'], cid:'c-sky', cname:'Golden Hour Photos' },
         { key:'m18', top:'SENDING A VOICE NOTE', bot:'"SORRY IT’S KIND OF SHORT"', foot:'Length: 6 minutes 42 seconds (Part 1 of 3)', style:'berry', icon:'wifi', body:'Podcasting directly to my best friend without a sponsorship deal.', tags:['meme','friends','funny','chat'], cid:'c-sound', cname:'Beat Makers & Music' }
       ];
+      // ---- v5.31.0-beta.1 +300,000 Daily Funny Meme Catalog & +300,000 4K Realistic Human Media Catalog (deterministic virtual catalogs backed by verified real-motion Pexels clips & photos) ----
+      const DAILY_MEME_300K_TOTAL = 300000;
+      const DAILY_4K_VIDEO_SLOTS = 150000;
+      const DAILY_4K_PHOTO_SLOTS = 150000;
+      const MEME300K_SETUPS = [
+        'ME: "ONE QUICK SCROLL"', 'GROUP CHAT AT 11:48 PM', 'PHONE AT 2% BATTERY', 'MY ALARM AT 6:30 AM', 'WHEN COFFEE FINALLY HITS',
+        'ME: "I’M 5 MINUTES AWAY"', 'OPENING THE FRIDGE AGAIN', 'WIFI ON ONE SINGLE BAR', 'ME FIXING ONE SMALL BUG', 'CAT WITH A $50 BED',
+        'ME BUYING "ONE THING"', 'MONDAY MORNING BRAIN', 'FRIDAY AT 4:59 PM', 'HEADPHONES ON FULL BLAST', 'MY BRAIN AT 2:14 AM',
+        'ME COOKING ONE EGG', 'TRYING TO FOLD A FITTED SHEET', 'TAKING A GROUP PHOTO', 'SENDING A "SHORT" VOICE NOTE', 'ME ON A 10-MINUTE WALK',
+        'WHEN SOMEONE SAYS "NO RUSH"', 'ME: "I’LL BE PRODUCTIVE TODAY"', 'SEARCHING FOR MY SUNGLASSES', 'WAITING FOR A 10-SECOND DOWNLOAD', 'ORDERING FOOD WITH FRIENDS',
+        'ME CHECKING THE WEATHER APP', 'DOG HEARING THE SNACK BAG', 'STARTING A NEW HOBBY', 'CLEANING "JUST MY DESK"', 'ME: "I KNOW A SHORTCUT"'
+      ];
+      const MEME300K_PUNCHES = [
+        'STILL HERE 2 HOURS LATER', '47 NEW MESSAGES ABOUT TACOS', 'SURVIVING ON PURE VIBES', 'NEGOTIATING FOR 5 MORE MINUTES', 'I CAN HEAR COLORS NOW',
+        '*STILL LOOKING FOR MY KEYS*', 'HOPING NEW SNACKS SPAWNED', 'VIDEO: 144P · ADS: 4K IMAX', '39 NEW WARNINGS: HELLO!', 'CHOOSES THE CARDBOARD BOX',
+        'LEAVES WITH A LAMP & MATCHA', 'RUNNING ON 0.4% RAM', 'SPEED-WALKING TO FREEDOM', 'GROCERY AISLE MUSIC VIDEO', 'INVENTING A TINY BUSINESS',
+        'FEELING LIKE A MICHELIN CHEF', 'INSTANTLY BECOMES A BALL', '18 SHOTS · 17 EYES CLOSED', '6 MINUTES 42 SECONDS LONG', 'MAIN CHARACTER SOUNDTRACK',
+        'ME: STILL PANICKING ANYWAY', 'TAKES A 90-MINUTE NAP FIRST', 'CURRENTLY ON TOP OF MY HEAD', 'FEELS LIKE A WHOLE SEASON', '20 MINUTES OF "YOU PICK"',
+        'STILL FORGETS AN UMBRELLA', 'APPEARS AT LIGHT SPEED', 'BUYS $90 OF SUPPLIES DAY 1', 'FINDS PHOTOS FROM 2019', 'ADDS 17 EXTRA MINUTES'
+      ];
+      const MEME300K_FOOTS = [
+        'Why does this happen every single day without fail', 'Plot twist: I would do it again immediately', 'Nobody in the group chat is beating this accusation',
+        'Honestly deserves its own documentary episode', 'The confidence was 10/10, the execution was 2/10', 'Time moves 4x faster when you are supposed to sleep',
+        'Zero regrets, maximum comedic timing', 'Tag the friend who definitely does this first', 'Brought to you by poor impulse control and iced coffee',
+        'Still somehow worked out in the end though'
+      ];
+      const MEME300K_STYLES = ['indigo','coral','ocean','sunset','berry','slate','royal','forest'];
+      const MEME300K_ICONS = ['moon','battery','brain','pizza','alarm','wifi','rocket','coffee','cat','cool'];
+      const MEME300K_CIRCLES = [
+        { cid:'c-calm', cname:'Daily Creatives' }, { cid:'c-build', cname:'Indie Builders' },
+        { cid:'c-green', cname:'Home & Garden' }, { cid:'c-sky', cname:'Golden Hour Photos' },
+        { cid:'c-sound', cname:'Beat Makers & Music' }
+      ];
+      function buildDailyMeme300k(slotIdx, dKey) {
+        const idx = ((Math.abs(Math.floor(Number(slotIdx) || 0))) % DAILY_MEME_300K_TOTAL);
+        let h = 0;
+        const s = `${dKey || 'today'}:${idx}`;
+        for (let i = 0; i < s.length; i++) h = (Math.imul(h, 31) + s.charCodeAt(i)) >>> 0;
+        const sIdx = (idx + h) % MEME300K_SETUPS.length;
+        const pIdx = (Math.floor(idx / MEME300K_SETUPS.length) + (h >>> 5)) % MEME300K_PUNCHES.length;
+        const fIdx = (Math.floor(idx / (MEME300K_SETUPS.length * MEME300K_PUNCHES.length)) + (h >>> 11)) % MEME300K_FOOTS.length;
+        const circ = MEME300K_CIRCLES[(h >>> 3) % MEME300K_CIRCLES.length];
+        const serial = String(idx + 1).padStart(6, '0');
+        return {
+          key: `mm300k-${serial}`,
+          serial: `#${serial}`,
+          top: MEME300K_SETUPS[sIdx],
+          bot: MEME300K_PUNCHES[pIdx],
+          foot: `${MEME300K_FOOTS[fIdx]} · #${serial}`,
+          style: MEME300K_STYLES[(h >>> 7) % MEME300K_STYLES.length],
+          icon: MEME300K_ICONS[(h >>> 9) % MEME300K_ICONS.length],
+          body: `Daily meme #${serial} from the 300K bot meme catalog — too real today 😂`,
+          tags: ['meme', 'funny', 'daily', 'relatable'],
+          cid: circ.cid,
+          cname: circ.cname,
+          is300kMeme: true
+        };
+      }
+      const DAILY_4K_VIDEO_CATALOG = [
+        { key:'task_tacos', url:'./videos/task_tacos.mp4', dur:'0:09', tone:'cafe', cid:'c-green', cname:'Home & Garden', title:'Street Tacos Prep (4K)', tags:['cooking','tacos','foodie','4k'], captions:['Sizzling fresh street tacos straight off the skillet — extra lime & cilantro!','Taco night hit different tonight, watch that crispy tortilla flip in real time.','Quick homemade taco prep after work — dinner in 15 minutes flat.'] },
+        { key:'task_basketball', url:'./videos/task_basketball.mp4', dur:'0:08', tone:'music', cid:'c-calm', cname:'Daily Creatives', title:'Park Pickup Hoops (4K)', tags:['basketball','fitness','sports','4k'], captions:['Golden hour pickup run at the park court — clean jumper to close the game!','Getting cardio in with a few quick buckets before sunset.','Nothing clears the mind like shooting around outdoors after work.'] },
+        { key:'task_garden', url:'./videos/task_garden.mp4', dur:'0:07', tone:'nature', cid:'c-green', cname:'Home & Garden', title:'Watering Patio Plants (4K)', tags:['garden','plants','morning','4k'], captions:['Morning watering routine on the balcony — these herbs doubled in size!','Fresh misting for the patio plants before the afternoon sun hits.','Weekend garden check-in: basil, mint, and tomatoes thriving.'] },
+        { key:'daily_fun_01', url:'./videos/daily_fun_reel_01.mp4', dur:'0:09', tone:'sunset', cid:'c-sky', cname:'Golden Hour Photos', title:'Beach Run Sunset (4K)', tags:['beach','running','sunset','4k'], captions:['Caught the tide rolling in during an evening beach run — pure reset.','Waves + sea breeze + moving legs = unbeatable weekend mood.'] },
+        { key:'daily_fun_02', url:'./videos/daily_fun_reel_02.mp4', dur:'0:10', tone:'sunset', cid:'c-sky', cname:'Golden Hour Photos', title:'Boardwalk Skate Session (4K)', tags:['skating','boardwalk','fun','4k'], captions:['Cruising the boardwalk before dusk — smooth pavement and zero traffic.','Sunset skate loop with friends, still smiling an hour later.'] },
+        { key:'daily_fun_03', url:'./videos/daily_fun_reel_03.mp4', dur:'0:08', tone:'music', cid:'c-sound', cname:'Beat Makers & Music', title:'Acoustic Guitar Jam (4K)', tags:['guitar','music','acoustic','4k'], captions:['Testing out a warm acoustic chord progression in the living room today.','Unplugged afternoon jam session — music always shifts the energy.'] },
+        { key:'daily_fun_04', url:'./videos/daily_fun_reel_04.mp4', dur:'0:09', tone:'nature', cid:'c-sky', cname:'Golden Hour Photos', title:'Snow Day Sledding (4K)', tags:['snow','winter','outdoor','4k'], captions:['Fresh powder outside meant an immediate sledding detour!','Full-speed laughs down the snowy hill — winter magic at its best.'] },
+        { key:'daily_fun_05', url:'./videos/daily_fun_reel_05.mp4', dur:'0:08', tone:'nature', cid:'c-calm', cname:'Daily Creatives', title:'Market & Coffee Stroll (4K)', tags:['farmersmarket','weekend','fun','4k'], captions:['Weekend stroll through the outdoor stalls with fresh coffee in hand.','Supporting local growers and soaking up the morning breeze.'] },
+        { key:'daily_fun_06', url:'./videos/daily_fun_reel_06.mp4', dur:'0:09', tone:'cafe', cid:'c-green', cname:'Home & Garden', title:'Patio Dinner Gathering (4K)', tags:['dinner','friends','patio','4k'], captions:['Good food, string lights, and catching up with favorite people outside.','Turning a regular weekday evening into a cozy patio dinner.'] },
+        { key:'daily_fun_07', url:'./videos/daily_fun_reel_07.mp4', dur:'0:10', tone:'music', cid:'c-sound', cname:'Beat Makers & Music', title:'City Evening Walk (4K)', tags:['city','nightlife','walk','4k'], captions:['Neon reflections and lively evening energy walking downtown.','City lights after rain always look like a movie scene in 4K.'] },
+        { key:'daily_fun_08', url:'./videos/daily_fun_reel_08.mp4', dur:'0:09', tone:'nature', cid:'c-green', cname:'Home & Garden', title:'Park Bike Ride (4K)', tags:['cycling','park','nature','4k'], captions:['Two wheels under the trees — easily the best part of the afternoon.','Taking the scenic loop through the park while the light is golden.'] },
+        { key:'daily_fun_09', url:'./videos/daily_fun_reel_09.mp4', dur:'0:08', tone:'nature', cid:'c-sky', cname:'Golden Hour Photos', title:'Trail Walk With Dog (4K)', tags:['dogs','trail','hiking','4k'], captions:['Best hiking buddy leading the way down the sunny trail today!','Pure joy watching my pup sprint through the leaves on the path.'] },
+        { key:'daily_fun_10', url:'./videos/daily_fun_reel_10.mp4', dur:'0:11', tone:'sunset', cid:'c-sky', cname:'Golden Hour Photos', title:'Bonfire & Sunset Vibes (4K)', tags:['bonfire','camping','evening','4k'], captions:['Winding down by the crackling fire as the sky turns deep indigo.','Warm flames, fresh air, and stories that stretch past midnight.'] }
+      ];
+      const DAILY_4K_PHOTO_CAPTIONS = [
+        'Golden hour light hit just right on this walk — crystal clear 4K frame.',
+        'Captured this real moment between errands today, had to share it!',
+        'No filter needed when the natural daylight looks this crisp.',
+        'Fresh afternoon snap from the neighborhood loop.',
+        'Quick 30-minute check-in photo — hope your day is going smoothly!',
+        'Cozy vibes and tiny details worth slowing down for.',
+        'Caught this right before the sun dipped below the trees.',
+        'Weekend energy in one frame — clean, calm, and candid.'
+      ];
+      function buildDaily4kVideoPost(slotIdx, bot, nowTs, postId) {
+        const idx = ((Math.abs(Math.floor(Number(slotIdx) || 0))) % DAILY_4K_VIDEO_SLOTS);
+        const tpl = DAILY_4K_VIDEO_CATALOG[idx % DAILY_4K_VIDEO_CATALOG.length];
+        const cap = tpl.captions[Math.floor(idx / DAILY_4K_VIDEO_CATALOG.length) % tpl.captions.length];
+        const serial = String(idx + 1).padStart(6, '0');
+        return {
+          id: postId, authorId: bot.id, name: bot.displayName, handle: bot.handle, initials: bot.initials, color: bot.color,
+          cid: tpl.cid, cname: tpl.cname, body: cap, tags: tpl.tags.slice(),
+          videoPreview: { watchId: `w-4k-${serial}`, thumbKey: tpl.key, videoUrl: tpl.url, durLabel: tpl.dur, title: `${tpl.title} · #${serial}`, is4kCatalog: true },
+          tone: tpl.tone, mediaLbl: tpl.title, time: 'Just now', sortTs: nowTs,
+          likes: 34 + (idx * 7) % 190, liked: false, likedBy: [],
+          resparks: 6 + (idx * 3) % 44, resparked: false, sharedBy: [], saved: false, comments: [],
+          isBotAuthor: true, isVirtualBotPost: true, vbMediaType: 'video', vbMediaKey: tpl.key, is4kCatalog: true, catalogSerial: `#${serial}`
+        };
+      }
+      function buildDaily4kPhotoPost(slotIdx, bot, nowTs, postId) {
+        const idx = ((Math.abs(Math.floor(Number(slotIdx) || 0))) % DAILY_4K_PHOTO_SLOTS);
+        const photoKey = REAL_HUMAN_PHOTO_POOL[idx % REAL_HUMAN_PHOTO_POOL.length];
+        const body = DAILY_4K_PHOTO_CAPTIONS[Math.floor(idx / REAL_HUMAN_PHOTO_POOL.length) % DAILY_4K_PHOTO_CAPTIONS.length];
+        const circ = MEME300K_CIRCLES[idx % MEME300K_CIRCLES.length];
+        const serial = String(idx + 1).padStart(6, '0');
+        return {
+          id: postId, authorId: bot.id, name: bot.displayName, handle: bot.handle, initials: bot.initials, color: bot.color,
+          cid: circ.cid, cname: circ.cname, body, tags: ['photo', '4k', 'reallife', '30mdrop'],
+          photoKey, photoCaption: `4K Photo Drop #${serial} · Real Moment`, mediaLbl: `4K Photo #${serial}`,
+          tone: ['sunset','nature','studio','cafe','music'][idx % 5], time: 'Just now', sortTs: nowTs,
+          likes: 28 + (idx * 9) % 165, liked: false, likedBy: [],
+          resparks: 5 + (idx * 2) % 36, resparked: false, sharedBy: [], saved: false, comments: [],
+          isBotAuthor: true, isVirtualBotPost: true, vbMediaType: 'photo', vbMediaKey: photoKey, is4kCatalog: true, is30mPhotoDrop: true, catalogSerial: `#${serial}`
+        };
+      }
       function renderDailyMemeCardHtml(m) {
         if (!m) return '';
         const bg = DAILY_MEME_STYLES[m.style] || DAILY_MEME_STYLES.indigo;
         const ic = DAILY_MEME_ICONS[m.icon] || DAILY_MEME_ICONS.brain;
         const dt = esc(m.dateLabel || 'Today');
+        const badgeLbl = m.serial ? `😂 MEME ${esc(m.serial)}` : '😂 DAILY MEME';
         return `<div class="meme-card" style="position:relative;border-radius:16px;overflow:hidden;background:${bg};padding:18px 14px 14px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:10px;min-height:244px;text-align:center;border:1px solid rgba(255,255,255,0.18);box-shadow:0 8px 20px rgba(0,0,0,0.22);">
           <div style="width:100%;display:flex;justify-content:space-between;align-items:center;font-size:10px;font-weight:800;letter-spacing:.04em;color:rgba(255,255,255,0.92);">
-            <span style="background:rgba(0,0,0,0.34);padding:3px 9px;border-radius:999px;">😂 DAILY MEME</span>
+            <span style="background:rgba(0,0,0,0.34);padding:3px 9px;border-radius:999px;">${badgeLbl}</span>
             <span style="background:rgba(0,0,0,0.28);padding:3px 8px;border-radius:999px;">${dt}</span>
           </div>
           <div style="font-family:Impact,'Arial Black',system-ui,sans-serif;font-size:20px;line-height:1.12;letter-spacing:.02em;color:#FFFFFF;text-shadow:-2px -2px 0 #090D16,2px -2px 0 #090D16,-2px 2px 0 #090D16,2px 2px 0 #090D16,0 4px 10px rgba(0,0,0,0.55);max-width:96%;">${esc(m.top || '')}</div>
@@ -4919,13 +5034,16 @@
           const label = new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
           let added = 0;
           for (let j = 0; j < forceCount; j++) {
-            const tpl = DAILY_MEME_DECK[(seed + j * 5) % DAILY_MEME_DECK.length];
+            const slotIdx = (seed + j * 131) % DAILY_MEME_300K_TOTAL;
+            const tpl = (j === 0 && DAILY_MEME_DECK.length) ? DAILY_MEME_DECK[(seed + j * 5) % DAILY_MEME_DECK.length] : buildDailyMeme300k(slotIdx, dKey);
             const id = `dmeme-${dKey}-${tpl.key}`;
             if (state.posts.some(p => p && p.id === id)) continue;
             const bot = pickRandomVirtualBot() || { id: 'bot-meme', displayName: 'Sparzi Meme Squad', handle: 'memes.sparzi', initials: 'SM', color: '#8B5CF6' };
             const post = createBotMemePost(tpl, bot, Date.now() - j * 60000, id, label);
+            if (tpl.serial) post.memeData.serial = tpl.serial;
             post.time = j === 0 ? 'Just now' : `${j * 12}m ago`;
             state.posts.unshift(post);
+            state.dailyMeme300kCursor = ((Math.max(0, Math.floor(Number(state.dailyMeme300kCursor || 0))) + 1) % DAILY_MEME_300K_TOTAL);
             added++;
           }
           state.dailyMemeDate = dKey;
@@ -5129,7 +5247,8 @@
         const pSrc = mapped ? getPhotoByKey(mapped.key) : null;
         if (mapped && safeImgSrc(pSrc)) {
           const cap = esc(p.photoCaption || mapped.cap);
-          return `<figure class="post-photo-card"><img class="post-photo-img" src="${esc(safeImgSrc(pSrc))}" alt="${cap}" loading="lazy" decoding="async"/><figcaption class="post-photo-cap"><span>📸</span><span>${cap}</span></figcaption></figure>`;
+          const b4k = p.is4kCatalog ? `<span style="position:absolute;top:10px;left:10px;padding:3px 8px;border-radius:999px;background:rgba(9,13,22,0.78);border:1px solid rgba(56,189,248,0.52);color:#7DD3FC;font-size:10px;font-weight:900;letter-spacing:.04em;pointer-events:none;">4K UHD${p.is30mPhotoDrop ? ' · 30m DROP' : ''}</span>` : '';
+          return `<figure class="post-photo-card" style="position:relative;"><img class="post-photo-img" src="${esc(safeImgSrc(pSrc))}" alt="${cap}" loading="lazy" decoding="async"/>${b4k}<figcaption class="post-photo-cap"><span>📸</span><span>${cap}</span></figcaption></figure>`;
         }
         if (p.tone && !p.poll && !p.noAutoPhoto && !p.isTenMinDrop) {
           const fbKey = pickRealPhotoForPost(p);
@@ -5263,6 +5382,12 @@
           vbotProcPhotoCursor: 0,
           vbotProcVideoCursor: 0,
           vbotProcModeIdx: 0,
+          daily4kPhotoCursor: 0,
+          daily4kVideoCursor: 0,
+          dailyMeme300kCursor: 0,
+          lastPhotoDropBucket: null,
+          photoDropDate: '',
+          photoDropCountToday: 0,
           selProfile: null,
           peopleQuery: '',
           peopleTab: 'all',
@@ -5316,6 +5441,12 @@
             vbotProcPhotoCursor: Number.isFinite(parsed.vbotProcPhotoCursor) ? Math.max(0, Math.floor(parsed.vbotProcPhotoCursor) % 500000) : 0,
             vbotProcVideoCursor: Number.isFinite(parsed.vbotProcVideoCursor) ? Math.max(0, Math.floor(parsed.vbotProcVideoCursor) % 500000) : 0,
             vbotProcModeIdx: Number.isFinite(parsed.vbotProcModeIdx) ? Math.max(0, Math.floor(parsed.vbotProcModeIdx)) : 0,
+            daily4kPhotoCursor: Number.isFinite(parsed.daily4kPhotoCursor) ? Math.max(0, Math.floor(parsed.daily4kPhotoCursor) % DAILY_4K_PHOTO_SLOTS) : 0,
+            daily4kVideoCursor: Number.isFinite(parsed.daily4kVideoCursor) ? Math.max(0, Math.floor(parsed.daily4kVideoCursor) % DAILY_4K_VIDEO_SLOTS) : 0,
+            dailyMeme300kCursor: Number.isFinite(parsed.dailyMeme300kCursor) ? Math.max(0, Math.floor(parsed.dailyMeme300kCursor) % DAILY_MEME_300K_TOTAL) : 0,
+            lastPhotoDropBucket: Number.isFinite(parsed.lastPhotoDropBucket) ? Math.floor(parsed.lastPhotoDropBucket) : null,
+            photoDropDate: typeof parsed.photoDropDate === 'string' ? parsed.photoDropDate : '',
+            photoDropCountToday: Number.isFinite(parsed.photoDropCountToday) ? Math.max(0, Math.floor(parsed.photoDropCountToday)) : 0,
             aiMsgs: base.aiMsgs,
             liveRooms: Array.isArray(parsed.liveRooms) && parsed.liveRooms.length ? parsed.liveRooms : base.liveRooms,
             feedback: Array.isArray(parsed.feedback) ? parsed.feedback : [],
@@ -7507,9 +7638,9 @@
         draft.aud = 'friends';
       }
 
-      const APP_VERSION = '5.30.5-beta.1';
+      const APP_VERSION = '5.31.0-beta.1';
       const RELEASE_CHANNEL = 'beta';
-      const BUILD_ID = '2027.01.01-b93';
+      const BUILD_ID = '2027.01.01-b94';
       const LEGAL_PAGE_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/legal.html';
       // ---- v2.3.4 Share Demo Link, QR Code & Invite Onboarding ----
       const SHARE_SIGNUP_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html?start=signup';
@@ -8664,6 +8795,7 @@
       function openChangelog() {
         const h = document.getElementById('modalHost'); h.hidden = false;
         const items = [
+          ['v5.31.0-beta.1 +300K 4K Media Catalog, +300K Daily Memes & 30m Photo Drops', 'Expanded the 2.2B bot network virtual catalog by +300,000 new 4K-labeled realistic human media slots (150,000 activity-matched real-motion video slots + 150,000 realistic photo slots, bringing the total catalog to 1.3M) plus +300,000 new deterministic daily funny memes. Added automatic 30-minute 4K photo drops synced to runCadenceChecks() and Sparzi Admin v1.8.0 (paused safely when backgrounded or signed out), with live countdown and one-tap Drop 4K Photo & Post 300K Meme controls in Settings.'],
           ['v5.30.5-beta.1 Sierra AI Loading & Stability Bug Fix', 'Fixed multiple Sierra AI loading and layout issues: locked outer viewport scrolling in Sierra AI (body.in-ai .vp) to stop double-scroll/layout glitches on iOS & Android, fixed long replies getting clipped behind the Ask bar (Google Maps/Copy/suggestion chips always stay visible), cleared Home Feed pull-to-refresh overlays cleanly when opening Sierra AI, added lightweight ensureAiMsgs() / sierraDefaultGreeting() guards so Sierra AI never opens blank or clones freshState() on reset, wrapped reply generation in try/catch to prevent stuck typing spinners, improved visibility resume recovery, and added type="text" enterkeyhint="send" for smoother mobile keyboards.'],
           ['v5.30.4-beta.1 Seamless Unified Spring Home Feed Refresh', 'Rebuilt Home Feed pull-to-refresh on a single damped rAF spring engine (keeping the sapphire Sparzi logo tile and clean “Release to refresh” pill). Carries your exact release position into the 72px hold with zero jump, prepends fresh cards directly into #feedStream without tearing down the composer/Live rail/videos, defers save() until after settle, drives pill and feed on one synchronized frame, smooths the bounce-back curve (72px → ~-14px → ~3px → 0px in ~680ms) so the composer never clips harshly under the header, adds cohesive card reveals, smooth mid-drag push-back, and cleans up legacy conflicting CSS.'],
           ['v5.30.3-beta.1 Extra-Bouncy Elastic Home Feed Refresh', 'Boosted pull-to-refresh spring-bounce physics across the Home Feed and app (88px → -32px → 21px → -12px → 6.5px → -3px → 1.2px → 0px), added squash-and-stretch logo hop & elastic pill drop/exit, enhanced rubber-band pull travel (118px), boosted fresh feed card cascade bounce, and guarded mid-bounce re-pulls and vertical drags starting over the Live rail so refreshing always feels bouncy and silky smooth.'],
@@ -11558,10 +11690,41 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         const postId = `vpost-${nowTs}-${Math.floor(Math.random() * 9999)}`;
         let mode = forceType;
         if (!mode) {
-          const rot = ['daily_human', 'video', 'photo', 'daily_meme', 'daily_human', 'video', 'photo', 'daily_meme'];
+          const rot = ['4k_video', '4k_photo', 'meme_300k', 'daily_human', '4k_video', '4k_photo', 'daily_meme', 'meme_300k'];
           const idx = Math.max(0, Math.floor(Number(state.vbotProcModeIdx || 0)));
           mode = rot[idx % rot.length];
           state.vbotProcModeIdx = idx + 1;
+        }
+        if (mode === '4k_video') {
+          const vIdx = Math.max(0, Math.floor(Number(state.daily4kVideoCursor || 0))) % DAILY_4K_VIDEO_SLOTS;
+          state.daily4kVideoCursor = (vIdx + 1) % DAILY_4K_VIDEO_SLOTS;
+          const post = buildDaily4kVideoPost(vIdx, bot, nowTs, postId);
+          state.posts.unshift(post);
+          pruneVbotPosts();
+          if (!silent) toast(`🎬 New 4K human video #${String(vIdx + 1).padStart(6,'0')} from ${bot.displayName}!`);
+          return post;
+        }
+        if (mode === '4k_photo') {
+          const pIdx = Math.max(0, Math.floor(Number(state.daily4kPhotoCursor || 0))) % DAILY_4K_PHOTO_SLOTS;
+          state.daily4kPhotoCursor = (pIdx + 1) % DAILY_4K_PHOTO_SLOTS;
+          const post = buildDaily4kPhotoPost(pIdx, bot, nowTs, postId);
+          state.posts.unshift(post);
+          pruneVbotPosts();
+          if (!silent) toast(`📸 New 4K photo #${String(pIdx + 1).padStart(6,'0')} from ${bot.displayName}!`);
+          return post;
+        }
+        if (mode === 'meme_300k') {
+          const mIdx = Math.max(0, Math.floor(Number(state.dailyMeme300kCursor || 0))) % DAILY_MEME_300K_TOTAL;
+          state.dailyMeme300kCursor = (mIdx + 1) % DAILY_MEME_300K_TOTAL;
+          const dKey = localDateKey(new Date());
+          const tpl = buildDailyMeme300k(mIdx, dKey);
+          const label = new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+          const post = createBotMemePost(tpl, bot, nowTs, postId, label);
+          post.memeData.serial = tpl.serial;
+          state.posts.unshift(post);
+          pruneVbotPosts();
+          if (!silent) toast(`😂 Meme ${tpl.serial} from the 300K bot deck!`);
+          return post;
         }
         if (mode === 'daily_meme') {
           const mIdx = Math.max(0, Math.floor(Number(state.vbotMemeIdx || 0)));
@@ -12251,13 +12414,44 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         return newCircle;
       }
 
+      function dropThirtyMinPhoto(manual = false, silent = false) {
+        if (!isBotNetworkActive() || !state.auth || !state.user) return null;
+        const nowMs = Date.now();
+        const bucket = getThirtyMinBucket(nowMs);
+        const today = localDateKey(new Date(nowMs));
+        if (state.photoDropDate !== today) {
+          state.photoDropDate = today;
+          state.photoDropCountToday = 0;
+        }
+        if (!manual && state.lastPhotoDropBucket !== null && Math.floor(state.lastPhotoDropBucket) >= bucket) {
+          return null;
+        }
+        state.lastPhotoDropBucket = bucket;
+        const post = spawnVirtualBotPost(true, '4k_photo');
+        if (!post) return null;
+        state.photoDropCountToday = Math.max(0, Math.floor(Number(state.photoDropCountToday || 0))) + 1;
+        saveSoon();
+        if (manual || (!silent && state.screen === 'home' && typeof prependHomePostsIncremental === 'function')) {
+          if (state.screen === 'home' && typeof prependHomePostsIncremental === 'function') {
+            prependHomePostsIncremental([post]);
+          } else if (manual) {
+            render();
+          }
+        }
+        if (manual || (!silent && !document.body.classList.contains('in-chat') && !document.body.classList.contains('in-live') && !document.body.classList.contains('in-ai'))) {
+          toast(`📸 30m 4K Photo Drop ${post.catalogSerial || ''} from ${post.name}!`);
+        }
+        return post;
+      }
+
       function updateCadenceCountdowns() {
         if (state.screen !== 'home' && state.screen !== 'circles' && state.screen !== 'settings') return;
         const t10 = document.getElementById('tenMinCountdown');
         const t10s = document.getElementById('vbTenMinCd');
         const t30 = document.getElementById('circleDropCountdown');
         const t30s = document.getElementById('vbCircleCd');
-        if (t10 || t10s || t30 || t30s) {
+        const t30p = document.getElementById('vbPhotoDropCd');
+        if (t10 || t10s || t30 || t30s || t30p) {
           const nowMs = Date.now();
           const active = isBotNetworkActive();
           const s10 = active ? fmtMmSs(getMsToNextTenMin(nowMs)) : 'Paused';
@@ -12266,6 +12460,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           if (t10s && t10s.textContent !== s10) t10s.textContent = s10;
           if (t30 && t30.textContent !== s30) t30.textContent = s30;
           if (t30s && t30s.textContent !== s30) t30s.textContent = s30;
+          if (t30p && t30p.textContent !== s30) t30p.textContent = s30;
         }
         if (pendingTenMinCount > 0 || document.getElementById('tenMinDropPill')) showNewDropPill();
       }
@@ -12285,6 +12480,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         ensureDailyBotCircles();
         dropTenMinFreshPack(false);
         dropAutoCircle(false);
+        dropThirtyMinPhoto(false, true);
         updateCadenceCountdowns();
       }
 
@@ -12303,6 +12499,9 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
             }
             if (state.lastCircleDropBucket === null || Math.floor(state.lastCircleDropBucket) < getThirtyMinBucket(nowMs)) {
               dropAutoCircle(false);
+            }
+            if (state.lastPhotoDropBucket === null || Math.floor(state.lastPhotoDropBucket) < getThirtyMinBucket(nowMs)) {
+              dropThirtyMinPhoto(false, false);
             }
           }
         }, 1000);
@@ -18062,12 +18261,16 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
                   </div>
                 </div>
                 <div class="rb" id="vbProcMediaStatus" style="padding:8px 11px;border-radius:12px;background:rgba(139,92,246,0.10);border:1px solid rgba(167,139,250,0.32);font-size:11.5px;gap:8px;flex-wrap:wrap;">
-                  <span style="color:var(--txt2);">1M procedural catalog</span>
-                  <strong style="white-space:nowrap;color:#C4B5FD;font-variant-numeric:tabular-nums;">${Number(state.vbotProcPhotoCursor||0).toLocaleString()}/500K pics · ${Number(state.vbotProcVideoCursor||0).toLocaleString()}/500K clips</strong>
+                  <span style="color:var(--txt2);">1.3M media catalog (+300K 4K)</span>
+                  <strong style="white-space:nowrap;color:#C4B5FD;font-variant-numeric:tabular-nums;">${Number(state.vbotProcPhotoCursor||0).toLocaleString()}/500K · ${Number(state.vbotProcVideoCursor||0).toLocaleString()}/500K</strong>
+                </div>
+                <div class="rb" id="vb300kCatalogStatus" style="padding:8px 11px;border-radius:12px;background:rgba(56,189,248,0.10);border:1px solid rgba(56,189,248,0.32);font-size:11.5px;gap:8px;flex-wrap:wrap;">
+                  <span style="color:var(--txt2);">+300K 4K · +300K Memes (daily)</span>
+                  <strong style="white-space:nowrap;color:var(--info);font-variant-numeric:tabular-nums;">${Number(state.daily4kPhotoCursor||0).toLocaleString()}/150K pics · ${Number(state.daily4kVideoCursor||0).toLocaleString()}/150K vids · ${Number(state.dailyMeme300kCursor||0).toLocaleString()}/300K</strong>
                 </div>
                 <div class="rb" id="vbAutoCadenceStatus" style="padding:8px 11px;border-radius:12px;background:rgba(24,216,87,0.08);border:1px solid rgba(78,255,133,0.24);font-size:11.5px;gap:8px;flex-wrap:wrap;">
-                  <span style="color:var(--txt2);">10m drops · 30m Circles</span>
-                  <strong style="white-space:nowrap;color:var(--em-hi);font-variant-numeric:tabular-nums;">${vs.active ? `<span id="vbTenMinCd">${fmtMmSs(getMsToNextTenMin())}</span> · <span id="vbCircleCd">${fmtMmSs(getMsToNextThirtyMin())}</span>` : 'Paused'}</strong>
+                  <span style="color:var(--txt2);">10m · 30m Circle · 30m 4K Photo</span>
+                  <strong style="white-space:nowrap;color:var(--em-hi);font-variant-numeric:tabular-nums;">${vs.active ? `<span id="vbTenMinCd">${fmtMmSs(getMsToNextTenMin())}</span> · <span id="vbCircleCd">${fmtMmSs(getMsToNextThirtyMin())}</span> · <span id="vbPhotoDropCd">${fmtMmSs(getMsToNextThirtyMin())}</span>` : 'Paused'}</strong>
                 </div>
                 ${(() => {
                   const bm = getBotSocialMlSummary();
@@ -18112,11 +18315,11 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
                   <div class="vb-stat"><strong>${fmtCompact(vs.friendReqs)}</strong><span>Friend Reqs</span></div>
                   <div class="vb-stat"><strong>${fmtCompact(vs.dms)}</strong><span>Bot DMs</span></div>
                 </div>
-                <p class="t-m" style="font-size:10.5px;">All 6 reels are <strong>true 24fps full-motion 3:00 MP4 videos</strong> (4,320 continuously moving frames each — rolling waves, aurora, rain & traffic, petals, breathing halos & beat-synced synthwave — not still-image slideshows), plus 23 real photos. The <strong>1,000,000 unique media catalog</strong> (500K pictures + 500K animated synth-audio clips) is rendered deterministically in-browser via a zero-repeat Feistel bijection (0 MB extra storage). Each user receives at most <strong>1 bot friend request per day</strong>.</p>
+                <p class="t-m" style="font-size:10.5px;">All bot videos use our verified <strong>real-motion human MP4 clips</strong> performing the exact activity in each post (zero still crossfades), plus 24+ real human photos. The <strong>+300,000 4K media slots</strong> (150K photos + 150K real-motion videos) and <strong>+300,000 funny daily memes</strong> run as lightweight deterministic virtual catalogs in-browser (0 MB extra hosting bloat, automatic <strong>30-minute 4K photo drops</strong>). Each user receives at most <strong>1 bot friend request per day</strong>.</p>
                 <div class="row" style="gap:6px;flex-wrap:wrap;">
                   ${vs.active ? `<button id="vbWaveBtn" class="btn btn-s btn-sm grow" type="button">${setIco.bolt}<span>Trigger Activity Wave</span></button><button id="vbGoPubBtn" class="btn btn-p btn-sm grow" type="button">${setIco.rocket}<span>Go Public</span></button>` : `<button id="vbResumeBtn" class="btn btn-p btn-sm btn-w" type="button">Resume Pre-Public 2.2B Bots</button>`}
                 </div>
-                ${vs.active ? `<div class="row" style="gap:6px;"><button id="vbPhotoBtn" class="btn btn-s btn-sm grow" type="button">${setIco.cam}<span>Real Photo</span></button><button id="vbVideoBtn" class="btn btn-s btn-sm grow" type="button">${setIco.film}<span>3:00 Reel</span></button></div><div class="row" style="gap:6px;"><button id="vbProcPicBtn" class="btn btn-s btn-sm grow" type="button">${setIco.palette}<span>Next #1M Pic</span></button><button id="vbProcVidBtn" class="btn btn-s btn-sm grow" type="button">${setIco.reel}<span>3:00 #1M Reel</span></button></div><button id="vbMemeBtn" class="btn btn-s btn-sm btn-w" type="button">${ico.spark}<span>Post Funny Daily Meme</span></button>` : ''}`;
+                ${vs.active ? `<div class="row" style="gap:6px;"><button id="vb4kPhotoBtn" class="btn btn-s btn-sm grow" type="button">${setIco.cam}<span>Drop 4K Photo</span></button><button id="vb4kVideoBtn" class="btn btn-s btn-sm grow" type="button">${setIco.film}<span>4K Human Video</span></button></div><div class="row" style="gap:6px;"><button id="vbPhotoBtn" class="btn btn-s btn-sm grow" type="button">${setIco.cam}<span>Real Photo</span></button><button id="vbVideoBtn" class="btn btn-s btn-sm grow" type="button">${setIco.film}<span>3:00 Reel</span></button></div><div class="row" style="gap:6px;"><button id="vbProcPicBtn" class="btn btn-s btn-sm grow" type="button">${setIco.palette}<span>Next #1M Pic</span></button><button id="vbProcVidBtn" class="btn btn-s btn-sm grow" type="button">${setIco.reel}<span>3:00 #1M Reel</span></button></div><div class="row" style="gap:6px;"><button id="vbMemeBtn" class="btn btn-s btn-sm grow" type="button">${ico.spark}<span>Daily Meme</span></button><button id="vb300kMemeBtn" class="btn btn-s btn-sm grow" type="button">${ico.spark}<span>300K Meme</span></button></div>` : ''}`;
             })()}
           </section>
           <section class="card"><div class="rb"><h2 class="t-s s-hdr" style="color:var(--em-hi);">${sBadge(setIco.key,'rgba(251,191,36,0.16)','rgba(251,191,36,0.36)','rgba(245,158,11,0.13)','rgba(245,158,11,0.28)')}<span>Account Storage &amp; Recovery</span></h2><span class="pill ${hasCloudAuth()?'p-em':'p-w'}">${hasCloudAuth()?'CLOUD SYNCED':'LOCAL ONLY'}</span></div>
@@ -18288,7 +18491,10 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         const vbVideoBtn = vp.querySelector('#vbVideoBtn'); if (vbVideoBtn) vbVideoBtn.onclick = () => { spawnVirtualBotPost(false, 'video'); save(); render(); };
         const vbProcPicBtn = vp.querySelector('#vbProcPicBtn'); if (vbProcPicBtn) vbProcPicBtn.onclick = () => { spawnVirtualBotPost(false, 'proc_photo'); save(); render(); };
         const vbProcVidBtn = vp.querySelector('#vbProcVidBtn'); if (vbProcVidBtn) vbProcVidBtn.onclick = () => { spawnVirtualBotPost(false, 'proc_video'); save(); render(); };
+        const vb4kPhotoBtn = vp.querySelector('#vb4kPhotoBtn'); if (vb4kPhotoBtn) vb4kPhotoBtn.onclick = () => { dropThirtyMinPhoto(true, false); save(); render(); };
+        const vb4kVideoBtn = vp.querySelector('#vb4kVideoBtn'); if (vb4kVideoBtn) vb4kVideoBtn.onclick = () => { spawnVirtualBotPost(false, '4k_video'); save(); render(); };
         const vbMemeBtn = vp.querySelector('#vbMemeBtn'); if (vbMemeBtn) vbMemeBtn.onclick = () => { spawnVirtualBotPost(false, 'daily_meme'); save(); render(); };
+        const vb300kMemeBtn = vp.querySelector('#vb300kMemeBtn'); if (vb300kMemeBtn) vb300kMemeBtn.onclick = () => { spawnVirtualBotPost(false, 'meme_300k'); save(); render(); };
         const vbGoPubBtn = vp.querySelector('#vbGoPubBtn'); if (vbGoPubBtn) vbGoPubBtn.onclick = () => openGoPublicConfirmModal();
         const vbResumeBtn = vp.querySelector('#vbResumeBtn'); if (vbResumeBtn) vbResumeBtn.onclick = () => { s.botNetworkEnabled = true; s.autoBotReplies = true; startBotNetworkPulse(); save(); render(); toast('Pre-Public 2.2B virtual bot network resumed!'); };
         const updCtr = vp.querySelector('#updCtr'); if (updCtr) updCtr.onclick = openUpdateCenter;

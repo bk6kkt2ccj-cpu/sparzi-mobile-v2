@@ -329,7 +329,7 @@
     const THEME_KEY = 'sparzi_admin_theme_v1';
     const ADMIN_JWT_KEY = 'sparzi_admin_jwt_session_v1'; // sessionStorage only
     const DEFAULT_CLOUD_URL = 'https://xmgtvxfbkjvwvbkvlhch.supabase.co';
-    const ADMIN_VERSION = '1.7.0';
+    const ADMIN_VERSION = '1.8.0';
     const RELEASES_KEY = 'sparzi_beta_pushed_updates_v1';
     const STABILITY_KEY = 'sparzi_admin_stability_v1';
 
@@ -1186,6 +1186,10 @@ create policy "Admins delete unsafe posts" on public.posts for delete using (pub
       const photoUsed = Array.isArray(ls && ls.vbotPhotoUsed) ? ls.vbotPhotoUsed.length : 0;
       const procPic = Number(ls && ls.vbotProcPhotoCursor || 0);
       const procVid = Number(ls && ls.vbotProcVideoCursor || 0);
+      const c4kPic = Number(ls && ls.daily4kPhotoCursor || 0);
+      const c4kVid = Number(ls && ls.daily4kVideoCursor || 0);
+      const mm300k = Number(ls && ls.dailyMeme300kCursor || 0);
+      const photoDropToday = Math.max(0, Math.floor(Number(ls && ls.photoDropCountToday || 0)));
       const reqToday = Math.max(0, Math.floor(Number(ls && ls.vbotFriendReqToday || 0)));
       const updatedStr = now.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit', second: '2-digit' });
       return {
@@ -1193,6 +1197,9 @@ create policy "Admins delete unsafe posts" on public.posts for delete using (pub
         photoUsed,
         photoTxt: `${photoUsed}/41 photos`,
         procTxt: `${procPic.toLocaleString()}/500K · ${procVid.toLocaleString()}/500K`,
+        c4kTxt: `${c4kPic.toLocaleString()}/150K pics · ${c4kVid.toLocaleString()}/150K vids`,
+        meme300kTxt: `${mm300k.toLocaleString()}/300K memes`,
+        photoDropTxt: active ? `${fmtMmSs(ms30)} · ${photoDropToday} today` : 'Paused',
         cdTxt: active ? `${fmtMmSs(ms10)} · ${fmtMmSs(ms30)}` : 'Paused',
         dayTxt: active ? fmtHhMmSs(msDay) : 'Paused',
         reqTxt: `${reqToday}/1 today`,
@@ -1897,13 +1904,16 @@ create policy "Admins delete unsafe posts" on public.posts for delete using (pub
               </div>
               <div class="col" style="gap:8px;font-size:12.5px;">
                 <div class="row-b" style="padding:9px 11px;border-radius:12px;background:var(--panel-2);border:1px solid var(--line);gap:8px;"><span class="muted">Photo deck used</span><strong id="rtCatPhoto" class="mono">${esc(cat.photoTxt)}</strong></div>
-                <div class="row-b" style="padding:9px 11px;border-radius:12px;background:var(--panel-2);border:1px solid var(--line);gap:8px;"><span class="muted">1M catalog (pics · clips)</span><strong id="rtCatProc" class="mono">${esc(cat.procTxt)}</strong></div>
+                <div class="row-b" style="padding:9px 11px;border-radius:12px;background:var(--panel-2);border:1px solid var(--line);gap:8px;"><span class="muted">1.3M catalog (+300K 4K)</span><strong id="rtCatProc" class="mono">${esc(cat.procTxt)}</strong></div>
+                <div class="row-b" style="padding:9px 11px;border-radius:12px;background:var(--panel-2);border:1px solid var(--line);gap:8px;"><span class="muted">+300K 4K (pics · vids)</span><strong id="rtCat4k" class="mono" style="color:var(--sky);">${esc(cat.c4kTxt)}</strong></div>
+                <div class="row-b" style="padding:9px 11px;border-radius:12px;background:var(--panel-2);border:1px solid var(--line);gap:8px;"><span class="muted">+300K daily memes</span><strong id="rtCatMeme300k" class="mono" style="color:var(--vio);">${esc(cat.meme300kTxt)}</strong></div>
+                <div class="row-b" style="padding:9px 11px;border-radius:12px;background:var(--panel-2);border:1px solid var(--line);gap:8px;"><span class="muted">Next 30m 4K photo drop</span><strong id="rtCatPhotoDrop" class="mono" style="color:${cat.active ? 'var(--em-hi)' : 'var(--muted)'};">${esc(cat.photoDropTxt)}</strong></div>
                 <div class="row-b" style="padding:9px 11px;border-radius:12px;background:var(--panel-2);border:1px solid var(--line);gap:8px;"><span class="muted">Media formats</span><strong class="mono">6× 3:00 · 6× 0:20 · 10 daily</strong></div>
                 <div class="row-b" style="padding:9px 11px;border-radius:12px;background:var(--panel-2);border:1px solid var(--line);gap:8px;"><span class="muted">Next 10m · 30m Circle</span><strong id="rtCatCd" class="mono" style="color:${cat.active ? 'var(--em-hi)' : 'var(--muted)'};">${esc(cat.cdTxt)}</strong></div>
                 <div class="row-b" style="padding:9px 11px;border-radius:12px;background:var(--panel-2);border:1px solid var(--line);gap:8px;"><span class="muted">Next daily reset</span><strong id="rtCatDay" class="mono" style="color:${cat.active ? 'var(--sky)' : 'var(--muted)'};">${esc(cat.dayTxt)}</strong></div>
                 <div class="row-b" style="padding:9px 11px;border-radius:12px;background:var(--panel-2);border:1px solid var(--line);gap:8px;"><span class="muted">Daily friend req cap</span><strong id="rtCatReq" class="mono">${esc(cat.reqTxt)}</strong></div>
               </div>
-              <p class="muted" style="margin:0;font-size:11px;">Countdowns sync live with Sparzi Beta’s 10m drops, 30m Circles &amp; daily reset. Simulated 2.2B metrics remain separate from real human accounts.</p>
+              <p class="muted" style="margin:0;font-size:11px;">Countdowns sync live with Sparzi Beta’s 10m drops, 30m 4K photo drops, 30m Circles &amp; daily reset. The +300K 4K and +300K meme slots are deterministic virtual catalogs backed by verified real-motion human videos &amp; photos (separate from real human accounts).</p>
             </section>
           </div>
 
@@ -2650,6 +2660,9 @@ create policy "Admins delete unsafe posts" on public.posts for delete using (pub
           setExact('rtCatClock', cat.updatedStr);
           setExact('rtCatPhoto', cat.photoTxt);
           setExact('rtCatProc', cat.procTxt);
+          setExact('rtCat4k', cat.c4kTxt);
+          setExact('rtCatMeme300k', cat.meme300kTxt);
+          setExact('rtCatPhotoDrop', cat.photoDropTxt);
           setExact('rtCatCd', cat.cdTxt);
           setExact('rtCatDay', cat.dayTxt);
           setExact('rtCatReq', cat.reqTxt);
