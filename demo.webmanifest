@@ -50,6 +50,11 @@
       "name": "Sparzi for Android",
       "short_name": "Android",
       "url": "/sparzi-mobile-v2/android.html"
+    },
+    {
+      "name": "Sparzi for iPad",
+      "short_name": "iPad",
+      "url": "/sparzi-mobile-v2/ipad.html"
     }
   ],
   "display_override": [

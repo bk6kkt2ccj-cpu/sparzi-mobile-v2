@@ -1,13 +1,13 @@
 {
   "app": "Sparzi Mobile Beta",
   "url": "https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html",
-  "currentVersion": "5.29.1-beta.1",
+  "currentVersion": "5.30.0-beta.1",
   "cadence": {
     "status": "on_demand",
     "note": "Managed and scheduled via Sparzi Admin v1.7.0 Releases console."
   },
   "lastUpdated": "2027-01-01",
-  "latestReleaseNotes": "v5.29.1-beta.1: Fixed light background theme specificity (Sky Breeze, Warm Cream, and custom light colors now tint every page, card, and bar consistently) and polished theme card labels.",
+  "latestReleaseNotes": "v5.30.0-beta.1: Replaced static crossfade bot video slideshows with 19 real-life moving people videos matching each post activity, plus native iPad Beta adaptive sidebar layout, 2-column Watch grid, centered modals, Magic Keyboard shortcuts, and ipad.html launcher.",
   "channel": "beta",
-  "version": "5.29.1-beta.1"
+  "version": "5.30.0-beta.1"
 }

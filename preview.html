@@ -3156,6 +3156,154 @@
       background: var(--dock-bg, var(--base)) !important;
       border-color: var(--b-sub) !important;
     }
+
+    /* v5.30.0-beta.1 Native iPad / Tablet Adaptive Workspace Layout */
+    :root { --ipad-rail-w: 0px; }
+    @media (min-width: 768px) {
+      html.plat-ipad,
+      html.plat-web {
+        --ipad-rail-w: 88px;
+      }
+      html.plat-ipad body.has-glass-bars .topbar,
+      html.plat-web body.has-glass-bars .topbar,
+      html.plat-ipad body.has-glass-bars .demo-bar,
+      html.plat-web body.has-glass-bars .demo-bar,
+      html.plat-ipad body.has-glass-bars .ptr,
+      html.plat-web body.has-glass-bars .ptr {
+        left: var(--ipad-rail-w) !important;
+      }
+      html.plat-ipad body.has-glass-bars #vp,
+      html.plat-web body.has-glass-bars #vp {
+        padding-left: var(--ipad-rail-w) !important;
+        padding-bottom: 18px !important;
+      }
+      html.plat-ipad body.has-glass-bars .tabbar,
+      html.plat-web body.has-glass-bars .tabbar,
+      html.plat-ipad body.has-glass-bars.dock-compact .tabbar,
+      html.plat-web body.has-glass-bars.dock-compact .tabbar {
+        top: 0 !important;
+        bottom: 0 !important;
+        left: 0 !important;
+        right: auto !important;
+        width: var(--ipad-rail-w) !important;
+        height: 100% !important;
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: stretch !important;
+        justify-content: flex-start !important;
+        gap: 10px !important;
+        padding: calc(18px + env(safe-area-inset-top)) 10px calc(18px + env(safe-area-inset-bottom)) 10px !important;
+        border-top: none !important;
+        border-right: 1px solid rgba(255, 255, 255, 0.10) !important;
+        box-shadow: 2px 0 18px rgba(0, 0, 0, 0.18) !important;
+      }
+      html.plat-ipad body.light.has-glass-bars .tabbar,
+      html.plat-web body.light.has-glass-bars .tabbar {
+        border-right-color: rgba(15, 23, 42, 0.10) !important;
+        box-shadow: 2px 0 18px rgba(15, 23, 42, 0.06) !important;
+      }
+      html.plat-ipad .tabbar .tab,
+      html.plat-web .tabbar .tab {
+        width: 100% !important;
+        min-height: 54px !important;
+        flex-direction: column !important;
+        justify-content: center !important;
+        border-radius: 16px !important;
+        padding: 8px 6px !important;
+      }
+      html.plat-ipad .tabbar .tab-i.plus,
+      html.plat-web .tabbar .tab-i.plus {
+        width: 44px !important; height: 44px !important; border-radius: 14px !important;
+      }
+      html.plat-ipad .pad,
+      html.plat-web .pad {
+        max-width: 720px !important;
+        padding: 16px 22px 32px !important;
+      }
+      html.plat-ipad .modal-bg,
+      html.plat-web .modal-bg {
+        align-items: center !important;
+        padding: 24px !important;
+      }
+      html.plat-ipad .modal,
+      html.plat-web .modal {
+        max-width: 520px !important;
+        border-radius: 26px !important;
+        max-height: 86vh !important;
+      }
+      html.plat-ipad body.has-glass-bars.in-chat .chat-hdr,
+      html.plat-ipad body.has-glass-bars.in-chat .chat-dock,
+      html.plat-ipad body.has-glass-bars.in-ai .ai-dock,
+      html.plat-ipad body.has-glass-bars.in-live .lv-dock {
+        left: 0 !important;
+      }
+      html[data-bg-theme]:not([data-bg-theme="default"]).plat-ipad body.has-glass-bars .tabbar,
+      html[data-bg-theme]:not([data-bg-theme="default"]).plat-web body.has-glass-bars .tabbar {
+        border-right-color: var(--b-sub) !important;
+      }
+      /* Keep topbar compact & balanced on iPad */
+      html.plat-ipad .topbar .row,
+      html.plat-web .topbar .row { gap: 10px; }
+      html.plat-ipad #feedStream > article.card,
+      html.plat-web #feedStream > article.card {
+        border-radius: 22px !important;
+      }
+      /* Centered crisp cinema framing for Reels on iPad */
+      html.plat-ipad .fs-video-stage,
+      html.plat-web .fs-video-stage {
+        max-width: 520px;
+        margin: 0 auto;
+        border-radius: 20px;
+        overflow: hidden;
+      }
+      /* Ensure inline videos show crisp moving action without clipping faces */
+      .video-shell video.bot-video,
+      article.card video.bot-video {
+        object-fit: cover;
+        background: #06090F;
+      }
+    }
+    @media (min-width: 1024px) {
+      html.plat-ipad,
+      html.plat-web {
+        --ipad-rail-w: 208px;
+      }
+      html.plat-ipad .tabbar .tab,
+      html.plat-web .tabbar .tab {
+        flex-direction: row !important;
+        justify-content: flex-start !important;
+        gap: 12px !important;
+        padding: 10px 14px !important;
+        min-height: 48px !important;
+        font-size: 14px !important;
+        font-weight: 700 !important;
+      }
+      html.plat-ipad .tabbar .tab-i.plus,
+      html.plat-web .tabbar .tab-i.plus {
+        width: 34px !important; height: 34px !important; border-radius: 10px !important;
+      }
+      html.plat-ipad .tabbar .tab[data-t="create"]::after,
+      html.plat-web .tabbar .tab[data-t="create"]::after {
+        content: "Create Post";
+        font-size: 14px;
+        font-weight: 800;
+        color: var(--txt);
+      }
+      html.plat-ipad .pad,
+      html.plat-web .pad {
+        max-width: 880px !important;
+      }
+      html.plat-ipad #watchStream,
+      html.plat-web #watchStream {
+        display: grid !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 14px !important;
+      }
+      html.plat-ipad .ms-badge-grid,
+      html.plat-web .ms-badge-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+      }
+    }
   </style>
 </head>
 <body>
@@ -3208,7 +3356,7 @@
   <div class="stage">
     <div id="frame" class="frame" role="application" aria-label="Sparzi Mobile 2.0">
       <header id="topbar" class="topbar" hidden></header>
-      <div id="demobar" class="demo-bar" hidden aria-hidden="true">BETA v5.29.1-beta.1 · Spark Engine v1.9</div>
+      <div id="demobar" class="demo-bar" hidden aria-hidden="true">BETA v5.30.0-beta.1 · Spark Engine v1.9</div>
       <div id="ptr" class="ptr" aria-live="polite" hidden><span class="ptr-pill"><span id="ptrRing" class="ptr-ring"><span id="ptrIco" class="ptr-ico" aria-hidden="true"><svg width="16" height="14" viewBox="0 0 120 104" aria-hidden="true"><defs><linearGradient id="ptrSbT" x1="0" y1="0" x2="1" y2="0.6"><stop offset="0%" stop-color="#00C6FF"/><stop offset="55%" stop-color="#0066FF"/><stop offset="100%" stop-color="#1CE84A"/></linearGradient><linearGradient id="ptrSgB" x1="0" y1="0.2" x2="1" y2="0.8"><stop offset="0%" stop-color="#0077FF"/><stop offset="50%" stop-color="#0CC43B"/><stop offset="100%" stop-color="#6BFF63"/></linearGradient></defs><path d="M92 24C80 12 46 10 27 25C16 33 17 48 31 54C42 58 63 59 73 63C66 49 48 48 42 42C37 37 44 29 59 29C71 29 83 32 90 36C96 31 95 27 92 24Z" fill="url(#ptrSbT)"/><path d="M25 78C39 92 73 94 92 78C103 68 101 52 85 46C73 41 53 41 44 37C51 52 70 53 77 60C82 65 75 74 59 74C46 74 34 70 26 65C20 71 21 75 25 78Z" fill="url(#ptrSgB)"/><path class="ptr-logo-star" d="M96 4 L99.5 16.5 L112 20 L99.5 23.5 L96 36 L92.5 23.5 L80 20 L92.5 16.5 Z"/></svg></span></span><span id="ptrTxt">Pull down to refresh…</span></span></div>
       <main id="vp" class="vp"></main>
       <nav id="tabbar" class="tabbar" aria-label="Primary tabs" hidden></nav>
@@ -4197,67 +4345,83 @@
         'real_friends_coffee': './photos/real_friends_coffee.jpg',
         'real_taco_kitchen': './photos/real_taco_kitchen.jpg',
         'real_dog_trail': './photos/real_dog_trail.jpg',
-        'real_park_hoops': './photos/real_park_hoops.jpg'
+        'real_park_hoops': './photos/real_park_hoops.jpg',
+        'task_tacos': './photos/task_tacos.jpg',
+        'task_basketball': './photos/task_basketball.jpg',
+        'task_garden': './photos/task_garden.jpg'
       };
       const REEL_3M_URLS = [
-        './videos/reel_golden_escape.mp4',
-        './videos/reel_cozy_focus.mp4',
-        './videos/reel_city_nights.mp4',
-        './videos/reel_weekend_life.mp4',
-        './videos/reel_wellness_calm.mp4',
-        './videos/reel_creators_cut.mp4'
+        './videos/anim_reel_golden_escape.mp4',
+        './videos/anim_reel_cozy_focus.mp4',
+        './videos/anim_reel_city_nights.mp4',
+        './videos/anim_reel_weekend_life.mp4',
+        './videos/anim_reel_wellness_calm.mp4',
+        './videos/anim_reel_creators_cut.mp4'
       ];
       const BOT_VIDEO_URLS = {
-        'w-1': './videos/reel_golden_escape.mp4', 'w1': './videos/reel_golden_escape.mp4',
-        'w-2': './videos/reel_cozy_focus.mp4', 'w2': './videos/reel_cozy_focus.mp4',
-        'w-3': './videos/reel_city_nights.mp4', 'w3': './videos/reel_city_nights.mp4',
-        'w-4': './videos/reel_wellness_calm.mp4', 'w4': './videos/reel_wellness_calm.mp4',
-        'w-5': './videos/reel_weekend_life.mp4',
-        'w-6': './videos/reel_creators_cut.mp4',
-        'coastal_surf': './videos/reel_golden_escape.mp4',
-        'elena_scenic': './videos/reel_golden_escape.mp4',
-        'mountain_camp': './videos/reel_golden_escape.mp4',
-        'street_skate': './videos/reel_city_nights.mp4',
-        'sunset_rooftop': './videos/reel_city_nights.mp4',
-        'tokyo_rain': './videos/reel_city_nights.mp4',
-        'rainy_desk': './videos/reel_cozy_focus.mp4',
-        'matcha_bakery': './videos/reel_cozy_focus.mp4',
-        'maya_desk': './videos/reel_cozy_focus.mp4',
-        'tariq_setup': './videos/reel_city_nights.mp4',
-        'kai_synth': './videos/reel_creators_cut.mp4',
-        'vinyl_lounge': './videos/reel_creators_cut.mp4',
-        'artisan_pizza': './videos/reel_weekend_life.mp4',
-        'golden_retriever': './videos/reel_weekend_life.mp4',
-        'farmers_market': './videos/reel_weekend_life.mp4',
-        'home_workout': './videos/reel_wellness_calm.mp4',
-        'cherry_blossoms': './videos/reel_wellness_calm.mp4',
-        'hana_garden': './videos/reel_wellness_calm.mp4',
-        'aurora_lake': './videos/reel_golden_escape.mp4',
-        'real_friends_coffee': './videos/reel_cozy_focus.mp4',
-        'real_taco_kitchen': './videos/reel_weekend_life.mp4',
-        'real_dog_trail': './videos/reel_wellness_calm.mp4',
-        'real_park_hoops': './videos/reel_city_nights.mp4'
+        'w-1': './videos/anim_reel_golden_escape.mp4', 'w1': './videos/anim_reel_golden_escape.mp4',
+        'w-2': './videos/anim_reel_cozy_focus.mp4', 'w2': './videos/anim_reel_cozy_focus.mp4',
+        'w-3': './videos/anim_reel_city_nights.mp4', 'w3': './videos/anim_reel_city_nights.mp4',
+        'w-4': './videos/task_garden.mp4', 'w4': './videos/task_garden.mp4',
+        'w-5': './videos/anim_reel_weekend_life.mp4',
+        'w-6': './videos/anim_reel_creators_cut.mp4',
+        'coastal_surf': './videos/anim_reel_golden_escape.mp4',
+        'elena_scenic': './videos/daily_fun_reel_01.mp4',
+        'mountain_camp': './videos/daily_fun_reel_10.mp4',
+        'street_skate': './videos/anim_reel_city_nights.mp4',
+        'sunset_rooftop': './videos/daily_fun_reel_02.mp4',
+        'tokyo_rain': './videos/daily_fun_reel_07.mp4',
+        'rainy_desk': './videos/anim_reel_cozy_focus.mp4',
+        'matcha_bakery': './videos/anim_reel_cozy_focus.mp4',
+        'maya_desk': './videos/anim_reel_cozy_focus.mp4',
+        'tariq_setup': './videos/anim_reel_creators_cut.mp4',
+        'kai_synth': './videos/anim_reel_creators_cut.mp4',
+        'vinyl_lounge': './videos/anim_reel_creators_cut.mp4',
+        'artisan_pizza': './videos/anim_reel_weekend_life.mp4',
+        'golden_retriever': './videos/daily_fun_reel_09.mp4',
+        'farmers_market': './videos/daily_fun_reel_05.mp4',
+        'home_workout': './videos/anim_reel_wellness_calm.mp4',
+        'cherry_blossoms': './videos/daily_fun_reel_08.mp4',
+        'hana_garden': './videos/task_garden.mp4',
+        'aurora_lake': './videos/daily_fun_reel_10.mp4',
+        'real_friends_coffee': './videos/anim_reel_cozy_focus.mp4',
+        'real_taco_kitchen': './videos/task_tacos.mp4',
+        'real_dog_trail': './videos/daily_fun_reel_09.mp4',
+        'real_park_hoops': './videos/task_basketball.mp4',
+        'task_tacos': './videos/task_tacos.mp4',
+        'task_basketball': './videos/task_basketball.mp4',
+        'task_garden': './videos/task_garden.mp4',
+        'daily_fun_01': './videos/daily_fun_reel_01.mp4',
+        'daily_fun_02': './videos/daily_fun_reel_02.mp4',
+        'daily_fun_03': './videos/daily_fun_reel_03.mp4',
+        'daily_fun_04': './videos/daily_fun_reel_04.mp4',
+        'daily_fun_05': './videos/daily_fun_reel_05.mp4',
+        'daily_fun_06': './videos/daily_fun_reel_06.mp4',
+        'daily_fun_07': './videos/daily_fun_reel_07.mp4',
+        'daily_fun_08': './videos/daily_fun_reel_08.mp4',
+        'daily_fun_09': './videos/daily_fun_reel_09.mp4',
+        'daily_fun_10': './videos/daily_fun_reel_10.mp4'
       };
       const LEGACY_VID_TO_REEL = {
-        'balcony_garden.mp4': './videos/reel_wellness_calm.mp4',
-        'coastal_drive.mp4': './videos/reel_golden_escape.mp4',
-        'farmers_market.mp4': './videos/reel_weekend_life.mp4',
-        'morning_coffee.mp4': './videos/reel_cozy_focus.mp4',
-        'rainy_desk.mp4': './videos/reel_cozy_focus.mp4',
-        'sunset_skyline.mp4': './videos/reel_city_nights.mp4',
-        'synth_loop.mp4': './videos/reel_creators_cut.mp4',
-        'ui_demo.mp4': './videos/reel_city_nights.mp4',
-        'aurora_lake.mp4': './videos/reel_golden_escape.mp4',
-        'tokyo_rain.mp4': './videos/reel_city_nights.mp4',
-        'golden_retriever.mp4': './videos/reel_weekend_life.mp4',
-        'artisan_pizza.mp4': './videos/reel_weekend_life.mp4',
-        'coastal_surf.mp4': './videos/reel_golden_escape.mp4',
-        'street_skate.mp4': './videos/reel_city_nights.mp4',
-        'matcha_bakery.mp4': './videos/reel_cozy_focus.mp4',
-        'mountain_camp.mp4': './videos/reel_golden_escape.mp4',
-        'vinyl_lounge.mp4': './videos/reel_creators_cut.mp4',
-        'cherry_blossoms.mp4': './videos/reel_wellness_calm.mp4',
-        'home_workout.mp4': './videos/reel_wellness_calm.mp4'
+        'balcony_garden.mp4': './videos/task_garden.mp4',
+        'coastal_drive.mp4': './videos/anim_reel_golden_escape.mp4',
+        'farmers_market.mp4': './videos/daily_fun_reel_05.mp4',
+        'morning_coffee.mp4': './videos/anim_reel_cozy_focus.mp4',
+        'rainy_desk.mp4': './videos/anim_reel_cozy_focus.mp4',
+        'sunset_skyline.mp4': './videos/daily_fun_reel_02.mp4',
+        'synth_loop.mp4': './videos/anim_reel_creators_cut.mp4',
+        'ui_demo.mp4': './videos/anim_reel_creators_cut.mp4',
+        'aurora_lake.mp4': './videos/daily_fun_reel_10.mp4',
+        'tokyo_rain.mp4': './videos/daily_fun_reel_07.mp4',
+        'golden_retriever.mp4': './videos/daily_fun_reel_09.mp4',
+        'artisan_pizza.mp4': './videos/anim_reel_weekend_life.mp4',
+        'coastal_surf.mp4': './videos/anim_reel_golden_escape.mp4',
+        'street_skate.mp4': './videos/anim_reel_city_nights.mp4',
+        'matcha_bakery.mp4': './videos/anim_reel_cozy_focus.mp4',
+        'mountain_camp.mp4': './videos/daily_fun_reel_10.mp4',
+        'vinyl_lounge.mp4': './videos/anim_reel_creators_cut.mp4',
+        'cherry_blossoms.mp4': './videos/daily_fun_reel_08.mp4',
+        'home_workout.mp4': './videos/anim_reel_wellness_calm.mp4'
       };
       function getBotVideoUrl(keyOrId) {
         if (!keyOrId) return null;
@@ -4266,7 +4430,7 @@
         for (const [oldName, newUrl] of Object.entries(LEGACY_VID_TO_REEL)) {
           if (s.endsWith('/' + oldName) || s === oldName) return safeVideoSrc(newUrl);
         }
-        if (s.includes('/reel_') && s.endsWith('.mp4')) return safeVideoSrc(s);
+        if ((s.includes('/reel_') || s.includes('/anim_reel_') || s.includes('/daily_fun_reel_') || s.includes('/task_')) && s.endsWith('.mp4')) return safeVideoSrc(s);
         return null;
       }
       const ANIM_REEL_20S_URLS = [
@@ -4280,7 +4444,7 @@
       function toReel20sUrl(url) {
         if (!url) return null;
         const s = String(url);
-        if ((s.includes('/anim_reel_') || s.includes('/daily_fun_reel_')) && s.endsWith('.mp4')) return safeVideoSrc(s);
+        if ((s.includes('/anim_reel_') || s.includes('/daily_fun_reel_') || s.includes('/task_')) && s.endsWith('.mp4')) return safeVideoSrc(s);
         const m = s.match(/\/reel_(golden_escape|cozy_focus|city_nights|wellness_calm|weekend_life|creators_cut)\.mp4$/);
         if (m) return safeVideoSrc(`./videos/anim_reel_${m[1]}.mp4`);
         return null;
@@ -4835,9 +4999,9 @@
           id: 'rhpost-video-beach',
           authorId: 'user-elena', name: 'Elena Ortiz', handle: 'elena.demo', initials: 'EO', color: '#0EA5E9',
           cid: 'c-sky', cname: 'Golden Hour Photos',
-          body: 'Caught the last 20 minutes of golden hour down by the water with everybody running around like kids again. Kept this clip straight from the camera roll — zero filters.',
+          body: 'Caught the last minutes of golden hour down by the water with everybody running around like kids again. Kept this clip straight from the camera roll — zero filters.',
           tags: ['beach', 'sunset', 'video', 'friends'],
-          videoPreview: { watchId: 'w-rh-beach', thumbKey: 'daily_fun_01', videoUrl: './videos/daily_fun_reel_01.mp4', durLabel: '0:20', title: 'Golden Hour Beach Run With Friends' },
+          videoPreview: { watchId: 'w-rh-beach', thumbKey: 'daily_fun_01', videoUrl: './videos/daily_fun_reel_01.mp4', durLabel: '0:12', title: 'Golden Hour Beach Run With Friends' },
           mediaLbl: 'Golden Hour Beach Run With Friends',
           time: '9m ago', likes: 248, resparks: 41, ageMin: 9
         },
@@ -4845,37 +5009,40 @@
           id: 'rhpost-taco-kitchen',
           authorId: 'user-tariq', name: 'Tariq Hassan', handle: 'tariq.demo', initials: 'TH', color: '#10B981',
           cid: 'c-green', cname: 'Home & Garden',
-          body: 'Attempted homemade street tacos from scratch tonight instead of ordering out. Kitchen is slightly chaotic, lime juice got everywhere, 10/10 would repeat.',
-          tags: ['tacos', 'cooking', 'dinner', 'daily'],
-          photoKey: 'real_taco_kitchen', photoCaption: 'Homemade street taco night in the kitchen',
+          body: 'Making homemade street tacos on the griddle tonight instead of ordering out. Fresh salsa, cilantro, and lime — 10/10 would repeat.',
+          tags: ['tacos', 'cooking', 'dinner', 'video'],
+          videoPreview: { watchId: 'w-rh-taco-prep', thumbKey: 'task_tacos', videoUrl: './videos/task_tacos.mp4', durLabel: '0:12', title: 'Making Fresh Street Tacos' },
+          mediaLbl: 'Making Fresh Street Tacos',
           time: '16m ago', likes: 192, resparks: 29, ageMin: 16
         },
         {
           id: 'rhpost-dog-trail',
           authorId: 'user-hana', name: 'Hana Sato', handle: 'hana.demo', initials: 'HS', color: '#14B8A6',
           cid: 'c-green', cname: 'Home & Garden',
-          body: 'Took the long loop through the park trail right before sunset and he smiled at literally every single jogger we passed. Best walking buddy ever.',
-          tags: ['dog', 'walk', 'goldenhour', 'outdoors'],
-          photoKey: 'real_dog_trail', photoCaption: 'Golden-hour park trail walk',
+          body: 'Took the long loop through the park right before sunset and he sprinted after the tennis ball nonstop. Best walking buddy ever.',
+          tags: ['dog', 'fetch', 'goldenhour', 'video'],
+          videoPreview: { watchId: 'w-rh-dog-fetch', thumbKey: 'daily_fun_09', videoUrl: './videos/daily_fun_reel_09.mp4', durLabel: '0:12', title: 'Park Fetch With My Pup' },
+          mediaLbl: 'Park Fetch With My Pup',
           time: '27m ago', likes: 317, resparks: 54, ageMin: 27
         },
         {
           id: 'rhpost-video-tacos',
           authorId: 'user-leo', name: 'Leo Martinez', handle: 'leo.demo', initials: 'LM', color: '#F97316',
           cid: 'c-calm', cname: 'Daily Creatives',
-          body: 'Backyard string lights, fresh salsa, and everybody talking over each other at the picnic table. Recorded a quick clip so we actually remember how good tonight felt.',
+          body: 'Backyard string lights, fresh dinner, and everybody toasting around the table. Recorded a quick clip so we actually remember how good tonight felt.',
           tags: ['backyard', 'friends', 'video', 'hangout'],
-          videoPreview: { watchId: 'w-rh-patio', thumbKey: 'daily_fun_06', videoUrl: './videos/daily_fun_reel_06.mp4', durLabel: '0:20', title: 'Backyard Taco Night Hangout' },
-          mediaLbl: 'Backyard Taco Night Hangout',
+          videoPreview: { watchId: 'w-rh-patio', thumbKey: 'daily_fun_06', videoUrl: './videos/daily_fun_reel_06.mp4', durLabel: '0:12', title: 'Backyard Dinner Night Hangout' },
+          mediaLbl: 'Backyard Dinner Night Hangout',
           time: '41m ago', likes: 229, resparks: 36, ageMin: 41
         },
         {
           id: 'rhpost-park-hoops',
           authorId: 'persona-devon', name: 'Devon Brooks', handle: 'devon.demo', initials: 'DB', color: '#2563EB',
           cid: 'c-sky', cname: 'Golden Hour Photos',
-          body: 'Casual pickup run turned into a best-of-three game with the whole park watching. Legs are toast tomorrow but everybody left grinning.',
-          tags: ['basketball', 'park', 'friends', 'fitness'],
-          photoKey: 'real_park_hoops', photoCaption: 'Pickup hoops at the neighborhood court',
+          body: 'Casual pickup run at the outdoor court turned into a best-of-three game with everybody laughing between sets. Legs are toast tomorrow!',
+          tags: ['basketball', 'park', 'friends', 'video'],
+          videoPreview: { watchId: 'w-rh-hoops', thumbKey: 'task_basketball', videoUrl: './videos/task_basketball.mp4', durLabel: '0:10', title: 'Outdoor Court Pickup Basketball' },
+          mediaLbl: 'Outdoor Court Pickup Basketball',
           time: '58m ago', likes: 183, resparks: 27, ageMin: 58
         }
       ];
@@ -7341,9 +7508,9 @@
         draft.aud = 'friends';
       }
 
-      const APP_VERSION = '5.29.1-beta.1';
+      const APP_VERSION = '5.30.0-beta.1';
       const RELEASE_CHANNEL = 'beta';
-      const BUILD_ID = '2027.01.01-b87';
+      const BUILD_ID = '2027.01.01-b88';
       const LEGAL_PAGE_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/legal.html';
       // ---- v2.3.4 Share Demo Link, QR Code & Invite Onboarding ----
       const SHARE_SIGNUP_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html?start=signup';
@@ -8470,7 +8637,8 @@
       function openChangelog() {
         const h = document.getElementById('modalHost'); h.hidden = false;
         const items = [
-          ['v5.29.0-beta.1 Profile Background Color Theme Picker', 'Added a compact Theme pill right in the My Space (profile) top bar between the sparzi. logo and the Sierra AI bubble. Pick from 8 curated page background color themes (Classic, Ocean Deep, Emerald Forest, Sunset Plum, Soft Lavender, Carbon Black, Sky Breeze, Warm Cream) or any custom color to restyle every page, top bar, bottom bar, and dock instantly. Synced with Settings & Privacy → Appearance.'],
+          ['v5.30.0-beta.1 Real-Motion People Videos & iPad Beta', 'Replaced all static crossfade bot video slideshows (and shrunk ~270 MB of media down to ~20 MB for instant mobile playback) with 19 real-life moving people videos performing each exact post activity (beach run, roller skating, guitar sing-along, snow sledding, ice cream walk, outdoor dinner, bowling, park bike ride, dog fetch, beach bonfire, barista latte art, skateboarding, wood-fired pizza baking, home workout, DJ vinyl mixing, street taco prep, basketball pickup, and plant watering). Added native iPad Beta layout with iPadOS detection, left navigation rail/sidebar, 2-column Watch grid, 4-column badges, centered popover modals, Magic Keyboard shortcuts (Cmd+1–5 / Esc), and ipad.html launcher.'],
+          ['v5.29.0-beta.1 Profile Background Color Theme Picker', 'Added a compact Theme pill right in the My Space (profile) top bar between the sparzi. logo and the Sierra AI bubble. Pick from 8 curated page background color themes (Classic, Ocean Deep, Forest Pine, Sunset Plum, Soft Lavender, Carbon Black, Sky Breeze, Warm Cream) or any custom color to restyle every page, top bar, bottom bar, and dock instantly. Synced with Settings & Privacy → Appearance.'],
           ['v5.28.0-beta.1 Live Admin Update Center Receiver', 'Connected Sparzi Beta Update Center & Check for Updates to Sparzi Admin v1.7.0 Releases (shared storage, BroadcastChannel live push alerts, and release-schedule.json checks) so scheduled and pushed bug fixes, speed updates, and crash patches appear instantly.'],
           ['v5.27.0-beta.1 Reinstall-Safe Login & Speed System Update', 'Upgraded login for reinstall durability: cloud logins now save to iCloud Passwords / Google Password Manager and request persistent PWA storage, added automatic .beta/.demo handle alias matching, added one-tap Connect cloud & Restore backup links right on the Log In screen, added AbortController timeouts across cloud/feed/geocode fetches so slow networks never freeze the app, added decoding="async" to images for smoother scrolling, added Supabase DNS-prefetch, and removed duplicate initial boot render.'],
           ['v5.26.2-beta.1 Log In Beta Branding Cleanup', 'Updated every “demo” label on the Log In screen (plus Create Account & Forgot Username placeholders and My Space persona pill) to say “beta”: e.g. jordanlee.beta, Or try a beta persona, @mayalin.beta / @devonb.beta / @priya.beta, and Adult Beta.'],
@@ -10460,25 +10628,25 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         { key:'w4', cid:'c-green', cname:'Home & Garden', cat:'Plants', label:'Sunny Balcony Planter Box', tags:['plants','garden','sunlight','nature'], tone:'nature', lines:['Morning sun finally reached the whole planter shelf','Fresh green shoots popping up overnight','Quick watering routine before heading out','Nothing beats homegrown herbs a step from the kitchen'] }
       ];
       const VB_UNIQUE_VIDEOS = [
-        { key:'aurora_lake', url:'./videos/reel_golden_escape.mp4', cid:'c-sky', cname:'Golden Hour Photos', cat:'Nature', title:'Northern Lights Reflection Clip', tags:['aurora','video','nightsky','nature'], tone:'sunset', lines:['Animated aurora sweeping above a mirror-calm lake — sound on!','Calm cosmic drone chord paired with glowing green skies','3 minutes of pure alpine stillness tonight'] },
-        { key:'tokyo_rain', url:'./videos/reel_city_nights.mp4', cid:'c-sky', cname:'Golden Hour Photos', cat:'Travel', title:'Rainy Tokyo Alley Walk', tags:['tokyo','rain','video','city'], tone:'studio', lines:['Warm lanterns shimmering through soft evening rain — turn sound up!','Moody rainy street ambience for winding down tonight','Step into a glowing blue-hour alley for 3 minutes'] },
-        { key:'golden_retriever', url:'./videos/reel_weekend_life.mp4', cid:'c-calm', cname:'Daily Creatives', cat:'Pets', title:'Sunny Meadow Zoomies', tags:['dogs','pets','video','wholesome'], tone:'nature', lines:['Golden hour sprint across the park with bright warm audio!','Instant mood boost in 3 minutes — happiest pup ever','Caught mid-stride energy in golden afternoon light'] },
-        { key:'artisan_pizza', url:'./videos/reel_weekend_life.mp4', cid:'c-green', cname:'Home & Garden', cat:'Food', title:'Wood-Fired Margherita Reveal', tags:['pizza','food','video','cooking'], tone:'cafe', lines:['Slow zoom on fresh blistered crust & bright basil leaves!','Friday dinner vibes fresh off the brick oven peel','Warning: watching this clip will make you crave pizza'] },
-        { key:'coastal_surf', url:'./videos/reel_golden_escape.mp4', cid:'c-sky', cname:'Golden Hour Photos', cat:'Ocean', title:'Sunrise Ocean Rollers', tags:['ocean','surf','video','sunrise'], tone:'sunset', lines:['Drone pan across crystal turquoise surf with gentle ocean sound!','Unwind for 3 minutes to soft waves and pink dawn light','Morning tide gliding softly over clean sand'] },
-        { key:'street_skate', url:'./videos/reel_city_nights.mp4', cid:'c-build', cname:'Indie Builders', cat:'Action', title:'Sunset Skatepark Air', tags:['skate','sports','video','sunset'], tone:'sunset', lines:['Dynamic sunset kickflip clip above the concrete bowl!','Chasing the last glowing clouds at the local park','Clean air silhouette right against amber skies'] },
-        { key:'matcha_bakery', url:'./videos/reel_cozy_focus.mp4', cid:'c-calm', cname:'Daily Creatives', cat:'Cafe', title:'Matcha & Croissant Table', tags:['matcha','bakery','video','coffee'], tone:'cafe', lines:['Warm morning cafe zoom on flaky croissants & iced matcha!','Slow breakfast soundtrack with sunlit table shadows','Your sign to grab an iced drink and take a breather'] },
-        { key:'mountain_camp', url:'./videos/reel_golden_escape.mp4', cid:'c-sky', cname:'Golden Hour Photos', cat:'Outdoors', title:'Alpine Twilight Basecamp', tags:['camping','mountains','video','travel'], tone:'sunset', lines:['Rising pan from a glowing tent up to snowy blue peaks!','Crisp mountain dusk ambience with calm evening tones','POV: camping high above the clouds tonight'] },
-        { key:'vinyl_lounge', url:'./videos/reel_creators_cut.mp4', cid:'c-sound', cname:'Beat Makers & Music', cat:'Music', title:'Warm Vinyl Turntable Loop', tags:['vinyl','music','video','cozy'], tone:'music', lines:['Afternoon sunlight drifting over spinning wax & monstera leaves!','Cozy analog warmth layered into an 3-minute loop','Turn up your volume for chill Sunday lounge tones'] },
-        { key:'cherry_blossoms', url:'./videos/reel_wellness_calm.mp4', cid:'c-green', cname:'Home & Garden', cat:'Spring', title:'Cherry Blossom Avenue Pan', tags:['spring','flowers','video','travel'], tone:'nature', lines:['Soft drift beneath blooming pink trees in golden light!','Spring petals and warm breeze soundscape — enjoy','Take a peaceful 3-minute stroll down blossom lane'] },
-        { key:'home_workout', url:'./videos/reel_wellness_calm.mp4', cid:'c-calm', cname:'Daily Creatives', cat:'Wellness', title:'Morning Mobility Corner', tags:['fitness','wellness','video','morning'], tone:'studio', lines:['Bright calm reset space with yoga mat & light weights!','Fresh morning chime audio to kick off your routine','Quick reminder to stretch your shoulders today'] },
-        { key:'w1', url:'./videos/reel_golden_escape.mp4', cid:'c-sky', cname:'Golden Hour Photos', cat:'Travel', title:'Coastal Overlook Drive', tags:['coast','roadtrip','video','travel'], tone:'sunset', lines:['Ocean wind and sweeping cliff views — fresh reel drop!','Wide 16:9 framing lesson right at the ridge overlook','Turn sound on for calm shoreline waves'] },
-        { key:'w2', url:'./videos/reel_cozy_focus.mp4', cid:'c-calm', cname:'Daily Creatives', cat:'Lifestyle', title:'Morning Pour-Over Steam', tags:['coffee','morning','video','cafe'], tone:'cafe', lines:['Slow morning coffee bloom with warm cozy chords!','Start the afternoon calm with steam and soft notes','Weekend pour-over ritual captured in 3 minutes'] },
-        { key:'w3', url:'./videos/reel_city_nights.mp4', cid:'c-build', cname:'Indie Builders', cat:'Tech', title:'Light vs Dark UI Demo', tags:['design','ui','video','tech'], tone:'studio', lines:['Live wipe comparing clean Light and Dark mode contrast!','Accessibility-first controls with upbeat audio chime','Smooth interface motion test for mobile screens'] },
-        { key:'w4', url:'./videos/reel_wellness_calm.mp4', cid:'c-green', cname:'Home & Garden', cat:'Garden', title:'Balcony Herb Garden Tour', tags:['garden','plants','video','nature'], tone:'nature', lines:['Wind chimes and fresh green basil swaying in morning sun!','Mini urban garden progress in 3 crisp minutes','Pinch above the node for twice as many leaves'] },
-        { key:'kai_synth', url:'./videos/reel_creators_cut.mp4', cid:'c-sound', cname:'Beat Makers & Music', cat:'Music', title:'Warm Synth Beat Loop', tags:['synth','music','video','beats'], tone:'music', lines:['Live analog beat loop with glowing equalizer bars!','Rainy-night chord progression at 72 BPM — sound up!','Fresh beat sketch straight from the desk studio'] },
-        { key:'sunset_rooftop', url:'./videos/reel_city_nights.mp4', cid:'c-sky', cname:'Golden Hour Photos', cat:'City', title:'Rooftop Dusk Skyline', tags:['sunset','city','video','rooftop'], tone:'sunset', lines:['String lights twinkling as twilight fades over the skyline!','Stay 10 minutes past sunset for the softest sky colors','Evening rooftop chill clip with warm ambient audio'] },
-        { key:'rainy_desk', url:'./videos/reel_cozy_focus.mp4', cid:'c-calm', cname:'Daily Creatives', cat:'Focus', title:'Rainy Window Study Loop', tags:['rain','study','video','cozy'], tone:'studio', lines:['Soft drizzle on the glass + warm lamp + calm keys!','Perfect 3-minute study reel when you need to focus','Rainy desk energy hits different after sunset'] },
-        { key:'farmers_market', url:'./videos/reel_weekend_life.mp4', cid:'c-green', cname:'Home & Garden', cat:'Market', title:'Morning Farmers Market Walk', tags:['market','food','video','morning'], tone:'nature', lines:['Heirloom tomatoes, sunflowers & morning breeze audio!','Early market stroll before the weekend crowds arrive','Fresh local finds from today’s outdoor stalls'] }
+        { key:'daily_fun_01', url:'./videos/daily_fun_reel_01.mp4', cid:'c-sky', cname:'Golden Hour Photos', cat:'Beach', title:'Golden Hour Beach Run', tags:['beach','friends','video','sunset'], tone:'sunset', lines:['Friends sprinting straight into the ocean waves at golden hour!','Salt air, bright sky, and everybody running down the shoreline','Real unedited sunset beach energy from the camera roll'] },
+        { key:'daily_fun_02', url:'./videos/daily_fun_reel_02.mp4', cid:'c-sky', cname:'Golden Hour Photos', cat:'Skating', title:'Boardwalk Sunset Roller Skate', tags:['skating','boardwalk','video','sunset'], tone:'sunset', lines:['Cruising side-by-side on roller skates down the ocean boardwalk at sunset!','Warm coastal breeze and smooth glides all the way to the pier','Retro skates + golden hour = instant good mood'] },
+        { key:'daily_fun_03', url:'./videos/daily_fun_reel_03.mp4', cid:'c-sound', cname:'Beat Makers & Music', cat:'Music', title:'Acoustic Guitar Sing-Along', tags:['guitar','music','video','friends'], tone:'music', lines:['Friends gathered around playing acoustic guitar and singing together tonight!','Live strumming by the warm firelight — best hangout soundtrack','Everybody humming the chorus right on cue'] },
+        { key:'daily_fun_04', url:'./videos/daily_fun_reel_04.mp4', cid:'c-sky', cname:'Golden Hour Photos', cat:'Winter', title:'Snowy Hill Sledding Fun', tags:['snow','sledding','video','winter'], tone:'nature', lines:['Racing sleds down the snowy hill while everybody cheers and laughs!','Cold crisp winter air and zero bad runs down the slope','Pure snow-day energy with the whole park out'] },
+        { key:'daily_fun_05', url:'./videos/daily_fun_reel_05.mp4', cid:'c-calm', cname:'Daily Creatives', cat:'Hangout', title:'Sunny Ice Cream Hangout', tags:['icecream','friends','video','sunny'], tone:'cafe', lines:['Grabbed cones and sat in the sunshine laughing all afternoon!','Sweet mid-day break right out on the sidewalk','Nothing fixes a busy week faster than ice cream in the sun'] },
+        { key:'daily_fun_06', url:'./videos/daily_fun_reel_06.mp4', cid:'c-green', cname:'Home & Garden', cat:'Dinner', title:'Outdoor Dinner Under String Lights', tags:['dinner','backyard','video','friends'], tone:'cafe', lines:['Toasting around the outdoor table under glowing string lights tonight!','Good food, long conversations, and the pup hanging right under the table','Coziest backyard dinner hangout of the week'] },
+        { key:'daily_fun_07', url:'./videos/daily_fun_reel_07.mp4', cid:'c-build', cname:'Indie Builders', cat:'Games', title:'Bowling Alley Frame', tags:['bowling','friends','video','fun'], tone:'studio', lines:['Stepping up to the lane for a smooth release — strike night!','Friendly bowling competition with everybody cheering behind the foul line','Classic arcade and lanes energy tonight'] },
+        { key:'daily_fun_08', url:'./videos/daily_fun_reel_08.mp4', cid:'c-green', cname:'Home & Garden', cat:'Outdoors', title:'Sunny Park Bike Ride', tags:['biking','park','video','outdoors'], tone:'nature', lines:['Pedaling side by side down the sunny tree-lined park path!','Fresh air, leafy shade, and zero traffic on two wheels','Best way to clear your head after a long day'] },
+        { key:'daily_fun_09', url:'./videos/daily_fun_reel_09.mp4', cid:'c-calm', cname:'Daily Creatives', cat:'Pets', title:'Dog Fetch Sprint at the Park', tags:['dogs','pets','video','fetch'], tone:'nature', lines:['Sprinting full speed across the grass with the tennis ball!','Instant mood boost — happiest fetch session all afternoon','Zero hesitation on every single throw today'] },
+        { key:'daily_fun_10', url:'./videos/daily_fun_reel_10.mp4', cid:'c-sky', cname:'Golden Hour Photos', cat:'Night', title:'Twilight Beach Bonfire Crew', tags:['bonfire','beach','video','friends'], tone:'sunset', lines:['Warming hands and laughing around the beach bonfire at twilight!','Waves rolling behind us while the fire crackles bright','Core memory evening right here'] },
+        { key:'task_tacos', url:'./videos/task_tacos.mp4', cid:'c-green', cname:'Home & Garden', cat:'Cooking', title:'Making Fresh Street Tacos', tags:['tacos','cooking','video','food'], tone:'cafe', lines:['Loading fresh toppings onto sizzling street tacos right off the griddle!','Cilantro, lime, and hot salsa coming together fast','Dinner prep never looked this good'] },
+        { key:'task_basketball', url:'./videos/task_basketball.mp4', cid:'c-build', cname:'Indie Builders', cat:'Sports', title:'Outdoor Court Basketball Hangout', tags:['basketball','park','video','sports'], tone:'sunset', lines:['Sunny afternoon passing and shooting around on the outdoor court!','Best-of-three pickup vibe with the whole crew laughing between sets','Fresh air and hoops beat scrolling on the couch'] },
+        { key:'task_garden', url:'./videos/task_garden.mp4', cid:'c-green', cname:'Home & Garden', cat:'Garden', title:'Watering Home Houseplants', tags:['garden','plants','video','home'], tone:'nature', lines:['Giving all the indoor plants a slow morning watering session!','New green leaves popping up after staying consistent this week','Peaceful ten-minute plant care reset'] },
+        { key:'artisan_pizza', url:'./videos/anim_reel_weekend_life.mp4', cid:'c-green', cname:'Home & Garden', cat:'Cooking', title:'Wood-Fired Pizza Baking', tags:['pizza','cooking','video','food'], tone:'cafe', lines:['Chef prepping fresh pizza straight in front of the glowing brick oven!','Crisp blistered crust coming out hot and bubbling','Warning: watching this clip will make you crave pizza'] },
+        { key:'coastal_surf', url:'./videos/anim_reel_golden_escape.mp4', cid:'c-sky', cname:'Golden Hour Photos', cat:'Beach', title:'Running & Splashing in Ocean Waves', tags:['ocean','beach','video','friends'], tone:'sunset', lines:['Three friends running and splashing straight through the glowing surf!','Warm sunset water and nonstop laughter out there','Weekend beach getaway vibes'] },
+        { key:'street_skate', url:'./videos/anim_reel_city_nights.mp4', cid:'c-build', cname:'Indie Builders', cat:'Action', title:'Skatepark Ledge Kickflip', tags:['skate','sports','video','action'], tone:'sunset', lines:['Sticking a clean skateboard trick off the outdoor park ledge!','Fast wheels, bright skies, and dialled-in balance','Another session in the books at the local park'] },
+        { key:'matcha_bakery', url:'./videos/anim_reel_cozy_focus.mp4', cid:'c-calm', cname:'Daily Creatives', cat:'Cafe', title:'Barista Pouring Latte Art', tags:['coffee','latte','video','cafe'], tone:'cafe', lines:['Steady hand pouring silky steamed milk into a fresh morning latte!','Cozy café craft up close before the day kicks off','Your sign to grab a warm cup and take a breather'] },
+        { key:'vinyl_lounge', url:'./videos/anim_reel_creators_cut.mp4', cid:'c-sound', cname:'Beat Makers & Music', cat:'Music', title:'DJ Mixing Vinyl Turntables', tags:['vinyl','dj','video','music'], tone:'music', lines:['Cueing up warm wax on the studio turntables under amber lights!','Hands-on analog mixing session for tonight’s groove','Cranking the speakers for this classic track'] },
+        { key:'home_workout', url:'./videos/anim_reel_wellness_calm.mp4', cid:'c-calm', cname:'Daily Creatives', cat:'Wellness', title:'Morning Home Stretch Routine', tags:['fitness','workout','video','wellness'], tone:'studio', lines:['Starting the morning right with overhead stretches and mobility work!','Sunlit living room flow to shake off stiffness fast','Quick reminder to stand up and move your shoulders today'] }
       ];
       const VB_POST_TEMPLATES = VB_UNIQUE_PHOTOS.map(x => ({ cid: x.cid, cname: x.cname, tags: x.tags, body: x.lines[0], photoKey: x.key, tone: x.tone }));
       const VB_CAP_OPENERS = ['Just snapped:', 'Fresh share:', 'Captured this:', 'Quick moment:', 'Today’s vibe:', 'Still thinking about this —', 'Had to post:', 'Right now:', 'Little highlight:', 'Can’t get over this —'];
@@ -11715,22 +11883,22 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         { name:'Everyday Gratitude', cat:'Wellness', tone:'nature', desc:'Small daily wins, funny moments, kind notes & uplifting check-ins.', channels:['#small-wins','#check-in'], rules:['Supportive space','Be genuine'] }
       ];
       const DAILY_HUMAN_POST_DECK = [
-        { slot:'am', cid:'c-green', cname:'Home & Garden', tone:'cafe', photoKey:'real_friends_coffee', photoCaption:'Morning iced coffee catch-up on the patio', tags:['morning','coffee','routine'], body:'Woke up 15 minutes earlier than usual, met friends on the sunny patio, and actually drank my coffee while it was still cold. Best start to the day.' },
-        { slot:'am', cid:'c-sky', cname:'Golden Hour Photos', tone:'nature', photoKey:'daily_fun_08', photoCaption:'Morning park bike loop', tags:['walk','biking','freshstart'], body:'Quick bike ride through the park before sitting down for the day — crisp air, flowering trees, zero rush. Highly recommend even 10 minutes outside!' },
-        { slot:'am', cid:'c-build', cname:'Indie Builders', tone:'studio', photoKey:'matcha_bakery', photoCaption:'Matcha & pastry desk morning', tags:['focus','habits','today'], body:'Keeping today simple: matcha, three realistic tasks on a sticky note, and nothing else. What’s the #1 thing you want to wrap up before tonight?' },
-        { slot:'am', cid:'c-sound', cname:'Beat Makers & Music', tone:'music', videoPreview:{ thumbKey:'daily_fun_03', videoUrl:'./videos/daily_fun_reel_03.mp4', durLabel:'0:20', title:'Acoustic Morning Jam Clip' }, tags:['playlist','morning','vibes'], body:'Recorded a quick acoustic clip before breakfast — upbeat chords instantly turn a regular morning into a movie scene.' },
-        { slot:'mid', cid:'c-green', cname:'Home & Garden', tone:'cafe', photoKey:'artisan_pizza', photoCaption:'Fresh wood-fired lunch split with friends', tags:['lunch','food','daily'], body:'Grabbed a fresh artisan pizza with friends on lunch break — honestly might be better than yesterday’s dinner.' },
-        { slot:'mid', cid:'c-build', cname:'Indie Builders', tone:'studio', photoKey:'farmers_market', photoCaption:'Midday farmers market walk', tags:['progress','reset','real'], body:'Stepped away from the screen for a quick farmers market lap — fresh air and strawberries solve burnout faster than staring harder.' },
-        { slot:'mid', cid:'c-sky', cname:'Golden Hour Photos', tone:'sunset', videoPreview:{ thumbKey:'daily_fun_05', videoUrl:'./videos/daily_fun_reel_05.mp4', durLabel:'0:20', title:'Sunny Afternoon Gelato Walk' }, tags:['outdoors','reset','friends'], body:'Halfway through the day check-in: we walked down to grab waffle cones in the sun. Unclench your shoulders and take a real break!' },
-        { slot:'mid', cid:'c-sound', cname:'Beat Makers & Music', tone:'music', photoKey:'vinyl_lounge', photoCaption:'Midday vinyl & headphones session', tags:['focus','lofi','music'], body:'Midday slump hit hard so I threw on a warm record and suddenly crossed off half my list. Music really changes everything.' },
-        { slot:'pm', cid:'c-sky', cname:'Golden Hour Photos', tone:'sunset', photoKey:'sunset_rooftop', photoCaption:'Rooftop peach & lavender sunset', tags:['sunset','evening','sky'], body:'Sky turned deep peach and lavender for literally six minutes tonight. Had to step out onto the roof just to take it in.' },
-        { slot:'pm', cid:'c-green', cname:'Home & Garden', tone:'cafe', photoKey:'real_taco_kitchen', photoCaption:'Homemade street tacos for dinner', tags:['dinner','cooking','home'], body:'Cooking street tacos with music playing in the background is still my favorite way to shake off a busy day. What’s for dinner tonight?' },
-        { slot:'pm', cid:'c-sound', cname:'Beat Makers & Music', tone:'sunset', videoPreview:{ thumbKey:'daily_fun_10', videoUrl:'./videos/daily_fun_reel_10.mp4', durLabel:'0:20', title:'Twilight Beach Bonfire Night' }, tags:['bonfire','friends','night'], body:'Wrapping up the evening with blankets, toasted marshmallows, and ocean waves behind the fire. Simple nights win every time.' },
-        { slot:'pm', cid:'c-build', cname:'Indie Builders', tone:'music', photoKey:'real_park_hoops', photoCaption:'Evening pickup game at the park', tags:['wins','basketball','daily'], body:'Got outside for an hour of pickup hoops before dark — easily the biggest win of the day.' },
-        { slot:'any', cid:'c-green', cname:'Home & Garden', tone:'nature', photoKey:'real_dog_trail', photoCaption:'Golden-hour trail walk with my pup', tags:['pets','dog','daily'], body:'Our golden retriever paused on the trail to greet literally every passerby like an old best friend. Instant mood boost.' },
-        { slot:'any', cid:'c-sky', cname:'Golden Hour Photos', tone:'sunset', videoPreview:{ thumbKey:'daily_fun_02', videoUrl:'./videos/daily_fun_reel_02.mp4', durLabel:'0:20', title:'Boardwalk Sunset Skate Crew' }, tags:['friends','skating','real'], body:'Spontaneous sunset skating with friends always beats spending weeks trying to schedule the “perfect” hangout!' },
-        { slot:'any', cid:'c-build', cname:'Indie Builders', tone:'nature', photoKey:'daily_fun_09', photoCaption:'Sunny park fetch session', tags:['community','pets','chat'], body:'Love seeing everyone share honest day-to-day moments — dog park laughs, home-cooked dinners, and real friends. Makes this app feel alive.' },
-        { slot:'any', cid:'c-sound', cname:'Beat Makers & Music', tone:'sunset', videoPreview:{ thumbKey:'daily_fun_01', videoUrl:'./videos/daily_fun_reel_01.mp4', durLabel:'0:20', title:'Golden Hour Beach Run Clip' }, tags:['weekend','video','fun'], body:'Keeping a new habit this week: saving one candid photo or 20-second clip of real life every day so the month doesn’t blur past. Who else is in?' }
+        { slot:'am', cid:'c-green', cname:'Home & Garden', tone:'cafe', videoPreview:{ thumbKey:'motion_cozy_focus', videoUrl:'./videos/anim_reel_cozy_focus.mp4', durLabel:'0:07', title:'Morning Latte Art Pour' }, tags:['morning','coffee','routine'], body:'Watching a steady morning latte pour before sitting down for the day — honestly the coziest start to any morning.' },
+        { slot:'am', cid:'c-sky', cname:'Golden Hour Photos', tone:'nature', videoPreview:{ thumbKey:'daily_fun_08', videoUrl:'./videos/daily_fun_reel_08.mp4', durLabel:'0:08', title:'Morning Park Bike Ride' }, tags:['walk','biking','freshstart'], body:'Quick bike ride through the sunny park before starting work — crisp air, leafy trees, zero rush!' },
+        { slot:'am', cid:'c-build', cname:'Indie Builders', tone:'studio', videoPreview:{ thumbKey:'motion_wellness_calm', videoUrl:'./videos/anim_reel_wellness_calm.mp4', durLabel:'0:12', title:'Morning Home Stretch Routine' }, tags:['fitness','stretch','today'], body:'Starting the day with ten minutes of overhead stretches in the living room — instant energy reset!' },
+        { slot:'am', cid:'c-sound', cname:'Beat Makers & Music', tone:'music', videoPreview:{ thumbKey:'daily_fun_03', videoUrl:'./videos/daily_fun_reel_03.mp4', durLabel:'0:12', title:'Acoustic Guitar Sing-Along' }, tags:['playlist','guitar','vibes'], body:'Recorded a quick acoustic guitar clip with friends — live strumming beats every algorithm playlist.' },
+        { slot:'mid', cid:'c-green', cname:'Home & Garden', tone:'cafe', videoPreview:{ thumbKey:'motion_weekend_life', videoUrl:'./videos/anim_reel_weekend_life.mp4', durLabel:'0:12', title:'Wood-Fired Pizza Baking' }, tags:['lunch','pizza','cooking'], body:'Fresh wood-fired pizza going into the outdoor brick oven — honestly might be the highlight of the whole week.' },
+        { slot:'mid', cid:'c-green', cname:'Home & Garden', tone:'nature', videoPreview:{ thumbKey:'task_garden', videoUrl:'./videos/task_garden.mp4', durLabel:'0:11', title:'Midday Plant Watering' }, tags:['garden','plants','reset'], body:'Stepped away from my screen to water all the houseplants — new green leaves popping up everywhere!' },
+        { slot:'mid', cid:'c-sky', cname:'Golden Hour Photos', tone:'sunset', videoPreview:{ thumbKey:'daily_fun_05', videoUrl:'./videos/daily_fun_reel_05.mp4', durLabel:'0:10', title:'Sunny Ice Cream Break' }, tags:['outdoors','reset','friends'], body:'Midday check-in: we grabbed ice cream cones and sat outside in the sunshine laughing. Go take a real break!' },
+        { slot:'mid', cid:'c-sound', cname:'Beat Makers & Music', tone:'music', videoPreview:{ thumbKey:'motion_creators_cut', videoUrl:'./videos/anim_reel_creators_cut.mp4', durLabel:'0:11', title:'Vinyl Turntable Session' }, tags:['vinyl','dj','music'], body:'Threw a classic record on the turntable and got right into the groove. Music changes the whole room.' },
+        { slot:'pm', cid:'c-sky', cname:'Golden Hour Photos', tone:'sunset', videoPreview:{ thumbKey:'daily_fun_06', videoUrl:'./videos/daily_fun_reel_06.mp4', durLabel:'0:12', title:'Outdoor Dinner Under String Lights' }, tags:['dinner','backyard','friends'], body:'Backyard string lights, good food, and toasting around the table tonight. Simple nights win every time.' },
+        { slot:'pm', cid:'c-green', cname:'Home & Garden', tone:'cafe', videoPreview:{ thumbKey:'task_tacos', videoUrl:'./videos/task_tacos.mp4', durLabel:'0:12', title:'Making Fresh Street Tacos' }, tags:['dinner','tacos','cooking'], body:'Loading up fresh street tacos right off the sizzling griddle — cilantro, lime, and hot salsa on repeat!' },
+        { slot:'pm', cid:'c-sound', cname:'Beat Makers & Music', tone:'sunset', videoPreview:{ thumbKey:'daily_fun_10', videoUrl:'./videos/daily_fun_reel_10.mp4', durLabel:'0:08', title:'Twilight Beach Bonfire Night' }, tags:['bonfire','friends','night'], body:'Wrapping up the evening laughing around the beach bonfire with ocean waves rolling behind the glow.' },
+        { slot:'pm', cid:'c-build', cname:'Indie Builders', tone:'music', videoPreview:{ thumbKey:'task_basketball', videoUrl:'./videos/task_basketball.mp4', durLabel:'0:10', title:'Outdoor Court Pickup Basketball' }, tags:['wins','basketball','daily'], body:'Got outside for pickup basketball before dark — passing around and laughing between games.' },
+        { slot:'any', cid:'c-green', cname:'Home & Garden', tone:'nature', videoPreview:{ thumbKey:'daily_fun_09', videoUrl:'./videos/daily_fun_reel_09.mp4', durLabel:'0:12', title:'Park Fetch With My Pup' }, tags:['pets','dog','daily'], body:'Sprinting full speed across the grass for the tennis ball — instant mood boost every single afternoon.' },
+        { slot:'any', cid:'c-sky', cname:'Golden Hour Photos', tone:'sunset', videoPreview:{ thumbKey:'daily_fun_02', videoUrl:'./videos/daily_fun_reel_02.mp4', durLabel:'0:12', title:'Boardwalk Sunset Roller Skate' }, tags:['friends','skating','real'], body:'Spontaneous sunset roller skating down the boardwalk with friends beats scheduling weeks ahead!' },
+        { slot:'any', cid:'c-build', cname:'Indie Builders', tone:'studio', videoPreview:{ thumbKey:'daily_fun_07', videoUrl:'./videos/daily_fun_reel_07.mp4', durLabel:'0:06', title:'Bowling Alley Strike Night' }, tags:['bowling','friends','fun'], body:'Friendly bowling night with everybody cheering behind the line — love seeing real hangouts in the feed!' },
+        { slot:'any', cid:'c-sound', cname:'Beat Makers & Music', tone:'sunset', videoPreview:{ thumbKey:'daily_fun_01', videoUrl:'./videos/daily_fun_reel_01.mp4', durLabel:'0:12', title:'Golden Hour Beach Run Clip' }, tags:['weekend','video','fun'], body:'Running straight into golden-hour beach waves with your favorite people never gets old. Who else misses summer?' }
       ];
       const AUTO_CIRCLE_PREFIXES = ['Fresh', 'Evening', 'Weekend', 'Daily', 'Golden', 'Local', 'Chill', 'Bright'];
 
@@ -21051,8 +21219,10 @@ I can still help right here with **safe post ideas, homework math, unit conversi
       const sysDarkMQ = (typeof window !== 'undefined' && window.matchMedia) ? window.matchMedia('(prefers-color-scheme: dark)') : null;
       const detectPlatformLabel = () => {
         const ua = navigator.userAgent || '';
+        const qs = new URLSearchParams(location.search);
+        if (qs.get('platform') === 'ipad' || /ipad/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) return 'iPadOS · Liquid Glass';
         if (/android/i.test(ua)) return 'Android · Material 3 Expressive';
-        if (/iphone|ipad|ipod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) return 'iOS · Liquid Glass';
+        if (/iphone|ipod/i.test(ua)) return 'iOS · Liquid Glass';
         return 'Desktop · Adaptive Glass';
       };
       function resolveIsLightTheme() {
@@ -21198,7 +21368,8 @@ I can still help right here with **safe post ideas, homework math, unit conversi
       let deferredInstallPrompt = null;
       const _qs = new URLSearchParams(location.search);
       const _ua = navigator.userAgent || '';
-      const PLATFORM = _qs.get('platform') === 'android' ? 'android' : _qs.get('platform') === 'ios' ? 'ios' : (/Android/i.test(_ua) ? 'android' : (/iPhone|iPad|iPod/i.test(_ua) ? 'ios' : 'web'));
+      const _isIpadUa = _qs.get('platform') === 'ipad' || /iPad/i.test(_ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      const PLATFORM = _isIpadUa ? 'ipad' : (_qs.get('platform') === 'android' ? 'android' : _qs.get('platform') === 'ios' ? 'ios' : (/Android/i.test(_ua) ? 'android' : (/iPhone|iPod/i.test(_ua) ? 'ios' : 'web')));
       const IS_EMBED = _qs.get('embed') === '1';
       if (_qs.get('start') === 'signup' && (!state.auth || !state.user)) {
         invitedSignup = true;
@@ -21206,6 +21377,25 @@ I can still help right here with **safe post ideas, homework math, unit conversi
       }
       if (PLATFORM === 'android') document.documentElement.classList.add('plat-android');
       if (PLATFORM === 'ios') document.documentElement.classList.add('plat-ios');
+      if (PLATFORM === 'ipad') { document.documentElement.classList.add('plat-ios', 'plat-ipad'); }
+      if (PLATFORM === 'web') document.documentElement.classList.add('plat-web');
+      // iPad Magic Keyboard / External Keyboard shortcuts (Cmd/Ctrl + 1..5, Esc)
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          const fs = document.getElementById('fsVideoHost');
+          if (fs && !fs.hidden && typeof closeFullScreenReels === 'function') { closeFullScreenReels(); return; }
+          const mh = document.getElementById('modalHost');
+          if (mh && !mh.hidden && typeof closeModal === 'function') { closeModal(); return; }
+        }
+        if ((e.metaKey || e.ctrlKey) && !e.shiftKey && !e.altKey && state.auth && state.user) {
+          const tg = { '1': 'home', '2': 'watch', '3': 'create', '4': 'circles', '5': 'my_space' }[e.key];
+          if (tg) {
+            e.preventDefault();
+            if (tg === 'home' && typeof goHomeAndTop === 'function') goHomeAndTop();
+            else go(tg);
+          }
+        }
+      });
       const _syncStandaloneCls = () => {
         const st = (window.matchMedia && (window.matchMedia('(display-mode: standalone)').matches || window.matchMedia('(display-mode: fullscreen)').matches)) || window.navigator.standalone === true;
         document.documentElement.classList.toggle('is-standalone', Boolean(st));
@@ -21228,8 +21418,14 @@ I can still help right here with **safe post ideas, homework math, unit conversi
           ${standaloneNow ? `<div class="pill p-em" style="align-self:flex-start;">Already running full-screen from Home Screen</div>` : ''}
           ${canPrompt ? `<button id="instNow" class="btn btn-p btn-w" type="button">Install Sparzi Now</button>` : ''}
           ${(() => {
+            const ipadCard = `<div style="background:var(--deep);border:1px solid ${PLATFORM==='ipad'?'var(--em-brd)':'var(--b-sub)'};border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:6px;">
+              <strong style="color:var(--em-hi);font-size:13.5px;">iPad (iPadOS Safari · Split View &amp; Landscape Ready)</strong>
+              <p class="t-2">1. Tap the <strong>Share</strong> button (square with arrow ↑) at the top-right of Safari.</p>
+              <p class="t-2">2. Tap <strong>Add to Home Screen</strong>, then tap <strong>Add</strong>.</p>
+              <p class="t-m">Opens full-screen with adaptive sidebar navigation, 2-column Watch grid, and Magic Keyboard shortcuts (⌘1–⌘5, Esc).</p>
+            </div>`;
             const iosCard = `<div style="background:var(--deep);border:1px solid ${PLATFORM==='ios'?'var(--em-brd)':'var(--b-sub)'};border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:6px;">
-              <strong style="color:var(--em-hi);font-size:13.5px;">iPhone &amp; iPad (Safari)</strong>
+              <strong style="color:var(--em-hi);font-size:13.5px;">iPhone (Safari)</strong>
               <p class="t-2">1. Tap the <strong>Share</strong> button (square with arrow ↑) at the bottom of Safari.</p>
               <p class="t-2">2. Scroll down and tap <strong>Add to Home Screen</strong>, then tap <strong>Add</strong>.</p>
               <p class="t-m">Opens full-screen with the Sparzi logo icon and no browser bars.</p>
@@ -21238,9 +21434,9 @@ I can still help right here with **safe post ideas, homework math, unit conversi
               <strong style="color:var(--info);font-size:13.5px;">Android (Chrome / Samsung Internet)</strong>
               <p class="t-2">1. Tap the <strong>⋮ menu</strong> in the top-right corner.</p>
               <p class="t-2">2. Tap <strong>Install app</strong> or <strong>Add to Home screen</strong>.</p>
-              <p class="t-m">Stays synced side-by-side with the exact same updates as iPhone.</p>
+              <p class="t-m">Stays synced side-by-side with the exact same updates as iPhone &amp; iPad.</p>
             </div>`;
-            return PLATFORM === 'android' ? andCard + iosCard : iosCard + andCard;
+            return PLATFORM === 'ipad' ? ipadCard + iosCard + andCard : (PLATFORM === 'android' ? andCard + iosCard + ipadCard : iosCard + ipadCard + andCard);
           })()}
           <button id="mclose2" class="btn btn-s btn-w" type="button">Done</button>
         </div></div>`;
