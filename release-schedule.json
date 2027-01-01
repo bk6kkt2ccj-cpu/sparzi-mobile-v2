@@ -1,13 +1,13 @@
 {
   "app": "Sparzi Mobile Beta",
   "url": "https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html",
-  "currentVersion": "5.28.0-beta.1",
+  "currentVersion": "5.29.0-beta.1",
   "cadence": {
     "status": "on_demand",
     "note": "Managed and scheduled via Sparzi Admin v1.7.0 Releases console."
   },
   "lastUpdated": "2027-01-01",
-  "latestReleaseNotes": "v5.28.0-beta.1: Connected live Update Center & Check for Updates to Sparzi Admin v1.7.0 Releases scheduler/push console.",
+  "latestReleaseNotes": "v5.29.0-beta.1: Added compact Theme pill on the My Space (profile) top bar with 8 curated app-wide background color themes + custom hex color picker, synced with Settings & Privacy Appearance.",
   "channel": "beta",
-  "version": "5.28.0-beta.1"
+  "version": "5.29.0-beta.1"
 }

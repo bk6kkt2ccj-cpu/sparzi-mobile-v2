@@ -3022,6 +3022,140 @@
       background: rgba(0, 0, 0, 0.22); border: 1.5px solid rgba(255, 255, 255, 0.68);
       backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
     }
+
+    /* v5.29.0-beta.1 Profile Topbar Theme Pill & App-Wide Background Color Themes */
+    .top-theme-btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+      min-height: 31px; padding: 0 9px; border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(148, 163, 184, 0.34);
+      color: var(--txt); font-size: 11px; font-weight: 800; line-height: 1;
+      white-space: nowrap; cursor: pointer; flex-shrink: 0;
+      -webkit-appearance: none; appearance: none;
+      transition: transform .12s ease, background .15s ease, border-color .15s ease;
+    }
+    .top-theme-btn:active { transform: scale(0.95); }
+    .top-theme-btn svg.s-ico { width: 13px; height: 13px; flex-shrink: 0; }
+    .top-theme-dot {
+      width: 9px; height: 9px; border-radius: 999px; flex-shrink: 0;
+      border: 1.5px solid rgba(255, 255, 255, 0.72);
+      box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.18);
+    }
+    body.light .top-theme-btn {
+      background: rgba(15, 23, 42, 0.06);
+      border-color: rgba(15, 23, 42, 0.16);
+      color: #0B1220;
+    }
+    body.light .top-theme-dot {
+      border-color: rgba(15, 23, 42, 0.45);
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.85);
+    }
+    @media (max-width: 365px) {
+      .top-theme-btn { padding: 0 7px; font-size: 10.5px; gap: 3.5px; }
+    }
+    .bg-theme-grid {
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px;
+    }
+    .bg-theme-card {
+      position: relative; display: flex; align-items: center; gap: 9px;
+      padding: 9px 10px; border-radius: 15px; cursor: pointer; text-align: left;
+      background: var(--deep); border: 1.5px solid var(--b-sub); color: var(--txt);
+      font-family: inherit; -webkit-appearance: none; appearance: none;
+      transition: transform .12s ease, border-color .15s ease, box-shadow .15s ease;
+    }
+    .bg-theme-card:active { transform: scale(0.97); }
+    .bg-theme-card.on {
+      border-color: var(--em-hi);
+      box-shadow: 0 0 0 2px var(--em-soft);
+    }
+    .bg-theme-swatch {
+      width: 36px; height: 36px; border-radius: 11px; flex-shrink: 0;
+      border: 1.5px solid rgba(255, 255, 255, 0.22);
+      position: relative; overflow: hidden;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+    }
+    body.light .bg-theme-swatch { border-color: rgba(15, 23, 42, 0.16); }
+    .bg-theme-swatch::after {
+      content: ""; position: absolute; right: 4px; bottom: 4px; width: 15px; height: 11px;
+      border-radius: 4px; background: var(--sw-card, rgba(255,255,255,0.22));
+      border: 1px solid rgba(255,255,255,0.20);
+    }
+    .bg-theme-meta { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
+    .bg-theme-name { font-size: 12.5px; font-weight: 800; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .bg-theme-sub { font-size: 10.5px; color: var(--muted); font-weight: 600; line-height: 1.15; }
+    .bg-theme-chk {
+      width: 18px; height: 18px; border-radius: 999px; flex-shrink: 0;
+      display: inline-flex; align-items: center; justify-content: center;
+      background: var(--em); color: var(--on-em); font-size: 11px; font-weight: 900;
+    }
+    .bg-theme-inline {
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px;
+    }
+    .bg-theme-mini {
+      display: flex; flex-direction: column; align-items: center; gap: 4px;
+      padding: 7px 4px; border-radius: 12px; cursor: pointer;
+      background: var(--deep); border: 1.5px solid var(--b-sub); color: var(--txt);
+      font-size: 10.5px; font-weight: 700; font-family: inherit;
+      -webkit-appearance: none; appearance: none;
+    }
+    .bg-theme-mini.on { border-color: var(--em-hi); background: var(--em-soft); }
+    .bg-theme-mini-dot {
+      width: 24px; height: 24px; border-radius: 999px;
+      border: 1.5px solid rgba(255,255,255,0.28);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.22);
+    }
+    body.light .bg-theme-mini-dot { border-color: rgba(15,23,42,0.18); }
+    .bg-custom-row {
+      display: flex; align-items: center; gap: 9px;
+      padding: 10px 12px; border-radius: 14px;
+      background: var(--deep); border: 1px solid var(--b-sub);
+    }
+    .bg-custom-input {
+      width: 38px; height: 34px; border: 1px solid var(--b-sub); border-radius: 10px;
+      padding: 2px; background: var(--card); cursor: pointer; flex-shrink: 0;
+    }
+    /* Apply custom page background theme across every screen & fixed chrome bar */
+    html[data-bg-theme]:not([data-bg-theme="default"]) body,
+    html[data-bg-theme]:not([data-bg-theme="default"]) .stage,
+    html[data-bg-theme]:not([data-bg-theme="default"]) .vp {
+      background: var(--base) !important;
+    }
+    html[data-bg-theme]:not([data-bg-theme="default"]) .frame {
+      background:
+        radial-gradient(ellipse 92% 36% at 14% 0%, var(--bg-glow-1, transparent), transparent 64%),
+        radial-gradient(ellipse 86% 32% at 88% 0%, var(--bg-glow-2, transparent), transparent 64%),
+        var(--base) !important;
+    }
+    html[data-bg-theme]:not([data-bg-theme="default"]) .topbar,
+    html[data-bg-theme]:not([data-bg-theme="default"]) body.has-glass-bars .topbar,
+    html[data-bg-theme]:not([data-bg-theme="default"]) body.light.has-glass-bars .topbar {
+      background: var(--topbar-bg, var(--base)) !important;
+      border-bottom-color: var(--b-sub) !important;
+    }
+    html[data-bg-theme]:not([data-bg-theme="default"]) .tabbar,
+    html[data-bg-theme]:not([data-bg-theme="default"]) body.has-glass-bars .tabbar,
+    html[data-bg-theme]:not([data-bg-theme="default"]) body.has-glass-bars .plat-android .tabbar,
+    html[data-bg-theme]:not([data-bg-theme="default"]) body.has-glass-bars.dock-compact .tabbar,
+    html[data-bg-theme]:not([data-bg-theme="default"]) body.light.has-glass-bars .tabbar,
+    html[data-bg-theme]:not([data-bg-theme="default"]) body.light.has-glass-bars .plat-android .tabbar,
+    html[data-bg-theme]:not([data-bg-theme="default"]) body.light.has-glass-bars.dock-compact .tabbar,
+    html[data-bg-theme]:not([data-bg-theme="default"]) body.light .tabbar {
+      background: var(--tabbar-bg, var(--base)) !important;
+      border-top-color: var(--b-sub) !important;
+    }
+    html[data-bg-theme]:not([data-bg-theme="default"]) .demo-bar,
+    html[data-bg-theme]:not([data-bg-theme="default"]) body.has-glass-bars .demo-bar,
+    html[data-bg-theme]:not([data-bg-theme="default"]) body.light.has-glass-bars .demo-bar,
+    html[data-bg-theme]:not([data-bg-theme="default"]) .chat-dock,
+    html[data-bg-theme]:not([data-bg-theme="default"]) .lv-dock,
+    html[data-bg-theme]:not([data-bg-theme="default"]) .ai-dock,
+    html[data-bg-theme]:not([data-bg-theme="default"]) .ai5-hint-bar,
+    html[data-bg-theme]:not([data-bg-theme="default"]) body.light .lv-dock,
+    html[data-bg-theme]:not([data-bg-theme="default"]) body.light .ai-dock,
+    html[data-bg-theme]:not([data-bg-theme="default"]) body.light .ai5-hint-bar {
+      background: var(--dock-bg, var(--base)) !important;
+      border-color: var(--b-sub) !important;
+    }
   </style>
 </head>
 <body>
@@ -3052,7 +3186,9 @@
       try {
         var st = JSON.parse(localStorage.getItem('sparzi_mobile_v2_preview_state') || '{}');
         var th = st && st.settings && st.settings.theme;
-        if (th === 'light' || (th === 'auto' && window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches)) {
+        var bgt = st && st.settings && st.settings.bgTheme;
+        if (bgt && bgt !== 'default') document.documentElement.dataset.bgTheme = bgt;
+        if (th === 'light' || bgt === 'sky' || bgt === 'peach' || (th === 'auto' && !bgt && window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches)) {
           document.documentElement.classList.add('splash-light');
         }
       } catch (e) {}
@@ -3072,7 +3208,7 @@
   <div class="stage">
     <div id="frame" class="frame" role="application" aria-label="Sparzi Mobile 2.0">
       <header id="topbar" class="topbar" hidden></header>
-      <div id="demobar" class="demo-bar" hidden aria-hidden="true">BETA v5.28.0-beta.1 · Spark Engine v1.9</div>
+      <div id="demobar" class="demo-bar" hidden aria-hidden="true">BETA v5.29.0-beta.1 · Spark Engine v1.9</div>
       <div id="ptr" class="ptr" aria-live="polite" hidden><span class="ptr-pill"><span id="ptrRing" class="ptr-ring"><span id="ptrIco" class="ptr-ico" aria-hidden="true"><svg width="16" height="14" viewBox="0 0 120 104" aria-hidden="true"><defs><linearGradient id="ptrSbT" x1="0" y1="0" x2="1" y2="0.6"><stop offset="0%" stop-color="#00C6FF"/><stop offset="55%" stop-color="#0066FF"/><stop offset="100%" stop-color="#1CE84A"/></linearGradient><linearGradient id="ptrSgB" x1="0" y1="0.2" x2="1" y2="0.8"><stop offset="0%" stop-color="#0077FF"/><stop offset="50%" stop-color="#0CC43B"/><stop offset="100%" stop-color="#6BFF63"/></linearGradient></defs><path d="M92 24C80 12 46 10 27 25C16 33 17 48 31 54C42 58 63 59 73 63C66 49 48 48 42 42C37 37 44 29 59 29C71 29 83 32 90 36C96 31 95 27 92 24Z" fill="url(#ptrSbT)"/><path d="M25 78C39 92 73 94 92 78C103 68 101 52 85 46C73 41 53 41 44 37C51 52 70 53 77 60C82 65 75 74 59 74C46 74 34 70 26 65C20 71 21 75 25 78Z" fill="url(#ptrSgB)"/><path class="ptr-logo-star" d="M96 4 L99.5 16.5 L112 20 L99.5 23.5 L96 36 L92.5 23.5 L80 20 L92.5 16.5 Z"/></svg></span></span><span id="ptrTxt">Pull down to refresh…</span></span></div>
       <main id="vp" class="vp"></main>
       <nav id="tabbar" class="tabbar" aria-label="Primary tabs" hidden></nav>
@@ -4919,7 +5055,7 @@
             privateProfile: true, privatePostsAndMedia: true, dmPolicy: 'circles_and_friends', contentFilter: 'standard',
             restrictUnknownMentions: true, hideOnlineStatus: false, screenTimeReminderMins: 60,
             reducedMotion: false, highContrastBoost: false, captionsAlwaysOn: true,
-            youthSafetyMode: false, sierraKidsMode: false, sierraKidsParentApproved: false, audioMutedByDefault: false, autoBotReplies: true, autoDailyUpdates: true, botMemoryEnabled: true, botNetworkEnabled: true, sparkMlEnabled: true, botSocialMlEnabled: true, soundEffectsEnabled: true, autoPlayNext: true, theme: 'dark'
+            youthSafetyMode: false, sierraKidsMode: false, sierraKidsParentApproved: false, audioMutedByDefault: false, autoBotReplies: true, autoDailyUpdates: true, botMemoryEnabled: true, botNetworkEnabled: true, sparkMlEnabled: true, botSocialMlEnabled: true, soundEffectsEnabled: true, autoPlayNext: true, theme: 'dark', bgTheme: 'default', customBgHex: ''
           },
           stories: [
             { id: 'st-1', name: 'Elena', initials: 'EO', color: '#0EA5E9', title: 'Road Trip Stop', body: 'Pulled over at the green ridge lookout — best morning coffee view of the trip!', tone: 'sunset', photoKey: 'elena_scenic', time: '8m ago', seen: false },
@@ -7205,9 +7341,9 @@
         draft.aud = 'friends';
       }
 
-      const APP_VERSION = '5.28.0-beta.1';
+      const APP_VERSION = '5.29.0-beta.1';
       const RELEASE_CHANNEL = 'beta';
-      const BUILD_ID = '2027.01.01-b85';
+      const BUILD_ID = '2027.01.01-b86';
       const LEGAL_PAGE_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/legal.html';
       // ---- v2.3.4 Share Demo Link, QR Code & Invite Onboarding ----
       const SHARE_SIGNUP_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html?start=signup';
@@ -8334,6 +8470,7 @@
       function openChangelog() {
         const h = document.getElementById('modalHost'); h.hidden = false;
         const items = [
+          ['v5.29.0-beta.1 Profile Background Color Theme Picker', 'Added a compact Theme pill right in the My Space (profile) top bar between the sparzi. logo and the Sierra AI bubble. Pick from 8 curated page background color themes (Classic, Ocean Deep, Emerald Forest, Sunset Plum, Soft Lavender, Carbon Black, Sky Breeze, Warm Cream) or any custom color to restyle every page, top bar, bottom bar, and dock instantly. Synced with Settings & Privacy → Appearance.'],
           ['v5.28.0-beta.1 Live Admin Update Center Receiver', 'Connected Sparzi Beta Update Center & Check for Updates to Sparzi Admin v1.7.0 Releases (shared storage, BroadcastChannel live push alerts, and release-schedule.json checks) so scheduled and pushed bug fixes, speed updates, and crash patches appear instantly.'],
           ['v5.27.0-beta.1 Reinstall-Safe Login & Speed System Update', 'Upgraded login for reinstall durability: cloud logins now save to iCloud Passwords / Google Password Manager and request persistent PWA storage, added automatic .beta/.demo handle alias matching, added one-tap Connect cloud & Restore backup links right on the Log In screen, added AbortController timeouts across cloud/feed/geocode fetches so slow networks never freeze the app, added decoding="async" to images for smoother scrolling, added Supabase DNS-prefetch, and removed duplicate initial boot render.'],
           ['v5.26.2-beta.1 Log In Beta Branding Cleanup', 'Updated every “demo” label on the Log In screen (plus Create Account & Forgot Username placeholders and My Space persona pill) to say “beta”: e.g. jordanlee.beta, Or try a beta persona, @mayalin.beta / @devonb.beta / @priya.beta, and Adult Beta.'],
@@ -9435,6 +9572,211 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         go('welcome'); toast('Signed out');
       }
 
+      // ---- v5.29.0-beta.1 App-Wide Background Color Themes & Profile Topbar Picker ----
+      const BG_THEMES = [
+        { id: 'default', name: 'Classic', sub: 'Auto / Dark / Light', mode: 'auto', dot: '#0A1120', swCard: '#192233', vars: null },
+        { id: 'ocean', name: 'Ocean Deep', sub: 'Dark · Sapphire', mode: 'dark', dot: '#081A2E', swCard: '#102B48', vars: { '--void':'#05111F','--base':'#081A2E','--deep':'#0C233C','--card':'rgba(16, 43, 72, 0.94)','--elev':'rgba(23, 56, 92, 0.95)','--input':'rgba(7, 21, 37, 0.94)','--topbar-bg':'rgba(8, 26, 46, 0.88)','--tabbar-bg':'rgba(8, 26, 46, 0.90)','--dock-bg':'rgba(8, 26, 46, 0.90)','--b-sub':'rgba(125, 211, 252, 0.18)','--bg-glow-1':'rgba(56, 189, 248, 0.16)','--bg-glow-2':'rgba(24, 216, 87, 0.10)', meta:'#081A2E' } },
+        { id: 'forest', name: 'Emerald Forest', sub: 'Dark · Pine', mode: 'dark', dot: '#081B15', swCard: '#112E24', vars: { '--void':'#05120E','--base':'#081B15','--deep':'#0C261D','--card':'rgba(17, 46, 36, 0.94)','--elev':'rgba(23, 60, 47, 0.95)','--input':'rgba(7, 22, 17, 0.94)','--topbar-bg':'rgba(8, 27, 21, 0.88)','--tabbar-bg':'rgba(8, 27, 21, 0.90)','--dock-bg':'rgba(8, 27, 21, 0.90)','--b-sub':'rgba(110, 231, 183, 0.18)','--bg-glow-1':'rgba(24, 216, 87, 0.16)','--bg-glow-2':'rgba(45, 212, 191, 0.12)', meta:'#081B15' } },
+        { id: 'sunset', name: 'Sunset Plum', sub: 'Dark · Dusk', mode: 'dark', dot: '#1F1021', swCard: '#301A33', vars: { '--void':'#140A16','--base':'#1F1021','--deep':'#28152B','--card':'rgba(48, 26, 51, 0.94)','--elev':'rgba(64, 34, 68, 0.95)','--input':'rgba(22, 11, 24, 0.94)','--topbar-bg':'rgba(31, 16, 33, 0.88)','--tabbar-bg':'rgba(31, 16, 33, 0.90)','--dock-bg':'rgba(31, 16, 33, 0.90)','--b-sub':'rgba(244, 114, 182, 0.20)','--bg-glow-1':'rgba(244, 114, 182, 0.15)','--bg-glow-2':'rgba(251, 146, 60, 0.12)', meta:'#1F1021' } },
+        { id: 'lavender', name: 'Soft Lavender', sub: 'Dark · Indigo', mode: 'dark', dot: '#16132A', swCard: '#252044', vars: { '--void':'#0E0C1C','--base':'#16132A','--deep':'#1E1A37','--card':'rgba(37, 32, 68, 0.94)','--elev':'rgba(49, 43, 89, 0.95)','--input':'rgba(16, 13, 31, 0.94)','--topbar-bg':'rgba(22, 19, 42, 0.88)','--tabbar-bg':'rgba(22, 19, 42, 0.90)','--dock-bg':'rgba(22, 19, 42, 0.90)','--b-sub':'rgba(167, 139, 250, 0.20)','--bg-glow-1':'rgba(167, 139, 250, 0.17)','--bg-glow-2':'rgba(56, 189, 248, 0.10)', meta:'#16132A' } },
+        { id: 'graphite', name: 'Carbon Black', sub: 'Dark · AMOLED', mode: 'dark', dot: '#060608', swCard: '#141418', vars: { '--void':'#000000','--base':'#060608','--deep':'#0F0F13','--card':'rgba(20, 20, 24, 0.96)','--elev':'rgba(30, 30, 36, 0.96)','--input':'rgba(10, 10, 13, 0.96)','--topbar-bg':'rgba(6, 6, 8, 0.92)','--tabbar-bg':'rgba(6, 6, 8, 0.94)','--dock-bg':'rgba(6, 6, 8, 0.94)','--b-sub':'rgba(255, 255, 255, 0.14)','--bg-glow-1':'rgba(78, 255, 133, 0.08)','--bg-glow-2':'rgba(148, 163, 184, 0.06)', meta:'#060608' } },
+        { id: 'sky', name: 'Sky Breeze', sub: 'Light · Airy Blue', mode: 'light', dot: '#E2F0FE', swCard: '#FFFFFF', vars: { '--void':'#D3E7FC','--base':'#E2F0FE','--deep':'#D5E8FB','--card':'rgba(255, 255, 255, 0.94)','--elev':'rgba(227, 240, 254, 0.96)','--input':'rgba(240, 247, 255, 0.98)','--topbar-bg':'rgba(226, 240, 254, 0.88)','--tabbar-bg':'rgba(226, 240, 254, 0.92)','--dock-bg':'rgba(226, 240, 254, 0.92)','--b-sub':'rgba(14, 72, 138, 0.14)','--bg-glow-1':'rgba(56, 189, 248, 0.18)','--bg-glow-2':'rgba(16, 185, 129, 0.10)', meta:'#E2F0FE' } },
+        { id: 'peach', name: 'Warm Cream', sub: 'Light · Soft Linen', mode: 'light', dot: '#FBF2E8', swCard: '#FFFFFF', vars: { '--void':'#F2E5D5','--base':'#FBF2E8','--deep':'#F3E8DB','--card':'rgba(255, 252, 248, 0.96)','--elev':'rgba(245, 233, 219, 0.96)','--input':'rgba(253, 248, 242, 0.98)','--topbar-bg':'rgba(251, 242, 232, 0.90)','--tabbar-bg':'rgba(251, 242, 232, 0.93)','--dock-bg':'rgba(251, 242, 232, 0.93)','--b-sub':'rgba(120, 74, 34, 0.14)','--bg-glow-1':'rgba(251, 146, 60, 0.14)','--bg-glow-2':'rgba(244, 114, 182, 0.10)', meta:'#FBF2E8' } }
+      ];
+      const BG_THEME_VARS = ['--void','--base','--deep','--card','--elev','--input','--topbar-bg','--tabbar-bg','--dock-bg','--b-sub','--bg-glow-1','--bg-glow-2'];
+      function normHex(h, fb) {
+        const s = String(h || '').trim();
+        return /^#[0-9a-fA-F]{6}$/.test(s) ? s.toUpperCase() : (fb || '#162032');
+      }
+      function hexToRgb(hex) {
+        const h = normHex(hex, '#0A1120').slice(1);
+        return [parseInt(h.slice(0,2),16), parseInt(h.slice(2,4),16), parseInt(h.slice(4,6),16)];
+      }
+      function shadeRgb(rgb, d) {
+        const c = (v) => Math.max(0, Math.min(255, Math.round(v + d)));
+        return [c(rgb[0]), c(rgb[1]), c(rgb[2])];
+      }
+      function deriveCustomBgPalette(hex) {
+        const clean = normHex(hex, '#162032');
+        const rgb = hexToRgb(clean);
+        const lum = (0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2]) / 255;
+        const isLight = lum >= 0.56;
+        const vRgb = isLight ? shadeRgb(rgb, -18) : shadeRgb(rgb, -12);
+        const dRgb = isLight ? shadeRgb(rgb, -14) : shadeRgb(rgb, 12);
+        const cRgb = isLight ? [255, 255, 255] : shadeRgb(rgb, 24);
+        const eRgb = isLight ? shadeRgb(rgb, -8) : shadeRgb(rgb, 36);
+        const iRgb = isLight ? shadeRgb(rgb, 8) : shadeRgb(rgb, -6);
+        const rgbStr = (a) => `rgb(${a[0]}, ${a[1]}, ${a[2]})`;
+        const rgbaStr = (a, op) => `rgba(${a[0]}, ${a[1]}, ${a[2]}, ${op})`;
+        return {
+          mode: isLight ? 'light' : 'dark',
+          dot: clean,
+          vars: {
+            '--void': rgbStr(vRgb),
+            '--base': clean,
+            '--deep': rgbStr(dRgb),
+            '--card': rgbaStr(cRgb, isLight ? 0.94 : 0.93),
+            '--elev': rgbaStr(eRgb, 0.95),
+            '--input': rgbaStr(iRgb, 0.95),
+            '--topbar-bg': rgbaStr(rgb, 0.88),
+            '--tabbar-bg': rgbaStr(rgb, 0.91),
+            '--dock-bg': rgbaStr(rgb, 0.91),
+            '--b-sub': isLight ? 'rgba(15, 23, 42, 0.14)' : 'rgba(255, 255, 255, 0.16)',
+            '--bg-glow-1': isLight ? 'rgba(255, 255, 255, 0.35)' : 'rgba(255, 255, 255, 0.07)',
+            '--bg-glow-2': isLight ? 'rgba(56, 189, 248, 0.10)' : 'rgba(78, 255, 133, 0.07)',
+            meta: clean
+          }
+        };
+      }
+      function getActiveBgThemeMeta() {
+        const s = (state && state.settings) || {};
+        const id = s.bgTheme || 'default';
+        if (id === 'custom' && s.customBgHex) {
+          const p = deriveCustomBgPalette(s.customBgHex);
+          return { id: 'custom', name: 'Custom', sub: p.dot, mode: p.mode, dot: p.dot, swCard: p.mode === 'light' ? '#FFFFFF' : '#263248', vars: p.vars };
+        }
+        return BG_THEMES.find(t => t.id === id) || BG_THEMES[0];
+      }
+      function applyBgTheme() {
+        const root = document.documentElement;
+        const meta = getActiveBgThemeMeta();
+        if (!meta || meta.id === 'default' || !meta.vars) {
+          root.dataset.bgTheme = 'default';
+          BG_THEME_VARS.forEach(k => root.style.removeProperty(k));
+          const isLight = typeof resolveIsLightTheme === 'function' ? resolveIsLightTheme() : false;
+          document.body.classList.toggle('light', isLight);
+          const tcMeta = document.querySelector('meta[name="theme-color"]');
+          if (tcMeta) tcMeta.setAttribute('content', isLight ? '#EDF2F8' : '#0A1120');
+          return { id: 'default', isLight, dot: isLight ? '#F0F2F5' : '#0A1120' };
+        }
+        const isLight = meta.mode === 'light';
+        root.dataset.bgTheme = meta.id;
+        BG_THEME_VARS.forEach(k => {
+          if (meta.vars[k]) root.style.setProperty(k, meta.vars[k]);
+          else root.style.removeProperty(k);
+        });
+        document.body.classList.toggle('light', isLight);
+        const tcMeta = document.querySelector('meta[name="theme-color"]');
+        if (tcMeta) tcMeta.setAttribute('content', meta.vars.meta || meta.dot);
+        return { id: meta.id, isLight, dot: meta.dot };
+      }
+      function setBgTheme(id, customHex, opts) {
+        if (!state || !state.settings) return;
+        const silent = Boolean(opts && opts.silent);
+        if (id === 'custom') {
+          const hx = normHex(customHex || state.settings.customBgHex || '#162032', '#162032');
+          state.settings.bgTheme = 'custom';
+          state.settings.customBgHex = hx;
+          state.settings.theme = deriveCustomBgPalette(hx).mode;
+        } else {
+          const found = BG_THEMES.find(t => t.id === id) || BG_THEMES[0];
+          state.settings.bgTheme = found.id;
+          if (found.mode === 'light' || found.mode === 'dark') state.settings.theme = found.mode;
+        }
+        const applied = applyBgTheme();
+        const dotEl = document.getElementById('profileThemeDot');
+        if (dotEl) dotEl.style.background = applied.dot;
+        save();
+        if (!silent) {
+          const nm = id === 'custom' ? `Custom (${state.settings.customBgHex})` : (BG_THEMES.find(t => t.id === id)?.name || 'Classic');
+          toast(`Theme: ${nm}`);
+        }
+      }
+      function openBgThemeModal() {
+        const h = document.getElementById('modalHost');
+        if (!h) return;
+        const renderSheet = () => {
+          const s = state.settings || {};
+          const curId = s.bgTheme || 'default';
+          const curMode = s.theme || 'dark';
+          const curHex = normHex(s.customBgHex || (curId === 'default' ? (resolveIsLightTheme() ? '#F0F2F5' : '#0A1120') : getActiveBgThemeMeta().dot), '#162032');
+          const classicDot = curMode === 'light' ? '#F0F2F5' : (curMode === 'auto' ? 'linear-gradient(135deg,#0A1120 50%,#F0F2F5 50%)' : '#0A1120');
+          h.hidden = false;
+          h.innerHTML = `<div class="modal-bg" id="mbg"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="bgtTitle" style="gap:12px;">
+            <div class="rb">
+              <div class="row" style="gap:8px;">${setIco.palette}<h3 id="bgtTitle" class="t-s" style="margin:0;">Background Theme</h3></div>
+              <button id="mclose" class="ico-btn" type="button" aria-label="Close" style="width:32px;height:32px;">✕</button>
+            </div>
+            <p class="t-m" style="margin:0;">Changes the background color theme across every page in Sparzi.</p>
+            <div class="col" style="gap:6px;">
+              <span class="lbl" style="margin:0;font-size:11.5px;">Display Mode</span>
+              <div class="rail" style="padding:0;">
+                <button class="chip ${curMode==='auto'?'on':''}" data-bgt-mode="auto" type="button" aria-pressed="${curMode==='auto'}">${setIco.auto}<span>Auto</span></button>
+                <button class="chip ${curMode==='dark'?'on':''}" data-bgt-mode="dark" type="button" aria-pressed="${curMode==='dark'}">${setIco.moon}<span>Dark</span></button>
+                <button class="chip ${curMode==='light'?'on':''}" data-bgt-mode="light" type="button" aria-pressed="${curMode==='light'}">${setIco.sun}<span>Light</span></button>
+              </div>
+            </div>
+            <div class="col" style="gap:6px;">
+              <span class="lbl" style="margin:0;font-size:11.5px;">Color Themes</span>
+              <div class="bg-theme-grid">
+                ${BG_THEMES.map(t => {
+                  const on = curId === t.id;
+                  const sw = t.id === 'default' ? classicDot : t.dot;
+                  return `<button class="bg-theme-card ${on?'on':''}" data-bgt-id="${t.id}" type="button" aria-pressed="${on}">
+                    <span class="bg-theme-swatch" style="background:${sw};--sw-card:${t.swCard};"></span>
+                    <span class="bg-theme-meta"><span class="bg-theme-name">${esc(t.name)}</span><span class="bg-theme-sub">${esc(t.sub)}</span></span>
+                    ${on ? `<span class="bg-theme-chk" aria-hidden="true">✓</span>` : ''}
+                  </button>`;
+                }).join('')}
+              </div>
+            </div>
+            <div class="bg-custom-row">
+              <input id="bgtCustomColor" class="bg-custom-input" type="color" value="${esc(curHex)}" aria-label="Pick custom background color"/>
+              <div class="col grow" style="gap:1px;">
+                <strong style="font-size:12.5px;">Custom Background Color</strong>
+                <span id="bgtCustomHex" class="t-m" style="font-size:11px;">${curId==='custom' ? esc(curHex) + ' · Active' : 'Tap swatch to pick any color'}</span>
+              </div>
+              <button id="bgtReset" class="btn btn-s btn-sm" type="button" style="min-height:32px;padding:0 10px;">Reset</button>
+            </div>
+            <button id="bgtDone" class="btn btn-p btn-w" type="button" style="min-height:44px;">Done</button>
+          </div></div>`;
+          h.querySelector('#mclose').onclick = closeModal;
+          h.querySelector('#bgtDone').onclick = closeModal;
+          h.querySelector('#mbg').onclick = (e) => { if (e.target.id === 'mbg') closeModal(); };
+          h.querySelectorAll('[data-bgt-mode]').forEach(b => b.onclick = () => {
+            const m = b.getAttribute('data-bgt-mode');
+            state.settings.theme = m;
+            const cur = getActiveBgThemeMeta();
+            if (cur.id !== 'default') {
+              const targetLight = m === 'auto' ? (sysDarkMQ ? !sysDarkMQ.matches : false) : (m === 'light');
+              if ((cur.mode === 'light') !== targetLight) state.settings.bgTheme = 'default';
+            }
+            const applied = applyBgTheme();
+            const dotEl = document.getElementById('profileThemeDot');
+            if (dotEl) dotEl.style.background = applied.dot;
+            save();
+            renderSheet();
+            toast(m==='auto'?'Following device theme':m==='light'?'Switched to Light Mode':'Switched to Dark Mode');
+          });
+          h.querySelectorAll('[data-bgt-id]').forEach(b => b.onclick = () => {
+            const id = b.getAttribute('data-bgt-id');
+            setBgTheme(id);
+            renderSheet();
+          });
+          const cp = h.querySelector('#bgtCustomColor');
+          if (cp) cp.oninput = (ev) => {
+            const hx = normHex(ev.target.value, '#162032');
+            setBgTheme('custom', hx, { silent: true });
+            const lbl = h.querySelector('#bgtCustomHex');
+            if (lbl) lbl.textContent = `${hx} · Active`;
+            h.querySelectorAll('[data-bgt-id]').forEach(el => {
+              el.classList.remove('on');
+              el.setAttribute('aria-pressed', 'false');
+              const chk = el.querySelector('.bg-theme-chk'); if (chk) chk.remove();
+            });
+          };
+          const rst = h.querySelector('#bgtReset');
+          if (rst) rst.onclick = () => {
+            state.settings.customBgHex = '';
+            state.settings.theme = 'dark';
+            setBgTheme('default', '', { silent: true });
+            renderSheet();
+            toast('Reset to Classic Dark theme');
+          };
+        };
+        renderSheet();
+      }
+
       function renderChrome() {
         const isAuth = !state.auth || !state.user || ['welcome','registration','login'].includes(state.screen);
         const inActiveChat = !isAuth && state.screen === 'messages' && Boolean(state.selConv);
@@ -9458,7 +9800,9 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         const frc = state.incomingFriendIds.filter(id=>!bl.has(id)).length;
         const ttl = { messages: 'Messages', notifications: 'Notifications', settings: 'Settings & Privacy', people: 'Find Friends', user_profile: 'Profile', ai: 'Sierra AI', live: 'Sparzi Live' }[state.screen];
         const bk = Boolean(ttl);
-        tb.innerHTML = `<div class="row" style="gap:8px;min-width:0;">${bk ? `<button class="ico-btn" id="bk" type="button" aria-label="Back">${ico.back}</button><span style="font-size:18px;font-weight:800;">${esc(ttl)}</span>` : `<button type="button" id="brandHomeBtn" class="brand-word" aria-label="Home — scroll to top" style="background:none;border:none;padding:0;margin:0;cursor:pointer;text-align:left;line-height:inherit;color:var(--txt);font-family:inherit;-webkit-appearance:none;appearance:none;">sparzi<span class="brand-dot">.</span></button>${state.screen==='home' ? `<button type="button" id="homeSignOutBtn" class="top-signout-btn" aria-label="Sign Out of Beta">${setIco.logout}<span>Sign Out</span></button>` : ''}`}</div>
+        const _curBgMeta = getActiveBgThemeMeta();
+        const _curBgDot = _curBgMeta.id === 'default' ? (resolveIsLightTheme() ? '#F0F2F5' : '#0A1120') : _curBgMeta.dot;
+        tb.innerHTML = `<div class="row" style="gap:8px;min-width:0;">${bk ? `<button class="ico-btn" id="bk" type="button" aria-label="Back">${ico.back}</button><span style="font-size:18px;font-weight:800;">${esc(ttl)}</span>` : `<button type="button" id="brandHomeBtn" class="brand-word" aria-label="Home — scroll to top" style="background:none;border:none;padding:0;margin:0;cursor:pointer;text-align:left;line-height:inherit;color:var(--txt);font-family:inherit;-webkit-appearance:none;appearance:none;">sparzi<span class="brand-dot">.</span></button>${state.screen==='home' ? `<button type="button" id="homeSignOutBtn" class="top-signout-btn" aria-label="Sign Out of Beta">${setIco.logout}<span>Sign Out</span></button>` : ''}${state.screen==='my_space' ? `<button type="button" id="profileThemeBtn" class="top-theme-btn" aria-label="Change background color theme">${setIco.palette}<span>Theme</span><span id="profileThemeDot" class="top-theme-dot" style="background:${esc(_curBgDot)};" aria-hidden="true"></span></button>` : ''}`}</div>
           <div class="row" style="gap:6px;flex-shrink:0;">${!bk ? `<button class="ico-btn ai" id="goAI" type="button" aria-label="Sierra AI assistant">${sierraBubbleHtml(22, "topSierraOrb", false)}</button><button class="ico-btn" id="goP" type="button" aria-label="${frc?`Find Friends, ${frc} requests`:`Search people`}">${ico.search || '🔍'}${frc?`<span class="dot">${frc}</span>`:""}</button>` : ''}<button class="ico-btn ${state.screen==='messages'?'on':''}" id="goM" type="button" aria-label="Messages">${ico.msg}${mc?`<span class="dot">${mc}</span>`:''}</button>
           <button class="ico-btn ${state.screen==='notifications'?'on':''}" id="goN" type="button" aria-label="Notifications">${ico.bell}${nc?`<span class="dot">${nc}</span>`:''}</button></div>`;
         if (bk) tb.querySelector('#bk').onclick = () => go(state.screen==='settings'?'my_space':state.screen==='user_profile'?'people':state.tab);
@@ -9466,6 +9810,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         const goP = tb.querySelector('#goP'); if (goP) goP.onclick = () => go('people');
         const _bhb = tb.querySelector('#brandHomeBtn'); if (_bhb) _bhb.onclick = () => goHomeAndTop();
         const _hso = tb.querySelector('#homeSignOutBtn'); if (_hso) _hso.onclick = () => signOutOfBeta();
+        const _ptb = tb.querySelector('#profileThemeBtn'); if (_ptb) _ptb.onclick = () => openBgThemeModal();
         tb.querySelector('#goM').onclick = () => go('messages');
         tb.querySelector('#goN').onclick = () => go('notifications');
         const tabs = [['home','Home',ico.home],['watch','Watch',ico.watch],['create','',ico.plus],['circles','Circles',ico.circles],['my_space','My Space',ico.user]];
@@ -17324,6 +17669,16 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           <section class="card"><h2 class="t-s s-hdr" style="color:var(--em-hi);">${sBadge(setIco.palette,'rgba(251,191,36,0.16)','rgba(251,191,36,0.36)','rgba(245,158,11,0.13)','rgba(245,158,11,0.28)')}<span>Appearance</span></h2>
             <div><div class="rb" style="margin-bottom:4px;"><span class="lbl" style="margin:0;">Theme Mode</span><span class="plat-badge">${esc(detectPlatformLabel())}</span></div><div class="rail"><button class="chip ${s.theme==='auto'?'on':''}" data-theme="auto" type="button" aria-pressed="${s.theme==='auto'}">${setIco.auto}<span>Auto</span></button><button class="chip ${(s.theme||'dark')==='dark'?'on':''}" data-theme="dark" type="button" aria-pressed="${(s.theme||'dark')==='dark'}">${setIco.moon}<span>Dark</span></button><button class="chip ${s.theme==='light'?'on':''}" data-theme="light" type="button" aria-pressed="${s.theme==='light'}">${setIco.sun}<span>Light</span></button></div></div>
             <div style="border-top:1px solid var(--b-sub);padding-top:10px;display:flex;flex-direction:column;gap:8px;">
+              <div class="rb"><span class="lbl" style="margin:0;">Background Color Theme</span><button id="setBgCustomBtn" class="btn btn-s btn-sm" type="button" style="min-height:28px;padding:0 10px;font-size:11px;">More / Custom</button></div>
+              <div class="bg-theme-inline">
+                ${BG_THEMES.map(t => {
+                  const on = (s.bgTheme || 'default') === t.id;
+                  const dotBg = t.id === 'default' ? (s.theme==='light'?'#F0F2F5':s.theme==='auto'?'linear-gradient(135deg,#0A1120 50%,#F0F2F5 50%)':'#0A1120') : t.dot;
+                  return `<button class="bg-theme-mini ${on?'on':''}" data-bgt-mini="${t.id}" type="button" aria-pressed="${on}"><span class="bg-theme-mini-dot" style="background:${dotBg};"></span><span>${esc(t.name.split(' ')[0])}</span></button>`;
+                }).join('')}
+              </div>
+            </div>
+            <div style="border-top:1px solid var(--b-sub);padding-top:10px;display:flex;flex-direction:column;gap:8px;">
               <div><span class="lbl" style="margin:0;">My Space Cover Photo</span><span class="t-m" style="font-size:11.5px;">The picture shown behind your profile photo on My Space.</span></div>
               ${(() => {
                 const me = state.user || PERSONAS[0];
@@ -17606,7 +17961,9 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         const fbCp = vp.querySelector('#setFbCopy'); if (fbCp) fbCp.onclick = () => copyTextSafe(buildFeedbackSummary(), 'Feedback summary copied!');
         const fbSd = vp.querySelector('#setFbSend'); if (fbSd) fbSd.onclick = () => shareOrCopy('Sparzi Beta Feedback', buildFeedbackSummary(), '', 'Feedback summary copied! Paste into Messages or email.');
         vp.querySelectorAll('[data-sfbd]').forEach(b=>b.onclick=()=>{ state.feedback = state.feedback.filter(x=>x.id!==b.getAttribute('data-sfbd')); save(); render(); toast('Feedback removed'); });
-        vp.querySelectorAll('[data-theme]').forEach(b=>b.onclick=()=>{s.theme=b.getAttribute('data-theme');save();render();toast(s.theme==='auto'?'Following device theme ◐':s.theme==='light'?'Switched to Light Mode ☀️':'Switched to Dark Mode 🌙');});
+        vp.querySelectorAll('[data-theme]').forEach(b=>b.onclick=()=>{const m=b.getAttribute('data-theme');s.theme=m;const cur=getActiveBgThemeMeta();if(cur.id!=='default'){const tl=m==='auto'?(sysDarkMQ?!sysDarkMQ.matches:false):(m==='light');if((cur.mode==='light')!==tl)s.bgTheme='default';}save();render();toast(s.theme==='auto'?'Following device theme ◐':s.theme==='light'?'Switched to Light Mode ☀️':'Switched to Dark Mode 🌙');});
+        vp.querySelectorAll('[data-bgt-mini]').forEach(b=>b.onclick=()=>{setBgTheme(b.getAttribute('data-bgt-mini'));render();});
+        const _sbg = vp.querySelector('#setBgCustomBtn'); if (_sbg) _sbg.onclick = () => openBgThemeModal();
         const covUp = vp.querySelector('#setCovUp');
         const covFile = vp.querySelector('#setCovFile');
         const covErr = vp.querySelector('#covErr');
@@ -20715,9 +21072,7 @@ I can still help right here with **safe post ideas, homework math, unit conversi
         if ((!state.auth || !state.user) && !['welcome','registration','login'].includes(state.screen)) {
           state.screen = 'welcome';
         }
-        const isLight = resolveIsLightTheme();
-        document.body.classList.toggle('light', isLight);
-        const tcMeta = document.querySelector('meta[name="theme-color"]'); if (tcMeta) tcMeta.setAttribute('content', isLight ? '#EDF2F8' : '#0A1120');
+        applyBgTheme();
         document.body.classList.toggle('hc', Boolean(state.settings.highContrastBoost));
         document.body.classList.toggle('rm', Boolean(state.settings.reducedMotion));
         if (typeof closeActiveProcFs === 'function') closeActiveProcFs();
