@@ -1,14 +1,14 @@
 {
   "app": "Sparzi Mobile Beta",
   "url": "https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html",
-  "currentVersion": "5.31.0-beta.1",
+  "currentVersion": "5.31.1-beta.1",
   "cadence": {
     "status": "on_demand",
     "note": "Managed and scheduled via Sparzi Admin v1.7.0 Releases console."
   },
   "lastUpdated": "2027-01-01",
-  "latestReleaseNotes": "v5.31.0-beta.1 + Admin v1.8.0: Added +300,000 4K realistic human video & photo virtual catalog slots (150K activity-matched real-motion videos + 150K photos), +300,000 daily funny meme catalog slots, automatic 30-minute 4K photo drops, and live Admin telemetry sync.",
+  "latestReleaseNotes": "v5.31.1-beta.1: Added moving rainbow glow when Sierra AI is active in Messaging (listening/typing, thinking, and talking/streaming), with ambient edge aura, sliding rainbow header & Ask dock lines, rainbow-ringed input bar, animated typing pill, and glowing active reply bubble.",
   "channel": "beta",
-  "version": "5.31.0-beta.1",
-  "updatedAt": "2027-01-01T23:04:55Z"
+  "version": "5.31.1-beta.1",
+  "updatedAt": "2027-01-01T23:53:46Z"
 }

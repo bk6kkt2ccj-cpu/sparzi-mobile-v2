@@ -2818,6 +2818,179 @@
     body.light #aiScroll .bub.sierra-chat-ai .sierra-chat-meta {
       color: rgba(51, 65, 85, 0.78);
     }
+    /* v5.31.1-beta.1 Moving Rainbow Glow when Sierra AI is active in Messaging */
+    @keyframes sierraRainbowFlow {
+      0%   { background-position: 0% 50%; }
+      50%  { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+    @keyframes sierraRainbowGlowPulse {
+      0%, 100% { opacity: 0.78; }
+      50%      { opacity: 1; }
+    }
+    body.in-ai .chat-wrap {
+      position: relative;
+    }
+    /* Ambient moving rainbow edge aura around the active Sierra AI message pane */
+    body.in-ai .chat-wrap::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 6;
+      opacity: 0;
+      transition: opacity .42s ease;
+      box-shadow:
+        inset 0 0 26px rgba(255, 77, 141, 0.24),
+        inset 0 0 42px rgba(56, 189, 248, 0.22),
+        inset 0 0 18px rgba(78, 255, 133, 0.16);
+      background:
+        linear-gradient(90deg, #FF4D8D, #FF9F1C, #FFE047, #4EFF85, #38BDF8, #818CF8, #C084FC, #FF4D8D) top / 260% 3px no-repeat,
+        linear-gradient(90deg, #C084FC, #38BDF8, #4EFF85, #FFE047, #FF9F1C, #FF4D8D, #818CF8, #C084FC) bottom / 260% 3px no-repeat,
+        linear-gradient(180deg, #FF4D8D, #FF9F1C, #FFE047, #4EFF85, #38BDF8, #818CF8, #C084FC, #FF4D8D) left / 3px 260% no-repeat,
+        linear-gradient(180deg, #38BDF8, #4EFF85, #FFE047, #FF9F1C, #FF4D8D, #C084FC, #818CF8, #38BDF8) right / 3px 260% no-repeat;
+    }
+    body.light.in-ai .chat-wrap::before {
+      box-shadow:
+        inset 0 0 22px rgba(244, 63, 94, 0.16),
+        inset 0 0 36px rgba(14, 165, 233, 0.16),
+        inset 0 0 14px rgba(34, 197, 94, 0.12);
+    }
+    body.in-ai.sierra-active .chat-wrap::before {
+      opacity: 0.72;
+      animation: sierraRainbowFlow 3.8s linear infinite;
+    }
+    body.in-ai.sierra-mode-thinking .chat-wrap::before {
+      opacity: 1;
+      animation: sierraRainbowFlow 1.7s linear infinite, sierraRainbowGlowPulse 1.1s ease-in-out infinite;
+    }
+    body.in-ai.sierra-mode-talking .chat-wrap::before {
+      opacity: 0.94;
+      animation: sierraRainbowFlow 2.3s linear infinite;
+    }
+    /* Sliding rainbow underline on Sierra AI header when active */
+    body.in-ai .ai2-hdr {
+      position: relative;
+      z-index: 2;
+    }
+    body.in-ai .ai2-hdr::after {
+      content: '';
+      position: absolute;
+      left: 0; right: 0; bottom: -1px; height: 2.5px;
+      background: linear-gradient(90deg, #FF4D8D, #FF9F1C, #FFE047, #4EFF85, #38BDF8, #818CF8, #C084FC, #FF4D8D);
+      background-size: 240% 100%;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .35s ease;
+    }
+    body.in-ai.sierra-active .ai2-hdr::after {
+      opacity: 0.95;
+      animation: sierraRainbowFlow 3.4s linear infinite;
+    }
+    body.in-ai.sierra-mode-thinking .ai2-hdr::after {
+      animation-duration: 1.5s;
+    }
+    body.in-ai.sierra-mode-talking .ai2-hdr::after {
+      animation-duration: 2.1s;
+    }
+    /* Moving rainbow top bar + halo on the Ask Sierra AI message dock when active */
+    body.in-ai .ai-dock {
+      position: relative;
+      z-index: 2;
+      transition: box-shadow .32s ease, border-color .32s ease;
+    }
+    body.in-ai .ai-dock::before {
+      content: '';
+      position: absolute;
+      left: 0; right: 0; top: -1px; height: 2.5px;
+      background: linear-gradient(90deg, #FF4D8D, #FF9F1C, #FFE047, #4EFF85, #38BDF8, #818CF8, #C084FC, #FF4D8D);
+      background-size: 240% 100%;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .35s ease;
+    }
+    body.in-ai.sierra-active .ai-dock::before {
+      opacity: 1;
+      animation: sierraRainbowFlow 3.2s linear infinite;
+    }
+    body.in-ai.sierra-mode-thinking .ai-dock::before { animation-duration: 1.4s; }
+    body.in-ai.sierra-mode-talking .ai-dock::before  { animation-duration: 2.0s; }
+    body.in-ai.sierra-active .ai-dock {
+      border-top-color: transparent !important;
+      box-shadow:
+        0 -8px 24px rgba(139, 92, 246, 0.22),
+        0 -4px 16px rgba(56, 189, 248, 0.18),
+        0 -2px 10px rgba(255, 77, 141, 0.14);
+    }
+    body.in-ai.sierra-active #aiInp {
+      border: 1.5px solid transparent !important;
+      background-image:
+        linear-gradient(var(--elev), var(--elev)),
+        linear-gradient(90deg, #FF4D8D, #FF9F1C, #FFE047, #4EFF85, #38BDF8, #818CF8, #C084FC, #FF4D8D) !important;
+      background-origin: padding-box, border-box !important;
+      background-clip: padding-box, border-box !important;
+      background-size: 100% 100%, 240% 100% !important;
+      animation: sierraRainbowFlow 3.0s linear infinite;
+      box-shadow:
+        0 0 14px rgba(192, 132, 252, 0.28),
+        0 0 6px rgba(56, 189, 248, 0.22) !important;
+    }
+    body.light.in-ai.sierra-active #aiInp {
+      background-image:
+        linear-gradient(#FFFFFF, #FFFFFF),
+        linear-gradient(90deg, #F43F5E, #F97316, #EAB308, #22C55E, #0EA5E9, #6366F1, #A855F7, #F43F5E) !important;
+      box-shadow:
+        0 0 14px rgba(99, 102, 241, 0.20),
+        0 0 6px rgba(244, 63, 94, 0.14) !important;
+    }
+    /* Moving rainbow glow border on the typing pill and active Sierra AI reply bubble */
+    #aiScroll .sierra-typing-row {
+      border: 1.5px solid transparent !important;
+      background-image:
+        linear-gradient(var(--card), var(--card)),
+        linear-gradient(90deg, #FF4D8D, #FF9F1C, #FFE047, #4EFF85, #38BDF8, #818CF8, #C084FC, #FF4D8D) !important;
+      background-origin: padding-box, border-box !important;
+      background-clip: padding-box, border-box !important;
+      background-size: 100% 100%, 240% 100% !important;
+      animation: sierraRainbowFlow 1.55s linear infinite;
+      box-shadow:
+        0 0 20px rgba(192, 132, 252, 0.34),
+        0 4px 16px rgba(56, 189, 248, 0.26) !important;
+    }
+    #aiScroll .bub.sierra-chat-ai.is-active-glow {
+      background-size: 100% 100%, 100% 100%, 260% 260% !important;
+      animation: sierraRainbowFlow 2.1s linear infinite !important;
+      box-shadow:
+        0 0 24px rgba(192, 132, 252, 0.36),
+        0 0 14px rgba(56, 189, 248, 0.28),
+        0 6px 20px rgba(255, 77, 141, 0.22),
+        inset 0 1px 0 rgba(255, 255, 255, 0.30) !important;
+    }
+    body.light #aiScroll .bub.sierra-chat-ai.is-active-glow {
+      box-shadow:
+        0 0 20px rgba(168, 85, 247, 0.24),
+        0 0 12px rgba(14, 165, 233, 0.20),
+        0 4px 16px rgba(244, 63, 94, 0.16),
+        inset 0 1px 0 rgba(255, 255, 255, 0.90) !important;
+    }
+    body.rm.in-ai .chat-wrap::before,
+    body.rm.in-ai .ai2-hdr::after,
+    body.rm.in-ai .ai-dock::before,
+    body.rm.in-ai #aiInp,
+    body.rm #aiScroll .sierra-typing-row,
+    body.rm #aiScroll .bub.sierra-chat-ai.is-active-glow {
+      animation: none !important;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      body.in-ai .chat-wrap::before,
+      body.in-ai .ai2-hdr::after,
+      body.in-ai .ai-dock::before,
+      body.in-ai #aiInp,
+      #aiScroll .sierra-typing-row,
+      #aiScroll .bub.sierra-chat-ai.is-active-glow {
+        animation: none !important;
+      }
+    }
     /* v5.4.0-beta.1 Sierra AI 3.0 Copy button & Follow-Up chips */
     .sierra-copy-btn {
       background: rgba(255, 255, 255, 0.10); border: 1px solid rgba(255, 255, 255, 0.18);
@@ -3316,7 +3489,7 @@
   <div class="stage">
     <div id="frame" class="frame" role="application" aria-label="Sparzi Mobile 2.0">
       <header id="topbar" class="topbar" hidden></header>
-      <div id="demobar" class="demo-bar" hidden aria-hidden="true">BETA v5.31.0-beta.1 · Spark Engine v1.9</div>
+      <div id="demobar" class="demo-bar" hidden aria-hidden="true">BETA v5.31.1-beta.1 · Spark Engine v1.9</div>
       <div id="ptr" class="ptr" aria-live="polite" hidden><span class="ptr-pill"><span id="ptrRing" class="ptr-ring"><span id="ptrIco" class="ptr-ico" aria-hidden="true"><svg width="20" height="18" viewBox="0 0 120 104" aria-hidden="true"><defs><linearGradient id="ptrSbT" x1="0" y1="0" x2="1" y2="0.6"><stop offset="0%" stop-color="#00C6FF"/><stop offset="55%" stop-color="#0066FF"/><stop offset="100%" stop-color="#1CE84A"/></linearGradient><linearGradient id="ptrSgB" x1="0" y1="0.2" x2="1" y2="0.8"><stop offset="0%" stop-color="#0077FF"/><stop offset="50%" stop-color="#0CC43B"/><stop offset="100%" stop-color="#6BFF63"/></linearGradient></defs><path d="M92 24C80 12 46 10 27 25C16 33 17 48 31 54C42 58 63 59 73 63C66 49 48 48 42 42C37 37 44 29 59 29C71 29 83 32 90 36C96 31 95 27 92 24Z" fill="url(#ptrSbT)"/><path d="M25 78C39 92 73 94 92 78C103 68 101 52 85 46C73 41 53 41 44 37C51 52 70 53 77 60C82 65 75 74 59 74C46 74 34 70 26 65C20 71 21 75 25 78Z" fill="url(#ptrSgB)"/><path class="ptr-logo-star" d="M96 4 L99.5 16.5 L112 20 L99.5 23.5 L96 36 L92.5 23.5 L80 20 L92.5 16.5 Z"/></svg></span></span><span id="ptrTxt">Release to refresh</span></span></div>
       <main id="vp" class="vp"></main>
       <nav id="tabbar" class="tabbar" aria-label="Primary tabs" hidden></nav>
@@ -7638,9 +7811,9 @@
         draft.aud = 'friends';
       }
 
-      const APP_VERSION = '5.31.0-beta.1';
+      const APP_VERSION = '5.31.1-beta.1';
       const RELEASE_CHANNEL = 'beta';
-      const BUILD_ID = '2027.01.01-b94';
+      const BUILD_ID = '2027.01.01-b95';
       const LEGAL_PAGE_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/legal.html';
       // ---- v2.3.4 Share Demo Link, QR Code & Invite Onboarding ----
       const SHARE_SIGNUP_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html?start=signup';
@@ -8795,6 +8968,7 @@
       function openChangelog() {
         const h = document.getElementById('modalHost'); h.hidden = false;
         const items = [
+          ['v5.31.1-beta.1 Sierra AI Active Moving Rainbow Glow', 'Added a smooth GPU-composited moving rainbow glow when Sierra AI is active in Messaging (listening/typing, thinking, and talking/streaming): flowing rainbow edge aura around the chat screen, sliding rainbow header & Ask dock lines, rainbow-ringed input bar, animated rainbow typing pill, and glowing active reply bubble — fading softly back to calm when idle and respecting Reduced Motion.'],
           ['v5.31.0-beta.1 +300K 4K Media Catalog, +300K Daily Memes & 30m Photo Drops', 'Expanded the 2.2B bot network virtual catalog by +300,000 new 4K-labeled realistic human media slots (150,000 activity-matched real-motion video slots + 150,000 realistic photo slots, bringing the total catalog to 1.3M) plus +300,000 new deterministic daily funny memes. Added automatic 30-minute 4K photo drops synced to runCadenceChecks() and Sparzi Admin v1.8.0 (paused safely when backgrounded or signed out), with live countdown and one-tap Drop 4K Photo & Post 300K Meme controls in Settings.'],
           ['v5.30.5-beta.1 Sierra AI Loading & Stability Bug Fix', 'Fixed multiple Sierra AI loading and layout issues: locked outer viewport scrolling in Sierra AI (body.in-ai .vp) to stop double-scroll/layout glitches on iOS & Android, fixed long replies getting clipped behind the Ask bar (Google Maps/Copy/suggestion chips always stay visible), cleared Home Feed pull-to-refresh overlays cleanly when opening Sierra AI, added lightweight ensureAiMsgs() / sierraDefaultGreeting() guards so Sierra AI never opens blank or clones freshState() on reset, wrapped reply generation in try/catch to prevent stuck typing spinners, improved visibility resume recovery, and added type="text" enterkeyhint="send" for smoother mobile keyboards.'],
           ['v5.30.4-beta.1 Seamless Unified Spring Home Feed Refresh', 'Rebuilt Home Feed pull-to-refresh on a single damped rAF spring engine (keeping the sapphire Sparzi logo tile and clean “Release to refresh” pill). Carries your exact release position into the 72px hold with zero jump, prepends fresh cards directly into #feedStream without tearing down the composer/Live rail/videos, defers save() until after settle, drives pill and feed on one synchronized frame, smooths the bounce-back curve (72px → ~-14px → ~3px → 0px in ~680ms) so the composer never clips harshly under the header, adds cohesive card reveals, smooth mid-drag push-back, and cleans up legacy conflicting CSS.'],
@@ -18726,6 +18900,12 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         if (sierraResetTimer) { clearTimeout(sierraResetTimer); sierraResetTimer = null; }
         if (nextMode !== sierraMode) {
           sierraMode = nextMode;
+          document.body.classList.remove('sierra-active', 'sierra-mode-listening', 'sierra-mode-thinking', 'sierra-mode-talking');
+          if (sierraMode !== 'idle') {
+            document.body.classList.add('sierra-active', `sierra-mode-${sierraMode}`);
+          } else {
+            document.querySelectorAll('#aiScroll .bub.is-active-glow').forEach(el => el.classList.remove('is-active-glow'));
+          }
           const orbs = document.querySelectorAll('.sierra-orb-wrap');
           for (let i = 0; i < orbs.length; i++) {
             const el = orbs[i];
@@ -20817,6 +20997,7 @@ I can still help right here with **safe post ideas, homework math, unit conversi
           const sc = vp.querySelector('#aiScroll');
           if (!sc) return;
           sc.querySelectorAll('.sierra-fups').forEach(el => el.remove());
+          sc.querySelectorAll('.bub.is-active-glow').forEach(el => el.classList.remove('is-active-glow'));
           const typ = sc.querySelector('#sierraTypingRow');
           if (typ) typ.remove();
           const hasFups = Array.isArray(msg.followUps) && msg.followUps.length > 0;
@@ -20825,6 +21006,7 @@ I can still help right here with **safe post ideas, homework math, unit conversi
           sc.insertAdjacentHTML('beforeend', sierraMsgHtml(msg, instant && hasFups, !instant));
           const bub = sc.lastElementChild;
           if (!bub) return;
+          bub.classList.add('is-active-glow');
           if (instant) {
             bindChatEvents(bub);
             scrollAiBottom(true);
@@ -20874,6 +21056,7 @@ I can still help right here with **safe post ideas, homework math, unit conversi
           const scNow = vp.querySelector('#aiScroll');
           if (scNow) {
             scNow.querySelectorAll('.sierra-fups').forEach(el => el.remove());
+            scNow.querySelectorAll('.bub.is-active-glow').forEach(el => el.classList.remove('is-active-glow'));
             const oldTyp = scNow.querySelector('#sierraTypingRow'); if (oldTyp) oldTyp.remove();
             scNow.insertAdjacentHTML('beforeend', sierraMsgHtml(uMsg, false, false));
             while (scNow.children.length > 42) scNow.firstElementChild.remove();
@@ -20912,7 +21095,7 @@ I can still help right here with **safe post ideas, homework math, unit conversi
               const subHdr = vp.querySelector('#ai2SubHdr');
               if (subHdr) subHdr.textContent = ai2HeaderStatus();
             }
-            setSierraBubbleState('talking', 1400);
+            setSierraBubbleState('talking', 1800);
           }, delayMs);
         };
 
