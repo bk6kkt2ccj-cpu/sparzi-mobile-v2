@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
+  <link rel="dns-prefetch" href="https://xmgtvxfbkjvwvbkvlhch.supabase.co"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -3071,7 +3072,7 @@
   <div class="stage">
     <div id="frame" class="frame" role="application" aria-label="Sparzi Mobile 2.0">
       <header id="topbar" class="topbar" hidden></header>
-      <div id="demobar" class="demo-bar" hidden aria-hidden="true">BETA v5.26.2-beta.1 · Spark Engine v1.9</div>
+      <div id="demobar" class="demo-bar" hidden aria-hidden="true">BETA v5.27.0-beta.1 · Spark Engine v1.9</div>
       <div id="ptr" class="ptr" aria-live="polite" hidden><span class="ptr-pill"><span id="ptrRing" class="ptr-ring"><span id="ptrIco" class="ptr-ico" aria-hidden="true"><svg width="16" height="14" viewBox="0 0 120 104" aria-hidden="true"><defs><linearGradient id="ptrSbT" x1="0" y1="0" x2="1" y2="0.6"><stop offset="0%" stop-color="#00C6FF"/><stop offset="55%" stop-color="#0066FF"/><stop offset="100%" stop-color="#1CE84A"/></linearGradient><linearGradient id="ptrSgB" x1="0" y1="0.2" x2="1" y2="0.8"><stop offset="0%" stop-color="#0077FF"/><stop offset="50%" stop-color="#0CC43B"/><stop offset="100%" stop-color="#6BFF63"/></linearGradient></defs><path d="M92 24C80 12 46 10 27 25C16 33 17 48 31 54C42 58 63 59 73 63C66 49 48 48 42 42C37 37 44 29 59 29C71 29 83 32 90 36C96 31 95 27 92 24Z" fill="url(#ptrSbT)"/><path d="M25 78C39 92 73 94 92 78C103 68 101 52 85 46C73 41 53 41 44 37C51 52 70 53 77 60C82 65 75 74 59 74C46 74 34 70 26 65C20 71 21 75 25 78Z" fill="url(#ptrSgB)"/><path class="ptr-logo-star" d="M96 4 L99.5 16.5 L112 20 L99.5 23.5 L96 36 L92.5 23.5 L80 20 L92.5 16.5 Z"/></svg></span></span><span id="ptrTxt">Pull down to refresh…</span></span></div>
       <main id="vp" class="vp"></main>
       <nav id="tabbar" class="tabbar" aria-label="Primary tabs" hidden></nav>
@@ -3099,6 +3100,27 @@
       })();
       const hasCloudAuth = () => Boolean(CLOUD_CFG.url && CLOUD_CFG.anonKey);
       const handleToAuthEmail = (h) => `${h}@users.sparzi.demo`;
+      function getHandleAliases(h) {
+        const cleanH = String(h || '').trim().toLowerCase();
+        const list = [cleanH];
+        if (cleanH.endsWith('.beta')) list.push(cleanH.slice(0, -5) + '.demo');
+        else if (cleanH.endsWith('.demo')) list.push(cleanH.slice(0, -5) + '.beta');
+        return list.filter(Boolean);
+      }
+      function fetchWithTimeout(url, opts = {}, ms = 9000) {
+        if (typeof AbortController !== 'function') return fetch(url, opts);
+        const ac = new AbortController();
+        const tid = setTimeout(() => { try { ac.abort(); } catch {} }, ms);
+        const merged = Object.assign({}, opts, { signal: ac.signal });
+        return fetch(url, merged).finally(() => clearTimeout(tid));
+      }
+      function requestPersistentPwaStorage() {
+        try {
+          if (navigator.storage && typeof navigator.storage.persist === 'function') {
+            navigator.storage.persist().catch(() => {});
+          }
+        } catch {}
+      }
       let loginAttempts = 0;
       let loginLockUntil = 0;
 
@@ -3495,7 +3517,7 @@
         state.sparkLens = (snap.sparkLens && snap.sparkLens.weights) ? JSON.parse(JSON.stringify(snap.sparkLens)) : null;
       }
       async function cloudSignup({ handle, password, displayName, initials, ageBand, bio }) {
-        const res = await fetch(`${CLOUD_CFG.url}/auth/v1/signup`, {
+        const res = await fetchWithTimeout(`${CLOUD_CFG.url}/auth/v1/signup`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', apikey: CLOUD_CFG.anonKey },
           body: JSON.stringify({
@@ -3544,26 +3566,31 @@
         return { uid: uid || `cloud-${handle}`, token: token || null, refreshToken: data.refresh_token || null };
       }
       async function cloudLogin(handle, password) {
-        const res = await fetch(`${CLOUD_CFG.url}/auth/v1/token?grant_type=password`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', apikey: CLOUD_CFG.anonKey },
-          body: JSON.stringify({ email: handleToAuthEmail(handle), password })
-        });
-        const data = await res.json().catch(() => ({}));
-        if (!res.ok || !data.access_token || !data.user) {
+        const aliases = getHandleAliases(handle);
+        let data = null, matchedHandle = handle;
+        for (const cand of aliases) {
+          const res = await fetchWithTimeout(`${CLOUD_CFG.url}/auth/v1/token?grant_type=password`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', apikey: CLOUD_CFG.anonKey },
+            body: JSON.stringify({ email: handleToAuthEmail(cand), password })
+          }, 10000);
+          const parsed = await res.json().catch(() => ({}));
+          if (res.ok && parsed.access_token && parsed.user) { data = parsed; matchedHandle = cand; break; }
+        }
+        if (!data) {
           throw new Error('Incorrect username or password.');
         }
         const token = data.access_token;
         const uid = data.user.id;
         let profile = null;
         try {
-          const pr = await fetch(`${CLOUD_CFG.url}/rest/v1/profiles?id=eq.${encodeURIComponent(uid)}&select=*`, {
+          const pr = await fetchWithTimeout(`${CLOUD_CFG.url}/rest/v1/profiles?id=eq.${encodeURIComponent(uid)}&select=*`, {
             headers: { apikey: CLOUD_CFG.anonKey, Authorization: `Bearer ${token}` }
           });
           const rows = pr.ok ? await pr.json() : [];
           if (Array.isArray(rows) && rows[0]) profile = rows[0];
         } catch {}
-        return { uid, token, refreshToken: data.refresh_token || null, profile, meta: data.user.user_metadata || {} };
+        return { uid, token, refreshToken: data.refresh_token || null, profile, meta: data.user.user_metadata || {}, matchedHandle };
       }
       async function cloudLogout() {
         if (!hasCloudAuth() || !state.cloudToken) return;
@@ -3608,7 +3635,7 @@
         if (isSupabaseSecretKey(a)) return { ok: false, status: 0, msg: 'Blocked: never enter a service_role / secret key in the browser. Use the public anon key only.' };
         const t0 = performance.now();
         try {
-          const r = await fetch(`${u}/auth/v1/health`, { headers: { apikey: a } });
+          const r = await fetchWithTimeout(`${u}/auth/v1/health`, { headers: { apikey: a } }, 7000);
           const ms = Math.round(performance.now() - t0);
           return r.ok
             ? { ok: true, status: r.status, ms, msg: `Connected to Supabase (${r.status} OK · ${ms}ms)` }
@@ -3768,7 +3795,7 @@
       async function cloudPullPosts() {
         if (!hasCloudAuth()) return 0;
         try {
-          const r = await fetch(`${CLOUD_CFG.url}/rest/v1/posts?select=id,author_id,circle_id,body,tags,media_tone,media_label,audience,is_private,media_url,media_type,duration_sec,is_reel,created_at,profiles(display_name,handle,initials,avatar_color,avatar_url)&order=created_at.desc&limit=40`, {
+          const r = await fetchWithTimeout(`${CLOUD_CFG.url}/rest/v1/posts?select=id,author_id,circle_id,body,tags,media_tone,media_label,audience,is_private,media_url,media_type,duration_sec,is_reel,created_at,profiles(display_name,handle,initials,avatar_color,avatar_url)&order=created_at.desc&limit=40`, {
             headers: cloudHeaders(Boolean(state.cloudToken))
           });
           if (!r.ok) return 0;
@@ -3861,7 +3888,7 @@
       async function cloudPullCircleMessages(circleId) {
         if (!hasCloudAuth() || !state.cloudToken || !circleId) return 0;
         try {
-          const r = await fetch(`${CLOUD_CFG.url}/rest/v1/circle_messages?circle_id=eq.${encodeURIComponent(circleId)}&select=id,circle_id,channel,author_id,body,created_at,profiles(display_name)&order=created_at.desc&limit=30`, {
+          const r = await fetchWithTimeout(`${CLOUD_CFG.url}/rest/v1/circle_messages?circle_id=eq.${encodeURIComponent(circleId)}&select=id,circle_id,channel,author_id,body,created_at,profiles(display_name)&order=created_at.desc&limit=30`, {
             headers: cloudHeaders(true)
           });
           if (!r.ok) return 0;
@@ -3899,6 +3926,9 @@
         if (!hasCloudAuth() || cloudSyncBusy) return;
         cloudSyncBusy = true;
         try {
+          if (state.cloudRefreshToken && typeof cloudRefreshSession === 'function' && !state.cloudToken) {
+            await cloudRefreshSession();
+          }
           await refreshCloudProfiles();
           const added = await cloudPullPosts();
           let cAdded = 0;
@@ -4262,7 +4292,7 @@
       function coverPhotoHtml(key, alt, h = 112) {
         const src = getPhotoByKey(key);
         if (!src) return art('cafe', h);
-        const ok = safeImgSrc(src); return ok ? `<img src="${esc(ok)}" alt="${esc(alt)}" style="width:100%;height:${h}px;object-fit:cover;display:block;background:#090D14;"/>` : art('cafe', h);
+        const ok = safeImgSrc(src); return ok ? `<img src="${esc(ok)}" alt="${esc(alt)}" style="width:100%;height:${h}px;object-fit:cover;display:block;background:#090D14;" decoding="async"/>` : art('cafe', h);
       }
       const COVER_PRESETS = [
         { key: 'sunset_rooftop', label: 'Rooftop Sunset' },
@@ -4299,7 +4329,7 @@
       function renderUserCoverBanner(u, h = 128) {
         const customUrl = u && u.coverUrl ? safeImgSrc(u.coverUrl) : null;
         if (customUrl) {
-          return `<img src="${esc(customUrl)}" alt="${esc((u.displayName || 'User') + ' cover photo')}" style="width:100%;height:${h}px;object-fit:cover;display:block;background:#090D14;"/>`;
+          return `<img src="${esc(customUrl)}" alt="${esc((u.displayName || 'User') + ' cover photo')}" style="width:100%;height:${h}px;object-fit:cover;display:block;background:#090D14;" decoding="async"/>`;
         }
         const dirEntry = u && u.id ? findUser(u.id) : null;
         const cKey = (u && u.coverKey) || (dirEntry && dirEntry.coverKey) || null;
@@ -4430,7 +4460,7 @@
         const h = document.getElementById('modalHost'); h.hidden = false;
         const cHtml = (p.comments || []).map((c, ci) => `<div class="row" style="align-items:flex-start;gap:7px;"><div class="av" style="width:26px;height:26px;font-size:10px;background:#1D4ED8;">${avInner(c.authorId || null, String(c.name||'SP').split(/\s+/).map(x=>x[0]).join('').slice(0,2).toUpperCase(), c.name)}</div><div class="grow" style="font-size:12.5px;"><strong>${esc(c.name)}</strong>${c.isBot?'<span class="bot-pill">Beta bot</span>':''} <span class="t-m" style="font-size:11px;">· ${esc(c.time)}</span><p class="t-2" style="font-size:12.5px;">${esc(c.body)}</p></div>${commentLikeBtnHtml('post', p.id, ci, c)}</div>`).join('') || '<p class="t-m">No comments yet — say something about this photo!</p>';
         h.innerHTML = `<div class="modal-bg" id="mbg"><div class="modal" role="dialog" aria-modal="true" aria-label="Photo post" style="padding:0;overflow:hidden;max-height:88%;">
-          <img src="${esc(src)}" alt="${esc(cap)}" style="width:100%;max-height:40vh;object-fit:cover;display:block;background:#090D14;flex-shrink:0;"/>
+          <img src="${esc(src)}" alt="${esc(cap)}" style="width:100%;max-height:40vh;object-fit:cover;display:block;background:#090D14;flex-shrink:0;" decoding="async"/>
           <div style="padding:13px 14px;display:flex;flex-direction:column;gap:9px;overflow-y:auto;">
             <div class="rb"><div class="row" style="gap:9px;"><div class="av" style="width:36px;height:36px;background:${esc(p.color||'#16A34A')};">${avInner(p.authorId, p.initials, p.name)}</div><div class="col" style="gap:0;"><strong>${esc(p.name)}</strong><span class="t-m">${esc(p.time)}</span></div></div><button class="ico-btn" id="mclose" type="button" aria-label="Close">✕</button></div>
             <p class="t-2" style="color:var(--txt);">${esc(p.body)}</p>
@@ -4477,7 +4507,7 @@
       }
       function avInner(id, initials, nameHint) {
         const src = getAvatarSrc(id, nameHint);
-        const ok = safeImgSrc(src); return ok ? `<img class="av-img" src="${esc(ok)}" alt="${esc(nameHint || initials || 'User')} profile picture"/>` : esc(initials || 'SP');
+        const ok = safeImgSrc(src); return ok ? `<img class="av-img" src="${esc(ok)}" alt="${esc(nameHint || initials || 'User')} profile picture" decoding="async"/>` : esc(initials || 'SP');
       }
       const STORY_USER_MAP = { 'st-1': 'user-elena', 'st-2': 'user-tariq', 'st-3': 'user-hana', 'st-4': 'user-kai', 'st-5': 'persona-priya' };
       function isUserOnline(id, userObj = null) {
@@ -4812,7 +4842,7 @@
           }
           return `<figure class="post-photo-card" style="cursor:pointer;" data-open-watch="${esc(vpInfo.watchId || '')}">
             <div style="position:relative;aspect-ratio:16/9;background:#090D14;overflow:hidden;">
-              ${(() => { const fb = safeImgSrc(getPhotoByKey(pickRealPhotoForPost(p))); return vSafe ? `<img src="${esc(vSafe)}" alt="${cap}" style="width:100%;height:100%;object-fit:cover;display:block;"/>` : (fb ? `<img src="${esc(fb)}" alt="${cap}" style="width:100%;height:100%;object-fit:cover;display:block;"/>` : ''); })()}
+              ${(() => { const fb = safeImgSrc(getPhotoByKey(pickRealPhotoForPost(p))); return vSafe ? `<img src="${esc(vSafe)}" alt="${cap}" style="width:100%;height:100%;object-fit:cover;display:block;" decoding="async"/>` : (fb ? `<img src="${esc(fb)}" alt="${cap}" style="width:100%;height:100%;object-fit:cover;display:block;" decoding="async"/>` : ''); })()}
               <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,0.22);">
                 <div style="width:54px;height:54px;border-radius:999px;background:rgba(15,20,30,0.82);border:2px solid rgba(255,255,255,0.92);color:#FFFFFF;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:900;padding-left:3px;box-shadow:0 6px 20px rgba(0,0,0,0.45);">▶</div>
               </div>
@@ -4826,14 +4856,14 @@
         const pSrc = mapped ? getPhotoByKey(mapped.key) : null;
         if (mapped && safeImgSrc(pSrc)) {
           const cap = esc(p.photoCaption || mapped.cap);
-          return `<figure class="post-photo-card"><img class="post-photo-img" src="${esc(safeImgSrc(pSrc))}" alt="${cap}" loading="lazy"/><figcaption class="post-photo-cap"><span>📸</span><span>${cap}</span></figcaption></figure>`;
+          return `<figure class="post-photo-card"><img class="post-photo-img" src="${esc(safeImgSrc(pSrc))}" alt="${cap}" loading="lazy" decoding="async"/><figcaption class="post-photo-cap"><span>📸</span><span>${cap}</span></figcaption></figure>`;
         }
         if (p.tone && !p.poll && !p.noAutoPhoto && !p.isTenMinDrop) {
           const fbKey = pickRealPhotoForPost(p);
           const fbSrc = safeImgSrc(getPhotoByKey(fbKey));
           if (fbSrc) {
             const cap = esc((p.photoCaption || (p.mediaLbl && p.mediaLbl !== 'Demo Artwork' ? p.mediaLbl : '') || 'Shared moment'));
-            return `<figure class="post-photo-card"><img class="post-photo-img" src="${esc(fbSrc)}" alt="${cap}" loading="lazy"/><figcaption class="post-photo-cap"><span>📸</span><span>${cap}</span></figcaption></figure>`;
+            return `<figure class="post-photo-card"><img class="post-photo-img" src="${esc(fbSrc)}" alt="${cap}" loading="lazy" decoding="async"/><figcaption class="post-photo-cap"><span>📸</span><span>${cap}</span></figcaption></figure>`;
           }
         }
         return '';
@@ -5400,7 +5430,7 @@
         const vOverlay = ve ? overlayHtml(ve.overlayText, ve.overlayPos) : '';
         const inner = m.type === 'video'
           ? `<div class="video-shell" style="position:relative;"><video class="bot-video" data-vid-title="${cap}" data-vid-dur="${esc(m.dur || '')}" ${vAttrs} ${vPoster} src="${esc(safeSrc)}" controls playsinline ${state.settings.autoPlayNext !== false ? '' : 'loop'} ${vMuted ? 'muted' : ''} preload="none" aria-label="${cap}" style="width:100%;max-height:280px;display:block;background:#020714;cursor:pointer;${vFilter}"></video>${vOverlay}<button type="button" class="video-tap-fs" data-fs-vid="media-inline" aria-label="Open ${cap} full screen"></button></div>`
-          : `<img src="${esc(safeSrc)}" alt="${cap}" style="width:100%;max-height:260px;object-fit:cover;display:block;background:#020714;"/>`;
+          : `<img src="${esc(safeSrc)}" alt="${cap}" style="width:100%;max-height:260px;object-fit:cover;display:block;background:#020714;" decoding="async"/>`;
         return `<div style="border:1px solid var(--b-sub);border-radius:14px;overflow:hidden;background:var(--deep);">${inner}<div class="rb" style="padding:6px 10px;font-size:11px;color:var(--txt2);gap:6px;flex-wrap:wrap;"><span class="row" style="gap:5px;min-width:0;overflow:hidden;flex-wrap:wrap;"><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:180px;">${cap}</span>${durTag}${editTag}</span><strong style="color:var(--em-hi);flex-shrink:0;">${badge}</strong></div></div>`;
       }
       // ---- v2.8.0 Pro Media Studio (Photo & Video Editor) + Instant Post ----
@@ -6281,7 +6311,7 @@
           const previewHtml = captured
             ? (captured.type === 'video'
               ? `<video src="${esc(safeVideoSrc(captured.uri) || '')}" controls playsinline style="width:100%;max-height:260px;"></video>`
-              : `<img src="${esc(safeImgSrc(captured.uri) || '')}" alt="Captured instant photo"/>`)
+              : `<img src="${esc(safeImgSrc(captured.uri) || '')}" alt="Captured instant photo" decoding="async"/>`)
             : (activeCamStream
               ? `<video id="instCamVid" autoplay playsinline muted></video>${recording ? `<span class="studio-rec-pill"><span class="studio-rec-dot"></span>REC ${fmtDur(recSec)}</span>` : ''}`
               : `<div class="col" style="align-items:center;text-align:center;padding:22px 16px;gap:8px;">
@@ -7170,9 +7200,9 @@
         draft.aud = 'friends';
       }
 
-      const APP_VERSION = '5.26.2-beta.1';
+      const APP_VERSION = '5.27.0-beta.1';
       const RELEASE_CHANNEL = 'beta';
-      const BUILD_ID = '2027.01.01-b83';
+      const BUILD_ID = '2027.01.01-b84';
       const LEGAL_PAGE_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/legal.html';
       // ---- v2.3.4 Share Demo Link, QR Code & Invite Onboarding ----
       const SHARE_SIGNUP_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html?start=signup';
@@ -8299,6 +8329,7 @@
       function openChangelog() {
         const h = document.getElementById('modalHost'); h.hidden = false;
         const items = [
+          ['v5.27.0-beta.1 Reinstall-Safe Login & Speed System Update', 'Upgraded login for reinstall durability: cloud logins now save to iCloud Passwords / Google Password Manager and request persistent PWA storage, added automatic .beta/.demo handle alias matching, added one-tap Connect cloud & Restore backup links right on the Log In screen, added AbortController timeouts across cloud/feed/geocode fetches so slow networks never freeze the app, added decoding="async" to images for smoother scrolling, added Supabase DNS-prefetch, and removed duplicate initial boot render.'],
           ['v5.26.2-beta.1 Log In Beta Branding Cleanup', 'Updated every “demo” label on the Log In screen (plus Create Account & Forgot Username placeholders and My Space persona pill) to say “beta”: e.g. jordanlee.beta, Or try a beta persona, @mayalin.beta / @devonb.beta / @priya.beta, and Adult Beta.'],
           ['v5.26.1-beta.1 Home Feed Sign Out Button', 'Moved the Sign Out of Beta button from Settings & Privacy into a compact pill right in the Home Feed top bar between the sparzi. logo and the Sierra AI bubble.'],
           ['v5.26.0-beta.1 iOS & Android Speed, Crash-Fix & Battery Update', 'Eliminated 30+ heavy backdrop-filter blur layers across scrolling overlays/cards (keeping light 4px frosted glass only on the fixed top/bottom bars), swapped box-shadow pulses to GPU-composited opacity/transform, added automatic animation pausing when backgrounded, consolidated duplicate pagehide listeners, cleared leaked timers & video decoders on tab/background switches, upgraded localStorage save() to 3-tier iOS 5MB quota-safe persistence, rAF-debounced resize/scroll handlers, debounced Spark Lens slider previews, and removed dead leftover Daily Bot Feed/Stories DOM hooks.'],
@@ -8968,7 +8999,7 @@
           h.innerHTML = `<div class="modal-bg" id="mbg"><div class="modal" role="dialog" aria-modal="true" aria-label="Edit demo profile">
             <h3 class="t-s">Edit Demo Profile</h3>
             <div class="row" style="gap:12px;">
-              <div class="av av-lg" style="background:${esc(state.user.avatarColor)};flex-shrink:0;">${safeImgSrc(pendingAv) ? `<img class="av-img" src="${esc(safeImgSrc(pendingAv))}" alt="Selected avatar"/>` : esc(state.user.initials)}</div>
+              <div class="av av-lg" style="background:${esc(state.user.avatarColor)};flex-shrink:0;">${safeImgSrc(pendingAv) ? `<img class="av-img" src="${esc(safeImgSrc(pendingAv))}" alt="Selected avatar" decoding="async"/>` : esc(state.user.initials)}</div>
               <div class="col grow" style="gap:6px;">
                 <input id="avFile" type="file" accept="image/*" style="display:none;"/>
                 <button id="avUpBtn" class="btn btn-s btn-sm" type="button">Upload Profile Photo</button>
@@ -8976,7 +9007,7 @@
               </div>
             </div>
             <div class="av-pick-grid">
-              ${presetKeys.map(k => `<button class="av-pick-btn ${pendingAv === MEDIA_AVATARS[k] ? 'on' : ''}" data-avk="${k}" type="button" aria-label="Pick ${k} avatar"><img src="${MEDIA_AVATARS[k]}" alt="${k}"/></button>`).join('')}
+              ${presetKeys.map(k => `<button class="av-pick-btn ${pendingAv === MEDIA_AVATARS[k] ? 'on' : ''}" data-avk="${k}" type="button" aria-label="Pick ${k} avatar"><img src="${MEDIA_AVATARS[k]}" alt="${k}" decoding="async"/></button>`).join('')}
             </div>
             <div><label class="lbl" for="en">Display Name</label><input id="en" class="inp" maxlength="40" value="${esc(pendingName)}" /></div>
             <div><label class="lbl" for="eb">Bio</label><textarea id="eb" class="ta" maxlength="160">${esc(pendingBio)}</textarea></div>
@@ -9090,14 +9121,14 @@
       function getPostMiniThumbHtml(p) {
         if (!p) return '';
         const src = getPostPhotoSrc(p);
-        if (src) return `<img src="${esc(src)}" alt="Post preview" loading="lazy"/>`;
+        if (src) return `<img src="${esc(src)}" alt="Post preview" loading="lazy" decoding="async"/>`;
         if (p.media && p.media.type === 'video') {
-          if (p.media.poster) return `<img src="${esc(p.media.poster)}" alt="Video preview" loading="lazy"/>`;
+          if (p.media.poster) return `<img src="${esc(p.media.poster)}" alt="Video preview" loading="lazy" decoding="async"/>`;
           return `<div class="act-post-ref-vid" aria-hidden="true">▶</div>`;
         }
         if (p.videoPreview && p.videoPreview.thumbKey && typeof getPhotoByKey === "function") {
           const vs = safeImgSrc(getPhotoByKey(p.videoPreview.thumbKey));
-          if (vs) return `<img src="${esc(vs)}" alt="Video preview" loading="lazy"/>`;
+          if (vs) return `<img src="${esc(vs)}" alt="Video preview" loading="lazy" decoding="async"/>`;
         }
         return '';
       }
@@ -9782,7 +9813,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
             const vault = loadVault();
             vault[h] = { handle: h, salt: bufToB64(salt), hash: bufToB64(hash), cloudBacked, createdAt: new Date().toISOString(), snapshot: captureCurrentSnapshot() };
             saveVault(vault);
-            saveOsCredential(h, pw, n);
+            saveOsCredential(h, pw, n); requestPersistentPwaStorage();
             sawUnder13AttemptSession = false;
             startFreshVideoSession(state.user);
             go('home');
@@ -9813,8 +9844,9 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
               <button id="lForgotUn" class="btn-g" type="button" style="border:none;background:none;color:var(--info);font-size:12px;font-weight:700;cursor:pointer;min-height:28px;padding:0;">Forgot username?</button>
               <span class="t-m" style="opacity:.45;">·</span>
               <button id="lRestoreBak" class="btn-g" type="button" style="border:none;background:none;color:var(--em-hi);font-size:12px;font-weight:700;cursor:pointer;min-height:28px;padding:0;">Restore backup</button>
+              ${!hasCloudAuth() ? `<span class="t-m" style="opacity:.45;">·</span><button id="lCloudLink" class="btn-g" type="button" style="border:none;background:none;color:var(--info);font-size:12px;font-weight:700;cursor:pointer;min-height:28px;padding:0;">Connect cloud</button>` : ''}
             </div>
-            <p class="t-m" style="font-size:11px;text-align:center;line-height:1.4;">${hasCloudAuth()?'Connected to Supabase Cloud — log in on any iPhone, iPad, or Android with your username & password.':'Supports iCloud / Google Password Manager autofill + encrypted backups so logins survive deleting the beta app. Automatic cloud sync activates once Supabase key is linked.'}</p>
+            <p class="t-m" style="font-size:11px;text-align:center;line-height:1.4;">${hasCloudAuth()?'Cloud Sync active — sign back in with your username & password after deleting or reinstalling on any device.':'Reinstalled the app? Tap <strong>Restore backup</strong> or <strong>Connect cloud</strong> above — deleting a beta PWA clears device-only data until Supabase Cloud is linked.'}</p>
           </form>
           <div class="auth-div">Or try a beta persona</div>
           ${PERSONAS.map(p=>`<button class="card" data-p="${p.id}" type="button" style="text-align:left;cursor:pointer;width:100%;"><div class="row" style="gap:12px;">
@@ -9826,6 +9858,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         const fgPw = vp.querySelector('#lForgotPw'); if (fgPw) fgPw.onclick = () => openForgotModal('password');
         const fgUn = vp.querySelector('#lForgotUn'); if (fgUn) fgUn.onclick = () => openForgotModal('username');
         const rbBtn = vp.querySelector('#lRestoreBak'); if (rbBtn) rbBtn.onclick = () => triggerRestoreAccountBackup(() => render());
+        const clBtn = vp.querySelector('#lCloudLink'); if (clBtn) clBtn.onclick = () => openCloudSetupModal();
         trySilentOsCredential((id, pwVal) => { const lhEl = vp.querySelector('#lh'); const lpEl = vp.querySelector('#lpw'); if (lhEl && !lhEl.value) lhEl.value = id; if (lpEl && !lpEl.value) lpEl.value = pwVal; });
         const lpw = vp.querySelector('#lpw');
         vp.querySelector('#lpwEye').onclick = () => {
@@ -9871,6 +9904,8 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
                 sparksCount: state.user?.sparksCount || 0,
                 isCustomAccount: true, cloudBacked: true
               });
+              saveOsCredential(state.user.handle || h, pw, state.user.displayName || h);
+              requestPersistentPwaStorage();
               state.auth = true;
               loginAttempts = 0;
               startFreshVideoSession(state.user);
@@ -9881,8 +9916,9 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
               return;
             }
             const vault = loadVault();
-            const rec = vault[h];
-            if (!rec) throw new Error(`No saved account found for @${h} on this device. Tap Create Account to register.`);
+            const matchedKey = getHandleAliases(h).find(k => vault[k]);
+            const rec = matchedKey ? vault[matchedKey] : null;
+            if (!rec) throw new Error(`No local account found for @${h}. If you deleted and re-added Sparzi, tap Restore backup or Connect cloud above so logins sync across reinstalls.`);
             const computed = await derivePwHash(pw, b64ToBuf(rec.salt));
             if (!timingSafeEq(computed, b64ToBuf(rec.hash))) {
               loginAttempts++;
@@ -9900,7 +9936,8 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
               if (Array.isArray(state.deactivatedHandles)) state.deactivatedHandles = state.deactivatedHandles.filter(x => x !== h);
             }
             applyAccountSnapshot(rec.snapshot);
-            saveOsCredential(h, pw, state.user?.displayName || h);
+            saveOsCredential(matchedKey || h, pw, state.user?.displayName || h);
+            requestPersistentPwaStorage();
             state.auth = true;
             startFreshVideoSession(state.user);
             go('home');
@@ -13398,7 +13435,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           return top3.map(({ p, sc }) => {
             const ph = (p.photoKey && typeof getPhotoByKey === 'function') ? safeImgSrc(getPhotoByKey(p.photoKey)) : (p.videoPreview && p.videoPreview.thumbKey ? safeImgSrc(getPhotoByKey(p.videoPreview.thumbKey)) : '');
             return `<div class="lens-prev-item">
-              ${ph ? `<img class="lens-prev-thumb" src="${esc(ph)}" alt="" loading="lazy"/>` : `<div class="av" style="width:42px;height:42px;background:${esc(p.color||'#16A34A')};flex-shrink:0;">${avInner(p.authorId, p.initials||'SP', p.name)}</div>`}
+              ${ph ? `<img class="lens-prev-thumb" src="${esc(ph)}" alt="" loading="lazy" decoding="async"/>` : `<div class="av" style="width:42px;height:42px;background:${esc(p.color||'#16A34A')};flex-shrink:0;">${avInner(p.authorId, p.initials||'SP', p.name)}</div>`}
               <div class="col grow" style="gap:2px;min-width:0;">
                 <strong style="font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(p.name || 'Creator')}</strong>
                 <span class="t-m" style="font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(String(p.body || '').slice(0, 72))}</span>
@@ -15013,7 +15050,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
             <video class="bot-video" data-wid="${esc(w.id)}" data-vid-title="${esc(w.title)}" ${wAttrs} src="${esc(vUrl)}" ${tSafe ? `poster="${esc(tSafe)}"` : ''} controls playsinline ${state.settings.autoPlayNext !== false ? '' : 'loop'} ${wMuted ? 'muted' : ''} preload="none" aria-label="${esc(w.title)}" style="${wFilter}"></video>${wOverlay}
             <button type="button" class="video-tap-fs" data-fs-vid="${esc(w.id)}" aria-label="Open ${esc(w.title)} full screen"></button>
           </div>` : `<div class="yt-thumb" data-pl="${w.id}" role="button" tabindex="0" aria-label="Play ${esc(w.title)}">
-            ${tSafe ? `<img src="${esc(tSafe)}" alt="${esc(w.title)}"/>` : art(w.tone, 200)}
+            ${tSafe ? `<img src="${esc(tSafe)}" alt="${esc(w.title)}" decoding="async"/>` : art(w.tone, 200)}
             <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:${pl?'rgba(0,0,0,0.45)':'rgba(0,0,0,0.18)'};padding:12px;">
               <div style="width:56px;height:56px;border-radius:999px;background:rgba(15,20,30,0.78);border:2px solid ${pl?'var(--em-hi)':'rgba(255,255,255,0.92)'};color:${pl?'var(--em-hi)':'#FFFFFF'};display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:900;box-shadow:0 6px 20px rgba(0,0,0,0.45);${pl?'':'padding-left:3px;'}">${pl?setIco.pauseBar:setIco.play}</div>
               ${pl?`<div style="width:78%;height:4px;border-radius:99px;background:rgba(255,255,255,.32);overflow:hidden;"><div id="wp-${w.id}" style="height:100%;background:var(--em-hi);width:${pr}%;"></div></div>`:''}
@@ -15183,7 +15220,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
               const tSafe = safeImgSrc(tSrc);
               return `<button class="card" data-fs-vid="${esc(h.id)}" type="button" style="text-align:left;cursor:pointer;padding:10px;width:100%;">
                 <div class="row" style="gap:10px;">
-                  <div style="width:92px;height:56px;border-radius:10px;overflow:hidden;background:#060B18;flex-shrink:0;">${tSafe ? `<img src="${esc(tSafe)}" alt="${esc(h.title)}" style="width:100%;height:100%;object-fit:cover;display:block;"/>` : art('studio', 56)}</div>
+                  <div style="width:92px;height:56px;border-radius:10px;overflow:hidden;background:#060B18;flex-shrink:0;">${tSafe ? `<img src="${esc(tSafe)}" alt="${esc(h.title)}" style="width:100%;height:100%;object-fit:cover;display:block;" decoding="async"/>` : art('studio', 56)}</div>
                   <div class="col grow" style="gap:2px;min-width:0;">
                     <strong style="font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(h.title)}</strong>
                     <span class="t-m" style="font-size:11px;display:inline-flex;align-items:center;gap:3px;">${esc(h.creator)}${verifiedBadgeHtml(h.creatorId, null, 11)} · ${esc(h.durLabel || '3:00')}</span>
@@ -15216,7 +15253,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
                 ${historyItems.slice(0, 4).map(h => {
                   const tSafe = safeImgSrc(h.poster || getPhotoByKey(h.thumbKey));
                   return `<button class="w-mini-card" data-fs-vid="${esc(h.id)}" type="button">
-                    <div class="w-mini-thumb">${tSafe ? `<img src="${esc(tSafe)}" alt="${esc(h.title)}"/>` : art('studio', 90)}<span class="yt-dur" style="bottom:5px;right:5px;font-size:9.5px;">${esc(h.durLabel||'3:00')}</span></div>
+                    <div class="w-mini-thumb">${tSafe ? `<img src="${esc(tSafe)}" alt="${esc(h.title)}" decoding="async"/>` : art('studio', 90)}<span class="yt-dur" style="bottom:5px;right:5px;font-size:9.5px;">${esc(h.durLabel||'3:00')}</span></div>
                     <div style="padding:7px 8px;display:flex;flex-direction:column;gap:1px;"><strong style="font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(h.title)}</strong><span class="t-m" style="font-size:10px;">${esc(h.creator)}</span></div>
                   </button>`;
                 }).join('')}
@@ -15245,7 +15282,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
                 ${dailyFunList.map(dr => {
                   const pSrc = safeImgSrc(getPhotoByKey(dr.thumbKey));
                   return `<button class="dr-card" data-fs-vid="${esc(dr.id)}" type="button" aria-label="Play reel ${dr.dailyNum}: ${esc(dr.title)}">
-                    ${pSrc ? `<img src="${esc(pSrc)}" alt="${esc(dr.title)}" loading="lazy"/>` : art(dr.tone || 'sunset', 200)}
+                    ${pSrc ? `<img src="${esc(pSrc)}" alt="${esc(dr.title)}" loading="lazy" decoding="async"/>` : art(dr.tone || 'sunset', 200)}
                     <div class="dr-card-scrim" aria-hidden="true"></div>
                     <div class="dr-card-top"><span class="dr-pill">#${dr.dailyNum}</span><span class="dr-dur">0:20</span></div>
                     <div class="dr-card-bot">
@@ -16814,7 +16851,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
                 </div>`
               : state.profileTab==='photos'
               ? (photoP.length
-                  ? `<div class="ig-grid">${photoP.map(p=>`<button class="ig-cell" data-ph="${p.id}" type="button" aria-label="View your photo"><img src="${esc(getPostPhotoSrc(p) || '')}" alt="${esc(p.name)} photo"/>${(p.isPrivateMedia||state.settings.privatePostsAndMedia)?`<span class="priv-tag ms-ico-inline" style="position:absolute;top:4px;left:4px;padding:2px 4px;">${setIco.lock.replace(/width="16"/,'width="12"').replace(/height="16"/,'height="12"')}</span>`:''}</button>`).join('')}</div>`
+                  ? `<div class="ig-grid">${photoP.map(p=>`<button class="ig-cell" data-ph="${p.id}" type="button" aria-label="View your photo"><img src="${esc(getPostPhotoSrc(p) || '')}" alt="${esc(p.name)} photo" decoding="async"/>${(p.isPrivateMedia||state.settings.privatePostsAndMedia)?`<span class="priv-tag ms-ico-inline" style="position:absolute;top:4px;left:4px;padding:2px 4px;">${setIco.lock.replace(/width="16"/,'width="12"').replace(/height="16"/,'height="12"')}</span>`:''}</button>`).join('')}</div>`
                   : emptyMedia('photo', 'Only photos you take or post appear here. You haven’t posted any photos yet.', '+ Post a Photo'))
               : state.profileTab==='videos'
                 ? renderUserVideoCards(videoP, emptyMedia('video', 'Only videos you record or post appear here. You haven’t posted any videos yet.', '+ Post a Video'))
@@ -17262,7 +17299,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
                 const dirC = (!curUrl && findUser(me.id)?.coverKey) ? safeImgSrc(getPhotoByKey(findUser(me.id).coverKey)) : null;
                 const showSrc = curUrl || dirC;
                 return `<div class="cov-prev-box">
-                  ${showSrc ? `<img class="cov-prev-img" src="${esc(showSrc)}" alt="Current cover preview"/>` : `<div class="cov-prev-grad"></div>`}
+                  ${showSrc ? `<img class="cov-prev-img" src="${esc(showSrc)}" alt="Current cover preview" decoding="async"/>` : `<div class="cov-prev-grad"></div>`}
                   <div class="av cov-prev-av" style="width:46px;height:46px;background:${esc(me.avatarColor||'#16A34A')};">${avInner(me.id, me.initials||'SP', me.displayName)}</div>
                 </div>
                 <div class="row" style="gap:6px;">
@@ -17276,7 +17313,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
                   ${COVER_PRESETS.map(cp => {
                     const pSrc = safeImgSrc(getPhotoByKey(cp.key));
                     const active = curUrl && pSrc && curUrl === pSrc;
-                    return pSrc ? `<button type="button" class="cov-opt ${active?'on':''}" data-cov="${cp.key}" aria-label="Use ${esc(cp.label)} cover" title="${esc(cp.label)}"><img src="${esc(pSrc)}" alt="${esc(cp.label)}"/></button>` : '';
+                    return pSrc ? `<button type="button" class="cov-opt ${active?'on':''}" data-cov="${cp.key}" aria-label="Use ${esc(cp.label)} cover" title="${esc(cp.label)}"><img src="${esc(pSrc)}" alt="${esc(cp.label)}" decoding="async"/></button>` : '';
                   }).join('')}
                 </div>
                 <div id="covErr" class="err" hidden></div>`;
@@ -17763,7 +17800,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
             ? `<div class="card priv-lock-card"><div style="font-size:28px;">🔒</div><strong>${upTab==='photos'?'Photos':upTab==='videos'?'Videos':'Posts'} Are Private</strong><p class="t-2">Only approved friends can view ${esc(u.displayName)}’s ${upTab}.</p></div>`
             : upTab === 'photos'
             ? (photos.length
-                ? `<div class="ig-grid">${photos.map(p=>`<button class="ig-cell" data-uph="${p.id}" type="button" aria-label="View photo by ${esc(u.displayName)}"><img src="${esc(getPostPhotoSrc(p) || '')}" alt="${esc(u.displayName)} photo"/></button>`).join('')}</div>`
+                ? `<div class="ig-grid">${photos.map(p=>`<button class="ig-cell" data-uph="${p.id}" type="button" aria-label="View photo by ${esc(u.displayName)}"><img src="${esc(getPostPhotoSrc(p) || '')}" alt="${esc(u.displayName)} photo" decoding="async"/></button>`).join('')}</div>`
                 : `<div class="card" style="text-align:center;"><p class="t-m">${esc(u.displayName)} hasn’t posted any photos yet.</p></div>`)
             : upTab === 'videos'
               ? renderUserVideoCards(videos, `<div class="card" style="text-align:center;"><p class="t-m">${esc(u.displayName)} hasn’t posted any videos yet.</p></div>`)
@@ -18849,7 +18886,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           try {
             const ac = (typeof AbortController !== 'undefined') ? new AbortController() : null;
             const tm = ac ? setTimeout(() => ac.abort(), 4000) : null;
-            const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lon}&zoom=10`, {
+            const res = await fetchWithTimeout(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lon}&zoom=10`, {
               signal: ac ? ac.signal : undefined,
               headers: { 'Accept': 'application/json' }
             });
@@ -21019,7 +21056,7 @@ I can still help right here with **safe post ideas, homework math, unit conversi
         if (localAdded > 0 && state.screen === 'home') render();
         // 2. Also fetch ./daily-feed.json (updated 4x daily by GitHub Actions on gh-pages)
         if (location.protocol === 'http:' || location.protocol === 'https:') {
-          fetch('./daily-feed.json?t=' + Math.floor(Date.now() / 60000), { cache: 'no-store' })
+          fetchWithTimeout('./daily-feed.json?t=' + Math.floor(Date.now() / 60000), { cache: 'no-store' }, 6000)
             .then(r => r.ok ? r.json() : null)
             .then(data => {
               dailySyncBusy = false;
@@ -21121,7 +21158,7 @@ I can still help right here with **safe post ideas, homework math, unit conversi
         if (state.auth && state.user) {
           const _rhAdded = (typeof seedRealisticHumanBotPosts === 'function') ? seedRealisticHumanBotPosts() : 0;
           const _mmAdded = (typeof seedDailyBotMemes === 'function') ? seedDailyBotMemes(3) : 0;
-          if ((_rhAdded > 0 || _mmAdded > 0) && state.screen === 'home') render();
+          // Boot render() below paints seeded realistic human posts & daily memes in one pass
         }
       } catch {}
       // Run daily sync right after sign-in / Enter Beta too
