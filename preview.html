@@ -3052,7 +3052,7 @@
   <div class="stage">
     <div id="frame" class="frame" role="application" aria-label="Sparzi Mobile 2.0">
       <header id="topbar" class="topbar" hidden></header>
-      <div id="demobar" class="demo-bar" hidden aria-hidden="true">BETA v5.22.0-beta.1 · Spark Engine v1.9</div>
+      <div id="demobar" class="demo-bar" hidden aria-hidden="true">BETA v5.23.0-beta.1 · Spark Engine v1.9</div>
       <div id="ptr" class="ptr" aria-live="polite" hidden><span class="ptr-pill"><span id="ptrRing" class="ptr-ring"><span id="ptrIco" class="ptr-ico" aria-hidden="true"><svg width="16" height="14" viewBox="0 0 120 104" aria-hidden="true"><defs><linearGradient id="ptrSbT" x1="0" y1="0" x2="1" y2="0.6"><stop offset="0%" stop-color="#00C6FF"/><stop offset="55%" stop-color="#0066FF"/><stop offset="100%" stop-color="#1CE84A"/></linearGradient><linearGradient id="ptrSgB" x1="0" y1="0.2" x2="1" y2="0.8"><stop offset="0%" stop-color="#0077FF"/><stop offset="50%" stop-color="#0CC43B"/><stop offset="100%" stop-color="#6BFF63"/></linearGradient></defs><path d="M92 24C80 12 46 10 27 25C16 33 17 48 31 54C42 58 63 59 73 63C66 49 48 48 42 42C37 37 44 29 59 29C71 29 83 32 90 36C96 31 95 27 92 24Z" fill="url(#ptrSbT)"/><path d="M25 78C39 92 73 94 92 78C103 68 101 52 85 46C73 41 53 41 44 37C51 52 70 53 77 60C82 65 75 74 59 74C46 74 34 70 26 65C20 71 21 75 25 78Z" fill="url(#ptrSgB)"/><path class="ptr-logo-star" d="M96 4 L99.5 16.5 L112 20 L99.5 23.5 L96 36 L92.5 23.5 L80 20 L92.5 16.5 Z"/></svg></span></span><span id="ptrTxt">Pull down to refresh…</span></span></div>
       <main id="vp" class="vp"></main>
       <nav id="tabbar" class="tabbar" aria-label="Primary tabs" hidden></nav>
@@ -4008,7 +4008,11 @@
         'daily_fun_07': './photos/daily_fun_07.jpg',
         'daily_fun_08': './photos/daily_fun_08.jpg',
         'daily_fun_09': './photos/daily_fun_09.jpg',
-        'daily_fun_10': './photos/daily_fun_10.jpg'
+        'daily_fun_10': './photos/daily_fun_10.jpg',
+        'real_friends_coffee': './photos/real_friends_coffee.jpg',
+        'real_taco_kitchen': './photos/real_taco_kitchen.jpg',
+        'real_dog_trail': './photos/real_dog_trail.jpg',
+        'real_park_hoops': './photos/real_park_hoops.jpg'
       };
       const REEL_3M_URLS = [
         './videos/reel_golden_escape.mp4',
@@ -4043,7 +4047,11 @@
         'home_workout': './videos/reel_wellness_calm.mp4',
         'cherry_blossoms': './videos/reel_wellness_calm.mp4',
         'hana_garden': './videos/reel_wellness_calm.mp4',
-        'aurora_lake': './videos/reel_golden_escape.mp4'
+        'aurora_lake': './videos/reel_golden_escape.mp4',
+        'real_friends_coffee': './videos/reel_cozy_focus.mp4',
+        'real_taco_kitchen': './videos/reel_weekend_life.mp4',
+        'real_dog_trail': './videos/reel_wellness_calm.mp4',
+        'real_park_hoops': './videos/reel_city_nights.mp4'
       };
       const LEGACY_VID_TO_REEL = {
         'balcony_garden.mp4': './videos/reel_wellness_calm.mp4',
@@ -4606,6 +4614,154 @@
           return added;
         } catch { return 0; }
       }
+      // ---- v5.23.0-beta.1 Realistic Human Bot Posts (Zero Demo Artwork Cards) ----
+      const REAL_HUMAN_PHOTO_POOL = [
+        'real_friends_coffee', 'real_taco_kitchen', 'real_dog_trail', 'real_park_hoops',
+        'daily_fun_01', 'daily_fun_02', 'daily_fun_03', 'daily_fun_05', 'daily_fun_06',
+        'daily_fun_08', 'daily_fun_09', 'daily_fun_10', 'matcha_bakery', 'artisan_pizza',
+        'farmers_market', 'street_skate', 'golden_retriever', 'home_workout', 'vinyl_lounge',
+        'sunset_rooftop', 'coastal_surf', 'mountain_camp', 'cherry_blossoms', 'rainy_desk'
+      ];
+      const REAL_TONE_PHOTOS = {
+        sunset: ['sunset_rooftop', 'daily_fun_01', 'daily_fun_02', 'coastal_surf', 'daily_fun_10'],
+        nature: ['real_dog_trail', 'farmers_market', 'daily_fun_08', 'daily_fun_09', 'golden_retriever', 'cherry_blossoms'],
+        music:  ['vinyl_lounge', 'daily_fun_03', 'real_park_hoops', 'street_skate'],
+        studio: ['real_friends_coffee', 'rainy_desk', 'matcha_bakery', 'home_workout'],
+        cafe:   ['real_friends_coffee', 'matcha_bakery', 'real_taco_kitchen', 'artisan_pizza']
+      };
+      function pickRealPhotoForPost(p) {
+        const pool = (p && p.tone && REAL_TONE_PHOTOS[p.tone]) ? REAL_TONE_PHOTOS[p.tone] : REAL_HUMAN_PHOTO_POOL;
+        const seedStr = String((p && (p.id || p.body)) || 'sparzi');
+        let h = 0;
+        for (let i = 0; i < seedStr.length; i++) h = (h * 31 + seedStr.charCodeAt(i)) >>> 0;
+        return pool[h % pool.length];
+      }
+      const REAL_HUMAN_LAUNCH_POSTS = [
+        {
+          id: 'rhpost-coffee-friends',
+          authorId: 'persona-priya', name: 'Priya Nair', handle: 'priya.demo', initials: 'PN', color: '#0D9488',
+          cid: 'c-calm', cname: 'Daily Creatives',
+          body: 'Finally convinced the group chat to turn "we should catch up soon" into actual iced coffee on the patio. Two hours of laughing later and my whole week feels reset.',
+          tags: ['friends', 'coffee', 'weekend', 'reallife'],
+          photoKey: 'real_friends_coffee', photoCaption: 'Patio iced coffee & pastries with the crew',
+          time: '3m ago', likes: 164, resparks: 23, ageMin: 3
+        },
+        {
+          id: 'rhpost-video-beach',
+          authorId: 'user-elena', name: 'Elena Ortiz', handle: 'elena.demo', initials: 'EO', color: '#0EA5E9',
+          cid: 'c-sky', cname: 'Golden Hour Photos',
+          body: 'Caught the last 20 minutes of golden hour down by the water with everybody running around like kids again. Kept this clip straight from the camera roll — zero filters.',
+          tags: ['beach', 'sunset', 'video', 'friends'],
+          videoPreview: { watchId: 'w-rh-beach', thumbKey: 'daily_fun_01', videoUrl: './videos/daily_fun_reel_01.mp4', durLabel: '0:20', title: 'Golden Hour Beach Run With Friends' },
+          mediaLbl: 'Golden Hour Beach Run With Friends',
+          time: '9m ago', likes: 248, resparks: 41, ageMin: 9
+        },
+        {
+          id: 'rhpost-taco-kitchen',
+          authorId: 'user-tariq', name: 'Tariq Hassan', handle: 'tariq.demo', initials: 'TH', color: '#10B981',
+          cid: 'c-green', cname: 'Home & Garden',
+          body: 'Attempted homemade street tacos from scratch tonight instead of ordering out. Kitchen is slightly chaotic, lime juice got everywhere, 10/10 would repeat.',
+          tags: ['tacos', 'cooking', 'dinner', 'daily'],
+          photoKey: 'real_taco_kitchen', photoCaption: 'Homemade street taco night in the kitchen',
+          time: '16m ago', likes: 192, resparks: 29, ageMin: 16
+        },
+        {
+          id: 'rhpost-dog-trail',
+          authorId: 'user-hana', name: 'Hana Sato', handle: 'hana.demo', initials: 'HS', color: '#14B8A6',
+          cid: 'c-green', cname: 'Home & Garden',
+          body: 'Took the long loop through the park trail right before sunset and he smiled at literally every single jogger we passed. Best walking buddy ever.',
+          tags: ['dog', 'walk', 'goldenhour', 'outdoors'],
+          photoKey: 'real_dog_trail', photoCaption: 'Golden-hour park trail walk',
+          time: '27m ago', likes: 317, resparks: 54, ageMin: 27
+        },
+        {
+          id: 'rhpost-video-tacos',
+          authorId: 'user-leo', name: 'Leo Martinez', handle: 'leo.demo', initials: 'LM', color: '#F97316',
+          cid: 'c-calm', cname: 'Daily Creatives',
+          body: 'Backyard string lights, fresh salsa, and everybody talking over each other at the picnic table. Recorded a quick clip so we actually remember how good tonight felt.',
+          tags: ['backyard', 'friends', 'video', 'hangout'],
+          videoPreview: { watchId: 'w-rh-patio', thumbKey: 'daily_fun_06', videoUrl: './videos/daily_fun_reel_06.mp4', durLabel: '0:20', title: 'Backyard Taco Night Hangout' },
+          mediaLbl: 'Backyard Taco Night Hangout',
+          time: '41m ago', likes: 229, resparks: 36, ageMin: 41
+        },
+        {
+          id: 'rhpost-park-hoops',
+          authorId: 'persona-devon', name: 'Devon Brooks', handle: 'devon.demo', initials: 'DB', color: '#2563EB',
+          cid: 'c-sky', cname: 'Golden Hour Photos',
+          body: 'Casual pickup run turned into a best-of-three game with the whole park watching. Legs are toast tomorrow but everybody left grinning.',
+          tags: ['basketball', 'park', 'friends', 'fitness'],
+          photoKey: 'real_park_hoops', photoCaption: 'Pickup hoops at the neighborhood court',
+          time: '58m ago', likes: 183, resparks: 27, ageMin: 58
+        }
+      ];
+      function upgradeLegacyArtworkPosts() {
+        if (!Array.isArray(state.posts)) return 0;
+        let changed = 0;
+        for (const p of state.posts) {
+          if (!p) continue;
+          const isLegacyArt = !p.media && !p.memeData && !p.animPicKey && !(p.procMedia && p.procMedia.id) && !p.videoPreview && !p.photoKey && !POST_PHOTOS[p.id];
+          if (p.mediaLbl === 'Demo Artwork') {
+            p.mediaLbl = 'Everyday Moment';
+            changed++;
+          }
+          if (isLegacyArt && p.tone && !p.poll && !p.isTenMinDrop) {
+            p.photoKey = pickRealPhotoForPost(p);
+            if (!p.photoCaption) p.photoCaption = (p.mediaLbl && p.mediaLbl !== 'Everyday Moment') ? p.mediaLbl : 'Shared moment';
+            changed++;
+          }
+        }
+        return changed;
+      }
+      function seedRealisticHumanBotPosts() {
+        try {
+          if (!Array.isArray(state.posts)) return 0;
+          let added = 0;
+          const fixed = upgradeLegacyArtworkPosts();
+          const now = Date.now();
+          for (let i = REAL_HUMAN_LAUNCH_POSTS.length - 1; i >= 0; i--) {
+            const tpl = REAL_HUMAN_LAUNCH_POSTS[i];
+            if (state.posts.some(p => p && p.id === tpl.id)) continue;
+            const post = {
+              id: tpl.id,
+              authorId: tpl.authorId,
+              name: tpl.name,
+              handle: tpl.handle,
+              initials: tpl.initials,
+              color: tpl.color,
+              cid: tpl.cid,
+              cname: tpl.cname,
+              body: tpl.body,
+              tags: tpl.tags.slice(),
+              time: tpl.time,
+              sortTs: now - (tpl.ageMin * 60000),
+              likes: tpl.likes,
+              liked: false,
+              likedBy: [],
+              resparks: tpl.resparks,
+              resparked: false,
+              sharedBy: [],
+              saved: false,
+              comments: [],
+              isBotAuthor: true,
+              isVirtualBotPost: true,
+              vbMediaType: tpl.videoPreview ? 'video' : 'photo'
+            };
+            if (tpl.photoKey) {
+              post.photoKey = tpl.photoKey;
+              post.photoCaption = tpl.photoCaption;
+              post.mediaLbl = tpl.photoCaption;
+            }
+            if (tpl.videoPreview) {
+              post.videoPreview = Object.assign({}, tpl.videoPreview);
+              post.mediaLbl = tpl.mediaLbl;
+            }
+            state.posts.unshift(post);
+            added++;
+          }
+          if (added > 0 || fixed > 0) saveSoon();
+          return added;
+        } catch { return 0; }
+      }
       function postPhotoHtml(p) {
         if (p.media) return mediaHtml(p.media);
         if (p.memeData) return renderDailyMemeCardHtml(p.memeData);
@@ -4637,7 +4793,7 @@
           }
           return `<figure class="post-photo-card" style="cursor:pointer;" data-open-watch="${esc(vpInfo.watchId || '')}">
             <div style="position:relative;aspect-ratio:16/9;background:#090D14;overflow:hidden;">
-              ${vSafe ? `<img src="${esc(vSafe)}" alt="${cap}" style="width:100%;height:100%;object-fit:cover;display:block;"/>` : art(p.tone || 'studio', 190)}
+              ${(() => { const fb = safeImgSrc(getPhotoByKey(pickRealPhotoForPost(p))); return vSafe ? `<img src="${esc(vSafe)}" alt="${cap}" style="width:100%;height:100%;object-fit:cover;display:block;"/>` : (fb ? `<img src="${esc(fb)}" alt="${cap}" style="width:100%;height:100%;object-fit:cover;display:block;"/>` : ''); })()}
               <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,0.22);">
                 <div style="width:54px;height:54px;border-radius:999px;background:rgba(15,20,30,0.82);border:2px solid rgba(255,255,255,0.92);color:#FFFFFF;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:900;padding-left:3px;box-shadow:0 6px 20px rgba(0,0,0,0.45);">▶</div>
               </div>
@@ -4647,14 +4803,19 @@
             <figcaption class="post-photo-cap" style="justify-content:space-between;"><span style="display:flex;align-items:center;gap:6px;"><span>🎬</span><span>${cap}</span></span><span style="color:var(--em-hi);font-weight:800;font-size:11px;">Watch →</span></figcaption>
           </figure>`;
         }
-        const mapped = POST_PHOTOS[p.id] || (p.photoKey ? { key: p.photoKey, cap: p.photoCaption || p.mediaLbl || "Fresh Demo Photo" } : null);
+        const mapped = POST_PHOTOS[p.id] || (p.photoKey ? { key: p.photoKey, cap: p.photoCaption || p.mediaLbl || "Everyday Moment" } : null);
         const pSrc = mapped ? getPhotoByKey(mapped.key) : null;
         if (mapped && safeImgSrc(pSrc)) {
           const cap = esc(p.photoCaption || mapped.cap);
-          return `<figure class="post-photo-card"><img class="post-photo-img" src="${esc(safeImgSrc(pSrc))}" alt="${cap}"/><figcaption class="post-photo-cap"><span>📸</span><span>${cap}</span></figcaption></figure>`;
+          return `<figure class="post-photo-card"><img class="post-photo-img" src="${esc(safeImgSrc(pSrc))}" alt="${cap}" loading="lazy"/><figcaption class="post-photo-cap"><span>📸</span><span>${cap}</span></figcaption></figure>`;
         }
-        if (p.tone) {
-          return `<div class="art">${art(p.tone,156)}<span class="art-lbl">${esc(p.mediaLbl||'Demo Artwork')}</span></div>`;
+        if (p.tone && !p.poll && !p.noAutoPhoto && !p.isTenMinDrop) {
+          const fbKey = pickRealPhotoForPost(p);
+          const fbSrc = safeImgSrc(getPhotoByKey(fbKey));
+          if (fbSrc) {
+            const cap = esc((p.photoCaption || (p.mediaLbl && p.mediaLbl !== 'Demo Artwork' ? p.mediaLbl : '') || 'Shared moment'));
+            return `<figure class="post-photo-card"><img class="post-photo-img" src="${esc(fbSrc)}" alt="${cap}" loading="lazy"/><figcaption class="post-photo-cap"><span>📸</span><span>${cap}</span></figcaption></figure>`;
+          }
         }
         return '';
       }
@@ -5172,7 +5333,7 @@
             renderChrome();
             return;
           }
-          if (state.auth && state.user) { try { seedDailyBotMemes(3); } catch {}
+          if (state.auth && state.user) { try { seedRealisticHumanBotPosts(); seedDailyBotMemes(3); } catch {}
             if (typeof hydrateSavedIdbVideos === 'function') { try { hydrateSavedIdbVideos(); } catch {} }
             render();
             if (activeLightboxPostId) {
@@ -6944,9 +7105,9 @@
         draft.aud = 'friends';
       }
 
-      const APP_VERSION = '5.22.0-beta.1';
+      const APP_VERSION = '5.23.0-beta.1';
       const RELEASE_CHANNEL = 'beta';
-      const BUILD_ID = '2026.12.31-b75';
+      const BUILD_ID = '2026.12.31-b76';
       const LEGAL_PAGE_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/legal.html';
       // ---- v2.3.4 Share Demo Link, QR Code & Invite Onboarding ----
       const SHARE_SIGNUP_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html?start=signup';
@@ -8067,6 +8228,7 @@
       function openChangelog() {
         const h = document.getElementById('modalHost'); h.hidden = false;
         const items = [
+          ['v5.23.0-beta.1 Real Human Bot Posts & Zero Demo Artwork', 'Removed every Demo Artwork placeholder card from the Home Feed and upgraded daily bot posts to authentic, everyday human lifestyle photography and 20s moving video clips — including 4 new candid real-life photo posts (coffee patio, taco kitchen, golden-hour dog trail, pickup basketball), 2 new video posts, and real photos/videos mapped to all 16 daily human bot prompts. Legacy cached artwork posts auto-upgrade cleanly to real photos.'],
           ['v5.22.0-beta.1 Smooth Mobile Update & 2.2B Daily Funny Memes', 'Fixed iOS/Android lag & memory pressure by removing full-screen modal blur, softening heavy backdrop blurs to 6px, switching background bot saves from blocking save() to debounced saveSoon(), guarding bot pulses during scrolling, pruning Circle chats (<=50/room), and capping un-interacted feed posts (100). Also launched daily funny generated memes from the 2.2B bot pool — 3 fresh clean memes drop every day on Home Feed plus a new Post Funny Meme button in Settings.'],
           ['v5.21.3-beta.1 Diagnostic Stability & Battery Update', 'Full diagnostic audit across Sparzi Beta & Sparzi Admin: fixed missing cloudLiveTimer pause on background hide, added full audio/video/recording/save teardown on pagehide (stopReelPianoMusic, stopActiveProcMedia, activeRecTimer, flushPendingSave), and kept live cloud sync active inside Circles chat as well as Home Feed.'],
           ['v5.21.2-beta.1 Welcome Badge Brand Update', 'Updated the top Welcome screen pill badge from "OPEN BETA · v5.21.1-beta.1" to "Sparzi Technologies, Inc." in the same green pill styling.'],
@@ -10607,7 +10769,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         const postId = `vpost-${nowTs}-${Math.floor(Math.random() * 9999)}`;
         let mode = forceType;
         if (!mode) {
-          const rot = ['daily_meme', 'video', 'photo', 'daily_human', 'daily_meme', 'anim_pic', 'proc_video', 'proc_photo'];
+          const rot = ['daily_human', 'video', 'photo', 'daily_meme', 'daily_human', 'video', 'photo', 'daily_meme'];
           const idx = Math.max(0, Math.floor(Number(state.vbotProcModeIdx || 0)));
           mode = rot[idx % rot.length];
           state.vbotProcModeIdx = idx + 1;
@@ -10636,8 +10798,19 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
             tone: pick.tone, time: 'Just now', sortTs: nowTs,
             likes: 18 + (dIdx * 11) % 140, liked: false, likedBy: [],
             resparks: 4 + (dIdx * 3) % 24, resparked: false, sharedBy: [], saved: false, comments: [],
-            isBotAuthor: true, isVirtualBotPost: true, vbMediaType: 'daily_human'
+            isBotAuthor: true, isVirtualBotPost: true, vbMediaType: pick.videoPreview ? 'video' : 'photo'
           };
+          if (pick.photoKey) {
+            post.photoKey = pick.photoKey;
+            post.photoCaption = pick.photoCaption || 'Shared moment';
+            post.mediaLbl = post.photoCaption;
+          } else if (pick.videoPreview) {
+            post.videoPreview = Object.assign({ watchId: `w-dh-${nowTs}-${Math.floor(Math.random() * 9999)}` }, pick.videoPreview);
+            post.mediaLbl = pick.videoPreview.title;
+          } else {
+            post.photoKey = pickRealPhotoForPost(post);
+            post.photoCaption = 'Everyday moment';
+          }
           state.posts.unshift(post);
           let vCnt = 0;
           state.posts = state.posts.filter(p => {
@@ -11023,22 +11196,22 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         { name:'Everyday Gratitude', cat:'Wellness', tone:'nature', desc:'Small daily wins, funny moments, kind notes & uplifting check-ins.', channels:['#small-wins','#check-in'], rules:['Supportive space','Be genuine'] }
       ];
       const DAILY_HUMAN_POST_DECK = [
-        { slot:'am', cid:'c-green', cname:'Home & Garden', tone:'sunset', tags:['morning','coffee','routine'], body:'Woke up 15 minutes earlier than usual, opened the curtains, and actually drank my coffee while it was still hot. Weird how much calmer the whole morning feels.' },
-        { slot:'am', cid:'c-sky', cname:'Golden Hour Photos', tone:'sunset', tags:['walk','sunrise','freshstart'], body:'Quick brisk walk before sitting down for the day — crisp air, pastel clouds, zero rush. Highly recommend even a 5-minute step outside!' },
-        { slot:'am', cid:'c-build', cname:'Indie Builders', tone:'studio', tags:['focus','habits','today'], body:'Keeping today simple: three realistic tasks on a sticky note and nothing else. What’s the #1 thing you want to wrap up before tonight?' },
-        { slot:'am', cid:'c-sound', cname:'Beat Makers & Music', tone:'music', tags:['playlist','morning','vibes'], body:'Found an upbeat acoustic track that instantly made making breakfast feel like a movie scene. Drop your go-to morning song!' },
-        { slot:'mid', cid:'c-green', cname:'Home & Garden', tone:'nature', tags:['lunch','cooking','daily'], body:'Made a super quick toasted sandwich with leftover roasted veggies and herb mayo — honestly might be better than yesterday’s dinner.' },
-        { slot:'mid', cid:'c-build', cname:'Indie Builders', tone:'studio', tags:['progress','work','real'], body:'Tiny reminder for anyone stuck on a tricky project today: stepping away for 10 minutes usually solves it faster than staring harder.' },
-        { slot:'mid', cid:'c-sky', cname:'Golden Hour Photos', tone:'sunset', tags:['outdoors','reset','mindful'], body:'Halfway through the day check-in: unclench your jaw, drop your shoulders, drink some water. You’re doing better than you think.' },
-        { slot:'mid', cid:'c-sound', cname:'Beat Makers & Music', tone:'music', tags:['focus','lofi','music'], body:'Midday slump hit hard so I threw on instrumental funk and suddenly crossed off half my list. Music really changes everything.' },
-        { slot:'pm', cid:'c-sky', cname:'Golden Hour Photos', tone:'sunset', tags:['sunset','evening','sky'], body:'Sky turned deep peach and lavender for literally six minutes on the walk home. Had to stop everything just to take it in.' },
-        { slot:'pm', cid:'c-green', cname:'Home & Garden', tone:'nature', tags:['dinner','cozy','home'], body:'Cooking something warm with music playing in the background is still my favorite way to shake off a busy day. What’s for dinner tonight?' },
-        { slot:'pm', cid:'c-sound', cname:'Beat Makers & Music', tone:'music', tags:['chill','movies','night'], body:'Wrapping up the evening with comfy socks, tea, and a rewatch of an old favorite movie. Simple nights win every time.' },
-        { slot:'pm', cid:'c-build', cname:'Indie Builders', tone:'studio', tags:['wins','reflection','daily'], body:'Before logging off for the night: name one tiny win from today, even if it’s just replying to a friend or going for a walk.' },
-        { slot:'any', cid:'c-green', cname:'Home & Garden', tone:'nature', tags:['pets','wholesome','daily'], body:'Our dog just stared at a cardboard box for four straight minutes like it owed him an explanation. Best part of my afternoon.' },
-        { slot:'any', cid:'c-sky', cname:'Golden Hour Photos', tone:'sunset', tags:['friends','memories','real'], body:'Spontaneous catch-ups with friends always beat spending weeks trying to schedule the “perfect” hangout. Sending a quick hello to someone today!' },
-        { slot:'any', cid:'c-build', cname:'Indie Builders', tone:'studio', tags:['community','circle','chat'], body:'Just joined two new Circles this week and love seeing everyone share honest day-to-day moments instead of perfection. Makes this app feel real.' },
-        { slot:'any', cid:'c-sound', cname:'Beat Makers & Music', tone:'music', tags:['weekend','ideas','fun'], body:'Testing a new mini-habit this week: saving one photo or 20-second clip every day so the month doesn’t blur past. Who else is in?' }
+        { slot:'am', cid:'c-green', cname:'Home & Garden', tone:'cafe', photoKey:'real_friends_coffee', photoCaption:'Morning iced coffee catch-up on the patio', tags:['morning','coffee','routine'], body:'Woke up 15 minutes earlier than usual, met friends on the sunny patio, and actually drank my coffee while it was still cold. Best start to the day.' },
+        { slot:'am', cid:'c-sky', cname:'Golden Hour Photos', tone:'nature', photoKey:'daily_fun_08', photoCaption:'Morning park bike loop', tags:['walk','biking','freshstart'], body:'Quick bike ride through the park before sitting down for the day — crisp air, flowering trees, zero rush. Highly recommend even 10 minutes outside!' },
+        { slot:'am', cid:'c-build', cname:'Indie Builders', tone:'studio', photoKey:'matcha_bakery', photoCaption:'Matcha & pastry desk morning', tags:['focus','habits','today'], body:'Keeping today simple: matcha, three realistic tasks on a sticky note, and nothing else. What’s the #1 thing you want to wrap up before tonight?' },
+        { slot:'am', cid:'c-sound', cname:'Beat Makers & Music', tone:'music', videoPreview:{ thumbKey:'daily_fun_03', videoUrl:'./videos/daily_fun_reel_03.mp4', durLabel:'0:20', title:'Acoustic Morning Jam Clip' }, tags:['playlist','morning','vibes'], body:'Recorded a quick acoustic clip before breakfast — upbeat chords instantly turn a regular morning into a movie scene.' },
+        { slot:'mid', cid:'c-green', cname:'Home & Garden', tone:'cafe', photoKey:'artisan_pizza', photoCaption:'Fresh wood-fired lunch split with friends', tags:['lunch','food','daily'], body:'Grabbed a fresh artisan pizza with friends on lunch break — honestly might be better than yesterday’s dinner.' },
+        { slot:'mid', cid:'c-build', cname:'Indie Builders', tone:'studio', photoKey:'farmers_market', photoCaption:'Midday farmers market walk', tags:['progress','reset','real'], body:'Stepped away from the screen for a quick farmers market lap — fresh air and strawberries solve burnout faster than staring harder.' },
+        { slot:'mid', cid:'c-sky', cname:'Golden Hour Photos', tone:'sunset', videoPreview:{ thumbKey:'daily_fun_05', videoUrl:'./videos/daily_fun_reel_05.mp4', durLabel:'0:20', title:'Sunny Afternoon Gelato Walk' }, tags:['outdoors','reset','friends'], body:'Halfway through the day check-in: we walked down to grab waffle cones in the sun. Unclench your shoulders and take a real break!' },
+        { slot:'mid', cid:'c-sound', cname:'Beat Makers & Music', tone:'music', photoKey:'vinyl_lounge', photoCaption:'Midday vinyl & headphones session', tags:['focus','lofi','music'], body:'Midday slump hit hard so I threw on a warm record and suddenly crossed off half my list. Music really changes everything.' },
+        { slot:'pm', cid:'c-sky', cname:'Golden Hour Photos', tone:'sunset', photoKey:'sunset_rooftop', photoCaption:'Rooftop peach & lavender sunset', tags:['sunset','evening','sky'], body:'Sky turned deep peach and lavender for literally six minutes tonight. Had to step out onto the roof just to take it in.' },
+        { slot:'pm', cid:'c-green', cname:'Home & Garden', tone:'cafe', photoKey:'real_taco_kitchen', photoCaption:'Homemade street tacos for dinner', tags:['dinner','cooking','home'], body:'Cooking street tacos with music playing in the background is still my favorite way to shake off a busy day. What’s for dinner tonight?' },
+        { slot:'pm', cid:'c-sound', cname:'Beat Makers & Music', tone:'sunset', videoPreview:{ thumbKey:'daily_fun_10', videoUrl:'./videos/daily_fun_reel_10.mp4', durLabel:'0:20', title:'Twilight Beach Bonfire Night' }, tags:['bonfire','friends','night'], body:'Wrapping up the evening with blankets, toasted marshmallows, and ocean waves behind the fire. Simple nights win every time.' },
+        { slot:'pm', cid:'c-build', cname:'Indie Builders', tone:'music', photoKey:'real_park_hoops', photoCaption:'Evening pickup game at the park', tags:['wins','basketball','daily'], body:'Got outside for an hour of pickup hoops before dark — easily the biggest win of the day.' },
+        { slot:'any', cid:'c-green', cname:'Home & Garden', tone:'nature', photoKey:'real_dog_trail', photoCaption:'Golden-hour trail walk with my pup', tags:['pets','dog','daily'], body:'Our golden retriever paused on the trail to greet literally every passerby like an old best friend. Instant mood boost.' },
+        { slot:'any', cid:'c-sky', cname:'Golden Hour Photos', tone:'sunset', videoPreview:{ thumbKey:'daily_fun_02', videoUrl:'./videos/daily_fun_reel_02.mp4', durLabel:'0:20', title:'Boardwalk Sunset Skate Crew' }, tags:['friends','skating','real'], body:'Spontaneous sunset skating with friends always beats spending weeks trying to schedule the “perfect” hangout!' },
+        { slot:'any', cid:'c-build', cname:'Indie Builders', tone:'nature', photoKey:'daily_fun_09', photoCaption:'Sunny park fetch session', tags:['community','pets','chat'], body:'Love seeing everyone share honest day-to-day moments — dog park laughs, home-cooked dinners, and real friends. Makes this app feel alive.' },
+        { slot:'any', cid:'c-sound', cname:'Beat Makers & Music', tone:'sunset', videoPreview:{ thumbKey:'daily_fun_01', videoUrl:'./videos/daily_fun_reel_01.mp4', durLabel:'0:20', title:'Golden Hour Beach Run Clip' }, tags:['weekend','video','fun'], body:'Keeping a new habit this week: saving one candid photo or 20-second clip of real life every day so the month doesn’t blur past. Who else is in?' }
       ];
       const AUTO_CIRCLE_PREFIXES = ['Fresh', 'Evening', 'Weekend', 'Daily', 'Golden', 'Local', 'Chill', 'Bright'];
 
@@ -11129,7 +11302,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         state.posts.unshift(textPost);
 
         // 2. Fresh Unique Picture (alternates real photo deck & 1-of-500K procedural art)
-        const picMode = (dropIdx % 3 === 0) ? 'anim_pic' : (dropIdx % 3 === 1 ? 'photo' : 'proc_photo');
+        const picMode = (dropIdx % 2 === 0) ? 'photo' : 'daily_human';
         const picPost = spawnVirtualBotPost(true, picMode);
         if (picPost) {
           picPost.id = `tenmin-pic-${nowMs}-${Math.floor(Math.random() * 9999)}`;
@@ -11140,7 +11313,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         }
 
         // 3. Fresh Unique Video (alternates 3:00 MP4 reel synced to Watch & 1-of-500K synth-audio clip)
-        const vidMode = (dropIdx % 2 === 0) ? 'video' : 'proc_video';
+        const vidMode = 'video';
         const vidPost = spawnVirtualBotPost(true, vidMode);
         if (vidPost) {
           vidPost.id = `tenmin-vid-${nowMs}-${Math.floor(Math.random() * 9999)}`;
@@ -20634,6 +20807,7 @@ I can still help right here with **safe post ideas, homework math, unit conversi
             const _sc = document.getElementById('aiScroll');
             if (_sc && _sc.querySelectorAll('.bub').length > 1) { try { render(); } catch {} }
           }
+          if (typeof seedRealisticHumanBotPosts === 'function') seedRealisticHumanBotPosts();
           if (typeof seedDailyBotMemes === 'function') seedDailyBotMemes(3);
           syncDailyBotFeed(false);
           runCadenceChecks();
@@ -20646,12 +20820,23 @@ I can still help right here with **safe post ideas, homework math, unit conversi
       let dailySyncTimer = setInterval(() => {
         if (state.auth && state.user && document.visibilityState === 'visible') syncDailyBotFeed(false);
       }, 5 * 60 * 1000);
+      // Ensure fresh realistic human posts & daily memes are present on initial boot
+      try {
+        if (state.auth && state.user) {
+          const _rhAdded = (typeof seedRealisticHumanBotPosts === 'function') ? seedRealisticHumanBotPosts() : 0;
+          const _mmAdded = (typeof seedDailyBotMemes === 'function') ? seedDailyBotMemes(3) : 0;
+          if ((_rhAdded > 0 || _mmAdded > 0) && state.screen === 'home') render();
+        }
+      } catch {}
       // Run daily sync right after sign-in / Enter Beta too
       const _origGoDaily = go;
       go = function(next) {
+        if (next === 'home' && state.auth && state.user) {
+          try { if (typeof seedRealisticHumanBotPosts === 'function') seedRealisticHumanBotPosts(); } catch {}
+          try { if (typeof seedDailyBotMemes === 'function') seedDailyBotMemes(3); } catch {}
+        }
         _origGoDaily(next);
         if (next === 'home' && state.auth && state.user) {
-          if (typeof seedDailyBotMemes === 'function') seedDailyBotMemes(3);
           startBotNetworkPulse();
           startCadenceUiTimer();
           runCadenceChecks();
