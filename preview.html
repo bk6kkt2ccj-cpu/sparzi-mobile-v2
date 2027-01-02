@@ -3481,7 +3481,7 @@
   <div class="stage">
     <div id="frame" class="frame" role="application" aria-label="Sparzi Mobile 2.0">
       <header id="topbar" class="topbar" hidden></header>
-      <div id="demobar" class="demo-bar" hidden aria-hidden="true">BETA v5.32.0-beta.1 · Spark Engine v1.9</div>
+      <div id="demobar" class="demo-bar" hidden aria-hidden="true">BETA v5.33.0-beta.1 · Spark Engine v1.9</div>
       <div id="ptr" class="ptr" aria-live="polite" hidden><span class="ptr-pill"><span id="ptrRing" class="ptr-ring"><span id="ptrIco" class="ptr-ico" aria-hidden="true"><svg width="20" height="18" viewBox="0 0 120 104" aria-hidden="true"><defs><linearGradient id="ptrSbT" x1="0" y1="0" x2="1" y2="0.6"><stop offset="0%" stop-color="#00C6FF"/><stop offset="55%" stop-color="#0066FF"/><stop offset="100%" stop-color="#1CE84A"/></linearGradient><linearGradient id="ptrSgB" x1="0" y1="0.2" x2="1" y2="0.8"><stop offset="0%" stop-color="#0077FF"/><stop offset="50%" stop-color="#0CC43B"/><stop offset="100%" stop-color="#6BFF63"/></linearGradient></defs><path d="M92 24C80 12 46 10 27 25C16 33 17 48 31 54C42 58 63 59 73 63C66 49 48 48 42 42C37 37 44 29 59 29C71 29 83 32 90 36C96 31 95 27 92 24Z" fill="url(#ptrSbT)"/><path d="M25 78C39 92 73 94 92 78C103 68 101 52 85 46C73 41 53 41 44 37C51 52 70 53 77 60C82 65 75 74 59 74C46 74 34 70 26 65C20 71 21 75 25 78Z" fill="url(#ptrSgB)"/><path class="ptr-logo-star" d="M96 4 L99.5 16.5 L112 20 L99.5 23.5 L96 36 L92.5 23.5 L80 20 L92.5 16.5 Z"/></svg></span></span><span id="ptrTxt">Release to refresh</span></span></div>
       <main id="vp" class="vp"></main>
       <nav id="tabbar" class="tabbar" aria-label="Primary tabs" hidden></nav>
@@ -7803,9 +7803,9 @@
         draft.aud = 'friends';
       }
 
-      const APP_VERSION = '5.32.0-beta.1';
+      const APP_VERSION = '5.33.0-beta.1';
       const RELEASE_CHANNEL = 'beta';
-      const BUILD_ID = '2027.01.01-b101';
+      const BUILD_ID = '2027.01.01-b102';
       const LEGAL_PAGE_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/legal.html';
       // ---- v2.3.4 Share Demo Link, QR Code & Invite Onboarding ----
       const SHARE_SIGNUP_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html?start=signup';
@@ -8891,14 +8891,18 @@
           if (typeof state !== 'undefined' && state && state.user && typeof sierraGetProfile === 'function') {
             const pf = sierraGetProfile();
             if (pf && pf.totalSignals > 0 && pf.topTopics.length) {
-              extra = ` I’ve learned **${pf.totalSignals} signals** on your device (top vibe: **#${pf.topTopics[0]}**).`;
-              fups = ['Recommend something for me', 'What did you learn?', 'Catch me up'];
+              const ev = pf.evolution || {};
+              const shiftTxt = ev.shiftedFrom ? ` — curious to see you shifting from #${ev.shiftedFrom} toward **#${pf.topTopics[0]}**` : '';
+              extra = ` I’ve tracked **${pf.totalSignals} signals** on your device${shiftTxt} (top focus: **#${pf.topTopics[0]}**).`;
+              fups = ev.changesCount > 0
+                ? ['How have I changed?', 'Recommend something for me', 'What did you learn?']
+                : ['Recommend something for me', 'What did you learn?', 'Catch me up'];
             }
           }
         } catch {}
         return {
           id: 'ai-0', role: 'ai',
-          text: `Hey! I’m Sierra AI 5.5, your fast, youth-safe personal assistant.${extra} Ask me for ideas tailored to you, post/Reel scripts, hashtags, or what I’ve learned about you.`,
+          text: `Hey! I’m Sierra AI 6.0 — focused, creative, and genuinely curious about how your ideas evolve.${extra} What are we exploring or building next?`,
           followUps: fups,
           time: 'Now'
         };
@@ -8941,6 +8945,7 @@
         if (_frNav) { _frNav.style.setProperty('--ptr-y', '0px'); _frNav.style.setProperty('--ptr-p', '0'); }
         document.body.classList.remove('ptr-dragging', 'ptr-active');
         if (['home','watch','create','circles','my_space'].includes(next)) state.tab = next;
+        try { if (state.auth && state.user && typeof sierraTrackMoment === 'function') sierraTrackMoment('screen', next); } catch {}
         if (next !== 'messages') { state.selConv = null; chatDraftText = ''; keepChatFocus = false; if (typeof msgSelectMode !== 'undefined') { msgSelectMode = false; msgSelectedIds.clear(); } document.body.classList.remove('in-chat', 'kb-open'); }
         if (next !== 'circles') state.selCircle = null;
         if (next !== 'watch') { clearInterval(playTimer); state.playingId = null; disconnectWatchObserver(); }
@@ -8976,6 +8981,7 @@
       function openChangelog() {
         const h = document.getElementById('modalHost'); h.hidden = false;
         const items = [
+          ['v5.33.0-beta.1 Sierra AI 6.0 — Adaptive Evolution & Curious Personality', 'Sierra AI now continuously tracks how your interests, tastes, time-of-day rhythm, and favorite spaces on Sparzi change over time using recency decay, rising topic history, and rolling snapshots. Ask “How have I changed?” to see your evolution, and notice her hyper-intelligent, focused, creative, and genuinely curious perspective woven across greetings, briefings, recommendations, and follow-up questions—all strictly on-device.'],
           ['v5.32.0-beta.1 Sierra AI 5.5 Personal Intelligence & Fast Response Engine', 'Upgraded Sierra AI with an on-device Personal Knowledge Graph that learns in real time from your likes, saves, reposts, created posts, comments (Home, Watch, Circle & Profile), profile interests, app preferences, and chat needs/dislikes—all PII-filtered and strictly on-device. Added smart “Recommend something for me” and rich “What have you learned about me?” breakdowns, personalized daily briefings & follow-up chips, cached search fallbacks, tighter 600ms morph-to-reply timing, and faster 16ms adaptive word streaming.'],
           ['v5.31.6-beta.1 Matching Sender & Receiver Bubbles in Sierra AI', 'Matched both the sender (user) and receiver (Sierra AI) text bubbles—plus the morphing transition bubble—to the exact same iridescent glass color, rainbow border, text/meta styling, and active moving rainbow glow in both Dark and Light themes. Left/right alignment and tail shape keep turns easy to follow.'],
           ['v5.31.5-beta.1 Sierra AI Bubble-to-Reply Morph', 'When you send a message in Sierra AI, your glowing text bubble pulses and launches a vivid rainbow morph clone (560ms) that glides smoothly down-left, crystallizes into Sierra’s glowing thinking bubble (•••), and then blooms directly into her responding bubble — keeping your original message readable above while respecting Reduced Motion.'],
@@ -19265,20 +19271,171 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         const mem = ensureSierraMemory();
         const openTasks = mem.reminders.filter(r => !r.done).length;
         const kids = (typeof isSierraKidsModeActive === 'function') && isSierraKidsModeActive();
-        let sigCnt = 0;
-        try { sigCnt = sierraGetProfile().totalSignals || 0; } catch {}
+        let sigCnt = 0, shifts = 0;
+        try {
+          const pf = sierraGetProfile();
+          sigCnt = pf.totalSignals || 0;
+          shifts = (pf.evolution && pf.evolution.changesCount) || 0;
+        } catch {}
+        const shiftStr = shifts > 0 ? ` · ${shifts} ${shifts === 1 ? 'shift' : 'shifts'}` : '';
         if (kids && openTasks > 0) return `${openTasks} ${openTasks === 1 ? 'task' : 'tasks'} · Kids Mode (17−)`;
-        if (kids && sigCnt > 0) return `Kids Mode (17−) · Learned ${sigCnt} signals`;
+        if (kids && sigCnt > 0) return `Kids Mode (17−) · ${sigCnt} signals · Curious`;
         if (kids) return 'Kids Mode (17−) · Community Safe';
-        if (openTasks > 0 && sigCnt > 0) return `${openTasks} ${openTasks === 1 ? 'task' : 'tasks'} · ${sigCnt} signals · Fast`;
-        if (openTasks > 0) return `${openTasks} ${openTasks === 1 ? 'task' : 'tasks'} · On-device ready`;
-        if (mem.preferredName && sigCnt > 0) return `Helping ${mem.preferredName} · ${sigCnt} signals · Fast`;
-        if (mem.preferredName) return `Helping ${mem.preferredName} · On-device`;
-        if (sigCnt > 0) return `Learned ${sigCnt} signals · Fast on-device`;
-        return 'On-device · Youth-safe ready';
+        if (openTasks > 0 && sigCnt > 0) return `${openTasks} ${openTasks === 1 ? 'task' : 'tasks'} · ${sigCnt} signals · Focused`;
+        if (openTasks > 0) return `${openTasks} ${openTasks === 1 ? 'task' : 'tasks'} · Focused & ready`;
+        if (mem.preferredName && sigCnt > 0) return `Helping ${mem.preferredName} · ${sigCnt} signals${shiftStr}`;
+        if (mem.preferredName) return `Helping ${mem.preferredName} · Curious & ready`;
+        if (sigCnt > 0) return `${sigCnt} signals${shiftStr} · Curious & fast`;
+        return 'Focused · Creative · Curious';
       }
 
-      // ---- v5.32.0-beta.1 Sierra AI 5.5 — Fast Personal Knowledge Graph & Human Assistant Engine ----
+      // ---- v5.33.0-beta.1 Sierra AI 6.0 — Adaptive Evolution, Hyper-Intelligent, Focused, Creative & Curious ----
+      function sierraFreshEvolution() {
+        return {
+          snapshots: [],
+          timeHabits: { morning: 0, afternoon: 0, evening: 0, night: 0, 'late night': 0 },
+          screenHabits: { home: 0, watch: 0, create: 0, circles: 0, my_space: 0, messages: 0, spark_lens: 0, ai: 0 },
+          topicHistory: {},
+          changesCount: 0,
+          lastShift: null,
+          lastDecayAt: Date.now()
+        };
+      }
+      function sierraEnsureEvolution(sp) {
+        if (!sp.evolution || typeof sp.evolution !== 'object') sp.evolution = sierraFreshEvolution();
+        const ev = sp.evolution;
+        if (!Array.isArray(ev.snapshots)) ev.snapshots = [];
+        ev.snapshots = ev.snapshots.filter(x => x && typeof x === 'object').slice(-16);
+        if (!ev.timeHabits || typeof ev.timeHabits !== 'object') ev.timeHabits = { morning: 0, afternoon: 0, evening: 0, night: 0, 'late night': 0 };
+        if (!ev.screenHabits || typeof ev.screenHabits !== 'object') ev.screenHabits = { home: 0, watch: 0, create: 0, circles: 0, my_space: 0, messages: 0, spark_lens: 0, ai: 0 };
+        if (!ev.topicHistory || typeof ev.topicHistory !== 'object') ev.topicHistory = {};
+        if (!Number.isFinite(ev.changesCount)) ev.changesCount = 0;
+        if (!Number.isFinite(ev.lastDecayAt)) ev.lastDecayAt = Date.now();
+        return ev;
+      }
+      function sierraRunLazyDecay() {
+        const sm = ensureSierraMemory();
+        const sp = sm.profile;
+        const ev = sierraEnsureEvolution(sp);
+        const now = Date.now();
+        if ((now - ev.lastDecayAt) < 1800000) return false;
+        ev.lastDecayAt = now;
+        Object.keys(sp.learnedTopics || {}).forEach(k => {
+          const v = Number(sp.learnedTopics[k]);
+          if (!Number.isFinite(v)) { delete sp.learnedTopics[k]; return; }
+          const next = Math.round(v * 0.97 * 100) / 100;
+          if (Math.abs(next) < 0.25) delete sp.learnedTopics[k];
+          else sp.learnedTopics[k] = next;
+        });
+        Object.keys(ev.topicHistory || {}).forEach(k => {
+          const h = ev.topicHistory[k];
+          if (!h || typeof h !== 'object') { delete ev.topicHistory[k]; return; }
+          h.recentWeight = Math.round((Number(h.recentWeight) || 0) * 0.92 * 100) / 100;
+        });
+        sierraInvalidateProfile();
+        return true;
+      }
+      function sierraTrackMoment(kind, target) {
+        const sm = ensureSierraMemory();
+        const sp = sm.profile;
+        const ev = sierraEnsureEvolution(sp);
+        const dp = (typeof sierraDayPart === 'function') ? sierraDayPart() : 'afternoon';
+        ev.timeHabits[dp] = Math.min(999, (Number(ev.timeHabits[dp]) || 0) + 1);
+        if (kind === 'screen' && target && Object.prototype.hasOwnProperty.call(ev.screenHabits, target)) {
+          ev.screenHabits[target] = Math.min(999, (Number(ev.screenHabits[target]) || 0) + 1);
+        }
+        sierraRunLazyDecay();
+        if (kind === 'screen') sierraInvalidateProfile();
+      }
+      function sierraRecordTopicTouch(tok, weight = 1) {
+        const k = ai2CleanTok(tok);
+        if (!k || k.length < 2 || AI2_STOP.has(k) || AI2_UNSAFE.has(k)) return;
+        const sm = ensureSierraMemory();
+        const ev = sierraEnsureEvolution(sm.profile);
+        const now = Date.now();
+        const cur = ev.topicHistory[k];
+        if (cur && typeof cur === 'object') {
+          cur.lastSeen = now;
+          cur.count = (Number(cur.count) || 0) + 1;
+          cur.recentWeight = Math.min(100, Math.round(((Number(cur.recentWeight) || 0) + Math.max(0.5, weight)) * 100) / 100);
+        } else {
+          ev.topicHistory[k] = { firstSeen: now, lastSeen: now, count: 1, recentWeight: Math.max(1, weight) };
+        }
+        const keys = Object.keys(ev.topicHistory);
+        if (keys.length > 36) {
+          keys.sort((a, b) => (ev.topicHistory[b].lastSeen || 0) - (ev.topicHistory[a].lastSeen || 0));
+          keys.slice(36).forEach(rk => delete ev.topicHistory[rk]);
+        }
+      }
+      function sierraRecordEvolutionSnapshot(topTopics, activeTheme, totalSignals) {
+        const sm = ensureSierraMemory();
+        const ev = sierraEnsureEvolution(sm.profile);
+        const now = Date.now();
+        const prev = ev.snapshots.length ? ev.snapshots[ev.snapshots.length - 1] : null;
+        const curTop = topTopics[0] || '';
+        const prevTop = (prev && prev.topTopics && prev.topTopics[0]) || '';
+        const dp = (typeof sierraDayPart === 'function') ? sierraDayPart() : 'afternoon';
+        const sigJump = prev ? Math.abs(totalSignals - (prev.signals || 0)) >= 4 : true;
+        const topChanged = Boolean(prev && curTop && prevTop && curTop !== prevTop);
+        const themeChanged = Boolean(prev && prev.theme && activeTheme && prev.theme !== activeTheme);
+        if (!prev || topChanged || themeChanged || (sigJump && (now - (prev.at || 0)) > 10000)) {
+          if (topChanged) {
+            ev.changesCount = (Number(ev.changesCount) || 0) + 1;
+            ev.lastShift = { from: prevTop, to: curTop, at: now, reason: 'topic' };
+          } else if (themeChanged) {
+            ev.changesCount = (Number(ev.changesCount) || 0) + 1;
+            ev.lastShift = { from: `${prev.theme} theme`, to: `${activeTheme} theme`, at: now, reason: 'theme' };
+          }
+          ev.snapshots.push({ at: now, topTopics: topTopics.slice(0, 4), theme: activeTheme, period: dp, signals: totalSignals });
+          if (ev.snapshots.length > 16) ev.snapshots = ev.snapshots.slice(-16);
+        }
+      }
+      function sierraScreenLabel(k) {
+        const map = { home: 'Home Feed', watch: 'Watch & Reels', create: 'Create', circles: 'Circles', my_space: 'My Space', messages: 'Messages', spark_lens: 'Spark Lens', ai: 'Sierra AI' };
+        return map[k] || k;
+      }
+      function sierraCuriousQuestion(pf) {
+        const ev = (pf && pf.evolution) || {};
+        const t1 = (pf && pf.topTopics && pf.topTopics[0]) || 'design';
+        const t2 = (pf && pf.topTopics && pf.topTopics[1]) || 'music';
+        if (ev.shiftedFrom && ev.shiftedFrom !== t1) {
+          return sierraPick('curQ', [
+            `I noticed your focus shifting from #${ev.shiftedFrom} toward #${t1} — what sparked that new curiosity?`,
+            `Interesting evolution: #${ev.shiftedFrom} → #${t1}. Want to blend both into one creative angle?`
+          ]);
+        }
+        if (pf && pf.needs && pf.needs[0]) {
+          return sierraPick('curQ_need', [
+            `What’s the one tiny creative step that would make “${clean(pf.needs[0], 32)}” feel exciting today?`,
+            `Still focused on “${clean(pf.needs[0], 32)}”, or has a fresh idea nudged its way to the front?`
+          ]);
+        }
+        return sierraPick('curQ_gen', [
+          `What if we mixed #${t1} with something totally unexpected — what’s a wild idea you’ve been wondering about?`,
+          `Between #${t1} and #${t2}, which one gives you more creative energy right now — and why?`,
+          `What’s something new you’ve gotten curious about this week that I haven’t learned yet?`
+        ]);
+      }
+      function sierraBuildEvolutionReport() {
+        const pf = sierraGetProfile(true);
+        const ev = pf.evolution || {};
+        const nm = sierraMaybeName(0.55);
+        const nmTag = nm ? `, ${nm}` : '';
+        const lines = [];
+        lines.push(`• **Current focus**: ${pf.topTopics.length ? pf.topTopics.slice(0, 3).map(x => '#' + x).join(' · ') : 'Still mapping your first signals'}`);
+        if (ev.risingTopics && ev.risingTopics.length) lines.push(`• **Rising now**: ${ev.risingTopics.slice(0, 3).map(x => '#' + x).join(', ')}`);
+        if (ev.shiftedFrom) lines.push(`• **Shifted from**: #${ev.shiftedFrom} → **#${pf.topTopics[0] || 'new vibe'}**`);
+        if (ev.peakTime) lines.push(`• **Peak rhythm**: Most active during **${ev.peakTime}**`);
+        if (ev.favSpot) lines.push(`• **Favorite space**: **${ev.favSpot}**`);
+        lines.push(`• **Shifts observed**: ${ev.changesCount || 0} across **${ev.snapshotCount || 1}** snapshots (${pf.totalSignals} live signals)`);
+        const t1 = pf.topTopics[0] || 'design';
+        const t2 = pf.topTopics[1] || 'music';
+        return {
+          text: `Here’s how your world on Sparzi is evolving${nmTag}:\n\n${lines.join('\n')}\n\n**Creative spark**: Try combining **#${t1}** + **#${t2}** into one focused 20s Reel or poll.\n\n**Curious question**: ${sierraCuriousQuestion(pf)}`,
+          action: { type: 'use_draft', label: `Blend #${t1} + #${t2}`, draftBody: `Lately my focus has shifted toward #${t1} mixed with #${t2} — what’s a new interest you’ve picked up recently?`, tags: `${t1} ${t2} sparzi`, tone: 'cafe' },
+          followUps: ['Recommend something for me', 'What did you learn?', 'Catch me up']
+        };
+      }
       const SIERRA_PICK_LAST = {};
       function sierraPick(key, options) {
         if (!Array.isArray(options) || !options.length) return '';
@@ -19293,7 +19450,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
       function ensureSierraMemory() {
         if (!state.sierraMemory || typeof state.sierraMemory !== 'object') {
           state.sierraMemory = {
-            version: '5.5',
+            version: '6.0',
             preferredName: '',
             facts: [],
             reminders: [],
@@ -19314,15 +19471,16 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
               likedSnippets: [],
               learnedTopics: {},
               likedAuthors: {},
-              interactions: 0
+              interactions: 0,
+              evolution: sierraFreshEvolution()
             },
             location: { enabled: false, lat: null, lon: null, city: '', region: '', label: '', source: '', updatedAt: 0 }
           };
         }
         const sm = state.sierraMemory;
-        sm.version = '5.5';
+        sm.version = '6.0';
         if (!sm.profile || typeof sm.profile !== 'object') {
-          sm.profile = { likes: [], dislikes: [], needs: [], postThemes: [], commentThemes: [], likedSnippets: [], learnedTopics: {}, likedAuthors: {}, interactions: 0 };
+          sm.profile = { likes: [], dislikes: [], needs: [], postThemes: [], commentThemes: [], likedSnippets: [], learnedTopics: {}, likedAuthors: {}, interactions: 0, evolution: sierraFreshEvolution() };
         }
         const sp = sm.profile;
         ['likes', 'dislikes', 'needs', 'postThemes', 'commentThemes', 'likedSnippets'].forEach(k => {
@@ -19332,6 +19490,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         if (!sp.learnedTopics || typeof sp.learnedTopics !== 'object') sp.learnedTopics = {};
         if (!sp.likedAuthors || typeof sp.likedAuthors !== 'object') sp.likedAuthors = {};
         if (!Number.isFinite(sp.interactions)) sp.interactions = 0;
+        sierraEnsureEvolution(sp);
         if (!sm.location || typeof sm.location !== 'object') {
           sm.location = { enabled: false, lat: null, lon: null, city: '', region: '', label: '', source: '', updatedAt: 0 };
         }
@@ -19383,12 +19542,14 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         const sm = ensureSierraMemory();
         const sp = sm.profile;
         const k = String(kind || '');
+        sierraTrackMoment('signal');
         if (k === 'comment_text') {
           const txt = String(payload.text || '').trim();
           if (txt && !sierraHasPii(txt)) {
             const toks = ai2Tokenize(txt);
             toks.forEach(tok => {
               sierraBumpTopic(sp.learnedTopics, tok, 2.8);
+              sierraRecordTopicTouch(tok, 2.8);
               sierraPushUnique(sp.commentThemes, tok, 10);
             });
             sp.interactions++;
@@ -19408,7 +19569,10 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           if (item.cat) tags.push(item.cat);
           const uniq = Array.from(new Set(tags.map(ai2CleanTok).filter(t => t && t.length >= 2 && !AI2_STOP.has(t) && !AI2_UNSAFE.has(t)))).slice(0, 6);
           const w = k === 'post' ? 4.0 : k === 'save' ? 3.5 : k === 'repost' ? 3.2 : k === 'comment' ? 2.6 : k === 'like' ? 2.5 : k === 'videoPlay' ? 1.8 : (k === 'unlike' || k === 'unsave') ? -1.5 : 0.8;
-          uniq.forEach(tok => sierraBumpTopic(sp.learnedTopics, tok, w));
+          uniq.forEach(tok => {
+            sierraBumpTopic(sp.learnedTopics, tok, w);
+            if (w > 0) sierraRecordTopicTouch(tok, w);
+          });
           if (k === 'post') {
             uniq.slice(0, 3).forEach(tok => sierraPushUnique(sp.postThemes, tok, 10));
             if (item.body && !sierraHasPii(item.body)) sierraExtractImplicitLearning(item.body);
@@ -19437,7 +19601,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         if (likeM && !/^(you|sierra|it|this|that|to\s+know|what|when|if|how)\b/i.test(likeM[1].trim())) {
           const val = likeM[1].trim();
           if (sierraPushUnique(sp.likes, val, 10)) {
-            ai2Tokenize(val).forEach(tok => sierraBumpTopic(sp.learnedTopics, tok, 4.2));
+            ai2Tokenize(val).forEach(tok => { sierraBumpTopic(sp.learnedTopics, tok, 4.2); sierraRecordTopicTouch(tok, 4.2); });
             learned.push(`like:${val}`);
           }
         }
@@ -19453,7 +19617,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         if (needM && !/^(know|ask|find\s+out|see|check|tell\s+you)\b/i.test(needM[1].trim())) {
           const val = needM[1].trim();
           if (sierraPushUnique(sp.needs, val, 8)) {
-            ai2Tokenize(val).slice(0, 3).forEach(tok => sierraBumpTopic(sp.learnedTopics, tok, 2.2));
+            ai2Tokenize(val).slice(0, 3).forEach(tok => { sierraBumpTopic(sp.learnedTopics, tok, 2.2); sierraRecordTopicTouch(tok, 2.2); });
             learned.push(`need:${val}`);
           }
         }
@@ -19574,6 +19738,18 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           sp.likes.length + sp.dislikes.length + sp.needs.length +
           sm.facts.length + sm.reminders.filter(r => !r.done).length + sm.notes.length +
           ((state.sparkSearchMl && state.sparkSearchMl.totalSearches) || 0);
+        const ev = sierraEnsureEvolution(sp);
+        sierraRecordEvolutionSnapshot(topTopics, activeTheme, totalSignals);
+        const risingTopics = Object.entries(ev.topicHistory || {})
+          .filter(([k, h]) => h && Number(h.recentWeight) > 1.2 && !dislikeToks.has(k) && !AI2_UNSAFE.has(k))
+          .sort((a, b) => (Number(b[1].recentWeight) || 0) - (Number(a[1].recentWeight) || 0))
+          .slice(0, 4)
+          .map(([k]) => k);
+        const peakTimeEntry = Object.entries(ev.timeHabits || {}).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1])[0];
+        const peakTime = peakTimeEntry ? peakTimeEntry[0] : '';
+        const favScreenEntry = Object.entries(ev.screenHabits || {}).filter(([k, v]) => v > 0 && k !== 'ai').sort((a, b) => b[1] - a[1])[0];
+        const favSpot = favScreenEntry ? sierraScreenLabel(favScreenEntry[0]) : '';
+        const shiftedFrom = (ev.lastShift && ev.lastShift.reason === 'topic' && ev.lastShift.from && ev.lastShift.from !== topTopics[0]) ? ev.lastShift.from : '';
         const result = {
           topTopics,
           topAuthors,
@@ -19587,7 +19763,15 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           dislikes: sp.dislikes.slice(0, 5),
           needs: Array.from(new Set([...sp.needs, ...sm.reminders.filter(r => !r.done).map(r => r.text)])).slice(0, 5),
           preferences: prefSummary,
-          totalSignals
+          totalSignals,
+          evolution: {
+            risingTopics,
+            shiftedFrom,
+            peakTime,
+            favSpot,
+            changesCount: ev.changesCount || 0,
+            snapshotCount: ev.snapshots.length || 1
+          }
         };
         _sierraProfileCache = result;
         _sierraProfileSig = sig;
@@ -19596,28 +19780,35 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
       }
       function sierraBuildPersonalizedRec() {
         const pf = sierraGetProfile();
+        const ev = pf.evolution || {};
         const nm = sierraMaybeName(0.55);
         const nmTag = nm ? `, ${nm}` : '';
         const t1 = pf.topTopics[0] || 'sunset';
         const t2 = pf.topTopics[1] || 'music';
         const lines = [];
-        lines.push(`• **Post Idea**: Share a quick take on **#${t1}**${pf.needs[0] ? ` or check in on your goal (“${clean(pf.needs[0], 34)}”)` : ''}.`);
-        lines.push(`• **20s Reel**: Try 3 smooth clips around **#${t1}** & **#${t2}** with calm piano audio.`);
+        lines.push(`• **Creative Blend**: Mix **#${t1}** + **#${t2}** into one crisp take${pf.needs[0] ? ` (tied to your goal: “${clean(pf.needs[0], 30)}”)` : ''}.`);
+        lines.push(`• **20s Reel**: Open mid-motion with **#${t1}**, cut to **#${t2}** on beat, calm piano wrap.`);
+        if (ev.shiftedFrom || ev.peakTime) {
+          const evBits = [];
+          if (ev.shiftedFrom) evBits.push(`shifting from #${ev.shiftedFrom} → #${t1}`);
+          if (ev.peakTime) evBits.push(`peak focus in the **${ev.peakTime}**`);
+          lines.push(`• **Pattern Spotted**: ${evBits.join(' · ')}.`);
+        }
         if (pf.topAuthors.length) {
-          lines.push(`• **Creators You Vibe With**: Catch up with **${pf.topAuthors.slice(0, 2).join(' & ')}** on Home/Watch.`);
+          lines.push(`• **Creators You Vibe With**: Check **${pf.topAuthors.slice(0, 2).join(' & ')}** for fresh sparks.`);
         }
         const matchCircle = (state.circles || []).find(c => c && `${c.name} ${c.desc || ''}`.toLowerCase().includes(t1.toLowerCase())) || (state.circles || [])[0];
         if (matchCircle) {
           lines.push(`• **Circle Pick**: **${matchCircle.name}** (${matchCircle.members || 0} members) fits your vibe.`);
         }
         if (pf.dislikes.length) {
-          lines.push(`• **Filtered Out**: Skipping topics you avoid (${pf.dislikes.slice(0, 2).join(', ')}).`);
+          lines.push(`• **Filtered Out**: Skipping ${pf.dislikes.slice(0, 2).join(', ')}.`);
         }
         return {
-          text: `Picked just for you${nmTag} (from **${pf.totalSignals}** on-device signals · ~${Math.max(1, Math.round(_sierraLastPerfMs))} ms):\n\n${lines.join('\n')}`,
+          text: `Focused picks for you${nmTag} (**${pf.totalSignals}** signals · ~${Math.max(1, Math.round(_sierraLastPerfMs))} ms):\n\n${lines.join('\n')}\n\n**Curious question**: ${sierraCuriousQuestion(pf)}`,
           action: matchCircle ? { type: 'open_circle', label: `Open ${matchCircle.name}`, cid: matchCircle.id } : { type: 'open_watch', label: 'Watch 20s Reels' },
-          action2: { type: 'use_draft', label: `Draft #${t1} Post`, draftBody: `Loving the #${t1} & #${t2} vibes today — what's everyone else into right now?`, tags: `${t1} ${t2} sparzi`, tone: 'cafe' },
-          followUps: ['What did you learn?', `20s Reel about ${t1}`, 'Catch me up']
+          action2: { type: 'use_draft', label: `Draft #${t1} Post`, draftBody: `Blending #${t1} & #${t2} vibes today — what’s sparking your curiosity right now?`, tags: `${t1} ${t2} sparzi`, tone: 'cafe' },
+          followUps: ['How have I changed?', 'What did you learn?', `20s Reel about ${t1}`]
         };
       }
       function sierraName() {
@@ -19779,11 +19970,14 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         if (latestPost) lines.push(`• Fresh on Home: ${latestPost.name} posted about “${clean(latestPost.mediaLbl || latestPost.body, 40)}”`);
         try {
           const pf = sierraGetProfile();
-          if (pf.topTopics.length || pf.needs.length) {
+          const ev = pf.evolution || {};
+          if (pf.topTopics.length || pf.needs.length || ev.peakTime) {
             const parts = [];
             if (pf.topTopics.length) parts.push(`#${pf.topTopics.slice(0, 2).join(', #')}`);
-            if (pf.needs.length) parts.push(`goal: “${clean(pf.needs[0], 26)}”`);
-            lines.push(`• For you (${pf.totalSignals} signals): ${parts.join(' · ')}`);
+            if (ev.shiftedFrom) parts.push(`shifted from #${ev.shiftedFrom}`);
+            if (ev.peakTime) parts.push(`peak: ${ev.peakTime}`);
+            if (pf.needs.length) parts.push(`goal: “${clean(pf.needs[0], 24)}”`);
+            lines.push(`• Focus & evolution (${pf.totalSignals} signals): ${parts.join(' · ')}`);
           }
         } catch {}
         lines.push(`• Circles: ${(state.circles || []).length} active communities`);
@@ -19794,10 +19988,12 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
             : unreadNotifs > 0
               ? { type: 'open_notifications', label: 'Open Notifications' }
               : { type: 'open_home', label: 'Go to Home Feed' };
+        let curQ = 'What do you want to tackle first?';
+        try { curQ = sierraCuriousQuestion(sierraGetProfile()); } catch {}
         return {
-          text: `${greet}${nm ? `, ${nm}` : ''}! Here’s your quick Sparzi catch-up:\n\n${lines.join('\n')}\n\nWhat do you want to tackle first?`,
+          text: `${greet}${nm ? `, ${nm}` : ''}! Here’s your focused Sparzi briefing:\n\n${lines.join('\n')}\n\n**Curious question**: ${curQ}`,
           action,
-          followUps: openTasks.length ? ['Show my reminders', 'Write a post idea', 'Plan my day'] : ['Remind me to check in tonight', 'Write a post idea', 'Find a Circle']
+          followUps: openTasks.length ? ['Show my reminders', 'How have I changed?', 'Recommend something for me'] : ['How have I changed?', 'Recommend something for me', 'Find a Circle']
         };
       }
       const SIERRA_JOKES = [
@@ -20575,13 +20771,16 @@ I can still help right here with **safe post ideas, homework math, unit conversi
           sm.preferredName = '';
           sm.lastMood = '';
           sm.lastIntent = '';
-          sm.profile = { likes: [], dislikes: [], needs: [], postThemes: [], commentThemes: [], likedSnippets: [], learnedTopics: {}, likedAuthors: {}, interactions: 0 };
+          sm.profile = { likes: [], dislikes: [], needs: [], postThemes: [], commentThemes: [], likedSnippets: [], learnedTopics: {}, likedAuthors: {}, interactions: 0, evolution: sierraFreshEvolution() };
           sierraInvalidateProfile();
           saveSoon();
           return finish('forget_all', {
-            text: 'All wiped clean — I cleared your saved name, learned likes, needs, post/comment themes, facts, notes, and reminders. Fresh start whenever you’re ready!',
+            text: 'All wiped clean — I cleared your saved name, learned likes, needs, post/comment themes, evolution timeline, facts, notes, and reminders. Fresh start whenever you’re ready — what should we explore first?',
             followUps: ['Catch me up', 'Write a post idea']
           });
+        }
+        if (/(how have i changed|how am i changing|my evolution|what changed|track my growth|how i evolved|my growth|what shifted)/.test(t)) {
+          return finish('evolution_report', sierraBuildEvolutionReport(), { topic: pf.topTopics[0] || topTopic });
         }
         const forgetMatch = textRaw.match(/^forget\s+(?:that\s+|about\s+)?(.{2,60})$/i);
         if (forgetMatch) {
@@ -20624,10 +20823,14 @@ I can still help right here with **safe post ideas, homework math, unit conversi
               followUps: ['Recommend something for me', 'Remember I love cozy music', 'Catch me up']
             });
           }
+          const evCur = curPf.evolution || {};
+          if (evCur.risingTopics && evCur.risingTopics.length) lines.push(`• **Rising now**: ${evCur.risingTopics.slice(0, 3).map(x => '#' + x).join(', ')}`);
+          if (evCur.shiftedFrom) lines.push(`• **Shifted from**: #${evCur.shiftedFrom} → #${curPf.topTopics[0] || 'new'}`);
+          if (evCur.peakTime || evCur.favSpot) lines.push(`• **Habits**: ${[evCur.peakTime ? `peak ${evCur.peakTime}` : '', evCur.favSpot ? `favorite spot: ${evCur.favSpot}` : ''].filter(Boolean).join(' · ')}`);
           const speedTxt = _sierraLastPerfMs > 0 ? `~${Math.max(1, Math.round(_sierraLastPerfMs))} ms` : '<1 ms';
           return finish('show_memory', {
-            text: `Here’s what I’ve learned about you${nmTag} (**${curPf.totalSignals} signals** · ${speedTxt} on-device):\n\n${lines.join('\n')}\n\nSay “forget …” anytime to remove something, or “recommend something for me” to put it to work!`,
-            followUps: ['Recommend something for me', 'Show my reminders', 'Catch me up']
+            text: `Here’s what I’ve learned about you${nmTag} (**${curPf.totalSignals} signals** · ${speedTxt} on-device):\n\n${lines.join('\n')}\n\n**Curious question**: ${sierraCuriousQuestion(curPf)}`,
+            followUps: ['How have I changed?', 'Recommend something for me', 'Catch me up']
           });
         }
         if (/(recommend something|ideas for me|picked for me|for me\??$|what should i (?:post|watch|do|try|make)|suggest something|tailored to me|personalize)/.test(t)) {
@@ -21236,7 +21439,7 @@ I can still help right here with **safe post ideas, homework math, unit conversi
           const dp = sierraDayPart();
           const openCnt = sm.reminders.filter(r => !r.done).length;
           return finish('greeting', {
-            text: `${dp === 'morning' ? 'Good morning' : dp === 'afternoon' ? 'Good afternoon' : dp === 'evening' ? 'Good evening' : 'Hey'}${nm ? `, ${nm}` : ''}! I’m **Sierra AI 5.5** — your personal virtual assistant inside Sparzi.\n\nI can:\n• Catch you up on unread messages, notifications & your feed\n• Remember your name, notes, reminders & to-do list\n• Chat through your day, draft texts/posts/polls & 20s Reels\n• Search Google & Google Maps (with optional location)\n• Do math, tips, bill splits, unit conversions & countdowns\n\nWhat’s on your mind${openCnt ? ` (${openCnt} open ${openCnt === 1 ? 'task' : 'tasks'} saved)` : ''}?`,
+            text: `${dp === 'morning' ? 'Good morning' : dp === 'afternoon' ? 'Good afternoon' : dp === 'evening' ? 'Good evening' : 'Hey'}${nm ? `, ${nm}` : ''}! I’m **Sierra AI 6.0** — your personal virtual assistant inside Sparzi.\n\nI can:\n• Catch you up on unread messages, notifications & your feed\n• Remember your name, notes, reminders & to-do list\n• Chat through your day, draft texts/posts/polls & 20s Reels\n• Search Google & Google Maps (with optional location)\n• Do math, tips, bill splits, unit conversions & countdowns\n\nWhat’s on your mind${openCnt ? ` (${openCnt} open ${openCnt === 1 ? 'task' : 'tasks'} saved)` : ''}?`,
             followUps: ['Catch me up', 'Show my reminders', `Write a post about ${topTopic}`, 'Tell me a fun fact']
           });
         }
@@ -21264,15 +21467,15 @@ I can still help right here with **safe post ideas, homework math, unit conversi
           });
         }
 
-        // 29. Human Conversational Fallback + One-Tap Google Search
+        // 29. Focused, Creative & Curious Conversational Fallback + One-Tap Google Search
         return finish('fallback', {
           text: sierraPick('fb', [
-            `I’m right with you on “${clean(textRaw, 44)}”${nmTag}! I can search Google for live answers, turn it into a reminder or note, or help draft a post about it.`,
-            `Good question${nmTag} — want me to look up “${clean(textRaw, 40)}” on Google${sierraLocationLabel() ? ` near ${sierraLocationLabel()}` : ''}, save it as a note, or talk it through?`
+            `Ooh, interesting thought on “${clean(textRaw, 44)}”${nmTag}! I can dig deeper on Google, connect it creatively to **#${topTopic}**, or save it as a focused note.\n\nWhat sparked that question for you?`,
+            `Curious angle${nmTag} — want me to pull live Google results for “${clean(textRaw, 40)}”${sierraLocationLabel() ? ` near ${sierraLocationLabel()}` : ''}, turn it into a creative #${topTopic} idea, or talk it through step-by-step?`
           ]),
           action: { type: 'open_url', label: `🔍 Search Google`, url: sierraGoogleSearchUrl(textRaw, true) },
           action2: !sierraLocationLabel() && sierraIsLocalQuery(textRaw) ? { type: 'enable_location', label: '📍 Enable Location' } : { type: 'open_search', label: `Search Sparzi`, query: topTopic },
-          followUps: ['Catch me up', 'Use my location', `Write a post about ${topTopic}`, 'Tell me a joke']
+          followUps: ['How have I changed?', 'Recommend something for me', `Write a post about ${topTopic}`]
         });
       }
 
@@ -21288,7 +21491,7 @@ I can still help right here with **safe post ideas, homework math, unit conversi
             <div class="row" style="gap:9px;min-width:0;">
               ${sierraBubbleHtml(40, "sierraHdrBubble", true)}
               <div class="col" style="gap:1px;min-width:0;">
-                <strong style="font-size:14.5px;display:flex;align-items:center;gap:5px;">Sierra AI 5.5 <span class="pill p-em" style="font-size:9px;padding:1px 6px;">BETA</span></strong>
+                <strong style="font-size:14.5px;display:flex;align-items:center;gap:5px;">Sierra AI 6.0 <span class="pill p-em" style="font-size:9px;padding:1px 6px;">BETA</span></strong>
                 <span id="ai2SubHdr" class="t-m" style="font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(ai2HeaderStatus())}</span>
               </div>
             </div>
@@ -21320,7 +21523,7 @@ I can still help right here with **safe post ideas, homework math, unit conversi
           return `<div class="sierra-txt" style="white-space:pre-line;">${streaming ? '' : sierraFmtHtml(msg.text)}</div>
               ${!streaming && (msg.action || msg.action2) ? `<div class="row wrap" style="gap:6px;margin-top:8px;">${msg.action ? `<button class="btn btn-p btn-sm" data-aia="${esc(msg.id)}" type="button" style="min-height:34px;font-size:12px;">${esc(msg.action.label)}</button>` : ''}${msg.action2 ? `<button class="btn btn-s btn-sm" data-aia2="${esc(msg.id)}" type="button" style="min-height:34px;font-size:12px;">${esc(msg.action2.label)}</button>` : ''}</div>` : ''}
               <div class="sierra-chat-meta" style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
-                <span>${me ? `You • ${esc(msg.time || 'Now')}` : `Sierra AI 5.5 • on-device • ${esc(msg.time || 'Now')}`}</span>
+                <span>${me ? `You • ${esc(msg.time || 'Now')}` : `Sierra AI 6.0 • on-device • ${esc(msg.time || 'Now')}`}</span>
                 ${!me ? `<button type="button" class="sierra-copy-btn" data-aicp="${esc(msg.id)}" aria-label="Copy response">Copy</button>` : ''}
               </div>
               ${showFups ? `<div class="sierra-fups">${msg.followUps.map(f => { const rawLbl = (f && typeof f === 'object') ? String(f.label || '') : String(f || ''); const prm = (f && typeof f === 'object') ? String(f.prompt || f.label || '') : rawLbl; const lbl = (f && typeof f === 'string' && rawLbl.length > 30) ? clean(rawLbl.replace(/^Google\s+/i, '🔎 '), 28) : rawLbl; return `<button type="button" class="sierra-fup-chip" data-aif="${esc(prm)}">${esc(lbl)}</button>`; }).join('')}</div>` : ''}`;
@@ -21530,7 +21733,7 @@ I can still help right here with **safe post ideas, homework math, unit conversi
             typ = document.createElement('div');
             typ.id = 'sierraTypingRow';
             typ.className = 'sierra-typing-row';
-            typ.innerHTML = `${sierraBubbleHtml(22, '', true)}<span>Sierra AI 5.5</span><span class="sierra-dots"><i></i><i></i><i></i></span>`;
+            typ.innerHTML = `${sierraBubbleHtml(22, '', true)}<span>Sierra AI 6.0</span><span class="sierra-dots"><i></i><i></i><i></i></span>`;
             scNow.appendChild(typ);
             scrollAiBottom(true);
           }
