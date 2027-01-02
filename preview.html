@@ -3856,7 +3856,7 @@
       function captureCurrentSnapshot() {
         if (!state.user) return null;
         const myPosts = (state.posts || [])
-          .filter(p => p && p.authorId === state.user.id)
+          .filter(p => p && p.authorId === state.user.id && !socialRemotePost(p))
           .map(p => {
             if (!p.media) return p;
             if (p.media.idbKey) return Object.assign({}, p, { media: Object.assign({}, p.media, { uri: '', origUri: undefined, ephemeral: false }) });
@@ -4215,44 +4215,37 @@
           return created;
         } catch { return null; }
       }
+      let cloudFeedSeq=0;
       async function cloudPullPosts() {
-        if (!hasCloudAuth()) return 0;
+        if (!socialIsCloud()) return 0;
+        let session;
+        const seq=++cloudFeedSeq;
         try {
-          const r = await fetchWithTimeout(`${CLOUD_CFG.url}/rest/v1/posts?select=id,author_id,circle_id,body,tags,media_tone,media_label,audience,is_private,media_url,media_type,duration_sec,is_reel,created_at,profiles!posts_author_id_fkey(display_name,handle,initials,avatar_color,avatar_url)&order=created_at.desc&limit=40`, {
-            headers: cloudHeaders(Boolean(state.cloudToken))
+          session=socialSession();
+          const rows=await socialRead('posts?select=id,author_id,circle_id,body,tags,audience,is_private,created_at,profiles!posts_author_id_fkey(display_name,handle,initials,avatar_color)&order=created_at.desc&limit=40',session);
+          if(!socialCurrent(session)||seq!==cloudFeedSeq||!Array.isArray(rows)) return 0;
+          const old=(state.posts||[]).filter(socialRemotePost);
+          const byId=new Map(socialDirectory.map(u=>[u.id,u]));
+          const posts=rows.map(row=>{
+            const pr=row.profiles||{}, member=byId.get(row.author_id), nm=pr.display_name||member?.displayName||'Sparzi Member';
+            return {id:'cloud-'+row.id,cloudId:row.id,authorId:row.author_id,name:nm,handle:pr.handle||member?.handle||'member',
+              initials:pr.initials||member?.initials||nm.slice(0,2).toUpperCase(),color:pr.avatar_color||member?.color||'#16A34A',
+              cid:row.circle_id||null,body:row.body||'',tags:Array.isArray(row.tags)?row.tags:[],tone:null,mediaLbl:'',media:null,
+              time:row.created_at?new Date(row.created_at).toLocaleDateString('en-US',{month:'short',day:'numeric'}):'Cloud',
+              likes:0,liked:false,resparks:0,resparked:false,saved:false,comments:[],mine:row.author_id===session.uid,
+              visibility:row.audience||'friends',isPrivateMedia:Boolean(row.is_private),cloudBacked:true};
           });
-          if (!r.ok) return 0;
-          const rows = await r.json();
-          if (!Array.isArray(rows)) return 0;
-          const have = new Set(state.posts.map(p => p.cloudId || p.id));
-          let added = 0;
-          rows.forEach(row => {
-            if (!row || have.has(row.id)) return;
-            const pr = row.profiles || {};
-            const nm = pr.display_name || pr.handle || 'Sparzi Member';
-            state.posts.unshift({
-              id: `cloud-${row.id}`, cloudId: row.id, authorId: row.author_id,
-              name: nm, handle: pr.handle || 'member',
-              initials: pr.initials || nm.slice(0,2).toUpperCase(),
-              color: pr.avatar_color || '#16A34A',
-              cid: row.circle_id || null,
-              body: row.body || '', tags: Array.isArray(row.tags) ? row.tags : [],
-              tone: row.media_tone || null, mediaLbl: row.media_label || '',
-              avatarUrl: pr.avatar_url ? safeImgSrc(pr.avatar_url) : null,
-              media: (row.media_url && row.media_type === 'image' && safeImgSrc(row.media_url)) ? { type: 'image', uri: safeImgSrc(row.media_url), cloudUrl: row.media_url } : ((row.media_url && row.media_type === 'video' && safeVideoSrc(row.media_url)) ? { type: 'video', uri: safeVideoSrc(row.media_url), dur: row.duration_sec || null, isReel: Boolean(row.is_reel), cloudUrl: row.media_url } : null),
-              time: row.created_at ? new Date(row.created_at).toLocaleDateString('en-US', { month:'short', day:'numeric' }) : 'Cloud',
-              likes: 0, liked: false, resparks: 0, resparked: false, saved: false, comments: [],
-              mine: Boolean(state.user && row.author_id === state.user.id),
-              visibility: row.audience || 'friends',
-              isPrivateMedia: Boolean(row.is_private),
-              cloudBacked: true
-            });
-            added++;
-          });
-          if (added > 0) saveSoon();
-          return added;
-        } catch { return 0; }
+          const changed=JSON.stringify(old.map(p=>[p.cloudId,p.body,p.name]))!==JSON.stringify(posts.map(p=>[p.cloudId,p.body,p.name]));
+          state.posts=[...posts,...state.posts.filter(p=>!socialRemotePost(p))];
+          return changed?1:0;
+        } catch {
+          if(session&&socialCurrent(session)&&seq===cloudFeedSeq || !session&&socialIsCloud()) {
+            const old=state.posts.length;state.posts=state.posts.filter(p=>!socialRemotePost(p));return old!==state.posts.length?1:0;
+          }
+          return 0;
+        }
       }
+
       async function cloudPushSafetyReport(type, targetId, label, reason) {
         if (!hasCloudAuth() || !state.cloudToken || !state.user?.cloudBacked) return false;
         try {
@@ -4346,19 +4339,22 @@
         }, 20000);
       }
       async function cloudSyncAll(showToast = true) {
-        if (!hasCloudAuth() || cloudSyncBusy) return;
+        if (!hasCloudAuth() || cloudSyncBusy || !socialIsCloud()) return;
         cloudSyncBusy = true;
         try {
           if (state.cloudRefreshToken && typeof cloudRefreshSession === 'function' && !state.cloudToken) {
             await cloudRefreshSession();
           }
-          await refreshCloudProfiles();
+          if(socialIsCloud() && !socialBusy && !['people','messages','user_profile'].includes(state.screen)) await refreshCloudProfiles();
           const added = await cloudPullPosts();
           let cAdded = 0;
           if (state.screen === 'circles' && state.selCircle && state.cloudToken) {
             cAdded = await cloudPullCircleMessages(state.selCircle);
           }
-          if (state.cloudToken && state.user?.cloudBacked) await cloudPushSettings();
+          if (socialIsCloud() && ['people','messages','user_profile'].includes(state.screen) && !socialBusy) {
+            const vp=document.getElementById('vp');
+            if(vp&&document.activeElement?.id!=='socialSearchInput') renderCloudSocial(vp);
+          }
           cloudLastSyncAt = new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', second: '2-digit' });
           if (showToast) toast(added > 0 ? `Synced! Loaded ${added} new cloud post${added===1?'':'s'}.` : 'Supabase Cloud is up to date!');
           if ((added > 0 && state.screen === 'home') || (cAdded > 0 && state.screen === 'circles')) render();
@@ -5888,7 +5884,7 @@
         _saveDirty = false;
         try {
           trimStateForStorage();
-          const cleanPosts = state.posts.map(p => {
+          const cleanPosts = state.posts.filter(p=>!socialRemotePost(p)).map(p => {
             if (!p || !p.media) return p;
             if (p.media.idbKey) {
               return Object.assign({}, p, { media: Object.assign({}, p.media, { uri: '', ephemeral: false }) });
@@ -8950,7 +8946,7 @@
         document.body.classList.remove('ptr-dragging', 'ptr-active');
         if (['home','watch','create','circles','my_space'].includes(next)) state.tab = next;
         try { if (state.auth && state.user && typeof sierraTrackMoment === 'function') sierraTrackMoment('screen', next); } catch {}
-        if (next !== 'messages') { state.selConv = null; chatDraftText = ''; keepChatFocus = false; if (typeof msgSelectMode !== 'undefined') { msgSelectMode = false; msgSelectedIds.clear(); } document.body.classList.remove('in-chat', 'kb-open'); }
+        if (next !== 'messages') { if(socialIsCloud()){socialPeer='';socialDraft='';} state.selConv = null; chatDraftText = ''; keepChatFocus = false; if (typeof msgSelectMode !== 'undefined') { msgSelectMode = false; msgSelectedIds.clear(); } document.body.classList.remove('in-chat', 'kb-open'); }
         if (next !== 'circles') state.selCircle = null;
         if (next !== 'watch') { clearInterval(playTimer); state.playingId = null; disconnectWatchObserver(); }
         if (next !== 'live') { clearInterval(liveTimer); liveTimer = null; state.selLive = null; document.body.classList.remove('in-live'); }
@@ -8971,7 +8967,7 @@
         }
         if (next !== 'my_space') state.previewAsStranger = false;
         if (next !== 'people' && typeof _pqCloudTimer !== 'undefined' && _pqCloudTimer) { clearTimeout(_pqCloudTimer); _pqCloudTimer = null; }
-        if (next === 'people') {
+        if (next === 'people' && !socialIsCloud()) {
           refreshCloudProfiles(state.peopleQuery || '').then(changed => {
             if (changed && state.screen === 'people') {
               const _vpP = document.getElementById('vp');
@@ -10031,6 +10027,7 @@
       }
 
       function openShareSheet(p) {
+        if(socialRemotePost(p)){toast('Private cloud posts cannot be shared.');return;}
         if (typeof recordSparkMl === 'function' && p) recordSparkMl(p, 'share', 3.6);
         const h = document.getElementById('modalHost'); h.hidden = false;
         const shareText = `${p.name} (@${p.handle}) on Sparzi:
@@ -10149,6 +10146,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           }
           state.cloudToken = null;
           state.cloudRefreshToken = null;
+          if(state.user?.cloudBacked) socialClear();
           // 5. Reset transient UI & draft state
           try { closeModal(); } catch {}
           try { toastEl.classList.remove('chat'); document.body.classList.remove('in-chat','in-live','in-ai','kb-open'); } catch {}
@@ -10887,6 +10885,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
               const cres = await cloudLogin(h, pw);
               const pr = cres.profile;
               const nm = pr?.display_name || cres.meta?.display_name || h;
+              socialClear();
               state.cloudToken = cres.token;
               state.cloudRefreshToken = cres.refreshToken || null;
               const vault = loadVault();
@@ -10907,6 +10906,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
               requestPersistentPwaStorage();
               clearSignedOutFlag();
               state.auth = true;
+              state.settings.privateProfile=true;state.settings.privatePostsAndMedia=true;state.settings.dmPolicy='off';state.convs=[];state.friendIds=[];state.incomingFriendIds=[];state.outgoingFriendIds=[];
               loginAttempts = 0;
               startFreshVideoSession(state.user);
               if (typeof cloudSyncAll === 'function') cloudSyncAll(false);
@@ -12192,6 +12192,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         }
       }
       function spawnVirtualBotFriendRequest(silent = true) {
+        if(socialIsCloud()) return false;
         if (!isBotNetworkActive() || !state.auth || !state.user) return null;
         if (!getDailyVbotFriendReqStatus().allowed) return null;
         const pendingVbots = (state.incomingFriendIds || []).filter(id => parseVirtualBotNum(id) !== null);
@@ -13891,6 +13892,205 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
       ];
       DIRECTORY.forEach(u => { u.isBot = true; });
       let cloudProfilesCache = [];
+      // ---- Closed-adult-beta cloud social: server-authoritative, memory-only UI ----
+      let socialEpoch = 0, socialRenderSeq = 0, socialOwner = '', socialPeer = '', socialQuery = '', socialDraft = '', socialBusy = false;
+      let socialDirectory = [], socialFriends = [], socialBlocks = [], socialLoadSeq=0;
+      const socialIsCloud = () => Boolean(state.auth && state.user?.cloudBacked);
+      const socialUuid = x => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(x||''));
+      function socialRemotePost(p) { return Boolean(p && (p.cloudBacked || p.cloudId || String(p.id||'').startsWith('cloud-'))); }
+      function socialClear() {
+        socialEpoch++; socialRenderSeq++; socialOwner=''; socialPeer=''; socialQuery=''; socialDraft=''; socialBusy=false;
+        socialDirectory=[]; socialFriends=[]; socialBlocks=[]; cloudProfilesCache=[];
+        state.posts=(state.posts||[]).filter(p=>!socialRemotePost(p));
+        state.convs=[];state.friendIds=[];state.incomingFriendIds=[];state.outgoingFriendIds=[];state.blocked=[];
+      }
+      function socialSession() {
+        const uid = socialIsCloud() ? state.user.id : '';
+        if (uid !== socialOwner) { socialClear(); socialOwner=uid; }
+        if (!uid || !socialUuid(uid) || !hasCloudAuth() || !state.cloudToken) throw Error('Connect Sparzi Cloud and sign in again.');
+        return {uid,epoch:socialEpoch,token:state.cloudToken};
+      }
+      const socialCurrent = s => socialIsCloud() && state.user.id===s.uid && socialEpoch===s.epoch && Boolean(state.cloudToken);
+      async function socialApi(path,opts={},s=socialSession()) {
+        const headers={'apikey':CLOUD_CFG.anonKey,Authorization:'Bearer '+s.token,'Content-Type':'application/json',...opts.headers};
+        const r=await fetchWithTimeout(CLOUD_CFG.url+'/rest/v1/'+path,{...opts,headers},10000);
+        if(!socialCurrent(s)) throw Error('Account changed. Please refresh.');
+        if(!r.ok) throw Error(r.status===401?'Your session expired. Sign in again.':r.status===409?'A request already exists. Refresh.':'Cloud operation unavailable or not permitted.');
+        if(r.status===204) return [];
+        const data=await r.json();if(!socialCurrent(s))throw Error('Account changed. Please refresh.');return data;
+      }
+      const socialRead = (path,s) => socialApi(path,{},s);
+      async function socialWrite(path,method,body,s) {
+        const rows=await socialApi(path,{method,headers:{Prefer:'return=representation'},...(body===undefined?{}:{body:JSON.stringify(body)})},s);
+        if(!Array.isArray(rows)||rows.length!==1) throw Error('Cloud change was not confirmed. Refresh and try again.');
+        return rows[0];
+      }
+      function socialIdentity(row) {
+        return {id:row.id,displayName:row.display_name||row.handle,handle:row.handle,initials:row.initials||'SP',
+          color:row.avatar_color||'#16A34A',bio:'Approved closed beta member.',loc:'Sparzi Cloud',interests:[],
+          followers:0,sparks:0,tone:'studio',isMemberAccount:true,isBot:false,privateProfile:true,privatePostsAndMedia:true};
+      }
+      async function socialLoad(s=socialSession()) {
+        const loadSeq=++socialLoadSeq;
+        const [directory,friendRows,blockRows,settings]=await Promise.all([
+          socialApi('rpc/beta_social_directory',{method:'POST',body:'{}'},s),
+          socialRead('friendships?select=id,requester_id,addressee_id,status&limit=200',s),
+          socialRead('blocks?select=blocker_id,blocked_id&limit=200',s),
+          socialRead('user_settings?select=dm_policy,private_profile,private_posts_and_media&user_id=eq.'+s.uid,s)
+        ]);
+        if(!socialCurrent(s)||loadSeq!==socialLoadSeq||![directory,friendRows,blockRows,settings].every(Array.isArray)||settings.length!==1) throw Error('Cloud social data unavailable.');
+        socialDirectory=directory.filter(r=>socialUuid(r.id)&&r.handle).map(socialIdentity);
+        socialFriends=friendRows.filter(r=>socialUuid(r.id)&&['pending','accepted','declined'].includes(r.status)&&(r.requester_id===s.uid||r.addressee_id===s.uid));
+        socialBlocks=blockRows.filter(r=>r.blocker_id===s.uid&&socialUuid(r.blocked_id));
+        cloudProfilesCache=socialDirectory.slice();
+        // Keep legacy badge/filter inputs consistent, but never treat these as permissions.
+        const visible = new Set(socialDirectory.map(x=>x.id));
+        const counterpart=r=>r.requester_id===s.uid?r.addressee_id:r.requester_id;
+        state.friendIds=socialFriends.filter(r=>r.status==='accepted'&&visible.has(counterpart(r))).map(counterpart);
+        state.incomingFriendIds=socialFriends.filter(r=>r.status==='pending'&&r.addressee_id===s.uid&&visible.has(r.requester_id)).map(r=>r.requester_id);
+        state.outgoingFriendIds=socialFriends.filter(r=>r.status==='pending'&&r.requester_id===s.uid&&visible.has(r.addressee_id)).map(r=>r.addressee_id);
+        state.blocked=socialBlocks.map(r=>r.blocked_id);
+        state.settings.dmPolicy=settings[0].dm_policy==='off'?'off':'friends_only';
+        state.settings.privateProfile=true; state.settings.privatePostsAndMedia=true;
+        return {settings:settings[0]};
+      }
+      async function socialSetDm(value,s=socialSession()) {
+        if(!['off','friends_only'].includes(value)) throw Error('Closed beta DMs are friends-only or off.');
+        const row=await socialWrite('user_settings?user_id=eq.'+s.uid,'PATCH',{dm_policy:value},s);
+        if(row.dm_policy!==value) throw Error('Privacy setting was not confirmed.');
+        state.settings.dmPolicy=value;
+      }
+      function socialRelation(uid,self) {
+        return socialFriends.find(r=>(r.requester_id===self&&r.addressee_id===uid)||(r.addressee_id===self&&r.requester_id===uid));
+      }
+      async function socialChange(action,uid,s=socialSession()) {
+        if(!socialUuid(uid)||uid===s.uid) throw Error('Invalid member.');
+        const relation=socialRelation(uid,s.uid);
+        if(action==='unblock') {
+          await socialWrite('blocks?blocker_id=eq.'+s.uid+'&blocked_id=eq.'+uid,'DELETE',undefined,s); return;
+        }
+        if(!socialDirectory.some(p=>p.id===uid)) throw Error('Member unavailable.');
+        if(action==='block') {
+          await socialWrite('blocks','POST',{blocker_id:s.uid,blocked_id:uid},s);
+          cloudFeedSeq++;state.posts=state.posts.filter(p=>!socialRemotePost(p)||p.authorId!==uid);
+          if(socialPeer===uid){socialPeer='';socialDraft='';} return;
+        }
+        if(action==='request') {
+          if(relation?.status==='declined') await socialWrite('friendships?id=eq.'+relation.id,'DELETE',undefined,s);
+          else if(relation) throw Error('A request already exists.');
+          await socialWrite('friendships','POST',{requester_id:s.uid,addressee_id:uid,status:'pending'},s);
+        } else if(action==='accept'||action==='decline') {
+          if(relation?.status!=='pending'||relation.addressee_id!==s.uid) throw Error('No incoming request.');
+          await socialWrite('friendships?id=eq.'+relation.id+'&status=eq.pending','PATCH',{status:action==='accept'?'accepted':'declined'},s);
+        } else if(action==='remove') {
+          if(!relation) throw Error('Friendship already removed.');
+          await socialWrite('friendships?id=eq.'+relation.id,'DELETE',undefined,s);
+          cloudFeedSeq++;state.posts=state.posts.filter(p=>!socialRemotePost(p)||p.authorId!==uid);
+          if(socialPeer===uid){socialPeer='';socialDraft='';}
+        } else throw Error('Unknown operation.');
+      }
+      async function socialGetConversation(uid,s) {
+        if(!socialUuid(uid)||uid===s.uid||socialRelation(uid,s.uid)?.status!=='accepted') throw Error('Only accepted friends can message.');
+        const [a,b]=[uid,s.uid].sort();
+        const path='conversations?select=id,user_a,user_b,last_message_at&user_a=eq.'+a+'&user_b=eq.'+b;
+        let rows=await socialRead(path,s);
+        if(rows.length) return rows[0];
+        try {return await socialWrite('conversations','POST',{user_a:a,user_b:b},s);}
+        catch(err) {rows=await socialRead(path,s);if(rows.length===1)return rows[0];throw err;}
+      }
+      async function socialSend(uid,body,s) {
+        const text=String(body||'').trim();
+        if(!text||text.length>1000) throw Error('Enter 1–1000 characters.');
+        const cv=await socialGetConversation(uid,s);
+        return await socialWrite('direct_messages','POST',{conversation_id:cv.id,sender_id:s.uid,body:text},s);
+      }
+      function socialButton(action,uid,label,primary=false) {
+        return '<button type="button" class="btn '+(primary?'btn-p':'btn-s')+' btn-sm" data-social-action="'+esc(action)+'" data-social-uid="'+esc(uid)+'">'+esc(label)+'</button>';
+      }
+      function socialMemberCard(u,s,profile=false) {
+        const r=socialRelation(u.id,s.uid), accepted=r?.status==='accepted', incoming=r?.status==='pending'&&r.addressee_id===s.uid, outgoing=r?.status==='pending'&&r.requester_id===s.uid;
+        const controls=accepted?socialButton('chat',u.id,'Message',true)+socialButton('remove',u.id,'Remove friend'):incoming?socialButton('accept',u.id,'Accept',true)+socialButton('decline',u.id,'Decline'):outgoing?socialButton('remove',u.id,'Cancel request'):socialButton('request',u.id,'Send friend request',true);
+        return '<section class="card col"><div class="row"><div class="av" style="background:#1D4ED8">'+esc(u.initials)+'</div><div class="grow"><strong>'+esc(u.displayName)+'</strong><div class="t-m">@'+esc(u.handle)+'</div></div>'+(profile?'':socialButton('profile',u.id,'View'))+'</div><div class="row wrap">'+controls+socialButton('block',u.id,'Block')+socialButton('report',u.id,'Report')+'</div></section>';
+      }
+      async function renderCloudSocial(vp) {
+        let seq=++socialRenderSeq; const screen=state.screen;
+        const prior=vp.querySelector('#cloudSocialDraft'); if(prior&&screen==='messages'&&prior.dataset.peer===socialPeer&&socialOwner===state.user?.id) socialDraft=prior.value;
+        const active=document.activeElement, keepFocus=Boolean(prior&&active===prior&&prior.dataset.peer===socialPeer), cursor=keepFocus?prior.selectionStart:null;
+        const current=()=>seq===socialRenderSeq&&state.screen===screen&&socialIsCloud();
+        let s;
+        try {
+          s=socialSession();seq=++socialRenderSeq;
+          vp.innerHTML='<div class="pad"><p class="t-2">Loading private cloud social data…</p></div>';
+          await socialLoad(s);
+          if(!current()||!socialCurrent(s))return;
+          let html='<div class="pad col" style="gap:12px"><div class="card"><strong>Private Cloud Beta</strong><p class="t-m">Approved adult testers only. Friends and messages are saved to Supabase.</p><div class="row wrap"><button id="socialPeople" class="btn btn-s btn-sm">People</button><button id="socialMessages" class="btn btn-s btn-sm">Messages</button><button id="socialRefresh" class="btn btn-s btn-sm">Refresh</button></div></div><p id="socialStatus" class="t-m" role="status"></p>';
+          if(screen==='people') {
+            const matches=socialDirectory.filter(u=>u.id!==s.uid&&(!socialQuery||[u.displayName,u.handle].some(v=>String(v).toLowerCase().includes(socialQuery.toLowerCase()))));
+            html+='<form id="socialSearch" class="row"><input id="socialSearchInput" class="inp grow" aria-label="Find approved members" placeholder="Search handle or name" maxlength="48" value="'+esc(socialQuery)+'"><button class="btn btn-p btn-sm">Search</button></form>';
+            html+=matches.map(u=>socialMemberCard(u,s)).join('')||'<div class="card">No matching approved members.</div>';
+            if(socialBlocks.length)html+='<h3>Blocked members</h3>'+socialBlocks.map(b=>'<div class="card row"><span class="grow">Blocked account '+esc(b.blocked_id.slice(0,8))+'</span>'+socialButton('unblock',b.blocked_id,'Unblock')+'</div>').join('');
+          }else if(screen==='user_profile'){
+            const u=socialDirectory.find(x=>x.id===state.selProfile);
+            html+=u?socialMemberCard(u,s,true):'<div class="card">Profile unavailable or blocked.</div>';
+            if(u){
+              const rows=await socialRead('posts?select=id,body,created_at&author_id=eq.'+u.id+'&order=created_at.desc&limit=40',s);
+              html+=rows.length?rows.map(p=>'<div class="card"><p>'+esc(p.body||'')+'</p><span class="t-m">'+esc(new Date(p.created_at).toLocaleString())+'</span></div>').join(''):'<div class="card">No posts visible. Private posts require accepted friendship.</div>';
+            }
+          }else{
+            html+='<div class="card row"><div class="grow">Direct messages: '+(state.settings.dmPolicy==='off'?'Off':'Friends only')+'</div><button class="btn btn-s btn-sm" id="socialDmPolicy">'+(state.settings.dmPolicy==='off'?'Enable friends-only':'Turn DMs off')+'</button></div>';
+            const friends=socialDirectory.filter(u=>state.friendIds.includes(u.id));
+            if(state.settings.dmPolicy==='off'){socialDraft='';socialPeer='';html+='<div class="card">Messaging is turned off.</div>';}
+            else if(!socialPeer)html+=friends.map(u=>'<div class="card row"><span class="grow">'+esc(u.displayName)+' · @'+esc(u.handle)+'</span>'+socialButton('chat',u.id,'Open chat',true)+'</div>').join('')||'<div class="card">Accept a friend request before messaging.</div>';
+            else {
+              const peer=friends.find(u=>u.id===socialPeer);
+              if(!peer){socialPeer='';socialDraft='';html+='<div class="card">Chat no longer available. Refresh to see friends.</div>';}
+              else {
+                const [a,b]=[peer.id,s.uid].sort();
+                const cvs=await socialRead('conversations?select=id&user_a=eq.'+a+'&user_b=eq.'+b,s);
+                const msgs=cvs.length?await socialRead('direct_messages?select=id,sender_id,body,created_at&conversation_id=eq.'+cvs[0].id+'&order=created_at.desc,id.desc&limit=60',s):[];
+                html+='<div class="card col"><div class="row"><strong class="grow">'+esc(peer.displayName)+'</strong>'+socialButton('backchat',peer.id,'Back')+socialButton('block',peer.id,'Block')+'</div>'+
+                  (msgs.length?msgs.slice().reverse().map(m=>'<div class="card" style="border-color:'+(m.sender_id===s.uid?'var(--em)':'var(--b-sub)')+'"><strong>'+esc(m.sender_id===s.uid?'You':peer.displayName)+'</strong><p>'+esc(m.body)+'</p><small class="t-m">'+esc(new Date(m.created_at).toLocaleString())+'</small></div>').join(''):'<p class="t-m">No messages visible yet.</p>')+
+                  '<form id="socialSendForm" class="col"><textarea id="cloudSocialDraft" data-peer="'+esc(peer.id)+'" class="inp" maxlength="1000" rows="3" placeholder="Write a private message" aria-label="Private message">'+esc(socialDraft)+'</textarea><button class="btn btn-p" type="submit">Send to cloud</button></form></div>';
+              }
+            }
+          }
+          if(!current()||!socialCurrent(s))return;
+          vp.innerHTML=html+'</div>';
+          if(keepFocus&&vp.querySelector('#cloudSocialDraft')){const el=vp.querySelector('#cloudSocialDraft');el.focus();try{el.setSelectionRange(cursor,cursor);}catch{}}
+          const status=vp.querySelector('#socialStatus');
+          const operation=async fn=>{
+            if(socialBusy)return;
+            socialBusy=true;
+            const buttons=[...vp.querySelectorAll('button')];buttons.forEach(b=>b.disabled=true);
+            try{await fn();if(socialCurrent(s)){socialBusy=false;await cloudPullPosts();if(current())await renderCloudSocial(vp);}}
+            catch(e){if(current()&&status)status.textContent=e.message||'Cloud action failed. Refresh before retrying.';}
+            finally{if(socialCurrent(s))socialBusy=false;buttons.forEach(b=>b.disabled=false);}
+          };
+          vp.querySelector('#socialPeople').onclick=()=>{socialPeer='';socialDraft='';go('people');};
+          vp.querySelector('#socialMessages').onclick=()=>{socialPeer='';socialDraft='';go('messages');};
+          vp.querySelector('#socialRefresh').onclick=()=>renderCloudSocial(vp);
+          const search=vp.querySelector('#socialSearch');if(search)search.onsubmit=e=>{e.preventDefault();socialQuery=vp.querySelector('#socialSearchInput').value.trim().slice(0,48);renderCloudSocial(vp);};
+          const policy=vp.querySelector('#socialDmPolicy');if(policy)policy.onclick=()=>operation(()=>socialSetDm(state.settings.dmPolicy==='off'?'friends_only':'off',s));
+          const form=vp.querySelector('#socialSendForm');
+          if(form){const input=vp.querySelector('#cloudSocialDraft');input.oninput=()=>{socialDraft=input.value;};form.onsubmit=e=>{e.preventDefault();const body=input.value;const safety=typeof checkMessageSafety==='function'?checkMessageSafety(body):null;if(safety){status.textContent='This message was flagged by the safety filter. Please revise it.';return;}operation(async()=>{await socialSend(socialPeer,body,s);socialDraft='';input.value='';});};}
+          vp.querySelectorAll('[data-social-action]').forEach(el=>el.onclick=()=>{
+            const action=el.dataset.socialAction,uid=el.dataset.socialUid;
+            if(action==='profile'){state.selProfile=uid;go('user_profile');return;}
+            if(action==='chat'){socialPeer=uid;socialDraft='';go('messages');return;}
+            if(action==='backchat'){socialPeer='';socialDraft='';renderCloudSocial(vp);return;}
+            if(action==='report'){const u=socialDirectory.find(x=>x.id===uid);if(u)openReport('user',uid,u.displayName);return;}
+            operation(()=>socialChange(action,uid,s));
+          });
+        }catch(e){
+          if(!s)seq=socialRenderSeq;
+          if(!current())return;
+          socialDirectory=[];socialFriends=[];socialBlocks=[];cloudProfilesCache=[];state.friendIds=[];state.incomingFriendIds=[];state.outgoingFriendIds=[];
+          vp.innerHTML='<div class="pad"><div class="card col"><strong>Cloud social unavailable</strong><p class="t-m">'+esc(e.message||'Unable to contact the server.')+'</p><button id="socialRetry" class="btn btn-p">Retry</button></div></div>';
+          vp.querySelector('#socialRetry').onclick=()=>renderCloudSocial(vp);
+        }
+      }
+
+      state.posts=(state.posts||[]).filter(p=>!socialRemotePost(p));
       function mapVaultRecord(rec, keyHandle = '') {
         if (!rec || rec.deactivated) return null;
         const snap = rec && rec.snapshot;
@@ -14015,41 +14215,12 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         }
         return [...base, ...extra];
       }
-      async function refreshCloudProfiles(query = '') {
-        if (!hasCloudAuth()) return false;
-        try {
-          const cleanQ = String(query || '').trim().replace(/^@+/, '').replace(/[,()*%"'\\]/g, '').slice(0, 48);
-          const headers = { apikey: CLOUD_CFG.anonKey };
-          if (state && state.cloudToken) headers.Authorization = `Bearer ${state.cloudToken}`;
-          let url = `${CLOUD_CFG.url}/rest/v1/profiles?select=id,display_name,handle,bio,initials,avatar_color,interests,created_at&limit=200`;
-          if (cleanQ && cleanQ.length >= 2) {
-            const pat = encodeURIComponent(`*${cleanQ}*`);
-            url = `${CLOUD_CFG.url}/rest/v1/profiles?select=id,display_name,handle,bio,initials,avatar_color,interests,created_at&or=(handle.ilike.${pat},display_name.ilike.${pat},bio.ilike.${pat})&limit=100`;
-          }
-          const res = await fetchWithTimeout(url, { headers }, 8000);
-          if (!res.ok) return false;
-          const rows = await res.json();
-          if (!Array.isArray(rows)) return false;
-          const mapped = rows.filter(r => r && r.id && r.handle).map(r => ({
-            id: r.id, displayName: r.display_name || r.handle, handle: r.handle,
-            initials: r.initials || String(r.display_name || r.handle).slice(0,2).toUpperCase(),
-            color: r.avatar_color || '#16A34A', bio: r.bio || 'Sparzi Cloud member.',
-            loc: 'Sparzi Member · Cloud', interests: Array.isArray(r.interests) ? r.interests : ['Community'],
-            followers: 0, sparks: 0, tone: 'studio', coverKey: null, verified: false,
-            isBot: false, isMemberAccount: true, privateProfile: true, privatePostsAndMedia: true,
-            joined: r.created_at ? ('Joined ' + new Date(r.created_at).toLocaleDateString('en-US', { month:'short', year:'numeric' })) : 'Cloud Member'
-          }));
-          const prevSig = cloudProfilesCache.map(x => `${x.id}:${x.displayName}:${x.handle}`).join('|');
-          const merged = new Map();
-          if (cleanQ) cloudProfilesCache.forEach(u => merged.set(u.id, u));
-          mapped.forEach(u => merged.set(u.id, u));
-          cloudProfilesCache = Array.from(merged.values()).slice(0, 300);
-          const nextSig = cloudProfilesCache.map(x => `${x.id}:${x.displayName}:${x.handle}`).join('|');
-          return prevSig !== nextSig;
-        } catch {
-          return false;
-        }
+      async function refreshCloudProfiles(query='') {
+        if(!socialIsCloud()) {cloudProfilesCache=[];return false;}
+        try {const before=JSON.stringify(cloudProfilesCache);await socialLoad();return before!==JSON.stringify(cloudProfilesCache);}
+        catch {if(!['people','messages','user_profile'].includes(state.screen)){cloudProfilesCache=[];socialDirectory=[];}return false;}
       }
+
       function openUserProfile(uid) {
         if (state.user && uid === state.user.id) { go('my_space'); return; }
         state.selProfile = uid;
@@ -14099,6 +14270,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         friendTimers.push(t);
       }
       function toggleFriend(uid) {
+        if(socialIsCloud()){state.selProfile=uid;go('user_profile');return;}
         const u = findUser(uid); const nm = u ? u.displayName : 'this member';
         const _fb = document.querySelector(`[data-tf="${uid}"]`) || document.activeElement;
         if (_fb && _fb.getBoundingClientRect) {
@@ -14194,6 +14366,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         return null;
       }
       function startDmWith(uid) {
+        if(socialIsCloud()){socialPeer=uid;socialDraft='';state.selConv=null;go('messages');return;}
         const deny = canDmUser(uid);
         if (deny) { toast(deny); return; }
         let cv = state.convs.find(c => c.pid === uid);
@@ -15506,6 +15679,8 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
       }
 
       function renderPostCardHtml({ p, score, baseScore, signals, mlInfo, weights, algoName, algoCode }) {
+        if(socialRemotePost(p)) return `<article class="card col" data-pid="${esc(p.id)}"><button class="btn btn-g row" type="button" data-up="${esc(p.authorId)}"><span class="av" style="background:#1D4ED8">${esc(p.initials)}</span><span class="grow" style="text-align:left"><strong>${esc(p.name)}</strong><br><small>@${esc(p.handle)}</small></span></button><p class="t-2" style="color:var(--txt);font-size:14.5px;">${esc(p.body)}</p><div class="rb"><span class="pill p-em">Private cloud post · ${esc(p.time)}</span><button class="btn btn-g btn-sm" data-rp="${esc(p.cloudId||p.id)}" data-rpl="${esc(p.name)}'s post">Report</button></div></article>`;
+
         const w = safeSparkWeights(weights);
         const wPct = (k) => Math.round((w[k] || 0) * 100);
         const tot = p.poll ? p.poll.opts.reduce((s,o)=>s+o.v,0) : 0;
@@ -18055,6 +18230,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         return before - state.convs.length;
       }
       function rMessages(vp) {
+        if(socialIsCloud()) { renderCloudSocial(vp); return; }
         const bl=new Set(state.blocked);
         const list=state.convs.filter(c=>!bl.has(c.pid)&&(!state.msgQuery||c.name.toLowerCase().includes(state.msgQuery.toLowerCase())));
         const act=list.find(c=>c.id===state.selConv);
@@ -18643,12 +18819,13 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         vp.querySelectorAll('[data-tg]').forEach(b=>b.onclick=()=>{
           const k=b.getAttribute('data-tg');
           const turningOff = Boolean(s[k]);
+          if(socialIsCloud() && ['privateProfile','privatePostsAndMedia'].includes(k)){toast('Closed beta posts and profiles remain private.');return;}
           const applyTg = () => {
             s[k] = !s[k];
             if (k === 'privatePostsAndMedia') syncUserMediaPrivacy();
             if (k === 'botNetworkEnabled') { if (s[k]) startBotNetworkPulse(); else clearBotNetworkTimer(); }
             save(); render();
-            if (typeof cloudPushSettings === 'function' && hasCloudAuth() && state.user?.cloudBacked) cloudPushSettings();
+            // Closed-beta social settings are changed only by explicit server-confirmed actions.
             if (k === 'privateProfile') toast(s[k] ? '🔒 Your page is now Private' : 'Your page is now Public');
             else if (k === 'privatePostsAndMedia') toast(s[k] ? '🔒 Posts, photos & videos set to Private' : 'Posts, photos & videos set to Public');
             else toast('Preference updated');
@@ -18729,10 +18906,10 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         const _openPm = vp.querySelector('#openParentMonBtn'); if (_openPm) _openPm.onclick = () => openParentMonitorModal(false);
         const _setGd = vp.querySelector('#setGuideBtn'); if (_setGd) _setGd.onclick = openCommunityGuidelinesModal;
         const _setTm = vp.querySelector('#setTermsBtn'); if (_setTm) _setTm.onclick = () => openTermsModal();
-        vp.querySelectorAll('[data-dm]').forEach(b=>b.onclick=()=>{if(isParentLocked()){toast('🔒 Locked by Parent PIN');openParentMonitorModal(false);return;}s.dmPolicy=b.getAttribute('data-dm');save();render();});
+        vp.querySelectorAll('[data-dm]').forEach(b=>b.onclick=async()=>{if(isParentLocked()){toast('🔒 Locked by Parent PIN');openParentMonitorModal(false);return;}const value=b.getAttribute('data-dm');if(socialIsCloud()){try{await socialSetDm(value);toast('Cloud DM setting saved');render();}catch(e){toast(e.message);}return;}s.dmPolicy=value;save();render();});
         vp.querySelectorAll('[data-cf]').forEach(b=>b.onclick=()=>{if(isParentLocked()){toast('🔒 Locked by Parent PIN');openParentMonitorModal(false);return;}s.contentFilter=b.getAttribute('data-cf');save();render();});
         vp.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{if(isParentLocked()){toast('🔒 Locked by Parent PIN');openParentMonitorModal(false);return;}const v=b.getAttribute('data-st');s.screenTimeReminderMins=v?Number(v):null;save();render();});
-        vp.querySelectorAll('[data-ub]').forEach(b=>b.onclick=()=>{state.blocked=state.blocked.filter(x=>x!==b.getAttribute('data-ub'));save();render();});
+        vp.querySelectorAll('[data-ub]').forEach(b=>b.onclick=()=>{if(socialIsCloud()){go('people');return;}state.blocked=state.blocked.filter(x=>x!==b.getAttribute('data-ub'));save();render();});
         vp.querySelectorAll('[data-um]').forEach(b=>b.onclick=()=>{state.muted=state.muted.filter(x=>x!==b.getAttribute('data-um'));save();render();});
         const mlShuffleBtn = vp.querySelector('#mlShuffleBtn'); if (mlShuffleBtn) mlShuffleBtn.onclick = () => { startFreshVideoSession(state.user); toast(`🎲 New video order · ${getUserCustomAlgorithm(state.user).code}`); go('watch'); };
         const mlResetBtn = vp.querySelector('#mlResetBtn'); if (mlResetBtn) mlResetBtn.onclick = () => { resetSparkMl(); render(); };
@@ -18973,6 +19150,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         };
       }
       function rPeople(vp) {
+        if(socialIsCloud()) { renderCloudSocial(vp); return; }
         const bl = new Set(state.blocked);
         const fr = new Set(state.friendIds);
         const inc = new Set(state.incomingFriendIds);
@@ -19092,6 +19270,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
       }
 
       function rUserProfile(vp) {
+        if(socialIsCloud()) { renderCloudSocial(vp); return; }
         const u = findUser(state.selProfile);
         if (!u) { vp.innerHTML = `<div class="pad"><div class="card" style="text-align:center;"><p class="t-m">Profile not found.</p><button id="gf" class="btn btn-p btn-sm" type="button">Find Friends</button></div></div>`; vp.querySelector('#gf').onclick=()=>go('people'); return; }
         const isF = state.friendIds.includes(u.id);
@@ -22308,6 +22487,7 @@ I can still help right here with **safe post ideas, homework math, unit conversi
       ];
       let ptrBusy = false;
       function spawnDemoFriendRequest() {
+        if(socialIsCloud()) return;
         const bl = new Set(state.blocked);
         const fr = new Set(state.friendIds);
         const inc = new Set([...state.incomingFriendIds, ...(state.outgoingFriendIds || [])]);
@@ -23411,7 +23591,7 @@ I can still help right here with **safe post ideas, homework math, unit conversi
           runCadenceChecks();
           if (localDateKey(new Date()) !== state.dailyDate || Date.now() - (state.dailyFetchedAt || 0) > 10 * 60 * 1000) syncDailyBotFeed(false);
           if (hasCloudAuth()) { cloudSyncAll(false); startCloudLiveSync(); }
-        } else if (next === 'circles' && state.auth && state.user && hasCloudAuth()) {
+        } else if (['circles','people','messages','user_profile'].includes(next) && state.auth && state.user && hasCloudAuth()) {
           startCloudLiveSync();
         } else {
           if (typeof stopCloudLiveSync === 'function') stopCloudLiveSync();
