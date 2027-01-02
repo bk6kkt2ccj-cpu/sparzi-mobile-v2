@@ -2918,6 +2918,83 @@
         animation: none !important;
       }
     }
+    /* v5.31.4-beta.1 Sent-bubble -> Sierra responding bubble morph */
+    body.in-ai .chat-wrap {
+      position: relative;
+    }
+    #sierraMorphLayer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 8;
+    }
+    .sierra-morph-clone {
+      position: absolute;
+      box-sizing: border-box;
+      pointer-events: none;
+      border: 2px solid transparent;
+      border-radius: 22px 22px 8px 22px;
+      background-image:
+        linear-gradient(135deg, rgba(236, 72, 153, 0.92), rgba(139, 92, 246, 0.92) 38%, rgba(14, 165, 233, 0.92) 72%, rgba(16, 185, 129, 0.92)),
+        linear-gradient(90deg, #FF4D8D, #FF9F1C, #FFE047, #4EFF85, #38BDF8, #818CF8, #C084FC, #FF4D8D);
+      background-origin: padding-box, border-box;
+      background-clip: padding-box, border-box;
+      background-size: 100% 100%, 260% 100%;
+      box-shadow:
+        0 0 26px rgba(192, 132, 252, 0.48),
+        0 0 14px rgba(56, 189, 248, 0.36),
+        0 8px 22px rgba(255, 77, 141, 0.24);
+      will-change: left, top, width, height, border-radius, transform, opacity;
+      overflow: hidden;
+      animation: sierraTypingRainbowFlow 1.2s linear infinite;
+    }
+    .sierra-morph-clone::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(120deg, transparent 20%, rgba(255, 255, 255, 0.36) 50%, transparent 80%);
+      transform: translateX(-100%);
+      animation: sierraMorphSheen 0.42s ease-out forwards;
+    }
+    body.light .sierra-morph-clone {
+      background-image:
+        linear-gradient(135deg, rgba(236, 72, 153, 0.88), rgba(139, 92, 246, 0.88) 40%, rgba(14, 165, 233, 0.88) 74%, rgba(16, 185, 129, 0.88)),
+        linear-gradient(90deg, #F43F5E, #F97316, #EAB308, #22C55E, #0EA5E9, #6366F1, #A855F7, #F43F5E);
+      box-shadow:
+        0 0 22px rgba(168, 85, 247, 0.32),
+        0 0 12px rgba(14, 165, 233, 0.24),
+        0 6px 18px rgba(244, 63, 94, 0.16);
+    }
+    @keyframes sierraMorphSheen {
+      from { transform: translateX(-100%); }
+      to   { transform: translateX(100%); }
+    }
+    @keyframes sierraSendBubblePulse {
+      0%   { transform: scale(1); }
+      38%  { transform: scale(0.95) translate(-3px, 2px); }
+      100% { transform: scale(1) translate(0, 0); }
+    }
+    #aiScroll .bub.sierra-chat-me.is-sending-pulse {
+      transform-origin: 20% 85%;
+      animation: sierraUserRainbowFlow 1.8s linear infinite, sierraBubbleGlowPulse 1.5s ease-in-out infinite, sierraSendBubblePulse 0.34s cubic-bezier(0.22, 1.15, 0.36, 1) 1 !important;
+    }
+    body.light #aiScroll .bub.sierra-chat-me.is-sending-pulse {
+      animation: sierraUserRainbowFlow 1.8s linear infinite, sierraBubbleGlowPulseLight 1.5s ease-in-out infinite, sierraSendBubblePulse 0.34s cubic-bezier(0.22, 1.15, 0.36, 1) 1 !important;
+    }
+    #aiScroll .sierra-typing-row {
+      transition: opacity 0.16s ease, transform 0.22s cubic-bezier(0.22, 1.14, 0.36, 1);
+    }
+    #aiScroll .sierra-typing-row.is-morph-in {
+      opacity: 0 !important;
+      transform: scale(0.90) !important;
+    }
+    body.rm #sierraMorphLayer,
+    body.rm .sierra-morph-clone { display: none !important; }
+    @media (prefers-reduced-motion: reduce) {
+      #sierraMorphLayer,
+      .sierra-morph-clone { display: none !important; }
+    }
     /* v5.4.0-beta.1 Sierra AI 3.0 Copy button & Follow-Up chips */
     .sierra-copy-btn {
       background: rgba(255, 255, 255, 0.10); border: 1px solid rgba(255, 255, 255, 0.18);
@@ -3416,7 +3493,7 @@
   <div class="stage">
     <div id="frame" class="frame" role="application" aria-label="Sparzi Mobile 2.0">
       <header id="topbar" class="topbar" hidden></header>
-      <div id="demobar" class="demo-bar" hidden aria-hidden="true">BETA v5.31.3-beta.1 · Spark Engine v1.9</div>
+      <div id="demobar" class="demo-bar" hidden aria-hidden="true">BETA v5.31.4-beta.1 · Spark Engine v1.9</div>
       <div id="ptr" class="ptr" aria-live="polite" hidden><span class="ptr-pill"><span id="ptrRing" class="ptr-ring"><span id="ptrIco" class="ptr-ico" aria-hidden="true"><svg width="20" height="18" viewBox="0 0 120 104" aria-hidden="true"><defs><linearGradient id="ptrSbT" x1="0" y1="0" x2="1" y2="0.6"><stop offset="0%" stop-color="#00C6FF"/><stop offset="55%" stop-color="#0066FF"/><stop offset="100%" stop-color="#1CE84A"/></linearGradient><linearGradient id="ptrSgB" x1="0" y1="0.2" x2="1" y2="0.8"><stop offset="0%" stop-color="#0077FF"/><stop offset="50%" stop-color="#0CC43B"/><stop offset="100%" stop-color="#6BFF63"/></linearGradient></defs><path d="M92 24C80 12 46 10 27 25C16 33 17 48 31 54C42 58 63 59 73 63C66 49 48 48 42 42C37 37 44 29 59 29C71 29 83 32 90 36C96 31 95 27 92 24Z" fill="url(#ptrSbT)"/><path d="M25 78C39 92 73 94 92 78C103 68 101 52 85 46C73 41 53 41 44 37C51 52 70 53 77 60C82 65 75 74 59 74C46 74 34 70 26 65C20 71 21 75 25 78Z" fill="url(#ptrSgB)"/><path class="ptr-logo-star" d="M96 4 L99.5 16.5 L112 20 L99.5 23.5 L96 36 L92.5 23.5 L80 20 L92.5 16.5 Z"/></svg></span></span><span id="ptrTxt">Release to refresh</span></span></div>
       <main id="vp" class="vp"></main>
       <nav id="tabbar" class="tabbar" aria-label="Primary tabs" hidden></nav>
@@ -7738,9 +7815,9 @@
         draft.aud = 'friends';
       }
 
-      const APP_VERSION = '5.31.3-beta.1';
+      const APP_VERSION = '5.31.4-beta.1';
       const RELEASE_CHANNEL = 'beta';
-      const BUILD_ID = '2027.01.01-b97';
+      const BUILD_ID = '2027.01.01-b98';
       const LEGAL_PAGE_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/legal.html';
       // ---- v2.3.4 Share Demo Link, QR Code & Invite Onboarding ----
       const SHARE_SIGNUP_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html?start=signup';
@@ -8895,6 +8972,7 @@
       function openChangelog() {
         const h = document.getElementById('modalHost'); h.hidden = false;
         const items = [
+          ['v5.31.4-beta.1 Sierra AI Bubble-to-Reply Morph', 'When you send a message in Sierra AI, your glowing text bubble pulses and launches a luminous rainbow morph clone that glides smoothly across into Sierra’s thinking bubble and then blooms directly into her responding bubble — keeping your original message readable above while respecting Reduced Motion.'],
           ['v5.31.3-beta.1 Sierra AI Bubble-Only Moving Rainbow Glow', 'Scoped the moving rainbow glowing effect strictly to the Sierra AI text bubbles while active (removed outer screen border, header underline, Ask dock halo, and input bar rainbow ring). While listening, the latest Sierra AI bubble gently glows; while thinking, your sent prompt bubble and the typing pill glow vibrantly; while talking/streaming, the active reply bubble flows in rainbow light before calmly settling back to idle.'],
           ['v5.31.1-beta.1 Sierra AI Active Moving Rainbow Glow', 'Added a smooth GPU-composited moving rainbow glow when Sierra AI is active in Messaging (listening/typing, thinking, and talking/streaming): flowing rainbow edge aura around the chat screen, sliding rainbow header & Ask dock lines, rainbow-ringed input bar, animated rainbow typing pill, and glowing active reply bubble — fading softly back to calm when idle and respecting Reduced Motion.'],
           ['v5.31.0-beta.1 +300K 4K Media Catalog, +300K Daily Memes & 30m Photo Drops', 'Expanded the 2.2B bot network virtual catalog by +300,000 new 4K-labeled realistic human media slots (150,000 activity-matched real-motion video slots + 150,000 realistic photo slots, bringing the total catalog to 1.3M) plus +300,000 new deterministic daily funny memes. Added automatic 30-minute 4K photo drops synced to runCadenceChecks() and Sparzi Admin v1.8.0 (paused safely when backgrounded or signed out), with live countdown and one-tap Drop 4K Photo & Post 300K Meme controls in Settings.'],
@@ -18941,8 +19019,20 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
       let _ai2CorpusAt = 0;
       let _sierraStreamTimer = null;
       let _sierraActiveStream = null;
+      let _sierraMorphAnim = null;
+      let _sierraMorphTimer = null;
+      let _sierraMorphRevealTimer = null;
+      function _sierraClearMorph() {
+        if (_sierraMorphTimer) { clearTimeout(_sierraMorphTimer); _sierraMorphTimer = null; }
+        if (_sierraMorphRevealTimer) { clearTimeout(_sierraMorphRevealTimer); _sierraMorphRevealTimer = null; }
+        if (_sierraMorphAnim) { try { _sierraMorphAnim.cancel(); } catch {} _sierraMorphAnim = null; }
+        document.querySelectorAll('.sierra-morph-clone').forEach(el => el.remove());
+        document.querySelectorAll('#aiScroll .sierra-typing-row.is-morph-in').forEach(el => el.classList.remove('is-morph-in'));
+        document.querySelectorAll('#aiScroll .bub.is-sending-pulse').forEach(el => el.classList.remove('is-sending-pulse'));
+      }
       function ai2StopStream(finalize = true) {
         if (_sierraStreamTimer) { cancelAnimationFrame(_sierraStreamTimer); _sierraStreamTimer = null; }
+        _sierraClearMorph();
         if (finalize && _sierraActiveStream && _sierraActiveStream.bub && _sierraActiveStream.bub.isConnected) {
           const st = _sierraActiveStream;
           _sierraActiveStream = null;
@@ -20842,6 +20932,7 @@ I can still help right here with **safe post ideas, homework math, unit conversi
           </div>
 
           <div id="aiScroll" class="ai5-chat-box" aria-label="Ask Sierra AI Conversation"></div>
+          <div id="sierraMorphLayer" aria-hidden="true"></div>
 
           <div id="aiDock" class="ai-dock">
             <input id="aiInp" type="text" enterkeyhint="send" class="inp" value="" placeholder="Ask Sierra AI…" autocomplete="off" style="min-height:44px;border-radius:999px;font-size:16px;padding:10px 14px;flex:1;min-width:0;"/>
@@ -20936,14 +21027,36 @@ I can still help right here with **safe post ideas, homework math, unit conversi
           sc.querySelectorAll('.sierra-fups').forEach(el => el.remove());
           sc.querySelectorAll('.bub.is-active-glow').forEach(el => el.classList.remove('is-active-glow'));
           const typ = sc.querySelector('#sierraTypingRow');
+          const prevTypRect = (typ && typeof typ.getBoundingClientRect === 'function') ? typ.getBoundingClientRect() : null;
           if (typ) typ.remove();
+          _sierraClearMorph();
           const hasFups = Array.isArray(msg.followUps) && msg.followUps.length > 0;
           const full = String(msg.text || '');
-          const instant = (state.settings && state.settings.reducedMotion) || full.length < 20;
+          const reduced = Boolean((state.settings && state.settings.reducedMotion) || document.body.classList.contains('rm') || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches));
+          const instant = reduced || full.length < 20;
           sc.insertAdjacentHTML('beforeend', sierraMsgHtml(msg, instant && hasFups, !instant));
           const bub = sc.lastElementChild;
           if (!bub) return;
           bub.classList.add('is-active-glow');
+          if (!reduced && prevTypRect && prevTypRect.width > 12 && typeof bub.animate === 'function') {
+            scrollAiBottom(true);
+            const rRect = bub.getBoundingClientRect();
+            if (rRect.width > 12 && rRect.height > 12) {
+              const sx = Math.max(0.48, Math.min(0.95, prevTypRect.width / rRect.width));
+              const sy = Math.max(0.36, Math.min(0.92, prevTypRect.height / rRect.height));
+              const dx = prevTypRect.left - rRect.left;
+              const dy = prevTypRect.top - rRect.top;
+              try {
+                bub.style.transformOrigin = '0% 0%';
+                const bloom = bub.animate([
+                  { transform: `translate(${dx}px, ${dy}px) scale(${sx}, ${sy})`, borderRadius: '18px 18px 18px 6px', opacity: 0.90 },
+                  { transform: 'translate(0px, 0px) scale(1, 1)', borderRadius: '22px 22px 22px 8px', opacity: 1 }
+                ], { duration: 320, easing: 'cubic-bezier(0.22, 1.12, 0.36, 1)' });
+                bloom.onfinish = () => { bub.style.transformOrigin = ''; };
+                bloom.oncancel = () => { bub.style.transformOrigin = ''; };
+              } catch {}
+            }
+          }
           if (instant) {
             bindChatEvents(bub);
             scrollAiBottom(true);
@@ -20982,6 +21095,55 @@ I can still help right here with **safe post ideas, homework math, unit conversi
           _sierraStreamTimer = requestAnimationFrame(tick);
         };
 
+        const launchBubbleMorph = (uBub, typ) => {
+          const layer = vp.querySelector('#sierraMorphLayer');
+          if (!layer || !uBub || !typ || typeof uBub.animate !== 'function') return false;
+          const reduced = Boolean((state.settings && state.settings.reducedMotion) || document.body.classList.contains('rm') || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches));
+          if (reduced) return false;
+          const lRect = layer.getBoundingClientRect();
+          const uRect = uBub.getBoundingClientRect();
+          const tRect = typ.getBoundingClientRect();
+          if (lRect.width < 20 || uRect.width < 12 || tRect.width < 12) return false;
+          _sierraClearMorph();
+          uBub.classList.add('is-sending-pulse');
+          typ.classList.add('is-morph-in');
+          const uLeft = uRect.left - lRect.left, uTop = uRect.top - lRect.top;
+          const tLeft = tRect.left - lRect.left, tTop = tRect.top - lRect.top;
+          const midLeft = (uLeft + tLeft) * 0.5 - 6;
+          const midTop = (uTop + tTop) * 0.5 - 6;
+          const midW = Math.max(tRect.width, (uRect.width + tRect.width) * 0.46);
+          const midH = Math.max(36, (uRect.height + tRect.height) * 0.46);
+          const clone = document.createElement('div');
+          clone.className = 'sierra-morph-clone';
+          clone.style.left = `${uLeft}px`;
+          clone.style.top = `${uTop}px`;
+          clone.style.width = `${uRect.width}px`;
+          clone.style.height = `${uRect.height}px`;
+          layer.appendChild(clone);
+          const anim = clone.animate([
+            { left: `${uLeft}px`, top: `${uTop}px`, width: `${uRect.width}px`, height: `${uRect.height}px`, borderRadius: '22px 22px 8px 22px', opacity: 0.96, transform: 'scale(1)' },
+            { left: `${midLeft}px`, top: `${midTop}px`, width: `${midW}px`, height: `${midH}px`, borderRadius: '22px 22px 22px 22px', opacity: 1, transform: 'scale(0.96)' },
+            { left: `${tLeft}px`, top: `${tTop}px`, width: `${tRect.width}px`, height: `${tRect.height}px`, borderRadius: '18px 18px 18px 6px', opacity: 0.94, transform: 'scale(1.03)' },
+            { left: `${tLeft}px`, top: `${tTop}px`, width: `${tRect.width}px`, height: `${tRect.height}px`, borderRadius: '18px 18px 18px 6px', opacity: 0, transform: 'scale(1)' }
+          ], { duration: 420, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' });
+          _sierraMorphAnim = anim;
+          _sierraMorphRevealTimer = setTimeout(() => {
+            _sierraMorphRevealTimer = null;
+            if (typ && typ.isConnected) typ.classList.remove('is-morph-in');
+          }, 300);
+          const done = () => {
+            if (_sierraMorphAnim === anim) _sierraMorphAnim = null;
+            if (_sierraMorphTimer) { clearTimeout(_sierraMorphTimer); _sierraMorphTimer = null; }
+            if (clone.isConnected) clone.remove();
+            if (typ && typ.isConnected) typ.classList.remove('is-morph-in');
+            if (uBub && uBub.isConnected) uBub.classList.remove('is-sending-pulse');
+          };
+          anim.onfinish = done;
+          anim.oncancel = done;
+          _sierraMorphTimer = setTimeout(done, 520);
+          return true;
+        };
+
         const sendPrompt = (txt) => {
           const val = clean(txt, 320); if (!val) return;
           ai2StopStream(true);
@@ -20990,14 +21152,16 @@ I can still help right here with **safe post ideas, homework math, unit conversi
           const uMsg = { id: `ai-u-${Date.now()}`, role: 'user', text: val, time: 'Just now' };
           list.push(uMsg);
           const inp = vp.querySelector('#aiInp'); if (inp) inp.value = '';
+          let uBub = null, typ = null;
           const scNow = vp.querySelector('#aiScroll');
           if (scNow) {
             scNow.querySelectorAll('.sierra-fups').forEach(el => el.remove());
             scNow.querySelectorAll('.bub.is-active-glow').forEach(el => el.classList.remove('is-active-glow'));
             const oldTyp = scNow.querySelector('#sierraTypingRow'); if (oldTyp) oldTyp.remove();
             scNow.insertAdjacentHTML('beforeend', sierraMsgHtml(uMsg, false, false));
+            uBub = scNow.lastElementChild;
             while (scNow.children.length > 42) scNow.firstElementChild.remove();
-            const typ = document.createElement('div');
+            typ = document.createElement('div');
             typ.id = 'sierraTypingRow';
             typ.className = 'sierra-typing-row';
             typ.innerHTML = `${sierraBubbleHtml(22, '', true)}<span>Sierra AI 5.0</span><span class="sierra-dots"><i></i><i></i><i></i></span>`;
@@ -21005,7 +21169,8 @@ I can still help right here with **safe post ideas, homework math, unit conversi
             scrollAiBottom(true);
           }
           setSierraBubbleState('thinking');
-          const delayMs = (state.settings && state.settings.reducedMotion) ? 0 : 110;
+          const morphed = launchBubbleMorph(uBub, typ);
+          const delayMs = (state.settings && state.settings.reducedMotion) ? 0 : (morphed ? 540 : 140);
           sierraReplyTimer = setTimeout(() => {
             sierraReplyTimer = null;
             let repObj;
