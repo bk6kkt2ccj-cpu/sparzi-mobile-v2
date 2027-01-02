@@ -10,8 +10,8 @@
   "latestReleaseNotes": "v5.31.3-beta.1: Scoped the moving rainbow glowing effect strictly to the Sierra AI text bubbles while active (removed outer screen border, header underline, Ask dock halo, and input bar rainbow ring).",
   "channel": "beta",
   "version": "5.31.3-beta.1",
-  "updatedAt": "2027-01-02T00:43:36Z",
-  "latestVersion": "5.31.4-beta.1",
-  "buildId": "2027.01.01-b98",
-  "notes": "Sierra AI sent-bubble morph into thinking and responding bubble."
+  "updatedAt": "2027-01-02T00:46:03Z",
+  "latestVersion": "5.31.5-beta.1",
+  "buildId": "2027.01.01-b99",
+  "notes": "Polished Sierra AI sent-bubble morph vibrancy and timing."
 }
