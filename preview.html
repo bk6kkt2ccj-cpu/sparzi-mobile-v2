@@ -8892,7 +8892,7 @@
             const pf = sierraGetProfile();
             if (pf && pf.totalSignals > 0 && pf.topTopics.length) {
               extra = ` I’ve learned **${pf.totalSignals} signals** on your device (top vibe: **#${pf.topTopics[0]}**).`;
-              fups = ['Recommend something for me', 'What have you learned about me?', 'Catch me up'];
+              fups = ['Recommend something for me', 'What did you learn?', 'Catch me up'];
             }
           }
         } catch {}
@@ -19617,7 +19617,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           text: `Picked just for you${nmTag} (from **${pf.totalSignals}** on-device signals · ~${Math.max(1, Math.round(_sierraLastPerfMs))} ms):\n\n${lines.join('\n')}`,
           action: matchCircle ? { type: 'open_circle', label: `Open ${matchCircle.name}`, cid: matchCircle.id } : { type: 'open_watch', label: 'Watch 20s Reels' },
           action2: { type: 'use_draft', label: `Draft #${t1} Post`, draftBody: `Loving the #${t1} & #${t2} vibes today — what's everyone else into right now?`, tags: `${t1} ${t2} sparzi`, tone: 'cafe' },
-          followUps: ['What have you learned about me?', `20s Reel about ${t1}`, 'Catch me up']
+          followUps: ['What did you learn?', `20s Reel about ${t1}`, 'Catch me up']
         };
       }
       function sierraName() {
@@ -20601,7 +20601,7 @@ I can still help right here with **safe post ideas, homework math, unit conversi
             text: removed > 0
               ? `Done — I forgot anything matching “${clean(needle, 32)}” (${removed} ${removed === 1 ? 'item' : 'items'} removed).`
               : `I didn’t have anything saved matching “${clean(needle, 32)}”. Want to see what I know about you instead?`,
-            followUps: ['What have you learned about me?', 'Show my reminders']
+            followUps: ['What did you learn?', 'Show my reminders']
           });
         }
         if (/(what do you remember|what have you learned|what did you learn|my memory|what do you know about me|saved facts|my profile|my interests|learn about me)/.test(t)) {
