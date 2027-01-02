@@ -3481,7 +3481,7 @@
   <div class="stage">
     <div id="frame" class="frame" role="application" aria-label="Sparzi Mobile 2.0">
       <header id="topbar" class="topbar" hidden></header>
-      <div id="demobar" class="demo-bar" hidden aria-hidden="true">BETA v5.34.1-beta.1 · Spark Engine v1.9</div>
+      <div id="demobar" class="demo-bar" hidden aria-hidden="true">BETA v5.34.2-beta.1 · Spark Engine v1.9</div>
       <div id="ptr" class="ptr" aria-live="polite" hidden><span class="ptr-pill"><span id="ptrRing" class="ptr-ring"><span id="ptrIco" class="ptr-ico" aria-hidden="true"><svg width="20" height="18" viewBox="0 0 120 104" aria-hidden="true"><defs><linearGradient id="ptrSbT" x1="0" y1="0" x2="1" y2="0.6"><stop offset="0%" stop-color="#00C6FF"/><stop offset="55%" stop-color="#0066FF"/><stop offset="100%" stop-color="#1CE84A"/></linearGradient><linearGradient id="ptrSgB" x1="0" y1="0.2" x2="1" y2="0.8"><stop offset="0%" stop-color="#0077FF"/><stop offset="50%" stop-color="#0CC43B"/><stop offset="100%" stop-color="#6BFF63"/></linearGradient></defs><path d="M92 24C80 12 46 10 27 25C16 33 17 48 31 54C42 58 63 59 73 63C66 49 48 48 42 42C37 37 44 29 59 29C71 29 83 32 90 36C96 31 95 27 92 24Z" fill="url(#ptrSbT)"/><path d="M25 78C39 92 73 94 92 78C103 68 101 52 85 46C73 41 53 41 44 37C51 52 70 53 77 60C82 65 75 74 59 74C46 74 34 70 26 65C20 71 21 75 25 78Z" fill="url(#ptrSgB)"/><path class="ptr-logo-star" d="M96 4 L99.5 16.5 L112 20 L99.5 23.5 L96 36 L92.5 23.5 L80 20 L92.5 16.5 Z"/></svg></span></span><span id="ptrTxt">Release to refresh</span></span></div>
       <main id="vp" class="vp"></main>
       <nav id="tabbar" class="tabbar" aria-label="Primary tabs" hidden></nav>
@@ -7803,9 +7803,9 @@
         draft.aud = 'friends';
       }
 
-      const APP_VERSION = '5.34.1-beta.1';
+      const APP_VERSION = '5.34.2-beta.1';
       const RELEASE_CHANNEL = 'beta';
-      const BUILD_ID = '2027.01.01-b104';
+      const BUILD_ID = '2027.01.01-b105';
       const LEGAL_PAGE_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/legal.html';
       // ---- v2.3.4 Share Demo Link, QR Code & Invite Onboarding ----
       const SHARE_SIGNUP_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html?start=signup';
@@ -8966,7 +8966,24 @@
           disconnectFeedObservers();
         }
         if (next !== 'my_space') state.previewAsStranger = false;
-        if (next === 'people') refreshCloudProfiles();
+        if (next !== 'people' && typeof _pqCloudTimer !== 'undefined' && _pqCloudTimer) { clearTimeout(_pqCloudTimer); _pqCloudTimer = null; }
+        if (next === 'people') {
+          refreshCloudProfiles(state.peopleQuery || '').then(changed => {
+            if (changed && state.screen === 'people') {
+              const _vpP = document.getElementById('vp');
+              if (_vpP) {
+                const _active = document.activeElement;
+                const _isPq = _active && _active.id === 'pq';
+                const _pos = _isPq ? (_active.selectionStart || 0) : 0;
+                rPeople(_vpP);
+                if (_isPq) {
+                  const _el = _vpP.querySelector('#pq');
+                  if (_el) { _el.focus(); try { _el.setSelectionRange(_pos, _pos); } catch {} }
+                }
+              }
+            }
+          }).catch(() => {});
+        }
         if (next === 'ai' || (next === 'live' && state.selLive) || (next === 'messages' && state.selConv)) {
           toastEl.hidden = true;
           clearTimeout(toastTimer);
@@ -8981,6 +8998,7 @@
       function openChangelog() {
         const h = document.getElementById('modalHost'); h.hidden = false;
         const items = [
+          ['v5.34.2-beta.1 Find Real Accounts + Bots & Cloud Directory Sync', 'Fixed Find Friends & Bots so real member accounts always appear ahead of bots (never hidden or sliced off), added dotless/underscoreless @handle and account ID matching, skipped random virtual bots during targeted searches, added debounced live Supabase directory search + auto re-render when cloud profiles load, and added a direct Connect Cloud Sync notice when Cloud Sync is not yet connected on a device with no other local accounts.'],
           ['v5.34.1-beta.1 Find Friends & Bots — Clean Sierra AI Search Engine', 'Removed the separate AI Search toggle, banner, scope pills, suggestion chips, % Match badges, and reason boxes from Find Friends & Bots for a cleaner, faster layout. The standard search bar is now powered directly by the Sierra AI search engine under the hood—matching both real members and AI bots by name, @handle, interest, vibe, synonyms, and online status automatically.'],
           ['v5.34.0-beta.1 AI Search for Find Friends & Bots', 'Enabled Sierra AI Search directly inside Find Friends & Bots for both real members/users and AI bots (including the 2.2B simulated bot catalog). Matches natural-language vibes, synonyms (creative, cozy, outdoors, music, tech, pets & more), online presence, and your evolving Sierra AI 6.0 profile—with scope filters (All / Users / Bots), % Match badges, 1-line reasons, and a direct “Find friends” handoff from Sierra AI chat.'],
           ['v5.33.0-beta.1 Sierra AI 6.0 — Adaptive Evolution & Curious Personality', 'Sierra AI now continuously tracks how your interests, tastes, time-of-day rhythm, and favorite spaces on Sparzi change over time using recency decay, rising topic history, and rolling snapshots. Ask “How have I changed?” to see your evolution, and notice her hyper-intelligent, focused, creative, and genuinely curious perspective woven across greetings, briefings, recommendations, and follow-up questions—all strictly on-device.'],
@@ -13869,25 +13887,29 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
       ];
       DIRECTORY.forEach(u => { u.isBot = true; });
       let cloudProfilesCache = [];
-      function mapVaultRecord(rec) {
+      function mapVaultRecord(rec, keyHandle = '') {
         if (!rec || rec.deactivated) return null;
         const snap = rec && rec.snapshot;
-        const u = snap && snap.user;
-        if (!u || !u.id || u.deactivated) return null;
-        const postsCount = Array.isArray(snap.myPosts) ? snap.myPosts.length : 0;
-        const st = snap.settings || {};
+        const u = (snap && snap.user) || {};
+        if (u.deactivated) return null;
+        const h = String(u.handle || rec.handle || keyHandle || '').trim();
+        const uid = u.id || (h ? `local-${h.toLowerCase()}` : '');
+        if (!uid && !h) return null;
+        const dName = u.displayName || rec.displayName || h || 'Sparzi Member';
+        const postsCount = (snap && Array.isArray(snap.myPosts)) ? snap.myPosts.length : 0;
+        const st = (snap && snap.settings) || {};
         return {
-          id: u.id,
-          displayName: u.displayName || rec.handle,
-          handle: u.handle || rec.handle,
-          initials: u.initials || String(u.displayName || rec.handle).slice(0,2).toUpperCase(),
+          id: uid,
+          displayName: dName,
+          handle: h,
+          initials: u.initials || String(dName).slice(0,2).toUpperCase(),
           color: u.avatarColor || '#16A34A',
           avatarUrl: u.avatarUrl || null,
           coverUrl: u.coverUrl || null,
           bio: u.bio || 'Sparzi member.',
           loc: u.cloudBacked ? 'Sparzi Member · Cloud' : 'Sparzi Member · On This Device',
           interests: Array.isArray(u.interests) && u.interests.length ? u.interests : ['Community'],
-          followers: Array.isArray(snap.friendIds) ? snap.friendIds.length : 0,
+          followers: (snap && Array.isArray(snap.friendIds)) ? snap.friendIds.length : 0,
           sparks: postsCount,
           tone: 'studio',
           coverKey: null,
@@ -13902,7 +13924,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
       function getVaultMemberById(id) {
         const v = loadVault();
         for (const h of Object.keys(v)) {
-          const m = mapVaultRecord(v[h]);
+          const m = mapVaultRecord(v[h], h);
           if (m && m.id === id) return m;
         }
         return null;
@@ -13921,7 +13943,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         };
         // 1. Registered Member accounts from encrypted vault
         const v = loadVault();
-        Object.keys(v).forEach(h => add(mapVaultRecord(v[h])));
+        Object.keys(v).forEach(h => add(mapVaultRecord(v[h], h)));
         // 2. Cached Supabase cloud profiles (when cloud auth connected)
         (cloudProfilesCache || []).forEach(add);
         // 3. Built-in Demo Bots
@@ -13989,26 +14011,40 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         }
         return [...base, ...extra];
       }
-      async function refreshCloudProfiles() {
-        if (!hasCloudAuth()) return;
+      async function refreshCloudProfiles(query = '') {
+        if (!hasCloudAuth()) return false;
         try {
-          const res = await fetch(`${CLOUD_CFG.url}/rest/v1/profiles?select=id,display_name,handle,bio,initials,avatar_color,interests,created_at&limit=100`, {
-            headers: { apikey: CLOUD_CFG.anonKey }
-          });
-          if (!res.ok) return;
-          const rows = await res.json();
-          if (Array.isArray(rows)) {
-            cloudProfilesCache = rows.map(r => ({
-              id: r.id, displayName: r.display_name || r.handle, handle: r.handle,
-              initials: r.initials || String(r.display_name || r.handle).slice(0,2).toUpperCase(),
-              color: r.avatar_color || '#16A34A', bio: r.bio || 'Sparzi Cloud member.',
-              loc: 'Sparzi Member · Cloud', interests: Array.isArray(r.interests) ? r.interests : ['Community'],
-              followers: 0, sparks: 0, tone: 'studio', coverKey: null, verified: false,
-              isBot: false, isMemberAccount: true, privateProfile: true, privatePostsAndMedia: true,
-              joined: r.created_at ? ('Joined ' + new Date(r.created_at).toLocaleDateString('en-US', { month:'short', year:'numeric' })) : 'Cloud Member'
-            }));
+          const cleanQ = String(query || '').trim().replace(/^@+/, '').replace(/[,()*%"'\\]/g, '').slice(0, 48);
+          const headers = { apikey: CLOUD_CFG.anonKey };
+          if (state && state.cloudToken) headers.Authorization = `Bearer ${state.cloudToken}`;
+          let url = `${CLOUD_CFG.url}/rest/v1/profiles?select=id,display_name,handle,bio,initials,avatar_color,interests,created_at&limit=200`;
+          if (cleanQ && cleanQ.length >= 2) {
+            const pat = encodeURIComponent(`*${cleanQ}*`);
+            url = `${CLOUD_CFG.url}/rest/v1/profiles?select=id,display_name,handle,bio,initials,avatar_color,interests,created_at&or=(handle.ilike.${pat},display_name.ilike.${pat},bio.ilike.${pat})&limit=100`;
           }
-        } catch {}
+          const res = await fetchWithTimeout(url, { headers }, 8000);
+          if (!res.ok) return false;
+          const rows = await res.json();
+          if (!Array.isArray(rows)) return false;
+          const mapped = rows.filter(r => r && r.id && r.handle).map(r => ({
+            id: r.id, displayName: r.display_name || r.handle, handle: r.handle,
+            initials: r.initials || String(r.display_name || r.handle).slice(0,2).toUpperCase(),
+            color: r.avatar_color || '#16A34A', bio: r.bio || 'Sparzi Cloud member.',
+            loc: 'Sparzi Member · Cloud', interests: Array.isArray(r.interests) ? r.interests : ['Community'],
+            followers: 0, sparks: 0, tone: 'studio', coverKey: null, verified: false,
+            isBot: false, isMemberAccount: true, privateProfile: true, privatePostsAndMedia: true,
+            joined: r.created_at ? ('Joined ' + new Date(r.created_at).toLocaleDateString('en-US', { month:'short', year:'numeric' })) : 'Cloud Member'
+          }));
+          const prevSig = cloudProfilesCache.map(x => `${x.id}:${x.displayName}:${x.handle}`).join('|');
+          const merged = new Map();
+          if (cleanQ) cloudProfilesCache.forEach(u => merged.set(u.id, u));
+          mapped.forEach(u => merged.set(u.id, u));
+          cloudProfilesCache = Array.from(merged.values()).slice(0, 300);
+          const nextSig = cloudProfilesCache.map(x => `${x.id}:${x.displayName}:${x.handle}`).join('|');
+          return prevSig !== nextSig;
+        } catch {
+          return false;
+        }
       }
       function openUserProfile(uid) {
         if (state.user && uid === state.user.id) { go('my_space'); return; }
@@ -18769,6 +18805,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         pets: ['dog', 'cat', 'puppy', 'kitten', 'animal', 'retriever', 'trail'],
         fitness: ['workout', 'run', 'running', 'hike', 'hiking', 'wellness', 'park', 'hoops', 'sports']
       };
+      let _pqCloudTimer = null;
       function sierraAiSearchPeople(qRaw, tab = 'all', scope = 'all') {
         const _t0 = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
         const bl = new Set(state.blocked || []);
@@ -18777,13 +18814,15 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         const out = new Set(state.outgoingFriendIds || []);
         const meId = state.user?.id;
         const meHandle = String(state.user?.handle || '').toLowerCase();
+        const normCompact = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
         const q = String(qRaw || '').trim();
         const qLow = q.toLowerCase().replace(/^@+/, '');
+        const qCompact = normCompact(qLow);
         const wantExactId = qLow.match(/^(?:#|vbot-?)(\d{1,7})$/);
-        const wantUsers = /\b(member|members|user|users|real people|human|humans|person|people)\b/.test(qLow) && !/\b(bot|bots|ai)\b/.test(qLow);
-        const wantBots = /\b(bot|bots|ai|virtual|automated)\b/.test(qLow) && !/\b(member|members|real people|human|humans)\b/.test(qLow);
+        const wantUsers = /\b(member|members|user|users|account|accounts|real people|human|humans|person|people)\b/.test(qLow) && !/\b(bot|bots|ai)\b/.test(qLow);
+        const wantBots = /\b(bot|bots|ai|virtual|automated)\b/.test(qLow) && !/\b(member|members|user|users|account|accounts|real people|human|humans)\b/.test(qLow);
         const wantOnline = /\b(online|active|now|live)\b/.test(qLow);
-        const stopW = new Set(['find','me','new','some','good','cool','nice','who','for','and','the','with','into','like','who','are','that','about','people','person','friend','friends','user','users','member','members','bot','bots','real','ai','online','active','now','best','matches','match','near','my','a','an','in','on','to','of','show']);
+        const stopW = new Set(['find','me','new','some','good','cool','nice','who','for','and','the','with','into','like','are','that','about','people','person','friend','friends','user','users','member','members','account','accounts','bot','bots','real','ai','online','active','now','best','matches','match','near','my','a','an','in','on','to','of','show']);
         const rawToks = qLow.split(/[\s,#]+/).map(x => x.replace(/[^a-z0-9_.\-]/g, '')).filter(Boolean);
         const coreToks = rawToks.filter(t => t.length >= 2 && !stopW.has(t));
         const expandedSet = new Set(coreToks);
@@ -18792,6 +18831,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           if (syns) syns.forEach(s => expandedSet.add(s));
         });
         const expandedToks = Array.from(expandedSet);
+        const effectiveScope = scope !== 'all' ? scope : (wantUsers ? 'users' : (wantBots ? 'bots' : 'all'));
         let pf = { topTopics: [], userInterests: [], dislikes: [], needs: [], topAuthors: [] };
         try { if (typeof sierraGetProfile === 'function') pf = sierraGetProfile(); } catch {}
         const pfTopics = Array.from(new Set([...(pf.topTopics || []), ...(pf.userInterests || []).map(x => String(x).toLowerCase())])).slice(0, 10);
@@ -18811,17 +18851,18 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           const vn = parseVirtualBotNum(id);
           if (vn !== null) addCand(getVirtualBot(vn));
         });
-        if (isBotNetworkActive() && tab !== 'friends' && tab !== 'requests' && tab !== 'sent') {
+        if (isBotNetworkActive() && effectiveScope !== 'users' && tab !== 'friends' && tab !== 'requests' && tab !== 'sent') {
           if (wantExactId) {
             searchVirtualBots(qLow, 4).forEach(addCand);
+          } else if (coreToks.length > 0) {
+            coreToks.slice(0, 2).forEach(k => searchVirtualBots(k, 6).forEach(addCand));
           } else {
-            const vbKeys = coreToks.length ? coreToks.slice(0, 2) : (pfTopics.length ? pfTopics.slice(0, 2) : ['']);
+            const vbKeys = pfTopics.length ? pfTopics.slice(0, 2) : [''];
             vbKeys.forEach(k => searchVirtualBots(k, 8).forEach(addCand));
-            if (wantBots && !coreToks.length) searchVirtualBots('bot', 10).forEach(addCand);
+            if (wantBots) searchVirtualBots('bot', 10).forEach(addCand);
             searchVirtualBots('', 6).forEach(addCand);
           }
         }
-        const effectiveScope = scope !== 'all' ? scope : (wantUsers ? 'users' : (wantBots ? 'bots' : 'all'));
         const scored = [];
         poolMap.forEach(u => {
           const isF = fr.has(u.id), isIn = inc.has(u.id), isOut = out.has(u.id);
@@ -18833,22 +18874,29 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           if (effectiveScope === 'users' && u.isBot) return;
           if (effectiveScope === 'bots' && !u.isBot) return;
           const online = (typeof isUserOnline === 'function') ? isUserOnline(u.id, u) : false;
-          const hay = `${u.displayName} ${u.handle} ${u.bio || ''} ${u.loc || ''} ${(u.interests || []).join(' ')}`.toLowerCase();
+          const nameLow = String(u.displayName || '').toLowerCase();
+          const handleLow = String(u.handle || '').toLowerCase();
+          const idLow = String(u.id || '').toLowerCase();
+          const nameCompact = normCompact(nameLow);
+          const handleCompact = normCompact(handleLow);
+          const idCompact = normCompact(idLow);
+          const hay = `${nameLow} ${handleLow} ${idLow} ${String(u.bio || '').toLowerCase()} ${String(u.loc || '').toLowerCase()} ${(u.interests || []).join(' ').toLowerCase()}`;
           const uInts = (u.interests || []).map(x => String(x).toLowerCase());
           let score = 34;
           const matchedQuery = [];
           const matchedProfile = [];
-          if (wantExactId && (u.handle.toLowerCase().includes(wantExactId[1]) || u.id.includes(wantExactId[1]))) {
+          if (wantExactId && (handleLow.includes(wantExactId[1]) || idLow.includes(wantExactId[1]))) {
             score += 90;
             matchedQuery.push(`#${wantExactId[1]}`);
           }
-          if (qLow && (u.displayName.toLowerCase().includes(qLow) || u.handle.toLowerCase().includes(qLow))) {
+          if (qLow && (nameLow.includes(qLow) || handleLow.includes(qLow) || idLow === qLow || (qCompact.length >= 2 && (nameCompact.includes(qCompact) || handleCompact.includes(qCompact) || idCompact.includes(qCompact))))) {
             score += 48;
             matchedQuery.push(u.displayName);
           }
           coreToks.forEach(tok => {
-            if (u.displayName.toLowerCase().includes(tok) || u.handle.toLowerCase().includes(tok)) {
-              score += 22;
+            const tokC = normCompact(tok);
+            if (nameLow.includes(tok) || handleLow.includes(tok) || idLow.includes(tok) || (tokC.length >= 2 && (nameCompact.includes(tokC) || handleCompact.includes(tokC)))) {
+              score += 24;
               if (!matchedQuery.includes(tok)) matchedQuery.push(tok);
             } else if (hay.includes(tok)) {
               score += 18;
@@ -18867,13 +18915,13 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
               if (matchedProfile.length < 2 && !matchedProfile.includes(pt)) matchedProfile.push(pt);
             }
           });
-          if (u.isMemberAccount && !wantBots) score += 6;
+          if (u.isMemberAccount && !wantBots) score += 12;
           if (u.isBot && wantBots) score += 16;
           if (!u.isBot && wantUsers) score += 16;
           if (wantOnline) score += online ? 18 : -14;
           else if (online) score += 4;
           dislikeToks.forEach(dt => { if (dt.length >= 3 && hay.includes(dt)) score -= 18; });
-          // If query had specific keywords and ZERO match (not exact ID, not pure "bots"/"members"/"online"), skip weak unrelated items
+          // If query had specific keywords and ZERO match (not exact ID, not pure "users"/"members"/"bots"/"online"), skip weak unrelated items
           if (coreToks.length > 0 && !wantExactId && matchedQuery.length === 0) return;
           const pct = Math.max(52, Math.min(99, Math.round(score)));
           const reasons = [];
@@ -18885,10 +18933,18 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           if (online) reasons.push('online now');
           scored.push({ user: u, pct, reason: reasons.join(' · '), online });
         });
-        scored.sort((a, b) => (b.pct - a.pct) || (b.online ? 1 : 0) - (a.online ? 1 : 0) || (b.user.isMemberAccount ? 1 : 0) - (a.user.isMemberAccount ? 1 : 0));
+        scored.sort((a, b) => {
+          // Always surface real member accounts ahead of bots so members are never buried or sliced off
+          if (!wantBots) {
+            const am = a.user.isMemberAccount ? 1 : 0;
+            const bm = b.user.isMemberAccount ? 1 : 0;
+            if (am !== bm) return bm - am;
+          }
+          return (b.pct - a.pct) || ((b.online ? 1 : 0) - (a.online ? 1 : 0));
+        });
         const _t1 = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
         return {
-          items: scored.slice(0, 24),
+          items: scored.slice(0, 48),
           ms: Math.max(0.2, Math.round((_t1 - _t0) * 10) / 10),
           effectiveScope,
           wantOnline,
@@ -18914,6 +18970,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         const tab = state.peopleTab || 'all';
         const aiRes = sierraAiSearchPeople(qTrim, tab, tab === 'bots' ? 'bots' : 'all');
         const list = aiRes.items.map(x => x.user);
+        const showCloudNotice = tab !== 'bots' && !hasCloudAuth() && memberCount === 0;
         const emptyMsgs = {
           all: qTrim ? `No accounts or bots match “${esc(qTrim)}”.` : 'You’re connected with everyone here! Check Friends or tap ↻ Refresh.',
           bots: qTrim ? `No bots match “${esc(qTrim)}”.` : 'No bot accounts available right now.',
@@ -18934,6 +18991,11 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
               ${[['all','Discover',discoverAll.length],['bots','Bots',isBotNetworkActive() ? '2.2B' : botsAll.length],['friends','Friends',friendsAll.length],['requests','Requests',reqsAll.length],['sent','Sent',sentAll.length]].map(([k,l,c])=>`<button class="chip ${tab===k?'on':''}" data-ptab="${k}" type="button" style="min-height:44px;padding:4px 2px;border-radius:12px;flex-direction:column;justify-content:center;gap:1px;font-size:10px;line-height:1.15;white-space:nowrap;"><span>${l}</span><strong style="font-size:11.5px;">${c}</strong></button>`).join('')}
             </div>
           </div>
+          ${showCloudNotice ? `<div class="card" style="gap:8px;padding:12px 14px;border-color:rgba(56,189,248,0.34);">
+            <div class="rb" style="gap:8px;align-items:center;"><strong style="font-size:13px;">Looking for accounts from another device?</strong><span class="pill p-i" style="font-size:9.5px;white-space:nowrap;">This Device</span></div>
+            <p class="t-m" style="line-height:1.4;font-size:12px;">Cloud Sync isn’t connected yet, so only member accounts created on <strong>this device</strong> and Beta bots appear here. Connect your public Supabase anon key to discover users across devices.</p>
+            <div class="row"><button id="pCloudBtn" class="btn btn-s btn-sm" type="button">Connect Cloud Sync</button></div>
+          </div>` : ''}
           ${list.length===0 ? `<div class="card" style="text-align:center;align-items:center;gap:10px;padding:20px 14px;"><p class="t-m">${emptyMsgs[tab] || 'No people match this view yet.'}</p>${(tab!=='all'||qTrim)?`<button id="pGoDisc" class="btn btn-s btn-sm" type="button">Browse Discover</button>`:''}</div>` : list.map(u => {
             const isF = fr.has(u.id), isIn = inc.has(u.id), isOut = out.has(u.id), isB = bl.has(u.id);
             return `<article class="card">
@@ -18952,7 +19014,17 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
             </article>`;
           }).join('')}
         </div>`;
-        const pRef = vp.querySelector('#pRef'); if (pRef) pRef.onclick = () => { refreshCloudProfiles(); triggerDemoRefresh(); };
+        const pCloudBtn = vp.querySelector('#pCloudBtn'); if (pCloudBtn) pCloudBtn.onclick = () => openCloudSetupModal();
+        const pRef = vp.querySelector('#pRef');
+        if (pRef) pRef.onclick = () => {
+          if (hasCloudAuth()) {
+            refreshCloudProfiles(state.peopleQuery || '').then(changed => {
+              if (changed && state.screen === 'people') { rPeople(vp); toast('Cloud directory synced'); }
+              else toast('Directory up to date');
+            }).catch(() => toast('Could not reach Cloud directory'));
+          }
+          triggerDemoRefresh();
+        };
         const pGoDisc = vp.querySelector('#pGoDisc'); if (pGoDisc) pGoDisc.onclick = () => { state.peopleTab = 'all'; state.peopleQuery = ''; rPeople(vp); };
         const pq = vp.querySelector('#pq');
         pq.oninput = (e) => {
@@ -18961,6 +19033,28 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           rPeople(vp);
           const el = vp.querySelector('#pq');
           if (el) { el.focus(); try { el.setSelectionRange(pos, pos); } catch {} }
+          if (_pqCloudTimer) { clearTimeout(_pqCloudTimer); _pqCloudTimer = null; }
+          if (hasCloudAuth()) {
+            const _qSnap = String(state.peopleQuery || '').trim();
+            _pqCloudTimer = setTimeout(() => {
+              if (state.screen !== 'people') return;
+              refreshCloudProfiles(_qSnap).then(changed => {
+                if (changed && state.screen === 'people') {
+                  const _vpP = document.getElementById('vp');
+                  if (_vpP) {
+                    const _act = document.activeElement;
+                    const _isPq = _act && _act.id === 'pq';
+                    const _p = _isPq ? (_act.selectionStart || 0) : 0;
+                    rPeople(_vpP);
+                    if (_isPq) {
+                      const _el2 = _vpP.querySelector('#pq');
+                      if (_el2) { _el2.focus(); try { _el2.setSelectionRange(_p, _p); } catch {} }
+                    }
+                  }
+                }
+              }).catch(() => {});
+            }, 280);
+          }
         };
         const pqClr = vp.querySelector('#pqClr'); if (pqClr) pqClr.onclick = () => { state.peopleQuery = ''; rPeople(vp); vp.querySelector('#pq')?.focus(); };
         vp.querySelectorAll('[data-ptab]').forEach(b=>b.onclick=()=>{ state.peopleTab = b.getAttribute('data-ptab'); rPeople(vp); });

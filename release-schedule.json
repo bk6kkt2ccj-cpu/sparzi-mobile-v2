@@ -1,17 +1,17 @@
 {
   "app": "Sparzi Mobile Beta",
   "url": "https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html",
-  "currentVersion": "5.31.3-beta.1",
+  "currentVersion": "5.34.2-beta.1",
   "cadence": {
     "status": "on_demand",
     "note": "Managed and scheduled via Sparzi Admin v1.7.0 Releases console."
   },
-  "lastUpdated": "2027-01-01",
-  "latestReleaseNotes": "v5.31.3-beta.1: Scoped the moving rainbow glowing effect strictly to the Sierra AI text bubbles while active (removed outer screen border, header underline, Ask dock halo, and input bar rainbow ring).",
+  "lastUpdated": "2027-01-02",
+  "latestReleaseNotes": "v5.34.2-beta.1: Fixed Find Friends & Bots to surface real member accounts ahead of bots, match dotless @handles/IDs, sync live Supabase directory queries, and guide Cloud Sync setup when unconnected.",
   "channel": "beta",
-  "version": "5.31.3-beta.1",
-  "updatedAt": "2027-01-02T03:30:09Z",
-  "latestVersion": "5.34.1-beta.1",
-  "buildId": "2027.01.01-b104",
-  "notes": "Clean Find Friends & Bots UI powered directly by Sierra AI search engine."
+  "version": "5.34.2-beta.1",
+  "updatedAt": "2027-01-02T03:53:36Z",
+  "latestVersion": "5.34.2-beta.1",
+  "buildId": "2027.01.01-b105",
+  "notes": "Fixed Find Friends & Bots to surface real member accounts ahead of bots, match dotless @handles/IDs, sync live Supabase directory queries, and guide Cloud Sync setup when unconnected."
 }
