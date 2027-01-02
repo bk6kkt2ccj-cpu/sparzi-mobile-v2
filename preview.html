@@ -4009,6 +4009,9 @@
           const rows = pr.ok ? await pr.json() : [];
           if (Array.isArray(rows) && rows[0]) profile = rows[0];
         } catch {}
+        if (!profile || profile.age_band !== 'adult_18_plus') {
+          throw new Error('This account is not approved for the closed adult beta.');
+        }
         return { uid, token, refreshToken: data.refresh_token || null, profile, meta: data.user.user_metadata || {}, matchedHandle };
       }
       async function cloudLogout() {
@@ -4027,6 +4030,7 @@
 
       // ---- v5.19.0-beta.1 Supabase Cloud Sync Engine (safe anon-key client) ----
       let cloudSyncBusy = false;
+      let cloudPostSubmitting = false;
       function isSupabaseSecretKey(key) {
         const k = String(key || '').trim();
         if (!k) return false;
@@ -4214,7 +4218,7 @@
       async function cloudPullPosts() {
         if (!hasCloudAuth()) return 0;
         try {
-          const r = await fetchWithTimeout(`${CLOUD_CFG.url}/rest/v1/posts?select=id,author_id,circle_id,body,tags,media_tone,media_label,audience,is_private,media_url,media_type,duration_sec,is_reel,created_at,profiles(display_name,handle,initials,avatar_color,avatar_url)&order=created_at.desc&limit=40`, {
+          const r = await fetchWithTimeout(`${CLOUD_CFG.url}/rest/v1/posts?select=id,author_id,circle_id,body,tags,media_tone,media_label,audience,is_private,media_url,media_type,duration_sec,is_reel,created_at,profiles!posts_author_id_fkey(display_name,handle,initials,avatar_color,avatar_url)&order=created_at.desc&limit=40`, {
             headers: cloudHeaders(Boolean(state.cloudToken))
           });
           if (!r.ok) return 0;
@@ -16534,6 +16538,8 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
 
       function rCreate(vp) {
         const meU = state.user || PERSONAS[0];
+        const isCloudTest = Boolean(state.user?.cloudBacked);
+        if (isCloudTest) { draft.cid=null; draft.aud='friends'; }
         vp.innerHTML = `<div class="pad">
           <div class="rb">
             <div class="row" style="gap:10px;">
@@ -16575,8 +16581,8 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
                 <button id="rmMed" class="btn btn-s btn-sm" type="button">Remove</button>
               </div>
             </div>` : `<p class="t-m" style="font-size:11px;text-align:center;margin:-4px 0 0;">Reels: <strong>0:20 (20s)</strong> · Videos: up to <strong>3:00 (150 MB)</strong> · Saved locally on this device</p>`}
-            <div><div class="rb" style="margin-bottom:5px;"><span class="lbl" style="margin:0;">Audience</span>${state.settings.privatePostsAndMedia?'<span class="priv-tag">🔒 Private by default</span>':''}</div><div class="rail">${[['friends','🔒 Friends Only'],['circles','Circle'],['public','Public']].map(([k,l])=>`<button class="chip ${draft.aud===k?'on':''}" data-aud="${k}" type="button">${l}</button>`).join('')}</div></div>
-            <div><span class="lbl">Add to Circle</span><div class="rail">${state.circles.map(c=>`<button class="chip ${draft.cid===c.id?'on':''}" data-cid="${c.id}" type="button">${esc(c.name)}</button>`).join('')}</div></div>
+            <div><div class="rb" style="margin-bottom:5px;"><span class="lbl" style="margin:0;">Audience</span>${state.settings.privatePostsAndMedia?'<span class="priv-tag">🔒 Private by default</span>':''}</div><div class="rail">${(isCloudTest?[['friends','🔒 Friends Only']]:[['friends','🔒 Friends Only'],['circles','Circle'],['public','Public']]).map(([k,l])=>`<button class="chip ${draft.aud===k?'on':''}" data-aud="${k}" type="button">${l}</button>`).join('')}</div></div>
+            <div><span class="lbl">Add to Circle</span><div class="rail">${isCloudTest ? '<p class="t-m">Cloud Circle posting is paused during the private text-only beta.</p>' : state.circles.map(c=>`<button class="chip ${draft.cid===c.id?'on':''}" data-cid="${c.id}" type="button">${esc(c.name)}</button>`).join('')}</div></div>
             <div><span class="lbl">Background Card</span><div class="rail">${[['none','None'],['cafe','Café'],['sunset','Sunset'],['studio','Studio'],['nature','Garden'],['music','Music']].map(([k,l])=>`<button class="chip ${draft.tone===k?'on':''}" data-tn="${k}" type="button">${l}</button>`).join('')}</div></div>
             ${!draft.media && draft.tone!=='none'?`<div class="art">${art(draft.tone,112)}<span class="art-lbl">Preview Attachment</span></div>`:''}
             <div><label class="lbl" for="ptags">#Tags (comma separated)</label><input id="ptags" class="inp" value="${esc(draft.tags)}" placeholder="photography, travel, music"/></div>
@@ -16642,8 +16648,10 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         vp.querySelectorAll('[data-aud]').forEach(b=>b.onclick=()=>{draft.aud=b.getAttribute('data-aud');render();});
         vp.querySelectorAll('[data-cid]').forEach(b=>b.onclick=()=>{const id=b.getAttribute('data-cid');draft.cid=draft.cid===id?null:id;render();});
         vp.querySelectorAll('[data-tn]').forEach(b=>b.onclick=()=>{draft.tone=b.getAttribute('data-tn');render();});
-        vp.querySelector('#pub').onclick=()=>{
+        vp.querySelector('#pub').onclick=async()=>{
           const e=vp.querySelector('#cerr'), rawBody=clean(draft.body,500);
+          if (isCloudTest && cloudPostSubmitting) return;
+          if (isCloudTest && (draft.media || draft.pollOn)) { e.hidden=false; e.textContent='Only private text posts are enabled in the closed cloud beta.'; return; }
           if(!draft.media && rawBody.length<2){e.hidden=false;e.textContent='Write at least a couple of characters or add a photo/video.';return;}
           let poll;
           if(draft.pollOn){
@@ -16651,19 +16659,29 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
             if(q.length<4||!o1||!o2){e.hidden=false;e.textContent='Poll needs a question and both options.';return;}
             poll={q,voted:null,opts:[{id:'p1',l:o1,v:0},{id:'p2',l:o2,v:0}]};
           }
-          const c=state.circles.find(x=>x.id===draft.cid);
+          const c=isCloudTest ? undefined : state.circles.find(x=>x.id===draft.cid);
           const tags=draft.tags.split(/[\s,]+/).map(t=>t.toLowerCase().replace(/[^a-z0-9_]/g,'')).filter(t=>t.length>=2).slice(0,4);
           const med = draft.media ? Object.assign({}, draft.media, { alt: clean(draft.alt, 140) || undefined, origUri: undefined }) : null;
           const body = rawBody || (med?.type === 'video' ? 'Shared a demo video.' : 'Shared a demo photo.');
           const newPostId = `post-${Date.now()}`;
-          state.posts.unshift({id:newPostId,authorId:state.user.id,name:state.user.displayName,handle:state.user.handle,initials:state.user.initials,color:state.user.avatarColor,cid:c?.id,cname:c?.name,body,tags,tone:med?null:(draft.tone==='none'?null:draft.tone),media:med,mediaLbl:'Demo Spark Attachment',time:'Just now',likes:0,liked:false,resparks:0,resparked:false,saved:false,poll,comments:[],mine:true,visibility:(state.settings.privatePostsAndMedia?'friends':draft.aud),isPrivateMedia:Boolean(state.settings.privatePostsAndMedia||draft.aud==='friends')});
+          const createdPostRef = {id:newPostId,authorId:state.user.id,name:state.user.displayName,handle:state.user.handle,initials:state.user.initials,color:state.user.avatarColor,cid:c?.id,cname:c?.name,body,tags,tone:med?null:(draft.tone==='none'?null:draft.tone),media:med,mediaLbl:isCloudTest?'':'Demo Spark Attachment',time:'Just now',likes:0,liked:false,resparks:0,resparked:false,saved:false,poll,comments:[],mine:true,visibility:(isCloudTest||state.settings.privatePostsAndMedia?'friends':draft.aud),isPrivateMedia:Boolean(isCloudTest||state.settings.privatePostsAndMedia||draft.aud==='friends')};
+          if (isCloudTest) {
+            if (!hasCloudAuth() || !state.cloudToken) { e.hidden=false; e.textContent='Connect Sparzi Cloud and sign in again before posting.'; return; }
+            cloudPostSubmitting=true;
+            const buttons=[vp.querySelector('#pub'),vp.querySelector('#pubTop')].filter(Boolean);
+            buttons.forEach(b=>b.disabled=true);
+            let saved=null;
+            try { saved=await cloudPushPost(createdPostRef); }
+            finally { cloudPostSubmitting=false; buttons.forEach(b=>b.disabled=false); }
+            if (!saved || !saved.id) { e.hidden=false; e.textContent='Not saved to Sparzi Cloud. Your draft is still here; check the connection before retrying.'; return; }
+            createdPostRef.cloudBacked=true;
+            // A concurrent cloud pull may already have included the saved row.
+            state.posts=state.posts.filter(p=>p.cloudId!==saved.id && p.id!==saved.id);
+          }
+          state.posts.unshift(createdPostRef);
           state.user.sparksCount++;
-          const createdPostRef = state.posts[0];
           if (createdPostRef && typeof recordSparkMl === 'function') {
             recordSparkMl(createdPostRef, 'post', med?.type === 'video' ? (med.isReel ? 4.6 : 4.2) : 3.6);
-          }
-          if (createdPostRef && typeof cloudPushPost === 'function' && hasCloudAuth() && state.user?.cloudBacked) {
-            cloudPushPost(createdPostRef);
           }
           if (med && med.type === 'video' && safeVideoSrc(med.uri)) {
             const realDur = Number.isFinite(med.dur) && med.dur > 0 ? med.dur : 8;
@@ -16693,9 +16711,9 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
               tags: [...tags]
             });
           }
-          draft={body:'',aud:'circles',cid:c?.id||'c-build',tone:'none',tags:'',pollOn:false,pq:'',po1:'',po2:'',media:null,alt:'',postToReels:true};
-          playCuteSfx('post'); state.feedFilter='all'; save(); go('home'); toast(med?.type==='image' ? 'Photo published — demo bots are checking it out!' : med?.type==='video' ? (med.isReel ? `Reel published (${med.durLabel}) to Feed, Watch & Reels!` : `Video published (${med.durLabel || 'ready'}) — demo bots are watching!`) : 'Post published to beta feed');
-          schedulePostBotReplies(newPostId);
+          draft={body:'',aud:isCloudTest?'friends':'circles',cid:isCloudTest?null:(c?.id||'c-build'),tone:'none',tags:'',pollOn:false,pq:'',po1:'',po2:'',media:null,alt:'',postToReels:true};
+          playCuteSfx('post'); state.feedFilter='all'; save(); go('home'); toast(isCloudTest?'Private post saved to Sparzi Cloud':med?.type==='image' ? 'Photo published — demo bots are checking it out!' : med?.type==='video' ? (med.isReel ? `Reel published (${med.durLabel}) to Feed, Watch & Reels!` : `Video published (${med.durLabel || 'ready'}) — demo bots are watching!`) : 'Post published to beta feed');
+          if (!isCloudTest) schedulePostBotReplies(newPostId);
         };
       }
 
