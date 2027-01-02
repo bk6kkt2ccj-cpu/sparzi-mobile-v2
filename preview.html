@@ -615,7 +615,7 @@
       font-size: 10px; color: var(--muted); font-weight: 600; letter-spacing: .01em;
       white-space: nowrap;
     }
-    .msg-check { color: #38BDF8; font-weight: 900; margin-left: 2px; font-size: 10.5px; }
+    .msg-check { color: #38BDF8; font-weight: 900; margin-left: 4px; font-size: 10.5px; }
     .msg-check.local { color: var(--muted); font-weight: 800; }
     .msg-empty-card {
       margin: auto; max-width: 280px; text-align: center;
@@ -3494,7 +3494,7 @@
   <div class="stage">
     <div id="frame" class="frame" role="application" aria-label="Sparzi Mobile 2.0">
       <header id="topbar" class="topbar" hidden></header>
-      <div id="demobar" class="demo-bar" hidden aria-hidden="true">BETA v5.34.3-beta.1 · Spark Engine v1.9</div>
+      <div id="demobar" class="demo-bar" hidden aria-hidden="true">BETA v5.34.4-beta.1 · Spark Engine v1.9</div>
       <div id="ptr" class="ptr" aria-live="polite" hidden><span class="ptr-pill"><span id="ptrRing" class="ptr-ring"><span id="ptrIco" class="ptr-ico" aria-hidden="true"><svg width="20" height="18" viewBox="0 0 120 104" aria-hidden="true"><defs><linearGradient id="ptrSbT" x1="0" y1="0" x2="1" y2="0.6"><stop offset="0%" stop-color="#00C6FF"/><stop offset="55%" stop-color="#0066FF"/><stop offset="100%" stop-color="#1CE84A"/></linearGradient><linearGradient id="ptrSgB" x1="0" y1="0.2" x2="1" y2="0.8"><stop offset="0%" stop-color="#0077FF"/><stop offset="50%" stop-color="#0CC43B"/><stop offset="100%" stop-color="#6BFF63"/></linearGradient></defs><path d="M92 24C80 12 46 10 27 25C16 33 17 48 31 54C42 58 63 59 73 63C66 49 48 48 42 42C37 37 44 29 59 29C71 29 83 32 90 36C96 31 95 27 92 24Z" fill="url(#ptrSbT)"/><path d="M25 78C39 92 73 94 92 78C103 68 101 52 85 46C73 41 53 41 44 37C51 52 70 53 77 60C82 65 75 74 59 74C46 74 34 70 26 65C20 71 21 75 25 78Z" fill="url(#ptrSgB)"/><path class="ptr-logo-star" d="M96 4 L99.5 16.5 L112 20 L99.5 23.5 L96 36 L92.5 23.5 L80 20 L92.5 16.5 Z"/></svg></span></span><span id="ptrTxt">Release to refresh</span></span></div>
       <main id="vp" class="vp"></main>
       <nav id="tabbar" class="tabbar" aria-label="Primary tabs" hidden></nav>
@@ -3887,6 +3887,8 @@
           friendIds: [...(state.friendIds || [])],
           incomingFriendIds: [...(state.incomingFriendIds || [])],
           outgoingFriendIds: [...(state.outgoingFriendIds || [])],
+          blocked: [...(state.blocked || [])],
+          notifs: Array.isArray(state.notifs) ? state.notifs.slice(0, 50) : [],
           vbotFriendReqDate: state.vbotFriendReqDate || null,
           vbotFriendReqToday: Math.max(0, Math.floor(Number(state.vbotFriendReqToday || 0))),
           savedPostIds: (state.posts || []).filter(p => p.saved).map(p => p.id),
@@ -3921,6 +3923,8 @@
         if (Array.isArray(snap.friendIds)) state.friendIds = [...snap.friendIds];
         if (Array.isArray(snap.incomingFriendIds)) state.incomingFriendIds = [...snap.incomingFriendIds];
         if (Array.isArray(snap.outgoingFriendIds)) state.outgoingFriendIds = [...snap.outgoingFriendIds];
+        if (Array.isArray(snap.blocked)) state.blocked = [...snap.blocked];
+        if (Array.isArray(snap.notifs) && snap.notifs.length) state.notifs = snap.notifs.filter(n => n && n.id).slice(0, 80);
         state.vbotFriendReqDate = typeof snap.vbotFriendReqDate === 'string' ? snap.vbotFriendReqDate : null;
         state.vbotFriendReqToday = Number.isFinite(snap.vbotFriendReqToday) ? Math.max(0, Math.floor(snap.vbotFriendReqToday)) : 0;
         if (Array.isArray(snap.myPosts) && snap.myPosts.length) {
@@ -3939,7 +3943,7 @@
           state.posts = state.posts.map(p => sset.has(p.id) ? Object.assign({}, p, { saved: true }) : p);
         }
         if (Array.isArray(snap.convs)) {
-          state.convs = snap.convs.map(c => Object.assign({}, c, { msgs: Array.isArray(c.msgs) ? [...c.msgs] : [] }));
+          state.convs = snap.convs.map(c => normalizeConvObj(Object.assign({}, c, { msgs: Array.isArray(c.msgs) ? [...c.msgs] : [] }))).filter(Boolean);
         } else {
           state.convs = freshState().convs;
         }
@@ -7859,9 +7863,9 @@
         draft.aud = 'friends';
       }
 
-      const APP_VERSION = '5.34.3-beta.1';
+      const APP_VERSION = '5.34.4-beta.1';
       const RELEASE_CHANNEL = 'beta';
-      const BUILD_ID = '2027.01.01-b106';
+      const BUILD_ID = '2027.01.01-b107';
       const LEGAL_PAGE_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/legal.html';
       // ---- v2.3.4 Share Demo Link, QR Code & Invite Onboarding ----
       const SHARE_SIGNUP_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html?start=signup';
@@ -9054,6 +9058,7 @@
       function openChangelog() {
         const h = document.getElementById('modalHost'); h.hidden = false;
         const items = [
+          ['v5.34.4-beta.1 Member DM Notifications & Block Persistence', 'Persisted member account blocked lists and notifications across sign-out/sign-in so recipients always receive New Message notifications and blocked senders remain blocked, normalized restored conversations, and refined timestamp/check spacing in chat bubbles.'],
           ['v5.34.3-beta.1 Messages Bug Fix & Firmware Update', 'Replaced the single global DM reply timer with per-conversation reply timers so switching chats never drops incoming replies or leaves stuck typing dots. Hardened sending, receiving, reactions, Share-to-DM, member-to-member delivery (respecting blocks & DM policy, deduping, 120-message cap, and DM notifications), unread badge clamping, stale chat-state recovery, IME-safe Enter handling, double-send protection, swipe pointercancel cleanup, Inbox search (@handle/message + clear button), friendly empty-thread cards, accurate Delivered vs. Local-Only status indicators, and safer closed-beta cloud DM input guards (preserving PR #1 & #2).'],
           ['v5.34.2-beta.1 Find Real Accounts + Bots & Cloud Directory Sync', 'Fixed Find Friends & Bots so real member accounts always appear ahead of bots (never hidden or sliced off), added dotless/underscoreless @handle and account ID matching, skipped random virtual bots during targeted searches, added debounced live Supabase directory search + auto re-render when cloud profiles load, and added a direct Connect Cloud Sync notice when Cloud Sync is not yet connected on a device with no other local accounts.'],
           ['v5.34.1-beta.1 Find Friends & Bots — Clean Sierra AI Search Engine', 'Removed the separate AI Search toggle, banner, scope pills, suggestion chips, % Match badges, and reason boxes from Find Friends & Bots for a cleaner, faster layout. The standard search bar is now powered directly by the Sierra AI search engine under the hood—matching both real members and AI bots by name, @handle, interest, vibe, synonyms, and online status automatically.'],
@@ -13850,7 +13855,8 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
               cv.prev = String(msgObj.body || '');
               cv.time = 'Just now';
               cv.unread = Math.max(0, Number(cv.unread) || 0) + 1;
-              if (Array.isArray(sn.notifs)) {
+              if (!Array.isArray(sn.notifs)) sn.notifs = [];
+              {
                 sn.notifs.unshift({
                   id: `nf-dm-${Date.now()}-${Math.floor(Math.random()*999)}`,
                   cat: 'message', grp: 'Today',

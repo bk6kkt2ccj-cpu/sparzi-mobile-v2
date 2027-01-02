@@ -1,17 +1,17 @@
 {
   "app": "Sparzi Mobile Beta",
   "url": "https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html",
-  "currentVersion": "5.34.3-beta.1",
+  "currentVersion": "5.34.4-beta.1",
   "cadence": {
     "status": "on_demand",
     "note": "Managed and scheduled via Sparzi Admin v1.7.0 Releases console."
   },
   "lastUpdated": "2027-01-02",
-  "latestReleaseNotes": "v5.34.3-beta.1: Messages bug fix & firmware update: per-conversation reply timers, hardened send/receive/reactions/Share-to-DM, member-to-member delivery & notifications, stale typing recovery, IME-safe Enter, Inbox @handle/message search, and cloud DM input guards (preserving PR #1 & #2).",
+  "latestReleaseNotes": "v5.34.4-beta.1: Persisted member notifications and blocks across sign-out/sign-in for reliable DM delivery alerts, normalized restored conversations, and refined chat status spacing.",
   "channel": "beta",
-  "version": "5.34.3-beta.1",
-  "updatedAt": "2027-01-02T07:06:01Z",
-  "latestVersion": "5.34.3-beta.1",
-  "buildId": "2027.01.01-b106",
-  "notes": "Messages bug fix & firmware update: per-conversation reply timers, hardened send/receive/reactions/Share-to-DM, member-to-member delivery & notifications, stale typing recovery, IME-safe Enter, Inbox @handle/message search, and cloud DM input guards (preserving PR #1 & #2)."
+  "version": "5.34.4-beta.1",
+  "updatedAt": "2027-01-02T07:09:15Z",
+  "latestVersion": "5.34.4-beta.1",
+  "buildId": "2027.01.01-b107",
+  "notes": "Persisted member notifications and blocks across sign-out/sign-in for reliable DM delivery alerts, normalized restored conversations, and refined chat status spacing."
 }
