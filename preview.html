@@ -3526,6 +3526,21 @@
       })();
       const hasCloudAuth = () => Boolean(CLOUD_CFG.url && CLOUD_CFG.anonKey);
       const handleToAuthEmail = (h) => `${h}@users.sparzi.demo`;
+      const SPARZI_AUTH_ORIGIN = 'https://xmgtvxfbkjvwvbkvlhch.supabase.co';
+      function loginIdentity(raw) {
+        const h=String(raw || '').trim().toLowerCase();
+        if(h.includes('@') && !h.startsWith('@')) {
+          if(h.length>254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(h)) throw new Error('Enter a valid email address.');
+          return {value:h,email:true};
+        }
+        const handle=h.replace(/^@/,'');
+        if(!/^[a-z0-9._]{3,24}$/.test(handle)) throw new Error('Enter a valid username or email.');
+        return {value:handle,email:false};
+      }
+      async function revokeRejectedLogin(token) {
+        if(!token) return;
+        try { await fetchWithTimeout(`${CLOUD_CFG.url}/auth/v1/logout?scope=local`, {method:'POST',headers:{apikey:CLOUD_CFG.anonKey,Authorization:`Bearer ${token}`}}); } catch {}
+      }
       function getHandleAliases(h) {
         const cleanH = String(h || '').trim().toLowerCase();
         const list = [cleanH];
@@ -3952,72 +3967,31 @@
         state.savedLenses = Array.isArray(snap.savedLenses) ? JSON.parse(JSON.stringify(snap.savedLenses)) : [];
         state.sparkLens = (snap.sparkLens && snap.sparkLens.weights) ? JSON.parse(JSON.stringify(snap.sparkLens)) : null;
       }
-      async function cloudSignup({ handle, password, displayName, initials, ageBand, bio }) {
-        const res = await fetchWithTimeout(`${CLOUD_CFG.url}/auth/v1/signup`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', apikey: CLOUD_CFG.anonKey },
-          body: JSON.stringify({
-            email: handleToAuthEmail(handle),
-            password,
-            data: { display_name: displayName, handle, age_band: ageBand }
-          })
-        });
-        const data = await res.json().catch(() => ({}));
-        if (!res.ok) throw new Error(data.msg || data.error_description || data.message || 'Cloud signup failed.');
-        const uid = data.user?.id;
-        const token = data.access_token;
-        if (uid && token) {
-          await fetch(`${CLOUD_CFG.url}/rest/v1/profiles`, {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              apikey: CLOUD_CFG.anonKey,
-              Authorization: `Bearer ${token}`,
-              Prefer: 'resolution=merge-duplicates'
-            },
-            body: JSON.stringify({
-              id: uid, display_name: displayName, handle, bio: bio || '',
-              initials, avatar_color: '#16A34A', interests: ['Design', 'Community'], age_band: ageBand
-            })
-          }).catch(() => {});
-          await fetch(`${CLOUD_CFG.url}/rest/v1/user_settings`, {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              apikey: CLOUD_CFG.anonKey,
-              Authorization: `Bearer ${token}`,
-              Prefer: 'resolution=merge-duplicates'
-            },
-            body: JSON.stringify({
-              user_id: uid,
-              private_profile: true,
-              youth_safety_mode: ageBand !== 'adult_18_plus',
-              dm_policy: ageBand === 'adult_18_plus' ? 'circles_and_friends' : 'friends_only',
-              content_filter: ageBand === 'adult_18_plus' ? 'standard' : 'strict',
-              hide_online_status: ageBand !== 'adult_18_plus',
-              audio_muted_by_default: false
-            })
-          }).catch(() => {});
-        }
-        return { uid: uid || `cloud-${handle}`, token: token || null, refreshToken: data.refresh_token || null };
-      }
+      async function cloudSignup() { throw new Error('Public registration is closed. Approved adult testers only.'); }
       async function cloudLogin(handle, password) {
-        const aliases = getHandleAliases(handle);
-        let data = null, matchedHandle = handle;
-        for (const cand of aliases) {
+        const identity=loginIdentity(handle);
+        if(identity.email && CLOUD_CFG.url !== SPARZI_AUTH_ORIGIN) throw new Error('Connect to the official Sparzi Cloud project first.');
+        const aliases=identity.email ? [identity.value] : getHandleAliases(identity.value).map(handleToAuthEmail);
+        let data = null;
+        for (const email of aliases) {
           const res = await fetchWithTimeout(`${CLOUD_CFG.url}/auth/v1/token?grant_type=password`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', apikey: CLOUD_CFG.anonKey },
-            body: JSON.stringify({ email: handleToAuthEmail(cand), password })
+            body: JSON.stringify({ email, password })
           }, 10000);
           const parsed = await res.json().catch(() => ({}));
-          if (res.ok && parsed.access_token && parsed.user) { data = parsed; matchedHandle = cand; break; }
+          if (res.ok && parsed.access_token && parsed.user) { data = parsed; break; }
+          if (res.status === 429 || res.status >= 500) throw new Error('Sign-in is temporarily unavailable. Please try again later.');
         }
         if (!data) {
-          throw new Error('Incorrect username or password.');
+          throw new Error('Incorrect email, username or password.');
         }
         const token = data.access_token;
         const uid = data.user.id;
+        if (!data.user.email_confirmed_at || (identity.email && String(data.user.email||'').toLowerCase() !== identity.value)) {
+          await revokeRejectedLogin(token);
+          throw new Error('Sign-in unavailable. Verify your email before trying again.');
+        }
         let profile = null;
         try {
           const pr = await fetchWithTimeout(`${CLOUD_CFG.url}/rest/v1/profiles?id=eq.${encodeURIComponent(uid)}&select=*`, {
@@ -4026,10 +4000,11 @@
           const rows = pr.ok ? await pr.json() : [];
           if (Array.isArray(rows) && rows[0]) profile = rows[0];
         } catch {}
-        if (!profile || profile.age_band !== 'adult_18_plus') {
+        if (!profile || profile.id !== uid || profile.age_band !== 'adult_18_plus' || !/^[a-z0-9._]{3,24}$/.test(String(profile.handle||''))) {
+          await revokeRejectedLogin(token);
           throw new Error('This account is not approved for the closed adult beta.');
         }
-        return { uid, token, refreshToken: data.refresh_token || null, profile, meta: data.user.user_metadata || {}, matchedHandle };
+        return { uid, token, refreshToken: data.refresh_token || null, profile, meta: data.user.user_metadata || {}, matchedHandle:profile.handle };
       }
       async function cloudLogout() {
         if (!hasCloudAuth() || !state.cloudToken) return;
@@ -9485,6 +9460,7 @@
 
 
       function openForgotModal(initialTab = 'password') {
+        if(hasCloudAuth()) { if(initialTab==='username') toast('Use your verified email or ask the beta administrator for your QA handle.'); else location.assign('./auth-recovery.html'); return; }
         let mode = initialTab === 'username' ? 'username' : 'password';
         let query = '';
         let msg = '';
@@ -9544,6 +9520,7 @@
               if (npw.length < 8) { msg = 'New password must be at least 8 characters.'; msgOk = false; draw(); return; }
               if (npw !== cpw) { msg = 'Passwords do not match.'; msgOk = false; draw(); return; }
               const v = loadVault();
+              if(v[hd]?.cloudBacked || v[hd]?.snapshot?.user?.cloudBacked) {msg='Cloud accounts cannot be reset locally. Connect Sparzi Cloud or use verified email recovery.';msgOk=false;draw();return;}
               if (!v[hd]) {
                 msg = `No local account found for @${hd} on this device. Check Forgot Username or create a new account.`;
                 msgOk = false; draw(); return;
@@ -10580,6 +10557,10 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
       }
 
       function rReg(vp) {
+        if(hasCloudAuth()) {
+          vp.innerHTML=`<div class="pad auth-pad"><h1 class="t-h">Registration closed</h1><p class="t-m">Sparzi Cloud is an approved adult beta. Contact the beta administrator for access.</p><button id="closedLogin" class="btn btn-p" type="button">Sign In</button><button id="closedBack" class="btn btn-g" type="button">Back</button></div>`;
+          vp.querySelector('#closedLogin').onclick=()=>go('login');vp.querySelector('#closedBack').onclick=()=>go('welcome');return;
+        }
         const activeLock = getActiveAgeGateLock();
         if (activeLock) {
           const leftStr = fmtLockRemaining(activeLock.until - Date.now());
@@ -10906,7 +10887,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         vp.innerHTML = `<div class="pad auth-pad" style="padding-top:calc(14px + env(safe-area-inset-top));padding-bottom:max(24px, env(safe-area-inset-bottom));"><button id="lb" class="btn btn-g" style="align-self:flex-start;padding-left:0;" type="button">← Back</button>
           <div style="text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px;">${logo(56)}<h1 class="t-h">Log In</h1><span class="pill ${hasCloudAuth()?'p-em':'p-i'}">${hasCloudAuth()?'CLOUD SYNCED · ALL DEVICES':'USERNAME & PASSWORD'}</span></div>
           <form id="loginForm" class="card" action="https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html" method="post" autocomplete="on" novalidate>
-            <div><label class="lbl" for="lh">Username / Handle</label><input id="lh" name="username" class="inp" placeholder="e.g. jordanlee.beta" value="${esc(savedHandles[0]||'')}" maxlength="24" autocomplete="username" autocapitalize="none" spellcheck="false"/></div>
+            <div><label class="lbl" for="lh">Email or username</label><input id="lh" name="username" class="inp" placeholder="Email or approved QA handle" value="${esc(savedHandles[0]||'')}" maxlength="254" autocomplete="username" autocapitalize="none" spellcheck="false"/></div>
             <div><label class="lbl" for="lpw">Password</label><div class="pw-wrap"><input id="lpw" name="password" class="inp" type="password" placeholder="Enter your password" autocomplete="current-password"/><button id="lpwEye" class="pw-eye" type="button" aria-label="Show password">Show</button></div></div>
             ${savedHandles.length ? `<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;"><span class="t-m" style="font-size:11px;">Saved here:</span>${savedHandles.map(h => `<button type="button" class="chip" style="min-height:28px;padding:0 10px;font-size:11px;" data-fill-h="${esc(h)}">@${esc(h)}</button>`).join('')}</div>` : ''}
             <div id="lerr" class="err" hidden></div>
@@ -10914,12 +10895,13 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
             <div class="row" style="justify-content:center;gap:12px;padding-top:2px;flex-wrap:wrap;">
               <button id="lForgotPw" class="btn-g" type="button" style="border:none;background:none;color:var(--info);font-size:12px;font-weight:700;cursor:pointer;min-height:28px;padding:0;">Forgot password?</button>
               <span class="t-m" style="opacity:.45;">·</span>
+              ${!hasCloudAuth()?`<a href="./auth-recovery.html" class="btn-g" style="color:var(--info);font-size:12px;font-weight:700;">Cloud password reset</a><span class="t-m" style="opacity:.45;">·</span>`:''}
               <button id="lForgotUn" class="btn-g" type="button" style="border:none;background:none;color:var(--info);font-size:12px;font-weight:700;cursor:pointer;min-height:28px;padding:0;">Forgot username?</button>
               <span class="t-m" style="opacity:.45;">·</span>
               <button id="lRestoreBak" class="btn-g" type="button" style="border:none;background:none;color:var(--em-hi);font-size:12px;font-weight:700;cursor:pointer;min-height:28px;padding:0;">Restore backup</button>
               ${!hasCloudAuth() ? `<span class="t-m" style="opacity:.45;">·</span><button id="lCloudLink" class="btn-g" type="button" style="border:none;background:none;color:var(--info);font-size:12px;font-weight:700;cursor:pointer;min-height:28px;padding:0;">Connect cloud</button>` : ''}
             </div>
-            <p class="t-m" style="font-size:11px;text-align:center;line-height:1.4;">${hasCloudAuth()?'Cloud Sync active — sign back in with your username & password after deleting or reinstalling on any device.':'Reinstalled the app? Tap <strong>Restore backup</strong> or <strong>Connect cloud</strong> above — deleting a beta PWA clears device-only data until Supabase Cloud is linked.'}</p>
+            <p class="t-m" style="font-size:11px;text-align:center;line-height:1.4;">${hasCloudAuth()?'Cloud Sync active — use your verified email and password. Existing QA handles still work. Public registration is closed.':'Reinstalled the app? Tap <strong>Restore backup</strong> or <strong>Connect cloud</strong> above — deleting a beta PWA clears device-only data until Supabase Cloud is linked.'}</p>
           </form>
           <div class="auth-div">Or try a beta persona</div>
           ${PERSONAS.map(p=>`<button class="card" data-p="${p.id}" type="button" style="text-align:left;cursor:pointer;width:100%;"><div class="row" style="gap:12px;">
@@ -10928,8 +10910,8 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           </div></button>`).join('')}
         </div>`;
         vp.querySelector('#lb').onclick = () => go('welcome');
-        const fgPw = vp.querySelector('#lForgotPw'); if (fgPw) fgPw.onclick = () => openForgotModal('password');
-        const fgUn = vp.querySelector('#lForgotUn'); if (fgUn) fgUn.onclick = () => openForgotModal('username');
+        const fgPw = vp.querySelector('#lForgotPw'); if (fgPw) fgPw.onclick = () => { if(hasCloudAuth() || String(vp.querySelector('#lh').value).includes('@') && !String(vp.querySelector('#lh').value).startsWith('@')) location.assign('./auth-recovery.html'); else openForgotModal('password'); };
+        const fgUn = vp.querySelector('#lForgotUn'); if (fgUn) fgUn.onclick = () => { if(hasCloudAuth()) toast('Use your verified email, or ask the beta administrator for your QA handle.'); else openForgotModal('username'); };
         const rbBtn = vp.querySelector('#lRestoreBak'); if (rbBtn) rbBtn.onclick = () => triggerRestoreAccountBackup(() => render());
         const clBtn = vp.querySelector('#lCloudLink'); if (clBtn) clBtn.onclick = () => openCloudSetupModal();
         trySilentOsCredential((id, pwVal) => { const lhEl = vp.querySelector('#lh'); const lpEl = vp.querySelector('#lpw'); if (lhEl && !lhEl.value) lhEl.value = id; if (lpEl && !lpEl.value) lpEl.value = pwVal; });
@@ -10952,9 +10934,12 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
             e.hidden = false; e.textContent = `Too many attempts. Please wait ${sLeft}s and try again.`;
             return;
           }
-          const h = vp.querySelector('#lh').value.trim().toLowerCase().replace(/^@+/,'').replace(/[^a-z0-9._]/g,'');
+          let h, identity;
+          try { identity=loginIdentity(vp.querySelector('#lh').value); h=identity.value; } catch(err) {e.hidden=false;e.textContent=err.message;return;}
           const pw = lpw.value;
-          if (h.length < 3 || !pw) { e.hidden = false; e.textContent = 'Enter your username and password.'; return; }
+          if (!pw) { e.hidden = false; e.textContent = 'Enter your email or username and password.'; return; }
+          if(identity.email && !hasCloudAuth()){e.hidden=false;e.textContent='Connect Sparzi Cloud first, then sign in with your email.';return;}
+          if(btn.disabled) return;
           btn.disabled = true; btn.textContent = 'Signing in…';
           try {
             if (hasCloudAuth()) {
@@ -10965,7 +10950,8 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
               state.cloudToken = cres.token;
               state.cloudRefreshToken = cres.refreshToken || null;
               const vault = loadVault();
-              if (vault[h] && vault[h].snapshot) applyAccountSnapshot(vault[h].snapshot);
+              const saved=vault[cres.matchedHandle];
+              if (saved?.cloudBacked && saved.snapshot?.user?.id===cres.uid) applyAccountSnapshot(saved.snapshot);
               state.user = Object.assign({}, state.user || {}, {
                 id: cres.uid, displayName: nm, handle: pr?.handle || h,
                 initials: pr?.initials || nm.split(/\s+/).map(x=>x[0]).join('').slice(0,2).toUpperCase(),
@@ -10978,7 +10964,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
                 sparksCount: state.user?.sparksCount || 0,
                 isCustomAccount: true, cloudBacked: true
               });
-              saveOsCredential(state.user.handle || h, pw, state.user.displayName || h);
+              saveOsCredential(identity.email ? h : state.user.handle || h, pw, state.user.displayName || state.user.handle);
               requestPersistentPwaStorage();
               clearSignedOutFlag();
               state.auth = true;
@@ -10994,6 +10980,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
             const vault = loadVault();
             const matchedKey = getHandleAliases(h).find(k => vault[k]);
             const rec = matchedKey ? vault[matchedKey] : null;
+            if (rec?.cloudBacked || rec?.snapshot?.user?.cloudBacked) throw new Error('Cloud accounts must sign in through Sparzi Cloud.');
             if (!rec) throw new Error(`No local account found for @${h}. If you deleted and re-added Sparzi, tap Restore backup or Connect cloud above so logins sync across reinstalls.`);
             const computed = await derivePwHash(pw, b64ToBuf(rec.salt));
             if (!timingSafeEq(computed, b64ToBuf(rec.hash))) {

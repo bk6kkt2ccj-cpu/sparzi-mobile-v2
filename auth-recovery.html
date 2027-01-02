@@ -1,0 +1,99 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-x8HpjqazwXs35rKzZeRhWv0EhCgCKnHh4X/mPz38wMQ='; style-src 'unsafe-inline'; connect-src https://xmgtvxfbkjvwvbkvlhch.supabase.co; form-action 'none'; base-uri 'none'; object-src 'none'"><title>Sparzi • Account Recovery</title><style>
+:root{color-scheme:light dark;font-family:system-ui,sans-serif;--bg:#091322;--card:#142033;--text:#edf5ff;--dim:#b5c6dd;--green:#46cf80;--blue:#2964e6}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);min-height:100vh;padding:max(24px,env(safe-area-inset-top)) 18px max(24px,env(safe-area-inset-bottom));display:grid;place-items:center}main{width:min(100%,420px);background:var(--card);border:1px solid #33445e;border-radius:24px;padding:26px;box-shadow:0 12px 40px #0005}.brand{color:#74acff;font-weight:900;font-size:28px;letter-spacing:-1px}.brand span{color:var(--green)}h1{font-size:24px;margin:12px 0}p{color:var(--dim);font-size:14px;line-height:1.5}label{display:block;font-weight:700;font-size:14px;margin:14px 0 6px}input{width:100%;font:inherit;font-size:16px;padding:14px;border:1px solid #51647f;background:#091322;color:var(--text);border-radius:12px}button,.link{width:100%;display:block;text-decoration:none;font:inherit;font-weight:700;border:0;border-radius:12px;min-height:48px;margin-top:16px;padding:13px;text-align:center;background:var(--blue);color:white}button:disabled{opacity:.5}.secondary,.link{background:transparent;color:#90b8ff;border:1px solid #526989}#status{padding:12px;background:#0c182a;border:1px solid #465975;border-radius:12px}a:focus-visible,input:focus-visible,button:focus-visible{outline:3px solid #46cf80;outline-offset:3px}[hidden]{display:none!important}
+</style></head><body><main><div class="brand">sparzi<span>.</span></div><p>PRIVATE ADULT BETA</p><h1>Recover your account</h1><p id="status" role="status" aria-live="polite">Loading secure recovery…</p>
+<form id="request" hidden autocomplete="on"><label for="email">Verified email</label><input id="email" name="email" type="email" autocomplete="email" maxlength="254" required><button id="send" type="submit">Send reset link</button><p>Use the same browser to open the link from your email. If you use the home screen app, start recovery in Safari instead. QA test handles do not have real inboxes.</p></form>
+<form id="update" hidden autocomplete="on"><label for="password">New password</label><input id="password" name="password" type="password" autocomplete="new-password" minlength="12" required><label for="confirm">Confirm password</label><input id="confirm" type="password" autocomplete="new-password" minlength="12" required><button id="save" type="submit">Update password</button><button class="secondary" id="restart" type="button">Request another link</button></form><div id="done" hidden><p>Return to Sparzi and enter your email and new password.</p></div><a class="link" href="./preview.html">Back to Sparzi</a><noscript>JavaScript is required for secure recovery.</noscript></main><script>'use strict';
+(() => {
+  const PROJECT='https://xmgtvxfbkjvwvbkvlhch.supabase.co';
+  const KEY='sb_publishable_Ir755czoMGCR7t5FWGcUIw_WGMk9wrB'; // publishable client key, not an administrative secret
+  const CALLBACK='https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/auth-recovery.html';
+  const PENDING='sparzi_recovery_pkce_v1';
+  const TTL=60*60*1000;
+  const $=id=>document.getElementById(id);
+  let token=null, expiresAt=0;
+  const b64=bytes=>btoa(String.fromCharCode(...bytes)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+  const digest=async v=>b64(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(v))));
+  const normalize=v=>String(v||'').trim().toLowerCase();
+  const realEmail=v=>v.length<=254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) && !v.endsWith('@users.sparzi.demo');
+  function pending(){try{const r=JSON.parse(localStorage.getItem(PENDING)||'null');if(r&&/^[A-Za-z0-9_-]{43}$/.test(r.verifier)&&/^[A-Za-z0-9_-]{43}$/.test(r.binding)&&Number.isFinite(r.at)&&Date.now()>=r.at&&Date.now()-r.at<TTL)return r;}catch{}return null;}
+  function clearPending(expected){try{if(!expected||pending()?.verifier===expected)localStorage.removeItem(PENDING);}catch{}}
+  function status(msg){$('status').textContent=msg;}
+  function showRequest(msg){$('request').hidden=false;$('update').hidden=true;status(msg);}
+  function showUpdate(){ $('request').hidden=true; $('update').hidden=false;status('Email verified. Choose a new password for your Sparzi Cloud account.');$('password').focus(); }
+  async function api(path,method,body,bearer){
+    const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),12000);
+    try{return await fetch(PROJECT+path,{method,headers:{apikey:KEY,'Content-Type':'application/json',...(bearer?{Authorization:`Bearer ${bearer}`}:{})},...(body?{body:JSON.stringify(body)}:{}),cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',signal:controller.signal});}
+    finally{clearTimeout(timer);}
+  }
+  async function revoke(bearer,scope='local'){
+    if(!bearer)return false;
+    try{const r=await api('/auth/v1/logout?scope='+scope,'POST',null,bearer);return r.ok;}catch{return false;}
+  }
+  async function requestReset(ev){
+    ev.preventDefault();const b=$('send');if(b.disabled)return;
+    const email=normalize($('email').value);
+    if(!realEmail(email)){status('Enter the real email address for your approved beta account. Synthetic QA handles cannot receive password-reset email.');return;}
+    b.disabled=true;let created;
+    try{
+      const prior=pending();if(prior&&Date.now()-prior.at<60000){status('Wait at least one minute before requesting another reset link.');return;}
+      const verifier=b64(crypto.getRandomValues(new Uint8Array(32)));
+      const challenge=await digest(verifier);
+      created={verifier,binding:await digest(email),at:Date.now()};
+      localStorage.setItem(PENDING,JSON.stringify(created));
+      if(pending()?.verifier!==verifier)throw Error('storage unavailable');
+      const r=await api('/auth/v1/recover?redirect_to='+encodeURIComponent(CALLBACK),'POST',{email,code_challenge:challenge,code_challenge_method:'s256'});
+      $('email').value='';
+      // Never disclose whether an address is enrolled or whether the default mailer permits it.
+      if(r.status===429){clearPending(verifier);status('Too many recovery requests. Please try again later.');}
+      else {status('If the address is eligible for beta recovery, look for a password-reset email. Open its link in this same browser (not a different app or private window). Beta email delivery may be restricted.');}
+    }catch{if(created)clearPending(created.verifier);status('Could not prepare a reset link. Use a supported browser with site storage enabled and try again.');}
+    finally{b.disabled=false;}
+  }
+  async function exchange(code){
+    let obtained=null;const record=pending();
+    if(!record){clearPending();showRequest('This reset link needs the same browser that requested it. Request a fresh link here.');return;}
+    // Remove verifier before exchanging: no replay; an expired or failed request starts fresh.
+    clearPending(record.verifier);
+    try{
+      const r=await api('/auth/v1/token?grant_type=pkce','POST',{auth_code:code,code_verifier:record.verifier});
+      const d=await r.json().catch(()=>({}));
+      if(r.ok&&typeof d.access_token==='string')obtained=d.access_token;
+      if(!obtained||!d.user?.id||!d.user?.email_confirmed_at||await digest(normalize(d.user.email))!==record.binding)throw Error('invalid recovery session');
+      // RLS confirms this is an approved adult beta profile. Only the server issued token is used.
+      const p=await api('/rest/v1/profiles?id=eq.'+encodeURIComponent(d.user.id)+'&select=id,age_band','GET',null,obtained);
+      const rows=await p.json().catch(()=>[]);
+      if(!p.ok||!Array.isArray(rows)||rows.length!==1||rows[0].id!==d.user.id||rows[0].age_band!=='adult_18_plus')throw Error('no approved profile');
+      token=obtained;obtained=null;expiresAt=Date.now()+Math.min(10*60*1000,Math.max(0,Number(d.expires_in||0)*1000-5000));
+      if(expiresAt<=Date.now())throw Error('expired session');showUpdate();
+    }catch{await revoke(obtained||token);token=null;showRequest('This reset link is invalid, expired, already used, or not eligible for approved beta recovery. Request a fresh link.');}
+  }
+  async function updatePassword(ev){
+    ev.preventDefault();const b=$('save');if(b.disabled)return;
+    const pw=$('password').value,confirm=$('confirm').value;
+    if(!token||Date.now()>=expiresAt){const old=token;token=null;await revoke(old);$('update').reset();showRequest('Recovery session expired. Request a fresh link.');return;}
+    if(Array.from(pw).length<12||new TextEncoder().encode(pw).length>72||pw!==confirm){status('Use at least 12 characters (at most 72 UTF-8 bytes) and enter the same password twice.');return;}
+    b.disabled=true;
+    const old=token;let updated=false;
+    try{
+      const r=await api('/auth/v1/user','PUT',{password:pw},old);
+      if(!r.ok){status('Password not changed. Choose a different strong password or request a fresh link.');return;}
+      updated=true;token=null;
+      const revoked=await revoke(old,'global');
+      $('update').reset();$('update').hidden=true;$('request').hidden=true;$('done').hidden=false;
+      status(revoked?'Password updated. Sign in again with your email and new password. Other refresh sessions were revoked.':'Password updated. Sign in again. We could not confirm that other sessions were revoked.');
+    }catch{status(updated?'Password updated, but session revocation could not be confirmed. Sign in again.':'Could not confirm a password change. Try again or request a fresh link.');}
+    finally{b.disabled=false;}
+  }
+  $('request').addEventListener('submit',requestReset);
+  $('update').addEventListener('submit',updatePassword);
+  $('restart').onclick=async()=>{const old=token;token=null;await revoke(old);$('update').reset();clearPending();showRequest('Request another reset link.');};
+  // Callback parameters are captured and removed before any network interaction. Never accept implicit bearer tokens.
+  const url=new URL(location.href),code=url.searchParams.get('code');
+  const unexpected=url.hash||url.searchParams.has('error')||url.searchParams.has('error_code');
+  if(url.search||url.hash){try{history.replaceState(null,'',url.pathname);}catch{showRequest('Secure recovery could not clear the reset URL. Close this page and request a fresh link.');return;}}
+  if(unexpected){clearPending();showRequest('This reset link is invalid or expired. Request another link.');}
+  else if(code){$('request').hidden=true;status('Checking your reset link…');void exchange(code);}
+  else{if(!pending())clearPending();showRequest('For approved adult Sparzi Cloud accounts only. Enter your verified email address.');}
+  addEventListener('pagehide',()=>{token=null;});
+})();
+</script></body></html>
