@@ -10,8 +10,8 @@
   "latestReleaseNotes": "v5.31.3-beta.1: Scoped the moving rainbow glowing effect strictly to the Sierra AI text bubbles while active (removed outer screen border, header underline, Ask dock halo, and input bar rainbow ring).",
   "channel": "beta",
   "version": "5.31.3-beta.1",
-  "updatedAt": "2027-01-02T02:42:20Z",
-  "latestVersion": "5.33.0-beta.1",
-  "buildId": "2027.01.01-b102",
-  "notes": "Sierra AI 6.0 adaptive evolution tracking over time with hyper-intelligent, focused, creative, and curious personality."
+  "updatedAt": "2027-01-02T03:15:34Z",
+  "latestVersion": "5.34.0-beta.1",
+  "buildId": "2027.01.01-b103",
+  "notes": "Sierra AI Search inside Find Friends & Bots for both real users and AI bots."
 }

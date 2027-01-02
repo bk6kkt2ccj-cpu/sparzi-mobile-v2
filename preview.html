@@ -493,6 +493,89 @@
       border: none; background: var(--elev); color: var(--txt2); font-size: 15px; font-weight: 800;
       display: flex; align-items: center; justify-content: center; cursor: pointer;
     }
+    /* v5.34.0-beta.1 Sierra AI Search inside Find Friends & Bots */
+    .p-ai-toggle {
+      display: inline-flex; align-items: center; gap: 4px;
+      min-height: 32px; padding: 0 11px; border-radius: 999px;
+      font-size: 11.5px; font-weight: 800; cursor: pointer;
+      border: 1.5px solid var(--b-sub); background: var(--elev); color: var(--txt2);
+      transition: transform .12s ease, border-color .15s ease, box-shadow .15s ease;
+    }
+    .p-ai-toggle.on {
+      border-color: transparent; color: #F8FAFC;
+      background-image:
+        linear-gradient(135deg, rgba(18,22,38,.96), rgba(18,22,38,.96)),
+        linear-gradient(90deg, #FF4D8D, #FF9F1C, #4EFF85, #38BDF8, #C084FC, #FF4D8D);
+      background-origin: padding-box, border-box;
+      background-clip: padding-box, border-box;
+      box-shadow: 0 0 14px rgba(139,92,246,.32), 0 0 8px rgba(56,189,248,.22);
+    }
+    body.light .p-ai-toggle.on {
+      color: #0F172A;
+      background-image:
+        linear-gradient(135deg, rgba(255,255,255,.98), rgba(255,255,255,.98)),
+        linear-gradient(90deg, #F43F5E, #F97316, #22C55E, #0EA5E9, #A855F7, #F43F5E);
+      box-shadow: 0 0 12px rgba(168,85,247,.22), 0 2px 8px rgba(14,165,233,.16);
+    }
+    .p-ai-inp {
+      border: 1.5px solid transparent !important;
+      background-image:
+        linear-gradient(var(--deep), var(--deep)),
+        linear-gradient(90deg, #FF4D8D, #FF9F1C, #FFE047, #4EFF85, #38BDF8, #818CF8, #C084FC) !important;
+      background-origin: padding-box, border-box !important;
+      background-clip: padding-box, border-box !important;
+    }
+    body.light .p-ai-inp {
+      background-image:
+        linear-gradient(#FFFFFF, #FFFFFF),
+        linear-gradient(90deg, #F43F5E, #F97316, #EAB308, #22C55E, #0EA5E9, #6366F1, #A855F7) !important;
+    }
+    .p-ai-banner {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 8px 11px; border-radius: 14px; font-size: 11.5px; line-height: 1.3;
+      background: linear-gradient(135deg, rgba(192,132,252,.12), rgba(56,189,248,.10), rgba(78,255,133,.08));
+      border: 1px solid rgba(192,132,252,.28); color: var(--txt);
+    }
+    body.light .p-ai-banner {
+      background: linear-gradient(135deg, rgba(168,85,247,.10), rgba(14,165,233,.09), rgba(34,197,94,.08));
+      border-color: rgba(99,102,241,.28);
+    }
+    .p-ai-chips { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+    .p-ai-chip {
+      border: 1px solid rgba(192,132,252,.34); background: rgba(192,132,252,.10);
+      color: var(--txt); border-radius: 999px; padding: 4px 10px;
+      font-size: 11px; font-weight: 700; cursor: pointer; min-height: 28px;
+    }
+    .p-ai-chip.on { border-color: var(--em-hi); background: var(--em-soft); color: var(--em-hi); }
+    body.light .p-ai-chip { background: rgba(255,255,255,.92); border-color: rgba(99,102,241,.32); color: #1E293B; }
+    body.light .p-ai-chip.on { background: #DCFCE7; border-color: #16A34A; color: #166534; }
+    .p-ai-scope {
+      display: inline-flex; gap: 3px; background: var(--elev);
+      border: 1px solid var(--b-sub); border-radius: 999px; padding: 2px; flex-shrink: 0;
+    }
+    .p-ai-scope button {
+      border: none; background: transparent; color: var(--txt2);
+      font-size: 10.5px; font-weight: 700; padding: 4px 9px; border-radius: 999px; cursor: pointer;
+    }
+    .p-ai-scope button.on { background: var(--em-soft); color: var(--em-hi); }
+    .p-ai-match {
+      display: inline-flex; align-items: center; gap: 3px;
+      padding: 1px 7px; border-radius: 999px; font-size: 10px; font-weight: 800;
+      background: linear-gradient(135deg, rgba(192,132,252,.20), rgba(56,189,248,.18));
+      border: 1px solid rgba(192,132,252,.40); color: var(--txt);
+    }
+    body.light .p-ai-match {
+      background: linear-gradient(135deg, rgba(168,85,247,.14), rgba(14,165,233,.14));
+      border-color: rgba(99,102,241,.35); color: #312E81;
+    }
+    .p-ai-why {
+      font-size: 11px; color: var(--em-hi); font-weight: 600; line-height: 1.3;
+      padding: 4px 8px; border-radius: 10px;
+      background: rgba(78,255,133,.07); border: 1px solid rgba(78,255,133,.20);
+    }
+    body.light .p-ai-why {
+      color: #065F46; background: rgba(16,185,129,.08); border-color: rgba(16,185,129,.22);
+    }
     .tag-btn {
       cursor: pointer; background: var(--elev); border: 1px solid var(--b-sub); color: var(--txt2);
       min-height: 28px; padding: 3px 10px;
@@ -3481,7 +3564,7 @@
   <div class="stage">
     <div id="frame" class="frame" role="application" aria-label="Sparzi Mobile 2.0">
       <header id="topbar" class="topbar" hidden></header>
-      <div id="demobar" class="demo-bar" hidden aria-hidden="true">BETA v5.33.0-beta.1 · Spark Engine v1.9</div>
+      <div id="demobar" class="demo-bar" hidden aria-hidden="true">BETA v5.34.0-beta.1 · Spark Engine v1.9</div>
       <div id="ptr" class="ptr" aria-live="polite" hidden><span class="ptr-pill"><span id="ptrRing" class="ptr-ring"><span id="ptrIco" class="ptr-ico" aria-hidden="true"><svg width="20" height="18" viewBox="0 0 120 104" aria-hidden="true"><defs><linearGradient id="ptrSbT" x1="0" y1="0" x2="1" y2="0.6"><stop offset="0%" stop-color="#00C6FF"/><stop offset="55%" stop-color="#0066FF"/><stop offset="100%" stop-color="#1CE84A"/></linearGradient><linearGradient id="ptrSgB" x1="0" y1="0.2" x2="1" y2="0.8"><stop offset="0%" stop-color="#0077FF"/><stop offset="50%" stop-color="#0CC43B"/><stop offset="100%" stop-color="#6BFF63"/></linearGradient></defs><path d="M92 24C80 12 46 10 27 25C16 33 17 48 31 54C42 58 63 59 73 63C66 49 48 48 42 42C37 37 44 29 59 29C71 29 83 32 90 36C96 31 95 27 92 24Z" fill="url(#ptrSbT)"/><path d="M25 78C39 92 73 94 92 78C103 68 101 52 85 46C73 41 53 41 44 37C51 52 70 53 77 60C82 65 75 74 59 74C46 74 34 70 26 65C20 71 21 75 25 78Z" fill="url(#ptrSgB)"/><path class="ptr-logo-star" d="M96 4 L99.5 16.5 L112 20 L99.5 23.5 L96 36 L92.5 23.5 L80 20 L92.5 16.5 Z"/></svg></span></span><span id="ptrTxt">Release to refresh</span></span></div>
       <main id="vp" class="vp"></main>
       <nav id="tabbar" class="tabbar" aria-label="Primary tabs" hidden></nav>
@@ -7803,9 +7886,9 @@
         draft.aud = 'friends';
       }
 
-      const APP_VERSION = '5.33.0-beta.1';
+      const APP_VERSION = '5.34.0-beta.1';
       const RELEASE_CHANNEL = 'beta';
-      const BUILD_ID = '2027.01.01-b102';
+      const BUILD_ID = '2027.01.01-b103';
       const LEGAL_PAGE_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/legal.html';
       // ---- v2.3.4 Share Demo Link, QR Code & Invite Onboarding ----
       const SHARE_SIGNUP_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html?start=signup';
@@ -8981,6 +9064,7 @@
       function openChangelog() {
         const h = document.getElementById('modalHost'); h.hidden = false;
         const items = [
+          ['v5.34.0-beta.1 AI Search for Find Friends & Bots', 'Enabled Sierra AI Search directly inside Find Friends & Bots for both real members/users and AI bots (including the 2.2B simulated bot catalog). Matches natural-language vibes, synonyms (creative, cozy, outdoors, music, tech, pets & more), online presence, and your evolving Sierra AI 6.0 profile—with scope filters (All / Users / Bots), % Match badges, 1-line reasons, and a direct “Find friends” handoff from Sierra AI chat.'],
           ['v5.33.0-beta.1 Sierra AI 6.0 — Adaptive Evolution & Curious Personality', 'Sierra AI now continuously tracks how your interests, tastes, time-of-day rhythm, and favorite spaces on Sparzi change over time using recency decay, rising topic history, and rolling snapshots. Ask “How have I changed?” to see your evolution, and notice her hyper-intelligent, focused, creative, and genuinely curious perspective woven across greetings, briefings, recommendations, and follow-up questions—all strictly on-device.'],
           ['v5.32.0-beta.1 Sierra AI 5.5 Personal Intelligence & Fast Response Engine', 'Upgraded Sierra AI with an on-device Personal Knowledge Graph that learns in real time from your likes, saves, reposts, created posts, comments (Home, Watch, Circle & Profile), profile interests, app preferences, and chat needs/dislikes—all PII-filtered and strictly on-device. Added smart “Recommend something for me” and rich “What have you learned about me?” breakdowns, personalized daily briefings & follow-up chips, cached search fallbacks, tighter 600ms morph-to-reply timing, and faster 16ms adaptive word streaming.'],
           ['v5.31.6-beta.1 Matching Sender & Receiver Bubbles in Sierra AI', 'Matched both the sender (user) and receiver (Sierra AI) text bubbles—plus the morphing transition bubble—to the exact same iridescent glass color, rainbow border, text/meta styling, and active moving rainbow glow in both Dark and Light themes. Left/right alignment and tail shape keep turns easy to follow.'],
@@ -18752,6 +18836,150 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         // Sign Out of Beta button moved to Home Feed top bar (signOutOfBeta)
       }
 
+      const SIERRA_PEOPLE_SYNONYMS = {
+        creative: ['design', 'art', 'photo', 'photography', 'paint', 'watercolor', 'craft', 'music', 'studio', 'video', 'sketch'],
+        chill: ['cozy', 'calm', 'coffee', 'tea', 'cafe', 'piano', 'rain', 'music', 'books', 'garden', 'quiet'],
+        cozy: ['chill', 'calm', 'coffee', 'tea', 'cafe', 'piano', 'books', 'garden', 'home', 'warm'],
+        outdoors: ['hiking', 'hike', 'travel', 'trail', 'nature', 'camp', 'sunset', 'beach', 'bike', 'park'],
+        travel: ['outdoors', 'photo', 'photography', 'sunset', 'food', 'adventure', 'hiking', 'city'],
+        food: ['coffee', 'cafe', 'cook', 'cooking', 'baking', 'taco', 'pizza', 'matcha', 'kitchen', 'foodie'],
+        music: ['piano', 'guitar', 'vinyl', 'audio', 'synth', 'concert', 'lofi', 'chill', 'song'],
+        tech: ['ai', 'design', 'code', 'coding', 'app', 'maker', 'gadget', 'gaming', 'robotics', 'studio'],
+        photo: ['photography', 'camera', 'sunset', 'portrait', 'travel', 'golden', 'lens', 'nature'],
+        funny: ['meme', 'memes', 'humor', 'comedy', 'laugh', 'fun', 'playful'],
+        pet: ['dog', 'cat', 'puppy', 'kitten', 'animal', 'retriever', 'trail'],
+        pets: ['dog', 'cat', 'puppy', 'kitten', 'animal', 'retriever', 'trail'],
+        fitness: ['workout', 'run', 'running', 'hike', 'hiking', 'wellness', 'park', 'hoops', 'sports']
+      };
+      function sierraAiSearchPeople(qRaw, tab = 'all', scope = 'all') {
+        const _t0 = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
+        const bl = new Set(state.blocked || []);
+        const fr = new Set(state.friendIds || []);
+        const inc = new Set(state.incomingFriendIds || []);
+        const out = new Set(state.outgoingFriendIds || []);
+        const meId = state.user?.id;
+        const meHandle = String(state.user?.handle || '').toLowerCase();
+        const q = String(qRaw || '').trim();
+        const qLow = q.toLowerCase().replace(/^@+/, '');
+        const wantExactId = qLow.match(/^(?:#|vbot-?)(\d{1,7})$/);
+        const wantUsers = /\b(member|members|user|users|real people|human|humans|person|people)\b/.test(qLow) && !/\b(bot|bots|ai)\b/.test(qLow);
+        const wantBots = /\b(bot|bots|ai|virtual|automated)\b/.test(qLow) && !/\b(member|members|real people|human|humans)\b/.test(qLow);
+        const wantOnline = /\b(online|active|now|live)\b/.test(qLow);
+        const stopW = new Set(['find','me','new','some','good','cool','nice','who','for','and','the','with','into','like','who','are','that','about','people','person','friend','friends','user','users','member','members','bot','bots','real','ai','online','active','now','best','matches','match','near','my','a','an','in','on','to','of','show']);
+        const rawToks = qLow.split(/[\s,#]+/).map(x => x.replace(/[^a-z0-9_.\-]/g, '')).filter(Boolean);
+        const coreToks = rawToks.filter(t => t.length >= 2 && !stopW.has(t));
+        const expandedSet = new Set(coreToks);
+        coreToks.forEach(tok => {
+          const syns = SIERRA_PEOPLE_SYNONYMS[tok];
+          if (syns) syns.forEach(s => expandedSet.add(s));
+        });
+        const expandedToks = Array.from(expandedSet);
+        let pf = { topTopics: [], userInterests: [], dislikes: [], needs: [], topAuthors: [] };
+        try { if (typeof sierraGetProfile === 'function') pf = sierraGetProfile(); } catch {}
+        const pfTopics = Array.from(new Set([...(pf.topTopics || []), ...(pf.userInterests || []).map(x => String(x).toLowerCase())])).slice(0, 10);
+        const dislikeToks = new Set((pf.dislikes || []).flatMap(d => String(d).toLowerCase().split(/\s+/).filter(Boolean)));
+        // Gather candidate pool: ALL real users/members + built-in bots + connected virtual bots + targeted virtual bots
+        const poolMap = new Map();
+        const addCand = (u) => {
+          if (!u || !u.id) return;
+          if (meId && u.id === meId) return;
+          if (meHandle && String(u.handle || '').toLowerCase() === meHandle) return;
+          if (typeof isHandleDeactivated === 'function' && isHandleDeactivated(u.handle)) return;
+          if (bl.has(u.id)) return;
+          if (!poolMap.has(u.id)) poolMap.set(u.id, u);
+        };
+        getAllDirectoryUsers().forEach(addCand);
+        [...(state.friendIds || []), ...(state.incomingFriendIds || []), ...(state.outgoingFriendIds || [])].forEach(id => {
+          const vn = parseVirtualBotNum(id);
+          if (vn !== null) addCand(getVirtualBot(vn));
+        });
+        if (isBotNetworkActive() && tab !== 'friends' && tab !== 'requests' && tab !== 'sent') {
+          if (wantExactId) {
+            searchVirtualBots(qLow, 4).forEach(addCand);
+          } else {
+            const vbKeys = coreToks.length ? coreToks.slice(0, 2) : (pfTopics.length ? pfTopics.slice(0, 2) : ['']);
+            vbKeys.forEach(k => searchVirtualBots(k, 8).forEach(addCand));
+            if (wantBots && !coreToks.length) searchVirtualBots('bot', 10).forEach(addCand);
+            searchVirtualBots('', 6).forEach(addCand);
+          }
+        }
+        const effectiveScope = scope !== 'all' ? scope : (wantUsers ? 'users' : (wantBots ? 'bots' : 'all'));
+        const scored = [];
+        poolMap.forEach(u => {
+          const isF = fr.has(u.id), isIn = inc.has(u.id), isOut = out.has(u.id);
+          if (tab === 'friends' && !isF) return;
+          if (tab === 'requests' && !isIn) return;
+          if (tab === 'sent' && !isOut) return;
+          if (tab === 'bots' && !u.isBot) return;
+          if (tab === 'all' && !q && isF) return;
+          if (effectiveScope === 'users' && u.isBot) return;
+          if (effectiveScope === 'bots' && !u.isBot) return;
+          const online = (typeof isUserOnline === 'function') ? isUserOnline(u.id, u) : false;
+          const hay = `${u.displayName} ${u.handle} ${u.bio || ''} ${u.loc || ''} ${(u.interests || []).join(' ')}`.toLowerCase();
+          const uInts = (u.interests || []).map(x => String(x).toLowerCase());
+          let score = 34;
+          const matchedQuery = [];
+          const matchedProfile = [];
+          if (wantExactId && (u.handle.toLowerCase().includes(wantExactId[1]) || u.id.includes(wantExactId[1]))) {
+            score += 90;
+            matchedQuery.push(`#${wantExactId[1]}`);
+          }
+          if (qLow && (u.displayName.toLowerCase().includes(qLow) || u.handle.toLowerCase().includes(qLow))) {
+            score += 48;
+            matchedQuery.push(u.displayName);
+          }
+          coreToks.forEach(tok => {
+            if (u.displayName.toLowerCase().includes(tok) || u.handle.toLowerCase().includes(tok)) {
+              score += 22;
+              if (!matchedQuery.includes(tok)) matchedQuery.push(tok);
+            } else if (hay.includes(tok)) {
+              score += 18;
+              if (!matchedQuery.includes(tok)) matchedQuery.push(tok);
+            }
+          });
+          expandedToks.forEach(tok => {
+            if (!coreToks.includes(tok) && hay.includes(tok)) {
+              score += 10;
+              if (matchedQuery.length < 3 && !matchedQuery.includes(tok)) matchedQuery.push(tok);
+            }
+          });
+          pfTopics.forEach(pt => {
+            if (pt && pt.length >= 2 && (uInts.some(i => i.includes(pt)) || hay.includes(pt))) {
+              score += 12;
+              if (matchedProfile.length < 2 && !matchedProfile.includes(pt)) matchedProfile.push(pt);
+            }
+          });
+          if (u.isMemberAccount && !wantBots) score += 6;
+          if (u.isBot && wantBots) score += 16;
+          if (!u.isBot && wantUsers) score += 16;
+          if (wantOnline) score += online ? 18 : -14;
+          else if (online) score += 4;
+          dislikeToks.forEach(dt => { if (dt.length >= 3 && hay.includes(dt)) score -= 18; });
+          // If query had specific keywords and ZERO match (not exact ID, not pure "bots"/"members"/"online"), skip weak unrelated items
+          if (coreToks.length > 0 && !wantExactId && matchedQuery.length === 0) return;
+          const pct = Math.max(52, Math.min(99, Math.round(score)));
+          const reasons = [];
+          if (matchedQuery.length) reasons.push(`Matches ${matchedQuery.slice(0, 2).map(x => `“${x}”`).join(' & ')}`);
+          if (matchedProfile.length) reasons.push(`fits your #${matchedProfile.slice(0, 2).join(' #')} vibe`);
+          if (!reasons.length) {
+            reasons.push(u.isMemberAccount ? 'Sparzi member · great fresh connection' : 'AI bot tuned for your feed');
+          }
+          if (online) reasons.push('online now');
+          scored.push({ user: u, pct, reason: reasons.join(' · '), online });
+        });
+        scored.sort((a, b) => (b.pct - a.pct) || (b.online ? 1 : 0) - (a.online ? 1 : 0) || (b.user.isMemberAccount ? 1 : 0) - (a.user.isMemberAccount ? 1 : 0));
+        const _t1 = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
+        return {
+          items: scored.slice(0, 24),
+          ms: Math.max(0.2, Math.round((_t1 - _t0) * 10) / 10),
+          effectiveScope,
+          wantOnline,
+          poolSize: poolMap.size,
+          userCount: scored.filter(x => !x.user.isBot).length,
+          botCount: scored.filter(x => x.user.isBot).length,
+          pfTopics
+        };
+      }
       function rPeople(vp) {
         const bl = new Set(state.blocked);
         const fr = new Set(state.friendIds);
@@ -18759,6 +18987,8 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         const out = new Set(state.outgoingFriendIds || []);
         const allUsers = searchUsers('');
         const qTrim = String(state.peopleQuery || '').trim();
+        const aiOn = state.peopleAiSearch !== false;
+        const aiScope = state.peopleAiScope || 'all';
         const searched = searchUsers(qTrim);
         const discoverAll = allUsers.filter(u => !bl.has(u.id) && !fr.has(u.id));
         const botsAll = allUsers.filter(u => u.isBot && !bl.has(u.id));
@@ -18767,13 +18997,30 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         const sentAll = allUsers.filter(u => out.has(u.id) && !bl.has(u.id));
         const memberCount = allUsers.filter(u => u.isMemberAccount && !bl.has(u.id)).length;
         const tab = state.peopleTab || 'all';
-        const list = tab === 'friends' ? searched.filter(u => fr.has(u.id) && !bl.has(u.id))
-          : tab === 'requests' ? searched.filter(u => inc.has(u.id) && !bl.has(u.id))
-          : tab === 'sent' ? searched.filter(u => out.has(u.id) && !bl.has(u.id))
-          : tab === 'bots' ? searched.filter(u => u.isBot && !bl.has(u.id))
-          : (qTrim ? searched : discoverAll);
+        let aiRes = null;
+        let list = [];
+        const matchMeta = new Map();
+        if (aiOn) {
+          aiRes = sierraAiSearchPeople(qTrim, tab, tab === 'bots' ? 'bots' : aiScope);
+          list = aiRes.items.map(x => { matchMeta.set(x.user.id, x); return x.user; });
+        } else {
+          list = tab === 'friends' ? searched.filter(u => fr.has(u.id) && !bl.has(u.id))
+            : tab === 'requests' ? searched.filter(u => inc.has(u.id) && !bl.has(u.id))
+            : tab === 'sent' ? searched.filter(u => out.has(u.id) && !bl.has(u.id))
+            : tab === 'bots' ? searched.filter(u => u.isBot && !bl.has(u.id))
+            : (qTrim ? searched : discoverAll);
+        }
+        const pfTopics = (aiRes && aiRes.pfTopics) || [];
+        const aiChips = [
+          { label: '✨ Best for me', q: '', scope: 'all' },
+          ...(pfTopics[0] ? [{ label: `#${pfTopics[0]}`, q: pfTopics[0], scope: 'all' }] : []),
+          ...(pfTopics[1] ? [{ label: `#${pfTopics[1]}`, q: pfTopics[1], scope: 'all' }] : []),
+          { label: 'Creative bots', q: 'creative bots', scope: 'bots' },
+          { label: 'Online now', q: 'online now', scope: 'all' },
+          { label: 'Real members', q: 'real members', scope: 'users' }
+        ];
         const emptyMsgs = {
-          all: qTrim ? `No accounts or bots match “${esc(qTrim)}”.` : 'You’re connected with everyone here! Check Friends or tap ↻ Refresh.',
+          all: qTrim ? `No accounts or bots match “${esc(qTrim)}”. Try a vibe like “creative” or clear filters.` : 'You’re connected with everyone here! Check Friends or tap ↻ Refresh.',
           bots: qTrim ? `No bots match “${esc(qTrim)}”.` : 'No bot accounts available right now.',
           friends: qTrim ? `No friends match “${esc(qTrim)}”.` : 'No friends yet — browse Discover to add members or bots!',
           requests: qTrim ? `No incoming requests match “${esc(qTrim)}”.` : 'No incoming requests right now — tap ↻ Refresh for a new demo request.',
@@ -18781,27 +19028,45 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         };
         vp.innerHTML = `<div class="pad">
           <div class="card" style="gap:10px;">
-            <div class="rb"><h1 class="t-s">Find Friends &amp; Bots</h1><button id="pRef" class="btn btn-s btn-sm" type="button" aria-label="Refresh accounts and requests">↻ Refresh</button></div>
-            <p class="t-m" style="line-height:1.38;">Search <strong>Members (${memberCount})</strong> and ${isBotNetworkActive() ? `<strong>2.2B Pre-Public Bots</strong> <span class="pill p-i" style="padding:0 6px;font-size:9.5px;">Simulated</span>` : `<strong>Public Mode · Bots Off</strong>`} by name, @handle, interest, or <code>#123456</code>.${hasCloudAuth()?' Cloud directory synced.':''}</p>
+            <div class="rb" style="gap:6px;">
+              <h1 class="t-s" style="min-width:0;">Find Friends &amp; Bots</h1>
+              <div class="row" style="gap:5px;flex-shrink:0;">
+                <button id="pAiTog" class="p-ai-toggle ${aiOn?'on':''}" type="button" aria-pressed="${aiOn}" aria-label="Toggle Sierra AI Search">✨ AI Search</button>
+                <button id="pRef" class="btn btn-s btn-sm" type="button" aria-label="Refresh accounts and requests" style="min-height:32px;padding:0 10px;">↻</button>
+              </div>
+            </div>
+            <p class="t-m" style="line-height:1.38;">${aiOn ? `<strong>Sierra AI Search</strong> matches <strong>Members (${memberCount})</strong> &amp; ${isBotNetworkActive() ? '<strong>2.2B Bots</strong>' : '<strong>Public Mode</strong>'} to your interests &amp; vibe.` : `Search <strong>Members (${memberCount})</strong> and ${isBotNetworkActive() ? `<strong>2.2B Pre-Public Bots</strong> <span class="pill p-i" style="padding:0 6px;font-size:9.5px;">Simulated</span>` : `<strong>Public Mode · Bots Off</strong>`} by name, @handle, interest, or <code>#123456</code>.`}${hasCloudAuth()?' Cloud directory synced.':''}</p>
             <div class="search-wrap">
-              <input id="pq" class="inp" placeholder="Search members, bots, @handle, or #123456…" value="${esc(state.peopleQuery)}" style="min-height:42px;border-radius:999px;padding:8px 42px 8px 15px;"/>
+              <input id="pq" class="inp ${aiOn?'p-ai-inp':''}" placeholder="${aiOn ? 'Ask AI: “creative photo friends”, “music bots”, “online”…' : 'Search members, bots, @handle, or #123456…'}" value="${esc(state.peopleQuery)}" style="min-height:42px;border-radius:999px;padding:8px 42px 8px 15px;"/>
               ${qTrim ? `<button id="pqClr" class="search-clr" type="button" aria-label="Clear search">×</button>` : ''}
             </div>
-            ${qTrim ? `<div class="t-m" style="font-size:11.5px;color:var(--em-hi);">Showing ${list.length} ${list.length===1?'result':'results'} for “${esc(qTrim)}”</div>` : ''}
+            ${aiOn ? `<div class="p-ai-banner">
+              <span style="min-width:0;">✨ <strong>${aiRes.items.length}</strong> matches (${aiRes.userCount} ${aiRes.userCount===1?'user':'users'} · ${aiRes.botCount} ${aiRes.botCount===1?'bot':'bots'}) · <strong>${aiRes.ms} ms</strong></span>
+              ${tab !== 'bots' ? `<div class="p-ai-scope" role="group" aria-label="AI search scope">
+                <button type="button" data-pscope="all" class="${aiScope==='all'?'on':''}">All</button>
+                <button type="button" data-pscope="users" class="${aiScope==='users'?'on':''}">Users</button>
+                <button type="button" data-pscope="bots" class="${aiScope==='bots'?'on':''}">Bots</button>
+              </div>` : ''}
+            </div>
+            <div class="p-ai-chips" aria-label="AI search ideas">
+              ${aiChips.map(c => `<button type="button" class="p-ai-chip ${qTrim.toLowerCase()===c.q.toLowerCase() && (c.q || aiScope==='all')?'on':''}" data-pchip="${esc(c.q)}" data-pscopec="${c.scope}">${esc(c.label)}</button>`).join('')}
+            </div>` : (qTrim ? `<div class="t-m" style="font-size:11.5px;color:var(--em-hi);">Showing ${list.length} ${list.length===1?'result':'results'} for “${esc(qTrim)}”</div>` : '')}
             <div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;" aria-label="People tabs">
               ${[['all','Discover',discoverAll.length],['bots','Bots',isBotNetworkActive() ? '2.2B' : botsAll.length],['friends','Friends',friendsAll.length],['requests','Requests',reqsAll.length],['sent','Sent',sentAll.length]].map(([k,l,c])=>`<button class="chip ${tab===k?'on':''}" data-ptab="${k}" type="button" style="min-height:44px;padding:4px 2px;border-radius:12px;flex-direction:column;justify-content:center;gap:1px;font-size:10px;line-height:1.15;white-space:nowrap;"><span>${l}</span><strong style="font-size:11.5px;">${c}</strong></button>`).join('')}
             </div>
           </div>
-          ${list.length===0 ? `<div class="card" style="text-align:center;align-items:center;gap:10px;padding:20px 14px;"><p class="t-m">${emptyMsgs[tab] || 'No people match this view yet.'}</p>${tab!=='all'?`<button id="pGoDisc" class="btn btn-s btn-sm" type="button">Browse Discover</button>`:''}</div>` : list.map(u => {
+          ${list.length===0 ? `<div class="card" style="text-align:center;align-items:center;gap:10px;padding:20px 14px;"><p class="t-m">${emptyMsgs[tab] || 'No people match this view yet.'}</p>${(tab!=='all'||qTrim||aiScope!=='all')?`<button id="pGoDisc" class="btn btn-s btn-sm" type="button">Reset &amp; Browse Discover</button>`:''}</div>` : list.map(u => {
             const isF = fr.has(u.id), isIn = inc.has(u.id), isOut = out.has(u.id), isB = bl.has(u.id);
+            const mm = matchMeta.get(u.id);
             return `<article class="card">
               <button data-up="${u.id}" type="button" style="display:flex;align-items:center;gap:10px;background:none;border:none;color:inherit;text-align:left;cursor:pointer;padding:0;width:100%;">
                 <span class="av-wrap"><div class="av" style="background:${esc(u.color)};width:48px;height:48px;${isF||isIn||isOut?'box-shadow:0 0 0 2px var(--em-hi);':''}">${avInner(u.id, u.initials, u.displayName)}</div>${presenceDotHtml(u.id, '', u)}</span>
                 <div class="grow col" style="gap:2px;min-width:0;">
-                  <div class="row wrap" style="gap:5px;"><strong style="display:inline-flex;align-items:center;gap:4px;">${esc(u.displayName)}${verifiedBadgeHtml(u.id, u, 14)}</strong>${presencePillHtml(u.id, u)}${u.isMemberAccount?'<span class="pill p-em">Member</span>':''}${u.isBot?'<span class="pill p-i">Beta bot</span>':''}${u.privateProfile?'<span class="priv-tag">🔒 Private</span>':''}${isF?'<span class="pill p-em">Friend</span>':''}${isIn?'<span class="pill p-em">Requested You</span>':''}${isOut?'<span class="pill p-w">Sent</span>':''}${isB?'<span class="pill p-d">Blocked</span>':''}</div>
+                  <div class="row wrap" style="gap:5px;"><strong style="display:inline-flex;align-items:center;gap:4px;">${esc(u.displayName)}${verifiedBadgeHtml(u.id, u, 14)}</strong>${mm?`<span class="p-ai-match">✨ ${mm.pct}%</span>`:''}${presencePillHtml(u.id, u)}${u.isMemberAccount?'<span class="pill p-em">Member</span>':''}${u.isBot?'<span class="pill p-i">Beta bot</span>':''}${u.privateProfile?'<span class="priv-tag">🔒 Private</span>':''}${isF?'<span class="pill p-em">Friend</span>':''}${isIn?'<span class="pill p-em">Requested You</span>':''}${isOut?'<span class="pill p-w">Sent</span>':''}${isB?'<span class="pill p-d">Blocked</span>':''}</div>
                   <span class="t-m">@${esc(u.handle)} · ${esc(u.loc)}</span>
                 </div>
               </button>
+              ${mm ? `<div class="p-ai-why">✨ ${esc(mm.reason)}</div>` : ''}
               <p class="t-2">${esc(u.bio)}</p>
               <div class="row wrap" style="gap:5px;">${(u.interests||[]).slice(0,3).map(t=>`<span class="pill p-n">${esc(t)}</span>`).join('')}</div>
               <div class="row" style="gap:6px;">
@@ -18810,8 +19075,9 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
             </article>`;
           }).join('')}
         </div>`;
+        const pAiTog = vp.querySelector('#pAiTog'); if (pAiTog) pAiTog.onclick = () => { state.peopleAiSearch = !aiOn; rPeople(vp); toast(state.peopleAiSearch ? '✨ Sierra AI Search enabled' : 'Standard search enabled'); };
         const pRef = vp.querySelector('#pRef'); if (pRef) pRef.onclick = () => { refreshCloudProfiles(); triggerDemoRefresh(); };
-        const pGoDisc = vp.querySelector('#pGoDisc'); if (pGoDisc) pGoDisc.onclick = () => { state.peopleTab = 'all'; state.peopleQuery = ''; rPeople(vp); };
+        const pGoDisc = vp.querySelector('#pGoDisc'); if (pGoDisc) pGoDisc.onclick = () => { state.peopleTab = 'all'; state.peopleQuery = ''; state.peopleAiScope = 'all'; rPeople(vp); };
         const pq = vp.querySelector('#pq');
         pq.oninput = (e) => {
           const pos = e.target.selectionStart || e.target.value.length;
@@ -18821,6 +19087,13 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           if (el) { el.focus(); try { el.setSelectionRange(pos, pos); } catch {} }
         };
         const pqClr = vp.querySelector('#pqClr'); if (pqClr) pqClr.onclick = () => { state.peopleQuery = ''; rPeople(vp); vp.querySelector('#pq')?.focus(); };
+        vp.querySelectorAll('[data-pscope]').forEach(b => b.onclick = () => { state.peopleAiScope = b.getAttribute('data-pscope'); rPeople(vp); });
+        vp.querySelectorAll('[data-pchip]').forEach(b => b.onclick = () => {
+          state.peopleQuery = b.getAttribute('data-pchip') || '';
+          const sc = b.getAttribute('data-pscopec');
+          if (sc) state.peopleAiScope = sc;
+          rPeople(vp);
+        });
         vp.querySelectorAll('[data-ptab]').forEach(b=>b.onclick=()=>{ state.peopleTab = b.getAttribute('data-ptab'); rPeople(vp); });
         vp.querySelectorAll('[data-up]').forEach(b=>b.onclick=()=>openUserProfile(b.getAttribute('data-up')));
         vp.querySelectorAll('[data-dm]').forEach(b=>b.onclick=()=>startDmWith(b.getAttribute('data-dm')));
@@ -21358,6 +21631,23 @@ I can still help right here with **safe post ideas, homework math, unit conversi
           });
         }
 
+        // 22.5 AI Friend & Bot Discovery (both real members & AI bots)
+        if (/(find (?:new )?(?:friends?|bots?|people|users?|members?)|new friends?|who should i (?:add|follow|befriend)|suggest (?:friends?|bots?)|match me with)/i.test(t) && typeof sierraAiSearchPeople === 'function') {
+          const fqM = textRaw.match(/(?:into|who like|about|for|matching|with)\s+([a-z0-9\s#]{2,32})/i);
+          const fq = fqM ? fqM[1].trim().replace(/[.!?]+$/, '') : (/\bbots?\b/i.test(t) ? 'bots' : (/\bmembers?|users?|real people\b/i.test(t) ? 'real members' : ''));
+          const fScope = /\bbots?\b/i.test(t) && !/\busers?|members?|people\b/i.test(t) ? 'bots' : (/\busers?|members?|real people\b/i.test(t) && !/\bbots?\b/i.test(t) ? 'users' : 'all');
+          const res = sierraAiSearchPeople(fq, 'all', fScope);
+          const top3 = res.items.slice(0, 3);
+          const lines = top3.length
+            ? top3.map((x, i) => `${i + 1}. **${x.user.displayName}** (${x.user.isBot ? 'Bot' : 'Member'} · ✨ ${x.pct}%) — ${x.reason}`).join('\n')
+            : 'Tap below to explore both Members and 2.2B Bots with AI Search!';
+          return finish('find_friends', {
+            text: `I scanned both **users & bots** for you${nmTag} (${res.userCount} users · ${res.botCount} bots · **${res.ms} ms**):\n\n${lines}\n\n**Curious question**: Want more **real members**, **AI bots**, or a creative mix?`,
+            action: { type: 'open_people_ai', label: '✨ Open AI Friend Search', query: fq, scope: fScope, tab: 'all' },
+            followUps: ['Find creative bots', 'Find real members', 'Recommend something for me']
+          });
+        }
+
         // 23. Real Circle Recommendations (reads live state.circles)
         if (/(circle|group|community)/.test(t)) {
           const circles = Array.isArray(state.circles) ? state.circles.slice(0, 3) : [];
@@ -21557,6 +21847,7 @@ I can still help right here with **safe post ideas, homework math, unit conversi
             else if (act.type === 'open_messages') { go('messages'); }
             else if (act.type === 'open_notifications') { go('notifications'); }
             else if (act.type === 'open_people') { state.peopleTab = 'requests'; go('people'); }
+            else if (act.type === 'open_people_ai') { state.peopleTab = act.tab || 'all'; state.peopleAiSearch = true; state.peopleAiScope = act.scope || 'all'; state.peopleQuery = String(act.query || ''); go('people'); }
             else if (act.type === 'open_home') { if (typeof goHomeAndTop === 'function') goHomeAndTop(); else go('home'); }
             else if (act.type === 'open_watch') { go('watch'); }
             else if (act.type === 'open_search') {
