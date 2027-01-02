@@ -1,17 +1,17 @@
 {
   "app": "Sparzi Mobile Beta",
   "url": "https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html",
-  "currentVersion": "5.34.4-beta.1",
+  "currentVersion": "5.35.0-beta.1",
   "cadence": {
     "status": "on_demand",
     "note": "Managed and scheduled via Sparzi Admin v1.7.0 Releases console."
   },
   "lastUpdated": "2027-01-02",
-  "latestReleaseNotes": "v5.34.4-beta.1: Persisted member notifications and blocks across sign-out/sign-in for reliable DM delivery alerts, normalized restored conversations, and refined chat status spacing.",
+  "latestReleaseNotes": "v5.35.0-beta.1: Overall stability, Sierra AI speed & media performance update: O(1) vault/directory/presence caching, Sierra AI fast-topic inheritance & profile sig guards, lazy avatars/thumbnails + delegated media fallbacks, Photo Lightbox & Watch crash/IME fixes, detached RAF leak stop, 5s IDB video timeout, and hardened cross-tab DM sync (preserving PR #1\u2013#3).",
   "channel": "beta",
-  "version": "5.34.4-beta.1",
-  "updatedAt": "2027-01-02T07:09:15Z",
-  "latestVersion": "5.34.4-beta.1",
-  "buildId": "2027.01.01-b107",
-  "notes": "Persisted member notifications and blocks across sign-out/sign-in for reliable DM delivery alerts, normalized restored conversations, and refined chat status spacing."
+  "version": "5.35.0-beta.1",
+  "updatedAt": "2027-01-02T07:44:40Z",
+  "latestVersion": "5.35.0-beta.1",
+  "buildId": "2027.01.01-b108",
+  "notes": "Overall stability, Sierra AI speed & media performance update: O(1) vault/directory/presence caching, Sierra AI fast-topic inheritance & profile sig guards, lazy avatars/thumbnails + delegated media fallbacks, Photo Lightbox & Watch crash/IME fixes, detached RAF leak stop, 5s IDB video timeout, and hardened cross-tab DM sync (preserving PR #1\u2013#3)."
 }

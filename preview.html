@@ -3494,7 +3494,7 @@
   <div class="stage">
     <div id="frame" class="frame" role="application" aria-label="Sparzi Mobile 2.0">
       <header id="topbar" class="topbar" hidden></header>
-      <div id="demobar" class="demo-bar" hidden aria-hidden="true">BETA v5.34.4-beta.1 · Spark Engine v1.9</div>
+      <div id="demobar" class="demo-bar" hidden aria-hidden="true">BETA v5.35.0-beta.1 · Spark Engine v1.9</div>
       <div id="ptr" class="ptr" aria-live="polite" hidden><span class="ptr-pill"><span id="ptrRing" class="ptr-ring"><span id="ptrIco" class="ptr-ico" aria-hidden="true"><svg width="20" height="18" viewBox="0 0 120 104" aria-hidden="true"><defs><linearGradient id="ptrSbT" x1="0" y1="0" x2="1" y2="0.6"><stop offset="0%" stop-color="#00C6FF"/><stop offset="55%" stop-color="#0066FF"/><stop offset="100%" stop-color="#1CE84A"/></linearGradient><linearGradient id="ptrSgB" x1="0" y1="0.2" x2="1" y2="0.8"><stop offset="0%" stop-color="#0077FF"/><stop offset="50%" stop-color="#0CC43B"/><stop offset="100%" stop-color="#6BFF63"/></linearGradient></defs><path d="M92 24C80 12 46 10 27 25C16 33 17 48 31 54C42 58 63 59 73 63C66 49 48 48 42 42C37 37 44 29 59 29C71 29 83 32 90 36C96 31 95 27 92 24Z" fill="url(#ptrSbT)"/><path d="M25 78C39 92 73 94 92 78C103 68 101 52 85 46C73 41 53 41 44 37C51 52 70 53 77 60C82 65 75 74 59 74C46 74 34 70 26 65C20 71 21 75 25 78Z" fill="url(#ptrSgB)"/><path class="ptr-logo-star" d="M96 4 L99.5 16.5 L112 20 L99.5 23.5 L96 36 L92.5 23.5 L80 20 L92.5 16.5 Z"/></svg></span></span><span id="ptrTxt">Release to refresh</span></span></div>
       <main id="vp" class="vp"></main>
       <nav id="tabbar" class="tabbar" aria-label="Primary tabs" hidden></nav>
@@ -3565,6 +3565,39 @@
       let loginAttempts = 0;
       let loginLockUntil = 0;
 
+      let _vaultIdxRaw = null;
+      let _vaultIdxVer = 0;
+      let _vaultMemberMap = new Map();
+      let _vaultMemberArr = [];
+      let _dirCacheVer = -1;
+      let _dirCacheCloudSig = '';
+      let _dirCacheArr = [];
+      function invalidateVaultIdx() {
+        _vaultIdxRaw = null;
+        _vaultIdxVer++;
+        _dirCacheVer = -1;
+      }
+      function ensureVaultIdx() {
+        let raw = '{}';
+        try { raw = localStorage.getItem(ACCT_KEY) || '{}'; } catch { raw = '{}'; }
+        if (_vaultIdxRaw === raw) return;
+        _vaultIdxRaw = raw;
+        _vaultIdxVer++;
+        _dirCacheVer = -1;
+        _vaultMemberMap = new Map();
+        _vaultMemberArr = [];
+        let obj = {};
+        try { const parsed = JSON.parse(raw); if (parsed && typeof parsed === 'object') obj = parsed; } catch { obj = {}; }
+        if (typeof mapVaultRecord === 'function') {
+          for (const h of Object.keys(obj)) {
+            const m = mapVaultRecord(obj[h], h);
+            if (m && m.id && !_vaultMemberMap.has(m.id)) {
+              _vaultMemberMap.set(m.id, m);
+              _vaultMemberArr.push(m);
+            }
+          }
+        }
+      }
       function loadVault() {
         try {
           const obj = JSON.parse(localStorage.getItem(ACCT_KEY) || '{}');
@@ -3574,6 +3607,7 @@
       function saveVault(v) {
         try {
           localStorage.setItem(ACCT_KEY, JSON.stringify(v));
+          invalidateVaultIdx();
           return true;
         } catch {
           return false;
@@ -4902,18 +4936,23 @@
         const closeLb = () => { activeLightboxPostId = null; closeModal(); };
         h.querySelector('#mclose').onclick = closeLb;
         h.querySelector('#mbg').onclick = (e) => { if (e.target.id === 'mbg') closeLb(); };
-        h.querySelector('#lbLike').onclick = () => { p.liked = !p.liked; p.likes += p.liked ? 1 : -1; if (p.liked) playCuteSfx('like'); save(); openPhotoLightbox(p); render(); };
-        h.querySelector('#lbShare').onclick = () => { closeLb(); openShareSheet(p); };
+        const _lbLike = h.querySelector('#lbLike');
+        if (_lbLike) _lbLike.onclick = () => { p.liked = !p.liked; p.likes = Math.max(0, (Number(p.likes) || 0) + (p.liked ? 1 : -1)); if (p.liked) { try { playCuteSfx('like'); } catch {} } save(); openPhotoLightbox(p); render(); };
+        const _lbShare = h.querySelector('#lbShare');
+        if (_lbShare) _lbShare.onclick = () => { closeLb(); openShareSheet(p); };
         const sendLbCmt = () => {
           const inp = h.querySelector('#lbCmtInp');
+          if (!inp || !state.user) return;
           const val = clean(inp.value, 280); if (!val) return;
           const warn = checkMessageSafety(val); if (warn) { toast(warn); return; }
-          playCuteSfx('comment'); p.comments.push({ authorId: state.user.id, name: state.user.displayName, time: 'Just now', body: val });
+          if (!Array.isArray(p.comments)) p.comments = [];
+          try { playCuteSfx('comment'); } catch {}
+          p.comments.push({ authorId: state.user.id, name: state.user.displayName, time: 'Just now', body: val });
           save(); openPhotoLightbox(p); render(); toast('Comment posted!');
           scheduleCommentBotReply(p.id, val);
         };
-        h.querySelector('#lbCmtSend').onclick = sendLbCmt;
-        h.querySelector('#lbCmtInp').onkeydown = (e) => { if (e.key === 'Enter') sendLbCmt(); };
+        const _lbS = h.querySelector('#lbCmtSend'); if (_lbS) _lbS.onclick = sendLbCmt;
+        const _lbI = h.querySelector('#lbCmtInp'); if (_lbI) _lbI.onkeydown = (e) => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); sendLbCmt(); } };
       }
       function getAvatarSrc(id, nameHint) {
         if (state && state.user && id === state.user.id && state.user.avatarUrl) { const ok = safeImgSrc(state.user.avatarUrl); if (ok) return ok; }
@@ -4934,7 +4973,7 @@
       }
       function avInner(id, initials, nameHint) {
         const src = getAvatarSrc(id, nameHint);
-        const ok = safeImgSrc(src); return ok ? `<img class="av-img" src="${esc(ok)}" alt="${esc(nameHint || initials || 'User')} profile picture" decoding="async"/>` : esc(initials || 'SP');
+        const ok = safeImgSrc(src); return ok ? `<img class="av-img" src="${esc(ok)}" alt="${esc(nameHint || initials || 'User')} profile picture" loading="lazy" decoding="async" data-fb-init="${esc(initials || 'SP')}"/>` : esc(initials || 'SP');
       }
       const STORY_USER_MAP = { 'st-1': 'user-elena', 'st-2': 'user-tariq', 'st-3': 'user-hana', 'st-4': 'user-kai', 'st-5': 'persona-priya' };
       function isUserOnline(id, userObj = null) {
@@ -4950,15 +4989,23 @@
         if (isBot && typeof isBotNetworkActive === 'function' && !isBotNetworkActive()) {
           return false;
         }
-        // Deterministic 5-minute presence bucket so every screen agrees on each person/bot's live status
+        // Deterministic 5-minute presence bucket with O(1) cache
         const bucket = Math.floor(Date.now() / 300000);
+        if (!window._sparziPresCache || window._sparziPresBucket !== bucket) {
+          window._sparziPresBucket = bucket;
+          window._sparziPresCache = new Map();
+        }
+        const cached = window._sparziPresCache.get(uid);
+        if (cached !== undefined) return cached;
         const key = `${uid}:${bucket}`;
         let h = 2166136261;
         for (let i = 0; i < key.length; i++) {
           h ^= key.charCodeAt(i);
           h = Math.imul(h, 16777619);
         }
-        return ((h >>> 0) % 100) < 55;
+        const res = ((h >>> 0) % 100) < 55;
+        if (window._sparziPresCache.size < 600) window._sparziPresCache.set(uid, res);
+        return res;
       }
       function presenceDotHtml(id, sizeCls = '', userObj = null) {
         const on = isUserOnline(id, userObj);
@@ -5989,11 +6036,13 @@
           if (Array.isArray(inc.posts)) {
             // Preserve local ephemeral blob media URIs for matching post IDs
             const blobMap = {};
-            state.posts.forEach(lp => { if (lp.media && String(lp.media.uri || '').startsWith('blob:')) blobMap[lp.id] = lp.media; });
-            state.posts = inc.posts.map(ip => (blobMap[ip.id] && !ip.media) ? Object.assign({}, ip, { media: blobMap[ip.id] }) : ip);
+            (Array.isArray(state.posts) ? state.posts : []).forEach(lp => { if (lp && lp.id && lp.media && String(lp.media.uri || '').startsWith('blob:')) blobMap[lp.id] = lp.media; });
+            state.posts = inc.posts.filter(Boolean).map(ip => (blobMap[ip.id] && !ip.media) ? Object.assign({}, ip, { media: blobMap[ip.id] }) : ip);
           }
-          if (Array.isArray(inc.notifs)) state.notifs = inc.notifs.slice(0, 100);
-          if (Array.isArray(inc.convs)) state.convs = inc.convs;
+          if (Array.isArray(inc.notifs)) state.notifs = inc.notifs.filter(Boolean).slice(0, 100);
+          if (Array.isArray(inc.convs) && !socialIsCloud() && !(typeof _dmSending !== 'undefined' && _dmSending)) {
+            state.convs = inc.convs.map(normalizeConvObj).filter(Boolean);
+          }
           if (Array.isArray(inc.friendIds)) state.friendIds = inc.friendIds;
           if (Array.isArray(inc.incomingFriendIds)) state.incomingFriendIds = inc.incomingFriendIds;
           if (Array.isArray(inc.outgoingFriendIds)) state.outgoingFriendIds = inc.outgoingFriendIds;
@@ -7190,6 +7239,9 @@
         const db = await openMediaIdb();
         if (!db) return null;
         return new Promise((resolve) => {
+          let settled = false;
+          const finish = (val) => { if (!settled) { settled = true; clearTimeout(tid); resolve(val); } };
+          const tid = setTimeout(() => finish(null), 5000);
           try {
             const tx = db.transaction(IDB_STORE, 'readonly');
             const req = tx.objectStore(IDB_STORE).get(key);
@@ -7206,11 +7258,13 @@
               if (blob) {
                 const u = URL.createObjectURL(blob);
                 idbMemUrls.set(key, u);
-                resolve(u);
-              } else resolve(null);
+                finish(u);
+              } else finish(null);
             };
-            req.onerror = () => resolve(null);
-          } catch { resolve(null); }
+            req.onerror = () => finish(null);
+            tx.onerror = () => finish(null);
+            tx.onabort = () => finish(null);
+          } catch { finish(null); }
         });
       }
       async function idbClearAllVideos() {
@@ -7838,9 +7892,9 @@
         draft.aud = 'friends';
       }
 
-      const APP_VERSION = '5.34.4-beta.1';
+      const APP_VERSION = '5.35.0-beta.1';
       const RELEASE_CHANNEL = 'beta';
-      const BUILD_ID = '2027.01.01-b107';
+      const BUILD_ID = '2027.01.01-b108';
       const LEGAL_PAGE_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/legal.html';
       // ---- v2.3.4 Share Demo Link, QR Code & Invite Onboarding ----
       const SHARE_SIGNUP_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html?start=signup';
@@ -7917,7 +7971,7 @@
           v.pause();
           const cur = v.getAttribute('src');
           if (cur && !v.getAttribute('data-src')) v.setAttribute('data-src', cur);
-          if (cur) { v.removeAttribute('src'); v.load(); }
+          if (cur) { v.removeAttribute('src'); if (v.readyState > 0) v.load(); }
         } catch {}
       }
       function ensureVideoSrc(v) {
@@ -9033,6 +9087,7 @@
       function openChangelog() {
         const h = document.getElementById('modalHost'); h.hidden = false;
         const items = [
+          ['v5.35.0-beta.1 Overall Stability, Sierra AI Speed & Media Performance Update', 'Added O(1) in-memory caching for account vault lookups, directory indexing, and presence badges—eliminating dozens of redundant JSON.parse calls per render across Home, Watch, Photos, Messages, Find Friends, and Sierra AI. Inherited Sierra AI fast-topic caching in search, hardened Sierra profile signatures against malformed fields, added lazy-loading and delegated fallback handling for avatars/photos/videos, fixed Photo Lightbox and Watch like/comment crashes with IME-safe Enter, stopped background procedural video RAF leaks, added 5s IndexedDB video timeouts, hardened cross-tab sync (preserving active DMs & cloud mode), and preserved all PR #1–#3 auth/cloud protections.'],
           ['v5.34.4-beta.1 Member DM Notifications & Block Persistence', 'Persisted member account blocked lists and notifications across sign-out/sign-in so recipients always receive New Message notifications and blocked senders remain blocked, normalized restored conversations, and refined timestamp/check spacing in chat bubbles.'],
           ['v5.34.3-beta.1 Messages Bug Fix & Firmware Update', 'Replaced the single global DM reply timer with per-conversation reply timers so switching chats never drops incoming replies or leaves stuck typing dots. Hardened sending, receiving, reactions, Share-to-DM, member-to-member delivery (respecting blocks & DM policy, deduping, 120-message cap, and DM notifications), unread badge clamping, stale chat-state recovery, IME-safe Enter handling, double-send protection, swipe pointercancel cleanup, Inbox search (@handle/message + clear button), friendly empty-thread cards, accurate Delivered vs. Local-Only status indicators, and safer closed-beta cloud DM input guards (preserving PR #1 & #2).'],
           ['v5.34.2-beta.1 Find Real Accounts + Bots & Cloud Directory Sync', 'Fixed Find Friends & Bots so real member accounts always appear ahead of bots (never hidden or sliced off), added dotless/underscoreless @handle and account ID matching, skipped random virtual bots during targeted searches, added debounced live Supabase directory search + auto re-render when cloud profiles load, and added a direct Connect Cloud Sync notice when Cloud Sync is not yet connected on a device with no other local accounts.'],
@@ -11602,6 +11657,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         let lastFrameAt = 0;
         const tick = (now) => {
           if (!procActive || procActive.canvas !== canvas) return;
+          if (!canvas.isConnected || document.hidden) { stopActiveProcMedia(); return; }
           if (now - lastFrameAt < 41) { procActive.raf = requestAnimationFrame(tick); return; }
           lastFrameAt = now;
           const elapsed = ((now - procActive.startAt) / 1000) % spec.dur;
@@ -14217,14 +14273,15 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         };
       }
       function getVaultMemberById(id) {
-        const v = loadVault();
-        for (const h of Object.keys(v)) {
-          const m = mapVaultRecord(v[h], h);
-          if (m && m.id === id) return m;
-        }
-        return null;
+        if (!id) return null;
+        ensureVaultIdx();
+        return _vaultMemberMap.get(id) || null;
       }
       function getAllDirectoryUsers() {
+        ensureVaultIdx();
+        const cArr = Array.isArray(cloudProfilesCache) ? cloudProfilesCache : [];
+        const cSig = cArr.length ? `${cArr.length}:${cArr[0]?.id || ''}:${cArr[cArr.length - 1]?.id || ''}` : '0';
+        if (_dirCacheVer === _vaultIdxVer && _dirCacheCloudSig === cSig) return _dirCacheArr;
         const seenIds = new Set();
         const seenHandles = new Set();
         const out = [];
@@ -14236,13 +14293,15 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           if (h) seenHandles.add(h);
           out.push(u);
         };
-        // 1. Registered Member accounts from encrypted vault
-        const v = loadVault();
-        Object.keys(v).forEach(h => add(mapVaultRecord(v[h], h)));
+        // 1. Registered Member accounts from cached vault index
+        _vaultMemberArr.forEach(add);
         // 2. Cached Supabase cloud profiles (when cloud auth connected)
-        (cloudProfilesCache || []).forEach(add);
+        cArr.forEach(add);
         // 3. Built-in Demo Bots
         DIRECTORY.forEach(add);
+        _dirCacheVer = _vaultIdxVer;
+        _dirCacheCloudSig = cSig;
+        _dirCacheArr = out;
         return out;
       }
       function findUser(id) {
@@ -16478,8 +16537,9 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         const baseVisible = combinedWatch.filter(w => !w.isPrivate || (state.user && w.creatorId === state.user.id));
 
         const matchesQuery = (w) => {
+          if (!w) return false;
           if (!q) return true;
-          const hay = `${w.title} ${w.creator} ${w.handle || ''} ${w.cat || ''} ${(w.tags || []).join(' ')} ${w.cap || ''}`.toLowerCase();
+          const hay = `${w.title || ''} ${w.creator || ''} ${w.handle || ''} ${w.cat || ''} ${(Array.isArray(w.tags) ? w.tags : []).join(' ')} ${w.cap || ''}`.toLowerCase();
           return hay.includes(q);
         };
 
@@ -16524,7 +16584,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
             saveSoon();
             toast(nextVal ? `Subscribed to ${w.creator}` : `Unsubscribed from ${w.creator}`);
           });
-          root.querySelectorAll('[data-wl]').forEach(b => b.onclick = () => { const wid = b.getAttribute('data-wl'); const w = findWatchItem(wid); if (w) { w.liked = !w.liked; w.likes += w.liked ? 1 : -1; recordSparkMl(w, w.liked ? 'like' : 'unlike', w.liked ? 2.2 : -1.2); b.classList.toggle('on', w.liked); b.innerHTML = `${w.liked?setIco.thumbOn:setIco.thumbOff}<span>${w.likes >= 1000 ? (w.likes/1000).toFixed(1).replace(/\.0$/,'')+'K' : w.likes}</span>`; pulseBtnAnim(b, 'anim-like', w.liked ? '♥' : '', '#FF3B7F'); if (w.liked) awardWatchXp(5, 'qLikedSaved'); saveSoon(); } });
+          root.querySelectorAll('[data-wl]').forEach(b => b.onclick = () => { const wid = b.getAttribute('data-wl'); const w = findWatchItem(wid); if (w) { w.liked = !w.liked; w.likes = Math.max(0, (Number(w.likes) || 0) + (w.liked ? 1 : -1)); recordSparkMl(w, w.liked ? 'like' : 'unlike', w.liked ? 2.2 : -1.2); b.classList.toggle('on', w.liked); b.innerHTML = `${w.liked?setIco.thumbOn:setIco.thumbOff}<span>${w.likes >= 1000 ? (w.likes/1000).toFixed(1).replace(/\.0$/,'')+'K' : w.likes}</span>`; pulseBtnAnim(b, 'anim-like', w.liked ? '♥' : '', '#FF3B7F'); if (w.liked) awardWatchXp(5, 'qLikedSaved'); saveSoon(); } });
           root.querySelectorAll('[data-ws]').forEach(b => b.onclick = () => { const wid = b.getAttribute('data-ws'); const w = findWatchItem(wid); if (w) { w.saved = !w.saved; recordSparkMl(w, w.saved ? 'save' : 'unsave', w.saved ? 3.5 : -1.5); b.classList.toggle('on', w.saved); b.innerHTML = w.saved ? ico.starOn : ico.starOff; if (w.saved) awardWatchXp(5, 'qLikedSaved'); saveSoon(); toast(w.saved ? 'Saved to Watch library' : 'Removed from Saved'); } });
           root.querySelectorAll('[data-wsh]').forEach(b => b.onclick = () => {
             pulseBtnAnim(b, 'anim-share', '↗', '#38BDF8');
@@ -16540,7 +16600,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
             document.querySelectorAll('[data-wspd]').forEach(btn => { btn.textContent = `${watchSpeed}×`; });
             toast(`Playback speed: ${watchSpeed}×`);
           });
-          root.querySelectorAll('[data-wcm]').forEach(b => b.onclick = () => { pulseBtnAnim(b, 'anim-comment', '💬', '#60A5FA'); const id = b.getAttribute('data-wcm'); watchOpenCmts[id] = !watchOpenCmts[id]; setTimeout(()=>render(),90); });
+          root.querySelectorAll('[data-wcm]').forEach(b => b.onclick = () => { pulseBtnAnim(b, 'anim-comment', '💬', '#60A5FA'); const id = b.getAttribute('data-wcm'); watchOpenCmts[id] = !watchOpenCmts[id]; render(); });
           root.querySelectorAll('[data-wcs]').forEach(b => b.onclick = () => {
             const wid = b.getAttribute('data-wcs'); const inp = vp.querySelector(`[data-wci="${wid}"]`);
             const val = clean(inp?.value || '', 240); if (!val) return;
@@ -16554,7 +16614,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
             save(); render(); toast('Comment posted! (+10 Watch XP)');
             if (w && w.creatorId !== state.user.id) scheduleWatchCommentReply(wid, w.creator, w.creatorId);
           });
-          root.querySelectorAll('[data-wci]').forEach(inp => inp.onkeydown = (e) => { if (e.key === 'Enter') { const btn = vp.querySelector(`[data-wcs="${inp.getAttribute('data-wci')}"]`); if (btn) btn.click(); } });
+          root.querySelectorAll('[data-wci]').forEach(inp => inp.onkeydown = (e) => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); const btn = vp.querySelector(`[data-wcs="${inp.getAttribute('data-wci')}"]`); if (btn) btn.click(); } });
           root.querySelectorAll('[data-wr]').forEach(b => b.onclick = () => openReport('video', b.getAttribute('data-wr'), b.getAttribute('data-wrl')));
         };
 
@@ -16588,7 +16648,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
               const tSafe = safeImgSrc(tSrc);
               return `<button class="card" data-fs-vid="${esc(h.id)}" type="button" style="text-align:left;cursor:pointer;padding:10px;width:100%;">
                 <div class="row" style="gap:10px;">
-                  <div style="width:92px;height:56px;border-radius:10px;overflow:hidden;background:#060B18;flex-shrink:0;">${tSafe ? `<img src="${esc(tSafe)}" alt="${esc(h.title)}" style="width:100%;height:100%;object-fit:cover;display:block;" decoding="async"/>` : art('studio', 56)}</div>
+                  <div style="width:92px;height:56px;border-radius:10px;overflow:hidden;background:#060B18;flex-shrink:0;">${tSafe ? `<img src="${esc(tSafe)}" alt="${esc(h.title)}" style="width:100%;height:100%;object-fit:cover;display:block;" loading="lazy" decoding="async"/>` : art('studio', 56)}</div>
                   <div class="col grow" style="gap:2px;min-width:0;">
                     <strong style="font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(h.title)}</strong>
                     <span class="t-m" style="font-size:11px;display:inline-flex;align-items:center;gap:3px;">${esc(h.creator)}${verifiedBadgeHtml(h.creatorId, null, 11)} · ${esc(h.durLabel || '3:00')}</span>
@@ -19218,7 +19278,10 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         const expandedToks = Array.from(expandedSet);
         const effectiveScope = scope !== 'all' ? scope : (wantUsers ? 'users' : (wantBots ? 'bots' : 'all'));
         let pf = { topTopics: [], userInterests: [], dislikes: [], needs: [], topAuthors: [] };
-        try { if (typeof sierraGetProfile === 'function') pf = sierraGetProfile(); } catch {}
+        try {
+          if (typeof _sierraProfileCache !== 'undefined' && _sierraProfileCache && (Date.now() - (_sierraProfileAt || 0)) < 15000) pf = _sierraProfileCache;
+          else if (typeof sierraGetProfile === 'function') pf = sierraGetProfile();
+        } catch {}
         const pfTopics = Array.from(new Set([...(pf.topTopics || []), ...(pf.userInterests || []).map(x => String(x).toLowerCase())])).slice(0, 10);
         const dislikeToks = new Set((pf.dislikes || []).flatMap(d => String(d).toLowerCase().split(/\s+/).filter(Boolean)));
         // Gather candidate pool: ALL real users/members + built-in bots + connected virtual bots + targeted virtual bots
@@ -20260,7 +20323,22 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         const wcKeys = state.watchComments ? Object.keys(state.watchComments).length : 0;
         const mlInt = (state.sparkMl && Number(state.sparkMl.interactions)) || 0;
         const srchCnt = (state.sparkSearchMl && Number(state.sparkSearchMl.totalSearches)) || 0;
-        return `${u.id||''}|${(u.interests||[]).join(',')}|${(u.bio||'').slice(0,30)}|${s.theme||''}|${s.bgTheme||''}|${s.contentFilter||''}|${s.youthSafetyMode?1:0}|${s.privateProfile?1:0}|${s.focusAlgo||''}|${s.reducedMotion?1:0}|${s.cuteSounds?1:0}|${postsLen}|${watchLen}|${wcKeys}|${mlInt}|${srchCnt}|${sp.interactions}|${sp.likes.length}|${sp.dislikes.length}|${sp.needs.length}|${sm.reminders.length}|${sm.notes.length}|${sm.facts.length}`;
+        const _len = (a) => Array.isArray(a) ? a.length : 0;
+        const _uInts = Array.isArray(u.interests) ? u.interests.join(',') : '';
+        return `${u.id||''}|${_uInts}|${String(u.bio||'').slice(0,30)}|${s.theme||''}|${s.bgTheme||''}|${s.contentFilter||''}|${s.youthSafetyMode?1:0}|${s.privateProfile?1:0}|${s.focusAlgo||''}|${s.reducedMotion?1:0}|${s.cuteSounds?1:0}|${postsLen}|${watchLen}|${wcKeys}|${mlInt}|${srchCnt}|${Number(sp.interactions)||0}|${_len(sp.likes)}|${_len(sp.dislikes)}|${_len(sp.needs)}|${_len(sm.reminders)}|${_len(sm.notes)}|${_len(sm.facts)}`;
+      }
+      function sierraFastTopics() {
+        try {
+          if (_sierraProfileCache && Array.isArray(_sierraProfileCache.topTopics) && _sierraProfileCache.topTopics.length) {
+            return _sierraProfileCache.topTopics.slice(0, 6);
+          }
+          const sm = ensureSierraMemory();
+          const lt = sm && sm.profile && sm.profile.learnedTopics;
+          if (lt && typeof lt === 'object') {
+            return Object.entries(lt).sort((a, b) => (Number(b[1]) || 0) - (Number(a[1]) || 0)).slice(0, 6).map(x => x[0]);
+          }
+        } catch {}
+        return [];
       }
       function sierraGetProfile(force = false) {
         const now = Date.now();
@@ -23687,6 +23765,7 @@ I can still help right here with **safe post ideas, homework math, unit conversi
           if (typeof sierraReplyTimer !== 'undefined' && sierraReplyTimer) { clearTimeout(sierraReplyTimer); sierraReplyTimer = null; }
           if (typeof ai2SearchDebounce !== 'undefined' && ai2SearchDebounce) { clearTimeout(ai2SearchDebounce); ai2SearchDebounce = null; }
           if (typeof _fqDebounce !== 'undefined' && _fqDebounce) { clearTimeout(_fqDebounce); _fqDebounce = null; }
+          if (typeof _pqCloudTimer !== 'undefined' && _pqCloudTimer) { clearTimeout(_pqCloudTimer); _pqCloudTimer = null; }
           if (typeof dockScrollRaf !== 'undefined' && dockScrollRaf) { cancelAnimationFrame(dockScrollRaf); dockScrollRaf = 0; }
           if (typeof _syncVpRaf !== 'undefined' && _syncVpRaf) { cancelAnimationFrame(_syncVpRaf); _syncVpRaf = 0; }
           if (typeof scrubTimer !== 'undefined' && scrubTimer) { clearInterval(scrubTimer); scrubTimer = null; }
@@ -23793,6 +23872,23 @@ I can still help right here with **safe post ideas, homework math, unit conversi
 
       // Duplicate pagehide handler consolidated into primary lifecycle teardown above
 
+      // Delegated photo & video error fallbacks (prevents broken-icon flash across feeds & avatars)
+      document.addEventListener('error', (ev) => {
+        const el = ev && ev.target;
+        if (!el || !el.tagName) return;
+        if (el.tagName === 'IMG') {
+          if (el.classList && el.classList.contains('av-img')) {
+            const init = el.getAttribute('data-fb-init') || 'SP';
+            const par = el.parentElement;
+            if (par) { el.remove(); if (!par.textContent.trim()) par.textContent = init; }
+          } else {
+            el.style.opacity = '0.18';
+            el.setAttribute('data-img-err', '1');
+          }
+        } else if (el.tagName === 'VIDEO') {
+          el.setAttribute('data-vid-err', '1');
+        }
+      }, true);
       // Lightweight runtime resilience guards (ignore benign abort/resize/media noise)
       window.addEventListener('error', (ev) => {
         const msg = String(ev && ev.message || '');
