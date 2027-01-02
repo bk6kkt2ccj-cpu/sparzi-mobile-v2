@@ -1,17 +1,17 @@
 {
   "app": "Sparzi Mobile Beta",
   "url": "https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html",
-  "currentVersion": "5.34.2-beta.1",
+  "currentVersion": "5.34.3-beta.1",
   "cadence": {
     "status": "on_demand",
     "note": "Managed and scheduled via Sparzi Admin v1.7.0 Releases console."
   },
   "lastUpdated": "2027-01-02",
-  "latestReleaseNotes": "v5.34.2-beta.1: Fixed Find Friends & Bots to surface real member accounts ahead of bots, match dotless @handles/IDs, sync live Supabase directory queries, and guide Cloud Sync setup when unconnected.",
+  "latestReleaseNotes": "v5.34.3-beta.1: Messages bug fix & firmware update: per-conversation reply timers, hardened send/receive/reactions/Share-to-DM, member-to-member delivery & notifications, stale typing recovery, IME-safe Enter, Inbox @handle/message search, and cloud DM input guards (preserving PR #1 & #2).",
   "channel": "beta",
-  "version": "5.34.2-beta.1",
-  "updatedAt": "2027-01-02T03:53:36Z",
-  "latestVersion": "5.34.2-beta.1",
-  "buildId": "2027.01.01-b105",
-  "notes": "Fixed Find Friends & Bots to surface real member accounts ahead of bots, match dotless @handles/IDs, sync live Supabase directory queries, and guide Cloud Sync setup when unconnected."
+  "version": "5.34.3-beta.1",
+  "updatedAt": "2027-01-02T07:06:01Z",
+  "latestVersion": "5.34.3-beta.1",
+  "buildId": "2027.01.01-b106",
+  "notes": "Messages bug fix & firmware update: per-conversation reply timers, hardened send/receive/reactions/Share-to-DM, member-to-member delivery & notifications, stale typing recovery, IME-safe Enter, Inbox @handle/message search, and cloud DM input guards (preserving PR #1 & #2)."
 }

@@ -616,6 +616,19 @@
       white-space: nowrap;
     }
     .msg-check { color: #38BDF8; font-weight: 900; margin-left: 2px; font-size: 10.5px; }
+    .msg-check.local { color: var(--muted); font-weight: 800; }
+    .msg-empty-card {
+      margin: auto; max-width: 280px; text-align: center;
+      padding: 18px 16px; border-radius: 18px;
+      background: rgba(15, 23, 42, 0.36); border: 1px solid var(--b-sub);
+      display: flex; flex-direction: column; align-items: center; gap: 6px;
+    }
+    body.light .msg-empty-card { background: rgba(255, 255, 255, 0.72); }
+    .msg-dm-notice {
+      padding: 9px 12px; font-size: 12px; line-height: 1.38; color: var(--warn);
+      text-align: center; border-bottom: 1px solid var(--b-sub);
+      background: rgba(251, 191, 36, 0.08);
+    }
     .msg-rx-pill {
       display: inline-flex; align-items: center; gap: 2px;
       min-height: 24px; padding: 1px 7px; border-radius: 999px;
@@ -3481,7 +3494,7 @@
   <div class="stage">
     <div id="frame" class="frame" role="application" aria-label="Sparzi Mobile 2.0">
       <header id="topbar" class="topbar" hidden></header>
-      <div id="demobar" class="demo-bar" hidden aria-hidden="true">BETA v5.34.2-beta.1 · Spark Engine v1.9</div>
+      <div id="demobar" class="demo-bar" hidden aria-hidden="true">BETA v5.34.3-beta.1 · Spark Engine v1.9</div>
       <div id="ptr" class="ptr" aria-live="polite" hidden><span class="ptr-pill"><span id="ptrRing" class="ptr-ring"><span id="ptrIco" class="ptr-ico" aria-hidden="true"><svg width="20" height="18" viewBox="0 0 120 104" aria-hidden="true"><defs><linearGradient id="ptrSbT" x1="0" y1="0" x2="1" y2="0.6"><stop offset="0%" stop-color="#00C6FF"/><stop offset="55%" stop-color="#0066FF"/><stop offset="100%" stop-color="#1CE84A"/></linearGradient><linearGradient id="ptrSgB" x1="0" y1="0.2" x2="1" y2="0.8"><stop offset="0%" stop-color="#0077FF"/><stop offset="50%" stop-color="#0CC43B"/><stop offset="100%" stop-color="#6BFF63"/></linearGradient></defs><path d="M92 24C80 12 46 10 27 25C16 33 17 48 31 54C42 58 63 59 73 63C66 49 48 48 42 42C37 37 44 29 59 29C71 29 83 32 90 36C96 31 95 27 92 24Z" fill="url(#ptrSbT)"/><path d="M25 78C39 92 73 94 92 78C103 68 101 52 85 46C73 41 53 41 44 37C51 52 70 53 77 60C82 65 75 74 59 74C46 74 34 70 26 65C20 71 21 75 25 78Z" fill="url(#ptrSgB)"/><path class="ptr-logo-star" d="M96 4 L99.5 16.5 L112 20 L99.5 23.5 L96 36 L92.5 23.5 L80 20 L92.5 16.5 Z"/></svg></span></span><span id="ptrTxt">Release to refresh</span></span></div>
       <main id="vp" class="vp"></main>
       <nav id="tabbar" class="tabbar" aria-label="Primary tabs" hidden></nav>
@@ -5759,13 +5772,56 @@
       let keepChatFocus = false;
       let liveTimer = null;
       let dmReplyTimer = null;
+      let dmReplyTimers = new Map();
+      let typingConvs = new Set();
       let _fqDebounce = null;
       let botReplyTimers = [];
       let quotaWarned = false;
+      function clearConvReplyTimer(cid) {
+        if (!cid) return;
+        const t = dmReplyTimers.get(cid);
+        if (t) { clearTimeout(t); dmReplyTimers.delete(cid); }
+        typingConvs.delete(cid);
+        if (typeof state !== 'undefined' && state && state.typingConv === cid) {
+          state.typingConv = typingConvs.size ? Array.from(typingConvs)[0] : null;
+        }
+      }
       function clearBotTimers() {
         if (dmReplyTimer) { clearTimeout(dmReplyTimer); dmReplyTimer = null; }
+        dmReplyTimers.forEach(t => clearTimeout(t));
+        dmReplyTimers.clear();
+        typingConvs.clear();
+        if (typeof state !== 'undefined' && state && state.typingConv) state.typingConv = null;
         botReplyTimers.forEach(t => clearTimeout(t));
         botReplyTimers = [];
+      }
+      function normalizeMsgObj(m) {
+        if (!m || typeof m !== 'object') return null;
+        if (!m.id) m.id = `m-${Date.now()}-${Math.floor(Math.random()*9999)}`;
+        if (typeof m.body !== 'string') m.body = String(m.body ?? '');
+        if (!m.time) m.time = 'Just now';
+        if (!Array.isArray(m.rx)) m.rx = [];
+        return m;
+      }
+      function normalizeConvObj(c) {
+        if (!c || typeof c !== 'object' || !c.id) return null;
+        if (!c.pid) c.pid = c.id.replace(/^cv-/, '');
+        if (typeof c.name !== 'string' || !c.name.trim()) c.name = c.handle || 'Sparzi Member';
+        if (typeof c.handle !== 'string') c.handle = '';
+        if (typeof c.initials !== 'string' || !c.initials.trim()) c.initials = c.name.slice(0, 2).toUpperCase();
+        if (!c.color) c.color = '#16A34A';
+        if (!c.rel) c.rel = 'Member';
+        c.unread = Math.max(0, Number(c.unread) || 0);
+        if (typeof c.prev !== 'string') c.prev = '';
+        if (typeof c.time !== 'string' || !c.time) c.time = 'Now';
+        c.msgs = Array.isArray(c.msgs) ? c.msgs.map(normalizeMsgObj).filter(Boolean) : [];
+        return c;
+      }
+      function bumpConvToTop(arr, cv) {
+        if (!Array.isArray(arr) || !cv) return;
+        const idx = arr.indexOf(cv);
+        if (idx > 0) { arr.splice(idx, 1); arr.unshift(cv); }
+        else if (idx === -1) arr.unshift(cv);
       }
 
       const TAB_ID = 't-' + Math.random().toString(36).slice(2) + '-' + Date.now();
@@ -7803,9 +7859,9 @@
         draft.aud = 'friends';
       }
 
-      const APP_VERSION = '5.34.2-beta.1';
+      const APP_VERSION = '5.34.3-beta.1';
       const RELEASE_CHANNEL = 'beta';
-      const BUILD_ID = '2027.01.01-b105';
+      const BUILD_ID = '2027.01.01-b106';
       const LEGAL_PAGE_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/legal.html';
       // ---- v2.3.4 Share Demo Link, QR Code & Invite Onboarding ----
       const SHARE_SIGNUP_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html?start=signup';
@@ -8998,6 +9054,7 @@
       function openChangelog() {
         const h = document.getElementById('modalHost'); h.hidden = false;
         const items = [
+          ['v5.34.3-beta.1 Messages Bug Fix & Firmware Update', 'Replaced the single global DM reply timer with per-conversation reply timers so switching chats never drops incoming replies or leaves stuck typing dots. Hardened sending, receiving, reactions, Share-to-DM, member-to-member delivery (respecting blocks & DM policy, deduping, 120-message cap, and DM notifications), unread badge clamping, stale chat-state recovery, IME-safe Enter handling, double-send protection, swipe pointercancel cleanup, Inbox search (@handle/message + clear button), friendly empty-thread cards, accurate Delivered vs. Local-Only status indicators, and safer closed-beta cloud DM input guards (preserving PR #1 & #2).'],
           ['v5.34.2-beta.1 Find Real Accounts + Bots & Cloud Directory Sync', 'Fixed Find Friends & Bots so real member accounts always appear ahead of bots (never hidden or sliced off), added dotless/underscoreless @handle and account ID matching, skipped random virtual bots during targeted searches, added debounced live Supabase directory search + auto re-render when cloud profiles load, and added a direct Connect Cloud Sync notice when Cloud Sync is not yet connected on a device with no other local accounts.'],
           ['v5.34.1-beta.1 Find Friends & Bots — Clean Sierra AI Search Engine', 'Removed the separate AI Search toggle, banner, scope pills, suggestion chips, % Match badges, and reason boxes from Find Friends & Bots for a cleaner, faster layout. The standard search bar is now powered directly by the Sierra AI search engine under the hood—matching both real members and AI bots by name, @handle, interest, vibe, synonyms, and online status automatically.'],
           ['v5.34.0-beta.1 AI Search for Find Friends & Bots', 'Enabled Sierra AI Search directly inside Find Friends & Bots for both real members/users and AI bots (including the 2.2B simulated bot catalog). Matches natural-language vibes, synonyms (creative, cozy, outdoors, music, tech, pets & more), online presence, and your evolving Sierra AI 6.0 profile—with scope filters (All / Users / Bots), % Match badges, 1-line reasons, and a direct “Find friends” handoff from Sierra AI chat.'],
@@ -10034,7 +10091,8 @@
 "${p.body}"
 https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         const canNativeShare = Boolean(navigator.share);
-        const friends = state.convs.slice(0, 3);
+        const _shBl = new Set(Array.isArray(state.blocked) ? state.blocked : []);
+        const friends = socialIsCloud() ? [] : (Array.isArray(state.convs) ? state.convs : []).filter(c => c && !_shBl.has(c.pid)).slice(0, 3);
         h.innerHTML = `<div class="modal-bg" id="mbg"><div class="modal" role="dialog" aria-modal="true" aria-label="Share post">
           <div class="rb"><h3 class="t-s">Share Spark</h3><button class="ico-btn" id="mclose" type="button" aria-label="Close">✕</button></div>
           <div style="background:var(--deep);border:1px solid var(--b-sub);border-radius:14px;padding:10px 12px;display:flex;align-items:center;gap:10px;">
@@ -10045,7 +10103,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           <button id="shCopy" class="btn ${canNativeShare ? 'btn-s' : 'btn-p'} btn-w" type="button">Copy Spark Link &amp; Caption</button>
           <span class="lbl" style="margin:2px 0 0;">Send to a Friend (Demo DM)</span>
           <div class="col" style="gap:6px;">
-            ${friends.map(cv => `<button class="card" data-shcv="${cv.id}" type="button" style="padding:9px 12px;flex-direction:row;align-items:center;gap:10px;cursor:pointer;text-align:left;"><div class="av" style="background:${esc(cv.color)};width:34px;height:34px;font-size:12px;">${avInner(cv.pid, cv.initials, cv.name)}</div><strong class="grow" style="font-size:13.5px;">${esc(cv.name)}</strong><span class="pill p-em">Send ↗</span></button>`).join('')}
+            ${friends.map(cv => `<button class="card" data-shcv="${esc(cv.id)}" type="button" style="padding:9px 12px;flex-direction:row;align-items:center;gap:10px;cursor:pointer;text-align:left;"><div class="av" style="background:${esc(cv.color)};width:34px;height:34px;font-size:12px;">${avInner(cv.pid, cv.initials, cv.name)}</div><strong class="grow" style="font-size:13.5px;">${esc(cv.name)}</strong><span class="pill p-em">Send ↗</span></button>`).join('')}
           </div>
           <button id="mclose2" class="btn btn-g btn-w" type="button">Cancel</button>
         </div></div>`;
@@ -10072,15 +10130,27 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           catch { closeModal(); toast('Link copied (demo)'); }
         };
         h.querySelectorAll('[data-shcv]').forEach(b => b.onclick = () => {
-          const cv = state.convs.find(c => c.id === b.getAttribute('data-shcv'));
-          if (cv) {
-            cv.msgs.push({ id: `ms-${Date.now()}`, sid: state.user.id, body: `Shared a spark from ${p.name}: "${p.body.slice(0, 90)}"`, time: 'Just now', rx: [] });
-            cv.prev = `Shared ${p.name}'s spark`;
-            cv.time = 'Just now';
-            trackMyShare();
-            closeModal();
-            toast(`Sent to ${cv.name}!`);
+          if (socialIsCloud()) { toast('Use Messages to send direct messages in cloud beta.'); return; }
+          const cv = (state.convs || []).find(c => c && c.id === b.getAttribute('data-shcv'));
+          if (!cv || !state.user) return;
+          const deny = typeof canDmUser === 'function' ? canDmUser(cv.pid) : null;
+          if (deny) { toast(deny); return; }
+          normalizeConvObj(cv);
+          const shMsg = { id: `ms-${Date.now()}-${Math.floor(Math.random()*999)}`, sid: state.user.id, body: `Shared a spark from ${p.name}: "${String(p.body || '').slice(0, 90)}"`, time: 'Just now', rx: [] };
+          const shPartner = findUser(cv.pid);
+          if (shPartner && shPartner.isMemberAccount && typeof deliverMemberDm === 'function') {
+            shMsg.status = deliverMemberDm(shPartner.id, state.user, shMsg) ? 'delivered' : 'local_only';
+          } else {
+            shMsg.status = 'delivered';
           }
+          cv.msgs.push(shMsg);
+          if (cv.msgs.length > 120) cv.msgs = cv.msgs.slice(-120);
+          cv.prev = `Shared ${p.name}'s spark`;
+          cv.time = 'Just now';
+          bumpConvToTop(state.convs, cv);
+          trackMyShare();
+          closeModal();
+          toast(`Sent to ${cv.name}!`);
         });
       }
 
@@ -10398,7 +10468,9 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
 
       function renderChrome() {
         const isAuth = !state.auth || !state.user || ['welcome','registration','login'].includes(state.screen);
-        const inActiveChat = !isAuth && state.screen === 'messages' && Boolean(state.selConv);
+        const bl = new Set(Array.isArray(state.blocked) ? state.blocked : []);
+        const convList = Array.isArray(state.convs) ? state.convs : [];
+        const inActiveChat = !isAuth && state.screen === 'messages' && !socialIsCloud() && Boolean(state.selConv && convList.some(c => c && c.id === state.selConv && !bl.has(c.pid)));
         const inActiveLive = !isAuth && state.screen === 'live' && Boolean(state.selLive);
         const inActiveAi = !isAuth && state.screen === 'ai';
         const hideDock = isAuth || inActiveChat || inActiveLive || inActiveAi;
@@ -10413,8 +10485,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         db.style.display = 'none';
         nav.style.display = hideDock ? 'none' : '';
         if (isAuth) { tb.innerHTML = ''; nav.innerHTML = ''; if (typeof stopPtrSpring === 'function') stopPtrSpring(); const pt = document.getElementById('ptr'); if (pt) { pt.hidden = true; pt.style.transform = ''; pt.style.opacity = ''; pt.classList.remove('pulling','ready','loading','closing'); } document.body.classList.remove('ptr-dragging','ptr-active'); return; }
-        const bl = new Set(state.blocked);
-        const mc = state.convs.reduce((s,c)=>s+(bl.has(c.pid)?0:c.unread),0);
+        const mc = convList.reduce((s,c)=>s+(!c||bl.has(c.pid)?0:Math.max(0,Number(c.unread)||0)),0);
         const nc = state.notifs.filter(n=>!n.read).length;
         const frc = state.incomingFriendIds.filter(id=>!bl.has(id)).length;
         const ttl = { messages: 'Messages', notifications: 'Notifications', settings: 'Settings & Privacy', people: 'Find Friends', user_profile: 'Profile', ai: 'Sierra AI', live: 'Sparzi Live' }[state.screen];
@@ -13353,13 +13424,16 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
       }
 
       function openBotMemoryModal(conv) {
+        if (!conv || !conv.pid) return;
         const pid = conv.pid;
+        const fullName = String(conv.name || conv.handle || 'Bot');
+        const firstName = fullName.split(/\s+/)[0] || 'Bot';
         const rows = buildBotMemorySummary(pid);
         const h = document.getElementById('modalHost'); h.hidden = false;
         h.innerHTML = `<div class="modal-bg" id="mbg"><div class="modal" role="dialog" aria-modal="true" aria-label="Bot memory">
-          <div class="rb"><h3 class="t-s">🧠 What ${esc(conv.name.split(/\s+/)[0])} Remembers</h3><span class="pill p-i">Beta bot</span></div>
-          <p class="t-m" style="font-size:12px;">Learned only from your chats with ${esc(conv.name)} on this device. No personal contact info is ever saved.</p>
-          ${rows.length ? `<div class="mem-list">${rows.map(r => `<div class="mem-item"><strong style="color:var(--txt);flex-shrink:0;">${esc(r.label)}</strong><span style="text-align:right;color:var(--em-hi);font-weight:700;">${esc(r.value)}</span></div>`).join('')}</div>` : `<div class="card" style="text-align:center;padding:14px;"><p class="t-m">Nothing saved yet! Tell ${esc(conv.name.split(/\s+/)[0])} your favorite music, drink, or what you’re working on.</p></div>`}
+          <div class="rb"><h3 class="t-s">🧠 What ${esc(firstName)} Remembers</h3><span class="pill p-i">Beta bot</span></div>
+          <p class="t-m" style="font-size:12px;">Learned only from your chats with ${esc(fullName)} on this device. No personal contact info is ever saved.</p>
+          ${rows.length ? `<div class="mem-list">${rows.map(r => `<div class="mem-item"><strong style="color:var(--txt);flex-shrink:0;">${esc(r.label)}</strong><span style="text-align:right;color:var(--em-hi);font-weight:700;">${esc(r.value)}</span></div>`).join('')}</div>` : `<div class="card" style="text-align:center;padding:14px;"><p class="t-m">Nothing saved yet! Tell ${esc(firstName)} your favorite music, drink, or what you’re working on.</p></div>`}
           <div class="row" style="gap:8px;">
             ${rows.length ? `<button id="memClear" class="btn btn-d grow" type="button">Forget All</button>` : ''}
             <button id="mclose" class="btn btn-p grow" type="button">Done</button>
@@ -13371,7 +13445,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         if (clr) clr.onclick = () => {
           if (state.botMemory) delete state.botMemory[pid];
           save(); closeModal(); render();
-          toast(`${conv.name.split(/\s+/)[0]} forgot your saved chat notes`);
+          toast(`${firstName} forgot your saved chat notes`);
         };
       }
 
@@ -13734,20 +13808,25 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
       }
 
       function deliverMemberDm(targetUid, senderUser, msgObj) {
+        if (!targetUid || !senderUser || !senderUser.id || !msgObj || !msgObj.id) return false;
         const v = loadVault();
+        const senderName = String(senderUser.displayName || senderUser.handle || 'Sparzi Member');
         for (const h of Object.keys(v)) {
           const rec = v[h];
           if (rec && !rec.deactivated && rec.snapshot && rec.snapshot.user && rec.snapshot.user.id === targetUid) {
             const sn = rec.snapshot;
+            const recBlocked = Array.isArray(sn.blocked) ? sn.blocked : [];
+            if (recBlocked.includes(senderUser.id)) return false;
+            if (sn.settings && sn.settings.dmPolicy === 'off') return false;
             sn.convs = Array.isArray(sn.convs) ? sn.convs : freshState().convs;
-            let cv = sn.convs.find(c => c.pid === senderUser.id);
+            let cv = sn.convs.find(c => c && c.pid === senderUser.id);
             if (!cv) {
               cv = {
                 id: 'cv-' + senderUser.id,
                 pid: senderUser.id,
-                name: senderUser.displayName,
-                handle: senderUser.handle,
-                initials: senderUser.initials || senderUser.displayName.slice(0,2).toUpperCase(),
+                name: senderName,
+                handle: senderUser.handle || '',
+                initials: senderUser.initials || senderName.slice(0, 2).toUpperCase(),
                 color: senderUser.avatarColor || '#16A34A',
                 rel: (Array.isArray(sn.friendIds) && sn.friendIds.includes(senderUser.id)) ? 'Friend' : 'Member',
                 unread: 0,
@@ -13756,15 +13835,34 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
                 msgs: []
               };
               sn.convs.unshift(cv);
+            } else {
+              cv.name = senderName;
+              if (senderUser.handle) cv.handle = senderUser.handle;
+              cv.rel = (Array.isArray(sn.friendIds) && sn.friendIds.includes(senderUser.id)) ? 'Friend' : (cv.rel || 'Member');
+              if (!Array.isArray(cv.msgs)) cv.msgs = [];
+              bumpConvToTop(sn.convs, cv);
             }
-            cv.msgs.push(Object.assign({}, msgObj));
-            if (cv.msgs.length > 120) cv.msgs = cv.msgs.slice(-120);
-            cv.prev = msgObj.body;
-            cv.time = 'Just now';
-            cv.unread = (cv.unread || 0) + 1;
+            if (!cv.msgs.some(m => m && m.id === msgObj.id)) {
+              const safeCopy = Object.assign({}, msgObj, { rx: Array.isArray(msgObj.rx) ? msgObj.rx.slice() : [] });
+              delete safeCopy.status;
+              cv.msgs.push(safeCopy);
+              if (cv.msgs.length > 120) cv.msgs = cv.msgs.slice(-120);
+              cv.prev = String(msgObj.body || '');
+              cv.time = 'Just now';
+              cv.unread = Math.max(0, Number(cv.unread) || 0) + 1;
+              if (Array.isArray(sn.notifs)) {
+                sn.notifs.unshift({
+                  id: `nf-dm-${Date.now()}-${Math.floor(Math.random()*999)}`,
+                  cat: 'message', grp: 'Today',
+                  title: `New message from ${senderName}`,
+                  body: `“${String(msgObj.body || '').slice(0, 90)}”`,
+                  time: 'Just now', read: false, go: 'messages', uid: senderUser.id
+                });
+                if (sn.notifs.length > 80) sn.notifs = sn.notifs.slice(0, 80);
+              }
+            }
             rec.updatedAt = new Date().toISOString();
-            saveVault(v);
-            return true;
+            return Boolean(saveVault(v));
           }
         }
         return false;
@@ -14069,10 +14167,10 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           vp.querySelector('#socialPeople').onclick=()=>{socialPeer='';socialDraft='';go('people');};
           vp.querySelector('#socialMessages').onclick=()=>{socialPeer='';socialDraft='';go('messages');};
           vp.querySelector('#socialRefresh').onclick=()=>renderCloudSocial(vp);
-          const search=vp.querySelector('#socialSearch');if(search)search.onsubmit=e=>{e.preventDefault();socialQuery=vp.querySelector('#socialSearchInput').value.trim().slice(0,48);renderCloudSocial(vp);};
+          const search=vp.querySelector('#socialSearch');if(search)search.onsubmit=e=>{e.preventDefault();const si=vp.querySelector('#socialSearchInput');socialQuery=String(si?.value||'').trim().slice(0,48);renderCloudSocial(vp);};
           const policy=vp.querySelector('#socialDmPolicy');if(policy)policy.onclick=()=>operation(()=>socialSetDm(state.settings.dmPolicy==='off'?'friends_only':'off',s));
           const form=vp.querySelector('#socialSendForm');
-          if(form){const input=vp.querySelector('#cloudSocialDraft');input.oninput=()=>{socialDraft=input.value;};form.onsubmit=e=>{e.preventDefault();const body=input.value;const safety=typeof checkMessageSafety==='function'?checkMessageSafety(body):null;if(safety){status.textContent='This message was flagged by the safety filter. Please revise it.';return;}operation(async()=>{await socialSend(socialPeer,body,s);socialDraft='';input.value='';});};}
+          if(form){const input=vp.querySelector('#cloudSocialDraft');if(input){input.oninput=()=>{socialDraft=input.value;};form.onsubmit=e=>{e.preventDefault();const body=String(input.value||'');if(!body.trim()){if(status)status.textContent='Enter a message before sending.';return;}if(body.trim().length>1000){if(status)status.textContent='Messages must be 1–1000 characters.';return;}const safety=typeof checkMessageSafety==='function'?checkMessageSafety(body):null;if(safety){if(status)status.textContent='This message was flagged by the safety filter. Please revise it.';return;}const targetPeer=socialPeer;operation(async()=>{await socialSend(targetPeer,body,s);socialDraft='';if(input)input.value='';});};}}
           vp.querySelectorAll('[data-social-action]').forEach(el=>el.onclick=()=>{
             const action=el.dataset.socialAction,uid=el.dataset.socialUid;
             if(action==='profile'){state.selProfile=uid;go('user_profile');return;}
@@ -14230,18 +14328,22 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
       let friendTimers = [];
       function clearFriendTimers() { friendTimers.forEach(t => clearTimeout(t)); friendTimers = []; }
       function pushBotFriendDm(u, msgText) {
-        if (!u || state.settings.dmPolicy === 'off' || state.blocked.includes(u.id)) return;
-        let cv = state.convs.find(c => c.pid === u.id);
+        if (!u || !u.id || socialIsCloud() || state.settings.dmPolicy === 'off' || (Array.isArray(state.blocked) && state.blocked.includes(u.id))) return;
+        if (!Array.isArray(state.convs)) state.convs = [];
+        let cv = state.convs.find(c => c && c.pid === u.id);
         if (!cv) {
-          cv = { id: 'cv-' + u.id, pid: u.id, name: u.displayName, handle: u.handle, initials: u.initials, color: u.color, rel: 'Friend', unread: 0, prev: msgText, time: 'Just now', msgs: [] };
+          cv = normalizeConvObj({ id: 'cv-' + u.id, pid: u.id, name: u.displayName, handle: u.handle, initials: u.initials, color: u.color, rel: 'Friend', unread: 0, prev: msgText, time: 'Just now', msgs: [] });
           state.convs.unshift(cv);
         } else {
+          normalizeConvObj(cv);
           cv.rel = 'Friend';
+          bumpConvToTop(state.convs, cv);
         }
-        cv.msgs.push({ id: 'mf-' + Date.now() + '-' + Math.floor(Math.random()*999), sid: u.id, body: msgText, time: 'Just now', rx: [], bot: true });
-        cv.prev = msgText;
+        cv.msgs.push({ id: 'mf-' + Date.now() + '-' + Math.floor(Math.random()*999), sid: u.id, body: String(msgText || ''), time: 'Just now', rx: [], bot: true });
+        if (cv.msgs.length > 120) cv.msgs = cv.msgs.slice(-120);
+        cv.prev = String(msgText || '');
         cv.time = 'Just now';
-        if (state.selConv !== cv.id) cv.unread = (cv.unread || 0) + 1;
+        if (!(state.screen === 'messages' && state.selConv === cv.id)) cv.unread = Math.max(0, Number(cv.unread) || 0) + 1;
       }
       function scheduleBotFriendResponse(u) {
         if (!u || !u.isBot || state.settings.autoBotReplies === false || state.blocked.includes(u.id)) return;
@@ -14357,9 +14459,11 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         save(); render();
       }
       function canDmUser(uid) {
-        if (state.blocked.includes(uid)) return 'Unblock this account first to message.';
-        if (state.settings.dmPolicy === 'off') return 'Direct Messages are turned off in Settings & Privacy.';
-        if (state.settings.dmPolicy === 'friends_only' && !state.friendIds.includes(uid)) {
+        if (!uid) return 'Unable to message this account right now.';
+        if (Array.isArray(state.blocked) && state.blocked.includes(uid)) return 'Unblock this account first to message.';
+        if (state.settings && state.settings.dmPolicy === 'off') return 'Direct Messages are turned off in Settings & Privacy.';
+        const fIds = Array.isArray(state.friendIds) ? state.friendIds : [];
+        if (state.settings && state.settings.dmPolicy === 'friends_only' && !fIds.includes(uid)) {
           const u = findUser(uid);
           return `DM Policy is Friends Only. Add ${u ? u.displayName : 'this member'} as a friend to message.`;
         }
@@ -14369,12 +14473,16 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         if(socialIsCloud()){socialPeer=uid;socialDraft='';state.selConv=null;go('messages');return;}
         const deny = canDmUser(uid);
         if (deny) { toast(deny); return; }
-        let cv = state.convs.find(c => c.pid === uid);
+        if (!Array.isArray(state.convs)) state.convs = [];
+        let cv = state.convs.find(c => c && c.pid === uid);
         if (!cv) {
-          const u = findUser(uid); if (!u) return;
-          cv = { id: 'cv-' + uid, pid: uid, name: u.displayName, handle: u.handle, initials: u.initials, color: u.color, rel: state.friendIds.includes(uid) ? 'Friend' : 'Circle Member', unread: 0, prev: 'Say hello to start a demo chat!', time: 'Now', msgs: [] };
+          const u = findUser(uid); if (!u) { toast('Account not found.'); return; }
+          cv = normalizeConvObj({ id: 'cv-' + uid, pid: uid, name: u.displayName, handle: u.handle, initials: u.initials, color: u.color, rel: (Array.isArray(state.friendIds) && state.friendIds.includes(uid)) ? 'Friend' : 'Circle Member', unread: 0, prev: 'Say hello to start a chat!', time: 'Now', msgs: [] });
           state.convs.unshift(cv);
+        } else {
+          normalizeConvObj(cv);
         }
+        if (state.selConv !== cv.id) { chatDraftText = ''; keepChatFocus = false; window._sparziChatCaret = null; }
         cv.unread = 0; state.selConv = cv.id; go('messages');
       }
       // ---- Spark Engine ML v2 (On-Device Online Learning & Endless Mixed-Media Feed) ----
@@ -18219,68 +18327,94 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
 
       let msgSelectMode = false;
       let msgSelectedIds = new Set();
+      let _dmSending = false;
+      function exitActiveChat() {
+        chatDraftText = '';
+        keepChatFocus = false;
+        window._sparziChatCaret = null;
+        state.selConv = null;
+        document.body.classList.remove('in-chat', 'in-live', 'kb-open');
+        try { toastEl.classList.remove('chat'); } catch {}
+      }
       function deleteConversationsByIds(ids) {
         const drop = new Set(ids || []);
         if (!drop.size) return 0;
+        if (!Array.isArray(state.convs)) state.convs = [];
         const before = state.convs.length;
-        state.convs = state.convs.filter(c => !drop.has(c.id));
-        if (drop.has(state.typingConv)) { state.typingConv = null; if (dmReplyTimer) { clearTimeout(dmReplyTimer); dmReplyTimer = null; } }
-        if (drop.has(state.selConv)) { state.selConv = null; chatDraftText = ''; keepChatFocus = false; document.body.classList.remove('in-chat', 'kb-open'); }
-        drop.forEach(id => msgSelectedIds.delete(id));
+        state.convs = state.convs.filter(c => c && !drop.has(c.id));
+        drop.forEach(id => { clearConvReplyTimer(id); msgSelectedIds.delete(id); });
+        if (drop.has(state.selConv)) exitActiveChat();
         return before - state.convs.length;
       }
       function rMessages(vp) {
         if(socialIsCloud()) { renderCloudSocial(vp); return; }
-        const bl=new Set(state.blocked);
-        const list=state.convs.filter(c=>!bl.has(c.pid)&&(!state.msgQuery||c.name.toLowerCase().includes(state.msgQuery.toLowerCase())));
-        const act=list.find(c=>c.id===state.selConv);
-        if(act){
+        if (!Array.isArray(state.convs)) state.convs = [];
+        state.convs = state.convs.map(normalizeConvObj).filter(Boolean);
+        const bl = new Set(Array.isArray(state.blocked) ? state.blocked : []);
+        const allUnblocked = state.convs.filter(c => !bl.has(c.pid));
+        const mqTrim = String(state.msgQuery || '').trim().toLowerCase().replace(/^@+/, '');
+        const list = allUnblocked.filter(c => !mqTrim || `${c.name} ${c.handle} ${c.prev}`.toLowerCase().includes(mqTrim));
+        const act = state.selConv ? allUnblocked.find(c => c.id === state.selConv) : null;
+        if (state.selConv && !act) {
+          exitActiveChat();
+          if (typeof renderChrome === 'function') renderChrome();
+        }
+        if (act) {
+          const partner = findUser(act.pid);
+          const isMember = Boolean(partner && partner.isMemberAccount);
+          const role = isMember ? 'Sparzi Member' : 'Beta bot';
+          const _on = isUserOnline(act.pid, partner);
+          const firstName = String(act.name || act.handle || 'friend').split(/\s+/)[0] || 'friend';
+          const mCnt = isMember ? 0 : countBotMemFacts(act.pid);
+          const dmDeny = canDmUser(act.pid);
+          const isTypingNow = typingConvs.has(act.id) || (state.typingConv === act.id && dmReplyTimers.has(act.id));
+          if (state.typingConv === act.id && !isTypingNow) state.typingConv = null;
+          const msgsHtml = act.msgs.length
+            ? act.msgs.map(rawM => {
+                const m = normalizeMsgObj(rawM);
+                if (!m) return '';
+                const me = state.user && m.sid === state.user.id;
+                const statusBadge = me
+                  ? (m.status === 'local_only'
+                      ? `<span class="msg-check local" title="Saved locally — connect Cloud Sync for cross-device DMs" aria-label="Saved locally">✓ Local</span>`
+                      : `<span class="msg-check" aria-label="Delivered">✓✓</span>`)
+                  : '';
+                return `<div class="msg-grp ${me?'me':'th'}">
+                  <div class="bub ${me?'b-me':'b-th'}">${esc(m.body)}</div>
+                  <div class="msg-meta-row">
+                    ${me ? `<span class="msg-time">${esc(m.time)}${statusBadge}</span>` : ''}
+                    ${['💚','✨','👍'].map(e => { const f = (m.rx || []).find(r => r && r.e === e); return `<button class="msg-rx-pill ${f?.me?'on':''}" data-rm="${esc(m.id)}" data-re="${e}" type="button" aria-label="React ${e}">${e}${f?`<span>${f.c}</span>`:''}</button>`; }).join('')}
+                    ${!me ? `<span class="msg-time">${esc(m.time)}</span>` : ''}
+                  </div>
+                </div>`;
+              }).join('')
+            : `<div class="msg-empty-card"><span style="font-size:26px;" aria-hidden="true">💬</span><strong style="font-size:14px;">Say hi to ${esc(firstName)}!</strong><span class="t-m" style="font-size:12px;">${isMember ? 'Messages deliver instantly to members on this device — connect Cloud Sync for cross-device DMs.' : 'Tap a starter below or send a message to start chatting.'}</span></div>`;
+          const chips = isMember
+            ? ['Hey! How’s your day?', 'Just saw your profile!', 'What are you up to?']
+            : (mCnt ? ['Hey!', 'What do you remember about me?', 'What are you working on?', 'Any good music or coffee recs?'] : ['Hey! How’s your day?', 'I love iced coffee', 'I’m working on a project', 'Feeling a bit tired today']);
           vp.innerHTML = `<div class="chat-wrap">
             <div class="chat-hdr">
               <button id="cbk" class="btn btn-g btn-sm" style="padding:0 6px;min-height:36px;" type="button" aria-label="Back to Inbox">←</button>
-              ${(() => {
-                const partner = findUser(act.pid);
-                const role = partner && partner.isMemberAccount ? 'Sparzi Member' : 'Beta bot';
-                const _on = isUserOnline(act.pid, partner);
-                return `<span class="av-wrap"><div class="av" style="width:34px;height:34px;background:${esc(act.color||'#16A34A')};flex-shrink:0;">${avInner(act.pid, act.initials, act.name)}</div>${presenceDotHtml(act.pid, 'sm', partner)}</span>
-                <div class="grow col" style="gap:0;min-width:0;"><strong style="font-size:14.5px;display:inline-flex;align-items:center;gap:4px;min-width:0;max-width:100%;"><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(act.name)}</span>${verifiedBadgeHtml(act.pid, partner, 14)}</strong><span class="t-m" style="font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:${_on ? '#60A5FA' : '#4ADE80'};">${_on ? '● Online' : '● Offline'} · ${role} · ${esc(act.rel)}</span></div>`;
-              })()}
-              ${(() => {
-                const partner = findUser(act.pid);
-                if (partner && partner.isMemberAccount) {
-                  return `<button id="crp" class="chip" style="min-height:32px;padding:0 9px;font-size:11.5px;color:var(--warn);" type="button">Report</button><button id="cbl" class="chip" style="min-height:32px;padding:0 9px;font-size:11.5px;" type="button">Block</button>`;
-                }
-                const mCnt = countBotMemFacts(act.pid);
-                return `<button id="cMem" class="mem-btn ${mCnt?'has':''}" type="button" aria-label="View what this bot remembers">🧠${mCnt?` ${mCnt}`:''}</button><button id="crp" class="chip" style="min-height:32px;padding:0 8px;font-size:11.5px;color:var(--warn);" type="button">Report</button><button id="cbl" class="chip" style="min-height:32px;padding:0 8px;font-size:11.5px;" type="button">Block</button>`;
-              })()}
+              <span class="av-wrap"><div class="av" style="width:34px;height:34px;background:${esc(act.color||'#16A34A')};flex-shrink:0;">${avInner(act.pid, act.initials, act.name)}</div>${presenceDotHtml(act.pid, 'sm', partner)}</span>
+              <div class="grow col" style="gap:0;min-width:0;"><strong style="font-size:14.5px;display:inline-flex;align-items:center;gap:4px;min-width:0;max-width:100%;"><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(act.name)}</span>${verifiedBadgeHtml(act.pid, partner, 14)}</strong><span class="t-m" style="font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:${_on ? '#60A5FA' : '#4ADE80'};">${_on ? '● Online' : '● Offline'} · ${role} · ${esc(act.rel)}</span></div>
+              ${isMember
+                ? `<button id="crp" class="chip" style="min-height:32px;padding:0 9px;font-size:11.5px;color:var(--warn);" type="button">Report</button><button id="cbl" class="chip" style="min-height:32px;padding:0 9px;font-size:11.5px;" type="button">Block</button>`
+                : `<button id="cMem" class="mem-btn ${mCnt?'has':''}" type="button" aria-label="View what this bot remembers">🧠${mCnt?` ${mCnt}`:''}</button><button id="crp" class="chip" style="min-height:32px;padding:0 8px;font-size:11.5px;color:var(--warn);" type="button">Report</button><button id="cbl" class="chip" style="min-height:32px;padding:0 8px;font-size:11.5px;" type="button">Block</button>`}
             </div>
-            <div id="csc" class="chat-scroll">
-              ${act.msgs.map(m=>{const me=m.sid===state.user.id;return `<div class="msg-grp ${me?'me':'th'}">
-                <div class="bub ${me?'b-me':'b-th'}">${esc(m.body)}</div>
-                <div class="msg-meta-row">
-                  ${me ? `<span class="msg-time">${esc(m.time)}<span class="msg-check" aria-label="Delivered">✓✓</span></span>` : ''}
-                  ${['💚','✨','👍'].map(e=>{const f=(m.rx||[]).find(r=>r.e===e);return `<button class="msg-rx-pill ${f?.me?'on':''}" data-rm="${m.id}" data-re="${e}" type="button" aria-label="React ${e}">${e}${f?`<span>${f.c}</span>`:''}</button>`;}).join('')}
-                  ${!me ? `<span class="msg-time">${esc(m.time)}</span>` : ''}
-                </div>
-              </div>`;}).join('')}
-              ${state.typingConv===act.id?`<div class="msg-grp th"><div class="bub b-th typing-bub" aria-label="${esc(act.name)} is typing"><div class="typing-dots"><span></span><span></span><span></span></div></div></div>`:''}
+            <div id="csc" class="chat-scroll" aria-live="polite">
+              ${msgsHtml}
+              ${isTypingNow ? `<div class="msg-grp th"><div class="bub b-th typing-bub" aria-label="${esc(act.name)} is typing"><div class="typing-dots"><span></span><span></span><span></span></div></div></div>` : ''}
             </div>
             <div class="chat-dock">
-              ${(() => {
-                const partner = findUser(act.pid);
-                const chips = partner && partner.isMemberAccount
-                  ? ['Hey! How’s your day?', 'Just saw your profile!', 'What are you up to?']
-                  : (countBotMemFacts(act.pid) ? ['Hey!', 'What do you remember about me?', 'What are you working on?', 'Any good music or coffee recs?'] : ['Hey! How’s your day?', 'I love iced coffee', 'I’m working on a project', 'Feeling a bit tired today']);
-                return `<div class="dm-prompts" style="border-top:none;" aria-label="Conversation starters">${chips.map(c=>`<button class="dm-pchip" data-qmsg="${esc(c)}" type="button">${esc(c)}</button>`).join('')}</div>`;
-              })()}
+              ${dmDeny ? `<div class="msg-dm-notice">${esc(dmDeny)}</div>` : `<div class="dm-prompts" style="border-top:none;" aria-label="Conversation starters">${chips.map(c=>`<button class="dm-pchip" data-qmsg="${esc(c)}" type="button">${esc(c)}</button>`).join('')}</div>`}
               <div class="chat-composer">
-                <input id="minp" class="inp" type="text" enterkeyhint="send" autocomplete="off" placeholder="Message ${esc(act.name.split(/\s+/)[0])}…" value="${esc(chatDraftText)}" />
-                <button id="msend" class="btn btn-p btn-sm" style="min-height:42px;flex-shrink:0;" type="button">Send</button>
+                <input id="minp" class="inp" type="text" maxlength="400" enterkeyhint="send" autocomplete="off" placeholder="${dmDeny ? 'Messaging unavailable' : `Message ${esc(firstName)}…`}" value="${esc(chatDraftText)}" ${dmDeny ? 'disabled' : ''} />
+                <button id="msend" class="btn btn-p btn-sm" style="min-height:42px;flex-shrink:0;" type="button" ${dmDeny ? 'disabled' : ''}>Send</button>
               </div>
             </div>
           </div>`;
-          const sc=vp.querySelector('#csc');
-          if (sc) { sc.scrollTop=sc.scrollHeight; requestAnimationFrame(() => { sc.scrollTop = sc.scrollHeight; }); }
+          const sc = vp.querySelector('#csc');
+          if (sc) { sc.scrollTop = sc.scrollHeight; requestAnimationFrame(() => { if (sc.isConnected) sc.scrollTop = sc.scrollHeight; }); }
           const minpEl = vp.querySelector('#minp');
           if (minpEl) {
             minpEl.oninput = (ev) => {
@@ -18288,12 +18422,13 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
               chatDraftText = ev.target.value;
               if (chatDraftText.length > prevLen) { try { playCuteSfx('typing'); } catch {} }
             };
-            if (keepChatFocus) {
+            if (keepChatFocus && !dmDeny) {
               keepChatFocus = false;
               const _cPos = Array.isArray(window._sparziChatCaret) ? window._sparziChatCaret : null;
               window._sparziChatCaret = null;
               setTimeout(() => {
                 try {
+                  if (!minpEl.isConnected) return;
                   minpEl.focus({ preventScroll: true });
                   if (_cPos && typeof minpEl.setSelectionRange === 'function') {
                     const maxL = minpEl.value.length;
@@ -18303,79 +18438,121 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
               }, 0);
             }
           }
-          vp.querySelector('#cbk').onclick=()=>{chatDraftText='';keepChatFocus=false;state.selConv=null;document.body.classList.remove('in-chat','in-live','kb-open');toastEl.classList.remove('chat');render();};
+          vp.querySelector('#cbk').onclick = () => { exitActiveChat(); render(); };
           const cMemBtn = vp.querySelector('#cMem'); if (cMemBtn) cMemBtn.onclick = () => openBotMemoryModal(act);
-          vp.querySelector('#crp').onclick=()=>openReport('message',act.id,`${act.name} DM`);
-          vp.querySelector('#cbl').onclick=()=>{if(!state.blocked.includes(act.pid))state.blocked.push(act.pid);if(dmReplyTimer){clearTimeout(dmReplyTimer);dmReplyTimer=null;}if(state.typingConv===act.id)state.typingConv=null;chatDraftText='';keepChatFocus=false;state.selConv=null;document.body.classList.remove('in-chat','in-live','kb-open');toastEl.classList.remove('chat');save();render();toast(`Blocked ${act.name}`);};
-          vp.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{
-            const m=act.msgs.find(x=>x.id===b.getAttribute('data-rm')); const e=b.getAttribute('data-re');
-            if(!m)return; const ex=m.rx.find(r=>r.e===e);
-            if(!ex)m.rx.push({e,c:1,me:true}); else if(ex.me){ex.c--;ex.me=false;m.rx=m.rx.filter(r=>r.c>0);} else {ex.c++;ex.me=true;}
-            save();render();
+          vp.querySelector('#crp').onclick = () => openReport('message', act.id, `${act.name} DM`);
+          vp.querySelector('#cbl').onclick = () => {
+            if (!Array.isArray(state.blocked)) state.blocked = [];
+            if (!state.blocked.includes(act.pid)) state.blocked.push(act.pid);
+            clearConvReplyTimer(act.id);
+            exitActiveChat();
+            save(); render(); toast(`Blocked ${act.name}`);
+          };
+          vp.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => {
+            const m = act.msgs.find(x => x && x.id === b.getAttribute('data-rm'));
+            const e = b.getAttribute('data-re');
+            if (!m || !e) return;
+            if (!Array.isArray(m.rx)) m.rx = [];
+            const ex = m.rx.find(r => r && r.e === e);
+            if (!ex) m.rx.push({ e, c: 1, me: true });
+            else if (ex.me) { ex.c = Math.max(0, (Number(ex.c) || 1) - 1); ex.me = false; m.rx = m.rx.filter(r => r && r.c > 0); }
+            else { ex.c = (Number(ex.c) || 0) + 1; ex.me = true; }
+            save(); render();
           });
-          const send=(overrideText)=>{
-            const deny=canDmUser(act.pid); if(deny){toast(deny);return;}
-            const inp=vp.querySelector('#minp'), text=clean(typeof overrideText==='string'?overrideText:(inp?inp.value:''),400); if(!text)return;
-            const warn=checkMessageSafety(text); if(warn){toast(warn);return;}
-            const hadFocus = document.activeElement === inp;
-            chatDraftText = '';
-            keepChatFocus = hadFocus;
-            const msgObj={id:`m-${Date.now()}-${Math.floor(Math.random()*999)}`,sid:state.user.id,body:text,time:'Just now',rx:[]};
-            act.msgs.push(msgObj);
-            playCuteSfx('message');
-            act.prev=text; act.time='Just now';
-            const partner = findUser(act.pid);
-            if (partner && partner.isMemberAccount) {
-              deliverMemberDm(partner.id, state.user, msgObj);
-              save(); render();
-              toast(`Message sent to ${partner.displayName}`);
-              return;
-            }
-            state.typingConv=act.id; save(); render();
-            const replyText = generateDmBotReply(text, act.name, act);
-            const delay = Math.min(2100, Math.max(850, 620 + replyText.length * 9));
-            if (dmReplyTimer) { clearTimeout(dmReplyTimer); dmReplyTimer = null; }
-            const replyConvId = act.id;
-            const replyPid = act.pid;
-            dmReplyTimer = setTimeout(()=>{
-              dmReplyTimer = null;
-              if (!state.auth || !state.user) return;
-              if (state.blocked.includes(replyPid)) return;
-              const liveConv = state.convs.find(x => x.id === replyConvId);
-              if (!liveConv) return;
-              if (state.typingConv !== replyConvId && state.selConv !== replyConvId) return;
-              state.typingConv = null;
-              keepChatFocus = (document.activeElement && document.activeElement.id === 'minp');
-              if (!Array.isArray(liveConv.msgs)) liveConv.msgs = [];
-              const activeInp = document.activeElement && document.activeElement.id === 'minp' ? document.activeElement : null;
-              if (activeInp) {
-                keepChatFocus = true;
-                window._sparziChatCaret = [activeInp.selectionStart ?? activeInp.value.length, activeInp.selectionEnd ?? activeInp.value.length];
+          const send = (overrideText) => {
+            if (_dmSending || !state.auth || !state.user) return;
+            const deny = canDmUser(act.pid); if (deny) { toast(deny); return; }
+            const inp = vp.querySelector('#minp');
+            const rawVal = typeof overrideText === 'string' ? overrideText : (inp ? inp.value : '');
+            const text = clean(rawVal, 400); if (!text) return;
+            const warn = checkMessageSafety(text); if (warn) { toast(warn); return; }
+            _dmSending = true;
+            try {
+              const hadFocus = document.activeElement === inp;
+              chatDraftText = '';
+              if (inp) inp.value = '';
+              keepChatFocus = hadFocus;
+              window._sparziChatCaret = hadFocus ? [0, 0] : null;
+              const msgObj = { id: `m-${Date.now()}-${Math.floor(Math.random()*999)}`, sid: state.user.id, body: text, time: 'Just now', rx: [] };
+              const ptNow = findUser(act.pid);
+              if (ptNow && ptNow.isMemberAccount) {
+                const deliveredLocal = deliverMemberDm(ptNow.id, state.user, msgObj);
+                msgObj.status = deliveredLocal ? 'delivered' : 'local_only';
+                act.msgs.push(msgObj);
+                if (act.msgs.length > 120) act.msgs = act.msgs.slice(-120);
+                act.prev = text; act.time = 'Just now';
+                bumpConvToTop(state.convs, act);
+                try { playCuteSfx('message'); } catch {}
+                save(); render();
+                toast(deliveredLocal ? `Message sent to ${ptNow.displayName}` : `Saved locally — ${ptNow.displayName} isn’t on this device yet`);
+                return;
               }
-              liveConv.msgs.push({id:`mr-${Date.now()}`,sid:replyPid,body:replyText,time:'Just now',rx:[]});
-              if (liveConv.msgs.length > 120) liveConv.msgs = liveConv.msgs.slice(-120);
-              liveConv.prev = replyText; liveConv.time = 'Just now';
-              if (state.selConv !== replyConvId) liveConv.unread = (liveConv.unread || 0) + 1;
-              try { playCuteSfx('receive'); } catch {}
+              msgObj.status = 'delivered';
+              act.msgs.push(msgObj);
+              if (act.msgs.length > 120) act.msgs = act.msgs.slice(-120);
+              try { playCuteSfx('message'); } catch {}
+              act.prev = text; act.time = 'Just now';
+              bumpConvToTop(state.convs, act);
+              const replyConvId = act.id;
+              const replyPid = act.pid;
+              const replyName = act.name;
+              let replyText = `Thanks for texting! Tell me a bit more about that.`;
+              try { replyText = generateDmBotReply(text, replyName, act) || replyText; } catch {}
+              const delay = Math.min(2000, Math.max(750, 560 + replyText.length * 8));
+              clearConvReplyTimer(replyConvId);
+              typingConvs.add(replyConvId);
+              state.typingConv = replyConvId;
               save(); render();
-            }, delay);
+              const tHandle = setTimeout(() => {
+                dmReplyTimers.delete(replyConvId);
+                typingConvs.delete(replyConvId);
+                if (state.typingConv === replyConvId) {
+                  state.typingConv = typingConvs.size ? Array.from(typingConvs)[0] : null;
+                }
+                if (!state.auth || !state.user || socialIsCloud()) return;
+                if (Array.isArray(state.blocked) && state.blocked.includes(replyPid)) return;
+                const liveConv = (state.convs || []).find(x => x && x.id === replyConvId);
+                if (!liveConv) return;
+                normalizeConvObj(liveConv);
+                const viewingThisThread = state.screen === 'messages' && state.selConv === replyConvId;
+                const activeInp = viewingThisThread && document.activeElement && document.activeElement.id === 'minp' ? document.activeElement : null;
+                if (activeInp) {
+                  keepChatFocus = true;
+                  window._sparziChatCaret = [activeInp.selectionStart ?? activeInp.value.length, activeInp.selectionEnd ?? activeInp.value.length];
+                }
+                liveConv.msgs.push({ id: `mr-${Date.now()}-${Math.floor(Math.random()*999)}`, sid: replyPid, body: replyText, time: 'Just now', rx: [] });
+                if (liveConv.msgs.length > 120) liveConv.msgs = liveConv.msgs.slice(-120);
+                liveConv.prev = replyText; liveConv.time = 'Just now';
+                bumpConvToTop(state.convs, liveConv);
+                if (!viewingThisThread) liveConv.unread = Math.max(0, Number(liveConv.unread) || 0) + 1;
+                try { playCuteSfx('receive'); } catch {}
+                save();
+                if (state.screen === 'messages') render();
+                else renderChrome();
+              }, delay);
+              dmReplyTimers.set(replyConvId, tHandle);
+            } finally {
+              _dmSending = false;
+            }
           };
           const msendBtn = vp.querySelector('#msend');
           // Prevent Send tap from blurring the input and dropping the phone keyboard
-          msendBtn.onpointerdown = (e) => { if (document.activeElement === vp.querySelector('#minp')) e.preventDefault(); };
-          vp.querySelectorAll('[data-qmsg]').forEach(b=>b.onclick=()=>send(b.getAttribute('data-qmsg')));
-          msendBtn.onclick=()=>send();
-          vp.querySelector('#minp').onkeydown=(e)=>{if(e.key==='Enter'){e.preventDefault();send();}};
+          if (msendBtn) {
+            msendBtn.onpointerdown = (e) => { if (document.activeElement === vp.querySelector('#minp')) e.preventDefault(); };
+            msendBtn.onclick = () => send();
+          }
+          vp.querySelectorAll('[data-qmsg]').forEach(b => b.onclick = () => send(b.getAttribute('data-qmsg')));
+          if (minpEl) minpEl.onkeydown = (e) => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); send(); } };
           return;
         }
-        const totalUnread = list.reduce((s,c)=>s+(Number(c.unread)||0),0);
+        const totalUnread = allUnblocked.reduce((s, c) => s + Math.max(0, Number(c.unread) || 0), 0);
         const allVisSelected = list.length > 0 && list.every(c => msgSelectedIds.has(c.id));
         const selCount = msgSelectedIds.size;
         vp.innerHTML = `<div class="pad">
           <div class="rb" style="gap:6px;flex-wrap:wrap;">
             <h1 class="t-h">Inbox</h1>
             <div class="row" style="gap:5px;flex-wrap:wrap;">
-              ${!msgSelectMode && list.length ? `<button id="mMarkAll" class="chip ${totalUnread?'on':''}" type="button" style="min-height:32px;padding:0 10px;font-size:11.5px;" ${totalUnread?'':'aria-label="All messages read"'}>✓ Mark All Read${totalUnread?` (${totalUnread})`:''}</button>` : ''}
+              ${!msgSelectMode && allUnblocked.length ? `<button id="mMarkAll" class="chip ${totalUnread?'on':''}" type="button" style="min-height:32px;padding:0 10px;font-size:11.5px;" ${totalUnread?'':'aria-label="All messages read"'}>✓ Mark All Read${totalUnread?` (${totalUnread})`:''}</button>` : ''}
               ${list.length ? `<button id="mSelToggle" class="chip ${msgSelectMode?'on':''}" type="button" style="min-height:32px;padding:0 10px;font-size:11.5px;">${msgSelectMode?'Done':'Select'}</button>` : ''}
               <button id="mNew" class="btn btn-p btn-sm" type="button" style="min-height:32px;padding:0 11px;font-size:12px;">+ New</button>
             </div>
@@ -18384,33 +18561,36 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
             <button id="mSelAll" class="btn btn-s btn-sm" type="button" style="min-height:34px;padding:0 12px;font-size:12px;">${allVisSelected?'Clear All':'Select All'}</button>
             <span class="t-m" style="font-size:12px;font-weight:700;">${selCount} selected</span>
             <button id="mDelSel" class="btn btn-sm" type="button" style="min-height:34px;padding:0 12px;font-size:12px;background:${selCount?'#DC2626':'rgba(255,255,255,0.08)'};color:${selCount?'#FFFFFF':'var(--muted)'};border-color:${selCount?'#DC2626':'var(--b-sub)'};" ${selCount?'':'disabled'}>🗑 Delete (${selCount})</button>
-          </div>` : `<div class="row" style="gap:6px;align-items:center;justify-content:space-between;"><span class="pill p-em" style="font-size:10.5px;">DM: ${esc(state.settings.dmPolicy.replace(/_/g,' '))}</span><span class="t-m" style="font-size:11px;">← Swipe left on any chat to delete</span></div>`}
-          <input id="mq" class="inp" placeholder="Search conversations…" value="${esc(state.msgQuery)}" style="min-height:42px;border-radius:999px;padding:8px 15px;"/>
+          </div>` : `<div class="row" style="gap:6px;align-items:center;justify-content:space-between;"><span class="pill p-em" style="font-size:10.5px;">DM: ${esc(String(state.settings?.dmPolicy || 'friends_only').replace(/_/g,' '))}</span><span class="t-m" style="font-size:11px;">← Swipe left on any chat to delete</span></div>`}
+          <div class="search-wrap">
+            <input id="mq" class="inp" placeholder="Search name, @handle, or message…" value="${esc(state.msgQuery || '')}" style="min-height:42px;border-radius:999px;padding:8px 42px 8px 15px;"/>
+            ${mqTrim ? `<button id="mqClr" class="search-clr" type="button" aria-label="Clear search">×</button>` : ''}
+          </div>
           <div class="msg-list-wrap">
-            ${list.map(c=>{
-              const pt=findUser(c.pid);
-              const tag=pt&&pt.isMemberAccount?'<span class="pill p-em" style="padding:1px 6px;font-size:9.5px;">Member</span>':'<span class="pill p-i" style="padding:1px 6px;font-size:9.5px;">Bot</span>';
+            ${list.map(c => {
+              const pt = findUser(c.pid);
+              const tag = pt && pt.isMemberAccount ? '<span class="pill p-em" style="padding:1px 6px;font-size:9.5px;">Member</span>' : '<span class="pill p-i" style="padding:1px 6px;font-size:9.5px;">Bot</span>';
               const isSel = msgSelectedIds.has(c.id);
+              const rowTyping = typingConvs.has(c.id) || (state.typingConv === c.id && dmReplyTimers.has(c.id));
               return `<div class="msg-swipe-row" data-sw-row="${esc(c.id)}">
                 <button type="button" class="msg-swipe-del" data-del-cv="${esc(c.id)}" aria-label="Delete conversation with ${esc(c.name)}">🗑 Delete</button>
                 <button class="card msg-row-fg ${isSel?'is-sel':''}" data-cv="${esc(c.id)}" type="button">
                   <div class="row" style="gap:10px;width:100%;">
                     ${msgSelectMode ? `<span class="msg-chk ${isSel?'on':''}" aria-hidden="true">${isSel?'✓':''}</span>` : ''}
                     <span class="av-wrap"><div class="av" style="background:${esc(c.color)};width:46px;height:46px;flex-shrink:0;">${avInner(c.pid, c.initials, c.name)}</div>${presenceDotHtml(c.pid)}</span>
-                    <div class="grow col" style="gap:2px;min-width:0;"><div class="rb" style="gap:6px;"><div class="row" style="gap:4px;min-width:0;"><strong style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(c.name)}</strong>${verifiedBadgeHtml(c.pid, pt, 13)}${tag}</div><span class="t-m" style="flex-shrink:0;">${esc(c.time)}</span></div><span class="t-2" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(c.prev)}</span></div>
-                    ${!msgSelectMode && c.unread?`<span class="pill" style="background:var(--em);color:var(--on-em);">${c.unread}</span>`:''}
+                    <div class="grow col" style="gap:2px;min-width:0;"><div class="rb" style="gap:6px;"><div class="row" style="gap:4px;min-width:0;"><strong style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(c.name)}</strong>${verifiedBadgeHtml(c.pid, pt, 13)}${tag}</div><span class="t-m" style="flex-shrink:0;">${esc(c.time)}</span></div><span class="t-2" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;${rowTyping?'color:var(--em-hi);font-weight:700;':''}">${rowTyping ? 'Typing…' : esc(c.prev || 'Say hello to start a chat!')}</span></div>
+                    ${!msgSelectMode && c.unread ? `<span class="pill" style="background:var(--em);color:var(--on-em);">${c.unread}</span>` : ''}
                   </div>
                 </button>
               </div>`;
-            }).join('')||'<div class="card" style="text-align:center;"><p class="t-m">No conversations found. Tap + New to message friends or bots!</p></div>'}
+            }).join('') || `<div class="card" style="text-align:center;"><p class="t-m">${mqTrim ? `No conversations match “${esc(state.msgQuery)}”.` : 'No conversations found. Tap + New to message friends or bots!'}</p></div>`}
           </div>
         </div>`;
         const mNew = vp.querySelector('#mNew'); if (mNew) mNew.onclick = () => { state.peopleTab = 'friends'; go('people'); };
         const mMarkAll = vp.querySelector('#mMarkAll');
         if (mMarkAll) mMarkAll.onclick = () => {
-          const blNow = new Set(state.blocked);
           let cleared = 0;
-          state.convs.forEach(c => { if (!blNow.has(c.pid) && c.unread) { cleared += c.unread; c.unread = 0; } });
+          allUnblocked.forEach(c => { const u = Math.max(0, Number(c.unread) || 0); if (u) { cleared += u; c.unread = 0; } });
           pulseBtnAnim(mMarkAll, 'anim-friend', '✓', '#4EFF85');
           save(); render();
           toast(cleared ? `Marked all read (${cleared} cleared)` : 'All messages are already read');
@@ -18436,7 +18616,16 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
             toast(`Deleted ${n} conversation${n===1?'':'s'}`);
           }
         };
-        vp.querySelector('#mq').oninput=(e)=>{state.msgQuery=e.target.value;render();const el=vp.querySelector('#mq');el.focus();el.setSelectionRange(el.value.length,el.value.length);};
+        const mqEl = vp.querySelector('#mq');
+        if (mqEl) mqEl.oninput = (e) => {
+          const pos = e.target.selectionStart ?? e.target.value.length;
+          state.msgQuery = e.target.value;
+          render();
+          const el = vp.querySelector('#mq');
+          if (el) { el.focus(); try { el.setSelectionRange(pos, pos); } catch {} }
+        };
+        const mqClr = vp.querySelector('#mqClr');
+        if (mqClr) mqClr.onclick = () => { state.msgQuery = ''; render(); vp.querySelector('#mq')?.focus(); };
         let openSwipeRow = null;
         vp.querySelectorAll('[data-del-cv]').forEach(b => b.onclick = (e) => {
           e.stopPropagation();
@@ -18447,24 +18636,30 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         vp.querySelectorAll('[data-cv]').forEach(b => {
           let sx = 0, sy = 0, dx = 0, swiping = false, moved = false;
           const row = b.closest('.msg-swipe-row');
+          const resetSwipe = () => {
+            swiping = false; moved = false;
+            b.style.transition = ''; b.style.transform = '';
+            if (row) row.classList.remove('swiping', 'swiped');
+            if (openSwipeRow === row) openSwipeRow = null;
+          };
           const start = (x, y) => {
             if (msgSelectMode) return;
             sx = x; sy = y; dx = 0; swiping = true; moved = false;
             if (openSwipeRow && openSwipeRow !== row) {
               const prevFg = openSwipeRow.querySelector('.msg-row-fg');
               if (prevFg) prevFg.style.transform = '';
-              openSwipeRow.classList.remove('swiped');
+              openSwipeRow.classList.remove('swiped', 'swiping');
               openSwipeRow = null;
             }
           };
           const move = (x, y, ev) => {
-            if (!swiping || msgSelectMode) return;
+            if (!swiping || msgSelectMode || !row) return;
             dx = x - sx;
             const dy = y - sy;
             if (!moved && Math.abs(dy) > Math.abs(dx) && Math.abs(dy) > 8) { swiping = false; return; }
             if (Math.abs(dx) > 8) {
               moved = true;
-              if (row) row.classList.add('swiping');
+              row.classList.add('swiping');
               const baseOffset = row.classList.contains('swiped') ? -86 : 0;
               const nextX = Math.max(-108, Math.min(0, baseOffset + dx));
               b.style.transition = 'none';
@@ -18476,7 +18671,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
             if (!swiping) return;
             swiping = false;
             b.style.transition = '';
-            if (moved) {
+            if (moved && row) {
               const wasOpen = row.classList.contains('swiped');
               const finalOpen = wasOpen ? dx < 28 : dx < -46;
               if (finalOpen) { b.style.transform = 'translateX(-86px)'; row.classList.add('swiped'); openSwipeRow = row; }
@@ -18486,21 +18681,23 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           b.addEventListener('touchstart', e => { if (e.touches.length === 1) start(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
           b.addEventListener('touchmove', e => { if (e.touches.length === 1) move(e.touches[0].clientX, e.touches[0].clientY, e); }, { passive: false });
           b.addEventListener('touchend', end, { passive: true });
-          b.addEventListener('touchcancel', () => { swiping = false; moved = false; b.style.transition = ''; b.style.transform = ''; if (row) row.classList.remove('swiping', 'swiped'); if (openSwipeRow === row) openSwipeRow = null; }, { passive: true });
+          b.addEventListener('touchcancel', resetSwipe, { passive: true });
           b.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse' && e.button === 0) start(e.clientX, e.clientY); });
           b.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') move(e.clientX, e.clientY, e); });
           b.addEventListener('pointerup', e => { if (e.pointerType === 'mouse') end(); });
+          b.addEventListener('pointercancel', resetSwipe);
           b.onclick = () => {
             if (moved) { moved = false; return; }
-            if (row && row.classList.contains('swiped')) { b.style.transform = ''; row.classList.remove('swiped'); openSwipeRow = null; return; }
+            if (row && row.classList.contains('swiped')) { resetSwipe(); return; }
             const cid = b.getAttribute('data-cv');
             if (msgSelectMode) {
               if (msgSelectedIds.has(cid)) msgSelectedIds.delete(cid);
               else msgSelectedIds.add(cid);
               render(); return;
             }
-            const c = state.convs.find(x => x.id === cid); if (!c) return;
+            const c = state.convs.find(x => x && x.id === cid); if (!c) return;
             const deny = canDmUser(c.pid); if (deny) { toast(deny); return; }
+            if (state.selConv !== c.id) { chatDraftText = ''; keepChatFocus = false; window._sparziChatCaret = null; }
             c.unread = 0; state.selConv = c.id; toastEl.classList.add('chat'); save(); render();
           };
         });
