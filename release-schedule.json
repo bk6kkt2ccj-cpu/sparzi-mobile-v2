@@ -1,17 +1,17 @@
 {
   "app": "Sparzi Mobile Beta",
   "url": "https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html",
-  "currentVersion": "5.35.0-beta.1",
+  "currentVersion": "5.36.0-beta.1",
   "cadence": {
     "status": "on_demand",
     "note": "Managed and scheduled via Sparzi Admin v1.7.0 Releases console."
   },
   "lastUpdated": "2027-01-02",
-  "latestReleaseNotes": "v5.35.0-beta.1: Overall stability, Sierra AI speed & media performance update: O(1) vault/directory/presence caching, Sierra AI fast-topic inheritance & profile sig guards, lazy avatars/thumbnails + delegated media fallbacks, Photo Lightbox & Watch crash/IME fixes, detached RAF leak stop, 5s IDB video timeout, and hardened cross-tab DM sync (preserving PR #1\u2013#3).",
+  "latestReleaseNotes": "v5.36.0-beta.1: Bot Social ML v3.0 Hyper Intelligence for 2.2B simulated beta bots: 8 human personas, time/weekend awareness, cross-format learning, 32-caption dedupe, richer human captions for videos/photos/memes/daily posts, format-aware peer replies, and synced Sparzi Admin v1.9.0.",
   "channel": "beta",
-  "version": "5.35.0-beta.1",
-  "updatedAt": "2027-01-02T07:44:40Z",
-  "latestVersion": "5.35.0-beta.1",
-  "buildId": "2027.01.01-b108",
-  "notes": "Overall stability, Sierra AI speed & media performance update: O(1) vault/directory/presence caching, Sierra AI fast-topic inheritance & profile sig guards, lazy avatars/thumbnails + delegated media fallbacks, Photo Lightbox & Watch crash/IME fixes, detached RAF leak stop, 5s IDB video timeout, and hardened cross-tab DM sync (preserving PR #1\u2013#3)."
+  "version": "5.36.0-beta.1",
+  "updatedAt": "2027-01-02T07:56:06Z",
+  "latestVersion": "5.36.0-beta.1",
+  "buildId": "2027.01.01-b109",
+  "notes": "Bot Social ML v3.0 Hyper Intelligence for 2.2B simulated beta bots: 8 human personas, time/weekend awareness, cross-format learning, 32-caption dedupe, richer human captions for videos/photos/memes/daily posts, format-aware peer replies, and synced Sparzi Admin v1.9.0."
 }

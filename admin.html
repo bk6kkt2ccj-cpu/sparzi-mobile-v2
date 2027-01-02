@@ -329,7 +329,7 @@
     const THEME_KEY = 'sparzi_admin_theme_v1';
     const ADMIN_JWT_KEY = 'sparzi_admin_jwt_session_v1'; // sessionStorage only
     const DEFAULT_CLOUD_URL = 'https://xmgtvxfbkjvwvbkvlhch.supabase.co';
-    const ADMIN_VERSION = '1.8.0';
+    const ADMIN_VERSION = '1.9.0';
     const RELEASES_KEY = 'sparzi_beta_pushed_updates_v1';
     const STABILITY_KEY = 'sparzi_admin_stability_v1';
 
@@ -1122,7 +1122,7 @@ create policy "Admins delete unsafe posts" on public.posts for delete using (pub
         ? Object.entries(m.userTopics).sort((a, b) => (Number(b[1]) || 0) - (Number(a[1]) || 0)).slice(0, 6).map(([t]) => t)
         : [];
 
-      // Live real-time 2.2B Bot Social ML v2.0 network metrics (simulated alongside the 2.2B pool)
+      // Live real-time 2.2B Bot Social ML v3.0 Hyper-Intelligence network metrics (simulated alongside the 2.2B pool)
       const vs = getBotNetworkStats(ls);
       const simInterest = enabled ? Math.min(97, Math.round(32 + dayFrac * 56 + ((h % 7) + Math.sin(secs / 9) * 1.6))) : 0;
       const simBonds = enabled ? Math.round(vs.activeToday * 0.62) : 0;
@@ -1141,7 +1141,12 @@ create policy "Admins delete unsafe posts" on public.posts for delete using (pub
       });
       const liveTopics = localTopics.length ? localTopics : ['photos', 'music', 'daily', 'coffee', 'reels', 'circles'];
 
+      const v3Gen = Math.max(1, (m && Number(m.generation)) || 1) + Math.floor(dayFrac * 18);
+      const v3Iq = Math.min(240, Math.round(142 + Math.log2(1 + simSignals + localSignals + localHonest * 3) * 4.2));
       return {
+        version: '3.0',
+        generation: v3Gen,
+        iq: enabled ? v3Iq : 0,
         enabled,
         hasData: Boolean(m && ua.length),
         avgInterest: enabled ? (localInterest > 0 ? Math.max(localInterest, simInterest) : simInterest) : 0,
@@ -1870,10 +1875,10 @@ create policy "Admins delete unsafe posts" on public.posts for delete using (pub
             <section class="card col" id="rtMlCard" style="gap:10px;border-color:rgba(167,139,250,0.30);">
               <div class="card-h" style="margin-bottom:0;">
                 <div class="row wrap" style="gap:7px;">
-                  <h2 style="margin:0;">Bot Social ML v2.0</h2>
+                  <h2 style="margin:0;">Bot Social ML v3.0</h2>
                   <span class="rt-pill ${bml.enabled ? '' : 'paused'}"><span class="rt-dot ${bml.enabled ? '' : 'paused'}"></span>${bml.enabled ? 'LIVE' : 'PAUSED'}</span>
                 </div>
-                <span id="rtMlStage" class="pill ${bml.enabled ? 'vio' : ''}">${bml.enabled ? `${esc(bml.stage)} · ${bml.avgInterest}%` : 'Paused'}</span>
+                <span id="rtMlStage" class="pill ${bml.enabled ? 'vio' : ''}">${bml.enabled ? `IQ ${bml.iq} · Gen ${bml.generation}` : 'Paused'}</span>
               </div>
               <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;">
                 <div style="padding:8px 4px;border-radius:12px;background:var(--panel-2);border:1px solid var(--line);text-align:center;min-width:0;"><strong id="rtMlInterest" class="mono" style="color:var(--vio);display:block;font-size:14.5px;">${bml.avgInterest}%</strong><span class="muted" style="font-size:10px;">Interest</span></div>
@@ -2633,10 +2638,10 @@ create policy "Admins delete unsafe posts" on public.posts for delete using (pub
         setExact('rtCirclesExact', vs.circlesBuilt.toLocaleString());
         setExact('rtLikesExact', `${fmtCompact(vs.comments)} cmt · ${fmtCompact(vs.dms)} DM`);
 
-        // Live 1s Bot Social ML v2.0 updates
+        // Live 1s Bot Social ML v3.0 Hyper-Intelligence updates
         const bml = getBotMlStats(ls);
         if (bml.enabled && document.getElementById('rtMlCard')) {
-          setExact('rtMlStage', `${bml.stage} · ${bml.avgInterest}%`);
+          setExact('rtMlStage', `IQ ${bml.iq} · Gen ${bml.generation}`);
           flashNode(document.getElementById('rtMlInterest'), `${bml.avgInterest}%`);
           flashNode(document.getElementById('rtMlBonds'), fmtCompact(bml.bonds));
           flashNode(document.getElementById('rtMlSignals'), fmtCompact(bml.interactions));

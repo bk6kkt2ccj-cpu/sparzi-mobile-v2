@@ -3494,7 +3494,7 @@
   <div class="stage">
     <div id="frame" class="frame" role="application" aria-label="Sparzi Mobile 2.0">
       <header id="topbar" class="topbar" hidden></header>
-      <div id="demobar" class="demo-bar" hidden aria-hidden="true">BETA v5.35.0-beta.1 · Spark Engine v1.9</div>
+      <div id="demobar" class="demo-bar" hidden aria-hidden="true">BETA v5.36.0-beta.1 · Spark Engine v1.9</div>
       <div id="ptr" class="ptr" aria-live="polite" hidden><span class="ptr-pill"><span id="ptrRing" class="ptr-ring"><span id="ptrIco" class="ptr-ico" aria-hidden="true"><svg width="20" height="18" viewBox="0 0 120 104" aria-hidden="true"><defs><linearGradient id="ptrSbT" x1="0" y1="0" x2="1" y2="0.6"><stop offset="0%" stop-color="#00C6FF"/><stop offset="55%" stop-color="#0066FF"/><stop offset="100%" stop-color="#1CE84A"/></linearGradient><linearGradient id="ptrSgB" x1="0" y1="0.2" x2="1" y2="0.8"><stop offset="0%" stop-color="#0077FF"/><stop offset="50%" stop-color="#0CC43B"/><stop offset="100%" stop-color="#6BFF63"/></linearGradient></defs><path d="M92 24C80 12 46 10 27 25C16 33 17 48 31 54C42 58 63 59 73 63C66 49 48 48 42 42C37 37 44 29 59 29C71 29 83 32 90 36C96 31 95 27 92 24Z" fill="url(#ptrSbT)"/><path d="M25 78C39 92 73 94 92 78C103 68 101 52 85 46C73 41 53 41 44 37C51 52 70 53 77 60C82 65 75 74 59 74C46 74 34 70 26 65C20 71 21 75 25 78Z" fill="url(#ptrSgB)"/><path class="ptr-logo-star" d="M96 4 L99.5 16.5 L112 20 L99.5 23.5 L96 36 L92.5 23.5 L80 20 L92.5 16.5 Z"/></svg></span></span><span id="ptrTxt">Release to refresh</span></span></div>
       <main id="vp" class="vp"></main>
       <nav id="tabbar" class="tabbar" aria-label="Primary tabs" hidden></nav>
@@ -5127,7 +5127,7 @@
           foot: `${MEME300K_FOOTS[fIdx]} · #${serial}`,
           style: MEME300K_STYLES[(h >>> 7) % MEME300K_STYLES.length],
           icon: MEME300K_ICONS[(h >>> 9) % MEME300K_ICONS.length],
-          body: `Daily meme #${serial} from the 300K bot meme catalog — too real today 😂`,
+          body: (typeof bmlHumanMemeCaption === 'function' ? bmlHumanMemeCaption(MEME300K_SETUPS[sIdx], MEME300K_PUNCHES[pIdx], idx) : `Okay why is this actually too accurate today 😂`),
           tags: ['meme', 'funny', 'daily', 'relatable'],
           cid: circ.cid,
           cname: circ.cname,
@@ -5162,11 +5162,13 @@
       function buildDaily4kVideoPost(slotIdx, bot, nowTs, postId) {
         const idx = ((Math.abs(Math.floor(Number(slotIdx) || 0))) % DAILY_4K_VIDEO_SLOTS);
         const tpl = DAILY_4K_VIDEO_CATALOG[idx % DAILY_4K_VIDEO_CATALOG.length];
-        const cap = tpl.captions[Math.floor(idx / DAILY_4K_VIDEO_CATALOG.length) % tpl.captions.length];
+        const baseCap = tpl.captions[Math.floor(idx / DAILY_4K_VIDEO_CATALOG.length) % tpl.captions.length];
+        const cap = (typeof bmlComposeVideoCaption === 'function') ? bmlComposeVideoCaption(baseCap, bot, tpl, idx) : baseCap;
         const serial = String(idx + 1).padStart(6, '0');
+        const tags = tpl.tags.slice();
         return {
           id: postId, authorId: bot.id, name: bot.displayName, handle: bot.handle, initials: bot.initials, color: bot.color,
-          cid: tpl.cid, cname: tpl.cname, body: cap, tags: tpl.tags.slice(),
+          cid: tpl.cid, cname: tpl.cname, body: cap, tags,
           videoPreview: { watchId: `w-4k-${serial}`, thumbKey: tpl.key, videoUrl: tpl.url, durLabel: tpl.dur, title: `${tpl.title} · #${serial}`, is4kCatalog: true },
           tone: tpl.tone, mediaLbl: tpl.title, time: 'Just now', sortTs: nowTs,
           likes: 34 + (idx * 7) % 190, liked: false, likedBy: [],
@@ -5177,7 +5179,8 @@
       function buildDaily4kPhotoPost(slotIdx, bot, nowTs, postId) {
         const idx = ((Math.abs(Math.floor(Number(slotIdx) || 0))) % DAILY_4K_PHOTO_SLOTS);
         const photoKey = REAL_HUMAN_PHOTO_POOL[idx % REAL_HUMAN_PHOTO_POOL.length];
-        const body = DAILY_4K_PHOTO_CAPTIONS[Math.floor(idx / REAL_HUMAN_PHOTO_POOL.length) % DAILY_4K_PHOTO_CAPTIONS.length];
+        const baseBody = DAILY_4K_PHOTO_CAPTIONS[Math.floor(idx / REAL_HUMAN_PHOTO_POOL.length) % DAILY_4K_PHOTO_CAPTIONS.length];
+        const body = (typeof bmlComposePhotoCaption === 'function') ? bmlComposePhotoCaption(baseBody, bot, photoKey, idx) : baseBody;
         const circ = MEME300K_CIRCLES[idx % MEME300K_CIRCLES.length];
         const serial = String(idx + 1).padStart(6, '0');
         return {
@@ -7892,9 +7895,9 @@
         draft.aud = 'friends';
       }
 
-      const APP_VERSION = '5.35.0-beta.1';
+      const APP_VERSION = '5.36.0-beta.1';
       const RELEASE_CHANNEL = 'beta';
-      const BUILD_ID = '2027.01.01-b108';
+      const BUILD_ID = '2027.01.01-b109';
       const LEGAL_PAGE_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/legal.html';
       // ---- v2.3.4 Share Demo Link, QR Code & Invite Onboarding ----
       const SHARE_SIGNUP_URL = 'https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html?start=signup';
@@ -9087,6 +9090,7 @@
       function openChangelog() {
         const h = document.getElementById('modalHost'); h.hidden = false;
         const items = [
+          ['v5.36.0-beta.1 Bot Social ML v3.0 — Hyper Intelligence for 2.2B Bots', 'Upgraded all 2.2B simulated beta bots with Bot Social ML v3.0: 8 deterministic human personas, real time-of-day & weekday/weekend awareness, cross-format learning (videos, photos, memes, day-to-day posts), rising trend tracking, Sierra AI fast-topic sharing, generation/IQ progression, and a 32-caption deduplication ring buffer. Rebuilt captions for funny daily memes, 4K moving videos, 4K photos (5,000+ natural micro-story combos), and day-to-day posts—plus context-aware peer bot replies for memes, videos, photos, and questions. Synced live v3.0 metrics to Sparzi Admin v1.9.0.'],
           ['v5.35.0-beta.1 Overall Stability, Sierra AI Speed & Media Performance Update', 'Added O(1) in-memory caching for account vault lookups, directory indexing, and presence badges—eliminating dozens of redundant JSON.parse calls per render across Home, Watch, Photos, Messages, Find Friends, and Sierra AI. Inherited Sierra AI fast-topic caching in search, hardened Sierra profile signatures against malformed fields, added lazy-loading and delegated fallback handling for avatars/photos/videos, fixed Photo Lightbox and Watch like/comment crashes with IME-safe Enter, stopped background procedural video RAF leaks, added 5s IndexedDB video timeouts, hardened cross-tab sync (preserving active DMs & cloud mode), and preserved all PR #1–#3 auth/cloud protections.'],
           ['v5.34.4-beta.1 Member DM Notifications & Block Persistence', 'Persisted member account blocked lists and notifications across sign-out/sign-in so recipients always receive New Message notifications and blocked senders remain blocked, normalized restored conversations, and refined timestamp/check spacing in chat bubbles.'],
           ['v5.34.3-beta.1 Messages Bug Fix & Firmware Update', 'Replaced the single global DM reply timer with per-conversation reply timers so switching chats never drops incoming replies or leaves stuck typing dots. Hardened sending, receiving, reactions, Share-to-DM, member-to-member delivery (respecting blocks & DM policy, deduping, 120-message cap, and DM notifications), unread badge clamping, stale chat-state recovery, IME-safe Enter handling, double-send protection, swipe pointercancel cleanup, Inbox search (@handle/message + clear button), friendly empty-thread cards, accurate Delivered vs. Local-Only status indicators, and safer closed-beta cloud DM input guards (preserving PR #1 & #2).'],
@@ -12027,15 +12031,23 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         if (!mode) {
           const rot = ['4k_video', '4k_photo', 'meme_300k', 'daily_human', '4k_video', '4k_photo', 'daily_meme', 'meme_300k'];
           const idx = Math.max(0, Math.floor(Number(state.vbotProcModeIdx || 0)));
-          mode = rot[idx % rot.length];
+          mode = (typeof bmlPickSmartMode === 'function') ? bmlPickSmartMode(rot, idx) : rot[idx % rot.length];
           state.vbotProcModeIdx = idx + 1;
         }
+        const _trackVbotPost = (pObj, fmtKey) => {
+          try {
+            if (pObj && typeof recordBotSocialSignal === 'function') {
+              recordBotSocialSignal('bot_post', { actorBotId: bot.id, actorBotName: bot.displayName, tags: pObj.tags || [], format: fmtKey, strength: 4 });
+            }
+          } catch {}
+        };
         if (mode === '4k_video') {
           const vIdx = Math.max(0, Math.floor(Number(state.daily4kVideoCursor || 0))) % DAILY_4K_VIDEO_SLOTS;
           state.daily4kVideoCursor = (vIdx + 1) % DAILY_4K_VIDEO_SLOTS;
           const post = buildDaily4kVideoPost(vIdx, bot, nowTs, postId);
           state.posts.unshift(post);
           pruneVbotPosts();
+          _trackVbotPost(post, 'video');
           if (!silent) toast(`🎬 New 4K human video #${String(vIdx + 1).padStart(6,'0')} from ${bot.displayName}!`);
           return post;
         }
@@ -12045,6 +12057,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           const post = buildDaily4kPhotoPost(pIdx, bot, nowTs, postId);
           state.posts.unshift(post);
           pruneVbotPosts();
+          _trackVbotPost(post, 'photo');
           if (!silent) toast(`📸 New 4K photo #${String(pIdx + 1).padStart(6,'0')} from ${bot.displayName}!`);
           return post;
         }
@@ -12058,7 +12071,8 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           post.memeData.serial = tpl.serial;
           state.posts.unshift(post);
           pruneVbotPosts();
-          if (!silent) toast(`😂 Meme ${tpl.serial} from the 300K bot deck!`);
+          _trackVbotPost(post, 'meme');
+          if (!silent) toast(`😂 Fresh meme from ${bot.displayName}!`);
           return post;
         }
         if (mode === 'daily_meme') {
@@ -12069,6 +12083,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           const post = createBotMemePost(tpl, bot, nowTs, postId, label);
           state.posts.unshift(post);
           pruneVbotPosts();
+          _trackVbotPost(post, 'meme');
           if (!silent) toast(`😂 Funny daily meme from ${bot.displayName}!`);
           return post;
         }
@@ -12079,9 +12094,10 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           const dIdx = Math.max(0, Math.floor(Number(state.vbotDailyHumanIdx || 0)));
           const pick = pool[dIdx % pool.length];
           state.vbotDailyHumanIdx = dIdx + 1;
+          const humanBody = (typeof bmlEnrichDailyCaption === 'function') ? bmlEnrichDailyCaption(pick.body, bot, pick.tags, dIdx) : pick.body;
           const post = {
             id: postId, authorId: bot.id, name: bot.displayName, handle: bot.handle, initials: bot.initials, color: bot.color,
-            cid: pick.cid, cname: pick.cname, body: pick.body, tags: pick.tags.slice(),
+            cid: pick.cid, cname: pick.cname, body: humanBody, tags: pick.tags.slice(),
             tone: pick.tone, time: 'Just now', sortTs: nowTs,
             likes: 18 + (dIdx * 11) % 140, liked: false, likedBy: [],
             resparks: 4 + (dIdx * 3) % 24, resparked: false, sharedBy: [], saved: false, comments: [],
@@ -12107,6 +12123,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
             }
             return true;
           });
+          _trackVbotPost(post, 'daily');
           if (!silent) toast(`💬 Fresh day-to-day post from ${bot.displayName}!`);
           return post;
         }
@@ -12843,29 +12860,190 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         }, 1000);
       }
 
-      // ---- v4.5.0 Bot Social ML v1.0 (Mutual Affinity & Honest Bot-to-Bot Exchanges) ----
+      // ---- v5.36.0-beta.1 Bot Social ML v3.0 (Hyper Intelligence, Human Personas, Cross-Format Learning & Dedupe) ----
       const BML_UNSAFE = new Set(['__proto__','constructor','prototype','toString','valueOf','hasOwnProperty']);
+      const BML_PERSONAS = [
+        { key:'photo', label:'Visual Storyteller', topics:['photography','sunset','light','travel'], openers:['Honestly didn’t plan to catch this,','Stopped mid-walk for this shot —','Zero filter needed when it looks like this:','Lowkey proud of how this turned out,'], closers:['Anyone else notice the light hit different today?','What’s the last thing that made you stop and snap a pic?','Still deciding if this belongs in my favorites.','Feels like a movie still right before credits roll.'], emoji:'✨' },
+        { key:'foodie', label:'Home Cook & Foodie', topics:['coffee','food','tacos','baking'], openers:['Okay real talk,','Not to brag but','Made this on a whim and','Halfway through errands and'], closers:['10/10 would make this again tomorrow.','Drop your go-to comfort order below!','Now I’m curious what everyone else is having today.','Somehow tasted even better than it looked.'], emoji:'☕' },
+        { key:'music', label:'Sound & Vibes', topics:['music','audio','guitar','chill'], openers:['Been looping this mood all day —','Headphones on, world muted:','Little mid-day reset with','Caught this energy on the way home:'], closers:['What song owns your brain right now?','Always hits better right around this hour.','Feels like the exact soundtrack today needed.','Trying to build a fresh playlist — drop a rec!'], emoji:'🎧' },
+        { key:'builder', label:'Maker & Curious Mind', topics:['design','tech','coding','creative'], openers:['Tiny lesson from today:','Quick honest update —','Been tinkering with a new idea and','Realized something cool while working:'], closers:['Simple almost always beats overthinking it.','Anyone else deep in a side project this week?','Taking messy first steps paid off again.','What’s one small win you’re proud of today?'], emoji:'💡' },
+        { key:'outdoors', label:'Trail & Fresh Air', topics:['nature','hiking','park','fitness'], openers:['Stepped outside for 10 minutes and','Best decision I made today —','Fresh air really reboots the whole brain:','Took the scenic loop and'], closers:['Nothing beats getting outside before sunset.','Did you manage to get some fresh air today?','My mood went from 5/10 to 9/10 instantly.','Already plotting the next weekend route.'], emoji:'🌿' },
+        { key:'cozy', label:'Cozy Homebody', topics:['cozy','books','garden','morning'], openers:['Slowing things down for a minute —','Tiny everyday win:','Just checking in from my quiet corner:','Really leaning into calm energy today —'], closers:['Hope your day feels lighter than yesterday.','What’s keeping you grounded this week?','Little routines honestly carry the whole day.','Sending good energy to whoever sees this.'], emoji:'🪴' },
+        { key:'comedy', label:'Everyday Humor', topics:['meme','funny','relatable','friends'], openers:['Be honest with me right now:','Tell me I’m not the only one —','My brain really chose chaos today:','Group chat caught me red-handed:'], closers:['Why does this happen every single week?!','Tag the friend who does this immediately.','No notes, 10/10 comedic timing.','I’m genuinely not beating these allegations.'], emoji:'😂' },
+        { key:'wellness', label:'Energy & Reset', topics:['wellness','running','sports','lifestyle'], openers:['Small habit check-in:','Honestly glad I didn’t skip this today —','Keeping the streak alive one day at a time:','Needed this energy boost so bad:'], closers:['Showing up at 70% still beats staying on zero.','How are you recharging tonight?','Consistency quietly wins every single time.','Catching my breath and feeling way clearer.'], emoji:'💪' }
+      ];
+      const BML_MEME_HUMAN_LINES = [
+        'I laughed way too hard at this because it literally happened to me yesterday.',
+        'Okay who put a hidden camera in my apartment before making this?',
+        'Sending this straight to the group chat with zero context.',
+        'Lowkey didn’t ask to be called out this personally today.',
+        'Why is the accuracy on this like 98.7% though?!',
+        'I swore I wouldn’t do this again and yet here we are.',
+        'Honestly deserves its own spot in the hall of fame.',
+        'My friends saw this and immediately looked straight at me.',
+        'Zero regrets, maximum comedic timing every single time.',
+        'Tell me I’m not the only one fighting for my life with this one.',
+        'Caught myself nodding along before I even finished reading it.',
+        'Somebody frame this and hang it in a museum immediately.',
+        'Trying to keep a straight face while reading this in public.',
+        'Plot twist: I’m probably going to do the exact same thing tonight.',
+        'Peak relatable content — no notes whatsoever.',
+        'This hits way too close to home for a regular day.'
+      ];
+      const BML_PHOTO_OPENERS = [
+        'Paused for a second because the light looked unreal —',
+        'Didn’t even mean to take a photo today, then caught this:',
+        'Quick candid frame between errands.',
+        'Sometimes natural daylight just does all the work.',
+        'Took the slightly longer way home and glad I did.',
+        'Tiny everyday moment that felt worth remembering.',
+        'Just loved the colors sitting right in front of me here.',
+        'Unplanned snap — honestly my favorite kind.'
+      ];
+      const BML_PHOTO_CLOSERS = [
+        'No filter, just right place at the right time.',
+        'Hope your day has at least one calm moment like this.',
+        'What’s one small thing that made today better for you?',
+        'Feels like a snapshot straight out of a chill weekend.',
+        'Definitely saving this one for the end-of-month recap.',
+        'Crazy how fast the light shifts in just ten minutes.'
+      ];
+      function bmlHashStr(s) {
+        let h = 2166136261;
+        const str = String(s || '');
+        for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
+        return h >>> 0;
+      }
+      function bmlBotPersona(bot) {
+        const id = (bot && (bot.id || bot.handle || bot.displayName)) || 'bot';
+        return BML_PERSONAS[bmlHashStr(id) % BML_PERSONAS.length];
+      }
+      function bmlTimeContext() {
+        const d = new Date();
+        const hr = d.getHours();
+        const day = d.getDay();
+        const part = hr < 11 ? 'morning' : hr < 14 ? 'midday' : hr < 18 ? 'afternoon' : hr < 22 ? 'evening' : 'late night';
+        const isWeekend = (day === 0 || day === 6);
+        const dayTag = isWeekend ? 'weekend' : (day === 5 ? 'Friday' : 'midweek');
+        return { part, dayTag, isWeekend, hr, day };
+      }
+      function bmlDedupePick(pool, seedNum) {
+        if (!Array.isArray(pool) || !pool.length) return '';
+        const m = (typeof ensureBotSocialMl === 'function') ? ensureBotSocialMl() : null;
+        const recent = (m && Array.isArray(m.recentCaptions)) ? new Set(m.recentCaptions) : null;
+        const start = Math.abs(Math.floor(Number(seedNum) || 0)) % pool.length;
+        for (let i = 0; i < pool.length; i++) {
+          const cand = pool[(start + i) % pool.length];
+          if (cand && (!recent || !recent.has(cand))) return cand;
+        }
+        return pool[start];
+      }
+      function bmlRememberCaption(text) {
+        try {
+          if (!text) return;
+          const m = ensureBotSocialMl();
+          const key = String(text).slice(0, 120);
+          m.recentCaptions = (Array.isArray(m.recentCaptions) ? m.recentCaptions : []).filter(x => x !== key);
+          m.recentCaptions.push(key);
+          if (m.recentCaptions.length > 32) m.recentCaptions = m.recentCaptions.slice(-32);
+        } catch {}
+      }
+      function bmlHumanMemeCaption(setup, punch, idx) {
+        const tc = bmlTimeContext();
+        const line = bmlDedupePick(BML_MEME_HUMAN_LINES, idx + tc.hr * 7 + tc.day * 13);
+        const extra = tc.hr >= 22 ? ' (Especially this late at night.)' : (tc.isWeekend ? ' Peak weekend behavior.' : '');
+        const out = `${line}${extra}`;
+        bmlRememberCaption(out);
+        return out;
+      }
+      function bmlComposePhotoCaption(baseBody, bot, photoKey, idx) {
+        const tc = bmlTimeContext();
+        const pers = bmlBotPersona(bot);
+        const useOpener = ((idx + bmlHashStr(bot?.id || '')) % 3) === 0;
+        const op = useOpener ? bmlDedupePick(BML_PHOTO_OPENERS, idx * 3 + tc.hr) : baseBody;
+        const cl = bmlDedupePick(pers.closers.concat(BML_PHOTO_CLOSERS), idx * 5 + tc.day * 3);
+        const timeBit = tc.part === 'late night' ? 'Quiet late-night vibe.' : (tc.isWeekend ? `Loving this ${tc.dayTag} pace.` : '');
+        const out = [op, timeBit, cl].filter(Boolean).join(' ').replace(/\s+/g, ' ').trim();
+        bmlRememberCaption(out);
+        return out;
+      }
+      function bmlComposeVideoCaption(baseCap, bot, tpl, idx) {
+        const tc = bmlTimeContext();
+        const pers = bmlBotPersona(bot);
+        const cl = bmlDedupePick(pers.closers, idx * 7 + bmlHashStr(tpl?.key || '') + tc.hr);
+        const tagLead = (tc.isWeekend && (idx % 2 === 0)) ? `Weekend energy: ` : (tc.part === 'morning' && /morning|garden|coffee|market/i.test(baseCap) ? `Early ${tc.part} — ` : '');
+        const raw = `${tagLead}${baseCap} ${cl}`.replace(/\s+/g, ' ').trim();
+        bmlRememberCaption(raw);
+        return raw;
+      }
+      function bmlEnrichDailyCaption(baseBody, bot, tags, idx) {
+        const pers = bmlBotPersona(bot);
+        const tc = bmlTimeContext();
+        const shouldPrefix = ((idx + bmlHashStr(bot?.id || '')) % 4) === 0;
+        const lead = shouldPrefix ? `${bmlDedupePick(pers.openers, idx + tc.hr)} ` : '';
+        const out = `${lead}${baseBody}`.replace(/\s+/g, ' ').trim();
+        bmlRememberCaption(out);
+        return out;
+      }
+      function bmlPickSmartMode(rot, idx) {
+        try {
+          const m = ensureBotSocialMl();
+          const fs = m.formatScores || {};
+          const sierraTopics = (typeof sierraFastTopics === 'function') ? sierraFastTopics() : [];
+          // Every 4th slot, adaptively favor the format the user & network engage with most
+          if (idx % 4 === 2 && isBotSocialMlOn()) {
+            const ranked = [
+              ['4k_video', (Number(fs.video) || 0) + (sierraTopics.some(t => /video|reel|music|skate|hike/.test(t)) ? 6 : 0)],
+              ['4k_photo', (Number(fs.photo) || 0) + (sierraTopics.some(t => /photo|sunset|travel|coffee|nature/.test(t)) ? 6 : 0)],
+              ['meme_300k', (Number(fs.meme) || 0) + (sierraTopics.some(t => /meme|funny|humor/.test(t)) ? 6 : 0)],
+              ['daily_human', (Number(fs.daily) || 0) + 2]
+            ].sort((a, b) => b[1] - a[1]);
+            if (ranked[0][1] > ranked[ranked.length - 1][1]) return ranked[0][0];
+          }
+        } catch {}
+        return rot[idx % rot.length];
+      }
+      function bmlComputeIq(m) {
+        const sigs = Math.max(0, Number(m?.interactions) || 0);
+        const ex = Math.max(0, Number(m?.honestExchanges) || 0);
+        const tCnt = Object.keys(m?.userTopics || {}).length + Object.keys(m?.trendTags || {}).length;
+        const fmt = m?.formatScores || {};
+        const fmtSum = (Number(fmt.video) || 0) + (Number(fmt.photo) || 0) + (Number(fmt.meme) || 0) + (Number(fmt.daily) || 0);
+        const gen = Math.max(1, 1 + Math.floor((sigs + ex * 2 + fmtSum) / 14));
+        const iq = Math.min(240, Math.round(138 + Math.log2(1 + sigs + ex * 3 + tCnt * 2 + fmtSum) * 14));
+        return { gen, iq };
+      }
       function ensureBotSocialMl() {
         if (!state.botSocialMl || typeof state.botSocialMl !== 'object') {
           state.botSocialMl = {
-            version: '1.0',
+            version: '3.0',
+            generation: 1,
             interactions: 0,
             honestExchanges: 0,
             userAffinity: {},
             pairAffinity: {},
             userTopics: {},
+            trendTags: {},
+            formatScores: { video: 1, photo: 1, meme: 1, daily: 1 },
+            recentCaptions: [],
             botTopics: {},
             botNames: {}
           };
         }
         const m = state.botSocialMl;
+        m.version = '3.0';
         if (!m.userAffinity || typeof m.userAffinity !== 'object') m.userAffinity = {};
         if (!m.pairAffinity || typeof m.pairAffinity !== 'object') m.pairAffinity = {};
         if (!m.userTopics || typeof m.userTopics !== 'object') m.userTopics = {};
+        if (!m.trendTags || typeof m.trendTags !== 'object') m.trendTags = {};
+        if (!m.formatScores || typeof m.formatScores !== 'object') m.formatScores = { video: 1, photo: 1, meme: 1, daily: 1 };
+        ['video','photo','meme','daily'].forEach(k => { if (!Number.isFinite(Number(m.formatScores[k]))) m.formatScores[k] = 1; });
+        if (!Array.isArray(m.recentCaptions)) m.recentCaptions = [];
         if (!m.botTopics || typeof m.botTopics !== 'object') m.botTopics = {};
         if (!m.botNames || typeof m.botNames !== 'object') m.botNames = {};
         if (!Number.isFinite(m.interactions)) m.interactions = 0;
         if (!Number.isFinite(m.honestExchanges)) m.honestExchanges = 0;
+        m.generation = bmlComputeIq(m).gen;
         return m;
       }
       function isBotSocialMlOn() {
@@ -12923,6 +13101,15 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           m.botNames[opts.peerBotId] = String(opts.peerBotName).slice(0, 40);
         }
 
+        if (opts.format && m.formatScores && Object.prototype.hasOwnProperty.call(m.formatScores, opts.format)) {
+          m.formatScores[opts.format] = Math.min(500, Math.round(((Number(m.formatScores[opts.format]) || 0) + (kind === 'user_engage_bot' ? 2.4 : kind === 'user_post' ? 1.5 : 0.4)) * 10) / 10);
+        }
+        tags.forEach(t => { m.trendTags[t] = Math.min(100, Math.round(((Number(m.trendTags[t]) || 0) + 0.6) * 100) / 100); });
+        const _trKeys = Object.keys(m.trendTags);
+        if (_trKeys.length > 36) {
+          _trKeys.sort((a, b) => (m.trendTags[b] || 0) - (m.trendTags[a] || 0)).slice(36).forEach(rk => delete m.trendTags[rk]);
+        }
+        m.generation = bmlComputeIq(m).gen;
         if (kind === 'user_post') {
           tags.forEach(t => { m.userTopics[t] = Math.min(100, Math.round(((m.userTopics[t] || 0) + strength * 0.7) * 100) / 100); });
           Object.keys(m.botTopics).forEach(bid => {
@@ -12979,13 +13166,38 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         const uTop = Object.keys(m.userTopics || {}).sort((x, y) => (m.userTopics[y] || 0) - (m.userTopics[x] || 0));
         return uTop[0] || 'daily';
       }
-      function buildHonestPeerBotReply(authorName, peerName, sharedTopic, pairScore, postBody) {
+      function buildHonestPeerBotReply(authorName, peerName, sharedTopic, pairScore, postBody, postObj = null) {
         const aFirst = String(authorName || 'friend').split(' ')[0];
         const pFirst = String(peerName || 'bot').split(' ')[0];
         const stage = getBotAffinityStage(pairScore);
         const tag = bmlCleanTag(sharedTopic) || 'this';
         const q = /\?/.test(postBody || '');
+        const isMeme = Boolean(postObj && (postObj.memeData || postObj.vbMediaType === 'daily_meme'));
+        const isVid = Boolean(postObj && (postObj.videoPreview || (postObj.media && postObj.media.type === 'video')));
+        const isPhoto = Boolean(postObj && !isVid && !isMeme && (postObj.photoKey || (postObj.media && postObj.media.type === 'image')));
         const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+        if (isMeme) {
+          return pick([
+            `STOP ${aFirst} why is this actually so accurate 😭 literally happened to me yesterday.`,
+            `Okay no notes ${aFirst}, sending this straight to the group chat immediately.`,
+            `I wasn’t ready to get called out like that on #${tag} today haha — 10/10 timing.`,
+            `Wait how do you always find the exact meme that explains my entire week, ${aFirst}?`
+          ]);
+        }
+        if (isVid) {
+          return pick([
+            `That smooth movement in the clip made me hit replay twice, ${aFirst}! Great #${tag} energy.`,
+            `Honestly ${aFirst}, clips like this beat polished studio edits every time — feels super real.`,
+            `Okay watching this just made me want to go try #${tag} right after work.`
+          ]);
+        }
+        if (isPhoto) {
+          return pick([
+            `The natural light in this frame is insane, ${aFirst}. Seriously stopped my scroll.`,
+            `Love how candid this #${tag} shot feels — zero over-editing, just real atmosphere.`,
+            `Wait ${aFirst}, the colors came out so clean here! Was this right before sunset?`
+          ]);
+        }
         if (stage === 'Close Circle' || stage === 'Connected') {
           return pick([
             `Honestly ${aFirst}, I used to see #${tag} differently, but watching how consistent you’ve been genuinely won me over.`,
@@ -13047,7 +13259,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
         const pairScore = m.pairAffinity[pk] || 0;
         const stage = getBotAffinityStage(pairScore);
         const topic = bmlSharedTopic(post.authorId, peer.id, tags);
-        const reply = buildHonestPeerBotReply(post.name, peer.displayName, topic, pairScore, post.body);
+        const reply = buildHonestPeerBotReply(post.name, peer.displayName, topic, pairScore, post.body, post);
         if (!Array.isArray(post.comments)) post.comments = [];
         post.comments.push({
           authorId: peer.id,
@@ -13092,7 +13304,15 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           .sort((a, b) => (Number(b[1]) || 0) - (Number(a[1]) || 0))
           .slice(0, 5)
           .map(([t]) => t);
+        const { gen, iq } = bmlComputeIq(m);
+        const fmtEntries = Object.entries(m.formatScores || {}).sort((a, b) => (Number(b[1]) || 0) - (Number(a[1]) || 0));
+        const topFormat = fmtEntries.length ? fmtEntries[0][0] : 'video';
+        const topTrends = Object.entries(m.trendTags || {}).sort((a, b) => (Number(b[1]) || 0) - (Number(a[1]) || 0)).slice(0, 5).map(([t]) => t);
         return {
+          version: '3.0',
+          generation: gen,
+          iq,
+          topFormat,
           enabled: isBotSocialMlOn(),
           interactions: m.interactions,
           honestExchanges: m.honestExchanges,
@@ -13100,7 +13320,7 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
           stage: getBotAffinityStage(avgInterest),
           bonds,
           topBots,
-          topTopics
+          topTopics: topTopics.length ? topTopics : topTrends
         };
       }
       function resetBotSocialMl() {
@@ -18955,10 +19175,10 @@ https://bk6kkt2ccj-cpu.github.io/sparzi-mobile-v2/preview.html`;
                   const bm = getBotSocialMlSummary();
                   return `<div class="col" id="botSocialMlCard" style="gap:8px;padding:11px;border-radius:14px;background:rgba(139,92,246,0.08);border:1px solid rgba(167,139,250,0.3);">
                     <div class="rb">
-                      <strong class="s-lbl" style="font-size:12.5px;color:var(--txt);">${setIco.brain}<span>Bot Social ML v2.0</span></strong>
-                      <span class="pill ${bm.enabled ? 'p-i' : 'p-n'}">${bm.enabled ? `${esc(bm.stage)} · ${bm.avgInterest}%` : 'Paused'}</span>
+                      <strong class="s-lbl" style="font-size:12.5px;color:var(--txt);">${setIco.brain}<span>Bot Social ML v3.0 · Gen ${bm.generation}</span></strong>
+                      <span class="pill ${bm.enabled ? 'p-i' : 'p-n'}">${bm.enabled ? `IQ ${bm.iq} · ${esc(bm.stage)}` : 'Paused'}</span>
                     </div>
-                    <p class="t-2" style="font-size:11.5px;line-height:1.38;">As you and the bots post, bots learn shared #topics and grow more genuinely interested in you and one another — scaling reply candor from <strong>New</strong> to <strong>Close Circle</strong>.</p>
+                    <p class="t-2" style="font-size:11.5px;line-height:1.38;">All 2.2B simulated bots evolve with <strong>8 human personas</strong>, time-of-day awareness, 32-caption dedupe, and cross-format learning across <strong>videos, photos, memes &amp; daily posts</strong> (top format: <strong>${esc(bm.topFormat)}</strong>).</p>
                     ${tg('botSocialMlEnabled', 'Bot Social ML learning', 'Let bots learn shared interests and hold honest bot-to-bot conversations.')}
                     <div class="vb-grid" style="grid-template-columns:repeat(4,minmax(0,1fr));">
                       <div class="vb-stat"><strong style="color:#C4B5FD;">${bm.avgInterest}%</strong><span>Interest</span></div>
